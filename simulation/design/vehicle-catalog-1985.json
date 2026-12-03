@@ -1,0 +1,1673 @@
+{
+  "schema": 1,
+  "stage": "AW-05.3",
+  "status": "frozen_design_catalog_not_combat_ready",
+  "scope": "Bounded vehicle and rotary aviation catalogue for fictional autumn 1985 campaign. Not an inventory of all national armed forces.",
+  "calendar": {
+    "year": 1985,
+    "windows": [
+      [
+        "1985-09-21",
+        "1985-09-30"
+      ],
+      [
+        "1985-11-01",
+        "1985-11-10"
+      ]
+    ],
+    "selectedDate": null
+  },
+  "policy": {
+    "admit": "Approved for unit design only, no call-in or new allocation.",
+    "hold": "Unavailable unless evidence and explicit change approved.",
+    "exclude": "Not in campaign; can be period-correct but out of scope.",
+    "historical": "Period family retained; evidence field separates formation from period.",
+    "attached": "Explicit attachment or national component; actual fictional quantities not confirmed.",
+    "design": "Fictional mission/load configuration on period family.",
+    "excluded": "Campaign exclusion, not necessarily anachronism.",
+    "counts": null,
+    "combatReady": false,
+    "configurationRule": "A mission configuration uses an explicitly allocated physical hull from its pool. Never sum mission variants as extra copies; changes to configurations and transfers require atomic reservation; no automatic conversion.",
+    "dateRule": "Conservative common baseline for both calendar windows; final date and exact subvariants remain explicit gates.",
+    "scopeRule": "USA and USSR are primary; CSLA and ALPINE retain later-only design entries. No extra production, no automatic transfer or replacement."
+  },
+  "sources": {
+    "22": {
+      "url": "https://mocr.mo.gov.cz/assets/multimedia-a-knihovna/publikace/utvary-zarizeni/ve-vzduchu--na-zemi-i-ve-vode.pdf",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "106": {
+      "url": "https://ww2.dk/new/vdv/106gvvdd.htm",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "AT3": {
+      "url": "https://www.bundesheer.at/sk/lask/brigaden/pzgrenbrig3/pdf/45_jahre_3pzgrenbrig.pdf",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "Julia": {
+      "url": "https://www.esercito.difesa.it/organizzazione/capo-di-sme/comfoter/comando-truppe-alpine/brigata-alpina-julia/la-storia/123018.html",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "US101": {
+      "url": "https://www.army.mil/article/213155/40_years_of_aviation_service_the_black_hawk_helicopter",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "USsquad": {
+      "url": "https://www.battleorder.org/post/u-s-army-rifle-squad-1918-2020",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "USrank": {
+      "url": "https://history.army.mil/portals/143/Images/Publications/catalog/70-38.pdf",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "USrank2": {
+      "url": "https://en.wikipedia.org/wiki/List_of_ranks_used_by_the_United_States_Army",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "USChinook": {
+      "url": "https://www.army.mil/article-amp/198130/evolution_to_amcom_part_vi_organizational_changes_1970_1985",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "BMD": {
+      "url": "https://odin.t2com.army.mil/WEG/Asset/7f2e9dd3ec2de0cad0ee5dd1d9574b8f",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "BTR": {
+      "url": "https://odin.t2com.army.mil/WEG/Asset/4c664f7c3b53fc81f1af53bbeedd4e1f",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "BREM": {
+      "url": "https://odin.t2com.army.mil/WEG/Asset/BREM-D_Russian_Armored_Maintenance-Recovery_Vehicle/1000",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "CSrifle": {
+      "url": "https://www.vhu.cz/en/samopal-utocna-puska-vz-58-p/",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "ITrifle": {
+      "url": "https://www.smalp.it/new/mediabank/libri/dna/dnaalpino.pdf",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "SUair": {
+      "url": "https://hansard.parliament.uk/commons/1989-06-26/debates/f1cc9ee3-d240-4503-9951-d5b45c264b8c/Frogfoot",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "SUrife": {
+      "url": "https://heroes.museum-arms.ru/en/aks.html",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "SU1985": {
+      "url": "https://www.benning.army.mil/infantry/magazine/issues/1985/MAY-JUN/pdfs/MAY-JUN1985.pdf",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "CobraTOW": {
+      "url": "https://history.redstone.army.mil/miss-tow.html",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "Stinger": {
+      "url": "https://history.redstone.army.mil/miss-stingeravenger.html",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "Stinger1986": {
+      "url": "https://history.redstone.army.mil/ihist-1986.html",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "Mi24D": {
+      "url": "https://epa.oszk.hu/02600/02694/00041/pdf/EPA02694_rtk_2006_01.pdf",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "Malyutka": {
+      "url": "https://odin.t2com.army.mil/WEG/Asset/b85f4d8139f4ba6f0ca235f1ab5690e4",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "ATrank": {
+      "url": "https://ris.bka.gv.at/Dokumente/BgblPdf/1983_577_0/1983_577_0.html",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "CSrank": {
+      "url": "https://e-sbirka.gov.cz/sb/1978/122",
+      "kind": "AW-05.1 reference",
+      "scope": "Previously recorded evidence; see original audit, not a new verification of every linked detail."
+    },
+    "soviet1985": {
+      "url": "https://www.ww2.dk/new/army/Equipment%201.12.85.htm",
+      "kind": "secondary transcription of 1986 intelligence assessment",
+      "scope": "1985 equipment table; not comprehensive inventory of light vehicles; not proof of September/November availability."
+    },
+    "armyAviation": {
+      "url": "https://www.army.mil/article/198130/evolution_to_amcom_part_vi_organizational_changes_1970_1985",
+      "kind": "official US Army history",
+      "scope": "CH-47C in service, first CH-47D production delivery in 1982, Apache acceptance in 1984, older aviation types; not local donor."
+    },
+    "armyMutt": {
+      "url": "https://transportation.army.mil/museum/AOTM/2020/jul_2020.html",
+      "kind": "US Army museum",
+      "scope": "M151A2 production 1969–1985 for USA; replacement by HMMWV starting 1985."
+    },
+    "armyHumvee": {
+      "url": "https://www.army.mil/article/189484/then_and_now_not_your_daddys_or_granddaddys_tactical_vehicle",
+      "kind": "official US Army",
+      "scope": "HMMWV fielded in 1985; no donor proof."
+    },
+    "armyM35": {
+      "url": "https://defenseammunitioncenter.army.mil/usatces/capdraw/drawings/faar.html",
+      "kind": "official US Army",
+      "scope": "M35A2 and M561 named as historical equipment platforms; not confirmation of specific campaign vehicles."
+    },
+    "armyM35manual": {
+      "url": "https://www.liberatedmanuals.com/TM-9-2320-209-10-1-HR.pdf",
+      "kind": "1980 manual mirror, search extract",
+      "scope": "M35A2 cargo type exists before cutoff; not independently inspected full manual."
+    },
+    "armyM792": {
+      "url": "https://www.moore.army.mil/infantry/magazine/issues/2017/OCT-DEC/pdf/OCT-DEC17_INFMAG.pdf",
+      "kind": "official retrospective, search extract",
+      "scope": "M792 Gama Goat ambulance identification; not 101st donor."
+    },
+    "sovietGAZ": {
+      "url": "https://odin.t2com.army.mil/WEG/Asset/GAZ-66_Russian_4x4_Light_Utility_Truck",
+      "kind": "US Army ODIN reference",
+      "scope": "GAZ-66-01 1968–1985; GAZ-66-11 from 1985; no precise divisional variant evidence."
+    },
+    "sovietUAZ": {
+      "url": "https://odin.t2com.army.mil/WEG/Asset/UAZ-452A_Russian_4x4_Ambulance",
+      "kind": "US Army ODIN reference",
+      "scope": "UAZ-452 family and ambulance variant pre-1985; transitional 1985 nomenclature."
+    },
+    "sovietTrucks": {
+      "url": "https://www.autoussr.ru/en/catalog?era=1960s-golden",
+      "kind": "secondary vehicle catalogue",
+      "scope": "ZIL-131, Ural-375D and GAZ-66 chronology; no exact donor evidence."
+    },
+    "sovietC2": {
+      "url": "https://odin.t2com.army.mil/WEG/Asset/b1447072e14ed6b9d1ebd84a63a19845",
+      "kind": "US Army ODIN reference",
+      "scope": "BMD-1K command variant, family identification; no proof of 106 allocation."
+    },
+    "mi8": {
+      "url": "https://ar.culture.ru/en/subject/voenno-transportnyy-vertolyot-mi-8t",
+      "kind": "museum catalogue",
+      "scope": "Mi-8T historical type."
+    },
+    "atHistory": {
+      "url": "https://www.bundesheer.at/sk/lask/brigaden/pzgrenbrig3/pdf/45_jahre_3pzgrenbrig.pdf",
+      "kind": "official brigade history, page 12 inspected visually",
+      "scope": "Saurer, M60A1, M42, 20mm Saurer, Kürassier and M109 in brigade; no fictional survivors count."
+    },
+    "juliaHistory": {
+      "url": "https://www.esercito.difesa.it/organizzazione/capo-di-sme/comfoter/comando-truppe-alpine/brigata-alpina-julia/la-storia/123018.html",
+      "kind": "official Italian army",
+      "scope": "1975 structure and logistics battalion from 1976; no individual vehicle allocation."
+    },
+    "italyBV206": {
+      "url": "https://legislature.camera.it/_dati/leg10/lavori/Bollet/19911015_00.pdf",
+      "kind": "Italian parliamentary record 15 October 1991, page 36 inspected visually",
+      "scope": "86 BV-206 bought experimentally in 1983–1985 for alpine troops; no Julia-specific assignment."
+    },
+    "italyCampagnola": {
+      "url": "https://www.campagnola.org/website/i-modelli/nuova-campagnola/storia-della-nuova-campagnola",
+      "kind": "secondary marque history",
+      "scope": "AR76 introduced 1976; no Julia assignment."
+    },
+    "italyACM": {
+      "url": "https://www.difesaonline.it/2017/07/28/mondo-militare-mezzi-veicoli-e-ricordi-i-mitici-acl-e-acm/",
+      "kind": "secondary history",
+      "scope": "ACM80 family; no specific 1985 Julia donor. Date requires separate corroboration."
+    },
+    "csTruck": {
+      "url": "https://www.vhu.cz/opomijene-zazemi-udrzba-a-oprava-pozemni-a-letecke-techniky-v-ceskoslovenske-armade-v-letech-1945-1989/",
+      "kind": "Czech military historical institute",
+      "scope": "Praga V3S and Czech military repair workshop conversions; no specific 22nd regiment vehicles."
+    },
+    "csUAZ": {
+      "url": "https://www.vhu.cz/en/tisice-lidi-prilakalo-zahajeni-28-muzejni-sezony-v-lesanech/",
+      "kind": "Czech military historical institute, museum event",
+      "scope": "UAZ-469 and UAZ-452 medical vehicle identification, not proof of 1985 regiment allocation."
+    },
+    "cs22": {
+      "url": "https://armada.vojenstvi.cz/vase-dotazy/99.htm",
+      "kind": "secondary unit history",
+      "scope": "22nd regiment name and 1982–1987 chronology; not a verified vehicle inventory."
+    }
+  },
+  "vehicles": [
+    {
+      "id": "us_m151",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "M151A2 MUTT",
+      "category": "light",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "us_jeep"
+      ],
+      "sourceIds": [
+        "armyMutt"
+      ],
+      "poolId": "us_m151",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Basic light utility/liaison transport. No automatically mounted special weapons."
+    },
+    {
+      "id": "us_m35",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "M35A2 cargo truck",
+      "category": "truck",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "us_supply"
+      ],
+      "sourceIds": [
+        "armyM35manual",
+        "armyM35"
+      ],
+      "poolId": "us_m35",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Common ground transport, cargo and Extraction carrier. Existing M35 card refined to A2 for design."
+    },
+    {
+      "id": "us_m35_service",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "M35A2 — maintenance / service load",
+      "category": "truck",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyM35manual"
+      ],
+      "poolId": "us_m35",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Mission configuration of the same cargo chassis, not a dedicated factory workshop. Cargo and personnel consume finite allocation."
+    },
+    {
+      "id": "us_m35_c2",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "M35A2 — command transport",
+      "category": "truck",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyM35manual"
+      ],
+      "poolId": "us_m35",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Ground command transport configuration; no invented electronics model. Shares finite M35 pool."
+    },
+    {
+      "id": "us_m792",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "M792 Gama Goat ambulance",
+      "category": "medical",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyM792"
+      ],
+      "poolId": "us_m792",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Historical ambulance candidate, no confirmed donor to the task force. No automatic purchase."
+    },
+    {
+      "id": "us_m561",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "M561 Gama Goat",
+      "category": "light",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyM35",
+        "armyM792"
+      ],
+      "poolId": "us_m561",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Historical utility vehicle, not required to duplicate M151/M35 without allocation evidence."
+    },
+    {
+      "id": "us_m113",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "M113A2",
+      "category": "armored",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [
+        "us_m113"
+      ],
+      "sourceIds": [
+        "armyAviation"
+      ],
+      "poolId": "us_m113",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Not organic 101st in project. Prior hold preserved; specific donor unresolved."
+    },
+    {
+      "id": "us_m151_tow",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "M151A2 — TOW configuration",
+      "category": "light",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [
+        "us_towcar"
+      ],
+      "sourceIds": [
+        "armyMutt",
+        "CobraTOW"
+      ],
+      "poolId": "us_m151_tow",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Prior hold preserved; platform alone does not establish exact configuration or donor."
+    },
+    {
+      "id": "us_uh60",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "UH-60A Black Hawk",
+      "category": "rotary",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "us_transport"
+      ],
+      "sourceIds": [
+        "US101"
+      ],
+      "poolId": "us_uh60",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Core divisional platform documented from 1979."
+    },
+    {
+      "id": "us_uh60_c2",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "UH-60A — C2 mission",
+      "category": "rotary",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "us_c2_air"
+      ],
+      "sourceIds": [
+        "US101"
+      ],
+      "poolId": "us_uh60",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Fictional command role using period airframe. No later dedicated variant. Same physical family as transport."
+    },
+    {
+      "id": "us_uh60_med",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "UH-60A — MEDEVAC mission",
+      "category": "rotary",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "us_medevac_air"
+      ],
+      "sourceIds": [
+        "US101"
+      ],
+      "poolId": "us_uh60",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Medical mission configuration; not UH-60Q or HH-60M; actual 101st mission allocation fictional."
+    },
+    {
+      "id": "us_ch47c",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "CH-47C Chinook",
+      "category": "rotary",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "us_heavy_lift"
+      ],
+      "sourceIds": [
+        "armyAviation"
+      ],
+      "poolId": "us_ch47c",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Conservative heavy transport design; divisional allocation fictional."
+    },
+    {
+      "id": "us_ch47d",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "CH-47D Chinook",
+      "category": "rotary",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyAviation"
+      ],
+      "poolId": "us_ch47d",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Produced before 1985; no donor. Not baseline replacement of C."
+    },
+    {
+      "id": "us_ah1s",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "AH-1S Cobra",
+      "category": "rotary",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "us_cobra"
+      ],
+      "sourceIds": [
+        "armyAviation",
+        "CobraTOW"
+      ],
+      "poolId": "us_ah1s",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Prior approved family; detailed subvariant unresolved, no later AH-1F designation assumed."
+    },
+    {
+      "id": "us_oh58a",
+      "faction": "USA",
+      "origin": "US101",
+      "platform": "OH-58A Kiowa",
+      "category": "rotary",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "us_kiowa"
+      ],
+      "sourceIds": [
+        "armyAviation"
+      ],
+      "poolId": "us_oh58a",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Observation platform; no OH-58D features."
+    },
+    {
+      "id": "us_uh1h",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "UH-1H Huey",
+      "category": "rotary",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyAviation"
+      ],
+      "poolId": "us_uh1h",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Older airframe exists; exact H-model donor not established. Do not inflate helicopter pool."
+    },
+    {
+      "id": "us_hmmwv",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "HMMWV (early)",
+      "category": "light",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyMutt",
+        "armyHumvee"
+      ],
+      "poolId": "us_hmmwv",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Fielding began in 1985, excluded by conservative second-front canon, not anachronistic."
+    },
+    {
+      "id": "us_apache",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "AH-64A Apache",
+      "category": "rotary",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyAviation"
+      ],
+      "poolId": "us_apache",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Accepted in 1984, no documented operational campaign allocation. Scenario exclusion, not claim of nonexistence."
+    },
+    {
+      "id": "us_heavy_armor",
+      "faction": "USA",
+      "origin": "USATT",
+      "platform": "M1 Abrams / M2 Bradley",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "armyAviation"
+      ],
+      "poolId": "us_heavy_armor",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Outside chosen task-force baseline; no fictional heavy-unit donor or symmetric response to Austrian armor."
+    },
+    {
+      "id": "su_uaz",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "UAZ-469",
+      "category": "light",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_uaz"
+      ],
+      "sourceIds": [
+        "sovietUAZ",
+        "csUAZ"
+      ],
+      "poolId": "su_uaz",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Conservative light utility family, exact production subvariant unresolved."
+    },
+    {
+      "id": "su_uaz_recon",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "UAZ-469 — reconnaissance transport",
+      "category": "light",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_uaz_recon"
+      ],
+      "sourceIds": [
+        "csUAZ"
+      ],
+      "poolId": "su_uaz",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Mission configuration, not a unique factory variant; same physical UAZ pool."
+    },
+    {
+      "id": "su_uaz_c2",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "UAZ-469 — command transport",
+      "category": "light",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "csUAZ"
+      ],
+      "poolId": "su_uaz",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Ground command transport configuration; no assumed specialized electronics. Same physical UAZ pool."
+    },
+    {
+      "id": "su_uaz_med",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "UAZ-452A ambulance",
+      "category": "medical",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_uaz_medic"
+      ],
+      "sourceIds": [
+        "sovietUAZ"
+      ],
+      "poolId": "su_uaz_med",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Older ambulance retained, rather than assuming new 1985 nomenclature."
+    },
+    {
+      "id": "su_gaz",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "GAZ-66 (older family; reference -01)",
+      "category": "truck",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_supply"
+      ],
+      "sourceIds": [
+        "sovietGAZ"
+      ],
+      "poolId": "su_gaz",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Common transport, cargo and Extraction carrier. No automatic allocation of newer -11."
+    },
+    {
+      "id": "su_gaz_service",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "GAZ-66 — technical support load",
+      "category": "truck",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_recovery"
+      ],
+      "sourceIds": [
+        "sovietGAZ",
+        "BREM"
+      ],
+      "poolId": "su_gaz",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Mission configuration replaces BREM-D concept, not a heavy recovery vehicle. Same physical GAZ pool."
+    },
+    {
+      "id": "su_gaz_c2",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "GAZ-66 — command / service transport",
+      "category": "truck",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "sovietGAZ"
+      ],
+      "poolId": "su_gaz",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Mission configuration; no claim of dedicated factory radio shelter. Shares GAZ pool."
+    },
+    {
+      "id": "su_zil",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "platform": "ZIL-131",
+      "category": "truck",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "sovietTrucks"
+      ],
+      "poolId": "su_zil",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Possible external logistics allocation, no proven donor; GAZ-66 remains base."
+    },
+    {
+      "id": "su_ural",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "platform": "Ural-375D",
+      "category": "truck",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "sovietTrucks"
+      ],
+      "poolId": "su_ural",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Possible external logistics, donor unknown. No automatic heavy truck allocation."
+    },
+    {
+      "id": "su_bmd1",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BMD-1",
+      "category": "armored",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "vdv_bmd1_base"
+      ],
+      "sourceIds": [
+        "106",
+        "soviet1985",
+        "BMD"
+      ],
+      "poolId": "su_bmd1",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Core model family; 1 December inventory retrospective, not proof of specific survivors."
+    },
+    {
+      "id": "su_bmd1k",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BMD-1K",
+      "category": "armored",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_c2_vehicle"
+      ],
+      "sourceIds": [
+        "sovietC2"
+      ],
+      "poolId": "su_bmd1k",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Retain AW-05.1 command variant admission for design; exact divisional assignment unverified and fictional. No combat readiness."
+    },
+    {
+      "id": "su_btrd",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BTR-D",
+      "category": "armored",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_btrd"
+      ],
+      "sourceIds": [
+        "BTR",
+        "BMD"
+      ],
+      "poolId": "su_btrd",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Prior approved airborne family; 1985 quantity not established by incomplete equipment table."
+    },
+    {
+      "id": "su_btrd_supply",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BTR-D — supply load",
+      "category": "armored",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_armored_supply"
+      ],
+      "sourceIds": [
+        "BTR"
+      ],
+      "poolId": "su_btrd",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Mission configuration of existing family, not a fabricated factory variant; same BTR-D pool."
+    },
+    {
+      "id": "su_bmd1p",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BMD-1P",
+      "category": "armored",
+      "classification": "historical",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_bmd1"
+      ],
+      "sourceIds": [
+        "106",
+        "soviet1985",
+        "BMD"
+      ],
+      "poolId": "su_bmd1p",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "1979/1 is not sufficient identification of P. Preserve prior hold."
+    },
+    {
+      "id": "su_btrrd",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BTR-RD Robot",
+      "category": "armored",
+      "classification": "historical",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_btrrd"
+      ],
+      "sourceIds": [
+        "106",
+        "BTR"
+      ],
+      "poolId": "su_btrrd",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Exact 1985 donor unconfirmed; 1990 inventory not projected backwards."
+    },
+    {
+      "id": "su_nona",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "2S9 Nona-S",
+      "category": "self_propelled",
+      "classification": "historical",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_nona"
+      ],
+      "sourceIds": [
+        "106",
+        "soviet1985"
+      ],
+      "poolId": "su_nona",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Prior hold preserved. Historical 1985 table identifies D-30; not proof that no other artillery existed."
+    },
+    {
+      "id": "su_btrzd",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BTR-ZD",
+      "category": "armored",
+      "classification": "historical",
+      "decision": "hold",
+      "evidence": "uncertain",
+      "linkedCards": [
+        "vdv_mobile_aa"
+      ],
+      "sourceIds": [
+        "BTR",
+        "106"
+      ],
+      "poolId": "su_btrzd",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Exact period variant and donor unresolved. Not automatically a gun-mounted vehicle."
+    },
+    {
+      "id": "su_mi8",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "platform": "Mi-8T",
+      "category": "rotary",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_mi8"
+      ],
+      "sourceIds": [
+        "mi8",
+        "106"
+      ],
+      "poolId": "su_mi8",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Fictional limited external aviation allocation; not a confirmed brigade organic type."
+    },
+    {
+      "id": "su_mi8_med",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "platform": "Mi-8T — medical transport mission",
+      "category": "rotary",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "mi8"
+      ],
+      "poolId": "su_mi8",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Mission configuration, shares Mi-8 allocation; no automatic dedicated ambulance capability."
+    },
+    {
+      "id": "su_mi24",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "platform": "Mi-24D",
+      "category": "rotary",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_mi24"
+      ],
+      "sourceIds": [
+        "Mi24D"
+      ],
+      "poolId": "su_mi24",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Prior approved fictional limited external aviation allocation."
+    },
+    {
+      "id": "su_bmd2",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BMD-2",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "period",
+      "linkedCards": [
+        "vdv_bmd2"
+      ],
+      "sourceIds": [
+        "106",
+        "soviet1985"
+      ],
+      "poolId": "su_bmd2",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Excluded by campaign canon and lack of 1985 donor evidence; not compensated with extra hulls."
+    },
+    {
+      "id": "su_bremd",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "BREM-D",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "post1985",
+      "linkedCards": [],
+      "sourceIds": [
+        "BREM"
+      ],
+      "poolId": "su_bremd",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "1989, outside cutoff."
+    },
+    {
+      "id": "su_heavy_armor",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "platform": "T-72 / T-80 / BMP-2 / BTR-80",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "uncertain",
+      "linkedCards": [],
+      "sourceIds": [
+        "106"
+      ],
+      "poolId": "su_heavy_armor",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "No assigned heavy ground-force donor; blanket scope exclusion, not a chronology claim for every type."
+    },
+    {
+      "id": "su_new_gaz",
+      "faction": "USSR",
+      "origin": "SU106",
+      "platform": "GAZ-66-11",
+      "category": "truck",
+      "classification": "historical",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "sovietGAZ"
+      ],
+      "poolId": "su_new_gaz",
+      "priority": "primary",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Transition in 1985; no local donor, older family retained."
+    },
+    {
+      "id": "cs_praga",
+      "faction": "CSLA",
+      "origin": "CS22",
+      "platform": "Praga V3S cargo",
+      "category": "truck",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "csTruck",
+        "cs22"
+      ],
+      "poolId": "cs_praga",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Proposed fictional basic truck allocation for later faction; not a verified regimental inventory. No executable card."
+    },
+    {
+      "id": "cs_praga_service",
+      "faction": "CSLA",
+      "origin": "CS22",
+      "platform": "Praga V3S — service / workshop load",
+      "category": "truck",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "csTruck"
+      ],
+      "poolId": "cs_praga",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Period workshop family supports design concept; exact regimental allocation unverified. Shares Praga pool."
+    },
+    {
+      "id": "cs_uaz",
+      "faction": "CSLA",
+      "origin": "CS22",
+      "platform": "UAZ-469",
+      "category": "light",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "csUAZ",
+        "cs22"
+      ],
+      "poolId": "cs_uaz",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Czechoslovak service family; no confirmed 22nd regiment donor."
+    },
+    {
+      "id": "cs_ambulance",
+      "faction": "CSLA",
+      "origin": "CS22",
+      "platform": "UAZ-452 medical vehicle",
+      "category": "medical",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "csUAZ",
+        "cs22"
+      ],
+      "poolId": "cs_ambulance",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Possible external support; exact variant and donor unresolved."
+    },
+    {
+      "id": "cs_tatra",
+      "faction": "CSLA",
+      "origin": "CS22",
+      "platform": "Tatra 815",
+      "category": "truck",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "uncertain",
+      "linkedCards": [],
+      "sourceIds": [
+        "cs22"
+      ],
+      "poolId": "cs_tatra",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "No 22nd regiment-specific evidence; no assumption of recent equipment."
+    },
+    {
+      "id": "cs_air",
+      "faction": "CSLA",
+      "origin": "CS22",
+      "platform": "Mi-8 / Mi-24",
+      "category": "rotary",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "mi8",
+        "Mi24D",
+        "cs22"
+      ],
+      "poolId": "cs_air",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "No confirmed Czechoslovak aviation donor or exact versions for scenario; separate future allocation."
+    },
+    {
+      "id": "cs_armor",
+      "faction": "CSLA",
+      "origin": "CS22",
+      "platform": "OT-64 / BVP-1 / T-72",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "uncertain",
+      "linkedCards": [],
+      "sourceIds": [
+        "cs22"
+      ],
+      "poolId": "cs_armor",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "No donor for special-purpose contingent, not an assertion that national equipment did not exist."
+    },
+    {
+      "id": "at_pin",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "Pinzgauer (family)",
+      "category": "light",
+      "classification": "historical",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "at_recon"
+      ],
+      "sourceIds": [
+        "AT3",
+        "atHistory"
+      ],
+      "poolId": "at_pin",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Historical brigade family; variant and survivor allocation unresolved. Later faction only."
+    },
+    {
+      "id": "at_pin_supply",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "Pinzgauer — cargo / personnel transport",
+      "category": "truck",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [],
+      "sourceIds": [
+        "AT3"
+      ],
+      "poolId": "at_pin",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Conservative basic ground transport for Alpine faction; same Pinzgauer pool, variant remains AW-06-later."
+    },
+    {
+      "id": "at_pin_med",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "Pinzgauer — medical transport load",
+      "category": "medical",
+      "classification": "design",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [],
+      "sourceIds": [
+        "AT3"
+      ],
+      "poolId": "at_pin",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Fictional transport of medical team and casualties, not a claim of specific ambulance model."
+    },
+    {
+      "id": "at_saurer",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "Saurer Schützenpanzer (early family)",
+      "category": "armored",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "at_apc"
+      ],
+      "sourceIds": [
+        "atHistory"
+      ],
+      "poolId": "at_saurer",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Brigade family confirmed. Exact variant and survivors count unresolved."
+    },
+    {
+      "id": "at_saurer20",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "Saurer Schützenpanzer — 20 mm variant",
+      "category": "armored",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [],
+      "sourceIds": [
+        "atHistory"
+      ],
+      "poolId": "at_saurer20",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Distinct historical family configuration introduced to brigade by 1969. No parameters assigned."
+    },
+    {
+      "id": "at_m60",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "M60A1",
+      "category": "armored",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "at_tank"
+      ],
+      "sourceIds": [
+        "atHistory"
+      ],
+      "poolId": "at_m60",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Documented brigade family; only fictional survivors, count not assigned."
+    },
+    {
+      "id": "at_sk105",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "SK-105 Kürassier (early family)",
+      "category": "armored",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "at_jagdpz"
+      ],
+      "sourceIds": [
+        "atHistory"
+      ],
+      "poolId": "at_sk105",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Brigade history supports family since 1972; exact subvariant unresolved."
+    },
+    {
+      "id": "at_m109",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "M109 (early family)",
+      "category": "self_propelled",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "at_art"
+      ],
+      "sourceIds": [
+        "atHistory"
+      ],
+      "poolId": "at_m109",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Brigade history supports family; do not assume later modernization."
+    },
+    {
+      "id": "at_m42",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "M42 Duster",
+      "category": "self_propelled",
+      "classification": "attached",
+      "decision": "admit",
+      "evidence": "formation",
+      "linkedCards": [
+        "at_aa"
+      ],
+      "sourceIds": [
+        "atHistory"
+      ],
+      "poolId": "at_m42",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Brigade equipment confirmed; fictional survivor allocation unresolved."
+    },
+    {
+      "id": "at_m60a3",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "M60A3",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "post1985_local",
+      "linkedCards": [],
+      "sourceIds": [
+        "AT3"
+      ],
+      "poolId": "at_m60a3",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Not the brigade's 1985 variant; later local modernization."
+    },
+    {
+      "id": "at_ulan",
+      "faction": "ALPINE",
+      "origin": "AT3",
+      "platform": "Ulan / Leopard 2A4",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "post1985_local",
+      "linkedCards": [],
+      "sourceIds": [
+        "AT3"
+      ],
+      "poolId": "at_ulan",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Later Austrian equipment; not this brigade in 1985."
+    },
+    {
+      "id": "it_ar76",
+      "faction": "ALPINE",
+      "origin": "ITJ",
+      "platform": "Fiat AR76 Campagnola",
+      "category": "light",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [
+        "it_recon"
+      ],
+      "sourceIds": [
+        "italyCampagnola",
+        "juliaHistory"
+      ],
+      "poolId": "it_ar76",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Period vehicle, prior hold preserved: Julia-specific donor unverified."
+    },
+    {
+      "id": "it_acm80",
+      "faction": "ALPINE",
+      "origin": "ITJ",
+      "platform": "ACM 80",
+      "category": "truck",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "uncertain",
+      "linkedCards": [],
+      "sourceIds": [
+        "italyACM",
+        "juliaHistory"
+      ],
+      "poolId": "it_acm80",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Candidate for logistics; exact date and Julia allocation unresolved. Do not activate."
+    },
+    {
+      "id": "it_bv206",
+      "faction": "ALPINE",
+      "origin": "ITJ",
+      "platform": "BV-206 (early unarmored)",
+      "category": "light",
+      "classification": "attached",
+      "decision": "hold",
+      "evidence": "period",
+      "linkedCards": [],
+      "sourceIds": [
+        "italyBV206",
+        "juliaHistory"
+      ],
+      "poolId": "it_bv206",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Italian experimental acquisition 1983–1985 confirmed, no Julia-specific donor. No later armored variant."
+    },
+    {
+      "id": "it_bv206s",
+      "faction": "ALPINE",
+      "origin": "ITJ",
+      "platform": "BV-206S",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "post1985_local",
+      "linkedCards": [],
+      "sourceIds": [
+        "italyBV206"
+      ],
+      "poolId": "it_bv206s",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "Later armored variant outside scenario; do not treat early BV-206 evidence as proof of S."
+    },
+    {
+      "id": "it_heavy",
+      "faction": "ALPINE",
+      "origin": "ITJ",
+      "platform": "Leopard 1 / VCC-1",
+      "category": "armored",
+      "classification": "excluded",
+      "decision": "exclude",
+      "evidence": "uncertain",
+      "linkedCards": [],
+      "sourceIds": [
+        "juliaHistory"
+      ],
+      "poolId": "it_heavy",
+      "priority": "deferred",
+      "combatReady": false,
+      "quantity": null,
+      "note": "No donor in defined Julia contingent. Not a chronology exclusion."
+    }
+  ],
+  "adjacentAssets": [
+    {
+      "id": "us_art",
+      "kind": "towed",
+      "decision": "admit",
+      "note": "M102 is a separate support asset, not a motor vehicle."
+    },
+    {
+      "id": "vdv_d30",
+      "kind": "towed",
+      "decision": "admit",
+      "note": "D-30, support asset identified in 1985 table; no motor vehicle count."
+    },
+    {
+      "id": "vdv_zu",
+      "kind": "towed",
+      "decision": "admit",
+      "note": "ZU-23-2, not self-propelled; no automatic mounting on GAZ or BTR."
+    },
+    {
+      "id": "us_air",
+      "kind": "offmap",
+      "decision": "hold",
+      "note": "A-10A, donor and availability unresolved."
+    },
+    {
+      "id": "vdv_air",
+      "kind": "offmap",
+      "decision": "hold",
+      "note": "Su-25, donor and availability unresolved."
+    },
+    {
+      "id": "at_service",
+      "kind": "umbrella",
+      "decision": "deferred",
+      "note": "Service role remains, no unidentified vehicle automatically activated."
+    },
+    {
+      "id": "it_service",
+      "kind": "umbrella",
+      "decision": "deferred",
+      "note": "Julia logistics role; actual trucks not confirmed."
+    },
+    {
+      "id": "it_art",
+      "kind": "umbrella",
+      "decision": "deferred",
+      "note": "Mountain artillery separate from vehicle inventory."
+    },
+    {
+      "id": "cs_service",
+      "kind": "umbrella",
+      "decision": "deferred",
+      "note": "Later CSLA service roles; vehicle candidates listed separately."
+    }
+  ],
+  "explicitExclusions": {
+    "BMD-2": "scenariusz drugiego frontu, brak przydziału 106 w 1985",
+    "BREM-D": "1989",
+    "AH-64A": "brak potwierdzenia operacyjnego przydziału na froncie austriackim",
+    "M60A3": "3. Brygada dopiero 1988",
+    "M113A3": "późniejszy wariant",
+    "HH-60M": "późniejszy wariant",
+    "A-10C": "późniejszy wariant",
+    "2S9-1M": "późniejszy wariant",
+    "AR70/90": "późniejszy wariant",
+    "Ulan": "późniejszy wariant",
+    "Leopard 2A4": "nie sprzęt 3. Brygady w 1985"
+  }
+}

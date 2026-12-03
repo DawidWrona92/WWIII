@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-05.3 — 2026-12-03
+- Zamrożono 66 rekordów katalogu pojazdów i śmigłowców czterech frakcji, 33/33 wymaganych powiązań kart, odrębne aktywa holowane i wsparcie.
+- Zachowano twarde bramki, wykluczono wczesny HMMWV i AH-64A z kampanii, odrębne konfiguracje misji współdzielą pulę sprzętu. Nie nadano nowych liczb, cen ani parametrów.
+- Walidacja JS: pełny katalog i 9 negatywnych prób. Zapisano test reprodukcyjny. Brak zmian runtime, brak uruchomienia meczów.
+
 ## AW-05.2 — 2026-12-03
 - Cztery frakcje, dwie strony; USA/ZSRR priorytet. ČSLA i Bundesheer + Alpini zachowane do późniejszego rozwinięcia.
 - Dodano kontrakt własności per gracz i zgrupowanie oraz docelowe presety 2v2; brak implementacji multiplayer. Dwa proponowane okna kampanii, bez wyboru konkretnej daty.
