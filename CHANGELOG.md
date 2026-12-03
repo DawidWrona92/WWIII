@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-05.2 — 2026-12-03
+- Cztery frakcje, dwie strony; USA/ZSRR priorytet. ČSLA i Bundesheer + Alpini zachowane do późniejszego rozwinięcia.
+- Dodano kontrakt własności per gracz i zgrupowanie oraz docelowe presety 2v2; brak implementacji multiplayer. Dwa proponowane okna kampanii, bez wyboru konkretnej daty.
+- Zachowano bramki historyczne, manifesty i runtime AW-05.1.
+
 ## AW-05.1 — 2026-12-03
 - Ustalono kanon austriackiego drugiego frontu, pięć narodowości i siedem źródeł przydziałów.
 - Odzyskano dokładne game-data.json v0.8; 69 kart w rejestrze, 31 profili uzbrojenia i 8 przydziałów sklasyfikowanych.

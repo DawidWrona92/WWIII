@@ -12,7 +12,8 @@
 | AW-04 | Reorganizacja struktur frakcji | Zaakceptowany przez użytkownika; korekta AW-05.1 zastępuje projekcję dla kampanii |
 | AW-05 | Audyt historyczny wyposażenia | Przesiew wykonany; skorygowany przez AW-05.1 |
 | AW-05.1 | Korekta historyczna katalogu i kanon drugiego frontu | Filtr i projekcja domenowa zaliczone; dokładne historyczne etaty i warianty otwarte |
-| AW-06 | Audyt istniejących i nowych jednostek | Następny: tylko core/aw06, hold wymaga potwierdzenia |
+| AW-05.2 | Cztery frakcje i zakres kampanii | Podział zapisany; termin kampanii do wyboru; 2v2 przyszła migracja |
+| AW-06 | Audyt istniejących i nowych jednostek | Następny: USA i ZSRR (US101/USATT/SU106/SUATT), tylko core/aw06; ČSLA i ALPINE odłożone |
 | AW-07 | Mobilne dowództwa | Otwarte |
 | AW-08 | Ekonomia i zakupy | Otwarte: skala dochodu i czasu gry |
 | AW-09 | Asymetryczna logistyka | Otwarte |

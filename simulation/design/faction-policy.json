@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "status": "approved_faction_scope_pending_runtime_migration",
+  "scenarioYear": 1985,
+  "teams": [
+    {
+      "id": "WEST",
+      "factions": [
+        "USA",
+        "ALPINE"
+      ]
+    },
+    {
+      "id": "EAST",
+      "factions": [
+        "USSR",
+        "CSLA"
+      ]
+    }
+  ],
+  "factions": [
+    {
+      "id": "USA",
+      "label": "USA",
+      "team": "WEST",
+      "origins": [
+        "US101",
+        "USATT"
+      ],
+      "priority": "primary",
+      "legacySide": "US"
+    },
+    {
+      "id": "USSR",
+      "label": "ZSRR",
+      "team": "EAST",
+      "origins": [
+        "SU106",
+        "SUATT"
+      ],
+      "priority": "primary",
+      "legacySide": "VDV"
+    },
+    {
+      "id": "CSLA",
+      "label": "ČSLA",
+      "team": "EAST",
+      "origins": [
+        "CS22"
+      ],
+      "priority": "deferred",
+      "legacySide": null
+    },
+    {
+      "id": "ALPINE",
+      "label": "Bundesheer + Alpini",
+      "team": "WEST",
+      "origins": [
+        "AT3",
+        "ITJ"
+      ],
+      "priority": "deferred",
+      "legacySide": null
+    }
+  ],
+  "ownership": {
+    "victory": "teamId",
+    "funds": "playerId",
+    "formation": "formationId",
+    "personnelReserve": "formationId",
+    "equipment": "formationId",
+    "faction": "factionId",
+    "identity": "nation",
+    "provenance": "originId",
+    "alliedTransfers": "explicit_authorized_transaction_only"
+  },
+  "matchPresets": [
+    {
+      "id": "primary_1v1",
+      "west": [
+        "USA"
+      ],
+      "east": [
+        "USSR"
+      ],
+      "status": "development_target"
+    },
+    {
+      "id": "campaign_2v2",
+      "west": [
+        "USA",
+        "ALPINE"
+      ],
+      "east": [
+        "USSR",
+        "CSLA"
+      ],
+      "status": "future"
+    },
+    {
+      "id": "duplicate_faction_2v2",
+      "west": [
+        "USA",
+        "USA"
+      ],
+      "east": [
+        "USSR",
+        "USSR"
+      ],
+      "status": "future"
+    }
+  ],
+  "calendar": {
+    "warMonth": 2,
+    "selectedDate": null,
+    "recommended": "late_september_1985",
+    "options": [
+      {
+        "id": "late_september_1985",
+        "window": [
+          "1985-09-21",
+          "1985-09-30"
+        ],
+        "exampleDate": "1985-09-25",
+        "exampleWarStart": "1985-08-15"
+      },
+      {
+        "id": "early_november_1985",
+        "window": [
+          "1985-11-01",
+          "1985-11-10"
+        ],
+        "exampleDate": "1985-11-03",
+        "exampleWarStart": "1985-09-20"
+      }
+    ],
+    "note": "Examples only; final date and start of fictional war not approved. No availability change until date chosen."
+  },
+  "constraints": [
+    "AW-06 designs only USA and USSR origins; deferred catalog retained without executable allocation.",
+    "Do not conflate coalition, faction, player, formation, origin or nationality.",
+    "Each player has finite independent formation, RP account, personnel and equipment, including duplicate factions.",
+    "Team objectives shared; no implicit pooling, production or resurrection.",
+    "Existing US/VDV two-side model is legacy compatibility only; no claim of 2v2 implementation.",
+    "Historical gates and BMD-2 exclusion remain unchanged; date-sensitive catalog recheck after date approval."
+  ]
+}
