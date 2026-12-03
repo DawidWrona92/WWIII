@@ -1,5 +1,6 @@
 'use strict';
 const {VersionedStore}=require('./versioned_store');
+const {PersonnelDomain}=require('./personnel');
 const SIDES=['US','VDV'];
 const STATES=['reserve','ordered','in_transit','active','withdrawn','lost'];
 const DELAY={infantry:20,team:25,vehicle:30,air:45};
@@ -55,16 +56,18 @@ function validate(m){
  return true;
 }
 class FormationLedger{
- #m;#defs;#store;
+ #m;#defs;#store;#personnel;
  constructor(manifest){
   this.#m=freeze(copy(manifest));validate(this.#m);this.#defs=new Map(this.#m.units.map(u=>[u.id,u]));
   const r={clock:{second:0}};
   for(const s of SIDES)r[acc(s)]={rp:this.#m.accounts[s],income:0,spent:0,refund:0,overflow:0};
   for(const u of this.#m.units)r[key(u.id)]={status:u.initial,revision:0,orderedAt:null,dispatchedAt:null,activeAt:u.initial==='active'?0:null,endedAt:null};
+  this.#personnel=this.#m.personnel===undefined?null:new PersonnelDomain(this.#m);
+  if(this.#personnel)Object.assign(r,this.#personnel.initial());
   this.#store=new VersionedStore(r,s=>this.#valid(s),(a,b,keys)=>this.#transition(a,b,keys));
  }
  #valid(s){
-  if(Object.keys(s).length!==this.#defs.size+3||!int(s.clock?.second,0,this.#m.duration))return false;
+  if(Object.keys(s).length!==this.#defs.size+3+(this.#personnel?.people.size||0)||!int(s.clock?.second,0,this.#m.duration))return false;
   for(const side of SIDES){const a=s[acc(side)];if(!a||!Object.values(a).every(x=>int(x))||Object.keys(a).length!==5||a.rp>this.#m.rpCap||a.refund>a.spent||a.income!==Math.floor(s.clock.second*this.#m.rpPerMinute/60)||this.#m.accounts[side]+a.income+a.refund-a.spent-a.overflow!==a.rp)return false;}
   for(const u of this.#defs.values()){
    const v=s[key(u.id)];if(!v||!STATES.includes(v.status)||!int(v.revision)||Object.keys(v).length!==6)return false;
@@ -75,7 +78,7 @@ class FormationLedger{
    if(v.status==='active'&&(v.activeAt===null||v.endedAt!==null))return false;
    if(['lost','withdrawn'].includes(v.status)&&v.endedAt===null)return false;
   }
-  return true;
+  return !this.#personnel||this.#personnel.valid(s);
  }
  #transition(a,b,keys){
   const allowed={reserve:['ordered'],ordered:['reserve','in_transit'],in_transit:['active','lost'],active:['withdrawn','lost'],withdrawn:[],lost:[]};
@@ -83,7 +86,7 @@ class FormationLedger{
   for(const k of keys)if(k.startsWith('kit:')){
    const x=a[k],y=b[k];if(!x||!y||!allowed[x.status].includes(y.status)||y.revision!==x.revision+(x.status==='reserve'?1:0))return false;
   }
-  return true;
+  return !this.#personnel||this.#personnel.transition(a,b,keys);
  }
  manifest(){return this.#m;}
  snapshot(){return this.#store.snapshot();}
@@ -96,14 +99,20 @@ class FormationLedger{
  call(side,id,revision){const q=this.#lookup(side,id,revision);if(q.error)return fail(q.error);const {u,v,snap,now}=q,a=snap.records[acc(side)];if(v.status!=='reserve')return fail('NOT_RESERVE');if(now<u.unlock)return fail('LOCKED');if(a.rp<u.cost)return fail('INSUFFICIENT_RP');const next=v.revision+1;if(!int(next))return fail('REVISION_OVERFLOW');const result=this.#apply('call:'+id+':'+next,['clock',key(id),acc(side)],[key(id),acc(side)],tx=>{const x=tx.read(acc(side));tx.write(acc(side),{...x,rp:x.rp-u.cost,spent:x.spent+u.cost});tx.write(key(id),{status:'ordered',revision:next,orderedAt:now,dispatchedAt:null,activeAt:null,endedAt:null});},snap);return result.ok?{...result,revision:next,token:id+'@'+next}:result;}
  cancel(side,id,revision){const q=this.#lookup(side,id,revision);if(q.error)return fail(q.error);const {u,v,snap}=q;if(v.status!=='ordered')return fail('NOT_CANCELLABLE');return this.#apply('cancel:'+id,['clock',key(id),acc(side)],[key(id),acc(side)],tx=>{const a=tx.read(acc(side)),gross=a.rp+u.cost,rp=Math.min(this.#m.rpCap,gross);tx.write(acc(side),{...a,rp,refund:a.refund+u.cost,overflow:a.overflow+gross-rp});tx.write(key(id),{status:'reserve',revision,orderedAt:null,dispatchedAt:null,activeAt:null,endedAt:null});},snap);}
  // Trusted domain events only. A real transport adapter must confirm physical arrival/loss.
- event(side,id,revision,type){const q=this.#lookup(side,id,revision);if(q.error)return fail(q.error);const {u,v,snap,now}=q;let next;
+ event(side,id,revision,type,outcomes){const q=this.#lookup(side,id,revision);if(q.error)return fail(q.error);const {u,v,snap,now}=q;let next;
   if(type==='dispatch'&&v.status==='ordered')next={...v,status:'in_transit',dispatchedAt:now};
   else if(type==='arrival'&&v.status==='in_transit'){if(now-v.dispatchedAt<u.travel)return fail('IN_TRANSIT');next={...v,status:'active',activeAt:now};}
   else if(type==='loss'&&['in_transit','active'].includes(v.status))next={...v,status:'lost',endedAt:now};
   else if(type==='withdraw'&&v.status==='active')next={...v,status:'withdrawn',endedAt:now};
   else return fail('ILLEGAL_TRANSITION');
+  if(this.#personnel){const p=this.#personnel.kitEvent(snap.records,id,type,outcomes);if(!p.ok)return p;return this.#commitPersonnel(type+':'+id,snap,{...p.changes,[key(id)]:next});}
   return this.#apply(type+':'+id,['clock',key(id)],[key(id)],tx=>tx.write(key(id),next),snap);
  }
+ // Personnel uses the same store as kits and accounts, not a second ledger.
+ #commitPersonnel(id,snap,changes){const keys=Object.keys(changes);return this.#apply(id,Object.keys(snap.records),keys,tx=>{for(const k of keys)tx.write(k,changes[k]);},snap);}
+ personnel(){return this.#personnel?this.#personnel.view(this.snapshot().records):[];}
+ // Trusted host events: location/medical facility/physical transport checks belong to adapters.
+ personEvent(side,id,revision,type,args={}){if(!this.#personnel)return fail('PERSONNEL_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const p=this.#personnel.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel(type+':'+id,snap,p.changes):p;}
  // Commands from both sides have disjoint writes. Each side preserves FIFO;
  // recompute each intent on fresh state, never retry a rejected request implicitly.
  batch(commands,{reverseSides=false}={}){
