@@ -1,6 +1,7 @@
 'use strict';
 const {VersionedStore}=require('./versioned_store');
 const {PersonnelDomain}=require('./personnel');
+const {ensureIdentities}=require('./person_identity');
 const SIDES=['US','VDV'];
 const STATES=['reserve','ordered','in_transit','active','withdrawn','lost'];
 const DELAY={infantry:20,team:25,vehicle:30,air:45};
@@ -58,7 +59,7 @@ function validate(m){
 class FormationLedger{
  #m;#defs;#store;#personnel;
  constructor(manifest){
-  this.#m=freeze(copy(manifest));validate(this.#m);this.#defs=new Map(this.#m.units.map(u=>[u.id,u]));
+  this.#m=freeze(ensureIdentities(copy(manifest)));validate(this.#m);this.#defs=new Map(this.#m.units.map(u=>[u.id,u]));
   const r={clock:{second:0}};
   for(const s of SIDES)r[acc(s)]={rp:this.#m.accounts[s],income:0,spent:0,refund:0,overflow:0};
   for(const u of this.#m.units)r[key(u.id)]={status:u.initial,revision:0,orderedAt:null,dispatchedAt:null,activeAt:u.initial==='active'?0:null,endedAt:null};

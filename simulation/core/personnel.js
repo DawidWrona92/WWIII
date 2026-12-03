@@ -1,4 +1,5 @@
 'use strict';
+const {ensureIdentities,rankLabel}=require('./person_identity');
 // AW-03: pure planning for the same VersionedStore as FormationLedger.
 const SIDES=['US','VDV'];
 const STATES=['assigned','available','transit','detached','wounded','treatment','dead','withdrawn'];
@@ -22,7 +23,7 @@ function withPersonnel(manifest,data){
   const air=slots.some(s=>own.has(s.unit)&&s.qualification.startsWith('air:'));
   if(air)for(let i=0;i<pilots;i++)people.push({id:side+':pilot-reserve:'+String(i+1).padStart(3,'0'),side,qualifications:['air:Pilot','air:Copilot'],initialSlot:null});
  }
- m.personnel={schema:1,reinforceCost:18,travel:20,treatmentSeconds:60,slots,people};return m;
+ m.personnel={schema:1,reinforceCost:18,travel:20,treatmentSeconds:60,slots,people};return ensureIdentities(m);
 }
 class PersonnelDomain{
  constructor(m){
@@ -51,7 +52,7 @@ class PersonnelDomain{
   for(const k of keys)if(k.startsWith('person:')){const x=a[k],y=b[k];if(!x||!y||!allowed[x.status].includes(y.status)||y.revision!==x.revision+1||y.since!==b.clock.second||y.xp<x.xp||((x.status!=='assigned'||y.status!=='assigned')&&y.xp!==x.xp))return false;}
   return true;
  }
- view(r){return [...this.people.values()].map(d=>({...d,...r[pk(d.id)]}));}
+ view(r){return [...this.people.values()].map(d=>({...d,rankLabel:rankLabel(d.side,d.rank),...r[pk(d.id)]}));}
  assigned(r,id){return this.view(r).filter(p=>p.status==='assigned'&&this.slots.get(p.slot)?.unit===id);}
  occupancy(r,slot,except=null){return this.view(r).some(p=>p.id!==except&&p.slot===slot&&['assigned','transit'].includes(p.status));}
  kitEvent(r,id,type,outcomes){const members=this.assigned(r,id),changes={};
