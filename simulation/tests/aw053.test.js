@@ -31,3 +31,6 @@ return {vehicles:ids.size,covered:mapped.size,required:required.length};
 const mutations=[c=>c.vehicles.push(c.vehicles[0]),c=>c.vehicles[0].quantity=1,c=>c.vehicles[0].combatReady=true,c=>c.vehicles.find(v=>v.id==="su_bmd2").decision="admit",c=>c.vehicles.find(v=>v.id==="su_bmd1p").decision="admit",c=>c.vehicles[0].sourceIds=["missing"],c=>c.vehicles[0].origin="CS22",c=>c.vehicles.find(v=>v.id==="us_uh60_c2").poolId="su_mi8",c=>c.vehicles.splice(c.vehicles.findIndex(v=>v.id==="us_oh58a"),1)];
 const result=validate(catalog,scenario,policy,fixture);for(const mutate of mutations){const x=JSON.parse(JSON.stringify(catalog));mutate(x);assert.throws(()=>validate(x,scenario,policy,fixture));}
 console.log('PASS vehicle catalogue',result,'negative cases',mutations.length);
+
+const {buildCatalog,vehicleDesignScope}=require('../design/compile1985');
+const scope=vehicleDesignScope(catalog);assert.equal(scope.primaryIds.length,24);assert.equal(scope.deferredIds.length,11);assert.deepEqual(buildCatalog().vehicleDesignScope,scope);for(const id of scope.primaryIds)assert(['USA','USSR'].includes(catalog.vehicles.find(v=>v.id===id).faction));for(const id of scope.deferredIds)assert(['CSLA','ALPINE'].includes(catalog.vehicles.find(v=>v.id===id).faction));console.log('PASS AW-06 vehicle design scope');

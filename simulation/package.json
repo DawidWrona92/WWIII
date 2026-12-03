@@ -1,13 +1,15 @@
 {
   "name": "alpenfront-domain",
-  "version": "0.9.0-aw051",
+  "version": "0.9.0-aw053",
   "private": true,
   "scripts": {
     "build": "node design/compile1985.js",
     "generate:scenario": "node design/compile1985.js",
     "generate:aw04-reference": "node design/compile.js",
-    "test": "node tests/formation.test.js && node tests/personnel.test.js && node tests/identity.test.js && node tests/aw04.test.js && node tests/aw051.test.js",
+    "test": "node tests/formation.test.js && node tests/personnel.test.js && node tests/identity.test.js && node tests/aw04.test.js && node tests/aw051.test.js && node tests/aw05.test.js && node tests/aw053.test.js",
     "test:smoke": "node tests/aw02_smoke.js && node tests/aw03_smoke.js && node tests/aw03_identity_smoke.js"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }
