@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "status": "fictional_game_design_pending_AW05_AW06_AW08",
+  "scales": ["company", "reinforced", "battalion"],
+  "groups": ["command", "line", "support", "service", "aviation", "attached"],
+  "columns": ["group", "card", "additional_counts_by_scale", "additional_start_by_scale", "unlock_override_seconds"],
+  "US": {
+    "label": "101st Airborne — Air Mobile Task Force",
+    "entries": [
+      ["command","us_cmd",[1,1,1],[1,0,0],0],
+      ["line","us_rifle",[4,5,8],[2,1,1],0],
+      ["line","us_assault",[1,2,3],[0,0,0],null],
+      ["line","us_scout",[1,1,2],[1,0,0],0],
+      ["support","us_mg",[1,2,3],[1,0,0],0],
+      ["support","us_sniper",[0,1,1],[0,0,0],null],
+      ["support","us_dragon",[1,2,3],[0,0,0],null],
+      ["support","us_tow",[0,1,2],[0,0,0],null],
+      ["support","us_aa",[1,1,2],[0,0,0],0],
+      ["support","us_mortar",[1,1,2],[0,0,0],null],
+      ["service","us_engineer",[1,1,2],[1,0,0],0],
+      ["service","us_medic",[1,1,2],[0,0,0],0],
+      ["service","us_jeep",[1,2,2],[0,0,0],0],
+      ["service","us_supply",[2,2,3],[1,0,1],0],
+      ["attached","us_m113",[0,1,2],[0,0,0],null],
+      ["attached","us_towcar",[0,1,1],[0,0,0],null],
+      ["support","us_art",[0,1,2],[0,0,0],null],
+      ["aviation","us_transport",[2,2,3],[1,0,0],0],
+      ["aviation","us_cobra",[1,1,2],[0,0,0],null],
+      ["aviation","us_kiowa",[1,1,1],[0,0,0],0]
+    ],
+    "pending": [
+      ["command","us_c2_air",[1,0,1],"mobilne dowodzenie, przyjmowanie istniejących dostaw"],
+      ["aviation","us_heavy_lift",[1,1,1],"ciężka logistyka lotnicza (CH-47, wariant do audytu)"],
+      ["aviation","us_medevac_air",[1,0,1],"ewakuacja medyczna, nie punktowanie Extraction"]
+    ],
+    "reservePools": [
+      ["infantry",[8,8,14],["infantry:Rifle","infantry:Scout","infantry:Grenadier","infantry:MG"]],
+      ["command",[2,2,3],["infantry:SL","infantry:Officer","infantry:Radio","infantry:NCO"]],
+      ["support",[3,4,7],["team:Gunner","team:Assistant","team:Ammo","team:Loader"]],
+      ["service",[3,4,7],["vehicle:Driver","vehicle:Assistant","infantry:Medic","infantry:Engineer"]],
+      ["aviation",[3,3,4],["air:Pilot","air:Copilot","air:Crew chief","air:Observer","air:Gunner"]]
+    ],
+    "supportBudget": {"air":[2,4,6],"airSupply":[2,4,6],"externalIndirect":[1,2,3]}
+  },
+  "VDV": {
+    "label": "VDV — Mechanized Task Force",
+    "entries": [
+      ["command","vdv_cmd",[1,1,1],[1,0,0],0],
+      ["line","vdv_rifle",[5,6,9],[2,1,1],0],
+      ["line","vdv_assault",[1,2,3],[0,0,0],null],
+      ["line","vdv_scout",[1,1,2],[1,0,0],0],
+      ["support","vdv_mg",[1,2,3],[1,0,0],0],
+      ["support","vdv_sniper",[0,1,1],[0,0,0],null],
+      ["support","vdv_fagot",[1,2,3],[0,0,0],null],
+      ["support","vdv_aa",[2,2,3],[0,0,0],0],
+      ["support","vdv_mortar",[1,1,2],[0,0,0],null],
+      ["service","vdv_engineer",[1,1,2],[1,0,0],0],
+      ["service","vdv_medic",[1,1,2],[0,0,0],0],
+      ["service","vdv_uaz",[2,2,3],[0,0,0],0],
+      ["service","vdv_supply",[2,2,3],[1,0,1],0],
+      ["line","vdv_bmd1",[2,3,5],[1,1,0],0],
+      ["line","vdv_bmd2",[0,1,2],[0,0,0],null],
+      ["line","vdv_btrd",[1,2,3],[0,0,0],0],
+      ["support","vdv_btrrd",[0,1,2],[0,0,0],null],
+      ["support","vdv_zu",[1,1,2],[0,0,0],null],
+      ["support","vdv_nona",[1,1,2],[0,0,0],null],
+      ["attached","vdv_mi8",[1,1,1],[0,0,0],0],
+      ["attached","vdv_mi24",[0,1,1],[0,0,0],null]
+    ],
+    "pending": [
+      ["command","vdv_c2_vehicle",[1,0,1],"opancerzone dowodzenie (BMD-1K do audytu)"],
+      ["service","vdv_armored_supply",[1,1,2],"opancerzona dostawa zaopatrzenia"],
+      ["service","vdv_recovery",[1,0,1],"obsługa techniczna i naprawy"],
+      ["service","vdv_uaz_medic",[1,0,1],"naziemna ewakuacja medyczna"],
+      ["service","vdv_uaz_recon",[0,1,1],"lekka platforma rozpoznawcza"],
+      ["support","vdv_mobile_aa",[1,1,2],"mobilna OPL, platforma i data do audytu"]
+    ],
+    "reservePools": [
+      ["infantry",[9,9,15],["infantry:Rifle","infantry:Scout","infantry:Grenadier","infantry:MG"]],
+      ["command",[2,2,4],["infantry:SL","infantry:Officer","infantry:Radio","infantry:NCO"]],
+      ["support",[4,5,8],["team:Assistant","team:Ammo","team:Gunner","team:Loader"]],
+      ["service",[5,6,10],["vehicle:Driver","vehicle:Gunner","vehicle:Assistant","infantry:Medic","infantry:Sapper"]],
+      ["aviation",[2,2,3],["air:Pilot","air:Copilot","air:Crew chief","air:Gunner"]]
+    ],
+    "supportBudget": {"air":[1,2,3],"airSupply":[1,2,3],"externalIndirect":[1,2,3]}
+  },
+  "excludedLegacy": ["us_fieldgun", "vdv_fieldgun"],
+  "optionalExternalNotIncluded": ["heavy_mobile_aa", "additional_aircraft"]
+}

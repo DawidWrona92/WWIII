@@ -1,0 +1,49 @@
+# ALPENFRONT v0.9 — aktualny status roadmapy
+
+2026-12-03. Numeracja 40 punktów z rozszerzonego planu Asymmetric Warfare zastępuje wcześniejszą dziesięciopunktową roadmapę. Status domenowy nie jest zatwierdzeniem integracji ani balansu.
+
+| ID | Etap | Stan |
+|---|---|---|
+| AW-00 | Zabezpieczenie referencji | Archiwizacja wykonana; późniejsza kwalifikacja AW-01E odtworzyła D |
+| AW-01 | Neutralność techniczna | Kwalifikacja LAB zaliczona; pełna migracja i integracja otwarte |
+| AW-02 | Skończone zgrupowania | Moduł domenowy zaliczony |
+| AW-03 | Odwody i rezerwy osobowe | Moduł domenowy zaliczony |
+| AW-03.1 | Imiona, nazwiska i stopnie | Moduł domenowy zaliczony |
+| AW-04 | Reorganizacja struktur frakcji | Wstępny projekt i projekcja domenowa zaliczone; audyt i komplet kart otwarte |
+| AW-05 | Audyt historyczny wyposażenia | Następny |
+| AW-06 | Audyt istniejących i nowych jednostek | Otwarte |
+| AW-07 | Mobilne dowództwa | Otwarte |
+| AW-08 | Ekonomia i zakupy | Otwarte: skala dochodu i czasu gry |
+| AW-09 | Asymetryczna logistyka | Otwarte |
+| AW-10 | Transport i wsparcie lotnicze | Otwarte |
+| AW-11 | Pojazdy i OPL VDV | Otwarte |
+| AW-12 | Medycyna i ewakuacja | Otwarte |
+| AW-13 | Doświadczenie, uzupełnienia i załogi | Otwarte |
+| AW-14 | Wsparcie spoza mapy | Otwarte |
+| AW-15 | Extraction | Otwarte |
+| AW-16 | Conquer | Otwarte |
+| AW-17 | Waldpass | Otwarte |
+| AW-18 | Eisenbrück | Otwarte |
+| AW-19 | LAB | Otwarte |
+| AW-20 | Wspólny rdzeń AI | Otwarte |
+| AW-21 | AI USA | Otwarte |
+| AW-22 | AI VDV | Otwarte |
+| AW-23 | Osobowości i kompetencje AI | Otwarte |
+| AW-24 | Testy scenariuszowe jednostek | Otwarte |
+| AW-25 | Testy neutralności | Otwarte |
+| AW-26 | Testy ekonomii i logistyki | Otwarte |
+| AW-27 | Testy mechanik | Otwarte |
+| AW-28 | Macierz doktryn AI | Otwarte |
+| AW-29 | Strategie dominujące | Otwarte |
+| AW-30 | Jednostki nieprzydatne | Otwarte |
+| AW-31 | Kalibracja rzeczywistych luk | Otwarte |
+| AW-32 | Niezależna walidacja | Otwarte |
+| AW-33 | Modularność i determinizm | Otwarte |
+| AW-34 | Skonsolidowany GDD | Otwarte |
+| AW-35 | Simulation Lab v0.9 | Otwarte |
+| AW-36 | Weryfikacja historyczna i prawna | Otwarte |
+| AW-37 | Greybox 3D | Otwarte |
+| AW-38 | Playtesty ludzi | Otwarte |
+| AW-39 | Przegląd gotowości | Otwarte |
+
+Po każdym etapie: implementacja lub plan zgodnie z zakresem, testy, raport, changelog, aktualizacja roadmapy, commit i weryfikacja ref. Wcześniejsze pełne źródła legacy w archiwach pozostają zadaniem migracji; nie uznawać niepełnego repo za pełny build całego symulatora.
