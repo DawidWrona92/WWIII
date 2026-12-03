@@ -1,0 +1,855 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "settingYear": 1985,
+  "scope": "card-level historical screening, not verified historical TOE",
+  "policy": {
+    "noStatChanges": true,
+    "noNewExecutableCards": true,
+    "scenarioMonth": "unspecified; conservative baseline, conditional early equipment",
+    "pendingGate": "AW-06 plus unresolved evidence and implementation",
+    "sourcesAreNotAssetLicenses": true
+  },
+  "sources": {
+    "armyStructure": [
+      "primary",
+      "US Army CMH, The Army of Excellence, pp.77–78",
+      "https://history.army.mil/portals/143/Images/Publications/catalog/69-4-1.pdf"
+    ],
+    "blackhawk": [
+      "official",
+      "US Army, 40 years of aviation service: The Black Hawk helicopter",
+      "https://www.army.mil/article/213155/40_years_of_aviation_service_the_black_hawk_helicopter"
+    ],
+    "aviation": [
+      "official",
+      "US Army Aviation history",
+      "https://home.army.mil/rucker/history"
+    ],
+    "chinook": [
+      "secondary",
+      "159th Aviation Battalion lineage, CH-47D conversion 1983–86",
+      "https://www.globalsecurity.orgwww.globalsecurity.org/military/agency/army/7-101avn.htm"
+    ],
+    "chinookMuseum": [
+      "museum",
+      "Combat Air Museum, Boeing CH-47D",
+      "https://combatairmuseum.org/aircraft/boeingchinook.html"
+    ],
+    "medevac": [
+      "official",
+      "AMEDD Center of History and Heritage, MSC history chapter 12",
+      "https://achh.army.mil/history/book-historyofusarmymsc-chapter12/"
+    ],
+    "c2": [
+      "official",
+      "US Army ODIN, Black Hawk variant family; not proof of 1985 C2 equipment",
+      "https://odin.t2com.army.mil/WEG/Asset/55b3c2f25e937237b37628305ba31f9c"
+    ],
+    "rifle": [
+      "primary_mirror",
+      "TM 9-1005-249-10, February 1985, historical manual",
+      "https://djvu.online/file/scMHzYRR7mQMv"
+    ],
+    "squad": [
+      "secondary",
+      "Battle Order, US Army rifle squad historical overview",
+      "https://www.battleorder.org/post/u-s-army-rifle-squad-1918-2020"
+    ],
+    "m60": [
+      "official",
+      "US Army Ordnance Corps, M60 history",
+      "https://goordnance.army.mil/history/M60Development.html"
+    ],
+    "sniper": [
+      "secondary",
+      "FAS, M21/M24 chronology",
+      "https://man.fas.org/dod-101/sys/land/docs/m14.htm"
+    ],
+    "dragon": [
+      "official",
+      "Redstone Arsenal, DRAGON history",
+      "https://history.redstone.army.mil/miss-dragon.html"
+    ],
+    "tow": [
+      "official",
+      "Redstone Arsenal, TOW history",
+      "https://history.redstone.army.mil/miss-tow.html"
+    ],
+    "stinger": [
+      "official",
+      "Redstone Arsenal, STINGER history",
+      "https://history.redstone.army.mil/miss-stingeravenger.html"
+    ],
+    "mortar": [
+      "secondary",
+      "M224 chronology",
+      "https://weaponsystems.net/system/171-60mm%20M224"
+    ],
+    "m151": [
+      "museum",
+      "US Army Transportation Museum, M151A2",
+      "https://transportation.army.mil/museum/AOTM/2020/jul_2020.html"
+    ],
+    "usVehicles": [
+      "secondary",
+      "Army Materiel Command equipment retrospective",
+      "https://www.defensemedianetwork.com/stories/u-s-army-materiel-command-50-years-of-ammo-and-weapons-systems/3/"
+    ],
+    "m102": [
+      "official",
+      "US Army, M102 development history",
+      "https://www.army.mil/article/282367/supporting_fire_stabilizing_firepower_in_a_swamp"
+    ],
+    "kiowa": [
+      "official",
+      "US Army, last Kiowa A model",
+      "https://www.army.mil/article/197102/fort_ruckers_last_kiowa_a_model_flies_to_new_mission_in_indiana"
+    ],
+    "sovietOrg": [
+      "retrospective_primary_mirror",
+      "FM 100-2-3, 1991; retrospective organizational comparison ONLY",
+      "https://pdfcoffee.com/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-6-june-1991-pdf-free.html"
+    ],
+    "sovietSmall": [
+      "secondary",
+      "Armory Atlas, Soviet catalogue chronology, lower confidence",
+      "https://armoryatlas.org/en/countries/soviet-union"
+    ],
+    "bmd1": [
+      "official",
+      "US Army ODIN, BMD family",
+      "https://odin.t2com.army.mil/WEG/Asset/7f2e9dd3ec2de0cad0ee5dd1d9574b8f"
+    ],
+    "bmd2": [
+      "official",
+      "US Army ODIN, BMD-2 introduced 1985",
+      "https://odin.t2com.army.mil/WEG/Asset/ffe2837b4c03ff3bb6860fdd342bf0fc"
+    ],
+    "btr": [
+      "official",
+      "US Army ODIN, BTR-D introduced 1974",
+      "https://odin.t2com.army.mil/WEG/Asset/4c664f7c3b53fc81f1af53bbeedd4e1f"
+    ],
+    "btrVariants": [
+      "official",
+      "US Army ODIN, BTR-D family variants",
+      "https://odin.t2com.army.mil/WEG/Asset/5a4e67ad671fa301635079b756477607"
+    ],
+    "robot": [
+      "secondary",
+      "BTR-RD chronology; sources disagree on precise year",
+      "https://weaponsystems.net/system/1017-BTR-RD%20Robot"
+    ],
+    "btrzd": [
+      "secondary",
+      "BTR-ZD chronology",
+      "https://weaponsystems.net/system/64-BTR-ZD%20%22Skrezhet%22"
+    ],
+    "brem": [
+      "official",
+      "US Army ODIN, BREM-D (1989)",
+      "https://odin.t2com.army.mil/WEG/Asset/BREM-D_Russian_Armored_Maintenance-Recovery_Vehicle/1000"
+    ],
+    "nona": [
+      "official",
+      "US Army ODIN, BMD/2S9 family; public appearance May 1985",
+      "https://odin.t2com.army.mil/WEG/Asset/b1447072e14ed6b9d1ebd84a63a19845"
+    ],
+    "uaz": [
+      "official",
+      "US Army ODIN, UAZ-452A family",
+      "https://odin.t2com.army.mil/WEG/Asset/UAZ-452A_Russian_4x4_Ambulance"
+    ],
+    "uaz469": [
+      "secondary",
+      "GAZ/UAZ historical account",
+      "https://www.gaz69.org/gaz/HistoryEN.html"
+    ],
+    "gaz": [
+      "official",
+      "US Army ODIN, GAZ-66",
+      "https://odin.t2com.army.mil/WEG/Asset/GAZ-66_Russian_4x4_Light_Utility_Truck"
+    ],
+    "zu": [
+      "secondary",
+      "Magnum-X, radzieckie działa przeciwlotnicze",
+      "https://dtd-pfsbo-slc-ppl-dsp-eu-west-1.prod.bo.tim.aws.europoltech.magnum-x.pl/artykul/radzieckie-dziala-holowane-19451990-czesc-3-armaty-przeciwlotnicze"
+    ],
+    "strela": [
+      "secondary",
+      "9K34 Strela-3 chronology",
+      "https://weaponsystems.net/system/763-9K34%2BStrela-3"
+    ],
+    "mi8": [
+      "museum",
+      "Russian museum collection, Mi-8T",
+      "https://ar.culture.ru/en/subject/voenno-transportnyy-vertolyot-mi-8t"
+    ],
+    "mi24": [
+      "secondary",
+      "Historical airframe record, Mi-24D delivered 1978",
+      "https://www.helicopter-database.de/data-aircraft-history.php?MainType=MIL24ED&cn=B4001"
+    ],
+    "a10": [
+      "official",
+      "USAF fact sheet, A-10A operational 1977",
+      "https://www.holloman.af.mil/About/Fact-Sheets/Display/Article/164232/a-10-thunderbolt-ii/"
+    ],
+    "ranksUS": [
+      "secondary",
+      "US enlisted titles of grade, chronology",
+      "https://www.ncohistory.com/documents/Enlisted_rank_1958-2011.pdf"
+    ],
+    "ranksVDV": [
+      "secondary",
+      "Soviet ranks historical overview",
+      "https://en.wikipedia.org/wiki/Military_ranks_of_the_Soviet_Union_%281955%E2%80%931991%29"
+    ]
+  },
+  "rows": [
+    {
+      "id": "us_rifle",
+      "decision": "retain",
+      "label": "M16A1 rifle squad",
+      "evidence": "period_platform",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "rifle",
+        "squad"
+      ],
+      "note": "Drużyna gry, nie zatwierdzony etat; skontrolować rozdział ról w AW-06."
+    },
+    {
+      "id": "us_scout",
+      "decision": "retain",
+      "label": "Scout Team",
+      "evidence": "role_only",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "armyStructure",
+        "rifle"
+      ],
+      "note": "Rola zbiorcza; skład do audytu."
+    },
+    {
+      "id": "us_assault",
+      "decision": "rename",
+      "label": "Reinforced Rifle Detachment",
+      "evidence": "role_only",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "rifle",
+        "squad"
+      ],
+      "note": "Nie odrębna historyczna jednostka szturmowa; konfiguracja projektowa."
+    },
+    {
+      "id": "us_mg",
+      "decision": "retain",
+      "label": "M60 Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "m60"
+      ],
+      "note": "Obsada i przydział szczegółowy otwarte."
+    },
+    {
+      "id": "us_sniper",
+      "decision": "rename",
+      "label": "M21 Marksman Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "sniper"
+      ],
+      "note": "M21 zamiast późniejszego M24; szczegółowy przydział niepotwierdzony."
+    },
+    {
+      "id": "us_dragon",
+      "decision": "retain",
+      "label": "Dragon Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "dragon"
+      ],
+      "note": "Podstawowa wersja epoki; nie późniejsze modernizacje."
+    },
+    {
+      "id": "us_tow",
+      "decision": "retain",
+      "label": "TOW Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "tow"
+      ],
+      "note": "Wariant i sposób transportu do AW-06."
+    },
+    {
+      "id": "us_aa",
+      "decision": "rename",
+      "label": "Stinger Basic Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "stinger"
+      ],
+      "note": "Podstawowy model z epoki; nie późniejsze modernizacje."
+    },
+    {
+      "id": "us_mortar",
+      "decision": "retain",
+      "label": "M224 Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "mortar"
+      ],
+      "note": "Chronologia potwierdzona źródłem wtórnym."
+    },
+    {
+      "id": "us_engineer",
+      "decision": "retain",
+      "label": "Engineer Detachment",
+      "evidence": "role_only",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "armyStructure"
+      ],
+      "note": "Konfiguracja rozgrywki."
+    },
+    {
+      "id": "us_medic",
+      "decision": "retain",
+      "label": "Aid Team",
+      "evidence": "role_only",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "medevac"
+      ],
+      "note": "Obsada i wyposażenie niezatwierdzone."
+    },
+    {
+      "id": "us_cmd",
+      "decision": "retain",
+      "label": "Command Group",
+      "evidence": "role_only",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "armyStructure"
+      ],
+      "note": "Abstrakcja dowództwa gry."
+    },
+    {
+      "id": "us_jeep",
+      "decision": "rename",
+      "label": "M151A2 MUTT",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "m151"
+      ],
+      "note": "Wariant produkowany w epoce."
+    },
+    {
+      "id": "us_supply",
+      "decision": "retain",
+      "label": "M35 Supply Truck",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "usVehicles"
+      ],
+      "note": "Wspólny fundament logistyczny, nie dowód konkretnego przydziału."
+    },
+    {
+      "id": "us_m113",
+      "decision": "retain",
+      "label": "M113A2 (attached)",
+      "evidence": "period_platform",
+      "allocation": "external_attachment",
+      "sourceIds": [
+        "usVehicles"
+      ],
+      "note": "Wyłącznie jawny przydział zewnętrzny; nie organiczny pojazd piechoty 101."
+    },
+    {
+      "id": "us_towcar",
+      "decision": "rename",
+      "label": "M151A2 TOW (attached)",
+      "evidence": "configuration_unverified",
+      "allocation": "external_attachment",
+      "sourceIds": [
+        "m151",
+        "tow"
+      ],
+      "note": "Platforma i uzbrojenie istniały; konkretne połączenie/przydział do dalszego potwierdzenia."
+    },
+    {
+      "id": "us_art",
+      "decision": "retain",
+      "label": "M102 Battery Element",
+      "evidence": "period_platform",
+      "allocation": "division_attachment",
+      "sourceIds": [
+        "m102"
+      ],
+      "note": "Nie utożsamiać karty z pełną baterią."
+    },
+    {
+      "id": "us_transport",
+      "decision": "retain",
+      "label": "UH-60A Black Hawk",
+      "evidence": "formation_confirmed",
+      "allocation": "division_attachment",
+      "sourceIds": [
+        "blackhawk"
+      ],
+      "note": "Potwierdzony typ w 101; liczby i przypisanie do zgrupowania fikcyjne."
+    },
+    {
+      "id": "us_cobra",
+      "decision": "retain",
+      "label": "AH-1S Cobra",
+      "evidence": "period_platform",
+      "allocation": "division_attachment",
+      "sourceIds": [
+        "tow",
+        "aviation"
+      ],
+      "note": "Oznaczenie zgodne z epoką; dokładny podwariant i wyposażenie do AW-06."
+    },
+    {
+      "id": "us_kiowa",
+      "decision": "retain",
+      "label": "OH-58A Kiowa",
+      "evidence": "period_platform",
+      "allocation": "division_attachment",
+      "sourceIds": [
+        "kiowa"
+      ],
+      "note": "Nie OH-58D Kiowa Warrior."
+    },
+    {
+      "id": "vdv_rifle",
+      "decision": "retain",
+      "label": "Desantniki",
+      "evidence": "role_only",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "sovietOrg",
+        "sovietSmall"
+      ],
+      "note": "Późniejsze źródło organizacyjne nie potwierdza etatu 1985."
+    },
+    {
+      "id": "vdv_scout",
+      "decision": "retain",
+      "label": "Razvedka",
+      "evidence": "role_only",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "sovietOrg"
+      ],
+      "note": "Rola rozgrywki; obsada otwarta."
+    },
+    {
+      "id": "vdv_assault",
+      "decision": "rename",
+      "label": "Reinforced Desantniki Detachment",
+      "evidence": "role_only",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "sovietOrg"
+      ],
+      "note": "Nie odrębny historyczny etat."
+    },
+    {
+      "id": "vdv_mg",
+      "decision": "retain",
+      "label": "PKM Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "sovietSmall"
+      ],
+      "note": "Dokładny przydział niepotwierdzony; źródło wtórne."
+    },
+    {
+      "id": "vdv_sniper",
+      "decision": "retain",
+      "label": "SVD Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "sovietSmall"
+      ],
+      "note": "Zespół jako abstrakcja gry."
+    },
+    {
+      "id": "vdv_fagot",
+      "decision": "retain",
+      "label": "Fagot Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "bmd1",
+        "btrVariants",
+        "robot"
+      ],
+      "note": "Przydział pieszy i konkretny wariant pozostają otwarte."
+    },
+    {
+      "id": "vdv_aa",
+      "decision": "retain",
+      "label": "Strela-3 Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "strela"
+      ],
+      "note": "Nie mylić z pojazdem Strela-10; źródło chronologii wtórne."
+    },
+    {
+      "id": "vdv_mortar",
+      "decision": "retain",
+      "label": "82 mm Mortar Team",
+      "evidence": "role_only",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "sovietOrg"
+      ],
+      "note": "Model i przydział z 1985 wymagają dalszego źródła."
+    },
+    {
+      "id": "vdv_engineer",
+      "decision": "retain",
+      "label": "Sapper Detachment",
+      "evidence": "role_only",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "sovietOrg"
+      ],
+      "note": "Konfiguracja gry."
+    },
+    {
+      "id": "vdv_medic",
+      "decision": "retain",
+      "label": "Medical Team",
+      "evidence": "role_only",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "sovietOrg",
+        "uaz"
+      ],
+      "note": "Obsada i dokładne wyposażenie otwarte."
+    },
+    {
+      "id": "vdv_cmd",
+      "decision": "retain",
+      "label": "Command Group",
+      "evidence": "role_only",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "sovietOrg"
+      ],
+      "note": "Konfiguracja gry."
+    },
+    {
+      "id": "vdv_uaz",
+      "decision": "retain",
+      "label": "UAZ-469",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "uaz469"
+      ],
+      "note": "Źródło wtórne; konfiguracja do AW-06."
+    },
+    {
+      "id": "vdv_supply",
+      "decision": "retain",
+      "label": "GAZ-66 Supply Truck",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "gaz"
+      ],
+      "note": "Wspólny fundament logistyczny."
+    },
+    {
+      "id": "vdv_bmd1",
+      "decision": "retain",
+      "label": "BMD-1P",
+      "evidence": "period_platform",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "bmd1"
+      ],
+      "note": "Chronologia przed 1985; dokładny wariant i przydział otwarte."
+    },
+    {
+      "id": "vdv_bmd2",
+      "decision": "restricted",
+      "label": "BMD-2 (early, 1985)",
+      "evidence": "early_1985",
+      "allocation": "limited_attachment",
+      "sourceIds": [
+        "bmd2"
+      ],
+      "note": "Rok wprowadzenia, brak dowodu konkretnego egzemplarza w fikcyjnej formacji; dostępność zależna od daty scenariusza."
+    },
+    {
+      "id": "vdv_btrd",
+      "decision": "retain",
+      "label": "BTR-D",
+      "evidence": "period_platform",
+      "allocation": "formation_composite",
+      "sourceIds": [
+        "btr"
+      ],
+      "note": "Obsada w fixture wymaga weryfikacji."
+    },
+    {
+      "id": "vdv_btrrd",
+      "decision": "retain",
+      "label": "BTR-RD Robot",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "btrVariants",
+        "robot"
+      ],
+      "note": "Daty 1981/1983 różnią się między źródłami; oba przed 1985."
+    },
+    {
+      "id": "vdv_zu",
+      "decision": "retain",
+      "label": "ZU-23-2 Team",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "zu"
+      ],
+      "note": "Karta holowana; źródło wtórne."
+    },
+    {
+      "id": "vdv_nona",
+      "decision": "retain",
+      "label": "2S9 Nona-S",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "nona"
+      ],
+      "note": "Wersja podstawowa, nie późniejsze 2S9-1M; przydział do gry nie jest etatem."
+    },
+    {
+      "id": "vdv_mi8",
+      "decision": "retain",
+      "label": "Mi-8T (attached)",
+      "evidence": "period_platform",
+      "allocation": "external_attachment",
+      "sourceIds": [
+        "mi8"
+      ],
+      "note": "Lotnictwo przydzielone, nie własność batalionu VDV."
+    },
+    {
+      "id": "vdv_mi24",
+      "decision": "retain",
+      "label": "Mi-24D (attached)",
+      "evidence": "period_platform",
+      "allocation": "external_attachment",
+      "sourceIds": [
+        "mi24"
+      ],
+      "note": "Lotnictwo przydzielone; historyczny egzemplarz źródłowy, nie dowód przydziału."
+    },
+    {
+      "id": "us_fieldgun",
+      "decision": "exclude",
+      "label": "Fictional field gun",
+      "evidence": "fictional_unidentified",
+      "allocation": "excluded",
+      "sourceIds": [],
+      "note": "Pozostaje w starej referencji, nie w katalogu v0.9."
+    },
+    {
+      "id": "vdv_fieldgun",
+      "decision": "exclude",
+      "label": "Fictional field gun",
+      "evidence": "fictional_unidentified",
+      "allocation": "excluded",
+      "sourceIds": [],
+      "note": "Pozostaje w starej referencji, nie w katalogu v0.9."
+    },
+    {
+      "id": "us_c2_air",
+      "decision": "candidate",
+      "label": "UH-60A — command mission configuration",
+      "evidence": "configuration_unverified",
+      "allocation": "division_attachment",
+      "sourceIds": [
+        "blackhawk",
+        "c2"
+      ],
+      "note": "Fikcyjna konfiguracja misji na platformie epoki; nie późniejszy dedykowany wariant. Mechanika mobilnego HQ to reguła gry."
+    },
+    {
+      "id": "us_heavy_lift",
+      "decision": "candidate",
+      "label": "CH-47C Chinook (baseline); CH-47D conditional",
+      "evidence": "period_platform",
+      "allocation": "division_attachment",
+      "sourceIds": [
+        "chinook",
+        "chinookMuseum"
+      ],
+      "note": "Trwała konwersja C/D; C jako konserwatywny wybór, D po potwierdzeniu daty i przydziału."
+    },
+    {
+      "id": "us_medevac_air",
+      "decision": "candidate",
+      "label": "UH-60A — aeromedical configuration",
+      "evidence": "period_platform",
+      "allocation": "division_attachment",
+      "sourceIds": [
+        "blackhawk",
+        "medevac"
+      ],
+      "note": "Konfiguracja medyczna UH-60A, nie UH-60Q/HH-60L/M; dokładny przydział do 101 niepotwierdzony."
+    },
+    {
+      "id": "vdv_c2_vehicle",
+      "decision": "candidate",
+      "label": "BMD-1K command variant",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "bmd1"
+      ],
+      "note": "Rodzina dowódcza istnieje; konkretny wariant i dostępność 1985 do potwierdzenia."
+    },
+    {
+      "id": "vdv_armored_supply",
+      "decision": "candidate",
+      "label": "BTR-D — cargo mission configuration",
+      "evidence": "configuration_unverified",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "btr",
+        "brem"
+      ],
+      "note": "Fikcyjna konfiguracja transportowa na platformie epoki; nie twierdzić, że konkretny BTR-DG był w tej jednostce."
+    },
+    {
+      "id": "vdv_recovery",
+      "decision": "candidate",
+      "label": "GAZ-66 — technical support team",
+      "evidence": "configuration_unverified",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "gaz",
+        "brem"
+      ],
+      "note": "Zastępuje propozycję BREM-D z 1989; robocza konfiguracja gry, nie dedykowany historyczny wóz ewakuacji."
+    },
+    {
+      "id": "vdv_uaz_medic",
+      "decision": "candidate",
+      "label": "UAZ-452A ambulance",
+      "evidence": "period_platform",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "uaz"
+      ],
+      "note": "Zamiast hipotetycznej sanitarki UAZ-469. Starszy wariant epoki."
+    },
+    {
+      "id": "vdv_uaz_recon",
+      "decision": "candidate",
+      "label": "UAZ-469 — reconnaissance transport",
+      "evidence": "configuration_unverified",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "uaz469"
+      ],
+      "note": "Konfiguracja rozgrywki, nie oddzielny fabryczny wariant."
+    },
+    {
+      "id": "vdv_mobile_aa",
+      "decision": "candidate",
+      "label": "BTR-ZD — air-defense team carrier",
+      "evidence": "early_1985",
+      "allocation": "support_allocation",
+      "sourceIds": [
+        "btrVariants",
+        "btrzd"
+      ],
+      "note": "Transport zespołów OPL, nie automatycznie działko na dachu; dostępność lokalna i konfiguracja 1985 do potwierdzenia."
+    }
+  ],
+  "additionalDecisions": [
+    {
+      "id": "A-10A",
+      "decision": "external_support_candidate",
+      "sources": [
+        "a10"
+      ],
+      "note": "USAF, nie organiczny sprzęt 101; przydział fikcyjny, AW-14."
+    },
+    {
+      "id": "AH-64A",
+      "decision": "hold",
+      "sources": [
+        "aviation"
+      ],
+      "note": "Nie dopuszczać do bazowej gry 1985 bez dowodu operacyjnej dostępności."
+    },
+    {
+      "id": "BREM-D",
+      "decision": "exclude",
+      "sources": [
+        "brem"
+      ],
+      "note": "1989."
+    },
+    {
+      "id": "heavy_mobile_aa",
+      "decision": "hold",
+      "sources": [],
+      "note": "Nie wybierać cięższego przydziału automatycznie; wymagany odrębny audyt."
+    },
+    {
+      "id": "US rank SPC",
+      "decision": "review_display",
+      "sources": [
+        "ranksUS",
+        "squad"
+      ],
+      "note": "Przejściowa nomenklatura Specialist Four/SP4 i Specialist; bez migracji stopni przed wyborem daty."
+    },
+    {
+      "id": "VDV ranks",
+      "decision": "review_display",
+      "sources": [
+        "ranksVDV"
+      ],
+      "note": "Rozważyć praporshchik, starshina i dodatkowe stopnie oficerskie; nie awansować automatycznie od XP."
+    }
+  ],
+  "deferred": [
+    "exact 1985 battalion TOE",
+    "all 31 legacy weapon profile variants (canonical full game-data not in repository)",
+    "all eight legacy support allocations (full source not in repository)",
+    "historical exact crew sizes and specialist qualifications",
+    "full aviation availability month",
+    "historical camouflage and insignia",
+    "multiethnic fictional Soviet names; no automatic rank change",
+    "AW-06 functional and pricing validation"
+  ]
+}
