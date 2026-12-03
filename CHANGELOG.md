@@ -1,9 +1,13 @@
 # Changelog ALPENFRONT
 
+## AW-05.1 — 2026-12-03
+- Ustalono kanon austriackiego drugiego frontu, pięć narodowości i siedem źródeł przydziałów.
+- Odzyskano dokładne game-data.json v0.8; 69 kart w rejestrze, 31 profili uzbrojenia i 8 przydziałów sklasyfikowanych.
+- Dodano kompilator scenariusza, bramki historyczne, osobny BMD-1, blokadę BMD-2 i rejestr komponentów AUT/ITA/CSK. Poprawiono metadane i dwa składy obsad, generator v2; brak zmian balansu.
+- 14/14 nowych testów, 82/82 poprzednich, trzy smoke PASS. Pełny historyczny etat, nowe karty i integracja walki nadal otwarte.
+
 ## AW-05 — 2026-12-03
-- Zaakceptowano AW-04; przeprowadzono historyczny przesiew 43 kart referencyjnych i 9 kandydatów.
-- BMD-2 warunkowy, BREM-D wykluczony, UAZ-452A i konfiguracje epoki jako kandydaci. Jawne rozróżnienie platformy, przydziału i fikcyjnej roli gry.
-- Dodano rejestr źródeł i decyzji oraz walidator kompletności. Bez zmian wykonawczych, cen, składów i balansu. Pełne etaty, szczegółowe uzbrojenie i przydziały pozostają otwarte.
+- Zaakceptowano AW-04; historyczny przesiew 43 kart i 9 kandydatów. Commit 7b4f7f9.
 
 ## AW-04 — 2026-12-03
 - Dodano kanoniczny plan trzech skal zgrupowań oraz rozłączne kandydatury nowych kart i budżety przydziałów.

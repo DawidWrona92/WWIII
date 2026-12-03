@@ -9,11 +9,11 @@ const SIDES=['US','VDV'];
 const TRAVEL={infantry:20,team:25,vehicle:30,air:45};
 const sum=(a,i)=>a.slice(0,i+1).reduce((x,y)=>x+y,0);
 const copy=x=>JSON.parse(JSON.stringify(x));
-function compile(scale,mode,seed=1985,design=plan){
+function compile(scale,mode,seed=1985,design=plan,source=fixture,sourceRosters=rosters){
  if(design.schema!==1||JSON.stringify(design.scales)!==JSON.stringify(plan.scales)||new Set(design.groups).size!==design.groups.length)throw Error('Invalid design schema');
- const i=design.scales.indexOf(scale),d=copy(fixture),c=d.match_config,rules=c.modes[mode];
+ const i=design.scales.indexOf(scale),d=copy(source),c=d.match_config,rules=c.modes[mode];
  if(i<0||!rules||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid scale/mode/seed');
- for(const u of d.units)u.roster=rosters.rosters[u.id].map(([role,count])=>({role,count}));
+ for(const u of d.units)u.roster=sourceRosters.rosters[u.id].map(([role,count])=>({role,count}));
  c.reserve_personnel=0;c.reserve_pilots=0;
  const m={schema:1,id:'aw04-'+scale+'-'+mode,classification:'fictional_unbalanced_projection',duration:rules.duration_s,rpCap:c.rp_cap,rpPerMinute:rules.rp_per_min,accounts:copy(c.rp_initial_by_faction),groups:[],units:[]};
  const pending=[],budget={},excluded=new Set(design.excludedLegacy),seen=new Set();

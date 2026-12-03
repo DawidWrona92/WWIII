@@ -32,7 +32,7 @@ class PersonnelDomain{
   for(const s of p.slots){if(!good(s.id)||this.slots.has(s.id)||!this.units.has(s.unit)||!good(s.role)||!good(s.qualification))throw Error('Invalid/duplicate slot');this.slots.set(s.id,s);this.byUnit.get(s.unit).push(s);}
   for(const u of m.units)if(this.byUnit.get(u.id).length!==u.billets)throw Error('Slot count mismatch');
   const occupied=new Set();for(const d of p.people){if(!good(d.id)||this.people.has(d.id)||!SIDES.includes(d.side)||!Array.isArray(d.qualifications)||!d.qualifications.length||d.qualifications.some(q=>!good(q))||new Set(d.qualifications).size!==d.qualifications.length)throw Error('Invalid/duplicate person');
-   if(d.initialSlot!==null){const s=this.slots.get(d.initialSlot);if(!s||occupied.has(s.id)||this.units.get(s.unit).side!==d.side||!d.qualifications.includes(s.qualification))throw Error('Invalid initial assignment');occupied.add(s.id);}
+   if(d.initialSlot!==null){const s=this.slots.get(d.initialSlot);if(!s||occupied.has(s.id)||this.units.get(s.unit).side!==d.side||(p.identityVersion===2&&this.units.get(s.unit).nation!==d.nation)||!d.qualifications.includes(s.qualification))throw Error('Invalid initial assignment');occupied.add(s.id);}
    this.people.set(d.id,d);
   }
   if(occupied.size!==this.slots.size)throw Error('Initial roster must be complete');
@@ -41,7 +41,7 @@ class PersonnelDomain{
  valid(r){
   const occupied=new Set(),counts=new Map();
   for(const d of this.people.values()){const v=r[pk(d.id)];if(!v||Object.keys(v).length!==5||!STATES.includes(v.status)||!int(v.xp)||!int(v.revision)||!int(v.since,0,r.clock.second))return false;
-   if(['assigned','transit'].includes(v.status)){const s=this.slots.get(v.slot);if(!s||occupied.has(s.id)||this.units.get(s.unit).side!==d.side||!d.qualifications.includes(s.qualification))return false;occupied.add(s.id);
+   if(['assigned','transit'].includes(v.status)){const s=this.slots.get(v.slot);if(!s||occupied.has(s.id)||this.units.get(s.unit).side!==d.side||(this.config.identityVersion===2&&this.units.get(s.unit).nation!==d.nation)||!d.qualifications.includes(s.qualification))return false;occupied.add(s.id);
     const k=r[kk(s.unit)];if(!k)return false;if(v.status==='assigned'){if(['lost','withdrawn'].includes(k.status))return false;counts.set(s.unit,(counts.get(s.unit)||0)+1);}else if(!['active','lost','withdrawn'].includes(k.status))return false;
    }else if(v.slot!==null)return false;
   }
@@ -52,7 +52,7 @@ class PersonnelDomain{
   for(const k of keys)if(k.startsWith('person:')){const x=a[k],y=b[k];if(!x||!y||!allowed[x.status].includes(y.status)||y.revision!==x.revision+1||y.since!==b.clock.second||y.xp<x.xp||((x.status!=='assigned'||y.status!=='assigned')&&y.xp!==x.xp))return false;}
   return true;
  }
- view(r){return [...this.people.values()].map(d=>({...d,rankLabel:rankLabel(d.side,d.rank),...r[pk(d.id)]}));}
+ view(r){return [...this.people.values()].map(d=>({...d,rankLabel:rankLabel(d.side,d.rank,d.nation),...r[pk(d.id)]}));}
  assigned(r,id){return this.view(r).filter(p=>p.status==='assigned'&&this.slots.get(p.slot)?.unit===id);}
  occupancy(r,slot,except=null){return this.view(r).some(p=>p.id!==except&&p.slot===slot&&['assigned','transit'].includes(p.status));}
  kitEvent(r,id,type,outcomes){const members=this.assigned(r,id),changes={};
@@ -67,7 +67,7 @@ class PersonnelDomain{
  plan(r,side,id,revision,type,args={}){
   const d=this.people.get(id);if(!d||d.side!==side)return fail('UNKNOWN_OR_FOREIGN');const p=r[pk(id)],now=r.clock.second;if(!int(revision)||p.revision!==revision)return fail('STALE_PERSON');if(!args||typeof args!=='object')return fail('BAD_ARGS');
   const current=p.slot?this.slots.get(p.slot):null,active=current&&r[kk(current.unit)].status==='active';let next,changes={};
-  const target=()=>{const s=this.slots.get(args.slot);return s&&this.units.get(s.unit).side===side&&r[kk(s.unit)].status==='active'&&d.qualifications.includes(s.qualification)&&!this.occupancy(r,s.id,id)&&s.id!==p.slot?s:null;};
+  const target=()=>{const s=this.slots.get(args.slot);return s&&this.units.get(s.unit).side===side&&(this.config.identityVersion!==2||this.units.get(s.unit).nation===d.nation)&&r[kk(s.unit)].status==='active'&&d.qualifications.includes(s.qualification)&&!this.occupancy(r,s.id,id)&&s.id!==p.slot?s:null;};
   if(type==='reinforce'&&p.status==='available'){const s=target();if(!s)return fail('SLOT_UNAVAILABLE');const a=r[ak(side)],cost=this.config.reinforceCost;if(a.rp<cost)return fail('INSUFFICIENT_RP');changes[ak(side)]={...a,rp:a.rp-cost,spent:a.spent+cost};next=this.next(p,'transit',s.id,now);}
   else if(type==='arrival'&&p.status==='transit'){if(now-p.since<this.config.travel)return fail('IN_TRANSIT');if(!active)return fail('TARGET_UNAVAILABLE');next=this.next(p,'assigned',p.slot,now);}
   else if(type==='abort'&&p.status==='transit')next=this.next(p,'detached',null,now);

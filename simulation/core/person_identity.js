@@ -1,4 +1,5 @@
 'use strict';
+const {ensureV2,labelV2}=require('./person_identity_v2');
 // Fictional display identities only; independent of simulation RNG and combat rules.
 const NAMES={
  US:{first:'James John Robert Michael William David Richard Thomas Charles Daniel Matthew Mark Steven Paul Andrew Joseph Kevin Brian Timothy Scott Eric Jeffrey Patrick Gregory Anthony Christopher Kenneth Jason Ronald Edward Gary Larry Stephen Douglas Frank Martin Peter George Raymond Dennis'.split(' '),last:'Miller Davis Wilson Moore Taylor Anderson Thomas Jackson White Harris Martin Thompson Garcia Martinez Robinson Clark Lewis Lee Walker Hall Allen Young King Wright Scott Green Adams Baker Nelson Hill Mitchell Carter Roberts Turner Phillips Campbell Parker Evans Edwards Collins Stewart Brooks Reed Morgan'.split(' ')},
@@ -12,7 +13,7 @@ function rankFor(side,role,h){
  }
  if(role==='Officer'||['Pilot','Copilot'].includes(role))return 'ST_LEYT';if(['SL','Commander','NCO'].includes(role))return 'ST_SERZH';if(['TL','Lead'].includes(role))return 'SERZH';if(['Gunner','Driver','Medic','Sapper','Crew chief','Radio','Observer','Marksman'].includes(role))return 'EFR';return 'RYAD';
 }
-function rankLabel(side,rank){return RANKS[side]?.[rank];}
+function rankLabel(side,rank,nation){return nation?labelV2(nation,rank):RANKS[side]?.[rank];}
 function validName(s){return typeof s==='string'&&s.length>=1&&s.length<=60&&s===s.trim()&&/^\p{L}+(?:[ '-]\p{L}+)*$/u.test(s);}
 // Mutates only the caller's fresh manifest copy. Old manifests without identities
 // are upgraded deterministically; explicitly provided identities are preserved.
@@ -20,6 +21,7 @@ function ensureIdentities(manifest){
  const p=manifest.personnel;if(p===undefined)return manifest;
  if(!p||!Array.isArray(p.people)||!Array.isArray(p.slots))throw Error('Invalid personnel manifest');
  const seed=p.identitySeed??1985,version=p.identityVersion??1;
+ if(version===2)return ensureV2(manifest);
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||version!==1)throw Error('Unsupported identity generator');
  p.identitySeed=seed;p.identityVersion=version;
  const slots=new Map(p.slots.map(s=>[s.id,s]));

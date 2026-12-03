@@ -9,9 +9,10 @@
 | AW-02 | Skończone zgrupowania | Moduł domenowy zaliczony |
 | AW-03 | Odwody i rezerwy osobowe | Moduł domenowy zaliczony |
 | AW-03.1 | Imiona, nazwiska i stopnie | Moduł domenowy zaliczony |
-| AW-04 | Reorganizacja struktur frakcji | Wstępny projekt i projekcja domenowa zaakceptowane przez użytkownika; komplet kart otwarty |
-| AW-05 | Audyt historyczny wyposażenia | Przesiew 52 kart wykonany; dokładne warianty, profile uzbrojenia, przydziały i etaty wymagają uzupełnienia |
-| AW-06 | Audyt istniejących i nowych jednostek | Następny: uwzględnić bramki historyczne AW-05 |
+| AW-04 | Reorganizacja struktur frakcji | Zaakceptowany przez użytkownika; korekta AW-05.1 zastępuje projekcję dla kampanii |
+| AW-05 | Audyt historyczny wyposażenia | Przesiew wykonany; skorygowany przez AW-05.1 |
+| AW-05.1 | Korekta historyczna katalogu i kanon drugiego frontu | Filtr i projekcja domenowa zaliczone; dokładne historyczne etaty i warianty otwarte |
+| AW-06 | Audyt istniejących i nowych jednostek | Następny: tylko core/aw06, hold wymaga potwierdzenia |
 | AW-07 | Mobilne dowództwa | Otwarte |
 | AW-08 | Ekonomia i zakupy | Otwarte: skala dochodu i czasu gry |
 | AW-09 | Asymetryczna logistyka | Otwarte |

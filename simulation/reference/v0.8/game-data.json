@@ -1,0 +1,6811 @@
+{
+  "units": [
+    {
+      "id": "us_rifle",
+      "faction": "US",
+      "kind": "infantry",
+      "name": "Rifle Squad",
+      "roster": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "TL",
+          "count": 2
+        },
+        {
+          "role": "Rifle",
+          "count": 3
+        },
+        {
+          "role": "Grenadier",
+          "count": 1
+        },
+        {
+          "role": "MG",
+          "count": 1
+        },
+        {
+          "role": "AT",
+          "count": 1
+        }
+      ],
+      "headcount": 9,
+      "weapon_slots": [
+        {
+          "weapon": "m16",
+          "count": 8
+        },
+        {
+          "weapon": "m60",
+          "count": 1
+        },
+        {
+          "weapon": "m203",
+          "count": 1
+        },
+        {
+          "weapon": "law",
+          "count": 1
+        }
+      ],
+      "cost_rp": 230,
+      "pop": 9,
+      "hp": 900,
+      "speed_tiles_per_sec": 1.55,
+      "sight_tiles": 9,
+      "ammo_A": 1050,
+      "ammo_X": 5,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "smoke; capture",
+      "role": "Trzon walki",
+      "strength": "liczebność i wszechstronność",
+      "weakness": "koszt i rozmiar",
+      "partner": "us_mg;us_medic",
+      "stock": 6,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "m203": 3,
+        "law": 2
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 4,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_scout",
+      "faction": "US",
+      "kind": "infantry",
+      "name": "Scout Team",
+      "roster": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        },
+        {
+          "role": "Scout",
+          "count": 2
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "m16",
+          "count": 4
+        }
+      ],
+      "cost_rp": 145,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 1.9,
+      "sight_tiles": 13,
+      "ammo_A": 400,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "observe; hold_fire",
+      "role": "Rozpoznanie",
+      "strength": "wysoki LOS i maskowanie",
+      "weakness": "słaba walka",
+      "partner": "us_dragon;us_rifle",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "sensor_game": true
+    },
+    {
+      "id": "us_assault",
+      "faction": "US",
+      "kind": "infantry",
+      "name": "Assault Squad",
+      "roster": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "Rifle",
+          "count": 4
+        },
+        {
+          "role": "Grenadier",
+          "count": 2
+        },
+        {
+          "role": "MG",
+          "count": 1
+        }
+      ],
+      "headcount": 8,
+      "weapon_slots": [
+        {
+          "weapon": "m16",
+          "count": 7
+        },
+        {
+          "weapon": "m60",
+          "count": 1
+        },
+        {
+          "weapon": "m203",
+          "count": 2
+        }
+      ],
+      "cost_rp": 260,
+      "pop": 8,
+      "hp": 800,
+      "speed_tiles_per_sec": 1.65,
+      "sight_tiles": 8,
+      "ammo_A": 950,
+      "ammo_X": 8,
+      "smoke_S": 2,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "smoke; breach_game",
+      "role": "Budynki",
+      "strength": "sprawne przejęcie wnętrza",
+      "weakness": "brak silnego AT",
+      "partner": "us_dragon;us_engineer",
+      "stock": 3,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {
+        "m203": 8
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_mg",
+      "faction": "US",
+      "kind": "team",
+      "name": "M60 Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "m60",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 2
+        }
+      ],
+      "cost_rp": 150,
+      "pop": 3,
+      "hp": 300,
+      "speed_tiles_per_sec": 1.2,
+      "sight_tiles": 9,
+      "ammo_A": 1000,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; pack",
+      "role": "Kontrola przestrzeni",
+      "strength": "supresja",
+      "weakness": "mała mobilność",
+      "partner": "us_rifle",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_sniper",
+      "faction": "US",
+      "kind": "team",
+      "name": "Marksman Team",
+      "roster": [
+        {
+          "role": "Marksman",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "m21",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 1
+        }
+      ],
+      "cost_rp": 175,
+      "pop": 2,
+      "hp": 200,
+      "speed_tiles_per_sec": 1.45,
+      "sight_tiles": 12,
+      "ammo_A": 250,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "observe; hold_fire",
+      "role": "Precyzyjne wsparcie",
+      "strength": "wybór celu",
+      "weakness": "niska odporność",
+      "partner": "us_scout",
+      "stock": 2,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_dragon",
+      "faction": "US",
+      "kind": "team",
+      "name": "Dragon Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Security",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "dragon",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 2
+        }
+      ],
+      "cost_rp": 205,
+      "pop": 3,
+      "hp": 300,
+      "speed_tiles_per_sec": 1.2,
+      "sight_tiles": 9,
+      "ammo_A": 250,
+      "ammo_X": 4,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; pack",
+      "role": "Zwalczanie BMD",
+      "strength": "silna kontra dla klasy medium w modelu gry",
+      "weakness": "ograniczony X, wymaga ochrony i obserwacji",
+      "partner": "us_scout;us_supply",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "dragon": 4
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_tow",
+      "faction": "US",
+      "kind": "team",
+      "name": "TOW Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Lead",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "tow",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 2
+        }
+      ],
+      "cost_rp": 280,
+      "pop": 3,
+      "hp": 300,
+      "speed_tiles_per_sec": 0.9,
+      "sight_tiles": 9,
+      "ammo_A": 250,
+      "ammo_X": 3,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; pack",
+      "role": "Ciężkie wsparcie AT",
+      "strength": "wysoka siła w grze",
+      "weakness": "długi cykl",
+      "partner": "us_scout;us_jeep",
+      "stock": 2,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {
+        "tow": 3
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_aa",
+      "faction": "US",
+      "kind": "team",
+      "name": "Stinger Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "stinger",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 1
+        }
+      ],
+      "cost_rp": 180,
+      "pop": 2,
+      "hp": 200,
+      "speed_tiles_per_sec": 1.5,
+      "sight_tiles": 10,
+      "ammo_A": 180,
+      "ammo_X": 3,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "air_guard",
+      "role": "Obrona powietrzna",
+      "strength": "odstrasza lotnictwo",
+      "weakness": "słaby wobec piechoty",
+      "partner": "us_rifle;us_supply",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "stinger": 3
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_mortar",
+      "faction": "US",
+      "kind": "team",
+      "name": "M224 Team",
+      "roster": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "mort60",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 2
+        }
+      ],
+      "cost_rp": 185,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 1.1,
+      "sight_tiles": 7,
+      "ammo_A": 250,
+      "ammo_X": 12,
+      "smoke_S": 2,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; barrage; smoke",
+      "role": "Wsparcie pośrednie",
+      "strength": "wymusza ruch w grze",
+      "weakness": "zależny od obserwacji",
+      "partner": "us_scout;us_supply",
+      "stock": 2,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "mort60": 12
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_engineer",
+      "faction": "US",
+      "kind": "infantry",
+      "name": "Engineer Detachment",
+      "roster": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Engineer",
+          "count": 3
+        },
+        {
+          "role": "Rifle",
+          "count": 1
+        }
+      ],
+      "headcount": 5,
+      "weapon_slots": [
+        {
+          "weapon": "m16",
+          "count": 5
+        }
+      ],
+      "cost_rp": 175,
+      "pop": 5,
+      "hp": 500,
+      "speed_tiles_per_sec": 1.45,
+      "sight_tiles": 8,
+      "ammo_A": 450,
+      "ammo_X": 0,
+      "smoke_S": 2,
+      "build_B": 35,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "build; repair; clear_game",
+      "role": "Infrastruktura",
+      "strength": "FOB i naprawy",
+      "weakness": "niewielka siła ognia",
+      "partner": "us_supply;us_rifle",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_medic",
+      "faction": "US",
+      "kind": "infantry",
+      "name": "Aid Team",
+      "roster": [
+        {
+          "role": "Medic",
+          "count": 2
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "m16",
+          "count": 1
+        }
+      ],
+      "cost_rp": 120,
+      "pop": 3,
+      "hp": 300,
+      "speed_tiles_per_sec": 1.55,
+      "sight_tiles": 7,
+      "ammo_A": 150,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "heal; recover",
+      "role": "Ratowanie stanu osobowego",
+      "strength": "oszczędza rezerwę",
+      "weakness": "brak siły ofensywnej",
+      "partner": "us_rifle;us_transport",
+      "stock": 2,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 0,
+      "fuel_F": 0,
+      "medical_M": 8,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_cmd",
+      "faction": "US",
+      "kind": "infantry",
+      "name": "Command Group",
+      "roster": [
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        },
+        {
+          "role": "NCO",
+          "count": 1
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "m16",
+          "count": 4
+        }
+      ],
+      "cost_rp": 200,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 1.4,
+      "sight_tiles": 10,
+      "ammo_A": 400,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "relay; rally",
+      "role": "Dowodzenie",
+      "strength": "bonus spójności i wsparcie",
+      "weakness": "utrata ogranicza wsparcie",
+      "partner": "us_rifle",
+      "stock": 1,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "sensor_game": true
+    },
+    {
+      "id": "us_jeep",
+      "faction": "US",
+      "kind": "vehicle",
+      "name": "M151 MUTT",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "m2",
+          "count": 1
+        }
+      ],
+      "cost_rp": 155,
+      "pop": 3,
+      "hp": 170,
+      "speed_tiles_per_sec": 3.8,
+      "sight_tiles": 11,
+      "ammo_A": 450,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 200,
+      "passenger_slots": 2,
+      "crew": 2,
+      "ability": "unload; tow_team",
+      "role": "Lekki transport",
+      "strength": "tani i szybki",
+      "weakness": "brak pancerza",
+      "partner": "us_scout;us_tow",
+      "stock": 3,
+      "phase": 1,
+      "armor": "light",
+      "special_loadout": {},
+      "crew_personal_weapon": "m16",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": true,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.85,
+        "side": 0.95,
+        "rear": 1
+      }
+    },
+    {
+      "id": "us_supply",
+      "faction": "US",
+      "kind": "vehicle",
+      "name": "M35 Supply Truck",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [],
+      "cost_rp": 155,
+      "pop": 3,
+      "hp": 210,
+      "speed_tiles_per_sec": 2.9,
+      "sight_tiles": 7,
+      "ammo_A": 0,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 2400,
+      "passenger_slots": 2,
+      "crew": 2,
+      "ability": "transfer; unload",
+      "role": "Logistyka",
+      "strength": "duża pojemność",
+      "weakness": "nieuzbrojony",
+      "partner": "us_engineer;us_rifle",
+      "stock": 3,
+      "phase": 1,
+      "armor": "light",
+      "special_loadout": {},
+      "crew_personal_weapon": "m16",
+      "crew_personal_A": 80,
+      "cargo_default": {
+        "A": 800,
+        "X": 12,
+        "B": 60,
+        "M": 12,
+        "F": 20,
+        "S": 8
+      },
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": true,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.85,
+        "side": 0.95,
+        "rear": 1
+      }
+    },
+    {
+      "id": "us_m113",
+      "faction": "US",
+      "kind": "vehicle",
+      "name": "M113A2 (attached)",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "m2",
+          "count": 1
+        }
+      ],
+      "cost_rp": 290,
+      "pop": 5,
+      "hp": 460,
+      "speed_tiles_per_sec": 2.75,
+      "sight_tiles": 9,
+      "ammo_A": 900,
+      "ammo_X": 0,
+      "smoke_S": 2,
+      "build_B": 0,
+      "cargo_capacity": 600,
+      "passenger_slots": 9,
+      "crew": 2,
+      "ability": "unload; smoke",
+      "role": "Opancerzony transport",
+      "strength": "cała drużyna",
+      "weakness": "podatny na AT",
+      "partner": "us_rifle;us_dragon",
+      "stock": 3,
+      "phase": 2,
+      "armor": "medium",
+      "special_loadout": {},
+      "crew_personal_weapon": "m16",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": true,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.48,
+        "side": 0.72,
+        "rear": 1
+      }
+    },
+    {
+      "id": "us_towcar",
+      "faction": "US",
+      "kind": "vehicle",
+      "name": "M151 TOW (attached)",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "tow",
+          "count": 1
+        }
+      ],
+      "cost_rp": 285,
+      "pop": 4,
+      "hp": 185,
+      "speed_tiles_per_sec": 3.4,
+      "sight_tiles": 9,
+      "ammo_A": 0,
+      "ammo_X": 5,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 150,
+      "passenger_slots": 0,
+      "crew": 3,
+      "ability": "pack; deploy",
+      "role": "Mobilne AT",
+      "strength": "szybka zmiana pozycji w grze",
+      "weakness": "niska odporność",
+      "partner": "us_scout;us_m113",
+      "stock": 2,
+      "phase": 2,
+      "armor": "light",
+      "special_loadout": {
+        "tow": 5
+      },
+      "crew_personal_weapon": "m16",
+      "crew_personal_A": 120,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.85,
+        "side": 0.95,
+        "rear": 1
+      }
+    },
+    {
+      "id": "us_art",
+      "faction": "US",
+      "kind": "team",
+      "name": "M102 Battery Element",
+      "roster": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 2
+        },
+        {
+          "role": "Ammo",
+          "count": 2
+        }
+      ],
+      "headcount": 6,
+      "weapon_slots": [
+        {
+          "weapon": "mort105",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 2
+        }
+      ],
+      "cost_rp": 340,
+      "pop": 6,
+      "hp": 600,
+      "speed_tiles_per_sec": 0,
+      "sight_tiles": 6,
+      "ammo_A": 150,
+      "ammo_X": 12,
+      "smoke_S": 3,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; barrage; tow_required",
+      "role": "Cięższe wsparcie pośrednie",
+      "strength": "presja na cel punktowy",
+      "weakness": "nieruchoma bez ciągnika",
+      "partner": "us_supply;us_scout",
+      "stock": 1,
+      "phase": 3,
+      "armor": "inf",
+      "special_loadout": {
+        "mort105": 12
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "us_transport",
+      "faction": "US",
+      "kind": "air",
+      "name": "UH-60A Black Hawk",
+      "roster": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "heli_gun",
+          "count": 1
+        }
+      ],
+      "cost_rp": 340,
+      "pop": 6,
+      "hp": 340,
+      "speed_tiles_per_sec": 6,
+      "sight_tiles": 11,
+      "ammo_A": 600,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 850,
+      "passenger_slots": 11,
+      "crew": 3,
+      "ability": "land; unload; extract",
+      "role": "Aeromobilność",
+      "strength": "przerzut pełnej drużyny",
+      "weakness": "zagrożenie AA",
+      "partner": "us_aa;us_scout",
+      "stock": 2,
+      "phase": 2,
+      "armor": "air",
+      "special_loadout": {},
+      "crew_personal_weapon": "m16",
+      "crew_personal_A": 120,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 0,
+      "fuel_F": 90,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "flare_charges": 4
+    },
+    {
+      "id": "us_cobra",
+      "faction": "US",
+      "kind": "air",
+      "name": "AH-1S Cobra",
+      "roster": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "heli_gun",
+          "count": 1
+        },
+        {
+          "weapon": "heli_rocket",
+          "count": 1
+        },
+        {
+          "weapon": "tow",
+          "count": 1
+        }
+      ],
+      "cost_rp": 465,
+      "pop": 8,
+      "hp": 420,
+      "speed_tiles_per_sec": 6.4,
+      "sight_tiles": 11,
+      "ammo_A": 700,
+      "ammo_X": 6,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 2,
+      "ability": "sortie; return",
+      "role": "Wsparcie lotnicze",
+      "strength": "elastyczność",
+      "weakness": "koszt i ograniczony czas",
+      "partner": "us_scout;us_aa",
+      "stock": 1,
+      "phase": 3,
+      "armor": "air",
+      "special_loadout": {
+        "heli_rocket": 4,
+        "tow": 2
+      },
+      "crew_personal_weapon": "m16",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 0,
+      "fuel_F": 90,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "flare_charges": 4
+    },
+    {
+      "id": "us_kiowa",
+      "faction": "US",
+      "kind": "air",
+      "name": "OH-58A Kiowa",
+      "roster": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [],
+      "cost_rp": 220,
+      "pop": 4,
+      "hp": 195,
+      "speed_tiles_per_sec": 6.8,
+      "sight_tiles": 15,
+      "ammo_A": 0,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 2,
+      "ability": "observe; return",
+      "role": "Obserwacja z powietrza",
+      "strength": "duży LOS",
+      "weakness": "bez uzbrojenia",
+      "partner": "us_cobra;us_mortar",
+      "stock": 1,
+      "phase": 2,
+      "armor": "air",
+      "special_loadout": {},
+      "crew_personal_weapon": "m16",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 0,
+      "fuel_F": 90,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "flare_charges": 4,
+      "sensor_game": true
+    },
+    {
+      "id": "vdv_rifle",
+      "faction": "VDV",
+      "kind": "infantry",
+      "name": "Desantniki",
+      "roster": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "Rifle",
+          "count": 3
+        },
+        {
+          "role": "Grenadier",
+          "count": 1
+        },
+        {
+          "role": "MG",
+          "count": 1
+        }
+      ],
+      "headcount": 6,
+      "weapon_slots": [
+        {
+          "weapon": "ak",
+          "count": 5
+        },
+        {
+          "weapon": "rpk",
+          "count": 1
+        },
+        {
+          "weapon": "rpg",
+          "count": 1
+        }
+      ],
+      "cost_rp": 150,
+      "pop": 6,
+      "hp": 600,
+      "speed_tiles_per_sec": 1.65,
+      "sight_tiles": 9,
+      "ammo_A": 750,
+      "ammo_X": 4,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "smoke; capture",
+      "role": "Trzon VDV",
+      "strength": "niższy koszt i rozmiar",
+      "weakness": "mniej ludzi",
+      "partner": "vdv_bmd1;vdv_mg",
+      "stock": 8,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "rpg": 4
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 4,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_scout",
+      "faction": "VDV",
+      "kind": "infantry",
+      "name": "Razvedka",
+      "roster": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        },
+        {
+          "role": "Scout",
+          "count": 2
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "ak",
+          "count": 4
+        }
+      ],
+      "cost_rp": 140,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 1.95,
+      "sight_tiles": 13,
+      "ammo_A": 400,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "observe; hold_fire",
+      "role": "Rozpoznanie",
+      "strength": "wysoki LOS i maskowanie",
+      "weakness": "mała drużyna",
+      "partner": "vdv_fagot;vdv_bmd1",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "sensor_game": true
+    },
+    {
+      "id": "vdv_assault",
+      "faction": "VDV",
+      "kind": "infantry",
+      "name": "Shturmovaya Group",
+      "roster": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "Rifle",
+          "count": 3
+        },
+        {
+          "role": "Grenadier",
+          "count": 2
+        },
+        {
+          "role": "MG",
+          "count": 1
+        }
+      ],
+      "headcount": 7,
+      "weapon_slots": [
+        {
+          "weapon": "ak",
+          "count": 6
+        },
+        {
+          "weapon": "rpk",
+          "count": 1
+        },
+        {
+          "weapon": "gp",
+          "count": 2
+        }
+      ],
+      "cost_rp": 225,
+      "pop": 7,
+      "hp": 700,
+      "speed_tiles_per_sec": 1.7,
+      "sight_tiles": 8,
+      "ammo_A": 800,
+      "ammo_X": 7,
+      "smoke_S": 2,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "smoke; breach_game",
+      "role": "Walka w zabudowie",
+      "strength": "duża presja w krótkiej skali",
+      "weakness": "brak mocnego AT",
+      "partner": "vdv_fagot;vdv_engineer",
+      "stock": 3,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {
+        "gp": 7
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_mg",
+      "faction": "VDV",
+      "kind": "team",
+      "name": "PKM Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "pkm",
+          "count": 1
+        },
+        {
+          "weapon": "ak",
+          "count": 2
+        }
+      ],
+      "cost_rp": 145,
+      "pop": 3,
+      "hp": 300,
+      "speed_tiles_per_sec": 1.2,
+      "sight_tiles": 9,
+      "ammo_A": 1000,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; pack",
+      "role": "Kontrola przestrzeni",
+      "strength": "supresja",
+      "weakness": "narażona w ruchu",
+      "partner": "vdv_rifle",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_sniper",
+      "faction": "VDV",
+      "kind": "team",
+      "name": "SVD Team",
+      "roster": [
+        {
+          "role": "Marksman",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "svd",
+          "count": 1
+        },
+        {
+          "weapon": "ak",
+          "count": 1
+        }
+      ],
+      "cost_rp": 170,
+      "pop": 2,
+      "hp": 200,
+      "speed_tiles_per_sec": 1.45,
+      "sight_tiles": 12,
+      "ammo_A": 250,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "observe; hold_fire",
+      "role": "Precyzyjne wsparcie",
+      "strength": "wybór celu",
+      "weakness": "mała odporność",
+      "partner": "vdv_scout",
+      "stock": 2,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_fagot",
+      "faction": "VDV",
+      "kind": "team",
+      "name": "Fagot Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Security",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "fagot",
+          "count": 1
+        },
+        {
+          "weapon": "ak",
+          "count": 2
+        }
+      ],
+      "cost_rp": 205,
+      "pop": 3,
+      "hp": 300,
+      "speed_tiles_per_sec": 1.2,
+      "sight_tiles": 9,
+      "ammo_A": 250,
+      "ammo_X": 4,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; pack",
+      "role": "Zwalczanie M113",
+      "strength": "silna kontra dla klasy medium w modelu gry",
+      "weakness": "ograniczony X, wymaga ochrony i obserwacji",
+      "partner": "vdv_scout;vdv_supply",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "fagot": 4
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_aa",
+      "faction": "VDV",
+      "kind": "team",
+      "name": "Strieła-3 Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "strela",
+          "count": 1
+        },
+        {
+          "weapon": "ak",
+          "count": 1
+        }
+      ],
+      "cost_rp": 165,
+      "pop": 2,
+      "hp": 200,
+      "speed_tiles_per_sec": 1.5,
+      "sight_tiles": 10,
+      "ammo_A": 180,
+      "ammo_X": 3,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "air_guard",
+      "role": "Obrona powietrzna",
+      "strength": "kontra śmigłowców",
+      "weakness": "słaba walka naziemna",
+      "partner": "vdv_rifle;vdv_supply",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "strela": 3
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_mortar",
+      "faction": "VDV",
+      "kind": "team",
+      "name": "82 mm Mortar Team",
+      "roster": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "mort82",
+          "count": 1
+        },
+        {
+          "weapon": "ak",
+          "count": 2
+        }
+      ],
+      "cost_rp": 185,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 1.05,
+      "sight_tiles": 7,
+      "ammo_A": 250,
+      "ammo_X": 12,
+      "smoke_S": 2,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; barrage; smoke",
+      "role": "Wsparcie pośrednie",
+      "strength": "presja obszarowa",
+      "weakness": "zależny od obserwacji",
+      "partner": "vdv_scout;vdv_supply",
+      "stock": 2,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {
+        "mort82": 12
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_engineer",
+      "faction": "VDV",
+      "kind": "infantry",
+      "name": "Sapper Detachment",
+      "roster": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Sapper",
+          "count": 3
+        },
+        {
+          "role": "Rifle",
+          "count": 1
+        }
+      ],
+      "headcount": 5,
+      "weapon_slots": [
+        {
+          "weapon": "ak",
+          "count": 5
+        }
+      ],
+      "cost_rp": 170,
+      "pop": 5,
+      "hp": 500,
+      "speed_tiles_per_sec": 1.45,
+      "sight_tiles": 8,
+      "ammo_A": 450,
+      "ammo_X": 0,
+      "smoke_S": 2,
+      "build_B": 35,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "build; repair; clear_game",
+      "role": "Infrastruktura",
+      "strength": "FOB i naprawy",
+      "weakness": "mała siła ognia",
+      "partner": "vdv_supply;vdv_rifle",
+      "stock": 3,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_medic",
+      "faction": "VDV",
+      "kind": "infantry",
+      "name": "Medical Team",
+      "roster": [
+        {
+          "role": "Medic",
+          "count": 2
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "ak",
+          "count": 1
+        }
+      ],
+      "cost_rp": 120,
+      "pop": 3,
+      "hp": 300,
+      "speed_tiles_per_sec": 1.55,
+      "sight_tiles": 7,
+      "ammo_A": 150,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "heal; recover",
+      "role": "Ratowanie stanu osobowego",
+      "strength": "oszczędza rezerwę",
+      "weakness": "brak siły ofensywnej",
+      "partner": "vdv_rifle;vdv_btrd",
+      "stock": 2,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 0,
+      "fuel_F": 0,
+      "medical_M": 8,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_cmd",
+      "faction": "VDV",
+      "kind": "infantry",
+      "name": "Command Group",
+      "roster": [
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        },
+        {
+          "role": "NCO",
+          "count": 1
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "ak",
+          "count": 4
+        }
+      ],
+      "cost_rp": 200,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 1.4,
+      "sight_tiles": 10,
+      "ammo_A": 400,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "relay; rally",
+      "role": "Dowodzenie",
+      "strength": "spójność i wsparcie",
+      "weakness": "utrata ogranicza wsparcie",
+      "partner": "vdv_rifle",
+      "stock": 1,
+      "phase": 1,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "sensor_game": true
+    },
+    {
+      "id": "vdv_uaz",
+      "faction": "VDV",
+      "kind": "vehicle",
+      "name": "UAZ-469",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "pkm",
+          "count": 1
+        }
+      ],
+      "cost_rp": 145,
+      "pop": 3,
+      "hp": 165,
+      "speed_tiles_per_sec": 3.8,
+      "sight_tiles": 11,
+      "ammo_A": 450,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 200,
+      "passenger_slots": 2,
+      "crew": 2,
+      "ability": "unload; tow_team",
+      "role": "Lekki transport",
+      "strength": "szybki i tani",
+      "weakness": "brak pancerza",
+      "partner": "vdv_scout;vdv_fagot",
+      "stock": 3,
+      "phase": 1,
+      "armor": "light",
+      "special_loadout": {},
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": true,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.85,
+        "side": 0.95,
+        "rear": 1
+      }
+    },
+    {
+      "id": "vdv_supply",
+      "faction": "VDV",
+      "kind": "vehicle",
+      "name": "GAZ-66 Supply Truck",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [],
+      "cost_rp": 155,
+      "pop": 3,
+      "hp": 210,
+      "speed_tiles_per_sec": 2.9,
+      "sight_tiles": 7,
+      "ammo_A": 0,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 2400,
+      "passenger_slots": 2,
+      "crew": 2,
+      "ability": "transfer; unload",
+      "role": "Logistyka",
+      "strength": "duża pojemność",
+      "weakness": "nieuzbrojony",
+      "partner": "vdv_engineer;vdv_rifle",
+      "stock": 3,
+      "phase": 1,
+      "armor": "light",
+      "special_loadout": {},
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 80,
+      "cargo_default": {
+        "A": 800,
+        "X": 12,
+        "B": 60,
+        "M": 12,
+        "F": 20,
+        "S": 8
+      },
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": true,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.85,
+        "side": 0.95,
+        "rear": 1
+      }
+    },
+    {
+      "id": "vdv_bmd1",
+      "faction": "VDV",
+      "kind": "vehicle",
+      "name": "BMD-1P",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "bmdgun",
+          "count": 1
+        },
+        {
+          "weapon": "fagot",
+          "count": 1
+        },
+        {
+          "weapon": "pkm",
+          "count": 1
+        }
+      ],
+      "cost_rp": 310,
+      "pop": 5,
+      "hp": 380,
+      "speed_tiles_per_sec": 3.05,
+      "sight_tiles": 9,
+      "ammo_A": 750,
+      "ammo_X": 10,
+      "smoke_S": 2,
+      "build_B": 0,
+      "cargo_capacity": 250,
+      "passenger_slots": 6,
+      "crew": 2,
+      "ability": "unload; smoke",
+      "role": "Lekki BWP",
+      "strength": "łączy ogień i transport",
+      "weakness": "słabszy pancerz niż M113 w modelu gry",
+      "partner": "vdv_rifle;vdv_scout",
+      "stock": 4,
+      "phase": 1,
+      "armor": "medium",
+      "special_loadout": {
+        "bmdgun": 7,
+        "fagot": 3
+      },
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 4,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 180,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.48,
+        "side": 0.72,
+        "rear": 1
+      }
+    },
+    {
+      "id": "vdv_bmd2",
+      "faction": "VDV",
+      "kind": "vehicle",
+      "name": "BMD-2 (early)",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "bmdauto",
+          "count": 1
+        },
+        {
+          "weapon": "konkurs",
+          "count": 1
+        },
+        {
+          "weapon": "pkm",
+          "count": 1
+        }
+      ],
+      "cost_rp": 390,
+      "pop": 6,
+      "hp": 410,
+      "speed_tiles_per_sec": 3.1,
+      "sight_tiles": 10,
+      "ammo_A": 1050,
+      "ammo_X": 4,
+      "smoke_S": 2,
+      "build_B": 0,
+      "cargo_capacity": 200,
+      "passenger_slots": 5,
+      "crew": 2,
+      "ability": "unload; smoke",
+      "role": "Wsparcie ogniowe",
+      "strength": "sprawny wobec lekkich celów",
+      "weakness": "drogi, rzadszy, nie mieści całej drużyny",
+      "partner": "vdv_btrd;vdv_scout",
+      "stock": 1,
+      "phase": 3,
+      "armor": "medium",
+      "special_loadout": {
+        "konkurs": 4
+      },
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.48,
+        "side": 0.72,
+        "rear": 1
+      }
+    },
+    {
+      "id": "vdv_btrd",
+      "faction": "VDV",
+      "kind": "vehicle",
+      "name": "BTR-D",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "pkm",
+          "count": 1
+        }
+      ],
+      "cost_rp": 230,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 2.9,
+      "sight_tiles": 9,
+      "ammo_A": 650,
+      "ammo_X": 0,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 650,
+      "passenger_slots": 9,
+      "crew": 2,
+      "ability": "unload; smoke",
+      "role": "Transport opancerzony",
+      "strength": "duża pojemność",
+      "weakness": "skromna siła ognia",
+      "partner": "vdv_rifle;vdv_fagot",
+      "stock": 3,
+      "phase": 2,
+      "armor": "medium",
+      "special_loadout": {},
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 3,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": true,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.48,
+        "side": 0.72,
+        "rear": 1
+      }
+    },
+    {
+      "id": "vdv_btrrd",
+      "faction": "VDV",
+      "kind": "vehicle",
+      "name": "BTR-RD Robot",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [
+        {
+          "weapon": "konkurs",
+          "count": 1
+        }
+      ],
+      "cost_rp": 345,
+      "pop": 5,
+      "hp": 370,
+      "speed_tiles_per_sec": 2.8,
+      "sight_tiles": 9,
+      "ammo_A": 0,
+      "ammo_X": 5,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 150,
+      "passenger_slots": 0,
+      "crew": 3,
+      "ability": "deploy; pack",
+      "role": "Mobilne AT",
+      "strength": "lepsza odporność niż jeep",
+      "weakness": "brak wszechstronnego ognia",
+      "partner": "vdv_scout;vdv_rifle",
+      "stock": 2,
+      "phase": 2,
+      "armor": "medium",
+      "special_loadout": {
+        "konkurs": 5
+      },
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 120,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.48,
+        "side": 0.72,
+        "rear": 1
+      }
+    },
+    {
+      "id": "vdv_zu",
+      "faction": "VDV",
+      "kind": "team",
+      "name": "ZU-23-2 Team",
+      "roster": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 2
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "zu",
+          "count": 1
+        },
+        {
+          "weapon": "ak",
+          "count": 2
+        }
+      ],
+      "cost_rp": 220,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 0,
+      "sight_tiles": 10,
+      "ammo_A": 950,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; tow_required; air_guard",
+      "role": "Obrona AA / wsparcie",
+      "strength": "dwa zastosowania",
+      "weakness": "brak samodzielnego ruchu",
+      "partner": "vdv_uaz;vdv_rifle",
+      "stock": 2,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {},
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_nona",
+      "faction": "VDV",
+      "kind": "vehicle",
+      "name": "2S9 Nona-S",
+      "roster": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 1
+        },
+        {
+          "role": "Commander",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "nona",
+          "count": 1
+        }
+      ],
+      "cost_rp": 365,
+      "pop": 6,
+      "hp": 350,
+      "speed_tiles_per_sec": 2.55,
+      "sight_tiles": 7,
+      "ammo_A": 0,
+      "ammo_X": 12,
+      "smoke_S": 3,
+      "build_B": 0,
+      "cargo_capacity": 200,
+      "passenger_slots": 0,
+      "crew": 4,
+      "ability": "deploy; barrage; smoke",
+      "role": "Mobilne wsparcie",
+      "strength": "może zmienić sektor",
+      "weakness": "mały zapas i koszt",
+      "partner": "vdv_scout;vdv_supply",
+      "stock": 1,
+      "phase": 3,
+      "armor": "medium",
+      "special_loadout": {
+        "nona": 12
+      },
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 160,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 0,
+      "fuel_F": 100,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "armor_game": {
+        "front": 0.48,
+        "side": 0.72,
+        "rear": 1
+      }
+    },
+    {
+      "id": "vdv_mi8",
+      "faction": "VDV",
+      "kind": "air",
+      "name": "Mi-8T (attached)",
+      "roster": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "weapon_slots": [],
+      "cost_rp": 380,
+      "pop": 7,
+      "hp": 390,
+      "speed_tiles_per_sec": 5.6,
+      "sight_tiles": 10,
+      "ammo_A": 0,
+      "ammo_X": 0,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 1100,
+      "passenger_slots": 12,
+      "crew": 3,
+      "ability": "land; unload; extract",
+      "role": "Transport i ewakuacja",
+      "strength": "mieści dwie drużyny",
+      "weakness": "brak własnego ognia w grze",
+      "partner": "vdv_aa;vdv_scout",
+      "stock": 1,
+      "phase": 2,
+      "armor": "air",
+      "special_loadout": {},
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 120,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 0,
+      "fuel_F": 90,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "flare_charges": 4
+    },
+    {
+      "id": "vdv_mi24",
+      "faction": "VDV",
+      "kind": "air",
+      "name": "Mi-24D (attached)",
+      "roster": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "weapon_slots": [
+        {
+          "weapon": "heli_gun",
+          "count": 1
+        },
+        {
+          "weapon": "heli_rocket",
+          "count": 1
+        },
+        {
+          "weapon": "fagot",
+          "count": 1
+        }
+      ],
+      "cost_rp": 480,
+      "pop": 8,
+      "hp": 490,
+      "speed_tiles_per_sec": 5.8,
+      "sight_tiles": 10,
+      "ammo_A": 700,
+      "ammo_X": 6,
+      "smoke_S": 0,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 2,
+      "ability": "sortie; return",
+      "role": "Wsparcie lotnicze",
+      "strength": "odporniejszy w grze",
+      "weakness": "koszt i ograniczony czas",
+      "partner": "vdv_scout;vdv_aa",
+      "stock": 1,
+      "phase": 3,
+      "armor": "air",
+      "special_loadout": {
+        "heli_rocket": 4,
+        "fagot": 2
+      },
+      "crew_personal_weapon": "ak",
+      "crew_personal_A": 80,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 1,
+      "capture_weight": 0,
+      "fuel_F": 90,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {},
+      "flare_charges": 4
+    },
+    {
+      "id": "us_fieldgun",
+      "faction": "US",
+      "kind": "team",
+      "name": "Lekkie działo PPanc — przydział fikcyjny",
+      "roster": [
+        {
+          "role": "Obsługa",
+          "count": 4
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "us_fieldgun_weapon",
+          "count": 1
+        },
+        {
+          "weapon": "m16",
+          "count": 3
+        }
+      ],
+      "cost_rp": 245,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 0.65,
+      "sight_tiles": 9,
+      "ammo_A": 250,
+      "ammo_X": 8,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; pack; tow_required",
+      "role": "Holowane wsparcie przeciwpancerne",
+      "strength": "Skończony zapas ciężkiej amunicji",
+      "weakness": "Rozstawienie i holowanie",
+      "partner": "us_jeep",
+      "stock": 2,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {
+        "us_fieldgun_weapon": 8
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    },
+    {
+      "id": "vdv_fieldgun",
+      "faction": "VDV",
+      "kind": "team",
+      "name": "Lekkie działo PPanc — przydział fikcyjny",
+      "roster": [
+        {
+          "role": "Obsługa",
+          "count": 4
+        }
+      ],
+      "headcount": 4,
+      "weapon_slots": [
+        {
+          "weapon": "vdv_fieldgun_weapon",
+          "count": 1
+        },
+        {
+          "weapon": "ak",
+          "count": 3
+        }
+      ],
+      "cost_rp": 245,
+      "pop": 4,
+      "hp": 400,
+      "speed_tiles_per_sec": 0.65,
+      "sight_tiles": 9,
+      "ammo_A": 250,
+      "ammo_X": 8,
+      "smoke_S": 1,
+      "build_B": 0,
+      "cargo_capacity": 0,
+      "passenger_slots": 0,
+      "crew": 0,
+      "ability": "deploy; pack; tow_required",
+      "role": "Holowane wsparcie przeciwpancerne",
+      "strength": "Skończony zapas ciężkiej amunicji",
+      "weakness": "Rozstawienie i holowanie",
+      "partner": "vdv_uaz",
+      "stock": 2,
+      "phase": 2,
+      "armor": "inf",
+      "special_loadout": {
+        "vdv_fieldgun_weapon": 8
+      },
+      "crew_personal_weapon": null,
+      "crew_personal_A": 0,
+      "cargo_default": {},
+      "air_ammo_damage": 0,
+      "max_simultaneous": 2,
+      "capture_weight": 1,
+      "fuel_F": 0,
+      "medical_M": 0,
+      "can_tow": false,
+      "unlock_s": 0,
+      "purchase_cargo_default": {}
+    }
+  ],
+  "weapons": [
+    {
+      "id": "ak",
+      "label": "AKS-74",
+      "kind": "direct",
+      "range_tiles": 7,
+      "hit_pct": 61,
+      "damage_inf": 17,
+      "damage_light": 0,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 1,
+      "suppression": 7,
+      "cycle_sec": 1.5,
+      "ammo_class": "A",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "m16",
+      "label": "M16A1",
+      "kind": "direct",
+      "range_tiles": 7,
+      "hit_pct": 61,
+      "damage_inf": 17,
+      "damage_light": 0,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 1,
+      "suppression": 6,
+      "cycle_sec": 1.5,
+      "ammo_class": "A",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "rpk",
+      "label": "RPKS-74",
+      "kind": "direct",
+      "range_tiles": 9,
+      "hit_pct": 55,
+      "damage_inf": 24,
+      "damage_light": 1,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 2,
+      "suppression": 15,
+      "cycle_sec": 1.8,
+      "ammo_class": "A",
+      "ammo_per_action": 2,
+      "damage_air": 0
+    },
+    {
+      "id": "m60",
+      "label": "M60",
+      "kind": "direct",
+      "range_tiles": 10,
+      "hit_pct": 55,
+      "damage_inf": 25,
+      "damage_light": 2,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 2,
+      "suppression": 20,
+      "cycle_sec": 2,
+      "ammo_class": "A",
+      "ammo_per_action": 2,
+      "damage_air": 0
+    },
+    {
+      "id": "pkm",
+      "label": "PKM",
+      "kind": "direct",
+      "range_tiles": 10,
+      "hit_pct": 53,
+      "damage_inf": 25,
+      "damage_light": 2,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 2,
+      "suppression": 21,
+      "cycle_sec": 2,
+      "ammo_class": "A",
+      "ammo_per_action": 2,
+      "damage_air": 0
+    },
+    {
+      "id": "svd",
+      "label": "SVD",
+      "kind": "direct",
+      "range_tiles": 12,
+      "hit_pct": 73,
+      "damage_inf": 55,
+      "damage_light": 0,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 1,
+      "suppression": 5,
+      "cycle_sec": 4,
+      "ammo_class": "A",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "m21",
+      "label": "M21",
+      "kind": "direct",
+      "range_tiles": 12,
+      "hit_pct": 75,
+      "damage_inf": 53,
+      "damage_light": 0,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 1,
+      "suppression": 5,
+      "cycle_sec": 4,
+      "ammo_class": "A",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "gp",
+      "label": "GP-25",
+      "kind": "area",
+      "range_tiles": 5,
+      "hit_pct": 65,
+      "damage_inf": 30,
+      "damage_light": 4,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 12,
+      "suppression": 18,
+      "cycle_sec": 5,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "m203",
+      "label": "M203",
+      "kind": "area",
+      "range_tiles": 5,
+      "hit_pct": 65,
+      "damage_inf": 30,
+      "damage_light": 4,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 12,
+      "suppression": 18,
+      "cycle_sec": 5,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "rpg",
+      "label": "RPG-16",
+      "kind": "direct",
+      "range_tiles": 6,
+      "hit_pct": 58,
+      "damage_inf": 15,
+      "damage_light": 80,
+      "damage_medium": 70,
+      "damage_heavy": 13,
+      "damage_building": 18,
+      "suppression": 6,
+      "cycle_sec": 7,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "law",
+      "label": "M72 LAW",
+      "kind": "direct",
+      "range_tiles": 5,
+      "hit_pct": 62,
+      "damage_inf": 12,
+      "damage_light": 75,
+      "damage_medium": 65,
+      "damage_heavy": 12,
+      "damage_building": 16,
+      "suppression": 5,
+      "cycle_sec": 7,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "dragon",
+      "label": "M47 Dragon",
+      "kind": "direct",
+      "range_tiles": 12,
+      "hit_pct": 68,
+      "damage_inf": 6,
+      "damage_light": 175,
+      "damage_medium": 190,
+      "damage_heavy": 45,
+      "damage_building": 17,
+      "suppression": 6,
+      "cycle_sec": 10,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "fagot",
+      "label": "9K111 Fagot",
+      "kind": "direct",
+      "range_tiles": 12,
+      "hit_pct": 67,
+      "damage_inf": 6,
+      "damage_light": 170,
+      "damage_medium": 230,
+      "damage_heavy": 45,
+      "damage_building": 17,
+      "suppression": 6,
+      "cycle_sec": 10,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "tow",
+      "label": "BGM-71 TOW",
+      "kind": "direct",
+      "range_tiles": 15,
+      "hit_pct": 70,
+      "damage_inf": 6,
+      "damage_light": 220,
+      "damage_medium": 240,
+      "damage_heavy": 68,
+      "damage_building": 22,
+      "suppression": 8,
+      "cycle_sec": 12,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "konkurs",
+      "label": "9M113 Konkurs",
+      "kind": "direct",
+      "range_tiles": 15,
+      "hit_pct": 69,
+      "damage_inf": 6,
+      "damage_light": 215,
+      "damage_medium": 235,
+      "damage_heavy": 68,
+      "damage_building": 22,
+      "suppression": 8,
+      "cycle_sec": 12,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "mort60",
+      "label": "M224",
+      "kind": "indirect",
+      "range_tiles": 15,
+      "hit_pct": 56,
+      "damage_inf": 33,
+      "damage_light": 8,
+      "damage_medium": 2,
+      "damage_heavy": 0,
+      "damage_building": 19,
+      "suppression": 27,
+      "cycle_sec": 6,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "mort82",
+      "label": "82 mm moździerz",
+      "kind": "indirect",
+      "range_tiles": 15,
+      "hit_pct": 53,
+      "damage_inf": 36,
+      "damage_light": 10,
+      "damage_medium": 3,
+      "damage_heavy": 0,
+      "damage_building": 22,
+      "suppression": 29,
+      "cycle_sec": 7,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "mort105",
+      "label": "M102",
+      "kind": "indirect",
+      "range_tiles": 20,
+      "hit_pct": 51,
+      "damage_inf": 48,
+      "damage_light": 20,
+      "damage_medium": 7,
+      "damage_heavy": 2,
+      "damage_building": 36,
+      "suppression": 34,
+      "cycle_sec": 10,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "nona",
+      "label": "2S9 Nona",
+      "kind": "indirect",
+      "range_tiles": 19,
+      "hit_pct": 53,
+      "damage_inf": 45,
+      "damage_light": 18,
+      "damage_medium": 7,
+      "damage_heavy": 2,
+      "damage_building": 34,
+      "suppression": 32,
+      "cycle_sec": 9,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "stinger",
+      "label": "FIM-92 Stinger",
+      "kind": "air",
+      "range_tiles": 12,
+      "hit_pct": 40,
+      "damage_inf": 0,
+      "damage_light": 0,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 0,
+      "suppression": 0,
+      "cycle_sec": 9,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 145
+    },
+    {
+      "id": "strela",
+      "label": "9K34 Strieła-3",
+      "kind": "air",
+      "range_tiles": 11,
+      "hit_pct": 40,
+      "damage_inf": 0,
+      "damage_light": 0,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 0,
+      "suppression": 0,
+      "cycle_sec": 9,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 145
+    },
+    {
+      "id": "zu",
+      "label": "ZU-23-2",
+      "kind": "dual",
+      "range_tiles": 9,
+      "hit_pct": 54,
+      "damage_inf": 24,
+      "damage_light": 16,
+      "damage_medium": 4,
+      "damage_heavy": 0,
+      "damage_building": 7,
+      "suppression": 22,
+      "cycle_sec": 2.4,
+      "ammo_class": "A",
+      "ammo_per_action": 2,
+      "damage_air": 36
+    },
+    {
+      "id": "m2",
+      "label": "M2 HB",
+      "kind": "dual",
+      "range_tiles": 9,
+      "hit_pct": 57,
+      "damage_inf": 23,
+      "damage_light": 13,
+      "damage_medium": 3,
+      "damage_heavy": 0,
+      "damage_building": 5,
+      "suppression": 17,
+      "cycle_sec": 2.5,
+      "ammo_class": "A",
+      "ammo_per_action": 2,
+      "damage_air": 18
+    },
+    {
+      "id": "bmdgun",
+      "label": "BMD-1: działo",
+      "kind": "direct",
+      "range_tiles": 8,
+      "hit_pct": 60,
+      "damage_inf": 35,
+      "damage_light": 45,
+      "damage_medium": 25,
+      "damage_heavy": 6,
+      "damage_building": 21,
+      "suppression": 22,
+      "cycle_sec": 5,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "bmdauto",
+      "label": "BMD-2: działko",
+      "kind": "direct",
+      "range_tiles": 10,
+      "hit_pct": 59,
+      "damage_inf": 25,
+      "damage_light": 24,
+      "damage_medium": 8,
+      "damage_heavy": 1,
+      "damage_building": 9,
+      "suppression": 24,
+      "cycle_sec": 2.5,
+      "ammo_class": "A",
+      "ammo_per_action": 2,
+      "damage_air": 0
+    },
+    {
+      "id": "heli_gun",
+      "label": "Uzbrojenie pokładowe",
+      "kind": "direct",
+      "range_tiles": 9,
+      "hit_pct": 58,
+      "damage_inf": 54,
+      "damage_light": 35,
+      "damage_medium": 8,
+      "damage_heavy": 0,
+      "damage_building": 6,
+      "suppression": 18,
+      "cycle_sec": 2.5,
+      "ammo_class": "A",
+      "ammo_per_action": 2,
+      "damage_air": 0
+    },
+    {
+      "id": "heli_rocket",
+      "label": "Pakiet wsparcia śmigłowca",
+      "kind": "area",
+      "range_tiles": 10,
+      "hit_pct": 58,
+      "damage_inf": 110,
+      "damage_light": 95,
+      "damage_medium": 45,
+      "damage_heavy": 3,
+      "damage_building": 20,
+      "suppression": 30,
+      "cycle_sec": 8,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "air_support",
+      "label": "Pakiet nalotu (abstrakcja)",
+      "kind": "area",
+      "range_tiles": 0,
+      "hit_pct": 75,
+      "damage_inf": 180,
+      "damage_light": 260,
+      "damage_medium": 240,
+      "damage_heavy": 150,
+      "damage_building": 36,
+      "suppression": 40,
+      "cycle_sec": 1,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "smoke",
+      "label": "Zasłona dymna",
+      "kind": "utility",
+      "range_tiles": 5,
+      "hit_pct": 100,
+      "damage_inf": 0,
+      "damage_light": 0,
+      "damage_medium": 0,
+      "damage_heavy": 0,
+      "damage_building": 0,
+      "suppression": 0,
+      "cycle_sec": 1,
+      "ammo_class": "S",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "us_fieldgun_weapon",
+      "label": "Lekkie działo PPanc (profil gry)",
+      "kind": "direct",
+      "range_tiles": 12,
+      "hit_pct": 57,
+      "damage_inf": 12,
+      "damage_light": 115,
+      "damage_medium": 135,
+      "damage_heavy": 45,
+      "damage_building": 15,
+      "suppression": 8,
+      "cycle_sec": 7,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    },
+    {
+      "id": "vdv_fieldgun_weapon",
+      "label": "Lekkie działo PPanc (profil gry)",
+      "kind": "direct",
+      "range_tiles": 12,
+      "hit_pct": 57,
+      "damage_inf": 12,
+      "damage_light": 115,
+      "damage_medium": 135,
+      "damage_heavy": 45,
+      "damage_building": 15,
+      "suppression": 8,
+      "cycle_sec": 7,
+      "ammo_class": "X",
+      "ammo_per_action": 1,
+      "damage_air": 0
+    }
+  ],
+  "terrain": [
+    {
+      "id": "road",
+      "inf_speed": 1.1,
+      "veh_speed": 1.2,
+      "cover": 1,
+      "visibility": 1,
+      "concealment": 1
+    },
+    {
+      "id": "open",
+      "inf_speed": 1,
+      "veh_speed": 1,
+      "cover": 1,
+      "visibility": 1,
+      "concealment": 1
+    },
+    {
+      "id": "forest",
+      "inf_speed": 0.8,
+      "veh_speed": 0.55,
+      "cover": 0.65,
+      "visibility": 0.6,
+      "concealment": 0.7
+    },
+    {
+      "id": "dense_forest",
+      "inf_speed": 0.65,
+      "veh_speed": 0,
+      "cover": 0.5,
+      "visibility": 0.4,
+      "min_detection_tiles": 4,
+      "concealment": 0.52
+    },
+    {
+      "id": "rubble",
+      "inf_speed": 0.75,
+      "veh_speed": 0.5,
+      "cover": 0.65,
+      "visibility": 0.75,
+      "concealment": 0.83
+    },
+    {
+      "id": "building",
+      "inf_speed": 0.85,
+      "veh_speed": 0,
+      "cover": 0.45,
+      "visibility": 0.8,
+      "concealment": 0.75
+    },
+    {
+      "id": "water",
+      "inf_speed": 0,
+      "veh_speed": 0,
+      "cover": 1,
+      "visibility": 1,
+      "concealment": 1
+    },
+    {
+      "id": "bridge",
+      "inf_speed": 1,
+      "veh_speed": 0.85,
+      "cover": 1,
+      "visibility": 1,
+      "concealment": 1
+    },
+    {
+      "id": "tall_grass",
+      "inf_speed": 0.85,
+      "veh_speed": 0.7,
+      "cover": 0.9,
+      "visibility": 0.8,
+      "concealment": 0.5
+    },
+    {
+      "id": "hedge",
+      "inf_speed": 0.65,
+      "veh_speed": 0.35,
+      "cover": 0.62,
+      "visibility": 0.75,
+      "concealment": 0.6
+    },
+    {
+      "id": "stone_cover",
+      "inf_speed": 0.8,
+      "veh_speed": 0,
+      "cover": 0.48,
+      "visibility": 0.92,
+      "concealment": 0.78
+    },
+    {
+      "id": "rock",
+      "inf_speed": 0,
+      "veh_speed": 0,
+      "cover": 1,
+      "visibility": 1,
+      "opaque": true,
+      "concealment": 1
+    },
+    {
+      "id": "ditch",
+      "inf_speed": 0.8,
+      "veh_speed": 0.35,
+      "cover": 0.65,
+      "visibility": 0.9,
+      "concealment": 0.67
+    },
+    {
+      "id": "embankment",
+      "inf_speed": 0.85,
+      "veh_speed": 0.55,
+      "cover": 0.8,
+      "visibility": 1,
+      "concealment": 0.92
+    }
+  ],
+  "buildings": [
+    {
+      "id": "FOB",
+      "B": 60,
+      "seconds": 35,
+      "hp": 800,
+      "limit": 1,
+      "effect": "punkt dostaw i uzupełnień; bez produkcji jednostek"
+    },
+    {
+      "id": "depot",
+      "B": 25,
+      "seconds": 18,
+      "hp": 300,
+      "limit": 2,
+      "effect": "magazyn 1600 jednostek objętości v2",
+      "capacity": 1600
+    },
+    {
+      "id": "aid",
+      "B": 20,
+      "seconds": 18,
+      "hp": 250,
+      "limit": 1,
+      "effect": "leczenie i stabilizacja"
+    },
+    {
+      "id": "repair",
+      "B": 25,
+      "seconds": 22,
+      "hp": 300,
+      "limit": 1,
+      "effect": "naprawy pojazdów"
+    },
+    {
+      "id": "relay",
+      "B": 20,
+      "seconds": 20,
+      "hp": 200,
+      "limit": 1,
+      "effect": "alternatywa dla Command Group w promieniu 8 pól"
+    },
+    {
+      "id": "cover",
+      "B": 8,
+      "seconds": 8,
+      "hp": 120,
+      "limit": 8,
+      "effect": "osłona lekka"
+    },
+    {
+      "id": "obstacle",
+      "B": 10,
+      "seconds": 12,
+      "hp": 140,
+      "limit": 6,
+      "effect": "blok ruchu pojazdów, przejście pieszo"
+    },
+    {
+      "id": "landing_marker",
+      "B": 10,
+      "seconds": 10,
+      "hp": 100,
+      "limit": 2,
+      "effect": "oznaczenie strefy dostawy, nie zapewnia bezpieczeństwa"
+    }
+  ],
+  "support": [
+    {
+      "id": "us_air",
+      "faction": "US",
+      "name": "A-10 support (attached)",
+      "cp": 3,
+      "rp": 100,
+      "charges": 2,
+      "cooldown_s": 180,
+      "telegraph_s": 12,
+      "area_tiles": 3,
+      "effect": "air_support",
+      "max_allocations": 6,
+      "allocation_entity": "formation_or_hull",
+      "damage_pool": 600,
+      "phase": 3
+    },
+    {
+      "id": "vdv_air",
+      "faction": "VDV",
+      "name": "Su-25 support (attached)",
+      "cp": 3,
+      "rp": 100,
+      "charges": 2,
+      "cooldown_s": 180,
+      "telegraph_s": 12,
+      "area_tiles": 3,
+      "effect": "air_support",
+      "max_allocations": 6,
+      "allocation_entity": "formation_or_hull",
+      "damage_pool": 600,
+      "phase": 3
+    },
+    {
+      "id": "us_drop",
+      "faction": "US",
+      "name": "Air supply",
+      "cp": 2,
+      "rp": 65,
+      "charges": 3,
+      "cooldown_s": 120,
+      "telegraph_s": 15,
+      "area_tiles": 1,
+      "effect": "supply_crate",
+      "inventory": {
+        "A": 800,
+        "X": 6,
+        "B": 15,
+        "M": 4,
+        "F": 30,
+        "S": 4
+      },
+      "phase": 2
+    },
+    {
+      "id": "vdv_drop",
+      "faction": "VDV",
+      "name": "Air supply",
+      "cp": 2,
+      "rp": 65,
+      "charges": 3,
+      "cooldown_s": 120,
+      "telegraph_s": 15,
+      "area_tiles": 1,
+      "effect": "supply_crate",
+      "inventory": {
+        "A": 800,
+        "X": 6,
+        "B": 15,
+        "M": 4,
+        "F": 30,
+        "S": 4
+      },
+      "phase": 2
+    },
+    {
+      "id": "us_smoke",
+      "faction": "US",
+      "name": "Off-map smoke",
+      "cp": 1,
+      "rp": 30,
+      "charges": 3,
+      "cooldown_s": 75,
+      "telegraph_s": 5,
+      "area_tiles": 2,
+      "effect": "smoke",
+      "phase": 2
+    },
+    {
+      "id": "vdv_smoke",
+      "faction": "VDV",
+      "name": "Off-map smoke",
+      "cp": 1,
+      "rp": 30,
+      "charges": 3,
+      "cooldown_s": 75,
+      "telegraph_s": 5,
+      "area_tiles": 2,
+      "effect": "smoke",
+      "phase": 2
+    },
+    {
+      "id": "us_heavy_art",
+      "faction": "US",
+      "name": "Ciężki ostrzał artyleryjski (przydział)",
+      "cp": 2,
+      "rp": 110,
+      "charges": 3,
+      "cooldown_s": 150,
+      "telegraph_s": 10,
+      "area_tiles": 4,
+      "effect": "heavy_artillery",
+      "max_allocations": 6,
+      "damage_pool": 420,
+      "phase": 2
+    },
+    {
+      "id": "vdv_heavy_art",
+      "faction": "VDV",
+      "name": "Ciężki ostrzał artyleryjski (przydział)",
+      "cp": 2,
+      "rp": 110,
+      "charges": 3,
+      "cooldown_s": 150,
+      "telegraph_s": 10,
+      "area_tiles": 4,
+      "effect": "heavy_artillery",
+      "max_allocations": 6,
+      "damage_pool": 420,
+      "phase": 2
+    }
+  ],
+  "match_config": {
+    "schema_version": 2,
+    "tick_hz": 10,
+    "visibility_hz": 5,
+    "pop_cap": 70,
+    "rp_cap": 900,
+    "cp_initial": 2,
+    "cp_cap": 6,
+    "cp_regen_s": 120,
+    "phase_unlock_s": [
+      0,
+      360,
+      900
+    ],
+    "reserve_personnel": 45,
+    "reserve_pilots": 4,
+    "start_units": {
+      "US": [
+        "us_cmd",
+        "us_rifle",
+        "us_rifle",
+        "us_scout",
+        "us_engineer",
+        "us_supply",
+        "us_mg"
+      ],
+      "VDV": [
+        "vdv_cmd",
+        "vdv_rifle",
+        "vdv_rifle",
+        "vdv_scout",
+        "vdv_engineer",
+        "vdv_supply",
+        "vdv_mg"
+      ]
+    },
+    "inventory_weights": {
+      "A": 1,
+      "X": 30,
+      "B": 10,
+      "M": 20,
+      "F": 10,
+      "S": 20
+    },
+    "entry_stock": {
+      "A": 2000,
+      "X": 36,
+      "B": 120,
+      "M": 20,
+      "F": 130,
+      "S": 15
+    },
+    "entry_capacity": 14000,
+    "periodic_supply": {
+      "interval_s": 180,
+      "first_s": 180,
+      "max_pending": 2,
+      "end_policy": "strictly_before_match_end",
+      "overflow_policy": "pending_manifest_fifo_no_loss_until_queue_full",
+      "inventory": {
+        "A": 1100,
+        "X": 10,
+        "B": 25,
+        "M": 5,
+        "F": 60,
+        "S": 3
+      }
+    },
+    "modes": {
+      "extraction": {
+        "rp_per_min": 22,
+        "duration_s": 2700,
+        "winning_points": 8,
+        "extract_seconds": 25,
+        "primary_open_s": 0,
+        "alternate_open_s": 0,
+        "earliest_win_s": 0,
+        "contest_radius": 2,
+        "weather": {
+          "start_s": 1800,
+          "air_visibility_multiplier": 0.8,
+          "ground_visibility_multiplier": 0.9,
+          "visual_only_P0": true
+        },
+        "tie_break": [
+          "extracted_points",
+          "draw"
+        ],
+        "ground_vehicle_required": true,
+        "clinch_only": true
+      },
+      "conquer": {
+        "rp_per_min": 22,
+        "duration_s": 3300,
+        "initial_vp": 500,
+        "vp_tick_s": 10,
+        "vp_per_difference": 2,
+        "vp_start_s": 120,
+        "capture_s": 15
+      }
+    },
+    "transfer_volume_per_s": 80,
+    "mission_crate_volume": 120,
+    "loadout_policy": "finite_per_type_preallocated_kits",
+    "purchased_cargo_policy": "empty",
+    "air_service": {
+      "seconds": 90,
+      "fuel_max": 90,
+      "return_threshold": 20,
+      "min_launch_fuel": 60,
+      "fuel_per_flight_s": 1,
+      "refill_policy": "actual_deficit"
+    },
+    "combat": {
+      "target_selection": "lowest_hp_visible_then_id",
+      "wounded_output_threshold_hp": 50,
+      "wounded_cycle_multiplier": 1.5,
+      "slot_policy": "one_active_slot_per_operator",
+      "air_support_max_allocations": 6,
+      "air_support_damage_pool": 600,
+      "air_support_allocation_entity": "formation_or_hull"
+    },
+    "visibility": {
+      "dense_forest_min_detection_tiles": 4
+    },
+    "profiles": {
+      "P0": {
+        "maps": [
+          "waldpass",
+          "lab_city",
+          "lab_extraction"
+        ],
+        "unit_ids": [
+          "us_rifle",
+          "us_scout",
+          "us_mg",
+          "us_dragon",
+          "us_engineer",
+          "us_cmd",
+          "us_supply",
+          "us_jeep",
+          "us_m113",
+          "us_mortar",
+          "vdv_rifle",
+          "vdv_scout",
+          "vdv_mg",
+          "vdv_fagot",
+          "vdv_engineer",
+          "vdv_cmd",
+          "vdv_supply",
+          "vdv_uaz",
+          "vdv_bmd1",
+          "vdv_mortar"
+        ],
+        "air": false,
+        "capture_vehicles": false,
+        "multi_floor": false,
+        "medics": false,
+        "weather_effects": false,
+        "network": false,
+        "support_ids": [],
+        "enabled_resources": [
+          "RP",
+          "POP",
+          "A",
+          "X",
+          "S",
+          "B",
+          "F"
+        ]
+      },
+      "P1": {
+        "maps": [
+          "waldpass",
+          "eisenbruck",
+          "lab_city",
+          "lab_extraction"
+        ],
+        "unit_ids": [
+          "us_rifle",
+          "us_scout",
+          "us_assault",
+          "us_mg",
+          "us_sniper",
+          "us_dragon",
+          "us_tow",
+          "us_aa",
+          "us_mortar",
+          "us_engineer",
+          "us_medic",
+          "us_cmd",
+          "us_jeep",
+          "us_supply",
+          "us_m113",
+          "us_towcar",
+          "us_art",
+          "us_transport",
+          "us_cobra",
+          "us_kiowa",
+          "vdv_rifle",
+          "vdv_scout",
+          "vdv_assault",
+          "vdv_mg",
+          "vdv_sniper",
+          "vdv_fagot",
+          "vdv_aa",
+          "vdv_mortar",
+          "vdv_engineer",
+          "vdv_medic",
+          "vdv_cmd",
+          "vdv_uaz",
+          "vdv_supply",
+          "vdv_bmd1",
+          "vdv_bmd2",
+          "vdv_btrd",
+          "vdv_btrrd",
+          "vdv_zu",
+          "vdv_nona",
+          "vdv_mi8",
+          "vdv_mi24",
+          "us_fieldgun",
+          "vdv_fieldgun"
+        ],
+        "air": true,
+        "capture_vehicles": true,
+        "multi_floor": true,
+        "medics": true,
+        "weather_effects": true,
+        "network": true,
+        "support_ids": [
+          "us_air",
+          "vdv_air",
+          "us_drop",
+          "vdv_drop",
+          "us_smoke",
+          "vdv_smoke",
+          "us_heavy_art",
+          "vdv_heavy_art"
+        ],
+        "enabled_resources": [
+          "RP",
+          "POP",
+          "CP",
+          "A",
+          "X",
+          "S",
+          "B",
+          "M",
+          "F"
+        ]
+      }
+    },
+    "reserve_kits": {
+      "us_rifle": {
+        "count": 6,
+        "per_kit": {
+          "A": 1050,
+          "X": {
+            "m203": 3,
+            "law": 2
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_scout": {
+        "count": 3,
+        "per_kit": {
+          "A": 400,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_assault": {
+        "count": 3,
+        "per_kit": {
+          "A": 950,
+          "X": {
+            "m203": 8
+          },
+          "S": 2,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_mg": {
+        "count": 3,
+        "per_kit": {
+          "A": 1000,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_sniper": {
+        "count": 2,
+        "per_kit": {
+          "A": 250,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_dragon": {
+        "count": 3,
+        "per_kit": {
+          "A": 250,
+          "X": {
+            "dragon": 4
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_tow": {
+        "count": 2,
+        "per_kit": {
+          "A": 250,
+          "X": {
+            "tow": 3
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_aa": {
+        "count": 3,
+        "per_kit": {
+          "A": 180,
+          "X": {
+            "stinger": 3
+          },
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_mortar": {
+        "count": 2,
+        "per_kit": {
+          "A": 250,
+          "X": {
+            "mort60": 12
+          },
+          "S": 2,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_engineer": {
+        "count": 3,
+        "per_kit": {
+          "A": 450,
+          "X": {},
+          "S": 2,
+          "B": 35,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_medic": {
+        "count": 2,
+        "per_kit": {
+          "A": 150,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 8,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_cmd": {
+        "count": 1,
+        "per_kit": {
+          "A": 400,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_jeep": {
+        "count": 3,
+        "per_kit": {
+          "A": 450,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "us_supply": {
+        "count": 3,
+        "per_kit": {
+          "A": 0,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "us_m113": {
+        "count": 3,
+        "per_kit": {
+          "A": 900,
+          "X": {},
+          "S": 2,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "us_towcar": {
+        "count": 2,
+        "per_kit": {
+          "A": 0,
+          "X": {
+            "tow": 5
+          },
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 120
+        }
+      },
+      "us_art": {
+        "count": 1,
+        "per_kit": {
+          "A": 150,
+          "X": {
+            "mort105": 12
+          },
+          "S": 3,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "us_transport": {
+        "count": 2,
+        "per_kit": {
+          "A": 600,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 90,
+          "crew_A": 120
+        }
+      },
+      "us_cobra": {
+        "count": 1,
+        "per_kit": {
+          "A": 700,
+          "X": {
+            "heli_rocket": 4,
+            "tow": 2
+          },
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 90,
+          "crew_A": 80
+        }
+      },
+      "us_kiowa": {
+        "count": 1,
+        "per_kit": {
+          "A": 0,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 90,
+          "crew_A": 80
+        }
+      },
+      "vdv_rifle": {
+        "count": 8,
+        "per_kit": {
+          "A": 750,
+          "X": {
+            "rpg": 4
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_scout": {
+        "count": 3,
+        "per_kit": {
+          "A": 400,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_assault": {
+        "count": 3,
+        "per_kit": {
+          "A": 800,
+          "X": {
+            "gp": 7
+          },
+          "S": 2,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_mg": {
+        "count": 3,
+        "per_kit": {
+          "A": 1000,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_sniper": {
+        "count": 2,
+        "per_kit": {
+          "A": 250,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_fagot": {
+        "count": 3,
+        "per_kit": {
+          "A": 250,
+          "X": {
+            "fagot": 4
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_aa": {
+        "count": 3,
+        "per_kit": {
+          "A": 180,
+          "X": {
+            "strela": 3
+          },
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_mortar": {
+        "count": 2,
+        "per_kit": {
+          "A": 250,
+          "X": {
+            "mort82": 12
+          },
+          "S": 2,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_engineer": {
+        "count": 3,
+        "per_kit": {
+          "A": 450,
+          "X": {},
+          "S": 2,
+          "B": 35,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_medic": {
+        "count": 2,
+        "per_kit": {
+          "A": 150,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 8,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_cmd": {
+        "count": 1,
+        "per_kit": {
+          "A": 400,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_uaz": {
+        "count": 3,
+        "per_kit": {
+          "A": 450,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "vdv_supply": {
+        "count": 3,
+        "per_kit": {
+          "A": 0,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "vdv_bmd1": {
+        "count": 4,
+        "per_kit": {
+          "A": 750,
+          "X": {
+            "bmdgun": 7,
+            "fagot": 3
+          },
+          "S": 2,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "vdv_bmd2": {
+        "count": 1,
+        "per_kit": {
+          "A": 1050,
+          "X": {
+            "konkurs": 4
+          },
+          "S": 2,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "vdv_btrd": {
+        "count": 3,
+        "per_kit": {
+          "A": 650,
+          "X": {},
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 80
+        }
+      },
+      "vdv_btrrd": {
+        "count": 2,
+        "per_kit": {
+          "A": 0,
+          "X": {
+            "konkurs": 5
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 120
+        }
+      },
+      "vdv_zu": {
+        "count": 2,
+        "per_kit": {
+          "A": 950,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_nona": {
+        "count": 1,
+        "per_kit": {
+          "A": 0,
+          "X": {
+            "nona": 12
+          },
+          "S": 3,
+          "B": 0,
+          "M": 0,
+          "F": 100,
+          "crew_A": 160
+        }
+      },
+      "vdv_mi8": {
+        "count": 1,
+        "per_kit": {
+          "A": 0,
+          "X": {},
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 90,
+          "crew_A": 120
+        }
+      },
+      "vdv_mi24": {
+        "count": 1,
+        "per_kit": {
+          "A": 700,
+          "X": {
+            "heli_rocket": 4,
+            "fagot": 2
+          },
+          "S": 0,
+          "B": 0,
+          "M": 0,
+          "F": 90,
+          "crew_A": 80
+        }
+      },
+      "us_fieldgun": {
+        "count": 2,
+        "per_kit": {
+          "A": 250,
+          "X": {
+            "us_fieldgun_weapon": 8
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      },
+      "vdv_fieldgun": {
+        "count": 2,
+        "per_kit": {
+          "A": 250,
+          "X": {
+            "vdv_fieldgun_weapon": 8
+          },
+          "S": 1,
+          "B": 0,
+          "M": 0,
+          "F": 0,
+          "crew_A": 0
+        }
+      }
+    },
+    "rp_initial_by_faction": {
+      "US": 500,
+      "VDV": 675
+    },
+    "combat_v5": {
+      "aa_hit": 0.4,
+      "flare_factor": 0.25,
+      "flare_seconds": 8,
+      "flare_cooldown_s": 15,
+      "aa_intercept_missile": 0.15,
+      "aa_intercept_gun": 0.07,
+      "armor_critical_chance": 0.32,
+      "sensor_range": 15,
+      "sensor_cell": 4,
+      "sensor_memory_s": 8,
+      "artillery_hit": 0.65
+    }
+  },
+  "maps": {
+    "waldpass": {
+      "id": "waldpass",
+      "title": "Waldpass",
+      "mode": "extraction",
+      "width": 96,
+      "height": 96,
+      "time_limit_s": 2700,
+      "terrain": "forest",
+      "start": {
+        "US": [
+          8,
+          80
+        ],
+        "VDV": [
+          88,
+          16
+        ]
+      },
+      "zones": [
+        {
+          "id": "u_spawn",
+          "kind": "entry",
+          "x": 8,
+          "y": 80,
+          "r": 5,
+          "faction": "US"
+        },
+        {
+          "id": "v_spawn",
+          "kind": "entry",
+          "x": 88,
+          "y": 16,
+          "r": 5,
+          "faction": "VDV"
+        },
+        {
+          "id": "u_extract",
+          "kind": "extract",
+          "x": 13,
+          "y": 67,
+          "r": 4,
+          "faction": "US"
+        },
+        {
+          "id": "v_extract",
+          "kind": "extract",
+          "x": 83,
+          "y": 29,
+          "r": 4,
+          "faction": "VDV"
+        },
+        {
+          "id": "u_alt",
+          "kind": "extract",
+          "x": 33,
+          "y": 88,
+          "r": 4,
+          "faction": "US"
+        },
+        {
+          "id": "v_alt",
+          "kind": "extract",
+          "x": 63,
+          "y": 8,
+          "r": 4,
+          "faction": "VDV"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "C1",
+          "x": 31,
+          "y": 31,
+          "value": 3,
+          "kind": "archive",
+          "unlock_s": 180,
+          "bank": "VDV",
+          "interaction_socket": [
+            31,
+            35
+          ]
+        },
+        {
+          "id": "C2",
+          "x": 48,
+          "y": 48,
+          "value": 4,
+          "kind": "relay_cache_on_neutral_platform",
+          "unlock_s": 0,
+          "bank": "neutral"
+        },
+        {
+          "id": "C3",
+          "x": 65,
+          "y": 65,
+          "value": 3,
+          "kind": "archive",
+          "unlock_s": 180,
+          "bank": "US",
+          "interaction_socket": [
+            65,
+            61
+          ]
+        },
+        {
+          "id": "C4",
+          "x": 24,
+          "y": 60,
+          "value": 2,
+          "kind": "medical_cache",
+          "unlock_s": 0,
+          "bank": "US"
+        },
+        {
+          "id": "C5",
+          "x": 72,
+          "y": 36,
+          "value": 2,
+          "kind": "medical_cache",
+          "unlock_s": 0,
+          "bank": "VDV"
+        },
+        {
+          "id": "N1a",
+          "x": 39,
+          "y": 53,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N1b",
+          "x": 57,
+          "y": 43,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N2a",
+          "x": 34,
+          "y": 68,
+          "value": 2,
+          "unlock_s": 180,
+          "kind": "dispatch_cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N2b",
+          "x": 62,
+          "y": 28,
+          "value": 2,
+          "unlock_s": 180,
+          "kind": "dispatch_cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "C2-R1",
+          "x": 48,
+          "y": 48,
+          "value": 4,
+          "kind": "dispatch_cache",
+          "unlock_s": 0,
+          "bank": "neutral",
+          "predecessor": "C2",
+          "release_delay_s": 240
+        },
+        {
+          "id": "C2-R2",
+          "x": 48,
+          "y": 48,
+          "value": 4,
+          "kind": "dispatch_cache",
+          "unlock_s": 0,
+          "bank": "neutral",
+          "predecessor": "C2-R1",
+          "release_delay_s": 300
+        },
+        {
+          "id": "C2-R3",
+          "x": 48,
+          "y": 48,
+          "value": 4,
+          "kind": "dispatch_cache",
+          "unlock_s": 0,
+          "bank": "neutral",
+          "predecessor": "C2-R2",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N1a-R1",
+          "x": 39,
+          "y": 53,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1a",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N1a-R2",
+          "x": 39,
+          "y": 53,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1a-R1",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N1a-R3",
+          "x": 39,
+          "y": 53,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1a-R2",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N1b-R1",
+          "x": 57,
+          "y": 43,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1b",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N1b-R2",
+          "x": 57,
+          "y": 43,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1b-R1",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N1b-R3",
+          "x": 57,
+          "y": 43,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1b-R2",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N2a-R1",
+          "x": 34,
+          "y": 68,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2a",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N2a-R2",
+          "x": 34,
+          "y": 68,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2a-R1",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N2a-R3",
+          "x": 34,
+          "y": 68,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2a-R2",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N2b-R1",
+          "x": 62,
+          "y": 28,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2b",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N2b-R2",
+          "x": 62,
+          "y": 28,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2b-R1",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N2b-R3",
+          "x": 62,
+          "y": 28,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2b-R2",
+          "release_delay_s": 300
+        }
+      ],
+      "rects": [
+        [
+          "dense_forest",
+          0,
+          0,
+          22,
+          45
+        ],
+        [
+          "dense_forest",
+          74,
+          51,
+          22,
+          45
+        ],
+        [
+          "forest",
+          23,
+          2,
+          46,
+          19
+        ],
+        [
+          "forest",
+          27,
+          75,
+          46,
+          19
+        ],
+        [
+          "forest",
+          3,
+          46,
+          14,
+          17
+        ],
+        [
+          "forest",
+          79,
+          33,
+          14,
+          17
+        ],
+        [
+          "open",
+          40,
+          40,
+          16,
+          16
+        ],
+        [
+          "forest",
+          18,
+          45,
+          19,
+          10
+        ],
+        [
+          "forest",
+          37,
+          57,
+          15,
+          12
+        ],
+        [
+          "forest",
+          50,
+          78,
+          12,
+          10
+        ],
+        [
+          "forest",
+          8,
+          20,
+          16,
+          13
+        ],
+        [
+          "dense_forest",
+          35,
+          6,
+          12,
+          8
+        ],
+        [
+          "tall_grass",
+          16,
+          64,
+          10,
+          7
+        ],
+        [
+          "tall_grass",
+          30,
+          56,
+          10,
+          7
+        ],
+        [
+          "tall_grass",
+          42,
+          65,
+          11,
+          7
+        ],
+        [
+          "tall_grass",
+          52,
+          36,
+          9,
+          5
+        ],
+        [
+          "hedge",
+          26,
+          48,
+          2,
+          6
+        ],
+        [
+          "stone_cover",
+          36,
+          60,
+          2,
+          3
+        ],
+        [
+          "stone_cover",
+          42,
+          54,
+          3,
+          2
+        ],
+        [
+          "rock",
+          39,
+          71,
+          4,
+          3
+        ],
+        [
+          "rock",
+          18,
+          53,
+          3,
+          4
+        ],
+        [
+          "building",
+          36,
+          71,
+          4,
+          4
+        ],
+        [
+          "building",
+          17,
+          39,
+          4,
+          4
+        ],
+        [
+          "forest",
+          59,
+          41,
+          19,
+          10
+        ],
+        [
+          "forest",
+          44,
+          27,
+          15,
+          12
+        ],
+        [
+          "forest",
+          34,
+          8,
+          12,
+          10
+        ],
+        [
+          "forest",
+          72,
+          63,
+          16,
+          13
+        ],
+        [
+          "dense_forest",
+          49,
+          82,
+          12,
+          8
+        ],
+        [
+          "tall_grass",
+          70,
+          25,
+          10,
+          7
+        ],
+        [
+          "tall_grass",
+          56,
+          33,
+          10,
+          7
+        ],
+        [
+          "tall_grass",
+          43,
+          24,
+          11,
+          7
+        ],
+        [
+          "tall_grass",
+          35,
+          55,
+          9,
+          5
+        ],
+        [
+          "hedge",
+          68,
+          42,
+          2,
+          6
+        ],
+        [
+          "stone_cover",
+          58,
+          33,
+          2,
+          3
+        ],
+        [
+          "stone_cover",
+          51,
+          40,
+          3,
+          2
+        ],
+        [
+          "rock",
+          53,
+          22,
+          4,
+          3
+        ],
+        [
+          "rock",
+          75,
+          39,
+          3,
+          4
+        ],
+        [
+          "building",
+          56,
+          21,
+          4,
+          4
+        ],
+        [
+          "building",
+          75,
+          53,
+          4,
+          4
+        ],
+        [
+          "building",
+          29,
+          28,
+          5,
+          5
+        ],
+        [
+          "building",
+          62,
+          63,
+          5,
+          5
+        ]
+      ],
+      "roads": [
+        [
+          [
+            8,
+            80
+          ],
+          [
+            24,
+            60
+          ],
+          [
+            24,
+            35
+          ],
+          [
+            31,
+            35
+          ],
+          [
+            35,
+            35
+          ],
+          [
+            36,
+            31
+          ],
+          [
+            48,
+            24
+          ],
+          [
+            88,
+            16
+          ]
+        ],
+        [
+          [
+            88,
+            16
+          ],
+          [
+            72,
+            36
+          ],
+          [
+            72,
+            61
+          ],
+          [
+            65,
+            61
+          ],
+          [
+            61,
+            61
+          ],
+          [
+            60,
+            65
+          ],
+          [
+            48,
+            72
+          ],
+          [
+            8,
+            80
+          ]
+        ],
+        [
+          [
+            13,
+            67
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            83,
+            29
+          ]
+        ],
+        [
+          [
+            33,
+            88
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            63,
+            8
+          ]
+        ]
+      ],
+      "water": [
+        [
+          [
+            0,
+            40
+          ],
+          [
+            24,
+            35
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            72,
+            61
+          ],
+          [
+            96,
+            56
+          ]
+        ]
+      ],
+      "bridges": [
+        [
+          24,
+          35
+        ],
+        [
+          48,
+          48
+        ],
+        [
+          72,
+          61
+        ]
+      ],
+      "notes": "Blockout v0.2; woda 2.5 pola, jawne platformy mostów nad wodą. C2 neutralna platforma. Wejścia do leśniczówek: sockety interakcji. Road nie nadpisuje wody poza platformą. v0.3: dodatkowe zróżnicowane osłony, wysokie trawy, skały, leśne budynki; symetria obrotowa.",
+      "bridge_platforms": [
+        {
+          "center": [
+            24,
+            35
+          ],
+          "width": 4,
+          "height": 5
+        },
+        {
+          "center": [
+            48,
+            48
+          ],
+          "width": 8,
+          "height": 7,
+          "neutral_objective": "C2"
+        },
+        {
+          "center": [
+            72,
+            61
+          ],
+          "width": 4,
+          "height": 5
+        }
+      ],
+      "water_width": 2.5,
+      "relief": {
+        "hills": [
+          [
+            18,
+            18,
+            11,
+            1.8
+          ],
+          [
+            78,
+            78,
+            11,
+            1.8
+          ],
+          [
+            35,
+            80,
+            8,
+            -0.7
+          ],
+          [
+            61,
+            16,
+            8,
+            -0.7
+          ]
+        ],
+        "features": [
+          [
+            20,
+            67,
+            5,
+            2,
+            "ditch"
+          ],
+          [
+            71,
+            27,
+            5,
+            2,
+            "ditch"
+          ],
+          [
+            34,
+            45,
+            4,
+            2,
+            "embankment"
+          ],
+          [
+            58,
+            49,
+            4,
+            2,
+            "embankment"
+          ]
+        ]
+      },
+      "rules_override": {
+        "earliest_win_s": 0,
+        "primary_open_s": 0,
+        "alternate_open_s": 0,
+        "clinch_only": true,
+        "tie_break": [
+          "extracted_points",
+          "draw"
+        ],
+        "winning_points": 30
+      }
+    },
+    "eisenbruck": {
+      "id": "eisenbruck",
+      "title": "Eisenbrück",
+      "mode": "conquer",
+      "width": 96,
+      "height": 96,
+      "time_limit_s": 3300,
+      "terrain": "urban",
+      "start": {
+        "US": [
+          8,
+          48
+        ],
+        "VDV": [
+          88,
+          48
+        ]
+      },
+      "zones": [
+        {
+          "id": "u_spawn",
+          "kind": "entry",
+          "x": 8,
+          "y": 48,
+          "r": 5,
+          "faction": "US"
+        },
+        {
+          "id": "v_spawn",
+          "kind": "entry",
+          "x": 88,
+          "y": 48,
+          "r": 5,
+          "faction": "VDV"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "A",
+          "x": 28,
+          "y": 24,
+          "value": 1,
+          "kind": "station"
+        },
+        {
+          "id": "B",
+          "x": 68,
+          "y": 72,
+          "value": 1,
+          "kind": "works"
+        },
+        {
+          "id": "C",
+          "x": 48,
+          "y": 48,
+          "value": 1,
+          "kind": "square"
+        },
+        {
+          "id": "D",
+          "x": 28,
+          "y": 72,
+          "value": 1,
+          "kind": "housing"
+        },
+        {
+          "id": "E",
+          "x": 68,
+          "y": 24,
+          "value": 1,
+          "kind": "market"
+        }
+      ],
+      "rects": [
+        [
+          "tall_grass",
+          13,
+          36,
+          12,
+          7
+        ],
+        [
+          "tall_grass",
+          31,
+          42,
+          10,
+          5
+        ],
+        [
+          "tall_grass",
+          13,
+          55,
+          9,
+          5
+        ],
+        [
+          "forest",
+          4,
+          15,
+          10,
+          12
+        ],
+        [
+          "forest",
+          33,
+          7,
+          9,
+          5
+        ],
+        [
+          "hedge",
+          18,
+          35,
+          10,
+          2
+        ],
+        [
+          "hedge",
+          29,
+          58,
+          8,
+          2
+        ],
+        [
+          "stone_cover",
+          25,
+          44,
+          5,
+          2
+        ],
+        [
+          "stone_cover",
+          32,
+          25,
+          5,
+          2
+        ],
+        [
+          "stone_cover",
+          39,
+          52,
+          4,
+          2
+        ],
+        [
+          "rubble",
+          35,
+          31,
+          7,
+          5
+        ],
+        [
+          "building",
+          14,
+          44,
+          6,
+          3
+        ],
+        [
+          "building",
+          32,
+          49,
+          5,
+          5
+        ],
+        [
+          "building",
+          39,
+          17,
+          5,
+          5
+        ],
+        [
+          "building",
+          12,
+          66,
+          5,
+          5
+        ],
+        [
+          "tall_grass",
+          71,
+          53,
+          12,
+          7
+        ],
+        [
+          "tall_grass",
+          55,
+          49,
+          10,
+          5
+        ],
+        [
+          "tall_grass",
+          74,
+          36,
+          9,
+          5
+        ],
+        [
+          "forest",
+          82,
+          69,
+          10,
+          12
+        ],
+        [
+          "forest",
+          54,
+          84,
+          9,
+          5
+        ],
+        [
+          "hedge",
+          68,
+          59,
+          10,
+          2
+        ],
+        [
+          "hedge",
+          59,
+          36,
+          8,
+          2
+        ],
+        [
+          "stone_cover",
+          66,
+          50,
+          5,
+          2
+        ],
+        [
+          "stone_cover",
+          59,
+          69,
+          5,
+          2
+        ],
+        [
+          "stone_cover",
+          53,
+          42,
+          4,
+          2
+        ],
+        [
+          "rubble",
+          54,
+          60,
+          7,
+          5
+        ],
+        [
+          "building",
+          76,
+          49,
+          6,
+          3
+        ],
+        [
+          "building",
+          59,
+          42,
+          5,
+          5
+        ],
+        [
+          "building",
+          52,
+          74,
+          5,
+          5
+        ],
+        [
+          "building",
+          79,
+          25,
+          5,
+          5
+        ],
+        [
+          "building",
+          20,
+          14,
+          6,
+          8
+        ],
+        [
+          "building",
+          30,
+          14,
+          7,
+          8
+        ],
+        [
+          "building",
+          20,
+          27,
+          6,
+          7
+        ],
+        [
+          "building",
+          30,
+          27,
+          7,
+          7
+        ],
+        [
+          "building",
+          60,
+          14,
+          6,
+          8
+        ],
+        [
+          "building",
+          70,
+          14,
+          7,
+          8
+        ],
+        [
+          "building",
+          60,
+          27,
+          6,
+          7
+        ],
+        [
+          "building",
+          70,
+          27,
+          7,
+          7
+        ],
+        [
+          "building",
+          20,
+          62,
+          6,
+          8
+        ],
+        [
+          "building",
+          30,
+          62,
+          7,
+          8
+        ],
+        [
+          "building",
+          20,
+          75,
+          6,
+          7
+        ],
+        [
+          "building",
+          30,
+          75,
+          7,
+          7
+        ],
+        [
+          "building",
+          60,
+          62,
+          6,
+          8
+        ],
+        [
+          "building",
+          70,
+          62,
+          7,
+          8
+        ],
+        [
+          "building",
+          60,
+          75,
+          6,
+          7
+        ],
+        [
+          "building",
+          70,
+          75,
+          7,
+          7
+        ],
+        [
+          "building",
+          40,
+          35,
+          5,
+          6
+        ],
+        [
+          "building",
+          51,
+          55,
+          5,
+          6
+        ],
+        [
+          "rubble",
+          12,
+          12,
+          6,
+          10
+        ],
+        [
+          "rubble",
+          78,
+          74,
+          6,
+          10
+        ]
+      ],
+      "roads": [
+        [
+          [
+            0,
+            48
+          ],
+          [
+            96,
+            48
+          ]
+        ],
+        [
+          [
+            28,
+            0
+          ],
+          [
+            28,
+            96
+          ]
+        ],
+        [
+          [
+            68,
+            0
+          ],
+          [
+            68,
+            96
+          ]
+        ],
+        [
+          [
+            0,
+            24
+          ],
+          [
+            96,
+            24
+          ]
+        ],
+        [
+          [
+            0,
+            72
+          ],
+          [
+            96,
+            72
+          ]
+        ]
+      ],
+      "water": [
+        [
+          [
+            48,
+            0
+          ],
+          [
+            48,
+            25
+          ],
+          [
+            46,
+            38
+          ],
+          [
+            46,
+            58
+          ],
+          [
+            48,
+            72
+          ],
+          [
+            48,
+            96
+          ]
+        ]
+      ],
+      "bridges": [
+        [
+          48,
+          24
+        ],
+        [
+          46,
+          48
+        ],
+        [
+          48,
+          72
+        ]
+      ],
+      "notes": "Plac C obejmuje oba brzegi i most centralny. Pozostałe sektory mają równoważne cele; domy mają po 1–3 kondygnacje. v0.3: parki, żywopłoty, ruiny, osłony i dodatkowe budynki.",
+      "relief": {
+        "hills": [
+          [
+            12,
+            12,
+            8,
+            0.8
+          ],
+          [
+            84,
+            84,
+            8,
+            0.8
+          ]
+        ],
+        "features": [
+          [
+            10,
+            49,
+            5,
+            2,
+            "ditch"
+          ],
+          [
+            81,
+            45,
+            5,
+            2,
+            "ditch"
+          ],
+          [
+            39,
+            70,
+            6,
+            2,
+            "embankment"
+          ],
+          [
+            51,
+            24,
+            6,
+            2,
+            "embankment"
+          ]
+        ]
+      }
+    },
+    "lab_city": {
+      "id": "lab_city",
+      "title": "Laboratorium: miasto",
+      "mode": "conquer",
+      "width": 96,
+      "height": 96,
+      "time_limit_s": 3300,
+      "terrain": "urban",
+      "start": {
+        "US": [
+          8,
+          48
+        ],
+        "VDV": [
+          88,
+          48
+        ]
+      },
+      "zones": [
+        {
+          "id": "u_spawn",
+          "kind": "entry",
+          "x": 8,
+          "y": 48,
+          "r": 5,
+          "faction": "US"
+        },
+        {
+          "id": "v_spawn",
+          "kind": "entry",
+          "x": 88,
+          "y": 48,
+          "r": 5,
+          "faction": "VDV"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "A",
+          "x": 30,
+          "y": 24,
+          "value": 1,
+          "kind": "sector"
+        },
+        {
+          "id": "B",
+          "x": 66,
+          "y": 72,
+          "value": 1,
+          "kind": "sector"
+        },
+        {
+          "id": "D",
+          "x": 30,
+          "y": 72,
+          "value": 1,
+          "kind": "sector"
+        },
+        {
+          "id": "E",
+          "x": 66,
+          "y": 24,
+          "value": 1,
+          "kind": "sector"
+        },
+        {
+          "id": "C",
+          "x": 48,
+          "y": 48,
+          "value": 1,
+          "kind": "sector"
+        }
+      ],
+      "rects": [
+        [
+          "building",
+          18,
+          12,
+          5,
+          6
+        ],
+        [
+          "building",
+          18,
+          30,
+          5,
+          6
+        ],
+        [
+          "building",
+          18,
+          54,
+          5,
+          6
+        ],
+        [
+          "building",
+          18,
+          76,
+          5,
+          6
+        ],
+        [
+          "building",
+          30,
+          12,
+          5,
+          6
+        ],
+        [
+          "building",
+          30,
+          30,
+          5,
+          6
+        ],
+        [
+          "building",
+          30,
+          54,
+          5,
+          6
+        ],
+        [
+          "building",
+          30,
+          76,
+          5,
+          6
+        ],
+        [
+          "building",
+          40,
+          12,
+          5,
+          6
+        ],
+        [
+          "building",
+          40,
+          30,
+          5,
+          6
+        ],
+        [
+          "building",
+          40,
+          54,
+          5,
+          6
+        ],
+        [
+          "building",
+          40,
+          76,
+          5,
+          6
+        ],
+        [
+          "rubble",
+          24,
+          39,
+          6,
+          4
+        ],
+        [
+          "stone_cover",
+          35,
+          43,
+          4,
+          2
+        ],
+        [
+          "hedge",
+          15,
+          61,
+          7,
+          2
+        ],
+        [
+          "tall_grass",
+          9,
+          20,
+          7,
+          12
+        ],
+        [
+          "building",
+          73,
+          78,
+          5,
+          6
+        ],
+        [
+          "building",
+          73,
+          60,
+          5,
+          6
+        ],
+        [
+          "building",
+          73,
+          36,
+          5,
+          6
+        ],
+        [
+          "building",
+          73,
+          14,
+          5,
+          6
+        ],
+        [
+          "building",
+          61,
+          78,
+          5,
+          6
+        ],
+        [
+          "building",
+          61,
+          60,
+          5,
+          6
+        ],
+        [
+          "building",
+          61,
+          36,
+          5,
+          6
+        ],
+        [
+          "building",
+          61,
+          14,
+          5,
+          6
+        ],
+        [
+          "building",
+          51,
+          78,
+          5,
+          6
+        ],
+        [
+          "building",
+          51,
+          60,
+          5,
+          6
+        ],
+        [
+          "building",
+          51,
+          36,
+          5,
+          6
+        ],
+        [
+          "building",
+          51,
+          14,
+          5,
+          6
+        ],
+        [
+          "rubble",
+          66,
+          53,
+          6,
+          4
+        ],
+        [
+          "stone_cover",
+          57,
+          51,
+          4,
+          2
+        ],
+        [
+          "hedge",
+          74,
+          33,
+          7,
+          2
+        ],
+        [
+          "tall_grass",
+          80,
+          64,
+          7,
+          12
+        ]
+      ],
+      "roads": [
+        [
+          [
+            0,
+            48
+          ],
+          [
+            96,
+            48
+          ]
+        ],
+        [
+          [
+            0,
+            24
+          ],
+          [
+            96,
+            24
+          ]
+        ],
+        [
+          [
+            0,
+            72
+          ],
+          [
+            96,
+            72
+          ]
+        ],
+        [
+          [
+            96,
+            48
+          ],
+          [
+            0,
+            48
+          ]
+        ],
+        [
+          [
+            96,
+            72
+          ],
+          [
+            0,
+            72
+          ]
+        ],
+        [
+          [
+            96,
+            24
+          ],
+          [
+            0,
+            24
+          ]
+        ]
+      ],
+      "water": [],
+      "bridges": [],
+      "relief": {
+        "hills": [],
+        "features": []
+      },
+      "lab_symmetric": true,
+      "notes": "Mapa laboratoryjna, symetria obrotowa 180°, brak ręcznych nadpisań rastra."
+    },
+    "lab_extraction": {
+      "id": "lab_extraction",
+      "title": "Laboratorium: las",
+      "mode": "extraction",
+      "width": 96,
+      "height": 96,
+      "time_limit_s": 2700,
+      "terrain": "forest",
+      "start": {
+        "US": [
+          8,
+          48
+        ],
+        "VDV": [
+          88,
+          48
+        ]
+      },
+      "zones": [
+        {
+          "id": "u_spawn",
+          "kind": "entry",
+          "x": 8,
+          "y": 48,
+          "r": 5,
+          "faction": "US"
+        },
+        {
+          "id": "v_spawn",
+          "kind": "entry",
+          "x": 88,
+          "y": 48,
+          "r": 5,
+          "faction": "VDV"
+        },
+        {
+          "id": "u_extract",
+          "kind": "extract",
+          "x": 8,
+          "y": 30,
+          "r": 4,
+          "faction": "US"
+        },
+        {
+          "id": "v_extract",
+          "kind": "extract",
+          "x": 88,
+          "y": 66,
+          "r": 4,
+          "faction": "VDV"
+        },
+        {
+          "id": "u_alt",
+          "kind": "extract",
+          "x": 8,
+          "y": 66,
+          "r": 4,
+          "faction": "US"
+        },
+        {
+          "id": "v_alt",
+          "kind": "extract",
+          "x": 88,
+          "y": 30,
+          "r": 4,
+          "faction": "VDV"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "L0a",
+          "x": 23,
+          "y": 48,
+          "value": 1,
+          "unlock_s": 0,
+          "kind": "cache",
+          "bank": "US"
+        },
+        {
+          "id": "L0b",
+          "x": 73,
+          "y": 48,
+          "value": 1,
+          "unlock_s": 0,
+          "kind": "cache",
+          "bank": "VDV"
+        },
+        {
+          "id": "N0a",
+          "x": 48,
+          "y": 18,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N0b",
+          "x": 48,
+          "y": 78,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N1a",
+          "x": 48,
+          "y": 32,
+          "value": 2,
+          "unlock_s": 180,
+          "kind": "cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N1b",
+          "x": 48,
+          "y": 64,
+          "value": 2,
+          "unlock_s": 180,
+          "kind": "cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N2a",
+          "x": 48,
+          "y": 44,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N2b",
+          "x": 48,
+          "y": 52,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "cache",
+          "bank": "neutral"
+        },
+        {
+          "id": "N0a-R1",
+          "x": 48,
+          "y": 18,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N0a",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N0a-R2",
+          "x": 48,
+          "y": 18,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N0a-R1",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N0a-R3",
+          "x": 48,
+          "y": 18,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N0a-R2",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N0b-R1",
+          "x": 48,
+          "y": 78,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N0b",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N0b-R2",
+          "x": 48,
+          "y": 78,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N0b-R1",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N0b-R3",
+          "x": 48,
+          "y": 78,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N0b-R2",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N1a-R1",
+          "x": 48,
+          "y": 32,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1a",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N1a-R2",
+          "x": 48,
+          "y": 32,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1a-R1",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N1a-R3",
+          "x": 48,
+          "y": 32,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1a-R2",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N1b-R1",
+          "x": 48,
+          "y": 64,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1b",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N1b-R2",
+          "x": 48,
+          "y": 64,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1b-R1",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N1b-R3",
+          "x": 48,
+          "y": 64,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N1b-R2",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N2a-R1",
+          "x": 48,
+          "y": 44,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2a",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N2a-R2",
+          "x": 48,
+          "y": 44,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2a-R1",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N2a-R3",
+          "x": 48,
+          "y": 44,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2a-R2",
+          "release_delay_s": 300
+        },
+        {
+          "id": "N2b-R1",
+          "x": 48,
+          "y": 52,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2b",
+          "release_delay_s": 360
+        },
+        {
+          "id": "N2b-R2",
+          "x": 48,
+          "y": 52,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2b-R1",
+          "release_delay_s": 240
+        },
+        {
+          "id": "N2b-R3",
+          "x": 48,
+          "y": 52,
+          "value": 2,
+          "unlock_s": 0,
+          "kind": "dispatch_cache",
+          "bank": "neutral",
+          "predecessor": "N2b-R2",
+          "release_delay_s": 300
+        }
+      ],
+      "rects": [
+        [
+          "dense_forest",
+          12,
+          4,
+          17,
+          13
+        ],
+        [
+          "forest",
+          16,
+          29,
+          18,
+          10
+        ],
+        [
+          "forest",
+          28,
+          56,
+          15,
+          12
+        ],
+        [
+          "tall_grass",
+          35,
+          13,
+          9,
+          7
+        ],
+        [
+          "tall_grass",
+          20,
+          70,
+          12,
+          8
+        ],
+        [
+          "rock",
+          38,
+          35,
+          3,
+          4
+        ],
+        [
+          "building",
+          32,
+          80,
+          5,
+          5
+        ],
+        [
+          "hedge",
+          35,
+          63,
+          2,
+          5
+        ],
+        [
+          "stone_cover",
+          25,
+          43,
+          4,
+          2
+        ],
+        [
+          "dense_forest",
+          67,
+          79,
+          17,
+          13
+        ],
+        [
+          "forest",
+          62,
+          57,
+          18,
+          10
+        ],
+        [
+          "forest",
+          53,
+          28,
+          15,
+          12
+        ],
+        [
+          "tall_grass",
+          52,
+          76,
+          9,
+          7
+        ],
+        [
+          "tall_grass",
+          64,
+          18,
+          12,
+          8
+        ],
+        [
+          "rock",
+          55,
+          57,
+          3,
+          4
+        ],
+        [
+          "building",
+          59,
+          11,
+          5,
+          5
+        ],
+        [
+          "hedge",
+          59,
+          28,
+          2,
+          5
+        ],
+        [
+          "stone_cover",
+          67,
+          51,
+          4,
+          2
+        ]
+      ],
+      "roads": [
+        [
+          [
+            0,
+            48
+          ],
+          [
+            96,
+            48
+          ]
+        ],
+        [
+          [
+            8,
+            30
+          ],
+          [
+            39,
+            24
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            57,
+            72
+          ],
+          [
+            88,
+            66
+          ]
+        ],
+        [
+          [
+            8,
+            66
+          ],
+          [
+            39,
+            72
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            57,
+            24
+          ],
+          [
+            88,
+            30
+          ]
+        ],
+        [
+          [
+            96,
+            48
+          ],
+          [
+            0,
+            48
+          ]
+        ],
+        [
+          [
+            88,
+            66
+          ],
+          [
+            57,
+            72
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            39,
+            24
+          ],
+          [
+            8,
+            30
+          ]
+        ],
+        [
+          [
+            88,
+            30
+          ],
+          [
+            57,
+            24
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            39,
+            72
+          ],
+          [
+            8,
+            66
+          ]
+        ],
+        [
+          [
+            48,
+            0
+          ],
+          [
+            48,
+            96
+          ]
+        ]
+      ],
+      "water": [],
+      "bridges": [],
+      "relief": {
+        "hills": [],
+        "features": []
+      },
+      "lab_symmetric": true,
+      "notes": "Mapa laboratoryjna, symetria obrotowa 180°, brak ręcznych nadpisań rastra. Cel lokalny 1 pkt na stronę; pięć par neutralnych po 2 pkt, okna 0–1440 s. Brak bramki wygranej.",
+      "rules_override": {
+        "winning_points": 26,
+        "earliest_win_s": 0,
+        "primary_open_s": 0,
+        "alternate_open_s": 0,
+        "tie_break": [
+          "extracted_points",
+          "draw"
+        ],
+        "clinch_only": true
+      }
+    }
+  }
+}

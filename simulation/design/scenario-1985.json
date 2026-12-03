@@ -1,0 +1,1010 @@
+{
+  "schema": 1,
+  "year": 1985,
+  "warMonth": 2,
+  "calendarMonth": null,
+  "fictional": true,
+  "theater": "Austria — secondary front",
+  "canon": "Fikcyjna wojna światowa: główny front zachodni pochłania najnowszy sprzęt. Front austriacki jest próbą przełamania impasu przez Alpy. Nie symulujemy rzeczywistego przebiegu wojny ani historycznego rozmieszczenia w Bad Orb.",
+  "origins": {
+    "US101": [
+      "US",
+      "USA",
+      "101st Airborne Division (Air Assault), przerzut spod Bad Orb — kanon"
+    ],
+    "USATT": [
+      "US",
+      "USA",
+      "Inne siły USA, przydział fikcyjny"
+    ],
+    "AT3": [
+      "US",
+      "AUT",
+      "3. Panzergrenadierbrigade, Bundesheer — resztki formacji"
+    ],
+    "ITJ": [
+      "US",
+      "ITA",
+      "Brigata Alpina Julia — przydzielony kontyngent"
+    ],
+    "SU106": [
+      "VDV",
+      "SUN",
+      "Zgrupowanie brygadowe wydzielone z 106. Gwardyjskiej Dywizji Powietrznodesantowej"
+    ],
+    "SUATT": [
+      "VDV",
+      "SUN",
+      "Inne siły ZSRR, przydział fikcyjny"
+    ],
+    "CS22": [
+      "VDV",
+      "CSK",
+      "22. výsadkový pluk speciálního určení, Prostějov"
+    ]
+  },
+  "classes": [
+    "historical",
+    "attached",
+    "design",
+    "excluded"
+  ],
+  "cardColumns": [
+    "id",
+    "class",
+    "origin",
+    "label",
+    "gate",
+    "reason"
+  ],
+  "cards": [
+    [
+      "us_rifle",
+      "historical",
+      "US101",
+      "Rifle Squad (M16A1)",
+      "core",
+      "9-osobowa obsada projektowa według struktury okresu przejściowego"
+    ],
+    [
+      "us_scout",
+      "design",
+      "US101",
+      "Scout Team",
+      "core",
+      "rola gry, nie odrębny etat"
+    ],
+    [
+      "us_assault",
+      "design",
+      "US101",
+      "Reinforced Rifle Detachment",
+      "core",
+      "rola gry, nie odrębny etat"
+    ],
+    [
+      "us_mg",
+      "historical",
+      "US101",
+      "M60 Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "us_sniper",
+      "historical",
+      "US101",
+      "M21 Marksman Team",
+      "core",
+      "nie M24"
+    ],
+    [
+      "us_dragon",
+      "historical",
+      "US101",
+      "Dragon Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "us_tow",
+      "historical",
+      "US101",
+      "TOW Team",
+      "core",
+      "sprzęt epoki; podwariant otwarty"
+    ],
+    [
+      "us_aa",
+      "historical",
+      "US101",
+      "Stinger Basic Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "us_mortar",
+      "historical",
+      "US101",
+      "M224 Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "us_engineer",
+      "design",
+      "US101",
+      "Engineer Detachment",
+      "core",
+      "rola gry"
+    ],
+    [
+      "us_medic",
+      "design",
+      "US101",
+      "Aid Team",
+      "core",
+      "rola gry"
+    ],
+    [
+      "us_cmd",
+      "design",
+      "US101",
+      "Command Group",
+      "core",
+      "rola gry"
+    ],
+    [
+      "us_jeep",
+      "historical",
+      "US101",
+      "M151A2 MUTT",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "us_supply",
+      "historical",
+      "US101",
+      "M35 Supply Truck",
+      "core",
+      "wspólny fundament gry"
+    ],
+    [
+      "us_m113",
+      "attached",
+      "USATT",
+      "M113A2",
+      "hold",
+      "brak konkretnego przydziału na drugim froncie"
+    ],
+    [
+      "us_towcar",
+      "attached",
+      "USATT",
+      "M151A2 TOW",
+      "hold",
+      "brak konkretnego przydziału i konfiguracji"
+    ],
+    [
+      "us_art",
+      "historical",
+      "US101",
+      "M102 Battery Element",
+      "core",
+      "przydział dywizyjny, nie pełna bateria"
+    ],
+    [
+      "us_transport",
+      "historical",
+      "US101",
+      "UH-60A Black Hawk",
+      "core",
+      "typ potwierdzony w 101"
+    ],
+    [
+      "us_cobra",
+      "historical",
+      "US101",
+      "AH-1S Cobra",
+      "core",
+      "przydział dywizyjny; podwariant do potwierdzenia"
+    ],
+    [
+      "us_kiowa",
+      "historical",
+      "US101",
+      "OH-58A Kiowa",
+      "core",
+      "nie późniejszy D"
+    ],
+    [
+      "vdv_rifle",
+      "design",
+      "SU106",
+      "Desantniki",
+      "core",
+      "piesza drużyna gry, oddzielona od załogi"
+    ],
+    [
+      "vdv_scout",
+      "design",
+      "SU106",
+      "Razvedka",
+      "core",
+      "rola gry"
+    ],
+    [
+      "vdv_assault",
+      "design",
+      "SU106",
+      "Reinforced Desantniki Detachment",
+      "core",
+      "rola gry"
+    ],
+    [
+      "vdv_mg",
+      "historical",
+      "SU106",
+      "PKM Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "vdv_sniper",
+      "historical",
+      "SU106",
+      "SVD Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "vdv_fagot",
+      "historical",
+      "SU106",
+      "Fagot Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "vdv_aa",
+      "historical",
+      "SU106",
+      "Strela-3 Team",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "vdv_mortar",
+      "design",
+      "SU106",
+      "82 mm Mortar Team",
+      "core",
+      "model nieustalony; wyłącznie abstrakcja domenowa"
+    ],
+    [
+      "vdv_engineer",
+      "design",
+      "SU106",
+      "Sapper Detachment",
+      "core",
+      "rola gry"
+    ],
+    [
+      "vdv_medic",
+      "design",
+      "SU106",
+      "Medical Team",
+      "core",
+      "rola gry"
+    ],
+    [
+      "vdv_cmd",
+      "design",
+      "SU106",
+      "Command Group",
+      "core",
+      "rola gry"
+    ],
+    [
+      "vdv_uaz",
+      "historical",
+      "SU106",
+      "UAZ-469",
+      "core",
+      "sprzęt epoki"
+    ],
+    [
+      "vdv_supply",
+      "historical",
+      "SU106",
+      "GAZ-66 Supply Truck",
+      "core",
+      "wspólny fundament gry"
+    ],
+    [
+      "vdv_bmd1",
+      "historical",
+      "SU106",
+      "BMD-1P (ograniczona pula)",
+      "hold",
+      "BMD-1 dominował; identyfikacja 1979/1 i przydział wariantu P niepewne"
+    ],
+    [
+      "vdv_bmd2",
+      "excluded",
+      "SU106",
+      "BMD-2",
+      "blocked",
+      "kanon drugiego frontu; brak w zestawieniu 106 z 1 XII 1985"
+    ],
+    [
+      "vdv_btrd",
+      "historical",
+      "SU106",
+      "BTR-D",
+      "core",
+      "platforma epoki; liczby projektowe"
+    ],
+    [
+      "vdv_btrrd",
+      "historical",
+      "SU106",
+      "BTR-RD Robot",
+      "hold",
+      "brak potwierdzenia przydziału w 106 w 1985"
+    ],
+    [
+      "vdv_zu",
+      "historical",
+      "SU106",
+      "ZU-23-2 Team",
+      "core",
+      "holowana karta epoki"
+    ],
+    [
+      "vdv_nona",
+      "historical",
+      "SU106",
+      "2S9 Nona-S",
+      "hold",
+      "sprzęt epoki, przydział 106 w 1985 niepotwierdzony; D-30 w wykazie"
+    ],
+    [
+      "vdv_mi8",
+      "attached",
+      "SUATT",
+      "Mi-8T",
+      "core",
+      "fikcyjny przydział spoza zgrupowania"
+    ],
+    [
+      "vdv_mi24",
+      "attached",
+      "SUATT",
+      "Mi-24D",
+      "core",
+      "fikcyjny ograniczony przydział spoza zgrupowania"
+    ],
+    [
+      "us_fieldgun",
+      "excluded",
+      "US101",
+      "Fikcyjne działo",
+      "blocked",
+      "niezidentyfikowane"
+    ],
+    [
+      "vdv_fieldgun",
+      "excluded",
+      "SU106",
+      "Fikcyjne działo",
+      "blocked",
+      "niezidentyfikowane"
+    ],
+    [
+      "us_c2_air",
+      "design",
+      "US101",
+      "UH-60A C2",
+      "aw06",
+      "konfiguracja misji na platformie epoki"
+    ],
+    [
+      "us_heavy_lift",
+      "historical",
+      "US101",
+      "CH-47C Chinook",
+      "aw06",
+      "C jako konserwatywny wariant; D tylko po udokumentowaniu przydziału"
+    ],
+    [
+      "us_medevac_air",
+      "design",
+      "US101",
+      "UH-60A MEDEVAC",
+      "aw06",
+      "konfiguracja epoki, nie późniejszy HH-60"
+    ],
+    [
+      "vdv_c2_vehicle",
+      "historical",
+      "SU106",
+      "BMD-1K",
+      "aw06",
+      "wariant dowódczy; szczegółowy przydział do potwierdzenia"
+    ],
+    [
+      "vdv_armored_supply",
+      "design",
+      "SU106",
+      "BTR-D transport zaopatrzenia",
+      "aw06",
+      "konfiguracja ładunku, nie dedykowany późniejszy model"
+    ],
+    [
+      "vdv_recovery",
+      "design",
+      "SU106",
+      "GAZ-66 warsztat polowy",
+      "aw06",
+      "nie BREM-D; obsługa techniczna bez automatycznego ciężkiego odzysku"
+    ],
+    [
+      "vdv_uaz_medic",
+      "historical",
+      "SU106",
+      "UAZ-452A",
+      "aw06",
+      "sanitarka epoki"
+    ],
+    [
+      "vdv_uaz_recon",
+      "design",
+      "SU106",
+      "UAZ-469 rozpoznawczy",
+      "aw06",
+      "konfiguracja misji"
+    ],
+    [
+      "vdv_mobile_aa",
+      "historical",
+      "SU106",
+      "BTR-ZD",
+      "hold",
+      "brak potwierdzenia przydziału 1985; nie samobieżne ZU-23-2"
+    ],
+    [
+      "vdv_bmd1_base",
+      "historical",
+      "SU106",
+      "BMD-1",
+      "core",
+      "Rodzina potwierdzona w 106 w 1985; osobny ID domenowy, koszt referencyjny tylko do testów, brak profilu bojowego."
+    ],
+    [
+      "vdv_d30",
+      "historical",
+      "SU106",
+      "D-30",
+      "aw06",
+      "potwierdzona rodzina w wykazie 106; karta wsparcia do projektu"
+    ],
+    [
+      "at_infantry",
+      "attached",
+      "AT3",
+      "Panzergrenadiere (StG 77 / MG 74)",
+      "aw06",
+      "sprzęt potwierdzony w historii brygady"
+    ],
+    [
+      "at_apc",
+      "attached",
+      "AT3",
+      "Saurer Schützenpanzer",
+      "aw06",
+      "rodzina potwierdzona; dokładny wariant otwarty"
+    ],
+    [
+      "at_tank",
+      "attached",
+      "AT3",
+      "M60A1",
+      "aw06",
+      "brygada miała M60A1 1965–1988; tylko ocalałe egzemplarze w fabule"
+    ],
+    [
+      "at_recon",
+      "attached",
+      "AT3",
+      "Pinzgauer",
+      "aw06",
+      "rodzina wymieniona w historii brygady"
+    ],
+    [
+      "at_jagdpz",
+      "attached",
+      "AT3",
+      "Jagdpanzer Kürassier",
+      "aw06",
+      "sprzęt brygady od 1972; wariant do weryfikacji"
+    ],
+    [
+      "at_art",
+      "attached",
+      "AT3",
+      "M109",
+      "aw06",
+      "sprzęt brygady od 1971; wariant do weryfikacji"
+    ],
+    [
+      "at_aa",
+      "attached",
+      "AT3",
+      "M42",
+      "aw06",
+      "sprzęt brygady w latach 1978–1992; ocalały przydział wymaga decyzji"
+    ],
+    [
+      "at_service",
+      "attached",
+      "AT3",
+      "Bundesheer — logistyka i medycyna",
+      "aw06",
+      "typy samochodów do potwierdzenia"
+    ],
+    [
+      "it_alpini",
+      "attached",
+      "ITJ",
+      "Alpini (BM59 TA / MG42/59)",
+      "aw06",
+      "sprzęt epoki; nie AR70/90"
+    ],
+    [
+      "it_service",
+      "attached",
+      "ITJ",
+      "Battaglione Logistico Julia",
+      "aw06",
+      "potwierdzona formacja, pojazdy do weryfikacji"
+    ],
+    [
+      "it_art",
+      "attached",
+      "ITJ",
+      "Artiglieria da Montagna",
+      "aw06",
+      "grupy potwierdzone; wariant sprzętu do weryfikacji"
+    ],
+    [
+      "it_recon",
+      "attached",
+      "ITJ",
+      "Campagnola",
+      "hold",
+      "rodzina epoki, przydział Julia niepotwierdzony"
+    ],
+    [
+      "cs_recon",
+      "attached",
+      "CS22",
+      "Výsadkový průzkumný tým (vz. 58)",
+      "aw06",
+      "pułk specjalnego przeznaczenia; nie radziecka piechota liniowa"
+    ],
+    [
+      "cs_cmd",
+      "attached",
+      "CS22",
+      "Spojovací a velitelský tým",
+      "aw06",
+      "rola gry; etat i sprzęt do potwierdzenia"
+    ],
+    [
+      "cs_service",
+      "attached",
+      "CS22",
+      "ČSLA — podpora a zdravotníci",
+      "aw06",
+      "rola gry; typy sprzętu do potwierdzenia"
+    ]
+  ],
+  "bannedPlatformNames": [
+    "BMD-2",
+    "BREM-D",
+    "AH-64A",
+    "M60A3",
+    "M113A3",
+    "HH-60M",
+    "A-10C",
+    "2S9-1M",
+    "AR70/90",
+    "Ulan",
+    "Leopard 2A4"
+  ],
+  "weaponGroups": {
+    "period": [
+      "ak",
+      "m16",
+      "rpk",
+      "m60",
+      "pkm",
+      "svd",
+      "m21",
+      "gp",
+      "m203",
+      "rpg",
+      "law",
+      "dragon",
+      "fagot",
+      "tow",
+      "konkurs",
+      "mort60",
+      "mort105",
+      "stinger",
+      "strela",
+      "zu",
+      "m2",
+      "bmdgun"
+    ],
+    "unresolved": [
+      "mort82",
+      "nona",
+      "heli_gun",
+      "heli_rocket"
+    ],
+    "abstract": [
+      "air_support",
+      "smoke"
+    ],
+    "excluded": [
+      "bmdauto",
+      "us_fieldgun_weapon",
+      "vdv_fieldgun_weapon"
+    ]
+  },
+  "support": {
+    "us_air": [
+      "attached",
+      "hold",
+      "A-10A, donor i skończona dostępność do potwierdzenia"
+    ],
+    "vdv_air": [
+      "attached",
+      "hold",
+      "Su-25, donor i skończona dostępność do potwierdzenia"
+    ],
+    "us_drop": [
+      "design",
+      "aw14",
+      "dostawa z tego samego magazynu, bez kreacji zapasów"
+    ],
+    "vdv_drop": [
+      "design",
+      "aw14",
+      "dostawa z tego samego magazynu, bez kreacji zapasów"
+    ],
+    "us_smoke": [
+      "design",
+      "aw14",
+      "abstrakcja, wymaga dostawcy i skończonej puli"
+    ],
+    "vdv_smoke": [
+      "design",
+      "aw14",
+      "abstrakcja, wymaga dostawcy i skończonej puli"
+    ],
+    "us_heavy_art": [
+      "attached",
+      "hold",
+      "dostawca nieustalony"
+    ],
+    "vdv_heavy_art": [
+      "attached",
+      "hold",
+      "dostawca nieustalony"
+    ]
+  },
+  "rosterCorrections": {
+    "us_rifle": [
+      [
+        "SL",
+        1
+      ],
+      [
+        "TL",
+        2
+      ],
+      [
+        "Automatic Rifleman",
+        2
+      ],
+      [
+        "Grenadier",
+        2
+      ],
+      [
+        "Rifle",
+        2
+      ]
+    ],
+    "vdv_btrd": [
+      [
+        "Driver",
+        1
+      ],
+      [
+        "Commander",
+        1
+      ],
+      [
+        "Gunner",
+        1
+      ]
+    ]
+  },
+  "loadoutCorrections": {
+    "us_rifle": {
+      "weaponSlots": [
+        [
+          "m16",
+          9
+        ],
+        [
+          "m203",
+          2
+        ]
+      ],
+      "note": "M60 odrębny zespół; wyposażenie jednorazowe i przydziały dodatkowe w AW-06, nie automatyczny LAW",
+      "roleEquipment": {
+        "SL": [
+          "M16A1"
+        ],
+        "TL": [
+          "M16A1"
+        ],
+        "Automatic Rifleman": [
+          "M16A1 (wariant konserwatywny)"
+        ],
+        "Grenadier": [
+          "M16A1",
+          "M203"
+        ],
+        "Rifle": [
+          "M16A1"
+        ]
+      }
+    },
+    "vdv_bmd1_base": {
+      "weaponSlots": [],
+      "historicalEquipment": [
+        "BMD-1 main weapon family",
+        "Malyutka",
+        "PKT"
+      ],
+      "note": "Odrębne wyposażenie wariantu podstawowego; nie dziedziczy Fagot ani parametrów BMD-1P."
+    },
+    "vdv_btrd": {
+      "weaponSlots": [],
+      "historicalEquipment": [
+        "PKB (wariant do potwierdzenia)"
+      ],
+      "note": "Nie utożsamiać pokładowego PKB z przenośnym PKM."
+    },
+    "vdv_mi24": {
+      "weaponSlots": [],
+      "historicalEquipment": [
+        "Falanga",
+        "YakB (wariant D)"
+      ],
+      "note": "Usunięto Fagot i fikcyjne wspólne profile śmigłowców; nowe profile w AW-06."
+    },
+    "us_transport": {
+      "weaponSlots": [],
+      "historicalEquipment": [
+        "Uzbrojenie pokładowe — wariant do potwierdzenia"
+      ],
+      "note": "Nie dziedziczy wspólnego profilu śmigłowców."
+    },
+    "us_cobra": {
+      "weaponSlots": [
+        [
+          "tow",
+          1
+        ]
+      ],
+      "historicalEquipment": [
+        "Uzbrojenie pokładowe i rakietowe — dokładny podwariant AH-1S do potwierdzenia"
+      ],
+      "note": "Ogólne profile heli_gun i heli_rocket wyłączone z katalogu historycznego."
+    }
+  },
+  "unresolved": [
+    "Dokładny miesiąc kalendarzowy 1985",
+    "Rzeczywista dostępność poszczególnych ocalałych jednostek w fikcyjnej wojnie",
+    "Dokładne etaty, warianty i obsady nowych kart",
+    "Czechosłowackie, austriackie i włoskie stanowiska, stopnie i kwalifikacje",
+    "Warianty wyposażenia z legacy, które pozostają abstrakcyjne",
+    "Integracja pełnego silnika AW-01 i nowego rdzenia"
+  ],
+  "domainOnly": [
+    "vdv_bmd1_base"
+  ],
+  "sources": {
+    "106": "https://ww2.dk/new/vdv/106gvvdd.htm",
+    "22": "https://mocr.mo.gov.cz/assets/multimedia-a-knihovna/publikace/utvary-zarizeni/ve-vzduchu--na-zemi-i-ve-vode.pdf",
+    "AT3": "https://www.bundesheer.at/sk/lask/brigaden/pzgrenbrig3/pdf/45_jahre_3pzgrenbrig.pdf",
+    "Julia": "https://www.esercito.difesa.it/organizzazione/capo-di-sme/comfoter/comando-truppe-alpine/brigata-alpina-julia/la-storia/123018.html",
+    "US101": "https://www.army.mil/article/213155/40_years_of_aviation_service_the_black_hawk_helicopter",
+    "USsquad": "https://www.battleorder.org/post/u-s-army-rifle-squad-1918-2020",
+    "USrank": "https://history.army.mil/portals/143/Images/Publications/catalog/70-38.pdf",
+    "USrank2": "https://en.wikipedia.org/wiki/List_of_ranks_used_by_the_United_States_Army",
+    "USChinook": "https://www.army.mil/article-amp/198130/evolution_to_amcom_part_vi_organizational_changes_1970_1985",
+    "BMD": "https://odin.t2com.army.mil/WEG/Asset/7f2e9dd3ec2de0cad0ee5dd1d9574b8f",
+    "BTR": "https://odin.t2com.army.mil/WEG/Asset/4c664f7c3b53fc81f1af53bbeedd4e1f",
+    "BREM": "https://odin.t2com.army.mil/WEG/Asset/BREM-D_Russian_Armored_Maintenance-Recovery_Vehicle/1000",
+    "CSrifle": "https://www.vhu.cz/en/samopal-utocna-puska-vz-58-p/",
+    "ITrifle": "https://www.smalp.it/new/mediabank/libri/dna/dnaalpino.pdf",
+    "SUair": "https://hansard.parliament.uk/commons/1989-06-26/debates/f1cc9ee3-d240-4503-9951-d5b45c264b8c/Frogfoot",
+    "SUrife": "https://heroes.museum-arms.ru/en/aks.html",
+    "SU1985": "https://www.benning.army.mil/infantry/magazine/issues/1985/MAY-JUN/pdfs/MAY-JUN1985.pdf",
+    "CobraTOW": "https://history.redstone.army.mil/miss-tow.html",
+    "Stinger": "https://history.redstone.army.mil/miss-stingeravenger.html",
+    "Stinger1986": "https://history.redstone.army.mil/ihist-1986.html",
+    "Mi24D": "https://epa.oszk.hu/02600/02694/00041/pdf/EPA02694_rtk_2006_01.pdf",
+    "Malyutka": "https://odin.t2com.army.mil/WEG/Asset/b85f4d8139f4ba6f0ca235f1ab5690e4",
+    "ATrank": "https://ris.bka.gv.at/Dokumente/BgblPdf/1983_577_0/1983_577_0.html",
+    "CSrank": "https://e-sbirka.gov.cz/sb/1978/122"
+  },
+  "weaponNotes": {
+    "m16": "Bazowy M16A1, nie M16A2.",
+    "m21": "M21, nie M24.",
+    "ak": "AKS-74; nie stosować jako broni czechosłowackiej.",
+    "rpk": "RPKS-74.",
+    "gp": "GP-25: rodzina epoki; przydział otwarty.",
+    "rpg": "RPG-16: rodzina epoki; nie zatwierdza pełnego przydziału.",
+    "stinger": "Wariant Basic. Nie późniejsze POST/RMP.",
+    "tow": "Wczesna rodzina TOW; podwariant w AW-06.",
+    "konkurs": "Rodzina epoki, przydział zależny od platformy.",
+    "mort82": "Model niezidentyfikowany; abstrakcja nie może być uznana za gotową kartę.",
+    "nona": "2S9 okresowo możliwy, wstrzymany w scenariuszu 106.",
+    "bmdgun": "Profil gry, nie zweryfikowane dane balistyczne.",
+    "bmdauto": "Wyłączony z powodu BMD-2.",
+    "heli_gun": "Abstrakcja legacy; nie wspólny historyczny model.",
+    "heli_rocket": "Abstrakcja legacy; nie wspólny historyczny model.",
+    "air_support": "Abstrakcja gry, nie uzbrojenie.",
+    "smoke": "Abstrakcja efektu, wymaga dostawcy.",
+    "us_fieldgun_weapon": "Fikcyjny, zablokowany.",
+    "vdv_fieldgun_weapon": "Fikcyjny, zablokowany."
+  },
+  "sourceForCard": {
+    "vdv_bmd1_base": [
+      "106",
+      "BMD",
+      "Malyutka"
+    ],
+    "vdv_bmd2": [
+      "106"
+    ],
+    "vdv_bmd1": [
+      "106",
+      "BMD"
+    ],
+    "vdv_btrd": [
+      "BTR",
+      "106"
+    ],
+    "vdv_nona": [
+      "106",
+      "BMD"
+    ],
+    "vdv_btrrd": [
+      "106",
+      "BMD"
+    ],
+    "vdv_d30": [
+      "106"
+    ],
+    "vdv_recovery": [
+      "BREM"
+    ],
+    "vdv_mi24": [
+      "Mi24D"
+    ],
+    "us_rifle": [
+      "USsquad"
+    ],
+    "us_transport": [
+      "US101"
+    ],
+    "us_c2_air": [
+      "US101"
+    ],
+    "us_medevac_air": [
+      "US101"
+    ],
+    "us_heavy_lift": [
+      "USChinook"
+    ],
+    "us_cobra": [
+      "CobraTOW"
+    ],
+    "us_aa": [
+      "Stinger",
+      "Stinger1986"
+    ],
+    "at_infantry": [
+      "AT3"
+    ],
+    "at_apc": [
+      "AT3"
+    ],
+    "at_tank": [
+      "AT3"
+    ],
+    "at_recon": [
+      "AT3"
+    ],
+    "at_jagdpz": [
+      "AT3"
+    ],
+    "at_art": [
+      "AT3"
+    ],
+    "at_aa": [
+      "AT3"
+    ],
+    "at_service": [
+      "AT3"
+    ],
+    "it_alpini": [
+      "Julia",
+      "ITrifle"
+    ],
+    "it_service": [
+      "Julia"
+    ],
+    "it_art": [
+      "Julia"
+    ],
+    "it_recon": [
+      "Julia"
+    ],
+    "cs_recon": [
+      "22",
+      "CSrifle"
+    ],
+    "cs_cmd": [
+      "22"
+    ],
+    "cs_service": [
+      "22"
+    ]
+  },
+  "explicitExclusions": {
+    "BMD-2": "scenariusz drugiego frontu, brak przydziału 106 w 1985",
+    "BREM-D": "1989",
+    "AH-64A": "brak potwierdzenia operacyjnego przydziału na froncie austriackim",
+    "M60A3": "3. Brygada dopiero 1988",
+    "M113A3": "późniejszy wariant",
+    "HH-60M": "późniejszy wariant",
+    "A-10C": "późniejszy wariant",
+    "2S9-1M": "późniejszy wariant",
+    "AR70/90": "późniejszy wariant",
+    "Ulan": "późniejszy wariant",
+    "Leopard 2A4": "nie sprzęt 3. Brygady w 1985"
+  },
+  "identityPolicy": {
+    "version": 2,
+    "displayOnly": true,
+    "calendarMonth": null,
+    "unknownMonthUSRank": "SP4 (konserwatywnie do wyboru miesiąca)",
+    "nationalOriginImmutable": true,
+    "reserveAssignment": "same_nation_only",
+    "pools": "fictional, not demographic estimates",
+    "austriaLowestRank": "Wehrmann, zgodnie z nowelizacją 1983",
+    "newAlliedRankRosters": "provisional; exact appointments AW06"
+  }
+}
