@@ -1,0 +1,6656 @@
+{
+  "schema": 1,
+  "stage": "AW-06",
+  "status": "design_contract_only",
+  "scope": {
+    "primary": [
+      "USA",
+      "USSR"
+    ],
+    "deferred": [
+      "CSLA",
+      "ALPINE"
+    ]
+  },
+  "baselineCommit": "802eee9d68953469ac0529114be02512a27a45bd",
+  "policy": {
+    "numbers": "All headcounts, seats and points are provisional game design values, not certified historical vehicle limits or ammunition counts.",
+    "resourceUnits": {
+      "A": "normal action credits",
+      "X": "special action credits",
+      "F": "movement action credits",
+      "B": "engineering action credits",
+      "M": "medical action credits"
+    },
+    "cargo": "Separate finite cargo records; no direct conversion into operational stock. One shared space: passengers=1, wounded=2, cargo=1, objectives=2. No simultaneous use of every individual maximum.",
+    "passengers": "Additional persons, never crew; no duplication. Explicit disembarkation, location, medical treatment and boarding validated by trusted host later.",
+    "roleLoss": "Actions require actual qualified, living assigned people; abandoned vehicle stays in ledger; no respawn.",
+    "prices": "No new RP prices, quantities, replenishment rules, real ballistic values or balance changes.",
+    "gate": "No automatic call-in. Authoritative allocation, movement, timing, physical transfer and atomic resource debit are future adapters.",
+    "airExtraction": false
+  },
+  "sources": {
+    "uh60": "https://www.everycrsreport.com/reports/RL32447.html",
+    "btrd": "https://odin.t2com.army.mil/WEG/Asset/4c664f7c3b53fc81f1af53bbeedd4e1f",
+    "bmd1": "https://weaponsystems.net/system/985-CC04%20-%20BMD-1",
+    "bmd1k": "https://odin.t2com.army.mil/WEG/Asset/b1447072e14ed6b9d1ebd84a63a19845"
+  },
+  "cards": [
+    {
+      "id": "us_rifle",
+      "label": "Rifle Squad (M16A1)",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_rifle"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "TL",
+          "count": 2
+        },
+        {
+          "role": "Automatic Rifleman",
+          "count": 2
+        },
+        {
+          "role": "Grenadier",
+          "count": 2
+        },
+        {
+          "role": "Rifle",
+          "count": 2
+        }
+      ],
+      "headcount": 9,
+      "personalPolicy": [
+        {
+          "role": "SL",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "TL",
+          "count": 2,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Automatic Rifleman",
+          "count": 2,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Grenadier",
+          "count": 2,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": [
+            "M203 (Grenadier)"
+          ]
+        },
+        {
+          "role": "Rifle",
+          "count": 2,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M16A1",
+        "M203 (Grenadier)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "capture",
+          "requireAny": [
+            [
+              {
+                "role": "SL",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "TL",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15/16"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Automatic Rifleman",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "TL",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "SL",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Grenadier",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Podstawowa piechota: zajmowanie i utrzymanie celów, liczna obsada.",
+      "limitations": "Brak samodzielnej zdolności ciężkiego transportu i obsługi technicznej.",
+      "partners": [
+        "us_m151",
+        "us_uh60",
+        "us_m35",
+        "us_mg",
+        "us_dragon"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "9-osobowa obsada projektowa według struktury okresu przejściowego"
+    },
+    {
+      "id": "us_scout",
+      "label": "Scout Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_scout"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        },
+        {
+          "role": "Scout",
+          "count": 2
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Observer",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Scout",
+          "count": 2,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M16A1",
+        "wyposażenie obserwacyjne (abstrakcja)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Observer",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Scout",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        },
+        {
+          "id": "capture",
+          "requireAny": [
+            [
+              {
+                "role": "Lead",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Scout",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15/16"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Scout",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Lead",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Dostarcza kontakt rozpoznawczy bez automatycznego wykrycia wszystkiego.",
+      "limitations": "Mała obsada; nie zastępuje piechoty liniowej.",
+      "partners": [
+        "us_rifle",
+        "us_mortar",
+        "us_oh58a"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry, nie odrębny etat"
+    },
+    {
+      "id": "us_assault",
+      "label": "Reinforced Rifle Detachment",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_assault"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "Rifle",
+          "count": 4
+        },
+        {
+          "role": "Grenadier",
+          "count": 2
+        },
+        {
+          "role": "MG",
+          "count": 1
+        }
+      ],
+      "headcount": 8,
+      "personalPolicy": [
+        {
+          "role": "SL",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Rifle",
+          "count": 4,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Grenadier",
+          "count": 2,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "MG",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M16A1",
+        "M203",
+        "M60 (przydział projektowy)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "capture",
+          "requireAny": [
+            [
+              {
+                "role": "SL",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15/16"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "MG",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Grenadier",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "support_fire",
+          "requireAny": [
+            [
+              {
+                "role": "MG",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 2
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Wzmocniony oddział do zadań piechoty, większa różnorodność wyposażenia.",
+      "limitations": "Wymaga więcej zasobów i przewozu; bez premii do wyniku.",
+      "partners": [
+        "us_mg",
+        "us_engineer",
+        "us_m35"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry, nie odrębny etat"
+    },
+    {
+      "id": "us_mg",
+      "label": "M60 Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_mg"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Ammo",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M60",
+        "broń osobista załogi: do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "support_fire",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 2
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Długotrwałe wsparcie piechoty w modelu gry.",
+      "limitations": "Bez operatora nie działa; bez pomocnika traci akcję zespołową.",
+      "partners": [
+        "us_rifle",
+        "us_m35"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "us_sniper",
+      "label": "M21 Marksman Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_sniper"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Marksman",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Marksman",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Observer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M21",
+        "broń obserwatora do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Observer",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Marksman",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Precyzyjne wsparcie i obserwacja w modelu gry.",
+      "limitations": "Mały zespół, mały zapas, nie zastępuje drużyny liniowej.",
+      "partners": [
+        "us_scout",
+        "us_rifle"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "nie M24"
+    },
+    {
+      "id": "us_dragon",
+      "label": "Dragon Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_dragon"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Security",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Security",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": [
+            " M16A1 (Security, projekt)"
+          ]
+        }
+      ],
+      "equipmentFamilies": [
+        "Dragon",
+        "M16A1 (Security, projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Security",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Wyspecjalizowane wsparcie przeciwpancerne w grze.",
+      "limitations": "Skończone X; bez obsługi lub zaopatrzenia traci główną funkcję.",
+      "partners": [
+        "us_rifle",
+        "us_m35"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "us_tow",
+      "label": "TOW Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_tow"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Lead",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "TOW (wariant otwarty)",
+        "osobista broń do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Odrębne specjalistyczne wsparcie, przenoszone jako zespół.",
+      "limitations": "Potrzebuje transportu i zaopatrzenia; brak automatycznego montażu na MUTT.",
+      "partners": [
+        "us_m35",
+        "us_rifle",
+        "us_scout"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki; podwariant otwarty"
+    },
+    {
+      "id": "us_aa",
+      "label": "Stinger Basic Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_aa"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "Stinger Basic",
+        "broń osobista do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "air_defense",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-11/27"
+        }
+      ],
+      "rolePurpose": "Wspiera własne lotnictwo i wojska naziemne w mechanice OPL.",
+      "limitations": "Brak trwałej strefy nietykalności; zapas skończony.",
+      "partners": [
+        "us_rifle",
+        "us_m35"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "us_mortar",
+      "label": "M224 Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_mortar"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Loader",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Ammo",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M224",
+        "osobista broń do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "indirect",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-14/27"
+        },
+        {
+          "id": "smoke",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-14/27"
+        }
+      ],
+      "rolePurpose": "Wsparcie pośrednie i dym jako osobna akcja gry.",
+      "limitations": "Potrzebuje obserwacji i dostaw; nie generuje darmowej amunicji.",
+      "partners": [
+        "us_scout",
+        "us_m35"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "us_engineer",
+      "label": "Engineer Detachment",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_engineer"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Engineer",
+          "count": 3
+        },
+        {
+          "role": "Rifle",
+          "count": 1
+        }
+      ],
+      "headcount": 5,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Engineer",
+          "count": 3,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Rifle",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M16A1",
+        "zestaw inżynieryjny (abstrakcja)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 6,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "build",
+          "requireAny": [
+            [
+              {
+                "role": "Engineer",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "B": 2
+          },
+          "adapter": "AW-07/09"
+        },
+        {
+          "id": "repair",
+          "requireAny": [
+            [
+              {
+                "role": "Engineer",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "B": 1
+          },
+          "adapter": "AW-09/13"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Lead",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Budowa i obsługa infrastruktury dzięki skończonym materiałom.",
+      "limitations": "Nie wytwarza materiałów, nie przywraca zniszczonego sprzętu.",
+      "partners": [
+        "us_m35",
+        "us_m35_service",
+        "us_rifle"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "us_medic",
+      "label": "Aid Team",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_medic"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Medic",
+          "count": 2
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Medic",
+          "count": 2,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Escort",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": [
+            " M16A1 (Escort, projekt)"
+          ]
+        }
+      ],
+      "equipmentFamilies": [
+        "Wyposażenie medyczne",
+        "M16A1 (Escort, projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 4
+      },
+      "actions": [
+        {
+          "id": "stabilize",
+          "requireAny": [
+            [
+              {
+                "role": "Medic",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "M": 1
+          },
+          "adapter": "AW-12"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Escort",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Zachowuje ograniczony personel poprzez medyczną akcję gry.",
+      "limitations": "Nie przywraca poległych; potrzebuje transportu i dalszego leczenia.",
+      "partners": [
+        "us_uh60_med",
+        "us_m35",
+        "us_cmd"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "us_cmd",
+      "label": "Command Group",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_cmd"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        },
+        {
+          "role": "NCO",
+          "count": 1
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Officer",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Radio",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "NCO",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Escort",
+          "count": 1,
+          "equipment": "M16A1 (bazowa rodzina projektowa)",
+          "roleEquipment": [
+            " M16A1 (Escort, projekt)"
+          ]
+        }
+      ],
+      "equipmentFamilies": [
+        "Łączność epoki",
+        "M16A1 (Escort, projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "command",
+          "requireAny": [
+            [
+              {
+                "role": "Officer",
+                "count": 1
+              },
+              {
+                "role": "Radio",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-07"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Escort",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Warunek organizowania dowodzenia i przyjęcia rozkazów/dostaw.",
+      "limitations": "Nie produkuje RP, ludzi ani sprzętu; utrata obsady ogranicza funkcję.",
+      "partners": [
+        "us_m35_c2",
+        "us_uh60_c2",
+        "us_rifle"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "us_art",
+      "label": "M102 Battery Element",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "us_art"
+      ],
+      "kind": "towed",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 2
+        },
+        {
+          "role": "Ammo",
+          "count": 2
+        }
+      ],
+      "headcount": 6,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Loader",
+          "count": 2,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Ammo",
+          "count": 2,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M102",
+        "sprzęt holowany, nie pojazd"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "indirect",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "X": 2
+          },
+          "adapter": "AW-14/27"
+        },
+        {
+          "id": "smoke",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "X": 2
+          },
+          "adapter": "AW-14/27"
+        }
+      ],
+      "rolePurpose": "Cięższe wsparcie pośrednie w skończonej puli.",
+      "limitations": "Potrzebuje osobnego transportu; nie przemieszcza się jak pojazd samobieżny.",
+      "partners": [
+        "us_m35",
+        "us_scout"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "przydział dywizyjny, nie pełna bateria"
+    },
+    {
+      "id": "us_m151",
+      "label": "M151A2 MUTT",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "us_m151",
+      "legacyCardIds": [
+        "us_jeep"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M151A2 bez automatycznego uzbrojenia specjalnego",
+        "broń załogi do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 2,
+        "wounded": 0,
+        "cargo": 2,
+        "objectives": 0,
+        "space": 2
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        }
+      ],
+      "rolePurpose": "Lekki transport małego zespołu lub zaopatrzenia.",
+      "limitations": "Nie przewozi całej drużyny; nie zastępuje ciężarówki.",
+      "partners": [
+        "us_rifle",
+        "us_scout",
+        "us_m35"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Basic light utility/liaison transport. No automatically mounted special weapons."
+    },
+    {
+      "id": "us_m35",
+      "label": "M35A2 cargo truck",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "us_m35",
+      "legacyCardIds": [
+        "us_supply"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M35A2 cargo",
+        "brak automatycznej broni pokładowej"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 12,
+        "wounded": 2,
+        "cargo": 12,
+        "objectives": 2,
+        "space": 12
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "deliver",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09"
+        },
+        {
+          "id": "extract",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15"
+        },
+        {
+          "id": "tow",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/11"
+        }
+      ],
+      "rolePurpose": "Uniwersalny transport i podstawowy nośnik zasobów oraz celów Extraction.",
+      "limitations": "Ładunek konkuruje z miejscami; nie tworzy zapasów, bez obsługi traci dostawy.",
+      "partners": [
+        "us_engineer",
+        "us_rifle",
+        "us_art"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Common ground transport, cargo and Extraction carrier. Existing M35 card refined to A2 for design."
+    },
+    {
+      "id": "us_m35_service",
+      "label": "M35A2 — maintenance / service load",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "us_m35",
+      "legacyCardIds": [],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Technician",
+          "count": 2
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Technician",
+          "count": 2,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M35A2",
+        "zestaw techniczny i materiały (abstrakcja)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 2,
+        "wounded": 0,
+        "cargo": 8,
+        "objectives": 0,
+        "space": 8
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 6,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "repair",
+          "requireAny": [
+            [
+              {
+                "role": "Technician",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "B": 1
+          },
+          "adapter": "AW-09/13"
+        },
+        {
+          "id": "service",
+          "requireAny": [
+            [
+              {
+                "role": "Technician",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "B": 2
+          },
+          "adapter": "AW-09/13"
+        }
+      ],
+      "rolePurpose": "Mobilna obsługa i naprawa sprawnych, uszkodzonych egzemplarzy.",
+      "limitations": "Nie odzyskuje bezpowrotnie utraconych; zabiera kadłub z puli M35.",
+      "partners": [
+        "us_m35",
+        "us_engineer",
+        "us_m35_c2"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Mission configuration of the same cargo chassis, not a dedicated factory workshop. Cargo and personnel consume finite allocation."
+    },
+    {
+      "id": "us_m35_c2",
+      "label": "M35A2 — command transport",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "us_m35",
+      "legacyCardIds": [],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        },
+        {
+          "role": "NCO",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Officer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Radio",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "NCO",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "M35A2",
+        "konfiguracja łączności (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 2,
+        "wounded": 0,
+        "cargo": 3,
+        "objectives": 0,
+        "space": 3
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "command",
+          "requireAny": [
+            [
+              {
+                "role": "Officer",
+                "count": 1
+              },
+              {
+                "role": "Radio",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-07"
+        }
+      ],
+      "rolePurpose": "Naziemna alternatywa dla mobilnego dowództwa lotniczego.",
+      "limitations": "Nie stanowi nowej puli ciężarówek; wymaga rzeczywistej obsady i zaplecza.",
+      "partners": [
+        "us_cmd",
+        "us_m35",
+        "us_rifle"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Ground command transport configuration; no invented electronics model. Shares finite M35 pool."
+    },
+    {
+      "id": "us_uh60",
+      "label": "UH-60A Black Hawk",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "us_uh60",
+      "legacyCardIds": [
+        "us_transport"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Copilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Crew chief",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "UH-60A",
+        "pokładowy wariant uzbrojenia otwarty, brak zatwierdzonego profilu"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 11,
+        "wounded": 2,
+        "cargo": 6,
+        "objectives": 0,
+        "space": 11
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 8,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              },
+              {
+                "role": "Copilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        }
+      ],
+      "rolePurpose": "Przewozi pełną drużynę gry, zachowuje osoby i ich wyposażenie.",
+      "limitations": "Nie punktuje Extraction; lot i ładunek ograniczone, brak darmowych dostaw.",
+      "partners": [
+        "us_rifle",
+        "us_ch47c",
+        "us_aa"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Core divisional platform documented from 1979."
+    },
+    {
+      "id": "us_uh60_c2",
+      "label": "UH-60A — C2 mission",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "us_uh60",
+      "legacyCardIds": [
+        "us_c2_air"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        },
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        }
+      ],
+      "headcount": 5,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Copilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Crew chief",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Officer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Radio",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "UH-60A",
+        "łączność zadaniowa (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 2,
+        "wounded": 0,
+        "cargo": 2,
+        "objectives": 0,
+        "space": 2
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 8,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              },
+              {
+                "role": "Copilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "command",
+          "requireAny": [
+            [
+              {
+                "role": "Officer",
+                "count": 1
+              },
+              {
+                "role": "Radio",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-07"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        }
+      ],
+      "rolePurpose": "Mobilne dowództwo i punkt przyjęcia istniejących przydziałów po spełnieniu reguł AW-07.",
+      "limitations": "Nie produkuje posiłków, nie wykonuje dowodzenia w locie bez zatwierdzenia adaptera.",
+      "partners": [
+        "us_cmd",
+        "us_ch47c",
+        "us_m35"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Fictional command role using period airframe. No later dedicated variant. Same physical family as transport."
+    },
+    {
+      "id": "us_uh60_med",
+      "label": "UH-60A — MEDEVAC mission",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "us_uh60",
+      "legacyCardIds": [
+        "us_medevac_air"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        },
+        {
+          "role": "Medic",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Copilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Crew chief",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Medic",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "UH-60A",
+        "wyposażenie medyczne (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 4,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 8
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 8,
+        "B": 0,
+        "M": 4
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              },
+              {
+                "role": "Copilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "stabilize",
+          "requireAny": [
+            [
+              {
+                "role": "Medic",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "M": 1
+          },
+          "adapter": "AW-12"
+        },
+        {
+          "id": "evacuate",
+          "requireAny": [
+            [
+              {
+                "role": "Medic",
+                "count": 1
+              },
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-12"
+        }
+      ],
+      "rolePurpose": "Transport rannych z zachowaniem tożsamości i XP.",
+      "limitations": "Nie leczy automatycznie; nie jest transportem celów Extraction.",
+      "partners": [
+        "us_medic",
+        "us_cmd",
+        "us_ch47c"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Medical mission configuration; not UH-60Q or HH-60M; actual 101st mission allocation fictional."
+    },
+    {
+      "id": "us_ch47c",
+      "label": "CH-47C Chinook",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "us_ch47c",
+      "legacyCardIds": [
+        "us_heavy_lift"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        },
+        {
+          "role": "Loadmaster",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Copilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Crew chief",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Loadmaster",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "CH-47C",
+        "sprzęt przeładunkowy (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 24,
+        "wounded": 4,
+        "cargo": 24,
+        "objectives": 0,
+        "space": 24
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 8,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              },
+              {
+                "role": "Copilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 2
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Loadmaster",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Loadmaster",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "deliver",
+          "requireAny": [
+            [
+              {
+                "role": "Loadmaster",
+                "count": 1
+              },
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09"
+        }
+      ],
+      "rolePurpose": "Duża pojemność transportu i zaopatrzenia w skali gry.",
+      "limitations": "Paliwo i ładunek skończone; nie zastępuje naziemnej ekstrakcji.",
+      "partners": [
+        "us_m35",
+        "us_uh60",
+        "us_aa"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Conservative heavy transport design; divisional allocation fictional."
+    },
+    {
+      "id": "us_ah1s",
+      "label": "AH-1S Cobra",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "us_ah1s",
+      "legacyCardIds": [
+        "us_cobra"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "AH-1S",
+        "rodzina TOW",
+        "profil pozostałej broni otwarty"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 4,
+        "F": 8,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Wyspecjalizowane wsparcie lotnicze, odrębne od transportu.",
+      "limitations": "Brak przewozu i zaopatrzenia, wymaga obsługi oraz paliwa.",
+      "partners": [
+        "us_oh58a",
+        "us_ch47c",
+        "us_aa"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Prior approved family; detailed subvariant unresolved, no later AH-1F designation assumed."
+    },
+    {
+      "id": "us_oh58a",
+      "label": "OH-58A Kiowa",
+      "faction": "USA",
+      "origin": "US101",
+      "nation": "USA",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "us_oh58a",
+      "legacyCardIds": [
+        "us_kiowa"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Observer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "OH-58A",
+        "obserwacja epoki, bez systemów OH-58D"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 8,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Observer",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        }
+      ],
+      "rolePurpose": "Lotnicza obserwacja w granicach widoczności i reguł kontaktów.",
+      "limitations": "Nie zastępuje śmigłowca bojowego ani transportowego.",
+      "partners": [
+        "us_scout",
+        "us_ah1s",
+        "us_ch47c"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Observation platform; no OH-58D features."
+    },
+    {
+      "id": "vdv_rifle",
+      "label": "Desantniki",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_rifle"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "Rifle",
+          "count": 3
+        },
+        {
+          "role": "Grenadier",
+          "count": 1
+        },
+        {
+          "role": "MG",
+          "count": 1
+        }
+      ],
+      "headcount": 6,
+      "personalPolicy": [
+        {
+          "role": "SL",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Rifle",
+          "count": 3,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Grenadier",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "MG",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": [
+            " RPKS-74 (MG)"
+          ]
+        }
+      ],
+      "equipmentFamilies": [
+        "AKS-74",
+        "RPKS-74 (MG)",
+        "wyposażenie Grenadier do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "capture",
+          "requireAny": [
+            [
+              {
+                "role": "SL",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15/16"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "MG",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "SL",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Grenadier",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Podstawowa piechota zgrupowania, oddzielona od załogi wozu.",
+      "limitations": "Nie jest bezpłatnym desantem każdego BMD; potrzebuje miejsca transportowego.",
+      "partners": [
+        "su_btrd",
+        "su_bmd1",
+        "su_gaz",
+        "vdv_mg"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "piesza drużyna gry, oddzielona od załogi"
+    },
+    {
+      "id": "vdv_scout",
+      "label": "Razvedka",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_scout"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        },
+        {
+          "role": "Scout",
+          "count": 2
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Observer",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Scout",
+          "count": 2,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "AKS-74",
+        "obserwacja (abstrakcja)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Observer",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Scout",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        },
+        {
+          "id": "capture",
+          "requireAny": [
+            [
+              {
+                "role": "Lead",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Scout",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15/16"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Scout",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Lead",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Rozpoznanie dla piechoty i pojazdów w mechanice kontaktów.",
+      "limitations": "Mała obsada; bez automatycznego wykrywania ukrytych jednostek.",
+      "partners": [
+        "su_uaz_recon",
+        "vdv_rifle",
+        "vdv_mortar"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "vdv_assault",
+      "label": "Reinforced Desantniki Detachment",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_assault"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "SL",
+          "count": 1
+        },
+        {
+          "role": "Rifle",
+          "count": 3
+        },
+        {
+          "role": "Grenadier",
+          "count": 2
+        },
+        {
+          "role": "MG",
+          "count": 1
+        }
+      ],
+      "headcount": 7,
+      "personalPolicy": [
+        {
+          "role": "SL",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Rifle",
+          "count": 3,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Grenadier",
+          "count": 2,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "MG",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "AKS-74",
+        "RPKS-74",
+        "wyposażenie Grenadier do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "capture",
+          "requireAny": [
+            [
+              {
+                "role": "SL",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15/16"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "MG",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Grenadier",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "support_fire",
+          "requireAny": [
+            [
+              {
+                "role": "MG",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 2
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Wzmocniony oddział projektowy, uzupełnia podstawową piechotę.",
+      "limitations": "Potrzebuje dodatkowego miejsca i zaopatrzenia; nie odrębny historyczny etat.",
+      "partners": [
+        "su_btrd",
+        "vdv_engineer",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "vdv_mg",
+      "label": "PKM Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_mg"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Ammo",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "PKM",
+        "broń osobista do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "support_fire",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 2
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Zespołowe wsparcie piechoty.",
+      "limitations": "Bez operatora lub skończonego A nie działa; ograniczona mobilność bez transportu.",
+      "partners": [
+        "vdv_rifle",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "vdv_sniper",
+      "label": "SVD Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_sniper"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Marksman",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Marksman",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Observer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "SVD",
+        "broń obserwatora do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Observer",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Marksman",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Precyzyjne wsparcie i obserwacja w grze.",
+      "limitations": "Mały zespół i zapas, nie jest samodzielnym oddziałem liniowym.",
+      "partners": [
+        "vdv_scout",
+        "vdv_rifle"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "vdv_fagot",
+      "label": "Fagot Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_fagot"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Security",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Security",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": [
+            " AKS-74 (Security, projekt)"
+          ]
+        }
+      ],
+      "equipmentFamilies": [
+        "Fagot",
+        "AKS-74 (Security, projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Security",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Specjalistyczne wsparcie przeciwpancerne piechoty.",
+      "limitations": "Skończone X; nie jest automatycznie uzbrojeniem podstawowego BMD-1.",
+      "partners": [
+        "vdv_rifle",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "vdv_aa",
+      "label": "Strela-3 Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_aa"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "Strela-3",
+        "broń osobista do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "air_defense",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-11/27"
+        }
+      ],
+      "rolePurpose": "Przenośna OPL z odrębnym skończonym zapasem.",
+      "limitations": "Nie tworzy nieprzenikalnej strefy i wymaga ochrony oraz zaopatrzenia.",
+      "partners": [
+        "vdv_rifle",
+        "su_gaz",
+        "vdv_zu"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "sprzęt epoki"
+    },
+    {
+      "id": "vdv_mortar",
+      "label": "82 mm Mortar Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_mortar"
+      ],
+      "kind": "team",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Loader",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Ammo",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "Moździerz 82 mm — dokładny model niezatwierdzony"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "indirect",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-14/27"
+        },
+        {
+          "id": "smoke",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-14/27"
+        }
+      ],
+      "rolePurpose": "Wsparcie pośrednie na poziomie abstrakcji gry.",
+      "limitations": "Model historyczny nadal wstrzymuje certyfikację walki; wymaga obserwacji.",
+      "partners": [
+        "vdv_scout",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "model nieustalony; wyłącznie abstrakcja domenowa"
+    },
+    {
+      "id": "vdv_engineer",
+      "label": "Sapper Detachment",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_engineer"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Sapper",
+          "count": 3
+        },
+        {
+          "role": "Rifle",
+          "count": 1
+        }
+      ],
+      "headcount": 5,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Sapper",
+          "count": 3,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Rifle",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "AKS-74",
+        "zestaw inżynieryjny (abstrakcja)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 6,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "build",
+          "requireAny": [
+            [
+              {
+                "role": "Sapper",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "B": 2
+          },
+          "adapter": "AW-07/09"
+        },
+        {
+          "id": "repair",
+          "requireAny": [
+            [
+              {
+                "role": "Sapper",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "B": 1
+          },
+          "adapter": "AW-09/13"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Rifle",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Lead",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Budowa i obsługa infrastruktury przy skończonych materiałach.",
+      "limitations": "Nie produkuje zapasów ani pojazdów.",
+      "partners": [
+        "su_gaz",
+        "su_gaz_service",
+        "vdv_rifle"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "vdv_medic",
+      "label": "Medical Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_medic"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Medic",
+          "count": 2
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Medic",
+          "count": 2,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Escort",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": [
+            " AKS-74 (Escort, projekt)"
+          ]
+        }
+      ],
+      "equipmentFamilies": [
+        "Wyposażenie medyczne",
+        "AKS-74 (Escort, projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 4
+      },
+      "actions": [
+        {
+          "id": "stabilize",
+          "requireAny": [
+            [
+              {
+                "role": "Medic",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "M": 1
+          },
+          "adapter": "AW-12"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Escort",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Zabezpiecza rannych i ograniczone rezerwy.",
+      "limitations": "Nie wskrzesza; leczenie i powrót wymagają osobnego procesu.",
+      "partners": [
+        "su_uaz_med",
+        "su_mi8_med",
+        "vdv_cmd"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "vdv_cmd",
+      "label": "Command Group",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_cmd"
+      ],
+      "kind": "infantry",
+      "roles": [
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        },
+        {
+          "role": "NCO",
+          "count": 1
+        },
+        {
+          "role": "Escort",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Officer",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Radio",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "NCO",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": []
+        },
+        {
+          "role": "Escort",
+          "count": 1,
+          "equipment": "AKS-74 (bazowa rodzina projektowa)",
+          "roleEquipment": [
+            " AKS-74 (Escort, projekt)"
+          ]
+        }
+      ],
+      "equipmentFamilies": [
+        "Łączność epoki",
+        "AKS-74 (Escort, projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 8,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "command",
+          "requireAny": [
+            [
+              {
+                "role": "Officer",
+                "count": 1
+              },
+              {
+                "role": "Radio",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-07"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Escort",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Podstawowy zespół dowodzenia.",
+      "limitations": "Nie generuje sprzętu ani ludzi; potrzebuje transportu i obsługi.",
+      "partners": [
+        "su_uaz_c2",
+        "su_bmd1k",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "rola gry"
+    },
+    {
+      "id": "vdv_zu",
+      "label": "ZU-23-2 Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "core",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_zu"
+      ],
+      "kind": "towed",
+      "roles": [
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        },
+        {
+          "role": "Ammo",
+          "count": 2
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Ammo",
+          "count": 2,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "ZU-23-2 holowane",
+        "brak samobieżnego wariantu"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 0,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "air_defense",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 2
+          },
+          "adapter": "AW-11/27"
+        },
+        {
+          "id": "support_fire",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 2
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Zespołowa OPL i wsparcie, osobny przydział holowany.",
+      "limitations": "Wymaga obsługi, materiałów i ciągnika; nie jest BTR-ZD.",
+      "partners": [
+        "su_gaz",
+        "vdv_rifle",
+        "vdv_aa"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "holowana karta epoki"
+    },
+    {
+      "id": "vdv_d30",
+      "label": "D-30",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "aw06",
+      "vehiclePool": null,
+      "legacyCardIds": [
+        "vdv_d30"
+      ],
+      "kind": "towed",
+      "roles": [
+        {
+          "role": "Lead",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Loader",
+          "count": 2
+        },
+        {
+          "role": "Ammo",
+          "count": 2
+        }
+      ],
+      "headcount": 6,
+      "personalPolicy": [
+        {
+          "role": "Lead",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Loader",
+          "count": 2,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Ammo",
+          "count": 2,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "D-30 holowana",
+        "dokładna obsada historyczna do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 4,
+        "F": 0,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "indirect",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "X": 2
+          },
+          "adapter": "AW-14/27"
+        },
+        {
+          "id": "smoke",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              },
+              {
+                "role": "Loader",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "X": 2
+          },
+          "adapter": "AW-14/27"
+        }
+      ],
+      "rolePurpose": "Odrębne wsparcie pośrednie zamiast niepotwierdzonej Nony.",
+      "limitations": "Potrzebuje ciągnika i skończonego przydziału; nie jest pojazdem.",
+      "partners": [
+        "su_gaz",
+        "vdv_scout"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "potwierdzona rodzina w wykazie 106; karta wsparcia do projektu"
+    },
+    {
+      "id": "su_uaz",
+      "label": "UAZ-469",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "su_uaz",
+      "legacyCardIds": [
+        "vdv_uaz"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "UAZ-469 bez domyślnie montowanej broni",
+        "broń osobista do weryfikacji"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 2,
+        "wounded": 0,
+        "cargo": 2,
+        "objectives": 0,
+        "space": 2
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        }
+      ],
+      "rolePurpose": "Lekki transport i łączność.",
+      "limitations": "Nie zastępuje ciężarówki ani transportera pełnej drużyny.",
+      "partners": [
+        "vdv_scout",
+        "vdv_rifle",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Conservative light utility family, exact production subvariant unresolved."
+    },
+    {
+      "id": "su_uaz_recon",
+      "label": "UAZ-469 — reconnaissance transport",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "su_uaz",
+      "legacyCardIds": [
+        "vdv_uaz_recon"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Observer",
+          "count": 1
+        },
+        {
+          "role": "Scout",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Observer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Scout",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "UAZ-469",
+        "obserwacja epoki (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 1,
+        "wounded": 0,
+        "cargo": 1,
+        "objectives": 0,
+        "space": 1
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Observer",
+                "count": 1
+              }
+            ],
+            [
+              {
+                "role": "Scout",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        }
+      ],
+      "rolePurpose": "Przewozi własny zespół obserwacyjny, odrębna funkcja od zwykłego UAZ.",
+      "limitations": "Brak magicznej widoczności; zużywa egzemplarz puli UAZ.",
+      "partners": [
+        "vdv_scout",
+        "su_bmd1",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Mission configuration, not a unique factory variant; same physical UAZ pool."
+    },
+    {
+      "id": "su_uaz_c2",
+      "label": "UAZ-469 — command transport",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "su_uaz",
+      "legacyCardIds": [],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Officer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Radio",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "UAZ-469",
+        "konfiguracja dowodzenia (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "command",
+          "requireAny": [
+            [
+              {
+                "role": "Officer",
+                "count": 1
+              },
+              {
+                "role": "Radio",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-07"
+        }
+      ],
+      "rolePurpose": "Lekki nośnik dowodzenia.",
+      "limitations": "Nie zastępuje opancerzonego dowództwa, współdzieli pulę UAZ.",
+      "partners": [
+        "vdv_cmd",
+        "su_bmd1k",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Ground command transport configuration; no assumed specialized electronics. Same physical UAZ pool."
+    },
+    {
+      "id": "su_uaz_med",
+      "label": "UAZ-452A ambulance",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "su_uaz_med",
+      "legacyCardIds": [
+        "vdv_uaz_medic"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Medic",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Medic",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "UAZ-452A",
+        "wyposażenie medyczne (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 2,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 4
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 4
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "stabilize",
+          "requireAny": [
+            [
+              {
+                "role": "Medic",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "M": 1
+          },
+          "adapter": "AW-12"
+        },
+        {
+          "id": "evacuate",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Medic",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-12"
+        }
+      ],
+      "rolePurpose": "Naziemny transport rannych i pomoc medyczna.",
+      "limitations": "Nie przywraca poległych ani nie punktuje Extraction.",
+      "partners": [
+        "vdv_medic",
+        "su_gaz",
+        "vdv_cmd"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Older ambulance retained, rather than assuming new 1985 nomenclature."
+    },
+    {
+      "id": "su_gaz",
+      "label": "GAZ-66 (older family; reference -01)",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "su_gaz",
+      "legacyCardIds": [
+        "vdv_supply"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 2,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "GAZ-66",
+        "konfiguracja cargo"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 12,
+        "wounded": 2,
+        "cargo": 12,
+        "objectives": 2,
+        "space": 12
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "deliver",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09"
+        },
+        {
+          "id": "extract",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15"
+        },
+        {
+          "id": "tow",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/11"
+        }
+      ],
+      "rolePurpose": "Podstawowy transport, dostawy, holowanie i nośnik celów Extraction.",
+      "limitations": "Nieopancerzony; jedna przestrzeń na ludzi i ładunek.",
+      "partners": [
+        "vdv_engineer",
+        "vdv_d30",
+        "vdv_zu"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Common transport, cargo and Extraction carrier. No automatic allocation of newer -11."
+    },
+    {
+      "id": "su_gaz_service",
+      "label": "GAZ-66 — technical support load",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "su_gaz",
+      "legacyCardIds": [
+        "vdv_recovery"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Technician",
+          "count": 2
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Technician",
+          "count": 2,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "GAZ-66",
+        "narzędzia warsztatowe (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 2,
+        "wounded": 0,
+        "cargo": 8,
+        "objectives": 0,
+        "space": 8
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 6,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "repair",
+          "requireAny": [
+            [
+              {
+                "role": "Technician",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "B": 1
+          },
+          "adapter": "AW-09/13"
+        },
+        {
+          "id": "service",
+          "requireAny": [
+            [
+              {
+                "role": "Technician",
+                "count": 2
+              }
+            ]
+          ],
+          "cost": {
+            "B": 2
+          },
+          "adapter": "AW-09/13"
+        }
+      ],
+      "rolePurpose": "Obsługa techniczna bez anachronicznego wozu odzysku.",
+      "limitations": "Nie odtwarza zniszczonych wozów; korzysta z puli GAZ i materiałów.",
+      "partners": [
+        "su_gaz",
+        "su_bmd1",
+        "vdv_engineer"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Mission configuration replaces BREM-D concept, not a heavy recovery vehicle. Same physical GAZ pool."
+    },
+    {
+      "id": "su_gaz_c2",
+      "label": "GAZ-66 — command / service transport",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "su_gaz",
+      "legacyCardIds": [],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        },
+        {
+          "role": "NCO",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Officer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Radio",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "NCO",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "GAZ-66",
+        "wyposażenie łączności (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 2,
+        "wounded": 0,
+        "cargo": 3,
+        "objectives": 0,
+        "space": 3
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "command",
+          "requireAny": [
+            [
+              {
+                "role": "Officer",
+                "count": 1
+              },
+              {
+                "role": "Radio",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-07"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        }
+      ],
+      "rolePurpose": "Alternatywny naziemny węzeł dowodzenia i obsługi.",
+      "limitations": "Nie jest specjalistycznym fabrycznym wozem łączności; współdzieli GAZ.",
+      "partners": [
+        "vdv_cmd",
+        "su_gaz",
+        "su_bmd1k"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Mission configuration; no claim of dedicated factory radio shelter. Shares GAZ pool."
+    },
+    {
+      "id": "su_bmd1",
+      "label": "BMD-1",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "su_bmd1",
+      "legacyCardIds": [
+        "vdv_bmd1_base"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Commander",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Commander",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "Rodzina uzbrojenia BMD-1",
+        "Malyutka i PKT (profile do weryfikacji)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 4,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 4
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 4,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        }
+      ],
+      "rolePurpose": "Opancerzona mobilność i wsparcie w modelu gry, odrębna załoga.",
+      "limitations": "Nie mieści całej 6-osobowej drużyny; utrata obsady ogranicza zdolność, nie niszczy kadłuba.",
+      "partners": [
+        "su_btrd",
+        "vdv_rifle",
+        "su_gaz_service"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Core model family; 1 December inventory retrospective, not proof of specific survivors."
+    },
+    {
+      "id": "su_bmd1k",
+      "label": "BMD-1K",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "su_bmd1k",
+      "legacyCardIds": [
+        "vdv_c2_vehicle"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Commander",
+          "count": 1
+        },
+        {
+          "role": "Radio",
+          "count": 1
+        },
+        {
+          "role": "Officer",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 6,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Commander",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Radio",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Officer",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "BMD-1K",
+        "łączność, profil pokładowy wstrzymany"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "command",
+          "requireAny": [
+            [
+              {
+                "role": "Officer",
+                "count": 1
+              },
+              {
+                "role": "Radio",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-07"
+        },
+        {
+          "id": "observe",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-19/20"
+        }
+      ],
+      "rolePurpose": "Opancerzony węzeł dowodzenia, nie dodatkowy BMD-1 za darmo.",
+      "limitations": "Wyspecjalizowana obsada; konkretny przydział jest fikcyjny, profil bojowy otwarty.",
+      "partners": [
+        "vdv_cmd",
+        "su_bmd1",
+        "su_gaz"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Retain AW-05.1 command variant admission for design; exact divisional assignment unverified and fictional. No combat readiness."
+    },
+    {
+      "id": "su_btrd",
+      "label": "BTR-D",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "historical",
+      "sourceGate": "admit",
+      "vehiclePool": "su_btrd",
+      "legacyCardIds": [
+        "vdv_btrd"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Commander",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Commander",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "BTR-D",
+        "rodzina PKB do potwierdzenia"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 8,
+        "wounded": 2,
+        "cargo": 2,
+        "objectives": 0,
+        "space": 8
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Przewóz całej drużyny VDV w grze z odrębną załogą.",
+      "limitations": "Mniejsza funkcja bojowa niż karta BMD; nie jest automatycznie BTR-RD ani BTR-ZD.",
+      "partners": [
+        "vdv_rifle",
+        "su_bmd1",
+        "su_btrd_supply"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Prior approved airborne family; 1985 quantity not established by incomplete equipment table."
+    },
+    {
+      "id": "su_btrd_supply",
+      "label": "BTR-D — supply load",
+      "faction": "USSR",
+      "origin": "SU106",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "su_btrd",
+      "legacyCardIds": [
+        "vdv_armored_supply"
+      ],
+      "kind": "vehicle",
+      "roles": [
+        {
+          "role": "Driver",
+          "count": 1
+        },
+        {
+          "role": "Commander",
+          "count": 1
+        },
+        {
+          "role": "Assistant",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Driver",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Commander",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Assistant",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "BTR-D",
+        "konfiguracja cargo, profil pokładowy otwarty"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 10,
+        "objectives": 2,
+        "space": 10
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 12,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "drive",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-09/11"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Commander",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "deliver",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09"
+        },
+        {
+          "id": "extract",
+          "requireAny": [
+            [
+              {
+                "role": "Driver",
+                "count": 1
+              },
+              {
+                "role": "Assistant",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-15"
+        }
+      ],
+      "rolePurpose": "Opancerzony przewóz zasobów i celów gry.",
+      "limitations": "Nie przewozi jednocześnie drużyny, zajmuje kadłub z puli BTR-D.",
+      "partners": [
+        "su_btrd",
+        "su_gaz",
+        "su_bmd1"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Mission configuration of existing family, not a fabricated factory variant; same BTR-D pool."
+    },
+    {
+      "id": "su_mi8",
+      "label": "Mi-8T",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "nation": "SUN",
+      "classification": "attached",
+      "sourceGate": "admit",
+      "vehiclePool": "su_mi8",
+      "legacyCardIds": [
+        "vdv_mi8"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Copilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Crew chief",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "Mi-8T",
+        "pokładowy wariant uzbrojenia otwarty"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 16,
+        "wounded": 2,
+        "cargo": 12,
+        "objectives": 0,
+        "space": 16
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 8,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              },
+              {
+                "role": "Copilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "deliver",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09"
+        }
+      ],
+      "rolePurpose": "Transport ludzi lub zapasów; zachowuje dostęp VDV do aeromobilności.",
+      "limitations": "Skończony przydział zewnętrzny; nie punktuje Extraction.",
+      "partners": [
+        "vdv_rifle",
+        "su_gaz",
+        "vdv_aa"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Fictional limited external aviation allocation; not a confirmed brigade organic type."
+    },
+    {
+      "id": "su_mi8_med",
+      "label": "Mi-8T — medical transport mission",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "nation": "SUN",
+      "classification": "design",
+      "sourceGate": "admit",
+      "vehiclePool": "su_mi8",
+      "legacyCardIds": [],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Copilot",
+          "count": 1
+        },
+        {
+          "role": "Crew chief",
+          "count": 1
+        },
+        {
+          "role": "Medic",
+          "count": 1
+        }
+      ],
+      "headcount": 4,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Copilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Crew chief",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Medic",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "Mi-8T",
+        "konfiguracja transportu medycznego (projekt)"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 4,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 8
+      },
+      "startingResources": {
+        "A": 0,
+        "X": 0,
+        "F": 8,
+        "B": 0,
+        "M": 4
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              },
+              {
+                "role": "Copilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "load",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "unload",
+          "requireAny": [
+            [
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-09/10"
+        },
+        {
+          "id": "stabilize",
+          "requireAny": [
+            [
+              {
+                "role": "Medic",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "M": 1
+          },
+          "adapter": "AW-12"
+        },
+        {
+          "id": "evacuate",
+          "requireAny": [
+            [
+              {
+                "role": "Medic",
+                "count": 1
+              },
+              {
+                "role": "Crew chief",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {},
+          "adapter": "AW-12"
+        }
+      ],
+      "rolePurpose": "Alternatywny transport rannych.",
+      "limitations": "Zabiera egzemplarz Mi-8 z tej samej puli, nie daje darmowego leczenia.",
+      "partners": [
+        "vdv_medic",
+        "su_uaz_med",
+        "vdv_cmd"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Mission configuration, shares Mi-8 allocation; no automatic dedicated ambulance capability."
+    },
+    {
+      "id": "su_mi24",
+      "label": "Mi-24D",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "nation": "SUN",
+      "classification": "attached",
+      "sourceGate": "admit",
+      "vehiclePool": "su_mi24",
+      "legacyCardIds": [
+        "vdv_mi24"
+      ],
+      "kind": "air",
+      "roles": [
+        {
+          "role": "Pilot",
+          "count": 1
+        },
+        {
+          "role": "Gunner",
+          "count": 1
+        },
+        {
+          "role": "Technician",
+          "count": 1
+        }
+      ],
+      "headcount": 3,
+      "personalPolicy": [
+        {
+          "role": "Pilot",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Gunner",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        },
+        {
+          "role": "Technician",
+          "count": 1,
+          "equipment": "Broń osobista załogi / specjalisty: do potwierdzenia; bez osobnego profilu bojowego",
+          "roleEquipment": []
+        }
+      ],
+      "equipmentFamilies": [
+        "Mi-24D",
+        "rodziny Falanga i YakB, konkretne profile niezatwierdzone"
+      ],
+      "equipmentCertification": "historical_family_or_design_placeholder_not_combat_profile",
+      "capacity": {
+        "passengers": 0,
+        "wounded": 0,
+        "cargo": 0,
+        "objectives": 0,
+        "space": 0
+      },
+      "startingResources": {
+        "A": 6,
+        "X": 4,
+        "F": 8,
+        "B": 0,
+        "M": 0
+      },
+      "actions": [
+        {
+          "id": "fly",
+          "requireAny": [
+            [
+              {
+                "role": "Pilot",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "F": 1
+          },
+          "adapter": "AW-10"
+        },
+        {
+          "id": "engage",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "A": 1
+          },
+          "adapter": "AW-24/27"
+        },
+        {
+          "id": "special",
+          "requireAny": [
+            [
+              {
+                "role": "Gunner",
+                "count": 1
+              }
+            ]
+          ],
+          "cost": {
+            "X": 1
+          },
+          "adapter": "AW-24/27"
+        }
+      ],
+      "rolePurpose": "Skończony przydział lotniczego wsparcia.",
+      "limitations": "Rola bojowa bez przewozu pasażerów w tej wersji gry; nie twierdzimy, że historyczny Mi-24D nie miał kabiny.",
+      "partners": [
+        "vdv_scout",
+        "su_mi8",
+        "vdv_aa"
+      ],
+      "availability": "AW08_finite_allocation_pending",
+      "combatReady": false,
+      "callable": false,
+      "historyNote": "Prior approved fictional limited external aviation allocation."
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-06 — 2026-12-04
+- 50 kart USA/ZSRR (24 pojazdy/śmigłowce, 26 pieszych/holowanych), role, wyposażenie, zależności, jawne stanowiska, wspólna pojemność i skończone kredyty akcji.
+- Czysty kontrakt gotowości i ładunku: 157 akcji, 1137 prób JS. Brak zmian manifestów, statystyk walki, cen i liczebności; pełna integracja pozostaje otwarta.
+- AW-07 następny. Pozostałe dwie frakcje odłożone.
+
 ## AW-05.3 — 2026-12-03
 - Zamrożono 66 rekordów katalogu pojazdów i śmigłowców czterech frakcji, 33/33 wymaganych powiązań kart, odrębne aktywa holowane i wsparcie.
 - Zachowano twarde bramki, wykluczono wczesny HMMWV i AH-64A z kampanii, odrębne konfiguracje misji współdzielą pulę sprzętu. Nie nadano nowych liczb, cen ani parametrów.
