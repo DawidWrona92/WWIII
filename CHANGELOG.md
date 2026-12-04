@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## AW-08 — 2026-12-04
+- Dodano jawne eksperymentalne parametry RP i czasu dla trzech skal i dwóch trybów, zachowując istniejące ceny bazowe.
+- Wygenerowano w testach sześć manifestów kampanii domenowej z C2, wszystkimi 50 kartami w skali batalionowej, skończonymi wspólnymi pulami oraz ponownie obliczonymi obsadami.
+- 13/13 grup testów JS, w tym 50/50 cykli dostawy i trwałej straty, zachowanie RP i brak duplikacji pojazdów. Bez zmian parametrów bojowych i bez strojenia zwycięstw.
+- Włączenie do npm build/test; pełna regresja Node nieuruchomiona w tej sesji. AW-09 następny.
+
 ## AW-07 — 2026-12-04
 - Opcjonalna domena C2 we wspólnym VersionedStore: 7 typów z AW-06, aktywacja, kwalifikowana załoga, epoki punktów odbioru, jawne przeadresowanie dostaw i stałe wejście referencyjne.
 - Rezerwacja konkretnego kitu, RP i trasy atomowa. Utrata C2 nie usuwa przydzielonych sił; potwierdzenia hosta związane z ID, rewizją kitu, typem zdarzenia i rewizją trasy blokują nieaktualne zdarzenia. Bez produkcji, nowych cen i zmian balansu.

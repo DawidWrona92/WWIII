@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "stage": "AW-08",
+  "status": "experimental_economy_not_combat_balance",
+  "scales": {
+    "company": {
+      "duration": {
+        "conquer": 2100,
+        "extraction": 1800
+      },
+      "income": 35,
+      "cap": 900,
+      "start": {
+        "US": 500,
+        "VDV": 675
+      }
+    },
+    "reinforced": {
+      "duration": {
+        "conquer": 2700,
+        "extraction": 2400
+      },
+      "income": 65,
+      "cap": 1500,
+      "start": {
+        "US": 750,
+        "VDV": 925
+      }
+    },
+    "battalion": {
+      "duration": {
+        "conquer": 3300,
+        "extraction": 3000
+      },
+      "income": 115,
+      "cap": 2400,
+      "start": {
+        "US": 1000,
+        "VDV": 1175
+      }
+    }
+  },
+  "setupSeconds": 10,
+  "configurationByOrdinal": {
+    "us_m35": {
+      "2": "us_m35_service",
+      "3": "us_m35_c2",
+      "6": "us_m35_service"
+    },
+    "us_uh60": {
+      "2": "us_uh60_c2",
+      "3": "us_uh60_med",
+      "5": "us_uh60_c2",
+      "6": "us_uh60_med"
+    },
+    "su_uaz": {
+      "2": "su_uaz_c2",
+      "3": "su_uaz_recon",
+      "6": "su_uaz_recon"
+    },
+    "su_gaz": {
+      "2": "su_gaz_service",
+      "3": "su_gaz_c2",
+      "6": "su_gaz_service"
+    },
+    "su_btrd": {
+      "2": "su_btrd_supply",
+      "4": "su_btrd_supply"
+    },
+    "su_mi8": {
+      "2": "su_mi8_med"
+    }
+  },
+  "additional": [
+    {
+      "id": "us_ch47c",
+      "group": "aviation",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "price": 450,
+      "unlock": 360,
+      "note": "AW-04 approved separate heavy transport pool; provisional price, not a balance result."
+    },
+    {
+      "id": "su_bmd1k",
+      "group": "command",
+      "counts": [
+        1,
+        0,
+        1
+      ],
+      "price": 364,
+      "unlock": 360,
+      "note": "AW-04 independent command variant pool, not additional ordinary BMD-1."
+    },
+    {
+      "id": "su_uaz_med",
+      "group": "service",
+      "counts": [
+        1,
+        0,
+        1
+      ],
+      "price": 145,
+      "unlock": 0,
+      "note": "AW-04 independent ambulance platform."
+    },
+    {
+      "id": "vdv_d30",
+      "group": "support",
+      "counts": [
+        0,
+        1,
+        1
+      ],
+      "price": 340,
+      "unlock": 900,
+      "note": "Explicit new towed support allocation, not replacement of withheld Nona or BMD-2; price proxy M102."
+    }
+  ],
+  "priceRule": "Existing kits retain AW-05.1 cost and unlock; converted reserve configurations cost base + 18 RP per extra organic billet (never negative); dedicated allocations use explicit provisional prices. No win-rate feedback.",
+  "reserveRule": "Preserve AW-05.1 count and existing qualified personnel where possible; remap legacy qualifications to matching canonical slot roles. No personnel creation during play; new organic rosters are preallocated at compile time. No runtime configuration change.",
+  "supportRule": "Retain AW-05.1 planning-only support budgets; not executable or part of available RP.",
+  "limits": "Domain-only experimental manifests. No battle enablement, no combat certification, no automatic support, no implicit sharing, no new income from C2, no control point income. Existing reference fixtures unchanged."
+}

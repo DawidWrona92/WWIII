@@ -16,8 +16,8 @@
 | AW-05.3 | Zamknięcie katalogu pojazdów | Katalog projektowy zamrożony; statusy admit/hold/exclude; brak certyfikacji pełnego etatu |
 | AW-06 | Audyt istniejących i nowych jednostek | 50 kart USA/ZSRR, kontrakt domenowy zaliczony; dane bojowe, historyczne warianty, przydziały i integracja otwarte |
 | AW-07 | Mobilne dowództwa | Moduł domenowy: aktywacja, załoga, rezerwacja odbioru i jawny reroute; adaptery mapy i fizycznych dostaw otwarte |
-| AW-08 | Ekonomia i zakupy | Następny: skala dochodu, przydziały i czas gry; manifesty z C2 |
-| AW-09 | Asymetryczna logistyka | Otwarte |
+| AW-08 | Ekonomia i zakupy | Sześć eksperymentalnych manifestów z C2, skończone pule, ceny i ekonomia skali; 13/13 grup testów, balans walki otwarty |
+| AW-09 | Asymetryczna logistyka | Następny: skończone magazyny, fizyczne transfery i adaptery dostaw |
 | AW-10 | Transport i wsparcie lotnicze | Otwarte |
 | AW-11 | Pojazdy i OPL VDV | Otwarte |
 | AW-12 | Medycyna i ewakuacja | Otwarte |
