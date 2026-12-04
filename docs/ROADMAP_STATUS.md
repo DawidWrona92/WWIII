@@ -15,8 +15,8 @@
 | AW-05.2 | Cztery frakcje i zakres kampanii | Podział zapisany; termin kampanii do wyboru; 2v2 przyszła migracja |
 | AW-05.3 | Zamknięcie katalogu pojazdów | Katalog projektowy zamrożony; statusy admit/hold/exclude; brak certyfikacji pełnego etatu |
 | AW-06 | Audyt istniejących i nowych jednostek | 50 kart USA/ZSRR, kontrakt domenowy zaliczony; dane bojowe, historyczne warianty, przydziały i integracja otwarte |
-| AW-07 | Mobilne dowództwa | Następny: stan i aktywacja C2, skończone przydziały, bez produkcji |
-| AW-08 | Ekonomia i zakupy | Otwarte: skala dochodu i czasu gry |
+| AW-07 | Mobilne dowództwa | Moduł domenowy: aktywacja, załoga, rezerwacja odbioru i jawny reroute; adaptery mapy i fizycznych dostaw otwarte |
+| AW-08 | Ekonomia i zakupy | Następny: skala dochodu, przydziały i czas gry; manifesty z C2 |
 | AW-09 | Asymetryczna logistyka | Otwarte |
 | AW-10 | Transport i wsparcie lotnicze | Otwarte |
 | AW-11 | Pojazdy i OPL VDV | Otwarte |

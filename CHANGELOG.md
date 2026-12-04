@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-07 — 2026-12-04
+- Opcjonalna domena C2 we wspólnym VersionedStore: 7 typów z AW-06, aktywacja, kwalifikowana załoga, epoki punktów odbioru, jawne przeadresowanie dostaw i stałe wejście referencyjne.
+- Rezerwacja konkretnego kitu, RP i trasy atomowa. Utrata C2 nie usuwa przydzielonych sił; potwierdzenia hosta związane z ID, rewizją kitu, typem zdarzenia i rewizją trasy blokują nieaktualne zdarzenia. Bez produkcji, nowych cen i zmian balansu.
+- 24 grupy testów AW-07 oraz ponowne próby AW-06 w JS. Adaptery i pełna regresja Node otwarte. AW-08 następny.
+
 ## AW-06 — 2026-12-04
 - 50 kart USA/ZSRR (24 pojazdy/śmigłowce, 26 pieszych/holowanych), role, wyposażenie, zależności, jawne stanowiska, wspólna pojemność i skończone kredyty akcji.
 - Czysty kontrakt gotowości i ładunku: 157 akcji, 1137 prób JS. Brak zmian manifestów, statystyk walki, cen i liczebności; pełna integracja pozostaje otwarta.
