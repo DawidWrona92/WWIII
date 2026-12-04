@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## AW-09 — 2026-12-04
+- Opcjonalna domena logistyki w tym samym VersionedStore: skończone zapasy organiczne, magazyny bazowe, ładunek, puste FOB, rozliczenie zużycia i strat.
+- Transfer begin/complete/cancel z rewizją obu końców, kontrolą obsady, czasu i wspólnej przestrzeni. Utrata lub wycofanie kitu rozliczane atomowo.
+- 6 manifestów AW-09, 15/15 grup testów JS; regresja AW-06 (1137), AW-07 (24/24), AW-08 (13/13). Nie uruchomiono pełnego Node ani fizycznej symulacji walki.
+- AW-10 następny. Bez zmian katalogu, ekonomii i sztucznego wyrównywania.
+
 ## AW-08 — 2026-12-04
 - Dodano jawne eksperymentalne parametry RP i czasu dla trzech skal i dwóch trybów, zachowując istniejące ceny bazowe.
 - Wygenerowano w testach sześć manifestów kampanii domenowej z C2, wszystkimi 50 kartami w skali batalionowej, skończonymi wspólnymi pulami oraz ponownie obliczonymi obsadami.

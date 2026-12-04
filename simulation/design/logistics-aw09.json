@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "stage": "AW-09",
+  "status": "experimental_domain_only",
+  "resourceUnits": "AW-06 abstract action credits A/X/F/B/M; not ammunition counts, fuel volume, physical cargo weight or real performance.",
+  "homeMultiplier": 2,
+  "transferSeconds": 5,
+  "scales": {
+    "company": {
+      "fobCount": 2,
+      "fobCapacity": 48
+    },
+    "reinforced": {
+      "fobCount": 4,
+      "fobCapacity": 48
+    },
+    "battalion": {
+      "fobCount": 6,
+      "fobCapacity": 48
+    }
+  },
+  "note": "Same rules for both factions. Home stock equals twice the sum of organic credits of all allocated kits, including reserves, as a provisional experimental budget; no generation during play. Empty finite FOB slots. No real geometry. AW-10 implements flight and physical delivery; AW-12 handles patients; AW-15 objectives. Occupancy is trusted host input."
+}
