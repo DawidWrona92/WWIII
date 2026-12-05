@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-12 — 2026-12-05
+- Opcjonalny MedicalDomain w tym samym VersionedStore: indywidualni ranni, identyfikatory nośników, wspólna pojemność i skończone zapasy M, leczenie bazowe oraz powrót tych samych osób do rezerw.
+- Blokada starej ścieżki darmowego leczenia; jawne dyspozycje pacjentów przy stracie nośnika; zachowanie tożsamości i XP. Bez zmian katalogu, przydziałów i cen.
+- 6 manifestów, 12/12 grup AW-12, regresja AW-10 12/12 i AW-11 9/9 w izolowanym JS. Pełny Node, fizyczna integracja i szpitale polowe otwarte. AW-13 następny.
+
 ## AW-11 — 2026-12-05
 - Opcjonalny EquipmentDomain: trzy abstrakcyjne flagi sprawności, niezależne od utraty kitu, w tym samym VersionedStore. Naprawa rozlicza istniejące kredyty B; gotowość uwzględnia obsadę, zasoby i stan transportu.
 - Weryfikacja dopuszczonych platform AW-05, bez nowych egzemplarzy ani zmian cen, parametrów bojowych i balansu. OPL pozostaje kontraktem gotowości istniejących kart, bez modelu efektów.

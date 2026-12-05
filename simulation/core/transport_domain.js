@@ -15,6 +15,7 @@ class TransportDomain{
  passengers(r,id){return [...this.units.keys()].filter(p=>r[tk(p)].carrier===id);}
  number(r,id){return this.passengers(r,id).reduce((n,p)=>n+this.log.occupants(r,p).length,0);}
  valid(r){
+  const medicalCounts=this.medical?.counts(r);
   for(const [id,u] of this.units){
    const x=r[tk(id)],status=r[kk(id)].status;
    if(!x||!int(x.revision)||!int(x.since)||x.since>r.clock.second||!['unplaced','stationary','moving','aboard','flying'].includes(x.phase))return false;
@@ -22,14 +23,14 @@ class TransportDomain{
    if((x.phase==='stationary')!==good(x.site)||(x.phase==='flying')!==good(x.target)||(x.phase==='aboard')!==(x.carrier!==null))return false;
    if(x.phase==='moving'&&u.kind==='air'||x.phase==='flying'&&u.kind!=='air')return false;
    if(x.carrier!==null){const c=this.units.get(x.carrier),z=r[tk(x.carrier)];if(!c||c.side!==u.side||u.kind!=='infantry'||!['vehicle','air'].includes(c.kind)||r[kk(c.id)].status!=='active'||!['stationary','moving','flying'].includes(z.phase)||!this.number(r,c.id))return false;}
-   const l=r[lk(id)];if(l.occupancy.passengers!==this.number(r,id)||l.occupancy.wounded!==0||l.occupancy.objectives!==0)return false;
+   const l=r[lk(id)];if(l.occupancy.passengers!==this.number(r,id)||l.occupancy.wounded!==(medicalCounts?.get(id)||0)||l.occupancy.objectives!==0)return false;
    if((x.phase==='aboard'||x.phase==='flying'||x.phase==='moving')&&l.job)return false;
    const node=r['c2:'+id];if(node?.site!==null&&node?.site!==undefined&&(x.phase!=='stationary'||node.site!==x.site))return false;
   }return true;
  }
  transition(a,b,keys){return keys.filter(k=>k.startsWith('transport:')).every(k=>a[k]&&b[k]&&b[k].revision===a[k].revision+1);}
  change(r,id,changes,patch){changes[tk(id)]={...r[tk(id)],...patch,revision:r[tk(id)].revision+1,since:r.clock.second};}
- occupancy(r,id,changes){const next={...r,...changes},x=next[lk(id)],o={passengers:this.number(next,id),wounded:0,objectives:0};changes[lk(id)]={...x,occupancy:o,job:null,revision:r[lk(id)].revision+1};return this.log.loadOk(id,changes[lk(id)]);}
+ occupancy(r,id,changes){const next={...r,...changes},x=next[lk(id)],o={passengers:this.number(next,id),wounded:this.medical?.number(next,id)||0,objectives:0};changes[lk(id)]={...x,occupancy:o,job:null,revision:r[lk(id)].revision+1};return this.log.loadOk(id,changes[lk(id)]);}
  closeCommand(r,id,changes){const k='c2:'+id,x=r[k];if(x&&x.site!==null)changes[k]={phase:'stowed',site:null,revision:x.revision+1,since:r.clock.second};}
  plan(r,side,id,revision,type,args){
   const u=this.units.get(id),x=r[tk(id)],now=r.clock.second;

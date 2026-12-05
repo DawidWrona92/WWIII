@@ -1,0 +1,31 @@
+# AW-12 — medycyna i ewakuacja ALPENFRONT: 1985
+
+Data: 2026-12-05. Baza AW-11 ccf5fde4b09f04029ee7571cfe1cef83e7a0c902, potwierdzona na main. Status: opcjonalny moduł domenowy fikcyjnego RTS. Nie jest modelem klinicznym, instruktażem medycznym ani pełną symulacją pola walki. Zachowano wszystkie 50 kart, koszty, przydziały, tożsamości, kwalifikacje, zasoby początkowe i ekonomię.
+
+## Cykl osoby i zasoby
+
+MedicalDomain współdzieli VersionedStore z rejestrem AW-03. Każda istniejąca osoba ma rekord medical:<id> {site,carrier,stabilized,revision}. Nie ma drugiej puli ludzi. Nowy wounded dziedziczy poprzednie abstrakcyjne miejsce stationary, gdy znane; w przeciwnym razie host musi potwierdzić miejsce zdarzeniem locate. Jedno potwierdzenie miejsca, nie dowolne przenoszenie istniejącego rannego. Stan wounded → umowna flaga stabilized → transport lub przyjęcie w bazie → treatment → available → dotychczasowe reinforce/arrival. Wszystkie przejścia preserve personId, XP, imię, nazwisko, stopień, kwalifikacje. Zgon terminalny zgodnie z AW-03. Nie ma losowego odradzania ani nowego personelu.
+
+- Stabilize jest abstrakcyjną akcją AW-06, zużywa 1 kredyt M z istniejącego stock jednostki z tą akcją, wymaga jej gotowości, właściwej obsady, zgodnego miejsca i rewizji. Nie opisuje rzeczywistej pomocy medycznej.
+- Ranny musi mieć flagę stabilized, aby wejść do transportu lub zostać przyjęty. To uproszczenie projektowe, nie zasada rzeczywistej medycyny. Board/leave korzystają z istniejących akcji load/unload, wspólnej przestrzeni AW-06/10 i stanu stationary. Obsługiwany jest zarówno zwykły nośnik o pojemności wounded, jak i medyczny. Nie ma bezpłatnego dodatkowego miejsca.
+- Przyjęcie wymaga rannego poza nośnikiem, własnego miejsca SIDE:HOME, wolnego miejsca w bazowej puli łóżek i 1 M z istniejącego magazynu bazowego. Koszt rozlicza konto consumed AW-09 w tej samej transakcji. Parametry robocze: 4/8/12 łóżek na stronę dla kompanii/wzmocnionej/batalionu, odziedziczone 60 sekund treatmentSeconds. Nie są to dane rzeczywiste, nie kalibrowano ich na wynikach meczów. Nie ma dodatkowej generacji M. Pełny cykl kosztuje 2 kredyty M (jednostka + baza) oraz istniejące koszty transportu i ponownego przydziału, jeśli wykorzystane.
+- Release po upływie istniejącego czasu leczenia oddaje tę samą osobę do dostępnej rezerwy; ponowny przydział korzysta z istniejącego RP, kwalifikacji i czasu AW-03. Nie przywraca utraconego kitu. Łóżko zwalnia się również przy śmierci. Nie ma automatycznego leczenia ani śmierci z upływem czasu.
+- Zasoby pozostają wspólne z AW-09; w tym modelu liczba łóżek nie jest źródłem M. Nie ma osobnej puli medyków poza przydziałami istniejących jednostek.
+
+## Transport i przypadki graniczne
+
+Rejestr medyczny jest autorytatywnym źródłem liczby wounded w occupancy. Każdy pacjent może mieć najwyżej jeden carrier. TransportDomain zachowuje tę liczbę przy załadunku/rozładunku zdrowych drużyn; walidacja wspólnej przestrzeni uwzględnia cargo, pasażerów i rannych. Indeks liczebności pacjentów jest obliczany raz podczas walidacji. Śmierć pacjenta na pokładzie zwalnia miejsce. Wycofanie nośnika z pacjentami jest blokowane. Loss wymaga osobnych jawnych dyspozycji wszystkich pacjentów, a nie automatycznego zgonu. Ocalały wounded ma to samo ID, traci przypisanie do nośnika i wymaga ponownego potwierdzenia miejsca; flaga stabilized zostaje skasowana. Straty zasobów rozlicza istniejąca logistyka. Pasażerowie pełnych zdrowych kitów nadal korzystają z ograniczeń AW-10; indywidualne obrażenia zdrowych osób aboard pozostają otwarte. Transport chorych i rannych jest modelem pojemności i tożsamości, a nie fizyczną symulacją.
+
+## API i integracja
+
+medical:{schema:1,beds:N}, wymaga personelu, logistyki i transportu; generator compile-aw12 rozszerza AW-11. medicalView() zwraca projekcję hosta, nie widok autoryzowany dla gracza. medicalEvent(side,id,revision,event,args) wymaga confirmed:true, personId, revision, personRevision, event. Zdarzenia locate (site), stabilize/board/leave (actor,actorRevision), admit (depotRevision), release. PersonEvent evacuate/heal oraz bezpośrednie consume stabilize/evacuate są zablokowane przy włączonym AW-12. Host może w dalszym ciągu zgłaszać wound/death oraz potwierdzać miejsce zgodnie z granicą zaufania. Kit loss przekazuje delivery.patients=[{id,revision,status:'wounded'|'dead'}], niezależnie od delivery.passengers AW-10. Rewizje i inwarianty wszystkich domen sprawdzane atomowo. Legacy manifesty bez medical zachowują poprzednie API.
+
+Brak geometrii, rzeczywistej nawigacji, indywidualnego ruchu rannych na mapie, rzeczywistych obrażeń, automatycznego czasu oczekiwania na pomoc, mapowych szpitali polowych, przydziału medyków do leczenia bazowego, opóźnienia akcji stabilize/board/leave oraz mechaniki zniszczenia szpitala. Punkt leczenia jest wyłącznie bazowym abstrakcyjnym zasobem, nie nowym budynkiem. Medyczne akcje karty evacuate nie są odrębnymi wymaganiami przewozu; zwykłe nośniki są dopuszczone na tych samych zasadach. Brak zmian katalogu i sztucznego wyrównywania frakcji. Zaufany host nadal musi potwierdzić faktyczne zdarzenia świata gry; API nie zabezpiecza nieufnego klienta.
+
+## Weryfikacja
+
+12/12 grup AW-12 na dokładnych źródłach w izolowanym JS: sześć manifestów, zachowanie ID i 125 XP po powrocie na stanowisko, rozliczenie dwóch M, limity łóżek i pojemności, konkurencja z cargo, zakaz podwójnego załadunku, własność i rewizje, strata nośnika z dyspozycjami, zgon i zwolnienie miejsca, wyczerpanie M, współdzielona przestrzeń zdrowych drużyn, transport lotniczy, blokada starego API, opt-out i koniec meczu. Regresja AW-10 12/12, AW-11 9/9. Nie uruchomiono pełnego npm test w checkout Node ani meczów; pozostałych wcześniejszych zestawów nie powtórzono w tej sesji.
+
+Reprodukcja: node simulation/design/compile-aw12.js tworzy sześć manifestów w generatedAW12. node simulation/tests/aw12.test.js uruchamia testy. npm build/test rozszerzone, lecz nie uruchomione jako pełne polecenia Node w tej sesji.
+
+AW-13 następny: kwalifikacje, doświadczenie i przydziały istniejących osób, bez produkcji ludzi. Rozbudowa szpitali polowych i fizyczne adaptery pozostają otwarte; AW-12 zaliczony w zakresie bazowego kontraktu medycznego.

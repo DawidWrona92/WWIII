@@ -20,8 +20,8 @@
 | AW-09 | Asymetryczna logistyka | Moduł domenowy: skończone zapasy, transfery, FOB i straty; 15/15 grup testów; fizyczny adapter otwarty |
 | AW-10 | Transport i wsparcie lotnicze | Moduł domenowy: transport całych drużyn, stany ruchu, wspólna pojemność, abstrakcyjny kontrakt wsparcia; 12/12 testów; fizyczna integracja otwarta |
 | AW-11 | Pojazdy i OPL VDV | Domena sprawności, napraw i projekcja gotowości istniejących kart; 9/9 grup testów; efekty walki i pełna integracja otwarte |
-| AW-12 | Medycyna i ewakuacja | Następny: indywidualny stan i transport rannych w modelu gry, skończona medycyna |
-| AW-13 | Doświadczenie, uzupełnienia i załogi | Otwarte |
+| AW-12 | Medycyna i ewakuacja | Domena indywidualnych rannych, transport, skończone M i łóżka bazowe, zachowanie XP; 12/12 grup testów; szpitale polowe i adapter fizyczny otwarte |
+| AW-13 | Doświadczenie, uzupełnienia i załogi | Następny: rozwój i weryfikacja skończonych rezerw, kwalifikacji i przydziałów |
 | AW-14 | Wsparcie spoza mapy | Otwarte |
 | AW-15 | Extraction | Otwarte |
 | AW-16 | Conquer | Otwarte |
