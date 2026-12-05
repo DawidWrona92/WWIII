@@ -3,8 +3,8 @@ const {compileEquipment}=require('./compile-aw11');
 const {FormationLedger}=require('../core/formation_ledger');
 function compileMedical(scale,mode,seed=1985){
  const result=compileEquipment(scale,mode,seed),m=JSON.parse(JSON.stringify(result.manifest));
- m.id='aw12-'+scale+'-'+mode;m.medical={schema:1,beds:{company:4,reinforced:8,battalion:12}[scale]};
- const l=new FormationLedger(m);return {...result,manifest:m,medical:l.medicalView(),combatReady:false};
+ m.id='aw12-'+scale+'-'+mode;m.equipment={schema:1,repairSeconds:15,airEncounters:true};m.medical={schema:1,beds:{company:4,reinforced:8,battalion:12}[scale],fieldBeds:2,aboardCasualties:true};m.personnel.fieldClinicInterrupt=true;
+ const l=new FormationLedger(m);return {...result,manifest:m,equipment:l.equipmentView(),medical:l.medicalView(),combatReady:false};
 }
 module.exports={compileMedical};
 if(require.main===module){

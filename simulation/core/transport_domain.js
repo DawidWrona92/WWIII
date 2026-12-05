@@ -13,17 +13,18 @@ class TransportDomain{
  initial(){return Object.fromEntries([...this.units.keys()].map(id=>[tk(id),{site:null,phase:'unplaced',carrier:null,target:null,since:0,revision:0}]));}
  count(){return this.units.size;}
  passengers(r,id){return [...this.units.keys()].filter(p=>r[tk(p)].carrier===id);}
- number(r,id){return this.passengers(r,id).reduce((n,p)=>n+this.log.occupants(r,p).length,0);}
+ passengerCounts(r){const counts=this.medical?.seatedCounts(r)||new Map();for(const [pid,p] of this.log.people){const state=r['person:'+pid],slot=this.log.slots.get(state.slot),carrier=slot&&r[tk(slot.unit)].carrier;if(state.status==='assigned'&&carrier)counts.set(carrier,(counts.get(carrier)||0)+1);}return counts;}
+ number(r,id){return this.passengerCounts(r).get(id)||0;}
  valid(r){
-  const medicalCounts=this.medical?.counts(r);
+  const medicalCounts=this.medical?.counts(r),passengerCounts=this.passengerCounts(r);
   for(const [id,u] of this.units){
    const x=r[tk(id)],status=r[kk(id)].status;
    if(!x||!int(x.revision)||!int(x.since)||x.since>r.clock.second||!['unplaced','stationary','moving','aboard','flying'].includes(x.phase))return false;
    if(status!=='active'&&x.phase!=='unplaced')return false;
    if((x.phase==='stationary')!==good(x.site)||(x.phase==='flying')!==good(x.target)||(x.phase==='aboard')!==(x.carrier!==null))return false;
    if(x.phase==='moving'&&u.kind==='air'||x.phase==='flying'&&u.kind!=='air')return false;
-   if(x.carrier!==null){const c=this.units.get(x.carrier),z=r[tk(x.carrier)];if(!c||c.side!==u.side||u.kind!=='infantry'||!['vehicle','air'].includes(c.kind)||r[kk(c.id)].status!=='active'||!['stationary','moving','flying'].includes(z.phase)||!this.number(r,c.id))return false;}
-   const l=r[lk(id)];if(l.occupancy.passengers!==this.number(r,id)||l.occupancy.wounded!==(medicalCounts?.get(id)||0)||l.occupancy.objectives!==0)return false;
+   if(x.carrier!==null){const c=this.units.get(x.carrier),z=r[tk(x.carrier)];if(!c||c.side!==u.side||u.kind!=='infantry'||!['vehicle','air'].includes(c.kind)||r[kk(c.id)].status!=='active'||!['stationary','moving','flying'].includes(z.phase))return false;}
+   const l=r[lk(id)];if(l.occupancy.passengers!==(passengerCounts.get(id)||0)||l.occupancy.wounded!==(medicalCounts?.get(id)||0)||l.occupancy.objectives!==0)return false;
    if((x.phase==='aboard'||x.phase==='flying'||x.phase==='moving')&&l.job)return false;
    const node=r['c2:'+id];if(node?.site!==null&&node?.site!==undefined&&(x.phase!=='stationary'||node.site!==x.site))return false;
   }return true;
@@ -89,7 +90,7 @@ class TransportDomain{
  guardCommand(r,id,type,args){const x=r[tk(id)];if(type==='pack')return {ok:true};if(!x||x.phase!=='stationary'||type==='site'&&args?.siteId!==x.site)return fail('NOT_STATIONARY');return {ok:true};}
  guardPerson(r,id,type,args){
   const p=r['person:'+id],slot=this.log.slots.get(p?.slot),dest=this.log.slots.get(args?.slot);
-  if([slot,dest].some(s=>s&&r[tk(s.unit)].phase==='aboard')||[slot,dest].some(s=>s&&['flying','moving'].includes(r[tk(s.unit)].phase))&&!['wound','death'].includes(type))return fail('PERSON_IN_TRANSPORT');
+  if([slot,dest].some(s=>s&&r[tk(s.unit)].phase==='aboard')&&!(this.medical?.aboard&&['wound','death'].includes(type))||[slot,dest].some(s=>s&&['flying','moving'].includes(r[tk(s.unit)].phase))&&!['wound','death'].includes(type))return fail('PERSON_IN_TRANSPORT');
   return {ok:true};
  }
  terminal(r,id,type,outcomes,personnel,changes){

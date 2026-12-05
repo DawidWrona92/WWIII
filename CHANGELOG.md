@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## AW-12.1 — 2026-12-05
+- W głównym generatorze AW-12: naprawy czasowe, przerwanie przy utracie warunków, skończone leczenie polowe przy FOB, wymagana obsada, przerwanie leczenia po utracie miejsca/obsady.
+- Indywidualne obrażenia na pokładzie, zachowanie miejsca pasażera/załogi, rozliczenie strat, pomoc przy opuszczeniu nośnika; opt-in zachowuje starsze manifesty.
+- Rozliczenie abstrakcyjnego zdarzenia lotniczego z potwierdzonym wynikiem i istniejącym zasobem, bez modelu skuteczności bojowej.
+- 12/12 dodatkowych scenariuszy, regresja AW-04,05,05.3,06–12 w izolowanym JS. Pełny Node i integracja silnika niepotwierdzone. AW-13 wstrzymany.
+
 ## AW-12 — 2026-12-05
 - Opcjonalny MedicalDomain w tym samym VersionedStore: indywidualni ranni, identyfikatory nośników, wspólna pojemność i skończone zapasy M, leczenie bazowe oraz powrót tych samych osób do rezerw.
 - Blokada starej ścieżki darmowego leczenia; jawne dyspozycje pacjentów przy stracie nośnika; zachowanie tożsamości i XP. Bez zmian katalogu, przydziałów i cen.

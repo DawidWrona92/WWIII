@@ -48,7 +48,7 @@ class PersonnelDomain{
   for(const u of this.units.values())if(['reserve','ordered','in_transit'].includes(r[kk(u.id)].status)&&(counts.get(u.id)||0)!==u.billets)return false;
   return true;
  }
- transition(a,b,keys){const allowed={assigned:['assigned','detached','wounded','dead','withdrawn'],available:['transit'],transit:['assigned','detached','wounded','dead'],detached:['assigned','available','wounded','dead'],wounded:['treatment','dead'],treatment:['available','dead'],dead:[],withdrawn:[]};
+ transition(a,b,keys){const allowed={assigned:['assigned','detached','wounded','dead','withdrawn'],available:['transit'],transit:['assigned','detached','wounded','dead'],detached:['assigned','available','wounded','dead'],wounded:['treatment','dead'],treatment:['available','dead',...(this.config.fieldClinicInterrupt?['wounded']:[])],dead:[],withdrawn:[]};
   for(const k of keys)if(k.startsWith('person:')){const x=a[k],y=b[k];if(!x||!y||!allowed[x.status].includes(y.status)||y.revision!==x.revision+1||y.since!==b.clock.second||y.xp<x.xp||((x.status!=='assigned'||y.status!=='assigned')&&y.xp!==x.xp))return false;}
   return true;
  }

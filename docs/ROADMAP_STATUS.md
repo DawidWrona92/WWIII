@@ -19,9 +19,10 @@
 | AW-08 | Ekonomia i zakupy | Sześć eksperymentalnych manifestów z C2, skończone pule, ceny i ekonomia skali; 13/13 grup testów, balans walki otwarty |
 | AW-09 | Asymetryczna logistyka | Moduł domenowy: skończone zapasy, transfery, FOB i straty; 15/15 grup testów; fizyczny adapter otwarty |
 | AW-10 | Transport i wsparcie lotnicze | Moduł domenowy: transport całych drużyn, stany ruchu, wspólna pojemność, abstrakcyjny kontrakt wsparcia; 12/12 testów; fizyczna integracja otwarta |
-| AW-11 | Pojazdy i OPL VDV | Domena sprawności, napraw i projekcja gotowości istniejących kart; 9/9 grup testów; efekty walki i pełna integracja otwarte |
-| AW-12 | Medycyna i ewakuacja | Domena indywidualnych rannych, transport, skończone M i łóżka bazowe, zachowanie XP; 12/12 grup testów; szpitale polowe i adapter fizyczny otwarte |
-| AW-13 | Doświadczenie, uzupełnienia i załogi | Następny: rozwój i weryfikacja skończonych rezerw, kwalifikacji i przydziałów |
+| AW-11 | Pojazdy i OPL VDV | Naprawy czasowe, przerwania i transakcyjne skutki abstrakcyjnych zdarzeń; integracja silnika i model wyników starć otwarte — bramka AW-12.1 |
+| AW-12 | Medycyna i ewakuacja | Bazowe i polowe leczenie, ograniczone zasoby i obsada, obrażenia podczas transportu, przerwania; domknięcie domenowe; integracja świata gry otwarta |
+| AW-12.1 | Bramka redukcji długu AW-11/12 | 12/12 scenariuszy integracyjnych domeny, regresja AW-04–12; pełny Node CI, migracja silnika i test rozgrywki pozostają warunkami zamknięcia |
+| AW-13 | Doświadczenie, uzupełnienia i załogi | WSTRZYMANE do zamknięcia bramki AW-12.1 |
 | AW-14 | Wsparcie spoza mapy | Otwarte |
 | AW-15 | Extraction | Otwarte |
 | AW-16 | Conquer | Otwarte |
