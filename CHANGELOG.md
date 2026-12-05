@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-11 — 2026-12-05
+- Opcjonalny EquipmentDomain: trzy abstrakcyjne flagi sprawności, niezależne od utraty kitu, w tym samym VersionedStore. Naprawa rozlicza istniejące kredyty B; gotowość uwzględnia obsadę, zasoby i stan transportu.
+- Weryfikacja dopuszczonych platform AW-05, bez nowych egzemplarzy ani zmian cen, parametrów bojowych i balansu. OPL pozostaje kontraktem gotowości istniejących kart, bez modelu efektów.
+- 6 manifestów, 9/9 grup AW-11; ponowna regresja AW-06 (1137), AW-07 (24/24), AW-10 (12/12) w izolowanym JS. Pełny Node i pozostałe zestawy regresji nieukończone. AW-12 następny.
+
 ## AW-10 — 2026-12-05
 - Opcjonalna domena transportu w tym samym VersionedStore: abstrakcyjne miejsca gry, stany ruchu i lotu, identyfikatory całych przewożonych drużyn, pojemność współdzielona z cargo AW-09.
 - Atomowy koszt ruchu, dezaktywacja C2, walidacja współlokacji transferów, rozliczenie strat przewożonych jednostek z jawnymi dyspozycjami osób. Abstrakcyjna akceptacja akcji wsparcia lotniczego, bez symulacji efektów bojowych.

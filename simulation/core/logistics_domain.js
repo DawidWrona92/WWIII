@@ -38,6 +38,7 @@ class LogisticsDomain{
   const a=[];for(const [pid,p] of this.people){const st=r['person:'+pid],slot=this.slots.get(st?.slot);if(st?.status==='assigned'&&slot?.unit===id)a.push({id:pid,role:slot.role,fit:true,qualified:p.qualifications.includes(slot.qualification)});}return a;
  }
  action(r,id,name){
+  const gate=this.equipment?.gate(r,id,name);if(gate&&!gate.ok)return gate;
   return evaluateAction(this.cards.get(id),{status:r[kit(id)].status,occupants:this.occupants(r,id),resources:r[uk(id)].stock},name);
  }
  loadOk(id,u){return checkLoad(this.cards.get(id),{...u.occupancy,cargo:total(u.cargo)}).ok;}

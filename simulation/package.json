@@ -1,12 +1,12 @@
 {
   "name": "alpenfront-domain",
-  "version": "0.9.0-aw10",
+  "version": "0.9.0-aw11",
   "private": true,
   "scripts": {
-    "build": "node design/compile1985.js && node design/compile-aw08.js && node design/compile-aw09.js && node design/compile-aw10.js",
+    "build": "node design/compile1985.js && node design/compile-aw08.js && node design/compile-aw09.js && node design/compile-aw10.js && node design/compile-aw11.js",
     "generate:scenario": "node design/compile1985.js",
     "generate:aw04-reference": "node design/compile.js",
-    "test": "node tests/formation.test.js && node tests/personnel.test.js && node tests/identity.test.js && node tests/aw04.test.js && node tests/aw051.test.js && node tests/aw05.test.js && node tests/aw053.test.js && node tests/aw06.test.js && node tests/aw07.test.js && node tests/aw08.test.js && node tests/aw09.test.js && node tests/aw10.test.js",
+    "test": "node tests/formation.test.js && node tests/personnel.test.js && node tests/identity.test.js && node tests/aw04.test.js && node tests/aw051.test.js && node tests/aw05.test.js && node tests/aw053.test.js && node tests/aw06.test.js && node tests/aw07.test.js && node tests/aw08.test.js && node tests/aw09.test.js && node tests/aw10.test.js && node tests/aw11.test.js",
     "test:smoke": "node tests/aw02_smoke.js && node tests/aw03_smoke.js && node tests/aw03_identity_smoke.js",
     "test:aw06": "node tests/aw06.test.js",
     "test:aw07": "node tests/aw07.test.js",
@@ -15,7 +15,9 @@
     "generate:aw09": "node design/compile-aw09.js",
     "test:aw09": "node tests/aw09.test.js",
     "generate:aw10": "node design/compile-aw10.js",
-    "test:aw10": "node tests/aw10.test.js"
+    "test:aw10": "node tests/aw10.test.js",
+    "generate:aw11": "node design/compile-aw11.js",
+    "test:aw11": "node tests/aw11.test.js"
   },
   "engines": {
     "node": ">=22"

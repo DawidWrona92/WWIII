@@ -29,7 +29,7 @@ class CommandDomain{
  }
  count(){return this.units.size+this.nodes.size;}
  crew(r,id){
-  const c=this.nodes.get(id);if(!c||r[kk(id)]?.status!=='active')return false;
+  const c=this.nodes.get(id);if(!c||r[kk(id)]?.status!=='active'||r['equipment:'+id]?.communication===false)return false;
   const occupants=[];
   for(const [pid,p] of this.people){const state=r[pk(pid)],slot=this.slots.get(state?.slot);if(state?.status==='assigned'&&slot?.unit===id)occupants.push({id:pid,role:slot.role,fit:true,qualified:p.qualifications.includes(slot.qualification)});}
   return evaluateAction(c,{status:'active',occupants,resources:c.startingResources},'command').ok;
