@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## AW-10 — 2026-12-05
+- Opcjonalna domena transportu w tym samym VersionedStore: abstrakcyjne miejsca gry, stany ruchu i lotu, identyfikatory całych przewożonych drużyn, pojemność współdzielona z cargo AW-09.
+- Atomowy koszt ruchu, dezaktywacja C2, walidacja współlokacji transferów, rozliczenie strat przewożonych jednostek z jawnymi dyspozycjami osób. Abstrakcyjna akceptacja akcji wsparcia lotniczego, bez symulacji efektów bojowych.
+- 6 manifestów, 12/12 grup testów JS; regresja AW-06 (1137), AW-07 (24/24), AW-08 (13/13), AW-09 (15/15). Nie uruchomiono pełnej regresji Node w checkout ani fizycznej symulacji.
+- Bez zmian katalogu, przydziałów i balansu. AW-11 następny.
+
 ## AW-09 — 2026-12-04
 - Opcjonalna domena logistyki w tym samym VersionedStore: skończone zapasy organiczne, magazyny bazowe, ładunek, puste FOB, rozliczenie zużycia i strat.
 - Transfer begin/complete/cancel z rewizją obu końców, kontrolą obsady, czasu i wspólnej przestrzeni. Utrata lub wycofanie kitu rozliczane atomowo.

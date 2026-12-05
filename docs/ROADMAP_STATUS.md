@@ -18,8 +18,8 @@
 | AW-07 | Mobilne dowództwa | Moduł domenowy: aktywacja, załoga, rezerwacja odbioru i jawny reroute; adaptery mapy i fizycznych dostaw otwarte |
 | AW-08 | Ekonomia i zakupy | Sześć eksperymentalnych manifestów z C2, skończone pule, ceny i ekonomia skali; 13/13 grup testów, balans walki otwarty |
 | AW-09 | Asymetryczna logistyka | Moduł domenowy: skończone zapasy, transfery, FOB i straty; 15/15 grup testów; fizyczny adapter otwarty |
-| AW-10 | Transport i wsparcie lotnicze | Następny: abstrakcyjne misje transportowe, fizyczna dostawa i pojemność; bez nowych przydziałów |
-| AW-11 | Pojazdy i OPL VDV | Otwarte |
+| AW-10 | Transport i wsparcie lotnicze | Moduł domenowy: transport całych drużyn, stany ruchu, wspólna pojemność, abstrakcyjny kontrakt wsparcia; 12/12 testów; fizyczna integracja otwarta |
+| AW-11 | Pojazdy i OPL VDV | Następny: kontrakty sprawności pojazdów i abstrakcyjnej interakcji OPL w grze, zgodnie z katalogiem AW-05 |
 | AW-12 | Medycyna i ewakuacja | Otwarte |
 | AW-13 | Doświadczenie, uzupełnienia i załogi | Otwarte |
 | AW-14 | Wsparcie spoza mapy | Otwarte |
