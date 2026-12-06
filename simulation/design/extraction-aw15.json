@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "stage": "AW-15",
+  "status": "experimental_domain_only",
+  "dropZones": {
+    "US": "US:HOME",
+    "VDV": "VDV:HOME"
+  },
+  "scales": {
+    "company": {
+      "targetScore": 3,
+      "objectives": [
+        { "id": "obj:01", "site": "zone-north" },
+        { "id": "obj:02", "site": "zone-center" },
+        { "id": "obj:03", "site": "zone-south" },
+        { "id": "obj:04", "site": "zone-west" },
+        { "id": "obj:05", "site": "zone-east" }
+      ]
+    },
+    "reinforced": {
+      "targetScore": 4,
+      "objectives": [
+        { "id": "obj:01", "site": "zone-north" },
+        { "id": "obj:02", "site": "zone-center" },
+        { "id": "obj:03", "site": "zone-south" },
+        { "id": "obj:04", "site": "zone-west" },
+        { "id": "obj:05", "site": "zone-east" },
+        { "id": "obj:06", "site": "zone-nw" },
+        { "id": "obj:07", "site": "zone-se" }
+      ]
+    },
+    "battalion": {
+      "targetScore": 5,
+      "objectives": [
+        { "id": "obj:01", "site": "zone-north" },
+        { "id": "obj:02", "site": "zone-center" },
+        { "id": "obj:03", "site": "zone-south" },
+        { "id": "obj:04", "site": "zone-west" },
+        { "id": "obj:05", "site": "zone-east" },
+        { "id": "obj:06", "site": "zone-nw" },
+        { "id": "obj:07", "site": "zone-se" },
+        { "id": "obj:08", "site": "zone-ne" },
+        { "id": "obj:09", "site": "zone-sw" }
+      ]
+    }
+  },
+  "note": "Extraction mode domain rules: mandatory eligible ground vehicle with free shared hold space (2 space/objective), no helicopter scoring, no minimum win time gate, uniform mutual-lockout resolution, zero faction score multipliers."
+}

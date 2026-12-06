@@ -1,12 +1,12 @@
 {
   "name": "alpenfront-domain",
-  "version": "0.9.0-aw14",
+  "version": "0.9.0-aw15",
   "private": true,
   "scripts": {
-    "build": "node design/compile1985.js && node design/compile-aw08.js && node design/compile-aw09.js && node design/compile-aw10.js && node design/compile-aw11.js && node design/compile-aw12.js && node design/compile-aw13.js && node design/compile-aw14.js",
+    "build": "node design/compile1985.js && node design/compile-aw08.js && node design/compile-aw09.js && node design/compile-aw10.js && node design/compile-aw11.js && node design/compile-aw12.js && node design/compile-aw13.js && node design/compile-aw14.js && node design/compile-aw15.js",
     "generate:scenario": "node design/compile1985.js",
     "generate:aw04-reference": "node design/compile.js",
-    "test": "node tests/formation.test.js && node tests/personnel.test.js && node tests/identity.test.js && node tests/aw04.test.js && node tests/aw051.test.js && node tests/aw05.test.js && node tests/aw053.test.js && node tests/aw06.test.js && node tests/aw07.test.js && node tests/aw08.test.js && node tests/aw09.test.js && node tests/aw10.test.js && node tests/aw11.test.js && node tests/aw12.test.js && node tests/aw13.test.js && node tests/aw14.test.js && node tests/audit_fixes.test.js",
+    "test": "node tests/formation.test.js && node tests/personnel.test.js && node tests/identity.test.js && node tests/aw04.test.js && node tests/aw051.test.js && node tests/aw05.test.js && node tests/aw053.test.js && node tests/aw06.test.js && node tests/aw07.test.js && node tests/aw08.test.js && node tests/aw09.test.js && node tests/aw10.test.js && node tests/aw11.test.js && node tests/aw12.test.js && node tests/aw13.test.js && node tests/aw14.test.js && node tests/aw15.test.js && node tests/audit_fixes.test.js",
     "test:smoke": "node tests/aw02_smoke.js && node tests/aw03_smoke.js && node tests/aw03_identity_smoke.js",
     "test:aw06": "node tests/aw06.test.js",
     "test:aw07": "node tests/aw07.test.js",
@@ -23,7 +23,9 @@
     "generate:aw13": "node design/compile-aw13.js",
     "test:aw13": "node tests/aw13.test.js",
     "generate:aw14": "node design/compile-aw14.js",
-    "test:aw14": "node tests/aw14.test.js"
+    "test:aw14": "node tests/aw14.test.js",
+    "generate:aw15": "node design/compile-aw15.js",
+    "test:aw15": "node tests/aw15.test.js"
   },
   "engines": {
     "node": ">=22"

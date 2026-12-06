@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-15 — 2026-12-06
+- Opcjonalny `ExtractionDomain` w tym samym `VersionedStore` (włączany dla manifestów trybu `extraction`, opt-out dla `conquer`): obowiązkowy sprawny pojazd naziemny z akcją `extract` (`us_m35`, `su_gaz`, `su_btrd_supply`), ścisła blokada śmigłowców i piechoty (`INELIGIBLE_CARRIER`), brak minimalnej godziny wygranej i brak mnożników frakcyjnych.
+- Integracja `objectives` (2 jednostki przestrzeni/cel) ze współdzieloną ładownią w `TransportDomain` i `LogisticsDomain`, blokada `withdraw` z celem (`OBJECTIVES_ABOARD`), upuszczenie celu na ziemię przy `loss`, atomowe rozstrzyganie konfliktów `pickup` w `batch()` oraz jednolita reguła obustronnej blokady (`resolveStalemate`).
+- Kompilator `compile-aw15.js`, 12/12 grup testów `aw15.test.js`, pełna regresja Node 22 (`npm test` 18/18, `test:smoke` 3/3, `build` 9/9). AW-16 następny.
+
 ## AW-14 — 2026-12-06
 - Opcjonalny `SupportDomain` w tym samym `VersionedStore`: skończone pule wsparcia spoza mapy z budżetów planistycznych (`airSupply` i `externalIndirect`), zrzuty `us_drop`/`vdv_drop` pobierane atomowo z `SIDE:HOME` z pełnym zachowaniem zasobów w locie (`inTransitStock` w `LogisticsDomain.valid()`), trwałe rozliczanie straty zrzutu na koncie `lost` oraz wymóg gotowego stacjonarnego obserwatora/dowództwa.
 - Zachowano twarde bramki historyczne `scenario-1985.json`: profile `us_air`, `vdv_air`, `us_heavy_art`, `vdv_heavy_art` pozostają jawnie zablokowane (`SUPPORT_HELD`).

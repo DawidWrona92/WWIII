@@ -23,8 +23,8 @@
 | AW-12 | Medycyna i ewakuacja | Domena indywidualnych rannych, transport, skończone M i łóżka bazowe, zachowanie XP; 12/12 grup testów; szpitale polowe i adapter fizyczny otwarte |
 | AW-13 | Doświadczenie, uzupełnienia i załogi | Domena indywidualnego XP, progów (green/trained/veteran/elite), skończonych rezerw specjalistycznych i współlokacji transferów; 11/11 grup testów i pełna regresja Node 22; efekty bojowe i adaptery otwarte |
 | AW-14 | Wsparcie spoza mapy | Domena skończonych pul wsparcia z budżetów planistycznych, zrzuty z `SIDE:HOME` bez kreacji zapasów, profile `hold` zablokowane; 12/12 grup testów i pełna regresja Node 22; efekty fizyczne i CAS/ciężka artyleria otwarte |
-| AW-15 | Extraction | Następny: reguły celu ekstrakcji, obsługa `objectives` w transporcie/logistyce, brak sztucznej blokady czasowej |
-| AW-16 | Conquer | Otwarte |
+| AW-15 | Extraction | Domena trybu Extraction: obowiązkowy sprawny pojazd naziemny, wspólna ładownia `objectives` (2 przestrzenie/cel), brak minimalnego czasu wygranej, konflikty i `resolveStalemate`; 12/12 grup testów i pełna regresja Node 22; geometria mapy i AI otwarte |
+| AW-16 | Conquer | Następny: sektory o jawnych funkcjach, punkty zwycięstwa bez mnożników frakcyjnych |
 | AW-17 | Waldpass | Otwarte |
 | AW-18 | Eisenbrück | Otwarte |
 | AW-19 | LAB | Otwarte |
