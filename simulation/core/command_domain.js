@@ -28,10 +28,13 @@ class CommandDomain{
   for(const id of this.units.keys())r[rk(id)]={target:null,epoch:null,revision:0};return r;
  }
  count(){return this.units.size+this.nodes.size;}
- crew(r,id){
+ crew(r,id,preindexed=null){
   const c=this.nodes.get(id);if(!c||r[kk(id)]?.status!=='active'||r['equipment:'+id]?.communication===false)return false;
-  const occupants=[];
-  for(const [pid,p] of this.people){const state=r[pk(pid)],slot=this.slots.get(state?.slot);if(state?.status==='assigned'&&slot?.unit===id)occupants.push({id:pid,role:slot.role,fit:true,qualified:p.qualifications.includes(slot.qualification)});}
+  let occupants;
+  if(preindexed){occupants=preindexed.get(id)||[];}else{
+   occupants=[];
+   for(const [pid,p] of this.people){const state=r[pk(pid)],slot=this.slots.get(state?.slot);if(state?.status==='assigned'&&slot?.unit===id)occupants.push({id:pid,role:slot.role,fit:true,qualified:p.qualifications.includes(slot.qualification)});}
+  }
   return evaluateAction(c,{status:'active',occupants,resources:c.startingResources},'command').ok;
  }
  ready(r,side,id){
@@ -40,10 +43,19 @@ class CommandDomain{
   const n=r[nk(id)];return n.phase==='deployed'&&n.site&&this.crew(r,id)?{ok:true,epoch:n.revision}:fail('C2_NOT_READY');
  }
  valid(r){
+  let activeNodes=null;
+  for(const id of this.nodes.keys()){const n=r[nk(id)];if(n&&n.phase!=='stowed'){if(!activeNodes)activeNodes=new Map();activeNodes.set(id,[]);}}
+  if(activeNodes){
+   for(const [pid,p] of this.people){
+    const state=r[pk(pid)];if(state?.status!=='assigned')continue;
+    const slot=this.slots.get(state.slot),list=slot&&activeNodes.get(slot.unit);
+    if(list)list.push({id:pid,role:slot.role,fit:true,qualified:p.qualifications.includes(slot.qualification)});
+   }
+  }
   for(const id of this.nodes.keys()){
    const n=r[nk(id)];if(!n||Object.keys(n).length!==4||!['stowed','deploying','deployed'].includes(n.phase)||!int(n.revision)||!int(n.since)||n.since>r.clock.second||(n.site!==null&&!validId(n.site)))return false;
    if(n.site!==null&&r[kk(id)].status!=='active')return false;
-   if(n.phase!=='stowed'&&(!n.site||!this.crew(r,id)))return false;
+   if(n.phase!=='stowed'&&(!n.site||!this.crew(r,id,activeNodes)))return false;
   }
   for(const [id,u] of this.units){const q=r[rk(id)],k=r[kk(id)];
    if(!q||Object.keys(q).length!==3||!int(q.revision))return false;

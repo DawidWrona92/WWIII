@@ -15,7 +15,7 @@ const sideOf=c=>c.faction==='USA'?'US':'VDV';
 const kindOf=c=>c.kind==='towed'?'team':c.kind;
 const sum=(a,i)=>a.slice(0,i+1).reduce((s,n)=>s+n,0);
 const validInt=n=>Number.isSafeInteger(n)&&n>=0;
-function compileEconomy(scale,mode,seed=1985,design=policy){
+function compileEconomy(scale,mode,seed=1985,design=policy,{includeReport=true}={}){
  const i=scales.indexOf(scale),econ=design.scales[scale];
  if(i<0||!['conquer','extraction'].includes(mode)||!econ||!validInt(econ.income)||!validInt(econ.cap)||!validInt(econ.duration[mode])||sides.some(s=>!validInt(econ.start[s])||econ.start[s]>econ.cap))throw Error('Invalid economy');
  const base=compile1985(scale,mode,seed),m=clone(base.manifest);
@@ -68,9 +68,9 @@ function compileEconomy(scale,mode,seed=1985,design=policy){
  m.personnel.slots=slots;m.personnel.people=people;ensureIdentities(m);
  // Caps are static manifest metadata, validated here against the generated physical allocation.
  m.economy={schema:1,poolCaps,allocations,baselineKitCount:original.length,newDedicatedKits:m.units.length-original.length};
- const ledger=new FormationLedger(m);
+ if(!includeReport)new FormationLedger(m);
  for(const side of sides){if(!m.units.some(u=>u.side===side&&u.initial==='active'&&u.type===(side==='US'?'us_m35':'su_gaz')))throw Error('Missing starting truck');}
- return {manifest:m,supportBudget:base.supportBudget,supportBudgetStatus:'planning_only',combatReady:false,report:economyReport(m)};
+ return {manifest:m,supportBudget:base.supportBudget,supportBudgetStatus:'planning_only',combatReady:false,...(includeReport?{report:economyReport(m)}:{})};
 }
 function economyReport(m){
  return Object.fromEntries(sides.map(side=>{

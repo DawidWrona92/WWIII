@@ -113,7 +113,7 @@ class FormationLedger{
  advance(second){const snap=this.snapshot(),old=snap.records.clock.second;if(!int(second,old,this.#m.duration))return fail('TIME');if(second===old)return {ok:true};return this.#apply('clock:'+second,['clock',...SIDES.map(acc)],['clock',...SIDES.map(acc)],tx=>{tx.write('clock',{second});for(const side of SIDES){const a=tx.read(acc(side)),income=Math.floor(second*this.#m.rpPerMinute/60),gross=a.rp+income-a.income,rp=Math.min(this.#m.rpCap,gross);tx.write(acc(side),{...a,income,rp,overflow:a.overflow+gross-rp});}},snap);}
  #lookup(side,id,revision){const u=this.#defs.get(id);if(!u||u.side!==side)return {error:'UNKNOWN_OR_FOREIGN'};const snap=this.snapshot(),v=snap.records[key(id)];if(!int(revision)||v.revision!==revision)return {error:'STALE_REVISION'};if(snap.records.clock.second>=this.#m.duration)return {error:'MATCH_ENDED'};return {u,v,snap,now:snap.records.clock.second};}
  call(side,id,revision,destination){const q=this.#lookup(side,id,revision);if(q.error)return fail(q.error);const {u,v,snap,now}=q,a=snap.records[acc(side)];if(v.status!=='reserve')return fail('NOT_RESERVE');if(now<u.unlock)return fail('LOCKED');if(a.rp<u.cost)return fail('INSUFFICIENT_RP');const next=v.revision+1;if(!int(next))return fail('REVISION_OVERFLOW');const routing=this.#command?.route(snap.records,side,id,destination);if(routing&&!routing.ok)return routing;
-  const writes=[key(id),acc(side),...(routing?['route:'+id]:[])];const result=this.#apply('call:'+id+':'+next,routing?Object.keys(snap.records):['clock',key(id),acc(side)],writes,tx=>{if(routing)tx.write('route:'+id,routing.record);const x=tx.read(acc(side));tx.write(acc(side),{...x,rp:x.rp-u.cost,spent:x.spent+u.cost});tx.write(key(id),{status:'ordered',revision:next,orderedAt:now,dispatchedAt:null,activeAt:null,endedAt:null});},snap);return result.ok?{...result,revision:next,token:id+'@'+next,...(routing?{route:routing.record}:{})}:result;}
+  const writes=[key(id),acc(side),...(routing?['route:'+id]:[])];const reads=routing?['clock',key(id),acc(side),'route:'+id,...(destination&&snap.records['c2:'+destination]?['c2:'+destination]:[])]:['clock',key(id),acc(side)];const result=this.#apply('call:'+id+':'+next,reads,writes,tx=>{if(routing)tx.write('route:'+id,routing.record);const x=tx.read(acc(side));tx.write(acc(side),{...x,rp:x.rp-u.cost,spent:x.spent+u.cost});tx.write(key(id),{status:'ordered',revision:next,orderedAt:now,dispatchedAt:null,activeAt:null,endedAt:null});},snap);return result.ok?{...result,revision:next,token:id+'@'+next,...(routing?{route:routing.record}:{})}:result;}
  cancel(side,id,revision){const q=this.#lookup(side,id,revision);if(q.error)return fail(q.error);const {u,v,snap}=q;if(v.status!=='ordered')return fail('NOT_CANCELLABLE');const routing=this.#command?.clear(snap.records,id);const keys=['clock',key(id),acc(side),...(routing?['route:'+id]:[])];return this.#apply('cancel:'+id,keys,keys.filter(k=>k!=='clock'),tx=>{if(routing)tx.write('route:'+id,routing);const a=tx.read(acc(side)),gross=a.rp+u.cost,rp=Math.min(this.#m.rpCap,gross);tx.write(acc(side),{...a,rp,refund:a.refund+u.cost,overflow:a.overflow+gross-rp});tx.write(key(id),{status:'reserve',revision,orderedAt:null,dispatchedAt:null,activeAt:null,endedAt:null});},snap);}
  // Trusted domain events only. A real transport adapter must confirm physical arrival/loss.
  event(side,id,revision,type,outcomes,delivery){const q=this.#lookup(side,id,revision);if(q.error)return fail(q.error);const {u,v,snap,now}=q;let next;
@@ -127,7 +127,7 @@ class FormationLedger{
   return this.#apply(type+':'+id,['clock',key(id)],[key(id)],tx=>tx.write(key(id),next),snap);
  }
  // Personnel uses the same store as kits and accounts, not a second ledger.
- #commitPersonnel(id,snap,changes){if(this.#command)this.#command.reconcile(snap.records,changes);if(this.#logistics)this.#logistics.reconcile(snap.records,changes);if(this.#transport)this.#transport.reconcile(snap.records,changes);if(this.#medical)this.#medical.reconcile(snap.records,changes);const keys=Object.keys(changes);if(!keys.length)return {ok:true};return this.#apply(id,Object.keys(snap.records),keys,tx=>{for(const k of keys)tx.write(k,changes[k]);},snap);}
+ #commitPersonnel(id,snap,changes){if(this.#command)this.#command.reconcile(snap.records,changes);if(this.#logistics)this.#logistics.reconcile(snap.records,changes);if(this.#transport)this.#transport.reconcile(snap.records,changes);if(this.#medical)this.#medical.reconcile(snap.records,changes);const keys=Object.keys(changes);if(!keys.length)return {ok:true};return this.#apply(id,['clock',...keys],keys,tx=>{for(const k of keys)tx.write(k,changes[k]);},snap);}
  personnel(){return this.#personnel?this.#personnel.view(this.snapshot().records):[];}
  // Trusted host events: location/medical facility/physical transport checks belong to adapters.
  personEvent(side,id,revision,type,args={}){if(!this.#personnel)return fail('PERSONNEL_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const med=this.#medical?.guardPerson(type);if(med&&!med.ok)return med;const g=this.#transport?.guardPerson(snap.records,id,type,args);if(g&&!g.ok)return g;const p=this.#personnel.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel(type+':'+id,snap,p.changes):p;}
@@ -146,9 +146,15 @@ class FormationLedger{
  // Commands from both sides have disjoint writes. Each side preserves FIFO;
  // recompute each intent on fresh state, never retry a rejected request implicitly.
  batch(commands,{reverseSides=false}={}){
+  const allowed=['call','cancel','reroute','personEvent','commandEvent','logisticsEvent','transportEvent','equipmentEvent','medicalEvent'];
   if(!Array.isArray(commands))throw Error('Invalid batch');const seen=new Set();
-  for(const c of commands){if(!c||!SIDES.includes(c.side)||!int(c.seq,1)||!['call','cancel'].includes(c.type)||seen.has(c.side+':'+c.seq))throw Error('Invalid/duplicate command sequence');seen.add(c.side+':'+c.seq);}
-  const out=[];for(const side of reverseSides?[...SIDES].reverse():SIDES)for(const c of commands.filter(x=>x.side===side).sort((a,b)=>a.seq-b.seq))out.push({side,seq:c.seq,...this[c.type](side,c.id,c.revision,c.destination)});
+  for(const c of commands){if(!c||!SIDES.includes(c.side)||!int(c.seq,1)||!allowed.includes(c.type)||seen.has(c.side+':'+c.seq))throw Error('Invalid/duplicate command sequence');seen.add(c.side+':'+c.seq);}
+  const run=c=>{
+   if(c.type==='call'||c.type==='cancel')return this[c.type](c.side,c.id,c.revision,c.destination);
+   if(c.type==='reroute')return this.reroute(c.side,c.id,c.revision,c.routeRevision,c.destination);
+   return this[c.type](c.side,c.id,c.revision,c.event,c.args);
+  };
+  const out=[];for(const side of reverseSides?[...SIDES].reverse():SIDES)for(const c of commands.filter(x=>x.side===side).sort((a,b)=>a.seq-b.seq))out.push({side,seq:c.seq,...run(c)});
   return out.sort((a,b)=>SIDES.indexOf(a.side)-SIDES.indexOf(b.side)||a.seq-b.seq);
  }
 }

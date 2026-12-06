@@ -35,7 +35,7 @@ function evaluateAction(card,state,id){
 }
 
 function checkLoad(card,load){
- if(!load||typeof load!=="object"||Object.keys(load).sort().join(",")!=="cargo,objectives,passengers,wounded")return {ok:false,reason:"INVALID_LOAD"};
+ if(!load||typeof load!=="object"||Object.keys(load).length!==4)return {ok:false,reason:"INVALID_LOAD"};
  for(const k of ["passengers","wounded","cargo","objectives"]){if(!Number.isSafeInteger(load[k])||load[k]<0)return {ok:false,reason:"INVALID_LOAD"};if(load[k]>card.capacity[k])return {ok:false,reason:"TYPE_LIMIT",key:k};}
  const space=load.passengers+2*load.wounded+load.cargo+2*load.objectives;
  if(space>card.capacity.space)return {ok:false,reason:"SHARED_SPACE"};

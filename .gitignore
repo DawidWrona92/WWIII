@@ -1,0 +1,12 @@
+# Generated build artifacts (produced by `npm run build` in simulation/)
+simulation/generated1985/
+simulation/generatedAW*/
+
+# Dependencies and logs
+node_modules/
+npm-debug.log*
+*.log
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

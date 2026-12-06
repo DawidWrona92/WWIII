@@ -3,10 +3,10 @@
 const {cards}=require('../design/unit-catalog-aw06.json');
 const {evaluateAction,checkLoad}=require('../design/unit-contract');
 const K=['A','X','F','B','M'],SIDES=['US','VDV'],byCard=new Map(cards.map(c=>[c.id,c]));
-const zero=()=>Object.fromEntries(K.map(k=>[k,0])),total=x=>K.reduce((n,k)=>n+x[k],0);
-const int=n=>Number.isSafeInteger(n)&&n>=0,vec=x=>!!x&&Object.keys(x).sort().join(',')===K.slice().sort().join(',')&&K.every(k=>int(x[k]));
-const add=(a,b,sign=1)=>Object.fromEntries(K.map(k=>[k,a[k]+sign*b[k]]));
-const fits=(a,b)=>K.every(k=>a[k]<=b[k]),emptyLoad=()=>({passengers:0,wounded:0,objectives:0});
+const zero=()=>({A:0,X:0,F:0,B:0,M:0}),total=x=>x.A+x.X+x.F+x.B+x.M;
+const int=n=>Number.isSafeInteger(n)&&n>=0,vec=x=>!!x&&Object.keys(x).length===5&&int(x.A)&&int(x.X)&&int(x.F)&&int(x.B)&&int(x.M);
+const add=(a,b,sign=1)=>({A:a.A+sign*b.A,X:a.X+sign*b.X,F:a.F+sign*b.F,B:a.B+sign*b.B,M:a.M+sign*b.M});
+const fits=(a,b)=>a.A<=b.A&&a.X<=b.X&&a.F<=b.F&&a.B<=b.B&&a.M<=b.M,emptyLoad=()=>({passengers:0,wounded:0,objectives:0});
 const uk=id=>'log:unit:'+id,dk=id=>'log:depot:'+id,ak=s=>'log:account:'+s,kit=id=>'kit:'+id;
 const fail=reason=>({ok:false,reason});
 const idOk=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(s);
@@ -45,19 +45,20 @@ class LogisticsDomain{
  valid(r){
   const sums={US:zero(),VDV:zero()};
   for(const [id,u] of this.units){
-   const x=r[uk(id)],c=this.cards.get(id);if(!x||!int(x.revision)||!x.occupancy||Object.keys(x.occupancy).sort().join(',')!=='objectives,passengers,wounded'||!vec(x.stock)||!vec(x.cargo)||!fits(x.stock,c.startingResources)||!this.loadOk(id,x))return false;
+   const x=r[uk(id)],c=this.cards.get(id);if(!x||!int(x.revision)||!x.occupancy||Object.keys(x.occupancy).length!==3||!int(x.occupancy.objectives)||!int(x.occupancy.passengers)||!int(x.occupancy.wounded)||!vec(x.stock)||!vec(x.cargo)||!fits(x.stock,c.startingResources)||!this.loadOk(id,x))return false;
    const status=r[kit(id)].status;
-   if(['lost','withdrawn'].includes(status)&&(total(x.stock)||total(x.cargo)||x.job||Object.values(x.occupancy).some(Boolean)))return false;
-   if(status!=='active'&&(total(x.cargo)||x.job||Object.values(x.occupancy).some(Boolean)))return false;
+   if(['lost','withdrawn'].includes(status)&&(total(x.stock)||total(x.cargo)||x.job||x.occupancy.objectives||x.occupancy.passengers||x.occupancy.wounded))return false;
+   if(status!=='active'&&(total(x.cargo)||x.job||x.occupancy.objectives||x.occupancy.passengers||x.occupancy.wounded))return false;
    if(x.job){const j=x.job;if(j.token!==x.revision||!['load','unload'].includes(j.direction)||!vec(j.amount)||!total(j.amount)||!int(j.otherRevision)||!int(j.token)||j.token>x.revision||!int(j.since)||j.since>r.clock.second||!this.endpoint(u.side,j.other,j.direction))return false;}
-   sums[u.side]=add(sums[u.side],add(x.stock,x.cargo));
+   const s=sums[u.side];s.A+=x.stock.A+x.cargo.A;s.X+=x.stock.X+x.cargo.X;s.F+=x.stock.F+x.cargo.F;s.B+=x.stock.B+x.cargo.B;s.M+=x.stock.M+x.cargo.M;
   }
   for(const [id,d] of this.depots){
    const x=r[dk(id)];if(!x||!int(x.revision)||!vec(x.stock)||total(x.stock)>d.capacity||!['active','unused','lost'].includes(x.phase)||d.home&&x.phase!=='active'||(x.phase==='active')!==idOk(x.site)||x.phase!=='active'&&total(x.stock))return false;
-   sums[d.side]=add(sums[d.side],x.stock);
+   const s=sums[d.side];s.A+=x.stock.A;s.X+=x.stock.X;s.F+=x.stock.F;s.B+=x.stock.B;s.M+=x.stock.M;
   }
-  for(const side of SIDES){const a=r[ak(side)];if(!a||!int(a.revision)||!['consumed','lost','withdrawn'].every(k=>vec(a[k])))return false;
-   if(!eq(add(add(add(sums[side],a.consumed),a.lost),a.withdrawn),this.initialTotal[side]))return false;}
+  for(const side of SIDES){const a=r[ak(side)];if(!a||!int(a.revision)||!vec(a.consumed)||!vec(a.lost)||!vec(a.withdrawn))return false;
+   const s=sums[side],init=this.initialTotal[side];
+   if(s.A+a.consumed.A+a.lost.A+a.withdrawn.A!==init.A||s.X+a.consumed.X+a.lost.X+a.withdrawn.X!==init.X||s.F+a.consumed.F+a.lost.F+a.withdrawn.F!==init.F||s.B+a.consumed.B+a.lost.B+a.withdrawn.B!==init.B||s.M+a.consumed.M+a.lost.M+a.withdrawn.M!==init.M)return false;}
   return true;
  }
  transition(a,b,keys){

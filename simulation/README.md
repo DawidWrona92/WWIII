@@ -1,13 +1,26 @@
-# ALPENFRONT: 1985 — AW-05.1
+# ALPENFRONT: 1985 — Domain Simulation Core (AW-12)
 
-Current isolated domain projection: the fictional Austrian second front. Run from this directory (simulation in the repository):
+Isolated, zero-dependency domain model for the fictional 1985 Austrian second front (`alpenfront-domain`). Covers finite formations, individual personnel & identities, 50-card unit capability contracts, mobile C2 routing, scale economy, asymmetric logistics, abstract transport, equipment readiness, and medical recovery inside a single `VersionedStore`.
+
+## Quick start
+
+Requires **Node.js 22+** (no package installation needed). Run from `simulation/`:
 
 ```sh
-npm test
-npm run test:smoke
-npm run build
+npm test          # Full domain regression suite (AW-02 through AW-12)
+npm run test:smoke # Lifecycle & identity smoke probes
+npm run build     # Compile scenario and domain manifests into generated* directories
 ```
 
-Node 22+, no package installation. `generated1985/` contains six scenario manifests and a historical catalogue; `design/scenario-1985.json` is the canonical scenario gate. `design/compile.js` and `npm run generate:aw04-reference` are reference-only. `reference/v0.8/game-data.json` is the byte-identical frozen archive and not the current combat catalogue. No changes to weapon performance or economy, no new battle simulation. The historical screen is not complete proof of every exact equipment variant or actual roster. All combat cards await AW-06 and integration. Allied candidates are deliberately not callable before their finite inventories are specified.
+## Layout
 
-Read `docs/AW-05.1_Historical_Correction.md` in the package or `docs/audits/AW-05.1_Historical_Correction.md` in the repository. Legacy integration remains blocked under AW-01/AW-33.
+- `core/` — `VersionedStore`, `FormationLedger`, and optional domain modules (`personnel`, `command_domain`, `logistics_domain`, `transport_domain`, `equipment_domain`, `medical_domain`, `person_identity*`, `transaction`).
+- `design/` — Canonical scenario/catalogue JSONs (`scenario-1985.json`, `vehicle-catalog-1985.json`, `unit-catalog-aw06.json`, `economy-aw08.json`, `logistics-aw09.json`, `faction-policy.json`), capability contract (`unit-contract.js`), and manifest compilers (`compile1985.js`, `compile-aw08.js`..`compile-aw12.js`). `compile.js` (`npm run generate:aw04-reference`) is reference-only.
+- `reference/v0.8/game-data.json` — Byte-identical frozen v0.8 baseline archive (not the active combat catalogue).
+- `tests/` — Automated Node test suites (`formation.test.js` through `aw12.test.js`) and smoke tests.
+
+## Scope & status
+
+- All 50 USA/USSR cards remain `combatReady: false` (domain accounting only; no combat physics, map geometry, AI, or multiplayer).
+- Allied factions (`CSLA`, `ALPINE`) remain deferred per `design/faction-policy.json`.
+- See `../docs/ROADMAP_STATUS.md` and `../docs/audits/` for per-stage audit reports and open integration gates.

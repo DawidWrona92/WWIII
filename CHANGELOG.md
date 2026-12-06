@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## Audyt i poprawki rdzenia (po AW-12) — 2026-12-06
+- Wydajność `VersionedStore` i walidacji domen: usunięto wielokrotne głębokie `Object.freeze` i kopiowanie całych map na transakcję, dodano cache migawki O(1), zoptymalizowano pętle O(U×P) w `TransportDomain.valid`, `CommandDomain.valid`, `LogisticsDomain.valid` i `checkLoad`, oraz pominięto zbędne przeliczanie `economyReport` w kaskadzie kompilatorów AW-09..AW-12.
+- Poprawki logiczne domen: minimalne deklarowane `reads` w `FormationLedger` (zamiast wszystkich kluczy store'a), rozszerzenie `FormationLedger.batch()` o wszystkie zdarzenia domenowe z przemiennością stron, obsługa indywidualnych strat (`wound`/`death`) pasażerów `aboard` z atomową rekoncyliacją zajętości nośnika, avalanche finalizer i poszerzone pule imion/nazwisk w `person_identity_v2.js`.
+- CI, higiena i dokumentacja: dodano `.gitignore`, GitHub Actions CI (`.github/workflows/ci.yml`), zaktualizowano `simulation/README.md`, usunięto `Help.txt`, zsynchronizowano `docs/ALPENFRONT_v0.9_Asymmetric_Warfare_Plan.md` z 40-punktową roadmapą i 50 kartami AW-06.
+- Pełna regresja Node 22 (`npm test` 15/15 zestawów w tym `audit_fixes.test.js`, `npm run test:smoke` 3/3, `npm run build` 6/6) zaliczona. Gotowość do AW-13.
+
 ## AW-12 — 2026-12-05
 - Opcjonalny MedicalDomain w tym samym VersionedStore: indywidualni ranni, identyfikatory nośników, wspólna pojemność i skończone zapasy M, leczenie bazowe oraz powrót tych samych osób do rezerw.
 - Blokada starej ścieżki darmowego leczenia; jawne dyspozycje pacjentów przy stracie nośnika; zachowanie tożsamości i XP. Bez zmian katalogu, przydziałów i cen.

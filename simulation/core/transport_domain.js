@@ -16,14 +16,24 @@ class TransportDomain{
  number(r,id){return this.passengers(r,id).reduce((n,p)=>n+this.log.occupants(r,p).length,0);}
  valid(r){
   const medicalCounts=this.medical?.counts(r);
+  const aboardToCarrier=new Map();
+  for(const id of this.units.keys()){const c=r[tk(id)]?.carrier;if(c!==null&&c!==undefined)aboardToCarrier.set(id,c);}
+  const passengerCounts=new Map();
+  if(aboardToCarrier.size){
+   for(const pid of this.log.people.keys()){
+    const st=r['person:'+pid];if(st?.status!=='assigned')continue;
+    const unit=this.log.slots.get(st.slot)?.unit,carrier=aboardToCarrier.get(unit);
+    if(carrier)passengerCounts.set(carrier,(passengerCounts.get(carrier)||0)+1);
+   }
+  }
   for(const [id,u] of this.units){
    const x=r[tk(id)],status=r[kk(id)].status;
    if(!x||!int(x.revision)||!int(x.since)||x.since>r.clock.second||!['unplaced','stationary','moving','aboard','flying'].includes(x.phase))return false;
    if(status!=='active'&&x.phase!=='unplaced')return false;
    if((x.phase==='stationary')!==good(x.site)||(x.phase==='flying')!==good(x.target)||(x.phase==='aboard')!==(x.carrier!==null))return false;
    if(x.phase==='moving'&&u.kind==='air'||x.phase==='flying'&&u.kind!=='air')return false;
-   if(x.carrier!==null){const c=this.units.get(x.carrier),z=r[tk(x.carrier)];if(!c||c.side!==u.side||u.kind!=='infantry'||!['vehicle','air'].includes(c.kind)||r[kk(c.id)].status!=='active'||!['stationary','moving','flying'].includes(z.phase)||!this.number(r,c.id))return false;}
-   const l=r[lk(id)];if(l.occupancy.passengers!==this.number(r,id)||l.occupancy.wounded!==(medicalCounts?.get(id)||0)||l.occupancy.objectives!==0)return false;
+   if(x.carrier!==null){const c=this.units.get(x.carrier),z=r[tk(x.carrier)];if(!c||c.side!==u.side||u.kind!=='infantry'||!['vehicle','air'].includes(c.kind)||r[kk(c.id)].status!=='active'||!['stationary','moving','flying'].includes(z.phase)||!(passengerCounts.get(c.id)||0))return false;}
+   const l=r[lk(id)];if(l.occupancy.passengers!==(passengerCounts.get(id)||0)||l.occupancy.wounded!==(medicalCounts?.get(id)||0)||l.occupancy.objectives!==0)return false;
    if((x.phase==='aboard'||x.phase==='flying'||x.phase==='moving')&&l.job)return false;
    const node=r['c2:'+id];if(node?.site!==null&&node?.site!==undefined&&(x.phase!=='stationary'||node.site!==x.site))return false;
   }return true;
@@ -89,7 +99,7 @@ class TransportDomain{
  guardCommand(r,id,type,args){const x=r[tk(id)];if(type==='pack')return {ok:true};if(!x||x.phase!=='stationary'||type==='site'&&args?.siteId!==x.site)return fail('NOT_STATIONARY');return {ok:true};}
  guardPerson(r,id,type,args){
   const p=r['person:'+id],slot=this.log.slots.get(p?.slot),dest=this.log.slots.get(args?.slot);
-  if([slot,dest].some(s=>s&&r[tk(s.unit)].phase==='aboard')||[slot,dest].some(s=>s&&['flying','moving'].includes(r[tk(s.unit)].phase))&&!['wound','death'].includes(type))return fail('PERSON_IN_TRANSPORT');
+  if([slot,dest].some(s=>s&&['aboard','flying','moving'].includes(r[tk(s.unit)].phase))&&!['wound','death'].includes(type))return fail('PERSON_IN_TRANSPORT');
   return {ok:true};
  }
  terminal(r,id,type,outcomes,personnel,changes){
@@ -104,11 +114,26 @@ class TransportDomain{
   }return {ok:true};
  }
  reconcile(r,changes){
-  const affected=new Set();
+  const affected=new Set(),checkedSquads=new Set();
   for(const id of this.units.keys()){
    if(!['lost','withdrawn'].includes(changes[kk(id)]?.status))continue;
    const x=r[tk(id)];if(x.carrier)affected.add(x.carrier);
    this.change(r,id,changes,{phase:'unplaced',site:null,target:null,carrier:null});
+  }
+  for(const k of Object.keys(changes)){
+   if(!k.startsWith('person:'))continue;
+   const old=r[k],next=changes[k];
+   if(old?.status==='assigned'&&next.status!=='assigned'){
+    const unit=this.log.slots.get(old.slot)?.unit,t=unit&&r[tk(unit)];
+    if(t?.phase==='aboard'&&t.carrier){affected.add(t.carrier);checkedSquads.add(unit);}
+   }
+  }
+  if(checkedSquads.size){
+   const nextState={...r,...changes};
+   for(const unit of checkedSquads){
+    if(changes[tk(unit)])continue;
+    if(this.log.occupants(nextState,unit).length===0)this.change(r,unit,changes,{phase:'unplaced',site:null,target:null,carrier:null});
+   }
   }
   for(const id of affected)if(!['lost','withdrawn'].includes(changes[kk(id)]?.status)){this.change(r,id,changes,{});changes[tk(id)].since=r[tk(id)].since;this.occupancy(r,id,changes);}
  }
