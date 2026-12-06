@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "eisenbruck",
+  "name": "Eisenbrück (Industrial River Crossing)",
+  "stage": "AW-18",
+  "modes": ["conquer", "extraction"],
+  "symmetricControl": false,
+  "dimensions": { "widthM": 3400, "heightM": 2200 },
+  "spawns": {
+    "US": { "homeSite": "US:HOME", "dropZone": "US:HOME" },
+    "VDV": { "homeSite": "VDV:HOME", "dropZone": "VDV:HOME" }
+  },
+  "sites": [
+    { "id": "US:HOME", "x": 200, "y": 1100, "elevationM": 310, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "VDV:HOME", "x": 3200, "y": 1100, "elevationM": 310, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "eb-west-helipad", "x": 920, "y": 460, "elevationM": 340, "radiusM": 120, "terrain": "open", "cover": 20, "concealment": 15, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": false, "role": "sector", "sector": { "id": "sec:eb_helipad", "sectorFunction": "air_infra", "vpRate": 2 }, "extractionObjectiveId": "obj:eb01" },
+    { "id": "eb-north-bridge", "x": 1700, "y": 460, "elevationM": 300, "radiusM": 110, "terrain": "bridge", "cover": 30, "concealment": 10, "vehiclePassable": true, "landingEligible": false, "fobEligible": false, "blocksLos": false, "role": "sector", "sector": { "id": "sec:eb_north_bridge", "sectorFunction": "recon", "vpRate": 2 }, "extractionObjectiveId": "obj:eb02" },
+    { "id": "eb-steelworks", "x": 1700, "y": 1100, "elevationM": 305, "radiusM": 160, "terrain": "industrial", "cover": 75, "concealment": 55, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:eb_steelworks", "sectorFunction": "vp", "vpRate": 4 }, "extractionObjectiveId": "obj:eb03" },
+    { "id": "eb-south-bridge", "x": 1700, "y": 1740, "elevationM": 300, "radiusM": 110, "terrain": "bridge", "cover": 30, "concealment": 10, "vehiclePassable": true, "landingEligible": false, "fobEligible": false, "blocksLos": false, "role": "sector", "sector": { "id": "sec:eb_south_bridge", "sectorFunction": "supply", "vpRate": 2 }, "extractionObjectiveId": "obj:eb04" },
+    { "id": "eb-east-railyard", "x": 2480, "y": 1740, "elevationM": 325, "radiusM": 140, "terrain": "industrial", "cover": 65, "concealment": 40, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:eb_railyard", "sectorFunction": "service", "vpRate": 2 }, "extractionObjectiveId": "obj:eb05" },
+    { "id": "eb-west-town", "x": 960, "y": 1660, "elevationM": 320, "radiusM": 140, "terrain": "urban", "cover": 70, "concealment": 60, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "staging" },
+    { "id": "eb-east-woods", "x": 2440, "y": 500, "elevationM": 345, "radiusM": 130, "terrain": "forest", "cover": 60, "concealment": 75, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "staging" }
+  ],
+  "routes": [
+    { "from": "US:HOME", "to": "eb-west-helipad", "distanceM": 980, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "eb-steelworks", "distanceM": 1540, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "eb-west-town", "distanceM": 980, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-west-helipad", "to": "eb-north-bridge", "distanceM": 800, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-north-bridge", "to": "eb-east-woods", "distanceM": 780, "surface": "bridge", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-north-bridge", "to": "eb-steelworks", "distanceM": 680, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-west-town", "to": "eb-steelworks", "distanceM": 960, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-west-town", "to": "eb-south-bridge", "distanceM": 780, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-steelworks", "to": "eb-south-bridge", "distanceM": 680, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-south-bridge", "to": "eb-east-railyard", "distanceM": 800, "surface": "bridge", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-steelworks", "to": "eb-east-woods", "distanceM": 980, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-steelworks", "to": "VDV:HOME", "distanceM": 1540, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-east-woods", "to": "VDV:HOME", "distanceM": 990, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "eb-east-railyard", "to": "VDV:HOME", "distanceM": 980, "surface": "road", "vehiclePassable": true, "infantryPassable": true }
+  ]
+}

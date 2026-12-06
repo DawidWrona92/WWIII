@@ -24,11 +24,11 @@
 | AW-13 | Doświadczenie, uzupełnienia i załogi | Domena indywidualnego XP, progów (green/trained/veteran/elite), skończonych rezerw specjalistycznych i współlokacji transferów; 11/11 grup testów i pełna regresja Node 22; efekty bojowe i adaptery otwarte |
 | AW-14 | Wsparcie spoza mapy | Domena skończonych pul wsparcia z budżetów planistycznych, zrzuty z `SIDE:HOME` bez kreacji zapasów, profile `hold` zablokowane; 12/12 grup testów i pełna regresja Node 22; efekty fizyczne i CAS/ciężka artyleria otwarte |
 | AW-15 | Extraction | Domena trybu Extraction: obowiązkowy sprawny pojazd naziemny, wspólna ładownia `objectives` (2 przestrzenie/cel), brak minimalnego czasu wygranej, konflikty i `resolveStalemate`; 12/12 grup testów i pełna regresja Node 22; geometria mapy i AI otwarte |
-| AW-16 | Conquer | Następny: sektory o jawnych funkcjach, punkty zwycięstwa bez mnożników frakcyjnych |
-| AW-17 | Waldpass | Otwarte |
-| AW-18 | Eisenbrück | Otwarte |
-| AW-19 | LAB | Otwarte |
-| AW-20 | Wspólny rdzeń AI | Otwarte |
+| AW-16 | Conquer | Domena trybu Conquer: sektory o zróżnicowanym terenie i jawnych funkcjach (`vp`/`supply`/`service`/`recon`/`air_infra`/`reserves`), pauza przy `contested`, identyczne naliczanie VP bez mnożników; 7/7 grup testów i pełna regresja Node 22 |
+| AW-17 | Waldpass | Mapa kampanijna nr 1 (`waldpass.json`): alpejska przełęcz z granią piechoty/LZ (`elevationM=960`), drogą dolinną, 5 sektorami i 5 strefami ekstrakcji; 4/4 testów kontraktu, zasięgu, swapu pozycji i bindowania do `FormationLedger` |
+| AW-18 | Eisenbrück | Mapa kampanijna nr 2 (`eisenbruck.json`): dolina przemysłowa z 2 mostami, hutą centralną, lądowiskami i drogami obejścia; 4/4 testów kontraktu, zasięgu, swapu pozycji i bindowania do `FormationLedger` |
+| AW-19 | LAB | Mapy kontrolne `lab-conquer.json` i `lab-extraction.json` z twardą weryfikacją 180° symetrii geometrycznej, wysokości, osłony, tras i niezmienniczości po `swapMapPositions`; 4/4 testów |
+| AW-20 | Wspólny rdzeń AI | Następny: silnik symulacji terenowej + wspólny rdzeń AI (jedno API rozkazów, brak ukrytej informacji) |
 | AW-21 | AI USA | Otwarte |
 | AW-22 | AI VDV | Otwarte |
 | AW-23 | Osobowości i kompetencje AI | Otwarte |

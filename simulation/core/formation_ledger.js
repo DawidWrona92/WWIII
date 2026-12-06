@@ -9,6 +9,7 @@ const {MedicalDomain}=require('./medical_domain');
 const {ExperienceDomain}=require('./experience_domain');
 const {SupportDomain}=require('./support_domain');
 const {ExtractionDomain}=require('./extraction_domain');
+const {ConquerDomain}=require('./conquer_domain');
 const {ensureIdentities}=require('./person_identity');
 const SIDES=['US','VDV'];
 const STATES=['reserve','ordered','in_transit','active','withdrawn','lost'];
@@ -65,7 +66,7 @@ function validate(m){
  return true;
 }
 class FormationLedger{
- #m;#defs;#store;#personnel;#command;#logistics;#transport;#equipment;#medical;#experience;#support;#extraction;
+ #m;#defs;#store;#personnel;#command;#logistics;#transport;#equipment;#medical;#experience;#support;#extraction;#conquer;
  constructor(manifest){
   this.#m=freeze(ensureIdentities(copy(manifest)));validate(this.#m);this.#defs=new Map(this.#m.units.map(u=>[u.id,u]));
   const r={clock:{second:0}};
@@ -89,10 +90,12 @@ class FormationLedger{
   if(this.#support){Object.assign(r,this.#support.initial());this.#logistics.support=this.#support;}
   this.#extraction=this.#m.extraction===undefined?null:new ExtractionDomain(this.#m,this.#logistics,this.#transport);
   if(this.#extraction){Object.assign(r,this.#extraction.initial());this.#transport.extraction=this.#extraction;}
+  this.#conquer=this.#m.conquer===undefined?null:new ConquerDomain(this.#m,this.#logistics,this.#transport);
+  if(this.#conquer)Object.assign(r,this.#conquer.initial());
   this.#store=new VersionedStore(r,s=>this.#valid(s),(a,b,keys)=>this.#transition(a,b,keys));
  }
  #valid(s){
-  if(Object.keys(s).length!==this.#defs.size+3+(this.#personnel?.people.size||0)+(this.#command?.count()||0)+(this.#logistics?.count()||0)+(this.#transport?.count()||0)+(this.#equipment?.count()||0)+(this.#medical?.count()||0)+(this.#experience?.count()||0)+(this.#support?.count()||0)+(this.#extraction?.count()||0)||!int(s.clock?.second,0,this.#m.duration))return false;
+  if(Object.keys(s).length!==this.#defs.size+3+(this.#personnel?.people.size||0)+(this.#command?.count()||0)+(this.#logistics?.count()||0)+(this.#transport?.count()||0)+(this.#equipment?.count()||0)+(this.#medical?.count()||0)+(this.#experience?.count()||0)+(this.#support?.count()||0)+(this.#extraction?.count()||0)+(this.#conquer?.count()||0)||!int(s.clock?.second,0,this.#m.duration))return false;
   for(const side of SIDES){const a=s[acc(side)];if(!a||!Object.values(a).every(x=>int(x))||Object.keys(a).length!==5||a.rp>this.#m.rpCap||a.refund>a.spent||a.income!==Math.floor(s.clock.second*this.#m.rpPerMinute/60)||this.#m.accounts[side]+a.income+a.refund-a.spent-a.overflow!==a.rp)return false;}
   for(const u of this.#defs.values()){
    const v=s[key(u.id)];if(!v||!STATES.includes(v.status)||!int(v.revision)||Object.keys(v).length!==6)return false;
@@ -103,7 +106,7 @@ class FormationLedger{
    if(v.status==='active'&&(v.activeAt===null||v.endedAt!==null))return false;
    if(['lost','withdrawn'].includes(v.status)&&v.endedAt===null)return false;
   }
-  return (!this.#personnel||this.#personnel.valid(s))&&(!this.#command||this.#command.valid(s))&&(!this.#logistics||this.#logistics.valid(s))&&(!this.#transport||this.#transport.valid(s))&&(!this.#equipment||this.#equipment.valid(s))&&(!this.#medical||this.#medical.valid(s))&&(!this.#experience||this.#experience.valid(s))&&(!this.#support||this.#support.valid(s))&&(!this.#extraction||this.#extraction.valid(s));
+  return (!this.#personnel||this.#personnel.valid(s))&&(!this.#command||this.#command.valid(s))&&(!this.#logistics||this.#logistics.valid(s))&&(!this.#transport||this.#transport.valid(s))&&(!this.#equipment||this.#equipment.valid(s))&&(!this.#medical||this.#medical.valid(s))&&(!this.#experience||this.#experience.valid(s))&&(!this.#support||this.#support.valid(s))&&(!this.#extraction||this.#extraction.valid(s))&&(!this.#conquer||this.#conquer.valid(s));
  }
  #transition(a,b,keys){
   const allowed={reserve:['ordered'],ordered:['reserve','in_transit'],in_transit:['active','lost'],active:['withdrawn','lost'],withdrawn:[],lost:[]};
@@ -111,7 +114,7 @@ class FormationLedger{
   for(const k of keys)if(k.startsWith('kit:')){
    const x=a[k],y=b[k];if(!x||!y||!allowed[x.status].includes(y.status)||y.revision!==x.revision+(x.status==='reserve'?1:0))return false;
   }
-  return (!this.#personnel||this.#personnel.transition(a,b,keys))&&(!this.#command||this.#command.transition(a,b,keys))&&(!this.#logistics||this.#logistics.transition(a,b,keys))&&(!this.#transport||this.#transport.transition(a,b,keys))&&(!this.#equipment||this.#equipment.transition(a,b,keys))&&(!this.#medical||this.#medical.transition(a,b,keys))&&(!this.#experience||this.#experience.transition(a,b,keys))&&(!this.#support||this.#support.transition(a,b,keys))&&(!this.#extraction||this.#extraction.transition(a,b,keys));
+  return (!this.#personnel||this.#personnel.transition(a,b,keys))&&(!this.#command||this.#command.transition(a,b,keys))&&(!this.#logistics||this.#logistics.transition(a,b,keys))&&(!this.#transport||this.#transport.transition(a,b,keys))&&(!this.#equipment||this.#equipment.transition(a,b,keys))&&(!this.#medical||this.#medical.transition(a,b,keys))&&(!this.#experience||this.#experience.transition(a,b,keys))&&(!this.#support||this.#support.transition(a,b,keys))&&(!this.#extraction||this.#extraction.transition(a,b,keys))&&(!this.#conquer||this.#conquer.transition(a,b,keys));
  }
  manifest(){return this.#m;}
  snapshot(){return this.#store.snapshot();}
@@ -158,10 +161,12 @@ class FormationLedger{
  supportEvent(side,id,revision,type,args={}){if(!this.#support)return fail('SUPPORT_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const p=this.#support.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel('support:'+type+':'+id,snap,p.changes):p;}
  extractionView(){return this.#extraction?this.#extraction.view(this.snapshot().records):null;}
  extractionEvent(side,id,revision,type,args={}){if(!this.#extraction)return fail('EXTRACTION_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const p=this.#extraction.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel('ext:'+type+':'+id,snap,p.changes):p;}
+ conquerView(){return this.#conquer?this.#conquer.view(this.snapshot().records):null;}
+ conquerEvent(side,id,revision,type,args={}){if(!this.#conquer)return fail('CONQUER_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration&&type!=='finalize')return fail('MATCH_ENDED');const p=this.#conquer.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel('conq:'+type+':'+id,snap,p.changes):p;}
  // Commands from both sides have disjoint writes. Each side preserves FIFO;
  // recompute each intent on fresh state, never retry a rejected request implicitly.
  batch(commands,{reverseSides=false}={}){
-  const allowed=['call','cancel','reroute','personEvent','commandEvent','logisticsEvent','transportEvent','equipmentEvent','medicalEvent','experienceEvent','supportEvent','extractionEvent'];
+  const allowed=['call','cancel','reroute','personEvent','commandEvent','logisticsEvent','transportEvent','equipmentEvent','medicalEvent','experienceEvent','supportEvent','extractionEvent','conquerEvent'];
   if(!Array.isArray(commands))throw Error('Invalid batch');const seen=new Set();
   for(const c of commands){if(!c||!SIDES.includes(c.side)||!int(c.seq,1)||!allowed.includes(c.type)||seen.has(c.side+':'+c.seq))throw Error('Invalid/duplicate command sequence');seen.add(c.side+':'+c.seq);}
   const run=c=>{

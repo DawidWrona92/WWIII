@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "lab-extraction",
+  "name": "LAB Control — Extraction (Symmetric)",
+  "stage": "AW-19",
+  "modes": ["extraction"],
+  "symmetricControl": true,
+  "dimensions": { "widthM": 3000, "heightM": 2000 },
+  "spawns": {
+    "US": { "homeSite": "US:HOME", "dropZone": "US:HOME" },
+    "VDV": { "homeSite": "VDV:HOME", "dropZone": "VDV:HOME" }
+  },
+  "sites": [
+    { "id": "US:HOME", "x": 200, "y": 1000, "elevationM": 500, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "VDV:HOME", "x": 2800, "y": 1000, "elevationM": 500, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "lab-ext-nw", "x": 1000, "y": 400, "elevationM": 510, "radiusM": 120, "terrain": "forest", "cover": 60, "concealment": 70, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "extraction_zone", "extractionObjectiveId": "obj:lab01" },
+    { "id": "lab-ext-se", "x": 2000, "y": 1600, "elevationM": 510, "radiusM": 120, "terrain": "forest", "cover": 60, "concealment": 70, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "extraction_zone", "extractionObjectiveId": "obj:lab02" },
+    { "id": "lab-ext-sw", "x": 1000, "y": 1600, "elevationM": 510, "radiusM": 120, "terrain": "industrial", "cover": 55, "concealment": 40, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "extraction_zone", "extractionObjectiveId": "obj:lab03" },
+    { "id": "lab-ext-ne", "x": 2000, "y": 400, "elevationM": 510, "radiusM": 120, "terrain": "industrial", "cover": 55, "concealment": 40, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "extraction_zone", "extractionObjectiveId": "obj:lab04" },
+    { "id": "lab-ext-center", "x": 1500, "y": 1000, "elevationM": 520, "radiusM": 140, "terrain": "urban", "cover": 70, "concealment": 55, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "extraction_zone", "extractionObjectiveId": "obj:lab05" }
+  ],
+  "routes": [
+    { "from": "US:HOME", "to": "lab-ext-nw", "distanceM": 1020, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "VDV:HOME", "to": "lab-ext-se", "distanceM": 1020, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "lab-ext-sw", "distanceM": 1020, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "VDV:HOME", "to": "lab-ext-ne", "distanceM": 1020, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "lab-ext-center", "distanceM": 1320, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "VDV:HOME", "to": "lab-ext-center", "distanceM": 1320, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-ext-nw", "to": "lab-ext-center", "distanceM": 800, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-ext-se", "to": "lab-ext-center", "distanceM": 800, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-ext-sw", "to": "lab-ext-center", "distanceM": 800, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-ext-ne", "to": "lab-ext-center", "distanceM": 800, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-ext-nw", "to": "lab-ext-ne", "distanceM": 1020, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-ext-se", "to": "lab-ext-sw", "distanceM": 1020, "surface": "road", "vehiclePassable": true, "infantryPassable": true }
+  ]
+}

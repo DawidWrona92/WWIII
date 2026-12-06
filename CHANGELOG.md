@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-16 – AW-19 — 2026-12-06
+- **AW-16 (Conquer):** opcjonalny `ConquerDomain` w `VersionedStore` (włączany dla `conquer`, opt-out dla `extraction`), sektory o zróżnicowanym terenie i jawnych funkcjach (`vp`, `supply`, `service`, `recon`, `air_infra`, `reserves`), wymóg akcji `capture` piechoty, pauza VP przy `contested`, identyczne naliczanie VP dla obu stron, `finalize` przy końcu meczu i `batch()`. Kompilator `compile-aw16.js`, 7/7 testów `aw16.test.js`.
+- **AW-17 (Waldpass), AW-18 (Eisenbrück), AW-19 (LAB):** wspólny kontrakt map terenowych `map_contract.js` (całkowitoliczbowa geometria w metrach, wysokości `elevationM`, osłona/maskowanie/LOS, przejezdność pojazdów, kwalifikacja LZ/FOB, weryfikator grafu tras, `swapMapPositions`, `bindMapToManifest`) oraz cztery mapy: `waldpass.json`, `eisenbruck.json`, `lab-conquer.json` i `lab-extraction.json` (z twardą kontrolą 180° symetrii lustrzanej). Testy `aw17.test.js` (4/4), `aw18.test.js` (4/4), `aw19.test.js` (4/4).
+- Pełna regresja Node 22 (`npm test` 22/22, `test:smoke` 3/3, `build` 10/10) zaliczona. Następny krok: symulator terenowy i AW-20 (Wspólny rdzeń AI).
+
 ## AW-15 — 2026-12-06
 - Opcjonalny `ExtractionDomain` w tym samym `VersionedStore` (włączany dla manifestów trybu `extraction`, opt-out dla `conquer`): obowiązkowy sprawny pojazd naziemny z akcją `extract` (`us_m35`, `su_gaz`, `su_btrd_supply`), ścisła blokada śmigłowców i piechoty (`INELIGIBLE_CARRIER`), brak minimalnej godziny wygranej i brak mnożników frakcyjnych.
 - Integracja `objectives` (2 jednostki przestrzeni/cel) ze współdzieloną ładownią w `TransportDomain` i `LogisticsDomain`, blokada `withdraw` z celem (`OBJECTIVES_ABOARD`), upuszczenie celu na ziemię przy `loss`, atomowe rozstrzyganie konfliktów `pickup` w `batch()` oraz jednolita reguła obustronnej blokady (`resolveStalemate`).

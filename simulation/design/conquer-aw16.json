@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "stage": "AW-16",
+  "status": "experimental_domain_only",
+  "tickIntervalSeconds": 10,
+  "scales": {
+    "company": {
+      "targetVp": 300,
+      "sectors": [
+        { "id": "sec:north", "site": "sector-north", "terrain": "forest", "sectorFunction": "recon", "vpRate": 2 },
+        { "id": "sec:center", "site": "sector-center", "terrain": "urban", "sectorFunction": "vp", "vpRate": 4 },
+        { "id": "sec:south", "site": "sector-south", "terrain": "industrial", "sectorFunction": "service", "vpRate": 2 },
+        { "id": "sec:west", "site": "sector-west", "terrain": "open", "sectorFunction": "air_infra", "vpRate": 2 },
+        { "id": "sec:east", "site": "sector-east", "terrain": "open", "sectorFunction": "supply", "vpRate": 2 }
+      ]
+    },
+    "reinforced": {
+      "targetVp": 450,
+      "sectors": [
+        { "id": "sec:north", "site": "sector-north", "terrain": "forest", "sectorFunction": "recon", "vpRate": 2 },
+        { "id": "sec:center", "site": "sector-center", "terrain": "urban", "sectorFunction": "vp", "vpRate": 4 },
+        { "id": "sec:south", "site": "sector-south", "terrain": "industrial", "sectorFunction": "service", "vpRate": 2 },
+        { "id": "sec:west", "site": "sector-west", "terrain": "open", "sectorFunction": "air_infra", "vpRate": 2 },
+        { "id": "sec:east", "site": "sector-east", "terrain": "open", "sectorFunction": "supply", "vpRate": 2 },
+        { "id": "sec:nw", "site": "sector-nw", "terrain": "alpine_ridge", "sectorFunction": "reserves", "vpRate": 2 },
+        { "id": "sec:se", "site": "sector-se", "terrain": "bridge", "sectorFunction": "vp", "vpRate": 3 }
+      ]
+    },
+    "battalion": {
+      "targetVp": 600,
+      "sectors": [
+        { "id": "sec:north", "site": "sector-north", "terrain": "forest", "sectorFunction": "recon", "vpRate": 2 },
+        { "id": "sec:center", "site": "sector-center", "terrain": "urban", "sectorFunction": "vp", "vpRate": 4 },
+        { "id": "sec:south", "site": "sector-south", "terrain": "industrial", "sectorFunction": "service", "vpRate": 2 },
+        { "id": "sec:west", "site": "sector-west", "terrain": "open", "sectorFunction": "air_infra", "vpRate": 2 },
+        { "id": "sec:east", "site": "sector-east", "terrain": "open", "sectorFunction": "supply", "vpRate": 2 },
+        { "id": "sec:nw", "site": "sector-nw", "terrain": "alpine_ridge", "sectorFunction": "reserves", "vpRate": 2 },
+        { "id": "sec:se", "site": "sector-se", "terrain": "bridge", "sectorFunction": "vp", "vpRate": 3 },
+        { "id": "sec:ne", "site": "sector-ne", "terrain": "forest", "sectorFunction": "supply", "vpRate": 2 },
+        { "id": "sec:sw", "site": "sector-sw", "terrain": "industrial", "sectorFunction": "service", "vpRate": 2 }
+      ]
+    }
+  },
+  "note": "Conquer mode domain contract: diverse sector terrains and explicit sector functions (vp, supply, service, recon, air_infra, reserves), identical VP scoring for both sides, zero faction score multipliers, infantry capture action required."
+}

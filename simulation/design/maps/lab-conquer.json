@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "lab-conquer",
+  "name": "LAB Control — Conquer (Symmetric)",
+  "stage": "AW-19",
+  "modes": ["conquer"],
+  "symmetricControl": true,
+  "dimensions": { "widthM": 3000, "heightM": 2000 },
+  "spawns": {
+    "US": { "homeSite": "US:HOME", "dropZone": "US:HOME" },
+    "VDV": { "homeSite": "VDV:HOME", "dropZone": "VDV:HOME" }
+  },
+  "sites": [
+    { "id": "US:HOME", "x": 200, "y": 1000, "elevationM": 500, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "VDV:HOME", "x": 2800, "y": 1000, "elevationM": 500, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "lab-nw", "x": 900, "y": 400, "elevationM": 520, "radiusM": 130, "terrain": "forest", "cover": 60, "concealment": 70, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:lab_nw", "sectorFunction": "supply", "vpRate": 2 } },
+    { "id": "lab-se", "x": 2100, "y": 1600, "elevationM": 520, "radiusM": 130, "terrain": "forest", "cover": 60, "concealment": 70, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:lab_se", "sectorFunction": "supply", "vpRate": 2 } },
+    { "id": "lab-sw", "x": 900, "y": 1600, "elevationM": 510, "radiusM": 130, "terrain": "industrial", "cover": 60, "concealment": 40, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:lab_sw", "sectorFunction": "service", "vpRate": 2 } },
+    { "id": "lab-ne", "x": 2100, "y": 400, "elevationM": 510, "radiusM": 130, "terrain": "industrial", "cover": 60, "concealment": 40, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:lab_ne", "sectorFunction": "service", "vpRate": 2 } },
+    { "id": "lab-center", "x": 1500, "y": 1000, "elevationM": 530, "radiusM": 150, "terrain": "urban", "cover": 70, "concealment": 55, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:lab_center", "sectorFunction": "vp", "vpRate": 4 } }
+  ],
+  "routes": [
+    { "from": "US:HOME", "to": "lab-nw", "distanceM": 940, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "VDV:HOME", "to": "lab-se", "distanceM": 940, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "lab-sw", "distanceM": 940, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "VDV:HOME", "to": "lab-ne", "distanceM": 940, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "lab-center", "distanceM": 1320, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "VDV:HOME", "to": "lab-center", "distanceM": 1320, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-nw", "to": "lab-center", "distanceM": 860, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-se", "to": "lab-center", "distanceM": 860, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-sw", "to": "lab-center", "distanceM": 860, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-ne", "to": "lab-center", "distanceM": 860, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-nw", "to": "lab-ne", "distanceM": 1220, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "lab-se", "to": "lab-sw", "distanceM": 1220, "surface": "road", "vehiclePassable": true, "infantryPassable": true }
+  ]
+}

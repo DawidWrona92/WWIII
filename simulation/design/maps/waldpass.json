@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "waldpass",
+  "name": "Waldpass (Alpine Mountain Pass)",
+  "stage": "AW-17",
+  "modes": ["conquer", "extraction"],
+  "symmetricControl": false,
+  "dimensions": { "widthM": 3200, "heightM": 2000 },
+  "spawns": {
+    "US": { "homeSite": "US:HOME", "dropZone": "US:HOME" },
+    "VDV": { "homeSite": "VDV:HOME", "dropZone": "VDV:HOME" }
+  },
+  "sites": [
+    { "id": "US:HOME", "x": 200, "y": 1000, "elevationM": 620, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "VDV:HOME", "x": 3000, "y": 1000, "elevationM": 610, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
+    { "id": "wp-west-lz", "x": 850, "y": 500, "elevationM": 710, "radiusM": 120, "terrain": "open", "cover": 15, "concealment": 10, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": false, "role": "sector", "sector": { "id": "sec:wp_west_lz", "sectorFunction": "air_infra", "vpRate": 2 }, "extractionObjectiveId": "obj:wp01" },
+    { "id": "wp-north-ridge", "x": 1600, "y": 280, "elevationM": 960, "radiusM": 130, "terrain": "alpine_ridge", "cover": 55, "concealment": 45, "vehiclePassable": false, "landingEligible": true, "fobEligible": false, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_ridge", "sectorFunction": "recon", "vpRate": 2 } },
+    { "id": "wp-pass-village", "x": 1600, "y": 1000, "elevationM": 780, "radiusM": 150, "terrain": "urban", "cover": 75, "concealment": 60, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_village", "sectorFunction": "vp", "vpRate": 4 }, "extractionObjectiveId": "obj:wp02" },
+    { "id": "wp-south-forest", "x": 1600, "y": 1680, "elevationM": 700, "radiusM": 140, "terrain": "forest", "cover": 65, "concealment": 80, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_forest", "sectorFunction": "supply", "vpRate": 2 }, "extractionObjectiveId": "obj:wp03" },
+    { "id": "wp-east-depot", "x": 2350, "y": 1480, "elevationM": 660, "radiusM": 130, "terrain": "industrial", "cover": 60, "concealment": 35, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_depot", "sectorFunction": "service", "vpRate": 2 }, "extractionObjectiveId": "obj:wp04" },
+    { "id": "wp-west-staging", "x": 900, "y": 1450, "elevationM": 650, "radiusM": 110, "terrain": "road", "cover": 25, "concealment": 25, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": false, "role": "staging", "extractionObjectiveId": "obj:wp05" },
+    { "id": "wp-east-staging", "x": 2300, "y": 520, "elevationM": 690, "radiusM": 110, "terrain": "road", "cover": 25, "concealment": 25, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": false, "role": "staging" }
+  ],
+  "routes": [
+    { "from": "US:HOME", "to": "wp-west-lz", "distanceM": 860, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "wp-pass-village", "distanceM": 1460, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "US:HOME", "to": "wp-west-staging", "distanceM": 880, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-west-lz", "to": "wp-north-ridge", "distanceM": 860, "surface": "mountain_trail", "vehiclePassable": false, "infantryPassable": true },
+    { "from": "wp-west-lz", "to": "wp-pass-village", "distanceM": 940, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-north-ridge", "to": "wp-pass-village", "distanceM": 760, "surface": "mountain_trail", "vehiclePassable": false, "infantryPassable": true },
+    { "from": "wp-north-ridge", "to": "wp-east-staging", "distanceM": 820, "surface": "mountain_trail", "vehiclePassable": false, "infantryPassable": true },
+    { "from": "wp-pass-village", "to": "wp-east-staging", "distanceM": 880, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-pass-village", "to": "wp-south-forest", "distanceM": 740, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-west-staging", "to": "wp-south-forest", "distanceM": 780, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-south-forest", "to": "wp-east-depot", "distanceM": 820, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-pass-village", "to": "VDV:HOME", "distanceM": 1480, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-east-staging", "to": "VDV:HOME", "distanceM": 880, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
+    { "from": "wp-east-depot", "to": "VDV:HOME", "distanceM": 860, "surface": "road", "vehiclePassable": true, "infantryPassable": true }
+  ]
+}
