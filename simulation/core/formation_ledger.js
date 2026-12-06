@@ -6,6 +6,7 @@ const {LogisticsDomain}=require('./logistics_domain');
 const {TransportDomain}=require('./transport_domain');
 const {EquipmentDomain}=require('./equipment_domain');
 const {MedicalDomain}=require('./medical_domain');
+const {ExperienceDomain}=require('./experience_domain');
 const {ensureIdentities}=require('./person_identity');
 const SIDES=['US','VDV'];
 const STATES=['reserve','ordered','in_transit','active','withdrawn','lost'];
@@ -62,7 +63,7 @@ function validate(m){
  return true;
 }
 class FormationLedger{
- #m;#defs;#store;#personnel;#command;#logistics;#transport;#equipment;#medical;
+ #m;#defs;#store;#personnel;#command;#logistics;#transport;#equipment;#medical;#experience;
  constructor(manifest){
   this.#m=freeze(ensureIdentities(copy(manifest)));validate(this.#m);this.#defs=new Map(this.#m.units.map(u=>[u.id,u]));
   const r={clock:{second:0}};
@@ -80,10 +81,12 @@ class FormationLedger{
   if(this.#equipment){Object.assign(r,this.#equipment.initial());this.#logistics.equipment=this.#equipment;}
   this.#medical=this.#m.medical===undefined?null:new MedicalDomain(this.#m,this.#personnel,this.#logistics,this.#transport);
   if(this.#medical){Object.assign(r,this.#medical.initial());this.#transport.medical=this.#medical;}
+  this.#experience=this.#m.experience===undefined?null:new ExperienceDomain(this.#m,this.#personnel,this.#transport);
+  if(this.#experience)Object.assign(r,this.#experience.initial());
   this.#store=new VersionedStore(r,s=>this.#valid(s),(a,b,keys)=>this.#transition(a,b,keys));
  }
  #valid(s){
-  if(Object.keys(s).length!==this.#defs.size+3+(this.#personnel?.people.size||0)+(this.#command?.count()||0)+(this.#logistics?.count()||0)+(this.#transport?.count()||0)+(this.#equipment?.count()||0)+(this.#medical?.count()||0)||!int(s.clock?.second,0,this.#m.duration))return false;
+  if(Object.keys(s).length!==this.#defs.size+3+(this.#personnel?.people.size||0)+(this.#command?.count()||0)+(this.#logistics?.count()||0)+(this.#transport?.count()||0)+(this.#equipment?.count()||0)+(this.#medical?.count()||0)+(this.#experience?.count()||0)||!int(s.clock?.second,0,this.#m.duration))return false;
   for(const side of SIDES){const a=s[acc(side)];if(!a||!Object.values(a).every(x=>int(x))||Object.keys(a).length!==5||a.rp>this.#m.rpCap||a.refund>a.spent||a.income!==Math.floor(s.clock.second*this.#m.rpPerMinute/60)||this.#m.accounts[side]+a.income+a.refund-a.spent-a.overflow!==a.rp)return false;}
   for(const u of this.#defs.values()){
    const v=s[key(u.id)];if(!v||!STATES.includes(v.status)||!int(v.revision)||Object.keys(v).length!==6)return false;
@@ -94,7 +97,7 @@ class FormationLedger{
    if(v.status==='active'&&(v.activeAt===null||v.endedAt!==null))return false;
    if(['lost','withdrawn'].includes(v.status)&&v.endedAt===null)return false;
   }
-  return (!this.#personnel||this.#personnel.valid(s))&&(!this.#command||this.#command.valid(s))&&(!this.#logistics||this.#logistics.valid(s))&&(!this.#transport||this.#transport.valid(s))&&(!this.#equipment||this.#equipment.valid(s))&&(!this.#medical||this.#medical.valid(s));
+  return (!this.#personnel||this.#personnel.valid(s))&&(!this.#command||this.#command.valid(s))&&(!this.#logistics||this.#logistics.valid(s))&&(!this.#transport||this.#transport.valid(s))&&(!this.#equipment||this.#equipment.valid(s))&&(!this.#medical||this.#medical.valid(s))&&(!this.#experience||this.#experience.valid(s));
  }
  #transition(a,b,keys){
   const allowed={reserve:['ordered'],ordered:['reserve','in_transit'],in_transit:['active','lost'],active:['withdrawn','lost'],withdrawn:[],lost:[]};
@@ -102,7 +105,7 @@ class FormationLedger{
   for(const k of keys)if(k.startsWith('kit:')){
    const x=a[k],y=b[k];if(!x||!y||!allowed[x.status].includes(y.status)||y.revision!==x.revision+(x.status==='reserve'?1:0))return false;
   }
-  return (!this.#personnel||this.#personnel.transition(a,b,keys))&&(!this.#command||this.#command.transition(a,b,keys))&&(!this.#logistics||this.#logistics.transition(a,b,keys))&&(!this.#transport||this.#transport.transition(a,b,keys))&&(!this.#equipment||this.#equipment.transition(a,b,keys))&&(!this.#medical||this.#medical.transition(a,b,keys));
+  return (!this.#personnel||this.#personnel.transition(a,b,keys))&&(!this.#command||this.#command.transition(a,b,keys))&&(!this.#logistics||this.#logistics.transition(a,b,keys))&&(!this.#transport||this.#transport.transition(a,b,keys))&&(!this.#equipment||this.#equipment.transition(a,b,keys))&&(!this.#medical||this.#medical.transition(a,b,keys))&&(!this.#experience||this.#experience.transition(a,b,keys));
  }
  manifest(){return this.#m;}
  snapshot(){return this.#store.snapshot();}
@@ -130,7 +133,7 @@ class FormationLedger{
  #commitPersonnel(id,snap,changes){if(this.#command)this.#command.reconcile(snap.records,changes);if(this.#logistics)this.#logistics.reconcile(snap.records,changes);if(this.#transport)this.#transport.reconcile(snap.records,changes);if(this.#medical)this.#medical.reconcile(snap.records,changes);const keys=Object.keys(changes);if(!keys.length)return {ok:true};return this.#apply(id,['clock',...keys],keys,tx=>{for(const k of keys)tx.write(k,changes[k]);},snap);}
  personnel(){return this.#personnel?this.#personnel.view(this.snapshot().records):[];}
  // Trusted host events: location/medical facility/physical transport checks belong to adapters.
- personEvent(side,id,revision,type,args={}){if(!this.#personnel)return fail('PERSONNEL_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const med=this.#medical?.guardPerson(type);if(med&&!med.ok)return med;const g=this.#transport?.guardPerson(snap.records,id,type,args);if(g&&!g.ok)return g;const p=this.#personnel.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel(type+':'+id,snap,p.changes):p;}
+ personEvent(side,id,revision,type,args={}){if(!this.#personnel)return fail('PERSONNEL_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const med=this.#medical?.guardPerson(type);if(med&&!med.ok)return med;const exp=this.#experience?.guardPerson(snap.records,id,type,args);if(exp&&!exp.ok)return exp;const g=this.#transport?.guardPerson(snap.records,id,type,args);if(g&&!g.ok)return g;const p=this.#personnel.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel(type+':'+id,snap,p.changes):p;}
  // AW-07: same store as kits, persons and RP.
  commandView(){return this.#command?this.#command.view(this.snapshot().records):null;}
  commandEvent(side,id,revision,type,args={}){if(!this.#command)return fail('C2_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const g=this.#transport?.guardCommand(snap.records,id,type,args);if(g&&!g.ok)return g;const p=this.#command.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel('c2:'+type+':'+id,snap,p.changes):p;}
@@ -143,10 +146,12 @@ class FormationLedger{
  equipmentEvent(side,id,revision,type,args={}){if(!this.#equipment)return fail('EQUIPMENT_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const p=this.#equipment.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel('equipment:'+type+':'+id,snap,p.changes):p;}
  medicalView(){return this.#medical?this.#medical.view(this.snapshot().records):null;}
  medicalEvent(side,id,revision,type,args={}){if(!this.#medical)return fail('MEDICAL_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const p=this.#medical.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel('medical:'+type+':'+id,snap,p.changes):p;}
+ experienceView(){return this.#experience?this.#experience.view(this.snapshot().records):null;}
+ experienceEvent(side,id,revision,type,args={}){if(!this.#experience)return fail('EXPERIENCE_DISABLED');const snap=this.snapshot();if(snap.records.clock.second>=this.#m.duration)return fail('MATCH_ENDED');const p=this.#experience.plan(snap.records,side,id,revision,type,args);return p.ok?this.#commitPersonnel('exp:'+type+':'+id,snap,p.changes):p;}
  // Commands from both sides have disjoint writes. Each side preserves FIFO;
  // recompute each intent on fresh state, never retry a rejected request implicitly.
  batch(commands,{reverseSides=false}={}){
-  const allowed=['call','cancel','reroute','personEvent','commandEvent','logisticsEvent','transportEvent','equipmentEvent','medicalEvent'];
+  const allowed=['call','cancel','reroute','personEvent','commandEvent','logisticsEvent','transportEvent','equipmentEvent','medicalEvent','experienceEvent'];
   if(!Array.isArray(commands))throw Error('Invalid batch');const seen=new Set();
   for(const c of commands){if(!c||!SIDES.includes(c.side)||!int(c.seq,1)||!allowed.includes(c.type)||seen.has(c.side+':'+c.seq))throw Error('Invalid/duplicate command sequence');seen.add(c.side+':'+c.seq);}
   const run=c=>{

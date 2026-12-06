@@ -21,8 +21,8 @@
 | AW-10 | Transport i wsparcie lotnicze | Moduł domenowy: transport całych drużyn, stany ruchu, wspólna pojemność, abstrakcyjny kontrakt wsparcia; 12/12 testów; fizyczna integracja otwarta |
 | AW-11 | Pojazdy i OPL VDV | Domena sprawności, napraw i projekcja gotowości istniejących kart; 9/9 grup testów; efekty walki i pełna integracja otwarte |
 | AW-12 | Medycyna i ewakuacja | Domena indywidualnych rannych, transport, skończone M i łóżka bazowe, zachowanie XP; 12/12 grup testów; szpitale polowe i adapter fizyczny otwarte |
-| AW-13 | Doświadczenie, uzupełnienia i załogi | Następny: rozwój i weryfikacja skończonych rezerw, kwalifikacji i przydziałów |
-| AW-14 | Wsparcie spoza mapy | Otwarte |
+| AW-13 | Doświadczenie, uzupełnienia i załogi | Domena indywidualnego XP, progów (green/trained/veteran/elite), skończonych rezerw specjalistycznych i współlokacji transferów; 11/11 grup testów i pełna regresja Node 22; efekty bojowe i adaptery otwarte |
+| AW-14 | Wsparcie spoza mapy | Następny: skończone pule wsparcia z budżetów planistycznych, bez darmowych zasobów |
 | AW-15 | Extraction | Otwarte |
 | AW-16 | Conquer | Otwarte |
 | AW-17 | Waldpass | Otwarte |

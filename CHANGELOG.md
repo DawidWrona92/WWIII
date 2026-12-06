@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-13 — 2026-12-06
+- Opcjonalny `ExperienceDomain` w tym samym `VersionedStore`: indywidualne XP z progami `green`/`trained`/`veteran`/`elite`, limit `maxXp = 1000`, jawne źródła `award`, blokada niepotwierdzonego `personEvent('xp')` oraz blokada zdobywania XP przez jednostki `unplaced`.
+- Utrata XP wraz ze stratą człowieka (`deadXp`), zachowanie XP/progów przy pełnym cyklu medycznym AW-12, projekcja braków ról (`missingRoles`), skończone rezerwy per kwalifikacja/poziom oraz wymóg współlokacji (`NOT_COLOCATED`) przy polowym `transfer` załogi.
+- 6 manifestów `compile-aw13.js`, 11/11 grup testów `aw13.test.js`, obsługa `experienceEvent` w `batch()`, pełna regresja Node 22 (`npm test` 16/16, `test:smoke` 3/3, `build` 7/7). Bez zmian katalogu, cen i balansu. AW-14 następny.
+
 ## Audyt i poprawki rdzenia (po AW-12) — 2026-12-06
 - Wydajność `VersionedStore` i walidacji domen: usunięto wielokrotne głębokie `Object.freeze` i kopiowanie całych map na transakcję, dodano cache migawki O(1), zoptymalizowano pętle O(U×P) w `TransportDomain.valid`, `CommandDomain.valid`, `LogisticsDomain.valid` i `checkLoad`, oraz pominięto zbędne przeliczanie `economyReport` w kaskadzie kompilatorów AW-09..AW-12.
 - Poprawki logiczne domen: minimalne deklarowane `reads` w `FormationLedger` (zamiast wszystkich kluczy store'a), rozszerzenie `FormationLedger.batch()` o wszystkie zdarzenia domenowe z przemiennością stron, obsługa indywidualnych strat (`wound`/`death`) pasażerów `aboard` z atomową rekoncyliacją zajętości nośnika, avalanche finalizer i poszerzone pule imion/nazwisk w `person_identity_v2.js`.
