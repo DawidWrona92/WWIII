@@ -1,5 +1,10 @@
 # Changelog ALPENFRONT
 
+## AW-14 — 2026-12-06
+- Opcjonalny `SupportDomain` w tym samym `VersionedStore`: skończone pule wsparcia spoza mapy z budżetów planistycznych (`airSupply` i `externalIndirect`), zrzuty `us_drop`/`vdv_drop` pobierane atomowo z `SIDE:HOME` z pełnym zachowaniem zasobów w locie (`inTransitStock` w `LogisticsDomain.valid()`), trwałe rozliczanie straty zrzutu na koncie `lost` oraz wymóg gotowego stacjonarnego obserwatora/dowództwa.
+- Zachowano twarde bramki historyczne `scenario-1985.json`: profile `us_air`, `vdv_air`, `us_heavy_art`, `vdv_heavy_art` pozostają jawnie zablokowane (`SUPPORT_HELD`).
+- 6 manifestów `compile-aw14.js`, 12/12 grup testów `aw14.test.js`, obsługa `supportEvent` w `batch()`, pełna regresja Node 22 (`npm test` 17/17, `test:smoke` 3/3, `build` 8/8). Bez zmian katalogu, cen i balansu. AW-15 następny.
+
 ## AW-13 — 2026-12-06
 - Opcjonalny `ExperienceDomain` w tym samym `VersionedStore`: indywidualne XP z progami `green`/`trained`/`veteran`/`elite`, limit `maxXp = 1000`, jawne źródła `award`, blokada niepotwierdzonego `personEvent('xp')` oraz blokada zdobywania XP przez jednostki `unplaced`.
 - Utrata XP wraz ze stratą człowieka (`deadXp`), zachowanie XP/progów przy pełnym cyklu medycznym AW-12, projekcja braków ról (`missingRoles`), skończone rezerwy per kwalifikacja/poziom oraz wymóg współlokacji (`NOT_COLOCATED`) przy polowym `transfer` załogi.

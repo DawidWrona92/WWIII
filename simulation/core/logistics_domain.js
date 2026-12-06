@@ -57,8 +57,9 @@ class LogisticsDomain{
    const s=sums[d.side];s.A+=x.stock.A;s.X+=x.stock.X;s.F+=x.stock.F;s.B+=x.stock.B;s.M+=x.stock.M;
   }
   for(const side of SIDES){const a=r[ak(side)];if(!a||!int(a.revision)||!vec(a.consumed)||!vec(a.lost)||!vec(a.withdrawn))return false;
-   const s=sums[side],init=this.initialTotal[side];
-   if(s.A+a.consumed.A+a.lost.A+a.withdrawn.A!==init.A||s.X+a.consumed.X+a.lost.X+a.withdrawn.X!==init.X||s.F+a.consumed.F+a.lost.F+a.withdrawn.F!==init.F||s.B+a.consumed.B+a.lost.B+a.withdrawn.B!==init.B||s.M+a.consumed.M+a.lost.M+a.withdrawn.M!==init.M)return false;}
+   const s=sums[side],init=this.initialTotal[side],sup=this.support?.inTransitStock(r,side);
+   const tA=s.A+(sup?sup.A:0),tX=s.X+(sup?sup.X:0),tF=s.F+(sup?sup.F:0),tB=s.B+(sup?sup.B:0),tM=s.M+(sup?sup.M:0);
+   if(tA+a.consumed.A+a.lost.A+a.withdrawn.A!==init.A||tX+a.consumed.X+a.lost.X+a.withdrawn.X!==init.X||tF+a.consumed.F+a.lost.F+a.withdrawn.F!==init.F||tB+a.consumed.B+a.lost.B+a.withdrawn.B!==init.B||tM+a.consumed.M+a.lost.M+a.withdrawn.M!==init.M)return false;}
   return true;
  }
  transition(a,b,keys){

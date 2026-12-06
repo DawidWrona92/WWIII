@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "stage": "AW-14",
+  "status": "experimental_domain_only",
+  "dropCapacity": 12,
+  "delaySeconds": {
+    "airSupply": 15,
+    "externalIndirect": 10
+  },
+  "profiles": {
+    "us_drop": { "side": "US", "category": "airSupply", "gate": "aw14" },
+    "vdv_drop": { "side": "VDV", "category": "airSupply", "gate": "aw14" },
+    "us_smoke": { "side": "US", "category": "externalIndirect", "gate": "aw14" },
+    "vdv_smoke": { "side": "VDV", "category": "externalIndirect", "gate": "aw14" },
+    "us_air": { "side": "US", "category": "air", "gate": "hold" },
+    "vdv_air": { "side": "VDV", "category": "air", "gate": "hold" },
+    "us_heavy_art": { "side": "US", "category": "externalIndirect", "gate": "hold" },
+    "vdv_heavy_art": { "side": "VDV", "category": "externalIndirect", "gate": "hold" }
+  },
+  "note": "Finite off-map support contracts bound to AW-04/05.1 planning budgets and AW-09 finite home depots. Air drops draw strictly from SIDE:HOME stock with zero resource creation. Held profiles (A-10A, Su-25, heavy artillery) remain non-callable until historical donor/availability gates are cleared."
+}
