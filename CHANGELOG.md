@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## AW-31 / AW-32 (Iteracja 2b kalibracji balansu) — 2026-12-07
+- **H3 (`economy-aw08.json`):** wyrównano startowe RP dla USA i VDV we wszystkich trzech skalach (`500/500`, `750/750`, `1000/1000` — usunięto odziedziczoną premię `+175 RP` dla VDV).
+- **H4 (`match_engine.js`, `combat_profiles.js`, `ai_core.js`):** dodano obsługę rozkazów `board` / `leave` (`TransportDomain`), telemetrię `airliftsDone` oraz symetryczną orkiestrację załadunku/desantu śmigłowców (`us_uh60`, `us_ch47c`, `su_mi8`) i wozów opancerzonych (`su_bmd1`, `su_btrd`), a także aktywną relokację eskorty w trybie Extraction.
+- **H5 (`economy-aw08.json`, `compile-aw08.js`):** dodano jawny `startingActiveSwaps` przenoszący `1× us_dragon` do składu startowego USA w miejsce `us_mg` (rezerwa `0s`), zachowując 8 vs 8 i pełną zgodność AW-09..AW-14; złagodzono symetryczne skalowanie liczebności piechoty do `75 + 25 × assigned / 6` (H2b).
+- Walidacja holdout (łącznie 256 pełnych meczów, w tym 64 nieoglądane mecze Iteracji 2b `9910`/`9920`) oraz pełna regresja Node 22 (`npm test` 28/28, `test:smoke` 3/3, `build` 10/10) zaliczone.
+
 ## AW-24 – AW-32 — 2026-12-07
 - **Testy integracyjne (AW-24 – AW-27):** dodano 4 zestawy testów w `MatchEngine`: `aw24_unit_scenarios.test.js` (50/50 kart, role, koszty, kontrmechaniki ATGM/AA/teren/dym), `aw25_neutrality.test.js` (neutralność pozycyjna i determinizm na `lab-conquer`/`lab-extraction`), `aw26_economy_logistics.test.js` (zerowy overflow RP, ścisłe zachowanie `A/X/F/B/M`, `company`/`reinforced`) oraz `aw27_mechanics.test.js` (C2, loty śmigłowców na LZ, dym i zrzuty AW-14, naprawy `B`, XP, Conquer i Extraction).
 - **Poprawki wykryte przez AW-25:** synchronizacja bazowego magazynu `home` z `map.spawns[side].homeSite` w `bindMapToManifest` oraz kanoniczne sortowanie sektorów/LZ (z wykluczeniem bazy wroga) w `SharedAI` — redukcja biasu pozycyjnego na symetrycznym `lab-conquer` z `-47.35%` do `+6.0%` (95% CI obejmuje 0).

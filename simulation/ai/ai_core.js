@@ -68,6 +68,36 @@ class SharedAI {
       }
     }
 
+    // 1.5. Symmetric air & mechanized transport orchestration (AW-31 H4: board at homeSite, disembark at forward site)
+    if (orders.length < budget) {
+      const transports = obs.ownUnits.filter(
+        u => !busyUnits.has(u.id) && (u.kind === 'air' || (u.kind === 'vehicle' && !u.profile.canExtract)) && u.phase === 'stationary' && u.profile.passengerCap > 0
+      );
+      for (const tr of transports) {
+        if (orders.length >= budget) break;
+        if (tr.passengers && tr.passengers.length > 0 && tr.site !== homeSite && tr.readyActions?.includes('unload')) {
+          if (push({ type: 'leave', carrierId: tr.id, passengerId: tr.passengers[0] })) {
+            busyUnits.add(tr.id);
+          }
+        } else if ((!tr.passengers || tr.passengers.length === 0) && tr.site === homeSite && tr.stock.F >= 2 && tr.readyActions?.includes('load')) {
+          const sq = obs.ownUnits.find(
+            u =>
+              !busyUnits.has(u.id) &&
+              u.kind === 'infantry' &&
+              u.phase === 'stationary' &&
+              u.site === homeSite &&
+              u.assigned > 0 &&
+              u.assigned <= tr.profile.passengerCap &&
+              (tr.kind === 'air' ? u.profile.canCapture : u.profile.weapons.length > 0)
+          );
+          if (sq && push({ type: 'board', carrierId: tr.id, passengerId: sq.id })) {
+            busyUnits.add(tr.id);
+            busyUnits.add(sq.id);
+          }
+        }
+      }
+    }
+
     // 2. Field repairs (AW-11) when competent and co-located
     if (this.competence.useRepairs && orders.length < budget) {
       const repairers = obs.ownUnits.filter(u => !busyUnits.has(u.id) && u.phase === 'stationary' && u.profile.canRepair && u.stock.B > 0);
@@ -181,13 +211,46 @@ class SharedAI {
       }
     }
 
-    // Air units: fly only to non-home landingEligible sites (canonical distance order)
+    // Air units: airlift shuttle when carrying/loading infantry; otherwise recon/gunship overwatch on non-home LZs
     if (u.kind === 'air') {
       if (u.stock.F <= 1) return null;
       const lzs = obs.map.sites
         .filter(s => s.landingEligible && s.role !== 'home')
         .sort((a, b) => distanceM(u, a) - distanceM(u, b));
       if (!lzs.length) return null;
+
+      // Loaded transport helicopter: fly directly to best unowned landingEligible sector or nearest objective LZ
+      if (u.passengers && u.passengers.length > 0) {
+        if (obs.mode === 'conquer' && obs.conquer) {
+          const secLzs = obs.conquer.sectors
+            .filter(s => s.owner !== obs.side && sitesById.get(s.site)?.landingEligible)
+            .sort((a, b) => (assignedCounts.get(a.site) || 0) - (assignedCounts.get(b.site) || 0) || b.vpRate - a.vpRate || distanceM(u, sitesById.get(a.site)) - distanceM(u, sitesById.get(b.site)));
+          if (secLzs.length) return secLzs[0].site;
+        }
+        if (obs.mode === 'extraction' && obs.extraction) {
+          const freeObjs = obs.extraction.objectives.filter(o => o.status === 'on_ground');
+          if (freeObjs.length) {
+            const bestLz = lzs
+              .slice()
+              .sort((a, b) => {
+                const da = Math.min(...freeObjs.map(o => distanceM(a, sitesById.get(o.site))));
+                const db = Math.min(...freeObjs.map(o => distanceM(b, sitesById.get(o.site))));
+                return da - db;
+              })[0];
+            if (bestLz) return bestLz.id;
+          }
+        }
+        return lzs[0].id;
+      }
+
+      // Empty transport helicopter at forward LZ: return to homeSite if a squad is waiting to be airlifted
+      if (u.profile.passengerCap > 0 && u.site !== homeSite && u.stock.F >= 3) {
+        const waitingSquad = obs.ownUnits.some(
+          x => x.kind === 'infantry' && x.phase === 'stationary' && x.site === homeSite && x.profile.canCapture && x.assigned > 0 && x.assigned <= u.profile.passengerCap
+        );
+        if (waitingSquad) return homeSite;
+      }
+
       if (u.site === homeSite || this.prng.chanceBps(2000)) {
         return this.prng.pick(lzs).id;
       }
@@ -232,7 +295,7 @@ class SharedAI {
       return best ? best.site : null;
     }
 
-    // Extraction combat escort: move towards active objectives or spotted enemy carriers
+    // Extraction combat escort: move towards spotted enemies or active on_ground objectives
     if (obs.mode === 'extraction' && obs.extraction) {
       const targetEnemy = obs.visibleEnemies.find(e => e.site);
       if (targetEnemy && this.personality.aggression >= 50) {
@@ -240,8 +303,13 @@ class SharedAI {
         if (s && (u.kind !== 'vehicle' || s.vehiclePassable)) return s.id;
       }
       const onGround = obs.extraction.objectives.filter(o => o.status === 'on_ground');
-      if (onGround.length && u.site === homeSite) {
-        return this.prng.pick(onGround).site;
+      const hereHasObj = onGround.some(o => o.site === u.site);
+      if (onGround.length && !hereHasObj) {
+        const reachable = onGround
+          .map(o => sitesById.get(o.site))
+          .filter(s => s && (u.kind !== 'vehicle' || s.vehiclePassable))
+          .sort((a, b) => (assignedCounts.get(a.id) || 0) - (assignedCounts.get(b.id) || 0) || distanceM(u, a) - distanceM(u, b));
+        if (reachable.length) return reachable[0].id;
       }
     }
 

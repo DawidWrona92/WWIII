@@ -12,7 +12,7 @@
       "cap": 900,
       "start": {
         "US": 500,
-        "VDV": 675
+        "VDV": 500
       }
     },
     "reinforced": {
@@ -24,7 +24,7 @@
       "cap": 1500,
       "start": {
         "US": 750,
-        "VDV": 925
+        "VDV": 750
       }
     },
     "battalion": {
@@ -36,11 +36,19 @@
       "cap": 2400,
       "start": {
         "US": 1000,
-        "VDV": 1175
+        "VDV": 1000
       }
     }
   },
   "setupSeconds": 10,
+  "startingActiveSwaps": [
+    {
+      "side": "US",
+      "fromActive": "us_mg",
+      "toActive": "us_dragon",
+      "note": "AW-31 Iter-2: historical organic M47 Dragon ATGM team active at start to counter VDV BMD-1; us_mg moves to 0s reserve (8 vs 8 unchanged)."
+    }
+  ],
   "configurationByOrdinal": {
     "us_m35": {
       "2": "us_m35_service",

@@ -74,6 +74,7 @@ class MatchEngine {
       airdropsUsed: { US: 0, VDV: 0 },
       repairsDone: { US: 0, VDV: 0 },
       medevacsDone: { US: 0, VDV: 0 },
+      airliftsDone: { US: 0, VDV: 0 },
       unitStats: {}
     };
 
@@ -174,7 +175,15 @@ class MatchEngine {
     if (!SIDES.includes(side)) throw Error('Invalid side ' + side);
     const enemy = side === 'US' ? 'VDV' : 'US';
     const v = this.ledger.view();
-    const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
+    const tList = this.ledger.transportView();
+    const tMap = new Map(tList.map(x => [x.id, x]));
+    const passengersByCarrier = new Map();
+    for (const x of tList) {
+      if (x.phase === 'aboard' && x.carrier) {
+        if (!passengersByCarrier.has(x.carrier)) passengersByCarrier.set(x.carrier, []);
+        passengersByCarrier.get(x.carrier).push(x.id);
+      }
+    }
     const lMap = new Map(this.ledger.logisticsView().units.map(x => [x.id, x]));
     const eqMap = new Map(this.ledger.equipmentView().map(x => [x.id, x]));
     const expMap = new Map(this.ledger.experienceView().units.map(x => [x.id, x]));
@@ -207,6 +216,7 @@ class MatchEngine {
         stock: lg.stock,
         cargo: lg.cargo,
         occupancy: lg.occupancy,
+        passengers: passengersByCarrier.get(u.id) || [],
         condition: eq.condition,
         readyActions: eq.actions.filter(a => a.ready).map(a => a.id),
         hullHp: ph.hullHp,
@@ -323,6 +333,35 @@ class MatchEngine {
         ph.edgeProgressM = 0;
         ph.edgeDistM = firstEdge.distanceM;
         ph.edgeSurface = firstEdge.surface;
+      }
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'board' || o.type === 'leave') {
+      const cTr = this.#tUnit(o.carrierId);
+      const pTr = this.#tUnit(o.passengerId);
+      if (!cTr || !pTr) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_TRANSPORT_UNIT' });
+      const res = this.ledger.transportEvent(side, o.carrierId, cTr.revision, o.type, {
+        confirmed: true,
+        unitId: o.carrierId,
+        revision: cTr.revision,
+        event: o.type,
+        passenger: o.passengerId,
+        passengerRevision: pTr.revision
+      });
+      if (res.ok && o.type === 'leave') {
+        const site = this.sitesById.get(cTr.site);
+        const pPh = this.phys.get(o.passengerId);
+        if (site && pPh) {
+          pPh.x = site.x;
+          pPh.y = site.y;
+          pPh.elevationM = site.elevationM;
+          pPh.path = [];
+          pPh.pathIdx = 0;
+        }
+        if (cTr.site && cTr.site !== this.map.spawns[side].homeSite) {
+          this.telemetry.airliftsDone[side]++;
+        }
       }
       return this.#recordOrder(side, res);
     }
@@ -777,7 +816,7 @@ class MatchEngine {
         const tierBonus = TIER_ACC_BONUS_PCT[expEntry?.tier || 'green'] || 0;
         const headcountPct =
           sProf.armorClass === 'infantry'
-            ? 55 + Math.floor((45 * Math.min(expEntry?.assigned || 1, 10)) / 6)
+            ? 75 + Math.floor((25 * Math.min(expEntry?.assigned || 1, 10)) / 6)
             : 100;
         const effPower = Math.max(1, Math.floor((best.power * headcountPct) / 100));
         const coverFactor = Math.max(30, 100 - Math.floor(cover * 0.6));

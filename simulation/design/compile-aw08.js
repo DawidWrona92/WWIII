@@ -35,6 +35,11 @@ function compileEconomy(scale,mode,seed=1985,design=policy,{includeReport=true}=
   if(!selected||selected.vehiclePool!==c.vehiclePool||target!==c.id&&(!c.vehiclePool||u.initial==='active'))throw Error('Illegal pool conversion '+u.id);
   addPool(c.vehiclePool);const oldCost=u.cost;setCard(u,selected);u.cost=oldCost+(target===c.id?0:18*Math.max(0,selected.headcount-c.headcount));
  }
+ for(const sw of design.startingActiveSwaps||[]){
+  const outU=m.units.find(u=>u.side===sw.side&&u.type===sw.fromActive&&u.initial==='active');
+  const inU=m.units.find(u=>u.side===sw.side&&u.type===sw.toActive&&u.initial==='reserve');
+  if(outU&&inU){outU.initial='reserve';outU.unlock=0;inU.initial='active';}
+ }
  const extraIds=new Set();
  for(const a of design.additional){
   const c=byId.get(a.id);

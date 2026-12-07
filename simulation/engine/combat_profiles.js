@@ -121,6 +121,7 @@ function buildProfile(card) {
     canRepair: actions.has('repair'),
     canStabilize: actions.has('stabilize'),
     canDeliver: actions.has('deliver') || card.capacity.cargo > 0,
+    passengerCap: card.capacity?.passengers || 0,
     weapons: Object.freeze(weapons.map(w => Object.freeze(w)))
   });
 }
