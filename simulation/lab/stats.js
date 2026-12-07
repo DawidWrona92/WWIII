@@ -2,7 +2,12 @@
 // Zero-dependency statistical utilities for AW-25, AW-28, AW-29, AW-30, and AW-32.
 // Provides 95% Wilson score intervals, deterministic paired bootstrap confidence
 // intervals, and point-share / paired-difference summaries.
+const crypto = require('node:crypto');
 const { PRNG } = require('../engine/prng');
+
+function hashCanonical(obj) {
+  return crypto.createHash('sha256').update(JSON.stringify(obj)).digest('hex');
+}
 
 function round4(x) {
   return Math.round(x * 10000) / 10000;
@@ -102,6 +107,7 @@ function pairedDiffStats(pairs) {
 
 module.exports = {
   round4,
+  hashCanonical,
   wilsonInterval,
   mean,
   bootstrapMeanCI,

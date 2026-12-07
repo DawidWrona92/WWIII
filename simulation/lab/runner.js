@@ -1,6 +1,7 @@
 'use strict';
 // Simulation Lab Runner & Analyzers for AW-25 (Neutrality), AW-28 (4x4 Doctrine Matrix),
 // AW-29 (Dominant Strategies), AW-30 (Underused Units), and AW-32 (Holdout Validation).
+const fs = require('node:fs');
 const { cards } = require('../design/unit-catalog-aw06.json');
 const { MatchEngine } = require('../engine/match_engine');
 const { MAPS } = require('../engine/cli');
@@ -8,7 +9,7 @@ const { SharedAI } = require('../ai/ai_core');
 const { USA_PROFILES } = require('../ai/profiles_usa');
 const { VDV_PROFILES } = require('../ai/profiles_vdv');
 const { PERSONALITIES, COMPETENCES } = require('../ai/personalities');
-const { summarizeOutcomes, pairedDiffStats, pointShare, round4 } = require('./stats');
+const { summarizeOutcomes, pairedDiffStats, hashCanonical, round4 } = require('./stats');
 
 const CARD_BY_ID = new Map(cards.map(c => [c.id, c]));
 
@@ -247,6 +248,63 @@ function analyzeUnderusedUnits(matrixReport) {
   };
 }
 
+// AW-33 / AW-35: Bit-exact SHA-256 replay determinism verification
+function verifyReplayDeterminism({ map, mode, scale = 'company', seed = 1985, swapPositions = false, usProfile = 'mixed', vdvProfile = 'mixed' }) {
+  const run = () => {
+    const engine = new MatchEngine({ map, mode, scale, seed, swapPositions, recordReplay: true });
+    const aiUS = new SharedAI({ side: 'US', profile: USA_PROFILES[usProfile] || USA_PROFILES.mixed, seed });
+    const aiVDV = new SharedAI({ side: 'VDV', profile: VDV_PROFILES[vdvProfile] || VDV_PROFILES.mixed, seed });
+    const out = engine.runMatch(aiUS, aiVDV);
+    return {
+      winner: out.winner,
+      score: out.score,
+      durationS: out.durationS,
+      frames: out.replay.frames.length,
+      replaySha256: hashCanonical(out.replay.frames),
+      telemetrySha256: hashCanonical(out.telemetry)
+    };
+  };
+  const a = run();
+  const b = run();
+  return {
+    deterministic: a.replaySha256 === b.replaySha256 && a.telemetrySha256 === b.telemetrySha256,
+    mapId: map.id,
+    mode,
+    scale,
+    seed,
+    frames: a.frames,
+    replaySha256: a.replaySha256,
+    telemetrySha256: a.telemetrySha256
+  };
+}
+
+// AW-35: Format human-readable Markdown report from Simulation Lab matrix
+function formatMarkdownReport(matrix, dominant, units) {
+  const ov = matrix.overall;
+  const lines = [
+    `# ALPENFRONT Simulation Lab v0.9 Report`,
+    ``,
+    `- **Map:** \`${matrix.mapId}\` | **Mode:** \`${matrix.mode}\` | **Scale:** \`${matrix.scale}\` | **Matches:** ${matrix.totalMatches}`,
+    `- **US WinRate (Wilson 95% CI):** ${(ov.usWinRateWilson.p * 100).toFixed(2)}% \`[${(ov.usWinRateWilson.low * 100).toFixed(2)}%, ${(ov.usWinRateWilson.high * 100).toFixed(2)}%]\``,
+    `- **US PointShare (Bootstrap 95% CI):** ${(ov.usPointShareBootstrap.mean * 100).toFixed(2)}% \`[${(ov.usPointShareBootstrap.low * 100).toFixed(2)}%, ${(ov.usPointShareBootstrap.high * 100).toFixed(2)}%]\``,
+    `- **Active Healthy Cards (AW-30):** ${units.healthyCount} / ${units.totalCards}`,
+    ``,
+    `## 4x4 Doctrine Matrix (US PointShare)`,
+    ``,
+    `| US \\ VDV | ${Object.keys(matrix.cells[Object.keys(matrix.cells)[0]]).join(' | ')} |`,
+    `|---|${Object.keys(matrix.cells[Object.keys(matrix.cells)[0]]).map(() => '---:').join('|')}|`
+  ];
+  for (const [us, row] of Object.entries(matrix.cells)) {
+    const vals = Object.values(row).map(c => (c.usPointShareBootstrap.mean * 100).toFixed(1) + '%');
+    lines.push(`| ${us} | ${vals.join(' | ')} |`);
+  }
+  lines.push('', `## Dominant Strategies (AW-29): ${dominant.dominantFound.length}`);
+  for (const d of dominant.dominantFound) {
+    lines.push(`- \`${d.profile}\`: avg ${(d.avgPointShare * 100).toFixed(1)}%, min ${(d.minPointShare * 100).toFixed(1)}% (best counter: \`${d.bestCounter}\`)`);
+  }
+  return lines.join('\n') + '\n';
+}
+
 if (require.main === module) {
   const args = process.argv.slice(2);
   const get = (flag, def) => {
@@ -264,15 +322,30 @@ if (require.main === module) {
   const scale = get('--scale', 'company');
   const count = Number(get('--seeds', 2));
   const baseSeed = Number(get('--base-seed', 1000));
+  const format = get('--format', 'json');
+  const outPath = get('--out', null);
   const seeds = Array.from({ length: count }, (_, i) => baseSeed + i);
 
-  if (cmd === 'neutrality') {
-    console.log(JSON.stringify(runNeutralitySuite({ map, mode, scale, seeds }), null, 2));
+  let outputText = '';
+  if (cmd === 'verify-replay') {
+    outputText = JSON.stringify(verifyReplayDeterminism({ map, mode, scale, seed: baseSeed }), null, 2);
+  } else if (cmd === 'neutrality') {
+    outputText = JSON.stringify(runNeutralitySuite({ map, mode, scale, seeds }), null, 2);
   } else {
     const matrix = runDoctrineMatrix({ map, mode, scale, seeds, swapPositions: true });
     const dominant = analyzeDominantStrategies(matrix);
     const units = analyzeUnderusedUnits(matrix);
-    console.log(JSON.stringify({ matrix: { ...matrix, cardUsage: undefined }, dominant, units }, null, 2));
+    outputText =
+      format === 'md'
+        ? formatMarkdownReport(matrix, dominant, units)
+        : JSON.stringify({ matrix: { ...matrix, cardUsage: undefined }, dominant, units }, null, 2);
+  }
+
+  if (outPath) {
+    fs.writeFileSync(outPath, outputText, 'utf8');
+    console.log('Wrote Simulation Lab report to ' + outPath);
+  } else {
+    console.log(outputText);
   }
 }
 
@@ -281,5 +354,7 @@ module.exports = {
   runNeutralitySuite,
   runDoctrineMatrix,
   analyzeDominantStrategies,
-  analyzeUnderusedUnits
+  analyzeUnderusedUnits,
+  verifyReplayDeterminism,
+  formatMarkdownReport
 };

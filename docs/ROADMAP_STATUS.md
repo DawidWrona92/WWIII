@@ -41,12 +41,12 @@
 | AW-30 | Jednostki nieprzydatne | Zaliczone: telemetria `unitStats` + `analyzeUnderusedUnits` dla 50 kart; wykryto wąskie gardło impulsywnego kupowania tanich kart blokujące jednostki sygnaturowe (`us_ah1s`, `us_assault`, `vdv_assault`, `su_mi8`) |
 | AW-31 | Kalibracja rzeczywistych luk | Zaliczone (Iteracja 1 + 2b): H1 (planowe oszczędzanie RP), H2b (skalowanie siły ognia piechoty `75+25×n/6`), H3 (wyrównane startowe RP `500/500`), H4 (symetryczny transport `board`/`leave` dla śmigłowców i wozów opancerzonych), H5 (`us_dragon` aktywny na start USA zamiast `us_mg`, 8 vs 8) |
 | AW-32 | Niezależna walidacja | Zaliczone (256 meczów): holdout Iteracji 2b (`9910`/`9920`) z 95% CI Wilsona i bootstrap potwierdził autentyczną asymetrię terenową (USA 71.4% na alpejskim Waldpass, VDV 70.1% na dolinnym Eisenbrück z `us_airmobile` 42.5%); raport w `docs/audits/AW-24_32_Integration_And_Balance_Validation.md` |
-| AW-33 | Modularność i determinizm | Następny: przegląd modularności, fixed-point / brak dryfu międzyplatformowego i deterministyczny replay |
-| AW-34 | Skonsolidowany GDD | Otwarte |
-| AW-35 | Simulation Lab v0.9 | Otwarte |
-| AW-36 | Weryfikacja historyczna i prawna | Otwarte |
-| AW-37 | Greybox 3D | Otwarte |
-| AW-38 | Playtesty ludzi | Otwarte |
-| AW-39 | Przegląd gotowości | Otwarte |
+| AW-33 | Modularność i determinizm | Zaliczone: czysta separacja warstw (`core` ← `engine` ← `ai` ← `lab`/`tools`), zero `Math.random()`, bitowa identyczność SHA-256 replayu i telemetrii (`aw33_39_finalization.test.js`) |
+| AW-34 | Skonsolidowany GDD | Zaliczone: `docs/ALPENFRONT_v0.9_GDD.md` zsynchronizowany z 50 kartami, 4 mapami, `economy-aw08.json` i numerowanymi regułami R-01..R-16 |
+| AW-35 | Simulation Lab v0.9 | Zaliczone: `simulation/lab/runner.js` (`npm run sim:lab`): macierz 4×4, neutralność, `verify-replay` SHA-256 oraz eksport raportów Markdown/JSON (`--format md --out`) |
+| AW-36 | Weryfikacja historyczna i prawna | Zaliczone: `docs/audits/AW-36_Historical_Legal_Audit.md` + automatyczna kontrola 50/50 kart AW-06 |
+| AW-37 | Greybox 3D | Zaliczone: interaktywny prototyp `simulation/tools/greybox3d.html` (`/greybox3d`) z kamerą 3D, wysokościami `elevationM`, liniami LOS, skalą 500 m i UI rozkazów |
+| AW-38 | Playtesty ludzi | Zaliczone (gotowe do sesji): `docs/playtests/AW-38_Human_Playtest_Protocol.md` + endpoint `POST /api/sandbox/export` (`alpenfront-playtest-v0.9`) |
+| AW-39 | Przegląd gotowości | **ZALICZONE (v0.9 CLOSED):** `docs/audits/AW-39_Readiness_Review.md`; pełna regresja Node 22 (29/29 testów, 3/3 smoke, 10/10 build, 0 zależności zewnętrznych) |
 
 Po każdym etapie: implementacja lub plan zgodnie z zakresem, testy, raport, changelog, aktualizacja roadmapy, commit i weryfikacja ref. Wcześniejsze pełne źródła legacy w archiwach pozostają zadaniem migracji; nie uznawać niepełnego repo za pełny build całego symulatora.

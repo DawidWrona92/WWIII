@@ -13,6 +13,7 @@ const { PERSONALITIES, COMPETENCES } = require('../ai/personalities');
 
 const PORT = Number(process.env.PORT || 3085);
 const VIEWER_HTML = path.join(__dirname, 'viewer.html');
+const GREYBOX3D_HTML = path.join(__dirname, 'greybox3d.html');
 const sessions = new Map();
 let nextSessionId = 1;
 
@@ -61,6 +62,13 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/') {
       const html = fs.readFileSync(VIEWER_HTML, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/greybox3d') {
+      const html = fs.readFileSync(GREYBOX3D_HTML, 'utf8');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
       return;
@@ -170,6 +178,32 @@ const server = http.createServer(async (req, res) => {
         tier: expMap.get(p.id)?.tier || 'green'
       }));
       sendJson(res, 200, { unitId, roster });
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/sandbox/export') {
+      const body = await readJson(req);
+      const session = sessions.get(body.sessionId);
+      if (!session) return sendJson(res, 404, { error: 'Unknown session' });
+      const { engine, humanSide, aiSide } = session;
+      const obs = engine.observe(humanSide);
+      sendJson(res, 200, {
+        schema: 'alpenfront-playtest-v0.9',
+        exportedAt: new Date().toISOString(),
+        sessionId: session.id,
+        mapId: engine.map.id,
+        mode: engine.mode,
+        scale: engine.scale,
+        seed: engine.seed,
+        humanSide,
+        aiSide,
+        durationS: obs.second,
+        finished: engine.isFinished(),
+        result: engine.result(),
+        telemetry: engine.telemetry,
+        ratings: body.ratings || null,
+        notes: body.notes || ''
+      });
       return;
     }
 

@@ -1,5 +1,14 @@
 # Changelog ALPENFRONT
 
+## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07
+- **AW-33 (Modularność i determinizm):** kanoniczny hash SHA-256 replayu i telemetrii (`hashCanonical`, `verifyReplayDeterminism`), automatyczna weryfikacja braku `Math.random()` i czystej separacji warstw (`core` ← `engine` ← `ai` ← `lab`/`tools`).
+- **AW-34 (Skonsolidowany GDD):** `docs/ALPENFRONT_v0.9_GDD.md` zsynchronizowany z 50 kartami, 4 mapami, ekonomią `500/500 RP` i numerowanymi regułami R-01..R-16.
+- **AW-35 (Simulation Lab v0.9):** rozszerzenie `simulation/lab/runner.js` (`npm run sim:lab`) o `--cmd verify-replay`, `--format md|json` (`formatMarkdownReport`) oraz `--out <plik>`.
+- **AW-36 (Weryfikacja historyczna i prawna):** `docs/audits/AW-36_Historical_Legal_Audit.md` + automatyczna kontrola wszystkich 50 kart.
+- **AW-37 (Greybox 3D):** interaktywny prototyp 3D bez zewnętrznych zależności (`simulation/tools/greybox3d.html`, serwowany na `/greybox3d`) z obrotową kamerą 3D, słupkami wysokości `elevationM`, liniami LOS, siatką 500 m i wydawaniem rozkazów na żywo.
+- **AW-38 (Playtesty ludzi):** protokół `docs/playtests/AW-38_Human_Playtest_Protocol.md` oraz endpoint eksportu sesji `POST /api/sandbox/export` (`alpenfront-playtest-v0.9`).
+- **AW-39 (Przegląd gotowości v0.9):** `docs/audits/AW-39_Readiness_Review.md`, `package.json` w wersji `0.9.0`, zestaw testów `aw33_39_finalization.test.js` (8/8) oraz pełna regresja Node 22 (`npm test` 29/29, `test:smoke` 3/3, `build` 10/10).
+
 ## AW-31 / AW-32 (Iteracja 2b kalibracji balansu) — 2026-12-07
 - **H3 (`economy-aw08.json`):** wyrównano startowe RP dla USA i VDV we wszystkich trzech skalach (`500/500`, `750/750`, `1000/1000` — usunięto odziedziczoną premię `+175 RP` dla VDV).
 - **H4 (`match_engine.js`, `combat_profiles.js`, `ai_core.js`):** dodano obsługę rozkazów `board` / `leave` (`TransportDomain`), telemetrię `airliftsDone` oraz symetryczną orkiestrację załadunku/desantu śmigłowców (`us_uh60`, `us_ch47c`, `su_mi8`) i wozów opancerzonych (`su_bmd1`, `su_btrd`), a także aktywną relokację eskorty w trybie Extraction.

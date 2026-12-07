@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ALPENFRONT v0.9 — Greybox 3D Prototype (AW-37)</title>
+  <style>
+    :root { --bg:#0d131a; --panel:#141d27; --border:#263547; --text:#e6edf5; --muted:#8fa3b8; --us:#4aa3ff; --vdv:#ff5c5c; --ok:#38d39f; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--border); gap:12px; flex-wrap:wrap; }
+    header h1 { margin:0; font-size:15px; letter-spacing:0.4px; }
+    .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    select, button, input { background:#0f1720; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 9px; font-size:12px; }
+    button { cursor:pointer; }
+    button.primary { background:#1d4ed8; border-color:#2563eb; font-weight:600; }
+    main { display:grid; grid-template-columns:1fr 310px; flex:1; min-height:0; }
+    #viewport { position:relative; background:radial-gradient(circle at 50% 20%,#162433,#0a0f15); overflow:hidden; }
+    canvas { width:100%; height:100%; display:block; cursor:grab; }
+    canvas:active { cursor:grabbing; }
+    .hud-overlay { position:absolute; left:12px; bottom:12px; background:rgba(13,19,26,0.82); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:11px; color:var(--muted); pointer-events:none; }
+    aside { background:var(--panel); border-left:1px solid var(--border); padding:12px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+    .card { background:#0f1720; border:1px solid var(--border); border-radius:8px; padding:10px; }
+    .card h2 { margin:0 0 6px; font-size:12px; text-transform:uppercase; color:var(--muted); letter-spacing:0.5px; }
+    .unit-item { padding:6px 8px; border-radius:6px; border:1px solid transparent; cursor:pointer; font-size:12px; display:flex; justify-content:space-between; }
+    .unit-item:hover { background:#182330; }
+    .unit-item.selected { border-color:var(--us); background:#13263b; }
+    .pill { font-size:11px; padding:2px 6px; border-radius:999px; background:#1c2938; color:var(--muted); }
+    a { color:var(--us); text-decoration:none; font-size:12px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>ALPENFRONT v0.9 — Greybox 3D Prototype (AW-37)</h1>
+  <div class="controls">
+    <select id="mapSel"></select>
+    <select id="modeSel"><option value="conquer">Conquer</option><option value="extraction">Extraction</option></select>
+    <select id="sideSel"><option value="US">USA (101st)</option><option value="VDV">ZSRR (VDV)</option></select>
+    <input id="seedIn" type="number" value="42" style="width:70px" title="Seed" />
+    <button class="primary" id="startBtn">Start 3D Sandbox</button>
+    <button id="step1Btn">+5s</button>
+    <button id="step6Btn">+30s</button>
+    <button id="losToggleBtn">LOS: ON</button>
+    <button id="exportBtn">Eksport Playtest (AW-38)</button>
+    <a href="/">← Powrót do 2D Viewer</a>
+  </div>
+</header>
+<main>
+  <div id="viewport">
+    <canvas id="c3d"></canvas>
+    <div class="hud-overlay" id="hudOverlay">
+      Przeciągnij LPM: obrót kamery 3D | Kółko: zoom | Kliknij punkt na mapie: rozkaz ruchu wybranej jednostki | Skala: 500 m
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Stan meczu</h2>
+      <div id="matchInfo" style="font-size:12px;line-height:1.5;color:var(--muted)">Kliknij „Start 3D Sandbox”, aby załadować teren 3D z wysokościami (elevationM), trasami i liniami LOS.</div>
+    </div>
+    <div class="card">
+      <h2>Twoje jednostki</h2>
+      <div id="unitList" style="display:flex;flex-direction:column;gap:4px"></div>
+    </div>
+    <div class="card">
+      <h2>Szybkie rozkazy</h2>
+      <div class="controls" style="margin-top:4px">
+        <button id="capBtn">Przejmij sektor</button>
+        <button id="smokeBtn">Dym (AW-14)</button>
+        <button id="callBtn">Wezwij rezerwę</button>
+      </div>
+      <div id="orderLog" style="margin-top:8px;font-size:11px;color:var(--muted);max-height:120px;overflow:auto"></div>
+    </div>
+  </aside>
+</main>
+<script>
+const canvas = document.getElementById('c3d');
+const ctx = canvas.getContext('2d');
+let state = null;
+let selectedUnitId = null;
+let showLos = true;
+let yaw = -0.55, pitch = 0.68, zoom = 0.24;
+let dragging = false, lastX = 0, lastY = 0, movedDist = 0;
+let projectedSites = [];
+
+function resize() {
+  canvas.width = canvas.clientWidth * devicePixelRatio;
+  canvas.height = canvas.clientHeight * devicePixelRatio;
+  draw();
+}
+window.addEventListener('resize', resize);
+
+function project(x, y, z, map) {
+  const cx = map.dimensions.widthM / 2;
+  const cy = map.dimensions.heightM / 2;
+  const rx = x - cx;
+  const ry = y - cy;
+  const elev = (z - 500) * 1.4; // Exaggerate alpine elevation for 3D readability
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  const x1 = rx * cosY - ry * sinY;
+  const y1 = rx * sinY + ry * cosY;
+  const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+  const y2 = y1 * cosP - elev * sinP;
+  const z2 = y1 * sinP + elev * cosP;
+  const scale = zoom * devicePixelRatio * (1 + z2 / 6000);
+  return {
+    sx: canvas.width / 2 + x1 * scale,
+    sy: canvas.height / 2 + y2 * scale,
+    depth: z2,
+    scale
+  };
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!state) return;
+  const map = state.map;
+  const obs = state.observe;
+
+  // Ground wireframe grid (500m scale)
+  ctx.strokeStyle = 'rgba(74, 163, 255, 0.08)';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx <= map.dimensions.widthM; gx += 500) {
+    const p1 = project(gx, 0, 500, map);
+    const p2 = project(gx, map.dimensions.heightM, 500, map);
+    ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+  }
+  for (let gy = 0; gy <= map.dimensions.heightM; gy += 500) {
+    const p1 = project(0, gy, 500, map);
+    const p2 = project(map.dimensions.widthM, gy, 500, map);
+    ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+  }
+
+  // Routes (roads / bridges / mountain trails)
+  const byId = new Map(map.sites.map(s => [s.id, s]));
+  for (const r of map.routes) {
+    const a = byId.get(r.from), b = byId.get(r.to);
+    const pa = project(a.x, a.y, a.elevationM, map);
+    const pb = project(b.x, b.y, b.elevationM, map);
+    ctx.strokeStyle = r.surface === 'road' ? '#64748b' : r.surface === 'bridge' ? '#f59e0b' : r.surface === 'mountain_trail' ? '#a78bfa' : '#475569';
+    ctx.lineWidth = (r.surface === 'road' || r.surface === 'bridge' ? 2.5 : 1.5) * devicePixelRatio;
+    ctx.setLineDash(r.vehiclePassable ? [] : [6, 6]);
+    ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // 3D Terrain Sites (elevation pillars + greybox top discs)
+  const sectorMap = new Map((obs.conquer?.sectors || []).map(s => [s.site, s]));
+  projectedSites = map.sites.map(s => ({
+    s,
+    base: project(s.x, s.y, 500, map),
+    top: project(s.x, s.y, s.elevationM, map)
+  })).sort((a, b) => a.top.depth - b.top.depth);
+
+  for (const item of projectedSites) {
+    const { s, base, top } = item;
+    const rad = Math.max(8, s.radiusM * top.scale * 0.45);
+    const sec = sectorMap.get(s.id);
+    const fill = sec?.owner === 'US' ? 'rgba(74,163,255,0.45)' : sec?.owner === 'VDV' ? 'rgba(255,92,92,0.45)' : s.blocksLos ? 'rgba(148,163,184,0.35)' : 'rgba(56,211,159,0.22)';
+
+    // Elevation column
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.lineWidth = 1.5 * devicePixelRatio;
+    ctx.beginPath(); ctx.moveTo(base.sx, base.sy); ctx.lineTo(top.sx, top.sy); ctx.stroke();
+
+    // Top greybox cylinder cap
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = s.blocksLos ? '#cbd5e1' : '#38d39f';
+    ctx.lineWidth = (sec?.contested ? 3 : 1.5) * devicePixelRatio;
+    ctx.beginPath();
+    ctx.ellipse(top.sx, top.sy, rad, rad * Math.max(0.35, Math.abs(Math.cos(pitch))), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#e6edf5';
+    ctx.font = `${11 * devicePixelRatio}px sans-serif`;
+    ctx.fillText(`${s.id} (${s.elevationM}m)`, top.sx + rad + 4, top.sy + 4);
+  }
+
+  // LOS Sightlines from selected unit
+  const selUnit = obs.ownUnits.find(u => u.id === selectedUnitId);
+  if (showLos && selUnit) {
+    const up = project(selUnit.x, selUnit.y, selUnit.elevationM + (selUnit.phase === 'flying' ? 120 : 12), map);
+    for (const s of map.sites) {
+      const sp = project(s.x, s.y, s.elevationM + 8, map);
+      const dist = Math.round(Math.hypot(selUnit.x - s.x, selUnit.y - s.y));
+      if (dist <= selUnit.profile.visionM) {
+        ctx.strokeStyle = 'rgba(56,211,159,0.35)';
+        ctx.lineWidth = 1.2 * devicePixelRatio;
+        ctx.beginPath(); ctx.moveTo(up.sx, up.sy); ctx.lineTo(sp.sx, sp.sy); ctx.stroke();
+      }
+    }
+  }
+
+  // Units (3D elevated markers for own + spotted enemies)
+  const allUnits = [...obs.ownUnits, ...obs.visibleEnemies];
+  for (const u of allUnits) {
+    const z = u.elevationM + (u.phase === 'flying' ? 120 : 14);
+    const p = project(u.x, u.y, z, map);
+    const g = project(u.x, u.y, u.elevationM, map);
+    if (u.phase === 'flying') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath(); ctx.moveTo(g.sx, g.sy); ctx.lineTo(p.sx, p.sy); ctx.stroke();
+    }
+    ctx.fillStyle = u.side === 'US' ? '#4aa3ff' : '#ff5c5c';
+    ctx.strokeStyle = u.id === selectedUnitId ? '#fde047' : '#0d131a';
+    ctx.lineWidth = (u.id === selectedUnitId ? 3 : 1.5) * devicePixelRatio;
+    const sz = (u.kind === 'air' ? 9 : 7) * devicePixelRatio;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, sz, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `${10 * devicePixelRatio}px monospace`;
+    ctx.fillText(u.type, p.sx + sz + 3, p.sy + 3);
+  }
+}
+
+function renderSidebar() {
+  if (!state) return;
+  const obs = state.observe;
+  const score = obs.mode === 'conquer' ? obs.conquer.score : obs.extraction.score;
+  document.getElementById('matchInfo').innerHTML =
+    `<b>Czas:</b> ${obs.second}s / ${obs.duration}s | <b>RP:</b> ${obs.rp}<br>` +
+    `<b>Wynik:</b> US ${score.US} – VDV ${score.VDV}<br>` +
+    `<b>Wykryci wrogowie:</b> ${obs.visibleEnemies.length} | <b>Chmury dymne:</b> ${obs.smokeClouds.length}`;
+
+  const list = document.getElementById('unitList');
+  list.innerHTML = '';
+  for (const u of obs.ownUnits) {
+    const div = document.createElement('div');
+    div.className = 'unit-item' + (u.id === selectedUnitId ? ' selected' : '');
+    div.innerHTML = `<span><b>${u.type}</b> (${u.site || u.phase})</span><span class="pill">A:${u.stock.A} F:${u.stock.F}</span>`;
+    div.onclick = () => { selectedUnitId = u.id; renderSidebar(); draw(); };
+    list.appendChild(div);
+  }
+}
+
+function logOrder(msg) {
+  const el = document.getElementById('orderLog');
+  el.innerHTML = `<div>${msg}</div>` + el.innerHTML;
+}
+
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  return res.json();
+}
+
+canvas.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; movedDist = 0; });
+window.addEventListener('mouseup', async e => {
+  if (!dragging) return;
+  dragging = false;
+  if (movedDist < 5 && state && selectedUnitId) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * devicePixelRatio;
+    const my = (e.clientY - rect.top) * devicePixelRatio;
+    let best = null, bestD = 32 * devicePixelRatio;
+    for (const item of projectedSites) {
+      const d = Math.hypot(item.top.sx - mx, item.top.sy - my);
+      if (d < bestD) { bestD = d; best = item.s; }
+    }
+    if (best) {
+      const out = await api('/api/sandbox/order', { sessionId: state.sessionId, orders: [{ type: 'move', unitId: selectedUnitId, targetSite: best.id }] });
+      state = out;
+      logOrder(`Move ${selectedUnitId} → ${best.id}: ${out.results[0].ok ? 'OK' : out.results[0].reason}`);
+      renderSidebar(); draw();
+    }
+  }
+});
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  movedDist += Math.hypot(dx, dy);
+  yaw += dx * 0.008;
+  pitch = Math.max(0.2, Math.min(1.45, pitch + dy * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+  draw();
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom = Math.max(0.12, Math.min(0.65, zoom * (e.deltaY < 0 ? 1.1 : 0.91)));
+  draw();
+}, { passive: false });
+
+document.getElementById('startBtn').onclick = async () => {
+  state = await api('/api/sandbox/start', {
+    map: document.getElementById('mapSel').value,
+    mode: document.getElementById('modeSel').value,
+    seed: Number(document.getElementById('seedIn').value || 42),
+    humanSide: document.getElementById('sideSel').value
+  });
+  selectedUnitId = state.observe.ownUnits[0]?.id || null;
+  renderSidebar(); draw();
+};
+document.getElementById('step1Btn').onclick = async () => {
+  if (!state) return;
+  state = await api('/api/sandbox/step', { sessionId: state.sessionId, steps: 1 });
+  renderSidebar(); draw();
+};
+document.getElementById('step6Btn').onclick = async () => {
+  if (!state) return;
+  state = await api('/api/sandbox/step', { sessionId: state.sessionId, steps: 6 });
+  renderSidebar(); draw();
+};
+document.getElementById('losToggleBtn').onclick = e => {
+  showLos = !showLos;
+  e.target.textContent = 'LOS: ' + (showLos ? 'ON' : 'OFF');
+  draw();
+};
+document.getElementById('capBtn').onclick = async () => {
+  if (!state || !selectedUnitId) return;
+  const u = state.observe.ownUnits.find(x => x.id === selectedUnitId);
+  const sec = state.observe.conquer?.sectors?.find(s => s.site === u?.site);
+  if (!sec) return logOrder('Brak sektora Conquer na pozycji jednostki.');
+  const out = await api('/api/sandbox/order', { sessionId: state.sessionId, orders: [{ type: 'capture', unitId: u.id, sectorId: sec.id }] });
+  state = out; logOrder(`Capture ${sec.id}: ${out.results[0].ok ? 'OK' : out.results[0].reason}`); renderSidebar(); draw();
+};
+document.getElementById('smokeBtn').onclick = async () => {
+  if (!state || !selectedUnitId) return;
+  const target = state.map.sites.find(s => s.role !== 'home')?.id;
+  const out = await api('/api/sandbox/order', { sessionId: state.sessionId, orders: [{ type: 'smoke', callerId: selectedUnitId, targetSite: target }] });
+  state = out; logOrder(`Smoke → ${target}: ${out.results[0].ok ? 'OK' : out.results[0].reason}`); renderSidebar(); draw();
+};
+document.getElementById('callBtn').onclick = async () => {
+  if (!state) return;
+  const resU = state.observe.ownReserve.find(u => u.unlock <= state.observe.second && u.cost <= state.observe.rp);
+  if (!resU) return logOrder('Brak dostępnej rezerwy w obecnym budżecie RP.');
+  const out = await api('/api/sandbox/order', { sessionId: state.sessionId, orders: [{ type: 'call', unitId: resU.id }] });
+  state = out; logOrder(`Call ${resU.type}: ${out.results[0].ok ? 'OK' : out.results[0].reason}`); renderSidebar(); draw();
+};
+document.getElementById('exportBtn').onclick = async () => {
+  if (!state) return;
+  const report = await api('/api/sandbox/export', { sessionId: state.sessionId, notes: 'Greybox 3D playtest session' });
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `alpenfront_playtest_${state.sessionId}.json`;
+  a.click();
+  logOrder('Wyeksportowano raport playtestu JSON (AW-38).');
+};
+
+api('/api/meta').then(meta => {
+  const sel = document.getElementById('mapSel');
+  for (const m of meta.maps) {
+    const opt = document.createElement('option');
+    opt.value = m.id; opt.textContent = m.name;
+    sel.appendChild(opt);
+  }
+  resize();
+});
+</script>
+</body>
+</html>
