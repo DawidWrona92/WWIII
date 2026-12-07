@@ -1,19 +1,93 @@
 {
  "id": "alpen_vdv_afghanka",
- "source": "Soviet VDV M81/Afghanka field cotton uniform (1985): weathered olive-khaki with subtle weave and panel seams.",
+ "source": "Soviet VDV 1985 M81/Afghanka sun-faded field cotton khaki-olive (recalibrated albedo + dust & stitched seams).",
  "family": "textile",
  "frame": "wall",
  "cloth": true,
  "ramps": [
-  [[72, 66, 46], [96, 88, 62], [122, 112, 78], [140, 129, 92], [164, 152, 114]]
+  [
+   [
+    94,
+    88,
+    62
+   ],
+   [
+    118,
+    110,
+    78
+   ],
+   [
+    142,
+    132,
+    94
+   ],
+   [
+    164,
+    154,
+    112
+   ],
+   [
+    186,
+    174,
+    132
+   ]
+  ],
+  [
+   [
+    112,
+    104,
+    78
+   ],
+   [
+    136,
+    126,
+    96
+   ],
+   [
+    158,
+    148,
+    114
+   ],
+   [
+    178,
+    168,
+    132
+   ],
+   [
+    198,
+    188,
+    152
+   ]
+  ]
  ],
  "layers": [
-  {"id": "field-wear", "primitive": "blotches", "size": 0.28, "coverage": 0.18, "tone": 1},
-  {"id": "panel-seams", "primitive": "cloth-seams", "size": 0.20, "coverage": 0.28, "tone": 1}
+  {
+   "id": "sun-fade",
+   "primitive": "blotches",
+   "size": 0.32,
+   "coverage": 0.26,
+   "variant": 1,
+   "tone": 2
+  },
+  {
+   "id": "alpine-dust",
+   "primitive": "blotches",
+   "size": 0.24,
+   "coverage": 0.16,
+   "variant": 1,
+   "tone": 3
+  },
+  {
+   "id": "afghanka-seams",
+   "primitive": "cloth-seams",
+   "size": 0.18,
+   "coverage": 0.3,
+   "tone": 1
+  }
  ],
  "surface": {
-  "roughness": 0.90,
+  "roughness": 0.92,
   "metallic": 0.0,
-  "pattern_scale_m": 0.03
+  "pattern_scale_m": 0.028
  }
 }

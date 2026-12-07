@@ -208,7 +208,7 @@
             ],
             "width": 2.34
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "hull"
         },
         {
@@ -286,7 +286,7 @@
             "n": 16,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "mudguard",
           "at": [
             1.15,
@@ -307,7 +307,7 @@
             1.6,
             0.85
           ],
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "cmd_hatch"
         },
         {
@@ -341,7 +341,7 @@
             "n": 16,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "troop_hatch",
           "at": [
             0,
@@ -362,7 +362,7 @@
             2.48
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "bow_mg"
         },
         {
@@ -454,7 +454,7 @@
             -2.86
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "waterjet"
         },
         {
@@ -513,8 +513,68 @@
             2.3,
             -1.65
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "antenna"
+        },
+        {
+          "box": [
+            0.08,
+            0.06,
+            0.04
+          ],
+          "at": [
+            0.92,
+            0.96,
+            -2.92
+          ],
+          "mirror": true,
+          "mat": "paint_red",
+          "part": "taillight"
+        },
+        {
+          "cyl": {
+            "r": 0.022,
+            "len": 1.65,
+            "axis": "x",
+            "seg": 12
+          },
+          "at": [
+            0.0,
+            1.24,
+            -2.57
+          ],
+          "mat": "alpen_gunmetal_worn",
+          "part": "tow_cable"
+        },
+        {
+          "box": [
+            0.04,
+            0.14,
+            0.42
+          ],
+          "at": [
+            1.15,
+            1.06,
+            0.75
+          ],
+          "mirror": true,
+          "mat": "paint_white",
+          "part": "vdv_hull_num"
+        },
+        {
+          "box": [
+            0.32,
+            0.08,
+            4.7
+          ],
+          "at": [
+            1.12,
+            0.88,
+            0.0
+          ],
+          "mirror": true,
+          "mat": "alpen_mud_splash",
+          "part": "track_mud"
         }
       ],
       "pos": [
@@ -534,6 +594,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }

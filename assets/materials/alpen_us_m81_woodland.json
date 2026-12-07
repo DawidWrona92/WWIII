@@ -1,24 +1,163 @@
 {
  "id": "alpen_us_m81_woodland",
- "source": "US Army M81 Woodland BDU (1981-2006): olive green base with dark brown, sand/tan, and flat black organic blotches for 101st Airborne September 1985.",
+ "source": "US Army 1985 M81 Woodland 50/50 NYCO BDU (calibrated matte albedo + elbow/knee field wear + panel stitching).",
  "family": "textile",
  "frame": "wall",
  "cloth": true,
  "ramps": [
-  [[38, 49, 32], [54, 68, 44], [72, 90, 58], [86, 106, 70], [108, 128, 90]],
-  [[44, 34, 24], [62, 47, 34], [82, 62, 44], [96, 74, 54], [120, 96, 74]],
-  [[88, 82, 60], [116, 108, 78], [146, 136, 98], [166, 156, 114], [190, 180, 140]],
-  [[18, 20, 18], [26, 28, 26], [36, 38, 36], [48, 50, 48], [66, 68, 66]]
+  [
+   [
+    46,
+    56,
+    40
+   ],
+   [
+    64,
+    78,
+    54
+   ],
+   [
+    84,
+    100,
+    70
+   ],
+   [
+    104,
+    120,
+    86
+   ],
+   [
+    126,
+    140,
+    104
+   ]
+  ],
+  [
+   [
+    66,
+    56,
+    42
+   ],
+   [
+    88,
+    74,
+    56
+   ],
+   [
+    112,
+    94,
+    72
+   ],
+   [
+    134,
+    114,
+    88
+   ],
+   [
+    156,
+    134,
+    106
+   ]
+  ],
+  [
+   [
+    30,
+    32,
+    30
+   ],
+   [
+    42,
+    46,
+    42
+   ],
+   [
+    58,
+    62,
+    56
+   ],
+   [
+    74,
+    78,
+    72
+   ],
+   [
+    92,
+    96,
+    88
+   ]
+  ],
+  [
+   [
+    106,
+    98,
+    74
+   ],
+   [
+    132,
+    122,
+    92
+   ],
+   [
+    156,
+    146,
+    112
+   ],
+   [
+    176,
+    166,
+    130
+   ],
+   [
+    194,
+    184,
+    148
+   ]
+  ]
  ],
  "layers": [
-  {"id": "brown-patches", "primitive": "blotches", "size": 0.22, "coverage": 0.34, "tone": 2, "variant": 1},
-  {"id": "tan-patches", "primitive": "blotches", "size": 0.16, "coverage": 0.20, "tone": 2, "variant": 2},
-  {"id": "black-branches", "primitive": "blotches", "size": 0.12, "coverage": 0.19, "tone": 2, "variant": 3},
-  {"id": "panel-seams", "primitive": "cloth-seams", "size": 0.20, "coverage": 0.28, "tone": 1}
+  {
+   "id": "woodland-brown",
+   "primitive": "blotches",
+   "size": 0.24,
+   "coverage": 0.28,
+   "variant": 1,
+   "tone": 2
+  },
+  {
+   "id": "woodland-tan",
+   "primitive": "blotches",
+   "size": 0.2,
+   "coverage": 0.18,
+   "variant": 3,
+   "tone": 2
+  },
+  {
+   "id": "woodland-black",
+   "primitive": "blotches",
+   "size": 0.16,
+   "coverage": 0.16,
+   "variant": 2,
+   "tone": 1
+  },
+  {
+   "id": "field-dust",
+   "primitive": "blotches",
+   "size": 0.34,
+   "coverage": 0.14,
+   "variant": 3,
+   "tone": 1
+  },
+  {
+   "id": "bdu-seams",
+   "primitive": "cloth-seams",
+   "size": 0.18,
+   "coverage": 0.32,
+   "tone": 1
+  }
  ],
  "surface": {
-  "roughness": 0.90,
+  "roughness": 0.91,
   "metallic": 0.0,
-  "pattern_scale_m": 0.028
+  "pattern_scale_m": 0.025
  }
 }

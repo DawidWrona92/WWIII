@@ -21,34 +21,89 @@ VEHICLES_DIR = Path(__file__).resolve().parents[1] / "recipes" / "vehicles"
 _MAT_MAP = {
     "headlight": "lamp_glass",
     "canvas_tan": "cloth_ochre",
-    "canvas_olive": "alpen_vdv_afghanka",
+    "canvas_olive": "alpen_canvas_weathered",
     "white_paint": "paint_white",
     "red_cross": "paint_red",
     "wood_crate": "wood_pine_aged",
     "olive_drab": "paint",
+    "steel_dark": "alpen_gunmetal_worn",
 }
 
 
-def _map_mats(obj):
+def _map_mats(obj, primary_mat: str):
     if isinstance(obj, dict):
-        return {k: (_MAT_MAP.get(v, v) if k == "mat" and isinstance(v, str) else _map_mats(v)) for k, v in obj.items()}
+        out = {}
+        for k, v in obj.items():
+            if k == "mat" and isinstance(v, str):
+                mapped = _MAT_MAP.get(v, v)
+                if mapped == "paint":
+                    mapped = primary_mat
+                out[k] = mapped
+            else:
+                out[k] = _map_mats(v, primary_mat)
+        return out
     if isinstance(obj, list):
-        return [_map_mats(x) for x in obj]
+        return [_map_mats(x, primary_mat) for x in obj]
     return obj
+
+
+def _iter2_micro_details(name: str, is_us: bool) -> list[dict]:
+    """Historically grounded Iteration II micro-details: taillights, alpine mud splash skirts, tactical ID markings, pioneer tools."""
+    details: list[dict] = []
+    if name in ("us_m151",):
+        details += [
+            {"box": [0.10, 0.06, 0.04], "at": [0.60, 0.62, -1.58], "mirror": True, "mat": "paint_red", "part": "taillight"},
+            {"box": [0.22, 0.02, 0.22], "at": [0.0, 1.12, 1.05], "mat": "paint_white", "part": "us_tactical_marking"},
+            {"box": [0.16, 0.14, 2.20], "at": [0.74, 0.45, 0.0], "mirror": True, "mat": "alpen_mud_splash", "part": "mud_sill"},
+        ]
+    elif name == "us_m35":
+        details += [
+            {"box": [0.12, 0.07, 0.04], "at": [0.90, 1.00, -3.36], "mirror": True, "mat": "paint_red", "part": "taillight"},
+            {"box": [0.34, 0.02, 0.34], "at": [0.0, 1.78, 2.30], "mat": "paint_white", "part": "us_hood_marking"},
+            {"box": [0.06, 0.14, 3.60], "at": [1.14, 1.04, -1.52], "mirror": True, "mat": "alpen_mud_splash", "part": "mud_skirt"},
+            # Pioneer shovel & axe rack on side of bed
+            {"cyl": {"r": 0.02, "len": 1.05, "axis": "z", "seg": 10}, "at": [-1.17, 1.38, -0.60], "mat": "wood_pine_aged", "part": "pioneer_handle"},
+            {"box": [0.04, 0.18, 0.22], "at": [-1.18, 1.38, -1.16], "mat": "alpen_gunmetal_worn", "part": "pioneer_blade"},
+        ]
+    elif name == "su_uaz_med":
+        details += [
+            {"box": [0.10, 0.08, 0.04], "at": [0.74, 0.72, -2.14], "mirror": True, "mat": "paint_red", "part": "taillight"},
+            {"box": [0.06, 0.14, 3.60], "at": [0.95, 0.60, 0.0], "mirror": True, "mat": "alpen_mud_splash", "part": "mud_sill"},
+        ]
+    elif name == "su_gaz":
+        details += [
+            {"box": [0.12, 0.07, 0.04], "at": [0.88, 1.00, -2.84], "mirror": True, "mat": "paint_red", "part": "taillight"},
+            {"box": [0.06, 0.14, 3.20], "at": [1.13, 1.04, -1.18], "mirror": True, "mat": "alpen_mud_splash", "part": "mud_skirt"},
+            {"box": [0.28, 0.10, 0.02], "at": [0.0, 1.62, 2.83], "mat": "paint_white", "part": "vdv_tactical_band"},
+        ]
+    elif name in ("su_bmd1", "su_btrd"):
+        z_rear = -2.68 if name == "su_bmd1" else -2.92
+        details += [
+            {"box": [0.08, 0.06, 0.04], "at": [0.92, 0.96, z_rear], "mirror": True, "mat": "paint_red", "part": "taillight"},
+            # External steel tow cable looped on rear deck + VDV white tactical hull band
+            {"cyl": {"r": 0.022, "len": 1.65, "axis": "x", "seg": 12}, "at": [0.0, 1.24, z_rear + 0.35], "mat": "alpen_gunmetal_worn", "part": "tow_cable"},
+            {"box": [0.04, 0.14, 0.42], "at": [1.15, 1.06, 0.75], "mirror": True, "mat": "paint_white", "part": "vdv_hull_num"},
+            {"box": [0.32, 0.08, 4.70], "at": [1.12, 0.88, 0.0], "mirror": True, "mat": "alpen_mud_splash", "part": "track_mud"},
+        ]
+    return details
 
 
 def _write(name: str, data: dict) -> None:
     VEHICLES_DIR.mkdir(parents=True, exist_ok=True)
-    out = _map_mats(dict(data))
-    out["id"] = out.pop("name", name)
     is_us = name.startswith("us_")
+    primary_mat = "alpen_us_carc_green" if is_us else "alpen_su_4bo_green"
+    out = _map_mats(dict(data), primary_mat)
+    out["id"] = out.pop("name", name)
     if isinstance(out.get("paint"), dict):
         out["paint"] = [64, 77, 56] if is_us else [72, 82, 54]
         out["paint2"] = [48, 58, 42] if is_us else [54, 62, 42]
     if "extends" not in out:
-        out.setdefault("materials", {"tyre": "tyre", "rim": "paint2", "hub": "steel_dark"})
+        out.setdefault("materials", {"tyre": "tyre", "rim": "paint2", "hub": "alpen_gunmetal_worn"})
         if out.get("kind") == "vehicle":
             out["kind"] = "tracked" if out.get("tracks") else "wheeled"
+        extra = _iter2_micro_details(name, is_us)
+        if extra and out.get("nodes"):
+            out["nodes"][0]["parts"].extend(extra)
     if "params" in out:
         out["params"] = {k: (v if isinstance(v, dict) else {"value": v}) for k, v in out["params"].items()}
     if "tracks" in out:

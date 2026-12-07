@@ -13,9 +13,9 @@
   "muscle": 0.56,
   "detail": 2,
   "skin": [
-   188,
-   146,
-   114
+   118,
+   114,
+   88
   ],
   "hair": [
    52,
@@ -33,9 +33,9 @@
   "headwear": {
    "kind": "cap",
    "color": [
-    72,
-    90,
-    58
+    86,
+    104,
+    70
    ],
    "material": "alpen_us_m81_woodland",
    "ease": 0.007,
@@ -57,9 +57,9 @@
     "preset": "army_shirt",
     "part": "bdu_blouse",
     "color": [
-     72,
-     90,
-     58
+     79,
+     97,
+     63
     ],
     "hem": -0.045,
     "ease": {
@@ -86,9 +86,9 @@
     "preset": "field_trousers",
     "part": "bdu_trousers",
     "color": [
-     72,
-     90,
-     58
+     79,
+     97,
+     63
     ],
     "blouse": 0.018,
     "ease": {

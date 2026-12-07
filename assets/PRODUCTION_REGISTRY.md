@@ -94,10 +94,13 @@
 | USA Śmigłowiec | `us_uh60` | ✅ PASS | 5 124 / 641 KiB | ✅ 15.26 m / wirnik 16.36 m | ✅ OK | `out/benchmarks/us_uh60_qc_views.png` |
 | Holowany | `us_art` (M102) | ✅ PASS | 1 968 / 250 KiB | ✅ 1.96 m / lufa 3.36 m | ✅ OK | `out/benchmarks/us_art_qc_views.png` |
 
-### Etap 8: Pełna produkcja 50 kart — 50/50 PASS ✅
-- **Pojazdy naziemne i artyleria holowana (`vehicle`):** **18/18 PASS** (`1 204–3 256` tris, `206–451 KiB`, łącznie `5.4 MiB`, sidecary `.vehicle.json` + `master_vehicles_sheet.png`).
-- **Śmigłowce (`air`):** **9/9 PASS** (`1 520–5 272` tris, `195–661 KiB`, łącznie `4.7 MiB`, sidecary `.vehicle.json` + `master_air_sheet.png`).
-- **Piechota i zespoły wsparcia (`character`):** **23/23 PASS** (`14 504–19 307` tris, `2 244–2 743 KiB`, łącznie `54.4 MiB`, animacja `walk` + 5-widokowe rendery QC + `master_characters_sheet.png`).
-- **Audyt łączny (`qc_audit.py`):** **50/50 PASS (0 błędów)**, łączny rozmiar GLB: **64.4 MiB** (`assets/out/qc_audit_report.json`).
+### Etap 8–10: Pełna produkcja + Dwuiteracyjne doskonalenie 50 kart — 50/50 PASS ✅
+- **Iteracja I (Geometria, krzywizny `loft`/`prism`/`wing` NACA, LOD1/LOD2, kontrola CLAY):** commit `501ee71`, raport: [`reports/ITERATION_1_REPORT.md`](file:///home/antigravity/DawidWrona92/WWIII/assets/reports/ITERATION_1_REPORT.md).
+- **Iteracja II (11 materiałów PBR, mikrodetale, ślady eksploatacji, zróżnicowanie, malowanie maskujące twarzy):** raport: [`reports/ITERATION_2_REPORT.md`](file:///home/antigravity/DawidWrona92/WWIII/assets/reports/ITERATION_2_REPORT.md).
+- **Pojazdy naziemne i artyleria holowana (`vehicle`):** **18/18 PASS** (`80 840` tris łącznie, `10.4 MiB`, 18 par LOD1/LOD2 + `master_vehicles_sheet.png`).
+- **Śmigłowce (`air`):** **9/9 PASS** (`80 208` tris łącznie, `9.7 MiB`, 9 par LOD1/LOD2 + `master_air_sheet.png`).
+- **Piechota i zespoły wsparcia (`character`):** **23/23 PASS** (`373 366` tris łącznie, `52.1 MiB`, `detail=2`, animacja `walk`, 6-widokowe rendery PBR + CLAY + `master_characters_sheet.png`).
+- **Audyt łączny (`qc_audit.py`):** **50/50 PASS (0 błędów)**, łączny rozmiar GLB: **72.2 MiB** (`assets/out/qc_audit_report.json`).
 - **Regresja symulacji (`npm --prefix simulation test`):** **29/29 zestawów testów PASS**.
+
 

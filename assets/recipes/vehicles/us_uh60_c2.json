@@ -63,7 +63,7 @@
             -4.4
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "c2_ant"
         },
         {
@@ -108,7 +108,7 @@
             1.02,
             5.85
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "flir_turret"
         }
       ],

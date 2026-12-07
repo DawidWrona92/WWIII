@@ -51,7 +51,7 @@ def main() -> int:
         ("us_mortar", "m224_mortar", 198521, 1.82, 27, 0.56, 0.70, "stubble", [192, 152, 118], None, False, "101st Airborne M224 60 mm Mortar Team"),
     ]
 
-    for cid, weapon, seed, height, age, weight, muscle, beard, skin, hw, light_kit, doc in us_specs:
+    for idx, (cid, weapon, seed, height, age, weight, muscle, beard, skin, hw, light_kit, doc) in enumerate(us_specs):
         rec = copy.deepcopy(us_base)
         rec["card_id"] = cid
         rec["_doc"] = doc
@@ -63,9 +63,21 @@ def main() -> int:
         ch["weight"] = weight
         ch["muscle"] = muscle
         ch["beard"] = beard
-        ch["skin"] = skin
+        # Camo face paint (olive-charcoal field grease) for scouts and snipers
+        if cid in ("us_scout", "us_sniper"):
+            ch["skin"] = [118, 114, 88]
+        else:
+            ch["skin"] = skin
         if hw is not None:
-            ch["headwear"] = hw
+            hw_copy = copy.deepcopy(hw)
+            if hw_copy.get("material") == "alpen_us_m81_woodland":
+                hw_copy["color"] = [86, 104, 70]
+            ch["headwear"] = hw_copy
+        # Controlled per-unit fabric sun-fade & alpine dust variation (preserving authentic M81 green hue)
+        delta = (idx % 4 - 1) * 5
+        for g in ch["garments"]:
+            if g.get("material") == "alpen_us_m81_woodland":
+                g["color"] = [84 + delta, 102 + delta, 68 + delta]
         if light_kit:
             ch["garments"] = [g for g in ch["garments"] if g.get("part") != "pasgt_vest"]
         if cid in ("us_cmd", "us_engineer", "us_medic"):
@@ -74,7 +86,7 @@ def main() -> int:
                     g["items"][-1]["size"] = [0.24, 0.34]
                     g["items"][-1]["depth"] = 0.13
                     if cid == "us_medic":
-                        g["color"] = [74, 82, 58]
+                        g["color"] = [82, 90, 66]
         (CHAR_DIR / f"{cid}.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
 
     # (id, weapon, seed, height, age, weight, muscle, beard, skin, hw, mat, light_kit, doc)
@@ -91,7 +103,7 @@ def main() -> int:
         ("vdv_mortar", "podnos_2b14", 198540, 1.81, 28, 0.58, 0.70, "stubble", [186, 146, 112], None, "alpen_vdv_afghanka", False, "VDV 2B14 Podnos 82 mm Mortar Team"),
     ]
 
-    for cid, weapon, seed, height, age, weight, muscle, beard, skin, hw, mat, light_kit, doc in vdv_specs:
+    for idx, (cid, weapon, seed, height, age, weight, muscle, beard, skin, hw, mat, light_kit, doc) in enumerate(vdv_specs):
         rec = copy.deepcopy(vdv_base)
         rec["card_id"] = cid
         rec["_doc"] = doc
@@ -103,14 +115,21 @@ def main() -> int:
         ch["weight"] = weight
         ch["muscle"] = muscle
         ch["beard"] = beard
-        ch["skin"] = skin
+        # Camo face paint on VDV Razvedka scouts & snipers
+        if cid in ("vdv_scout", "vdv_sniper"):
+            ch["skin"] = [122, 116, 86]
+        else:
+            ch["skin"] = skin
         if hw is not None:
-            ch["headwear"] = hw
+            ch["headwear"] = copy.deepcopy(hw)
+        delta = (idx % 4 - 1) * 5
         for g in ch["garments"]:
             if g.get("part") in ("vdv_afghanka_shirt", "vdv_afghanka_trousers"):
                 g["material"] = mat
                 if mat == "alpen_vdv_kzs_berezka":
-                    g["color"] = [84, 96, 60]
+                    g["color"] = [96 + delta, 112 + delta, 68 + delta]
+                else:
+                    g["color"] = [148 + delta, 138 + delta, 96 + delta]
         if light_kit:
             ch["garments"] = [g for g in ch["garments"] if g.get("part") != "6b2_vest"]
         if cid in ("vdv_cmd", "vdv_engineer", "vdv_medic"):

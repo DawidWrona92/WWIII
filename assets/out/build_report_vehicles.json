@@ -2,7 +2,7 @@
   {
     "id": "us_art",
     "status": "ok",
-    "seconds": 3.7,
+    "seconds": 3.8,
     "kib": 360,
     "nodes": 7,
     "clips": [],
@@ -27,7 +27,7 @@
     "id": "us_m151",
     "status": "ok",
     "seconds": 4.5,
-    "kib": 700,
+    "kib": 708,
     "nodes": 9,
     "clips": [],
     "qc": {
@@ -50,33 +50,33 @@
   {
     "id": "us_m35",
     "status": "ok",
-    "seconds": 4.1,
-    "kib": 971,
-    "nodes": 13,
+    "seconds": 4.3,
+    "kib": 987,
+    "nodes": 14,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -1.19,
+        -1.2,
         -0.021,
-        -3.35
+        -3.38
       ],
       "bounds_max_m": [
         1.19,
         2.8,
         3.35
       ],
-      "width_x_m": 2.38,
+      "width_x_m": 2.39,
       "height_y_m": 2.821,
-      "length_z_m": 6.7,
+      "length_z_m": 6.73,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_m35_qc_views.png"
     }
   },
   {
     "id": "us_m35_service",
     "status": "ok",
-    "seconds": 3.7,
-    "kib": 416,
-    "nodes": 13,
+    "seconds": 4.5,
+    "kib": 1021,
+    "nodes": 14,
     "clips": [],
     "qc": {
       "bounds_min_m": [
@@ -87,43 +87,43 @@
       "bounds_max_m": [
         1.27,
         3.28,
-        2.77
+        3.35
       ],
       "width_x_m": 2.54,
       "height_y_m": 3.301,
-      "length_z_m": 6.174,
+      "length_z_m": 6.754,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_m35_service_qc_views.png"
     }
   },
   {
     "id": "us_m35_c2",
     "status": "ok",
-    "seconds": 3.3,
-    "kib": 380,
-    "nodes": 13,
+    "seconds": 4.4,
+    "kib": 985,
+    "nodes": 14,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -1.19,
+        -1.2,
         -0.021,
-        -3.32
+        -3.38
       ],
       "bounds_max_m": [
         1.19,
         4.895,
-        2.77
+        3.35
       ],
-      "width_x_m": 2.38,
+      "width_x_m": 2.39,
       "height_y_m": 4.916,
-      "length_z_m": 6.09,
+      "length_z_m": 6.73,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_m35_c2_qc_views.png"
     }
   },
   {
     "id": "us_uh60",
     "status": "ok",
-    "seconds": 3.1,
-    "kib": 1092,
+    "seconds": 3.0,
+    "kib": 1132,
     "nodes": 11,
     "clips": [],
     "qc": {
@@ -146,9 +146,9 @@
   {
     "id": "us_uh60_c2",
     "status": "ok",
-    "seconds": 2.4,
-    "kib": 688,
-    "nodes": 11,
+    "seconds": 3.1,
+    "kib": 1193,
+    "nodes": 12,
     "clips": [],
     "qc": {
       "bounds_min_m": [
@@ -170,9 +170,9 @@
   {
     "id": "us_uh60_med",
     "status": "ok",
-    "seconds": 2.6,
-    "kib": 661,
-    "nodes": 11,
+    "seconds": 3.1,
+    "kib": 1166,
+    "nodes": 12,
     "clips": [],
     "qc": {
       "bounds_min_m": [
@@ -194,32 +194,32 @@
   {
     "id": "us_ch47c",
     "status": "ok",
-    "seconds": 2.5,
-    "kib": 989,
+    "seconds": 2.6,
+    "kib": 1019,
     "nodes": 11,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -4.942,
+        -4.937,
         -0.006,
-        -14.537
+        -14.536
       ],
       "bounds_max_m": [
         9.14,
         5.7,
-        13.08
+        13.077
       ],
-      "width_x_m": 14.082,
+      "width_x_m": 14.077,
       "height_y_m": 5.706,
-      "length_z_m": 27.617,
+      "length_z_m": 27.614,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/us_ch47c_qc_views.png"
     }
   },
   {
     "id": "us_ah1s",
     "status": "ok",
-    "seconds": 3.2,
-    "kib": 963,
+    "seconds": 3.1,
+    "kib": 983,
     "nodes": 11,
     "clips": [],
     "qc": {
@@ -242,8 +242,8 @@
   {
     "id": "us_oh58a",
     "status": "ok",
-    "seconds": 3.2,
-    "kib": 773,
+    "seconds": 3.7,
+    "kib": 793,
     "nodes": 11,
     "clips": [],
     "qc": {
@@ -290,7 +290,7 @@
   {
     "id": "vdv_d30",
     "status": "ok",
-    "seconds": 3.2,
+    "seconds": 3.8,
     "kib": 352,
     "nodes": 7,
     "clips": [],
@@ -314,7 +314,7 @@
   {
     "id": "su_uaz",
     "status": "ok",
-    "seconds": 4.0,
+    "seconds": 3.8,
     "kib": 246,
     "nodes": 15,
     "clips": [],
@@ -338,56 +338,56 @@
   {
     "id": "su_uaz_recon",
     "status": "ok",
-    "seconds": 3.1,
-    "kib": 198,
-    "nodes": 15,
+    "seconds": 4.2,
+    "kib": 294,
+    "nodes": 16,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -0.835,
+        -0.935,
         -0.019,
-        -1.599
+        -2.02
       ],
       "bounds_max_m": [
-        0.835,
+        0.935,
         2.975,
-        1.599
+        2.02
       ],
-      "width_x_m": 1.67,
+      "width_x_m": 1.87,
       "height_y_m": 2.994,
-      "length_z_m": 3.198,
+      "length_z_m": 4.04,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_recon_qc_views.png"
     }
   },
   {
     "id": "su_uaz_c2",
     "status": "ok",
-    "seconds": 3.4,
-    "kib": 177,
-    "nodes": 15,
+    "seconds": 3.9,
+    "kib": 273,
+    "nodes": 16,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -0.835,
+        -0.935,
         -0.019,
-        -1.599
+        -2.02
       ],
       "bounds_max_m": [
-        0.835,
+        0.935,
         3.425,
-        1.599
+        2.02
       ],
-      "width_x_m": 1.67,
+      "width_x_m": 1.87,
       "height_y_m": 3.444,
-      "length_z_m": 3.198,
+      "length_z_m": 4.04,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_c2_qc_views.png"
     }
   },
   {
     "id": "su_uaz_med",
     "status": "ok",
-    "seconds": 3.7,
-    "kib": 528,
+    "seconds": 4.2,
+    "kib": 534,
     "nodes": 9,
     "clips": [],
     "qc": {
@@ -411,14 +411,14 @@
     "id": "su_gaz",
     "status": "ok",
     "seconds": 4.1,
-    "kib": 700,
-    "nodes": 9,
+    "kib": 709,
+    "nodes": 10,
     "clips": [],
     "qc": {
       "bounds_min_m": [
         -1.255,
         -0.021,
-        -2.83
+        -2.86
       ],
       "bounds_max_m": [
         1.255,
@@ -427,63 +427,63 @@
       ],
       "width_x_m": 2.51,
       "height_y_m": 2.577,
-      "length_z_m": 5.71,
+      "length_z_m": 5.74,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_gaz_qc_views.png"
     }
   },
   {
     "id": "su_gaz_service",
     "status": "ok",
-    "seconds": 3.2,
-    "kib": 219,
-    "nodes": 9,
+    "seconds": 4.3,
+    "kib": 721,
+    "nodes": 10,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -1.19,
+        -1.255,
         -0.021,
-        -2.82
+        -2.86
       ],
       "bounds_max_m": [
-        1.19,
+        1.255,
         3.116,
-        2.26
+        2.88
       ],
-      "width_x_m": 2.38,
+      "width_x_m": 2.51,
       "height_y_m": 3.137,
-      "length_z_m": 5.08,
+      "length_z_m": 5.74,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_gaz_service_qc_views.png"
     }
   },
   {
     "id": "su_gaz_c2",
     "status": "ok",
-    "seconds": 3.2,
-    "kib": 204,
-    "nodes": 9,
+    "seconds": 3.9,
+    "kib": 707,
+    "nodes": 10,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -1.19,
+        -1.255,
         -0.021,
-        -2.82
+        -2.86
       ],
       "bounds_max_m": [
-        1.19,
+        1.255,
         4.875,
-        2.26
+        2.88
       ],
-      "width_x_m": 2.38,
+      "width_x_m": 2.51,
       "height_y_m": 4.896,
-      "length_z_m": 5.08,
+      "length_z_m": 5.74,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_gaz_c2_qc_views.png"
     }
   },
   {
     "id": "su_bmd1",
     "status": "ok",
-    "seconds": 5.8,
-    "kib": 622,
+    "seconds": 6.2,
+    "kib": 638,
     "nodes": 184,
     "clips": [
       "track_cycle_l",
@@ -491,16 +491,16 @@
     ],
     "qc": {
       "bounds_min_m": [
-        -1.25,
+        -1.28,
         -0.013,
         -2.73
       ],
       "bounds_max_m": [
-        1.25,
+        1.28,
         2.03,
         3.29
       ],
-      "width_x_m": 2.5,
+      "width_x_m": 2.56,
       "height_y_m": 2.043,
       "length_z_m": 6.02,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_bmd1_qc_views.png"
@@ -509,35 +509,35 @@
   {
     "id": "su_bmd1k",
     "status": "ok",
-    "seconds": 5.7,
-    "kib": 403,
-    "nodes": 184,
+    "seconds": 6.5,
+    "kib": 664,
+    "nodes": 185,
     "clips": [
       "track_cycle_l",
       "track_cycle_r"
     ],
     "qc": {
       "bounds_min_m": [
-        -1.225,
+        -1.28,
         -0.013,
-        -2.554
+        -2.73
       ],
       "bounds_max_m": [
-        1.225,
+        1.28,
         3.655,
         3.29
       ],
-      "width_x_m": 2.45,
+      "width_x_m": 2.56,
       "height_y_m": 3.668,
-      "length_z_m": 5.844,
+      "length_z_m": 6.02,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_bmd1k_qc_views.png"
     }
   },
   {
     "id": "su_btrd",
     "status": "ok",
-    "seconds": 5.9,
-    "kib": 448,
+    "seconds": 6.1,
+    "kib": 464,
     "nodes": 195,
     "clips": [
       "track_cycle_l",
@@ -563,40 +563,40 @@
   {
     "id": "su_btrd_supply",
     "status": "ok",
-    "seconds": 5.7,
-    "kib": 301,
-    "nodes": 195,
+    "seconds": 6.4,
+    "kib": 530,
+    "nodes": 196,
     "clips": [
       "track_cycle_l",
       "track_cycle_r"
     ],
     "qc": {
       "bounds_min_m": [
-        -1.28,
+        -1.3,
         -0.013,
-        -2.814
+        -2.97
       ],
       "bounds_max_m": [
-        1.28,
-        2.077,
-        2.799
+        1.3,
+        3.125,
+        2.94
       ],
-      "width_x_m": 2.56,
-      "height_y_m": 2.09,
-      "length_z_m": 5.613,
+      "width_x_m": 2.6,
+      "height_y_m": 3.138,
+      "length_z_m": 5.91,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_btrd_supply_qc_views.png"
     }
   },
   {
     "id": "su_mi8",
     "status": "ok",
-    "seconds": 2.6,
-    "kib": 1099,
+    "seconds": 2.8,
+    "kib": 1149,
     "nodes": 11,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -8.813,
+        -8.81,
         -0.006,
         -12.366
       ],
@@ -605,22 +605,22 @@
         6.85,
         12.355
       ],
-      "width_x_m": 19.453,
+      "width_x_m": 19.45,
       "height_y_m": 6.856,
-      "length_z_m": 24.722,
+      "length_z_m": 24.721,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/su_mi8_qc_views.png"
     }
   },
   {
     "id": "su_mi8_med",
     "status": "ok",
-    "seconds": 2.3,
-    "kib": 675,
-    "nodes": 11,
+    "seconds": 3.0,
+    "kib": 1183,
+    "nodes": 12,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -8.813,
+        -8.81,
         -0.006,
         -12.366
       ],
@@ -629,33 +629,33 @@
         6.85,
         12.355
       ],
-      "width_x_m": 19.453,
+      "width_x_m": 19.45,
       "height_y_m": 6.856,
-      "length_z_m": 24.722,
+      "length_z_m": 24.721,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/su_mi8_med_qc_views.png"
     }
   },
   {
     "id": "su_mi24",
     "status": "ok",
-    "seconds": 3.1,
-    "kib": 1294,
+    "seconds": 3.0,
+    "kib": 1344,
     "nodes": 11,
     "clips": [],
     "qc": {
       "bounds_min_m": [
-        -7.211,
+        -7.208,
         -0.006,
         -11.949
       ],
       "bounds_max_m": [
         8.65,
         6.77,
-        9.814
+        9.813
       ],
-      "width_x_m": 15.861,
+      "width_x_m": 15.858,
       "height_y_m": 6.776,
-      "length_z_m": 21.763,
+      "length_z_m": 21.762,
       "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/su_mi24_qc_views.png"
     }
   }

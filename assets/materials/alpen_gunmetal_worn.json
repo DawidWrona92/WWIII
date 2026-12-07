@@ -1,0 +1,50 @@
+{
+ "id": "alpen_gunmetal_worn",
+ "source": "Parkerized/blued military steel with edge sheen for barrels, turrets, tow cables, and mechanical fittings.",
+ "family": "metal",
+ "frame": "wall",
+ "cloth": false,
+ "ramps": [
+  [
+   [
+    32,
+    36,
+    36
+   ],
+   [
+    46,
+    50,
+    50
+   ],
+   [
+    62,
+    66,
+    66
+   ],
+   [
+    82,
+    86,
+    86
+   ],
+   [
+    106,
+    110,
+    110
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "edge-wear",
+   "primitive": "blotches",
+   "size": 0.18,
+   "coverage": 0.2,
+   "tone": 3
+  }
+ ],
+ "surface": {
+  "roughness": 0.46,
+  "metallic": 0.78,
+  "pattern_scale_m": 0.04
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "id": "alpen_canvas_weathered",
+ "source": "Heavy military cotton duck canvas tarp (1985): matte olive-khaki with rain/dust streaks and bow ribs.",
+ "family": "textile",
+ "frame": "wall",
+ "cloth": true,
+ "ramps": [
+  [
+   [
+    76,
+    72,
+    52
+   ],
+   [
+    96,
+    90,
+    66
+   ],
+   [
+    116,
+    110,
+    82
+   ],
+   [
+    136,
+    128,
+    98
+   ],
+   [
+    156,
+    148,
+    114
+   ]
+  ],
+  [
+   [
+    94,
+    86,
+    66
+   ],
+   [
+    114,
+    106,
+    82
+   ],
+   [
+    134,
+    126,
+    98
+   ],
+   [
+    154,
+    144,
+    114
+   ],
+   [
+    172,
+    162,
+    130
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "rain-dust",
+   "primitive": "blotches",
+   "size": 0.4,
+   "coverage": 0.28,
+   "variant": 1,
+   "tone": 2
+  },
+  {
+   "id": "canvas-seams",
+   "primitive": "cloth-seams",
+   "size": 0.35,
+   "coverage": 0.32,
+   "tone": 1
+  }
+ ],
+ "surface": {
+  "roughness": 0.94,
+  "metallic": 0.0,
+  "pattern_scale_m": 0.04
+ }
+}

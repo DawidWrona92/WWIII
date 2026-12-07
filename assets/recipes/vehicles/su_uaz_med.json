@@ -196,7 +196,7 @@
             "n": 28,
             "subdiv": 2
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "van_body"
         },
         {
@@ -251,7 +251,7 @@
             -1.15
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "suspension"
         },
         {
@@ -479,7 +479,7 @@
             1.66
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "mirror"
         },
         {
@@ -571,6 +571,36 @@
           ],
           "mat": "paint_white",
           "part": "beacon"
+        },
+        {
+          "box": [
+            0.1,
+            0.08,
+            0.04
+          ],
+          "at": [
+            0.74,
+            0.72,
+            -2.14
+          ],
+          "mirror": true,
+          "mat": "paint_red",
+          "part": "taillight"
+        },
+        {
+          "box": [
+            0.06,
+            0.14,
+            3.6
+          ],
+          "at": [
+            0.95,
+            0.6,
+            0.0
+          ],
+          "mirror": true,
+          "mat": "alpen_mud_splash",
+          "part": "mud_sill"
         }
       ],
       "pos": [
@@ -590,6 +620,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }

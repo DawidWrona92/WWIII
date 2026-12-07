@@ -169,7 +169,7 @@
             0.06,
             0.15
           ],
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "baseplate"
         },
         {
@@ -214,7 +214,7 @@
             0
           ],
           "mirror": true,
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "trail"
         },
         {
@@ -268,7 +268,7 @@
             0.34,
             -2.46
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "lunette"
         },
         {
@@ -302,7 +302,7 @@
             "n": 14,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "trunnion",
           "at": [
             0.28,
@@ -324,7 +324,7 @@
             -0.05
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "handwheel"
         }
       ],
@@ -364,7 +364,7 @@
             "n": 20,
             "subdiv": 1
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "cradle"
         },
         {
@@ -379,7 +379,7 @@
             -0.15,
             0.18
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "recuperator"
         },
         {
@@ -394,7 +394,7 @@
             0.24,
             -0.18
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "sight"
         }
       ],
@@ -453,7 +453,7 @@
           ],
           "seg": 22,
           "axis": "z",
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "barrel"
         }
       ],
@@ -473,6 +473,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }

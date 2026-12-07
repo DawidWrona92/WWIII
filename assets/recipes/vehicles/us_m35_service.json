@@ -40,7 +40,7 @@
             "n": 24,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "van_body"
         },
         {
@@ -140,7 +140,7 @@
             2.3,
             -3.36
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "ladder"
         }
       ],

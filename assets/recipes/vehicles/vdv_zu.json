@@ -164,7 +164,7 @@
             0.18,
             0
           ],
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "pedestal"
         },
         {
@@ -198,7 +198,7 @@
             "n": 14,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "axle_beam",
           "at": [
             0,
@@ -237,7 +237,7 @@
             "n": 14,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "tow_bar",
           "at": [
             0,
@@ -258,7 +258,7 @@
             0.36
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "jack_pad"
         },
         {
@@ -273,7 +273,7 @@
             0.04,
             -1.1
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "jack_pad_r"
         }
       ],
@@ -319,7 +319,7 @@
             "n": 16,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "traverse_body",
           "at": [
             0,
@@ -380,7 +380,7 @@
             -0.1
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "handwheel"
         },
         {
@@ -425,7 +425,7 @@
             0.68,
             0.1
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "zap23_sight"
         }
       ],
@@ -514,7 +514,7 @@
             "n": 14,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "ammo_box",
           "at": [
             0.42,
@@ -566,7 +566,7 @@
             0.24
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "barrel_23mm"
         }
       ],
@@ -586,6 +586,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }

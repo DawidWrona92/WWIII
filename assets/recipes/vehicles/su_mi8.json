@@ -165,7 +165,7 @@
             "n": 26,
             "subdiv": 2
           },
-          "mat": "paint",
+          "mat": "alpen_heli_skin_su",
           "part": "fuselage"
         },
         {
@@ -240,7 +240,7 @@
             0
           ],
           "mirror": true,
-          "mat": "paint",
+          "mat": "alpen_heli_skin_su",
           "part": "engine_nacelle"
         },
         {
@@ -286,7 +286,7 @@
             1.85
           ],
           "mirror": true,
-          "mat": "paint",
+          "mat": "alpen_heli_skin_su",
           "part": "side_fuel_tank"
         },
         {
@@ -309,7 +309,7 @@
             0,
             90
           ],
-          "mat": "paint",
+          "mat": "alpen_heli_skin_su",
           "part": "tail_fin"
         },
         {
@@ -327,7 +327,7 @@
             2.86,
             -8.3
           ],
-          "mat": "paint",
+          "mat": "alpen_heli_skin_su",
           "part": "stabilizer"
         },
         {
@@ -342,7 +342,7 @@
             0.85,
             6.2
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "nose_strut"
         },
         {
@@ -408,7 +408,7 @@
             -22
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "main_strut"
         },
         {
@@ -469,7 +469,7 @@
             4.18,
             2.2
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "mast"
         }
       ],
@@ -522,16 +522,16 @@
             0.04,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "rotor_hub"
         },
         {
           "wing": {
             "naca": "0012",
             "chord": 0.52,
-            "span": 10.64,
-            "taper": 0.9,
-            "twist_deg": -6.0,
+            "span": 9.7888,
+            "taper": 0.92,
+            "twist_deg": -5.5,
             "n": 12,
             "segments": 4
           },
@@ -545,16 +545,39 @@
             0.0,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "rotor_blade"
         },
         {
           "wing": {
             "naca": "0012",
+            "chord": 0.47840000000000005,
+            "span": 0.8512000000000001,
+            "taper": 0.96,
+            "twist_deg": -0.5,
+            "n": 10,
+            "segments": 1
+          },
+          "at": [
+            9.7888,
+            0.08,
+            -0.0
+          ],
+          "rot": [
+            0,
+            0.0,
+            0
+          ],
+          "mat": "alpen_warning_yellow",
+          "part": "rotor_tip"
+        },
+        {
+          "wing": {
+            "naca": "0012",
             "chord": 0.52,
-            "span": 10.64,
-            "taper": 0.9,
-            "twist_deg": -6.0,
+            "span": 9.7888,
+            "taper": 0.92,
+            "twist_deg": -5.5,
             "n": 12,
             "segments": 4
           },
@@ -568,16 +591,39 @@
             72.0,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "rotor_blade"
         },
         {
           "wing": {
             "naca": "0012",
+            "chord": 0.47840000000000005,
+            "span": 0.8512000000000001,
+            "taper": 0.96,
+            "twist_deg": -0.5,
+            "n": 10,
+            "segments": 1
+          },
+          "at": [
+            3.0249055545374857,
+            0.08,
+            -9.30970202671
+          ],
+          "rot": [
+            0,
+            72.0,
+            0
+          ],
+          "mat": "alpen_warning_yellow",
+          "part": "rotor_tip"
+        },
+        {
+          "wing": {
+            "naca": "0012",
             "chord": 0.52,
-            "span": 10.64,
-            "taper": 0.9,
-            "twist_deg": -6.0,
+            "span": 9.7888,
+            "taper": 0.92,
+            "twist_deg": -5.5,
             "n": 12,
             "segments": 4
           },
@@ -591,16 +637,39 @@
             144.0,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "rotor_blade"
         },
         {
           "wing": {
             "naca": "0012",
+            "chord": 0.47840000000000005,
+            "span": 0.8512000000000001,
+            "taper": 0.96,
+            "twist_deg": -0.5,
+            "n": 10,
+            "segments": 1
+          },
+          "at": [
+            -7.919305554537485,
+            0.08,
+            -5.753712277640562
+          ],
+          "rot": [
+            0,
+            144.0,
+            0
+          ],
+          "mat": "alpen_warning_yellow",
+          "part": "rotor_tip"
+        },
+        {
+          "wing": {
+            "naca": "0012",
             "chord": 0.52,
-            "span": 10.64,
-            "taper": 0.9,
-            "twist_deg": -6.0,
+            "span": 9.7888,
+            "taper": 0.92,
+            "twist_deg": -5.5,
             "n": 12,
             "segments": 4
           },
@@ -614,16 +683,39 @@
             216.0,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "rotor_blade"
         },
         {
           "wing": {
             "naca": "0012",
+            "chord": 0.47840000000000005,
+            "span": 0.8512000000000001,
+            "taper": 0.96,
+            "twist_deg": -0.5,
+            "n": 10,
+            "segments": 1
+          },
+          "at": [
+            -7.919305554537487,
+            0.08,
+            5.7537122776405605
+          ],
+          "rot": [
+            0,
+            216.0,
+            0
+          ],
+          "mat": "alpen_warning_yellow",
+          "part": "rotor_tip"
+        },
+        {
+          "wing": {
+            "naca": "0012",
             "chord": 0.52,
-            "span": 10.64,
-            "taper": 0.9,
-            "twist_deg": -6.0,
+            "span": 9.7888,
+            "taper": 0.92,
+            "twist_deg": -5.5,
             "n": 12,
             "segments": 4
           },
@@ -637,8 +729,31 @@
             288.0,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "rotor_blade"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.47840000000000005,
+            "span": 0.8512000000000001,
+            "taper": 0.96,
+            "twist_deg": -0.5,
+            "n": 10,
+            "segments": 1
+          },
+          "at": [
+            3.0249055545374834,
+            0.08,
+            9.30970202671
+          ],
+          "rot": [
+            0,
+            288.0,
+            0
+          ],
+          "mat": "alpen_warning_yellow",
+          "part": "rotor_tip"
         }
       ],
       "pos": [
@@ -663,7 +778,7 @@
             0,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "tr_hub"
         },
         {
@@ -685,7 +800,7 @@
             0,
             90
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "tr_blade"
         },
         {
@@ -707,7 +822,7 @@
             0,
             90
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "tr_blade"
         },
         {
@@ -729,7 +844,7 @@
             0,
             90
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "tr_blade"
         }
       ],
@@ -749,7 +864,7 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   },
   "axles": [
     {

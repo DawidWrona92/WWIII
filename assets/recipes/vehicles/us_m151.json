@@ -213,7 +213,7 @@
             "base_y": 0.42,
             "width": 1.5
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "hull"
         },
         {
@@ -251,7 +251,7 @@
             "n": 20,
             "subdiv": 1
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "hood"
         },
         {
@@ -288,7 +288,7 @@
             0
           ],
           "mirror": true,
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "fender"
         },
         {
@@ -483,7 +483,7 @@
             1.7
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "shackle"
         },
         {
@@ -517,7 +517,7 @@
             "n": 16,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "ws_frame",
           "at": [
             0,
@@ -582,7 +582,7 @@
             0.44
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "mirror_arm"
         },
         {
@@ -598,7 +598,7 @@
             0.44
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "mirror"
         },
         {
@@ -755,7 +755,7 @@
             0,
             0
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "steering"
         },
         {
@@ -835,7 +835,7 @@
             0.88,
             -1.66
           ],
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "spare_rim"
         },
         {
@@ -889,7 +889,7 @@
             1.82,
             -1.44
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "antenna"
         },
         {
@@ -905,7 +905,7 @@
             -1.06
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "suspension"
         },
         {
@@ -920,8 +920,52 @@
             0.36,
             -0.6
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "exhaust"
+        },
+        {
+          "box": [
+            0.1,
+            0.06,
+            0.04
+          ],
+          "at": [
+            0.6,
+            0.62,
+            -1.58
+          ],
+          "mirror": true,
+          "mat": "paint_red",
+          "part": "taillight"
+        },
+        {
+          "box": [
+            0.22,
+            0.02,
+            0.22
+          ],
+          "at": [
+            0.0,
+            1.12,
+            1.05
+          ],
+          "mat": "paint_white",
+          "part": "us_tactical_marking"
+        },
+        {
+          "box": [
+            0.16,
+            0.14,
+            2.2
+          ],
+          "at": [
+            0.74,
+            0.45,
+            0.0
+          ],
+          "mirror": true,
+          "mat": "alpen_mud_splash",
+          "part": "mud_sill"
         }
       ],
       "pos": [
@@ -941,6 +985,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }

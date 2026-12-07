@@ -86,7 +86,7 @@
             2.22,
             -0.1
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "recon_optic"
         },
         {
@@ -101,7 +101,7 @@
             2.15,
             -1.48
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "antenna"
         }
       ],

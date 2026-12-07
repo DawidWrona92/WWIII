@@ -40,7 +40,7 @@
             "n": 24,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "kung_c2"
         },
         {
@@ -70,7 +70,7 @@
             3.65,
             -2.3
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "antenna_mast"
         },
         {
@@ -85,7 +85,7 @@
             3.45,
             -0.35
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "antenna_whip"
         }
       ],

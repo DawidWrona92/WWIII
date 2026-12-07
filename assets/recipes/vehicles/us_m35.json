@@ -221,7 +221,7 @@
             2.22
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "suspension"
         },
         {
@@ -237,7 +237,7 @@
             -1.69
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "suspension"
         },
         {
@@ -291,7 +291,7 @@
             0.8,
             3.16
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "winch"
         },
         {
@@ -329,7 +329,7 @@
             "n": 24,
             "subdiv": 1
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "hood"
         },
         {
@@ -373,7 +373,7 @@
             0
           ],
           "mirror": true,
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "fender"
         },
         {
@@ -489,7 +489,7 @@
             "n": 24,
             "subdiv": 1
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "cab"
         },
         {
@@ -539,7 +539,7 @@
             1.32
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "mirror"
         },
         {
@@ -555,7 +555,7 @@
             1.32
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "mirror_arm"
         },
         {
@@ -570,7 +570,7 @@
             1.66,
             0.28
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "exhaust"
         },
         {
@@ -649,7 +649,7 @@
             "n": 18,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_us_carc_green",
           "part": "bed",
           "at": [
             0,
@@ -671,6 +671,79 @@
           "mirror": true,
           "mat": "rubber",
           "part": "mudflap"
+        },
+        {
+          "box": [
+            0.12,
+            0.07,
+            0.04
+          ],
+          "at": [
+            0.9,
+            1.0,
+            -3.36
+          ],
+          "mirror": true,
+          "mat": "paint_red",
+          "part": "taillight"
+        },
+        {
+          "box": [
+            0.34,
+            0.02,
+            0.34
+          ],
+          "at": [
+            0.0,
+            1.78,
+            2.3
+          ],
+          "mat": "paint_white",
+          "part": "us_hood_marking"
+        },
+        {
+          "box": [
+            0.06,
+            0.14,
+            3.6
+          ],
+          "at": [
+            1.14,
+            1.04,
+            -1.52
+          ],
+          "mirror": true,
+          "mat": "alpen_mud_splash",
+          "part": "mud_skirt"
+        },
+        {
+          "cyl": {
+            "r": 0.02,
+            "len": 1.05,
+            "axis": "z",
+            "seg": 10
+          },
+          "at": [
+            -1.17,
+            1.38,
+            -0.6
+          ],
+          "mat": "wood_pine_aged",
+          "part": "pioneer_handle"
+        },
+        {
+          "box": [
+            0.04,
+            0.18,
+            0.22
+          ],
+          "at": [
+            -1.18,
+            1.38,
+            -1.16
+          ],
+          "mat": "alpen_gunmetal_worn",
+          "part": "pioneer_blade"
         }
       ],
       "pos": [
@@ -726,7 +799,7 @@
             "n": 24,
             "subdiv": 1
           },
-          "mat": "alpen_vdv_afghanka",
+          "mat": "alpen_canvas_weathered",
           "part": "canopy"
         }
       ],
@@ -746,6 +819,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }

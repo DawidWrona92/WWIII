@@ -1,0 +1,85 @@
+{
+ "id": "alpen_heli_skin_us",
+ "source": "US Army Aviation 1985 CARC dark olive drab riveted aluminum skin with turbine exhaust weathering.",
+ "family": "metal",
+ "frame": "wall",
+ "cloth": false,
+ "ramps": [
+  [
+   [
+    40,
+    48,
+    36
+   ],
+   [
+    54,
+    64,
+    48
+   ],
+   [
+    68,
+    80,
+    60
+   ],
+   [
+    84,
+    96,
+    74
+   ],
+   [
+    102,
+    114,
+    90
+   ]
+  ],
+  [
+   [
+    28,
+    30,
+    28
+   ],
+   [
+    40,
+    42,
+    40
+   ],
+   [
+    54,
+    56,
+    52
+   ],
+   [
+    68,
+    70,
+    66
+   ],
+   [
+    84,
+    86,
+    80
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "exhaust-soot",
+   "primitive": "blotches",
+   "size": 0.65,
+   "coverage": 0.18,
+   "variant": 1,
+   "tone": 1
+  },
+  {
+   "id": "rivet-panels",
+   "primitive": "cloth-seams",
+   "size": 0.5,
+   "coverage": 0.24,
+   "tone": 0
+  }
+ ],
+ "surface": {
+  "roughness": 0.74,
+  "metallic": 0.28,
+  "pattern_scale_m": 0.1
+ }
+}

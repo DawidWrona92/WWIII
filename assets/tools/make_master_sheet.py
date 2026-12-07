@@ -10,18 +10,19 @@ ASSETS_ROOT = WWIII_ROOT / "assets"
 CATALOG_PATH = ASSETS_ROOT / "asset-catalog.json"
 
 
-def build_group_sheet(title: str, entries: list[dict], out_path: Path, thumb_size=(340, 260), cols=4) -> None:
+def build_group_sheet(title: str, entries: list[dict], out_path: Path, thumb_size=(340, 260), cols=4, char_col: int = 4) -> None:
     tiles = []
     for e in entries:
         qc = WWIII_ROOT / e["qc"]
         if not qc.is_file():
             continue
         im = Image.open(qc).convert("RGB")
-        # Extract the ISO RTS tile (bottom-middle or rightmost tile depending on layout)
+        # Extract the ISO RTS tile (bottom-middle or column 4/5 depending on layout)
         if e["assetCategory"] == "character":
-            # 5 columns x 1 row -> last tile is ISO RTS
-            tw = im.width // 5
-            crop = im.crop((tw * 4, 0, im.width, im.height))
+            ncols = 6 if im.width >= 1800 else 5
+            tw = im.width // ncols
+            cidx = min(char_col, ncols - 1)
+            crop = im.crop((tw * cidx, 0, tw * (cidx + 1), im.height))
         else:
             # 3 columns x 2 rows -> bottom-middle is ISO RTS (45)
             tw, th = im.width // 3, im.height // 2
@@ -51,7 +52,9 @@ def main() -> int:
     entries = cat["entries"]
     build_group_sheet("VEHICLES & ARTILLERY", [e for e in entries if e["assetCategory"] == "vehicle"], ASSETS_ROOT / "out" / "master_vehicles_sheet.png", cols=4)
     build_group_sheet("HELICOPTERS (AIR)", [e for e in entries if e["assetCategory"] == "air"], ASSETS_ROOT / "out" / "master_air_sheet.png", cols=3)
-    build_group_sheet("INFANTRY & TEAMS", [e for e in entries if e["assetCategory"] == "character"], ASSETS_ROOT / "out" / "master_characters_sheet.png", thumb_size=(200, 280), cols=6)
+    chars = [e for e in entries if e["assetCategory"] == "character"]
+    build_group_sheet("INFANTRY & TEAMS (PBR)", chars, ASSETS_ROOT / "out" / "master_characters_sheet.png", thumb_size=(220, 300), cols=6, char_col=4)
+    build_group_sheet("INFANTRY & TEAMS (CLAY)", chars, ASSETS_ROOT / "out" / "master_characters_clay_sheet.png", thumb_size=(220, 300), cols=6, char_col=5)
     return 0
 
 

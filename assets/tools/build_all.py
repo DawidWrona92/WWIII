@@ -64,7 +64,7 @@ def _build_one_character(entry: dict, skip_existing: bool) -> dict:
 
     render_character_qc(sk, parts, qc_path, ppm=200.0, size=(320, 420), include_clay=True)
 
-    c_walk, _, s_walk = bake_equipped(parts, "walk", max_error_m=0.006)
+    c_walk, _, s_walk = bake_equipped(parts, "walk", max_error_m=0.012)
     rep = export_character_glb(parts, {"walk": c_walk}, glb_path, sources={"walk": s_walk})
     dt = round(time.time() - t0, 1)
     kib = glb_path.stat().st_size // 1024

@@ -19,27 +19,38 @@ _MAT_MAP = {
     "white_paint": "paint_white",
     "red_cross": "paint_red",
     "olive_drab": "paint",
+    "steel_dark": "alpen_gunmetal_worn",
 }
 
 
-def _map_mats(obj):
+def _map_mats(obj, primary_mat: str):
     if isinstance(obj, dict):
-        return {k: (_MAT_MAP.get(v, v) if k == "mat" and isinstance(v, str) else _map_mats(v)) for k, v in obj.items()}
+        out = {}
+        for k, v in obj.items():
+            if k == "mat" and isinstance(v, str):
+                mapped = _MAT_MAP.get(v, v)
+                if mapped == "paint":
+                    mapped = primary_mat
+                out[k] = mapped
+            else:
+                out[k] = _map_mats(v, primary_mat)
+        return out
     if isinstance(obj, list):
-        return [_map_mats(x) for x in obj]
+        return [_map_mats(x, primary_mat) for x in obj]
     return obj
 
 
 def _write(name: str, data: dict) -> None:
     VEHICLES_DIR.mkdir(parents=True, exist_ok=True)
-    out = _map_mats(dict(data))
-    out["id"] = out.pop("name", name)
     is_us = name.startswith("us_")
+    primary_mat = "alpen_heli_skin_us" if is_us else "alpen_heli_skin_su"
+    out = _map_mats(dict(data), primary_mat)
+    out["id"] = out.pop("name", name)
     if isinstance(out.get("paint"), dict):
         out["paint"] = [54, 64, 48] if is_us else [68, 78, 52]
         out["paint2"] = [38, 44, 34] if is_us else [50, 58, 38]
     if "extends" not in out:
-        out.setdefault("materials", {"tyre": "tyre", "rim": "paint2", "hub": "steel_dark"})
+        out.setdefault("materials", {"tyre": "tyre", "rim": "paint2", "hub": "alpen_gunmetal_worn"})
         if out.get("kind") == "vehicle":
             out["kind"] = "wheeled"
         out.setdefault("axles", [
@@ -70,16 +81,24 @@ def _heli_physics(mass_kg: float, size: list[float], cruise_kmh: float, note: st
 
 
 def _naca_rotor_blades(n_blades: int, radius: float, chord: float, y: float = 0.04, mat: str = "steel_dark") -> list[dict]:
-    """Generate NACA 0012 airfoil rotor blades radiating from hub with realistic washout twist."""
+    """Generate NACA 0012 airfoil rotor blades with weathered yellow warning tip stripes."""
+    import math
     parts = [
         {"lathe": [[0.0, -0.26], [0.22, -0.26], [0.26, -0.10], [0.34, 0.0], [0.34, 0.14], [0.16, 0.24], [0.0, 0.24]],
          "seg": 20, "axis": "y", "at": [0, y, 0], "mat": "steel_dark", "part": "rotor_hub"},
     ]
     for i in range(n_blades):
         ang = 360.0 * i / n_blades
+        rad = math.radians(ang)
         parts.append({
-            "wing": {"naca": "0012", "chord": chord, "span": radius, "taper": 0.90, "twist_deg": -6.0, "n": 12, "segments": 4},
+            "wing": {"naca": "0012", "chord": chord, "span": radius * 0.92, "taper": 0.92, "twist_deg": -5.5, "n": 12, "segments": 4},
             "at": [0, y + 0.04, 0], "rot": [0, ang, 0], "mat": mat, "part": "rotor_blade",
+        })
+        # High-visibility yellow rotor tip warning stripe (outer 8% of blade)
+        r_tip = radius * 0.92
+        parts.append({
+            "wing": {"naca": "0012", "chord": chord * 0.92, "span": radius * 0.08, "taper": 0.96, "twist_deg": -0.5, "n": 10, "segments": 1},
+            "at": [r_tip * math.cos(rad), y + 0.04, -r_tip * math.sin(rad)], "rot": [0, ang, 0], "mat": "alpen_warning_yellow", "part": "rotor_tip",
         })
     return parts
 

@@ -207,7 +207,7 @@
             1.72
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "suspension_f"
         },
         {
@@ -223,7 +223,7 @@
             -1.58
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "suspension_r"
         },
         {
@@ -300,7 +300,7 @@
             "n": 26,
             "subdiv": 2
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "cab"
         },
         {
@@ -435,7 +435,7 @@
             2.22
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "mirror"
         },
         {
@@ -514,13 +514,57 @@
             "n": 18,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "bed",
           "at": [
             0,
             1.32,
             -1.18
           ]
+        },
+        {
+          "box": [
+            0.12,
+            0.07,
+            0.04
+          ],
+          "at": [
+            0.88,
+            1.0,
+            -2.84
+          ],
+          "mirror": true,
+          "mat": "paint_red",
+          "part": "taillight"
+        },
+        {
+          "box": [
+            0.06,
+            0.14,
+            3.2
+          ],
+          "at": [
+            1.13,
+            1.04,
+            -1.18
+          ],
+          "mirror": true,
+          "mat": "alpen_mud_splash",
+          "part": "mud_skirt"
+        },
+        {
+          "box": [
+            0.28,
+            0.1,
+            0.02
+          ],
+          "at": [
+            0.0,
+            1.62,
+            2.83
+          ],
+          "mat": "paint_white",
+          "part": "vdv_tactical_band"
         }
       ],
       "pos": [
@@ -569,7 +613,7 @@
             "n": 24,
             "subdiv": 1
           },
-          "mat": "alpen_vdv_afghanka",
+          "mat": "alpen_canvas_weathered",
           "part": "canopy"
         }
       ],
@@ -589,6 +633,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }

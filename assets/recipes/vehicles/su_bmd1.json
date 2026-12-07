@@ -209,7 +209,7 @@
             ],
             "width": 2.26
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "hull"
         },
         {
@@ -233,7 +233,7 @@
             1.12,
             1.72
           ],
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "glacis"
         },
         {
@@ -311,7 +311,7 @@
             "n": 16,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "mudguard",
           "at": [
             1.1,
@@ -332,7 +332,7 @@
             1.4,
             1.35
           ],
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "driver_hatch"
         },
         {
@@ -366,7 +366,7 @@
             "n": 12,
             "subdiv": 0
           },
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "periscope",
           "at": [
             0.18,
@@ -388,7 +388,7 @@
             2.24
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "bow_mg"
         },
         {
@@ -478,7 +478,7 @@
             -2.62
           ],
           "mirror": true,
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "waterjet"
         },
         {
@@ -566,6 +566,66 @@
             -1.1
           ],
           "mirror": true
+        },
+        {
+          "box": [
+            0.08,
+            0.06,
+            0.04
+          ],
+          "at": [
+            0.92,
+            0.96,
+            -2.68
+          ],
+          "mirror": true,
+          "mat": "paint_red",
+          "part": "taillight"
+        },
+        {
+          "cyl": {
+            "r": 0.022,
+            "len": 1.65,
+            "axis": "x",
+            "seg": 12
+          },
+          "at": [
+            0.0,
+            1.24,
+            -2.33
+          ],
+          "mat": "alpen_gunmetal_worn",
+          "part": "tow_cable"
+        },
+        {
+          "box": [
+            0.04,
+            0.14,
+            0.42
+          ],
+          "at": [
+            1.15,
+            1.06,
+            0.75
+          ],
+          "mirror": true,
+          "mat": "paint_white",
+          "part": "vdv_hull_num"
+        },
+        {
+          "box": [
+            0.32,
+            0.08,
+            4.7
+          ],
+          "at": [
+            1.12,
+            0.88,
+            0.0
+          ],
+          "mirror": true,
+          "mat": "alpen_mud_splash",
+          "part": "track_mud"
         }
       ],
       "pos": [
@@ -608,7 +668,7 @@
           ],
           "seg": 26,
           "axis": "y",
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "turret"
         },
         {
@@ -623,7 +683,7 @@
             0.48,
             -0.08
           ],
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "cupola"
         },
         {
@@ -668,7 +728,7 @@
             0.56,
             0.18
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "ir_lamp"
         },
         {
@@ -734,7 +794,7 @@
             "n": 16,
             "subdiv": 0
           },
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "mantlet",
           "at": [
             0.0,
@@ -790,7 +850,7 @@
           ],
           "seg": 20,
           "axis": "z",
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "gun_barrel"
         }
       ],
@@ -835,7 +895,7 @@
             "n": 12,
             "subdiv": 0
           },
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "atgm_rail",
           "at": [
             0.0,
@@ -879,7 +939,7 @@
           ],
           "seg": 16,
           "axis": "z",
-          "mat": "paint",
+          "mat": "alpen_su_4bo_green",
           "part": "malyutka"
         },
         {
@@ -893,7 +953,7 @@
             0,
             -0.22
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "fins_h"
         },
         {
@@ -907,7 +967,7 @@
             0,
             -0.22
           ],
-          "mat": "steel_dark",
+          "mat": "alpen_gunmetal_worn",
           "part": "fins_v"
         }
       ],
@@ -927,6 +987,6 @@
   "materials": {
     "tyre": "tyre",
     "rim": "paint2",
-    "hub": "steel_dark"
+    "hub": "alpen_gunmetal_worn"
   }
 }
