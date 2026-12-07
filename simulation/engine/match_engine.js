@@ -1,0 +1,981 @@
+'use strict';
+// Terrain-aware deterministic match simulator built directly on top of
+// FormationLedger + VersionedStore + map_contract.js (AW-02..AW-19).
+// Acts as the trusted physical host: resolves movement along terrain routes,
+// helicopter flights, LOS/elevation/concealment/smoke Fog-of-War, finite-ammo
+// combat, individual casualties/medevac, equipment faults/repairs, XP awards,
+// off-map support, Conquer sectors, and Extraction objectives.
+const { FormationLedger } = require('../core/formation_ledger');
+const { compileConquer } = require('../design/compile-aw16');
+const { validateMap, swapMapPositions, bindMapToManifest } = require('../design/map_contract');
+const { getCombatProfile } = require('./combat_profiles');
+const { PRNG } = require('./prng');
+const {
+  distanceM,
+  hasLos,
+  detectionRangeM,
+  terrainSpeedMps,
+  shortestPathSites,
+  routeBetween
+} = require('./terrain_los');
+
+const SIDES = ['US', 'VDV'];
+const TIER_ACC_BONUS_PCT = Object.freeze({ green: 0, trained: 5, veteran: 10, elite: 15, uncrewed: 0 });
+const SMOKE_DURATION_S = 40;
+const SMOKE_RADIUS_M = 200;
+
+class MatchEngine {
+  constructor({ map, mode = 'conquer', scale = 'company', seed = 1985, swapPositions = false, stepSeconds = 5, recordReplay = true }) {
+    if (!['conquer', 'extraction'].includes(mode)) throw Error('Invalid mode ' + mode);
+    if (!['company', 'reinforced', 'battalion'].includes(scale)) throw Error('Invalid scale ' + scale);
+    this.baseMap = swapPositions ? swapMapPositions(map) : JSON.parse(JSON.stringify(map));
+    validateMap(this.baseMap);
+    this.map = this.baseMap;
+    this.sitesById = new Map(this.map.sites.map(s => [s.id, s]));
+    this.mode = mode;
+    this.scale = scale;
+    this.seed = seed >>> 0;
+    this.swapPositions = Boolean(swapPositions);
+    this.stepSeconds = stepSeconds;
+    this.recordReplay = Boolean(recordReplay);
+    this.prng = new PRNG(this.seed);
+
+    const compiled = compileConquer(scale, mode, 1985);
+    const bound = bindMapToManifest(compiled.manifest, this.map, mode);
+    this.ledger = new FormationLedger(bound);
+
+    this.phys = new Map();
+    this.smokeClouds = [];
+    this.spotted = { US: new Set(), VDV: new Set() };
+    this.pendingDeliveries = new Map(); // unitId -> { target, epoch, revision }
+    this.fireEvents = [];
+    this.replay = [];
+    this.telemetry = {
+      ordersIssued: { US: 0, VDV: 0 },
+      ordersAccepted: { US: 0, VDV: 0 },
+      ordersRejected: { US: 0, VDV: 0 },
+      rejectedReasons: { US: {}, VDV: {} },
+      shotsFired: { US: 0, VDV: 0 },
+      hits: { US: 0, VDV: 0 },
+      woundsInflicted: { US: 0, VDV: 0 },
+      killsInflicted: { US: 0, VDV: 0 },
+      faultsInflicted: { US: 0, VDV: 0 },
+      unitsLost: { US: 0, VDV: 0 },
+      callsOrdered: { US: 0, VDV: 0 },
+      smokeUsed: { US: 0, VDV: 0 },
+      airdropsUsed: { US: 0, VDV: 0 },
+      repairsDone: { US: 0, VDV: 0 },
+      medevacsDone: { US: 0, VDV: 0 }
+    };
+
+    // Place all initial active units at their side's homeSite
+    for (const u of this.ledger.view().units) {
+      const prof = getCombatProfile(u.type);
+      const home = this.sitesById.get(this.map.spawns[u.side].homeSite);
+      this.phys.set(u.id, {
+        x: home.x,
+        y: home.y,
+        elevationM: home.elevationM,
+        path: [],
+        pathIdx: 0,
+        edgeProgressM: 0,
+        edgeDistM: 0,
+        edgeSurface: 'road',
+        flightRemainS: 0,
+        flightTarget: null,
+        cooldownUntil: 0,
+        hullHp: prof.hullHp,
+        maxHullHp: prof.hullHp
+      });
+      if (u.status === 'active') {
+        const t = this.#tUnit(u.id);
+        this.ledger.transportEvent(u.side, u.id, t.revision, 'place', {
+          confirmed: true,
+          unitId: u.id,
+          revision: t.revision,
+          event: 'place',
+          site: home.id
+        });
+      }
+    }
+
+    this.#updateDetection();
+    if (this.recordReplay) this.#pushReplayFrame();
+  }
+
+  #tUnit(id) {
+    return this.ledger.transportView().find(x => x.id === id);
+  }
+
+  #lUnit(id) {
+    return this.ledger.logisticsView().units.find(x => x.id === id);
+  }
+
+  #recordOrder(side, res) {
+    this.telemetry.ordersIssued[side]++;
+    if (res.ok) {
+      this.telemetry.ordersAccepted[side]++;
+    } else {
+      this.telemetry.ordersRejected[side]++;
+      const k = res.reason || 'UNKNOWN';
+      this.telemetry.rejectedReasons[side][k] = (this.telemetry.rejectedReasons[side][k] || 0) + 1;
+    }
+    return res;
+  }
+
+  isFinished() {
+    const v = this.ledger.view();
+    if (this.mode === 'conquer' && this.ledger.conquerView()?.score.winner !== null) return true;
+    if (this.mode === 'extraction' && this.ledger.extractionView()?.score.winner !== null) return true;
+    return v.second >= this.ledger.manifest().duration;
+  }
+
+  result() {
+    const v = this.ledger.view();
+    const conq = this.ledger.conquerView();
+    const ext = this.ledger.extractionView();
+    const winner = this.mode === 'conquer' ? conq.score.winner || 'DRAW' : ext.score.winner || 'DRAW';
+    return {
+      mapId: this.map.id,
+      mode: this.mode,
+      scale: this.scale,
+      seed: this.seed,
+      swapPositions: this.swapPositions,
+      durationS: v.second,
+      winner,
+      score: this.mode === 'conquer' ? conq.score : ext.score,
+      accounts: v.accounts,
+      telemetry: this.telemetry
+    };
+  }
+
+  // Strict Fog-of-War observation for a single side (used identically by human sandbox and AI).
+  observe(side) {
+    if (!SIDES.includes(side)) throw Error('Invalid side ' + side);
+    const enemy = side === 'US' ? 'VDV' : 'US';
+    const v = this.ledger.view();
+    const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
+    const lMap = new Map(this.ledger.logisticsView().units.map(x => [x.id, x]));
+    const eqMap = new Map(this.ledger.equipmentView().map(x => [x.id, x]));
+    const expMap = new Map(this.ledger.experienceView().units.map(x => [x.id, x]));
+
+    const serializeUnit = (u, full) => {
+      const tr = tMap.get(u.id);
+      const ph = this.phys.get(u.id);
+      const prof = getCombatProfile(u.type);
+      const base = {
+        id: u.id,
+        side: u.side,
+        type: u.type,
+        label: u.label,
+        kind: u.kind,
+        status: u.status,
+        phase: tr.phase,
+        site: tr.site,
+        x: ph.x,
+        y: ph.y,
+        elevationM: ph.elevationM,
+        armorClass: prof.armorClass
+      };
+      if (!full) return base;
+      const lg = lMap.get(u.id);
+      const eq = eqMap.get(u.id);
+      const ex = expMap.get(u.id);
+      return {
+        ...base,
+        revision: u.revision,
+        stock: lg.stock,
+        cargo: lg.cargo,
+        occupancy: lg.occupancy,
+        condition: eq.condition,
+        readyActions: eq.actions.filter(a => a.ready).map(a => a.id),
+        hullHp: ph.hullHp,
+        maxHullHp: ph.maxHullHp,
+        assigned: ex.assigned,
+        billets: ex.billets,
+        tier: ex.tier,
+        meanXp: ex.meanXp,
+        movingTo: ph.path.length ? ph.path[ph.path.length - 1] : ph.flightTarget,
+        profile: prof
+      };
+    };
+
+    const ownActive = v.units.filter(u => u.side === side && u.status === 'active').map(u => serializeUnit(u, true));
+    const ownReserve = v.units
+      .filter(u => u.side === side && u.status === 'reserve')
+      .map(u => ({ id: u.id, type: u.type, label: u.label, kind: u.kind, cost: u.cost, unlock: u.unlock, revision: u.revision, profile: getCombatProfile(u.type) }));
+    const visibleEnemies = v.units
+      .filter(u => u.side === enemy && u.status === 'active' && this.spotted[side].has(u.id))
+      .map(u => serializeUnit(u, false));
+
+    const sup = this.ledger.supportView();
+    const med = this.ledger.medicalView();
+    const homeDepot = this.ledger.logisticsView().depots.find(d => d.id === side + ':HOME');
+
+    return {
+      second: v.second,
+      duration: this.ledger.manifest().duration,
+      mode: this.mode,
+      side,
+      map: this.map,
+      rp: v.accounts[side].rp,
+      rpCap: this.ledger.manifest().rpCap,
+      homeDepot,
+      ownUnits: ownActive,
+      ownReserve,
+      visibleEnemies,
+      smokeClouds: this.smokeClouds.map(c => ({ ...c })),
+      conquer: this.ledger.conquerView(),
+      extraction: this.ledger.extractionView(),
+      supportMissions: sup.missions.filter(m => m.side === side),
+      ownPatients: med.patients.filter(p => p.side === side)
+    };
+  }
+
+  // Unified Order API: identical legality and execution for both human sandbox and AI.
+  submitOrders(side, orders = []) {
+    const results = [];
+    for (const o of orders) {
+      results.push(this.#executeOrder(side, o));
+    }
+    return results;
+  }
+
+  #executeOrder(side, o) {
+    if (!o || typeof o.type !== 'string') return this.#recordOrder(side, { ok: false, reason: 'BAD_ORDER' });
+    const v = this.ledger.view();
+    if (this.isFinished()) return this.#recordOrder(side, { ok: false, reason: 'MATCH_ENDED' });
+
+    if (o.type === 'call') {
+      const u = v.units.find(x => x.id === o.unitId && x.side === side);
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_OR_FOREIGN' });
+      const dest = o.destination || (side === 'US' ? 'HOME_US' : 'HOME_VDV');
+      const res = this.ledger.call(side, u.id, u.revision, dest);
+      if (res.ok) {
+        this.telemetry.callsOrdered[side]++;
+        this.pendingDeliveries.set(u.id, { revision: res.revision, route: res.route, dispatched: false });
+      }
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'move') {
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const tr = this.#tUnit(u.id);
+      if (tr.phase !== 'stationary') return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
+      const destSite = this.sitesById.get(o.targetSite);
+      if (!destSite || tr.site === destSite.id) return this.#recordOrder(side, { ok: false, reason: 'INVALID_SITE' });
+
+      if (u.kind === 'air') {
+        if (!destSite.landingEligible) return this.#recordOrder(side, { ok: false, reason: 'NOT_LANDING_ELIGIBLE' });
+        const res = this.ledger.transportEvent(side, u.id, tr.revision, 'depart', {
+          confirmed: true,
+          unitId: u.id,
+          revision: tr.revision,
+          event: 'depart',
+          target: destSite.id
+        });
+        if (res.ok) {
+          const ph = this.phys.get(u.id);
+          const prof = getCombatProfile(u.type);
+          const dist = distanceM(ph, destSite);
+          ph.flightRemainS = Math.max(10, Math.ceil(dist / prof.speedMps));
+          ph.flightTarget = destSite.id;
+        }
+        return this.#recordOrder(side, res);
+      }
+
+      const vehicleOnly = u.kind === 'vehicle';
+      const path = shortestPathSites(this.map, tr.site, destSite.id, { vehicleOnly });
+      if (!path || path.length < 2) return this.#recordOrder(side, { ok: false, reason: 'NO_PASSABLE_ROUTE' });
+      const res = this.ledger.transportEvent(side, u.id, tr.revision, 'moveStart', {
+        confirmed: true,
+        unitId: u.id,
+        revision: tr.revision,
+        event: 'moveStart'
+      });
+      if (res.ok) {
+        const ph = this.phys.get(u.id);
+        const firstEdge = routeBetween(this.map, path[0], path[1]);
+        ph.path = path;
+        ph.pathIdx = 0;
+        ph.edgeProgressM = 0;
+        ph.edgeDistM = firstEdge.distanceM;
+        ph.edgeSurface = firstEdge.surface;
+      }
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'capture') {
+      if (this.mode !== 'conquer') return this.#recordOrder(side, { ok: false, reason: 'CONQUER_DISABLED' });
+      const sec = this.ledger.conquerView().sectors.find(s => s.id === o.sectorId);
+      if (!sec) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_SECTOR' });
+      const res = this.ledger.conquerEvent(side, sec.id, sec.revision, 'capture', {
+        confirmed: true,
+        sectorId: sec.id,
+        revision: sec.revision,
+        event: 'capture',
+        unitId: o.unitId
+      });
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'extract_pickup' || o.type === 'extract_deliver') {
+      if (this.mode !== 'extraction') return this.#recordOrder(side, { ok: false, reason: 'EXTRACTION_DISABLED' });
+      const obj = this.ledger.extractionView().objectives.find(x => x.id === o.objectiveId);
+      const lg = this.#lUnit(o.carrierId);
+      if (!obj || !lg) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_OBJECTIVE_OR_CARRIER' });
+      const ev = o.type === 'extract_pickup' ? 'pickup' : 'deliver';
+      const res = this.ledger.extractionEvent(side, obj.id, obj.revision, ev, {
+        confirmed: true,
+        objectiveId: obj.id,
+        revision: obj.revision,
+        event: ev,
+        carrier: o.carrierId,
+        carrierRevision: lg.revision
+      });
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'smoke') {
+      const m = this.ledger.supportView().missions.find(x => x.side === side && x.category === 'externalIndirect' && x.status === 'available');
+      if (!m) return this.#recordOrder(side, { ok: false, reason: 'NO_SMOKE_AVAILABLE' });
+      const res = this.ledger.supportEvent(side, m.id, m.revision, 'request', {
+        confirmed: true,
+        missionId: m.id,
+        revision: m.revision,
+        event: 'request',
+        target: o.targetSite,
+        caller: o.callerId
+      });
+      if (res.ok) this.telemetry.smokeUsed[side]++;
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'airdrop') {
+      const m = this.ledger.supportView().missions.find(x => x.side === side && x.category === 'airSupply' && x.status === 'available');
+      const home = this.ledger.logisticsView().depots.find(d => d.id === side + ':HOME');
+      if (!m || !home) return this.#recordOrder(side, { ok: false, reason: 'NO_AIRDROP_AVAILABLE' });
+      const res = this.ledger.supportEvent(side, m.id, m.revision, 'request', {
+        confirmed: true,
+        missionId: m.id,
+        revision: m.revision,
+        event: 'request',
+        target: o.targetSite,
+        caller: o.callerId,
+        payload: o.payload,
+        depotRevision: home.revision
+      });
+      if (res.ok) this.telemetry.airdropsUsed[side]++;
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'repair') {
+      const eq = this.ledger.equipmentView().find(e => e.id === o.targetId);
+      const lg = this.#lUnit(o.actorId);
+      if (!eq || !eq.condition || !lg) return this.#recordOrder(side, { ok: false, reason: 'SERVICE_UNAVAILABLE' });
+      const res = this.ledger.equipmentEvent(side, o.targetId, eq.condition.revision, 'repair', {
+        confirmed: true,
+        unitId: o.targetId,
+        revision: eq.condition.revision,
+        event: 'repair',
+        channel: o.channel,
+        actor: o.actorId,
+        actorRevision: lg.revision
+      });
+      if (res.ok) this.telemetry.repairsDone[side]++;
+      return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'resupply_home') {
+      const lg = this.#lUnit(o.unitId);
+      const tr = this.#tUnit(o.unitId);
+      const home = this.ledger.logisticsView().depots.find(d => d.id === side + ':HOME');
+      if (!lg || !tr || !home || tr.site !== home.site) return this.#recordOrder(side, { ok: false, reason: 'NOT_AT_HOME' });
+      const card = this.ledger.manifest().units.find(u => u.id === o.unitId);
+      const res = this.#instantHomeTopUp(side, o.unitId);
+      return this.#recordOrder(side, res);
+    }
+
+    return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_ORDER_TYPE' });
+  }
+
+  #instantHomeTopUp(side, unitId) {
+    // Uses real LogisticsDomain begin/complete when unit is a carrier at HOME,
+    // or checks if an airdrop/truck is needed.
+    const lg = this.#lUnit(unitId);
+    const home = this.ledger.logisticsView().depots.find(d => d.id === side + ':HOME');
+    if (!lg || !home || lg.job) return { ok: false, reason: 'BUSY' };
+    const need = {
+      A: Math.min(4, home.stock.A),
+      X: Math.min(2, home.stock.X),
+      F: Math.min(4, home.stock.F),
+      B: 0,
+      M: 0
+    };
+    if (need.A + need.X + need.F === 0) return { ok: false, reason: 'INSUFFICIENT_STOCK' };
+    return this.ledger.logisticsEvent(side, unitId, lg.revision, 'begin', {
+      direction: 'load',
+      other: home.id,
+      amount: need,
+      otherRevision: home.revision
+    });
+  }
+
+  step() {
+    if (this.isFinished()) return this.result();
+    const v0 = this.ledger.view();
+    const nextSec = Math.min(this.ledger.manifest().duration, v0.second + this.stepSeconds);
+    const dt = nextSec - v0.second;
+    this.fireEvents = [];
+
+    if (dt > 0) this.ledger.advance(nextSec);
+
+    // 1. Dispatch & arrive ordered reserve kits
+    this.#stepDeliveries(nextSec);
+
+    // 2. Advance movement & flights
+    this.#stepMovement(dt);
+
+    // 3. Complete logistics transfers & off-map support missions
+    this.#stepSupport(nextSec);
+    this.smokeClouds = this.smokeClouds.filter(c => c.expiresAt > nextSec);
+
+    // 4. Update Fog-of-War detection
+    this.#updateDetection();
+
+    // 5. Resolve terrain-aware combat
+    this.#stepCombat(nextSec);
+
+    // 6. Conquer contest/VP ticks or Extraction stalemate check
+    if (this.mode === 'conquer') this.#stepConquer(nextSec);
+    if (this.mode === 'extraction') this.#stepExtraction();
+
+    if (this.recordReplay) this.#pushReplayFrame();
+    return this.isFinished() ? this.result() : null;
+  }
+
+  #stepDeliveries(now) {
+    const v = this.ledger.view();
+    for (const [unitId, info] of [...this.pendingDeliveries]) {
+      const u = v.units.find(x => x.id === unitId);
+      if (!u || ['lost', 'withdrawn'].includes(u.status)) {
+        this.pendingDeliveries.delete(unitId);
+        continue;
+      }
+      if (u.status === 'ordered') {
+        const ack = {
+          confirmed: true,
+          unitId: u.id,
+          kitRevision: u.revision,
+          event: 'dispatch',
+          target: info.route.target,
+          epoch: info.route.epoch,
+          revision: info.route.revision
+        };
+        if (this.ledger.event(u.side, u.id, u.revision, 'dispatch', undefined, ack).ok) {
+          info.dispatched = true;
+        }
+      } else if (u.status === 'in_transit' && now - u.dispatchedAt >= u.travel) {
+        const ack = {
+          confirmed: true,
+          unitId: u.id,
+          kitRevision: u.revision,
+          event: 'arrival',
+          target: info.route.target,
+          epoch: info.route.epoch,
+          revision: info.route.revision
+        };
+        if (this.ledger.event(u.side, u.id, u.revision, 'arrival', undefined, ack).ok) {
+          this.pendingDeliveries.delete(unitId);
+          const home = this.sitesById.get(this.map.spawns[u.side].homeSite);
+          const ph = this.phys.get(u.id);
+          ph.x = home.x;
+          ph.y = home.y;
+          ph.elevationM = home.elevationM;
+          const tr = this.#tUnit(u.id);
+          this.ledger.transportEvent(u.side, u.id, tr.revision, 'place', {
+            confirmed: true,
+            unitId: u.id,
+            revision: tr.revision,
+            event: 'place',
+            site: home.id
+          });
+        }
+      }
+    }
+  }
+
+  #stepMovement(dt) {
+    const tList = this.ledger.transportView();
+    const uMap = new Map(this.ledger.view().units.map(u => [u.id, u]));
+    for (const tr of tList) {
+      const u = uMap.get(tr.id);
+      if (!u || u.status !== 'active') continue;
+      const ph = this.phys.get(u.id);
+      const prof = getCombatProfile(u.type);
+
+      if (tr.phase === 'flying' && ph.flightTarget) {
+        const dest = this.sitesById.get(ph.flightTarget);
+        const totalDist = Math.max(1, distanceM(ph, dest));
+        const stepDist = prof.speedMps * dt;
+        if (ph.flightRemainS <= dt && this.ledger.view().second - tr.since >= 10) {
+          const res = this.ledger.transportEvent(u.side, u.id, tr.revision, 'land', {
+            confirmed: true,
+            unitId: u.id,
+            revision: tr.revision,
+            event: 'land',
+            site: dest.id
+          });
+          if (res.ok) {
+            ph.x = dest.x;
+            ph.y = dest.y;
+            ph.elevationM = dest.elevationM;
+            ph.flightTarget = null;
+            ph.flightRemainS = 0;
+          }
+        } else {
+          const frac = Math.min(0.95, stepDist / totalDist);
+          ph.x = Math.round(ph.x + (dest.x - ph.x) * frac);
+          ph.y = Math.round(ph.y + (dest.y - ph.y) * frac);
+          ph.elevationM = dest.elevationM + 120;
+          ph.flightRemainS = Math.max(0, ph.flightRemainS - dt);
+        }
+      } else if (tr.phase === 'moving' && ph.path.length >= 2) {
+        const speed = terrainSpeedMps(prof.speedMps, ph.edgeSurface, u.kind);
+        let moveLeft = speed * dt;
+        while (moveLeft > 0 && ph.pathIdx < ph.path.length - 1) {
+          const remain = ph.edgeDistM - ph.edgeProgressM;
+          if (moveLeft >= remain) {
+            moveLeft -= remain;
+            ph.pathIdx++;
+            const arrivedSite = this.sitesById.get(ph.path[ph.pathIdx]);
+            ph.x = arrivedSite.x;
+            ph.y = arrivedSite.y;
+            ph.elevationM = arrivedSite.elevationM;
+            if (ph.pathIdx < ph.path.length - 1) {
+              const nextEdge = routeBetween(this.map, ph.path[ph.pathIdx], ph.path[ph.pathIdx + 1]);
+              ph.edgeProgressM = 0;
+              ph.edgeDistM = nextEdge.distanceM;
+              ph.edgeSurface = nextEdge.surface;
+            }
+          } else {
+            ph.edgeProgressM += moveLeft;
+            moveLeft = 0;
+            const a = this.sitesById.get(ph.path[ph.pathIdx]);
+            const b = this.sitesById.get(ph.path[ph.pathIdx + 1]);
+            const frac = ph.edgeProgressM / Math.max(1, ph.edgeDistM);
+            ph.x = Math.round(a.x + (b.x - a.x) * frac);
+            ph.y = Math.round(a.y + (b.y - a.y) * frac);
+            ph.elevationM = Math.round(a.elevationM + (b.elevationM - a.elevationM) * frac);
+          }
+        }
+        if (ph.pathIdx >= ph.path.length - 1) {
+          const destId = ph.path[ph.path.length - 1];
+          const res = this.ledger.transportEvent(u.side, u.id, tr.revision, 'moveEnd', {
+            confirmed: true,
+            unitId: u.id,
+            revision: tr.revision,
+            event: 'moveEnd',
+            site: destId
+          });
+          if (res.ok) {
+            ph.path = [];
+            ph.pathIdx = 0;
+          }
+        }
+      }
+    }
+  }
+
+  #stepSupport(now) {
+    const sv = this.ledger.supportView();
+    for (const m of sv.missions) {
+      if (m.status !== 'inbound') continue;
+      const delay = sv.delays[m.category];
+      if (now - m.orderedAt < delay) continue;
+      if (m.category === 'externalIndirect') {
+        if (
+          this.ledger.supportEvent(m.side, m.id, m.revision, 'complete', {
+            confirmed: true,
+            missionId: m.id,
+            revision: m.revision,
+            event: 'complete'
+          }).ok
+        ) {
+          const site = this.sitesById.get(m.target);
+          if (site) {
+            this.smokeClouds.push({
+              side: m.side,
+              site: site.id,
+              x: site.x,
+              y: site.y,
+              radiusM: SMOKE_RADIUS_M,
+              expiresAt: now + SMOKE_DURATION_S
+            });
+          }
+        }
+      } else if (m.category === 'airSupply') {
+        // Deliver to first co-located active FOB or stationary own unit at target
+        const fob = this.ledger.logisticsView().depots.find(d => d.side === m.side && d.phase === 'active' && d.site === m.target);
+        const unit = this.ledger.transportView().find(t => t.side === m.side && t.phase === 'stationary' && t.site === m.target);
+        const recId = fob ? fob.id : unit ? unit.id : null;
+        const recRev = fob ? fob.revision : unit ? this.#lUnit(unit.id)?.revision : null;
+        if (recId !== null && recRev !== null) {
+          this.ledger.supportEvent(m.side, m.id, m.revision, 'complete', {
+            confirmed: true,
+            missionId: m.id,
+            revision: m.revision,
+            event: 'complete',
+            recipient: recId,
+            recipientRevision: recRev
+          });
+        }
+      }
+    }
+  }
+
+  #updateDetection() {
+    const v = this.ledger.view();
+    const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
+    const active = v.units.filter(u => u.status === 'active' && tMap.get(u.id).phase !== 'unplaced' && tMap.get(u.id).phase !== 'aboard');
+    const conq = this.ledger.conquerView();
+
+    for (const side of SIDES) {
+      const enemy = side === 'US' ? 'VDV' : 'US';
+      const spotted = new Set();
+      const reconBonusPct = conq?.activeFunctions[side]?.includes('recon') ? 15 : 0;
+      const own = active.filter(u => u.side === side);
+      const foes = active.filter(u => u.side === enemy);
+
+      for (const f of foes) {
+        const fPh = this.phys.get(f.id);
+        const fTr = tMap.get(f.id);
+        const fSite = fTr.site ? this.sitesById.get(fTr.site) : null;
+        const fProf = getCombatProfile(f.type);
+        const targetAir = fTr.phase === 'flying';
+
+        for (const o of own) {
+          const oPh = this.phys.get(o.id);
+          const oTr = tMap.get(o.id);
+          const oSite = oTr.site ? this.sitesById.get(oTr.site) : null;
+          const oProf = getCombatProfile(o.type);
+          const range = detectionRangeM(oSite, oProf, fSite, fProf, { reconBonusPct, targetAir });
+          if (distanceM(oPh, fPh) <= range && hasLos(this.map, oPh, fPh, this.smokeClouds, { observerAir: oTr.phase === 'flying', targetAir })) {
+            spotted.add(f.id);
+            break;
+          }
+        }
+      }
+      this.spotted[side] = spotted;
+    }
+  }
+
+  #stepCombat(now) {
+    // Symmetric alternation of firing evaluation order per tick based on PRNG
+    const order = this.prng.chanceBps(5000) ? ['US', 'VDV'] : ['VDV', 'US'];
+    const v = this.ledger.view();
+    const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
+    const expMap = new Map(this.ledger.experienceView().units.map(x => [x.id, x]));
+
+    for (const side of order) {
+      const enemy = side === 'US' ? 'VDV' : 'US';
+      const shooters = v.units.filter(u => u.side === side && u.status === 'active');
+      for (const s of shooters) {
+        const sTr = tMap.get(s.id);
+        if (!sTr || sTr.phase === 'unplaced' || sTr.phase === 'aboard') continue;
+        if (s.kind !== 'air' && sTr.phase !== 'stationary') continue;
+        const sPh = this.phys.get(s.id);
+        if (now < sPh.cooldownUntil) continue;
+        const sProf = getCombatProfile(s.type);
+        if (!sProf.weapons.length) continue;
+
+        // Pick best spotted enemy in range
+        const foes = v.units.filter(
+          u => u.side === enemy && u.status === 'active' && this.spotted[side].has(u.id)
+        );
+        let best = null;
+        for (const f of foes) {
+          const fTr = tMap.get(f.id);
+          if (!fTr || fTr.phase === 'aboard') continue;
+          const fPh = this.phys.get(f.id);
+          const fProf = getCombatProfile(f.type);
+          const dist = distanceM(sPh, fPh);
+          for (const w of sProf.weapons) {
+            if (dist < w.minRangeM || dist > w.rangeM) continue;
+            const dmgKey =
+              fProf.armorClass === 'infantry'
+                ? 'antiInfantry'
+                : fProf.armorClass === 'light'
+                  ? 'antiLight'
+                  : fProf.armorClass === 'armored'
+                    ? 'antiArmor'
+                    : 'antiAir';
+            const power = w[dmgKey];
+            if (power <= 0) continue;
+            if (!w.indirect && !hasLos(this.map, sPh, fPh, this.smokeClouds, { observerAir: sTr.phase === 'flying', targetAir: fTr.phase === 'flying' })) {
+              continue;
+            }
+            const score = power * 100 - dist;
+            if (!best || score > best.score) best = { target: f, targetPh: fPh, targetTr: fTr, targetProf: fProf, weapon: w, power, dist, score };
+          }
+        }
+        if (!best) continue;
+
+        // Spend real finite ammo (A or X) via LogisticsDomain / TransportDomain
+        let fireOk = false;
+        if (s.kind === 'air' && sTr.phase === 'flying') {
+          fireOk = this.ledger.transportEvent(side, s.id, sTr.revision, 'support', {
+            confirmed: true,
+            unitId: s.id,
+            revision: sTr.revision,
+            event: 'support',
+            action: best.weapon.action
+          }).ok;
+        } else {
+          const lg = this.#lUnit(s.id);
+          fireOk = this.ledger.logisticsEvent(side, s.id, lg.revision, 'consume', {
+            confirmed: true,
+            unitId: s.id,
+            revision: lg.revision,
+            action: best.weapon.action
+          }).ok;
+        }
+        if (!fireOk) continue;
+
+        sPh.cooldownUntil = now + best.weapon.cooldownS;
+        this.telemetry.shotsFired[side]++;
+        this.fireEvents.push({ from: s.id, to: best.target.id, fx: sPh.x, fy: sPh.y, tx: best.targetPh.x, ty: best.targetPh.y, side });
+
+        // Compute hit probability (basis points 0..10000) with terrain cover, elevation, and crew XP tier
+        const tSite = best.targetTr.site ? this.sitesById.get(best.targetTr.site) : null;
+        const cover = best.targetTr.phase === 'flying' ? 10 : tSite ? tSite.cover : 20;
+        const elevBonus = Math.max(-10, Math.min(15, Math.floor((sPh.elevationM - best.targetPh.elevationM) / 15)));
+        const tierBonus = TIER_ACC_BONUS_PCT[expMap.get(s.id)?.tier || 'green'] || 0;
+        const coverFactor = Math.max(30, 100 - Math.floor(cover * 0.6));
+        const hitBps = Math.max(800, Math.min(8500, Math.floor(best.power * coverFactor * (100 + elevBonus + tierBonus) / 100)));
+
+        if (!this.prng.chanceBps(hitBps)) continue;
+        this.telemetry.hits[side]++;
+
+        // Apply real domain damage
+        this.#applyHit(side, s.id, best.target, best.targetProf, best.power);
+      }
+    }
+  }
+
+  #applyHit(attackerSide, attackerId, target, targetProf, power) {
+    const enemy = target.side;
+    if (targetProf.armorClass === 'infantry') {
+      const slots = new Set(this.ledger.manifest().personnel.slots.filter(s => s.unit === target.id).map(s => s.id));
+      const alive = this.ledger.personnel().filter(p => p.status === 'assigned' && slots.has(p.slot));
+      if (!alive.length) return;
+      const victim = this.prng.pick(alive);
+      const lethal = this.prng.chanceBps(3500);
+      const ev = lethal ? 'death' : 'wound';
+      if (this.ledger.personEvent(enemy, victim.id, victim.revision, ev).ok) {
+        if (lethal) this.telemetry.killsInflicted[attackerSide]++;
+        else this.telemetry.woundsInflicted[attackerSide]++;
+        this.#awardShooterXp(attackerSide, attackerId, lethal ? 25 : 15);
+      }
+      return;
+    }
+
+    // Vehicle / Air hull HP + equipment faults + terminal loss
+    const ph = this.phys.get(target.id);
+    ph.hullHp = Math.max(0, ph.hullHp - power);
+    if (ph.hullHp > 0) {
+      // Chance of non-lethal equipment fault (AW-11)
+      if (this.prng.chanceBps(2500)) {
+        const eq = this.ledger.equipmentView().find(e => e.id === target.id);
+        if (eq && eq.condition) {
+          const ch = this.prng.pick(['mobility', 'operation', 'communication'].filter(f => eq.condition[f]));
+          if (ch) {
+            if (
+              this.ledger.equipmentEvent(enemy, target.id, eq.condition.revision, 'fault', {
+                confirmed: true,
+                unitId: target.id,
+                revision: eq.condition.revision,
+                event: 'fault',
+                channel: ch
+              }).ok
+            ) {
+              this.telemetry.faultsInflicted[attackerSide]++;
+            }
+          }
+        }
+      }
+      this.#awardShooterXp(attackerSide, attackerId, 20);
+      return;
+    }
+
+    // Terminal kit loss with explicit crew, passenger, patient, and objective dispositions
+    const u = this.ledger.view().units.find(x => x.id === target.id);
+    if (!u || u.status !== 'active') return;
+    const slots = new Set(this.ledger.manifest().personnel.slots.filter(s => s.unit === target.id).map(s => s.id));
+    const crew = this.ledger.personnel().filter(p => p.status === 'assigned' && slots.has(p.slot));
+    const crewDisp = crew.map(p => ({
+      id: p.id,
+      revision: p.revision,
+      status: this.prng.chanceBps(4500) ? 'dead' : 'wounded'
+    }));
+
+    const tr = this.#tUnit(target.id);
+    const passengers = (tr.passengers || []).map(pid => {
+      const pSlots = new Set(this.ledger.manifest().personnel.slots.filter(s => s.unit === pid).map(s => s.id));
+      const pMembers = this.ledger.personnel().filter(p => p.status === 'assigned' && pSlots.has(p.slot));
+      return {
+        id: pid,
+        people: pMembers.map(p => ({ id: p.id, revision: p.revision, status: this.prng.chanceBps(4000) ? 'dead' : 'wounded' }))
+      };
+    });
+
+    const patients = this.ledger
+      .medicalView()
+      .patients.filter(p => p.carrier === target.id)
+      .map(p => ({ id: p.id, revision: p.personRevision, status: this.prng.chanceBps(4000) ? 'dead' : 'wounded' }));
+
+    const dropSite = tr.site || this.map.spawns[enemy].homeSite;
+    const delivery = { passengers, patients, objectiveSite: dropSite };
+    if (this.ledger.event(enemy, target.id, u.revision, 'loss', crewDisp, delivery).ok) {
+      this.telemetry.unitsLost[enemy]++;
+      this.#awardShooterXp(attackerSide, attackerId, 45);
+    }
+  }
+
+  #awardShooterXp(side, unitId, amount) {
+    const slots = new Set(this.ledger.manifest().personnel.slots.filter(s => s.unit === unitId).map(s => s.id));
+    const expPeople = this.ledger.experienceView().people.filter(p => p.status === 'assigned' && slots.has(p.slot));
+    for (const p of expPeople) {
+      this.ledger.experienceEvent(side, p.id, p.revision, 'award', {
+        confirmed: true,
+        personId: p.id,
+        revision: p.revision,
+        personRevision: p.personRevision,
+        event: 'award',
+        amount,
+        source: 'action'
+      });
+    }
+  }
+
+  #stepConquer(now) {
+    const cv = this.ledger.conquerView();
+    if (!cv || cv.score.winner !== null) return;
+    const tList = this.ledger.transportView();
+    const uMap = new Map(this.ledger.view().units.map(u => [u.id, u]));
+
+    for (const s of cv.sectors) {
+      const presentUS = tList.some(t => t.side === 'US' && t.phase === 'stationary' && t.site === s.site && uMap.get(t.id)?.status === 'active');
+      const presentVDV = tList.some(t => t.side === 'VDV' && t.phase === 'stationary' && t.site === s.site && uMap.get(t.id)?.status === 'active');
+      const shouldContest = presentUS && presentVDV;
+      if (shouldContest !== s.contested) {
+        this.ledger.conquerEvent('US', s.id, s.revision, shouldContest ? 'contest' : 'clearContest', {
+          confirmed: true,
+          sectorId: s.id,
+          revision: s.revision,
+          event: shouldContest ? 'contest' : 'clearContest'
+        });
+      }
+    }
+
+    const latest = this.ledger.conquerView();
+    if (now - latest.score.lastTickAt >= latest.tickIntervalSeconds) {
+      this.ledger.conquerEvent('US', 'conq:score', latest.score.revision, 'tick', {
+        confirmed: true,
+        sectorId: 'conq:score',
+        revision: latest.score.revision,
+        event: 'tick'
+      });
+    }
+    const afterTick = this.ledger.conquerView();
+    if (afterTick.score.winner === null && now >= this.ledger.manifest().duration) {
+      this.ledger.conquerEvent('US', 'conq:score', afterTick.score.revision, 'finalize', {
+        confirmed: true,
+        sectorId: 'conq:score',
+        revision: afterTick.score.revision,
+        event: 'finalize'
+      });
+    }
+  }
+
+  #stepExtraction() {
+    const ev = this.ledger.extractionView();
+    if (!ev || ev.score.winner !== null) return;
+    // Try stalemate resolution if neither side has viable extractors left
+    this.ledger.extractionEvent('US', 'ext:score', ev.score.revision, 'resolveStalemate', {
+      confirmed: true,
+      objectiveId: 'ext:score',
+      revision: ev.score.revision,
+      event: 'resolveStalemate'
+    });
+  }
+
+  #pushReplayFrame() {
+    const v = this.ledger.view();
+    const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
+    const lMap = new Map(this.ledger.logisticsView().units.map(x => [x.id, x]));
+    const eqMap = new Map(this.ledger.equipmentView().map(x => [x.id, x]));
+    const expMap = new Map(this.ledger.experienceView().units.map(x => [x.id, x]));
+    const units = v.units
+      .filter(u => u.status === 'active')
+      .map(u => {
+        const tr = tMap.get(u.id);
+        const ph = this.phys.get(u.id);
+        const lg = lMap.get(u.id);
+        const eq = eqMap.get(u.id);
+        const ex = expMap.get(u.id);
+        return {
+          id: u.id,
+          side: u.side,
+          type: u.type,
+          kind: u.kind,
+          phase: tr.phase,
+          site: tr.site,
+          x: ph.x,
+          y: ph.y,
+          hullHp: ph.hullHp,
+          maxHullHp: ph.maxHullHp,
+          assigned: ex.assigned,
+          billets: ex.billets,
+          tier: ex.tier,
+          stock: lg.stock,
+          occupancy: lg.occupancy,
+          condition: eq.condition
+        };
+      });
+
+    this.replay.push({
+      second: v.second,
+      rp: { US: v.accounts.US.rp, VDV: v.accounts.VDV.rp },
+      score: this.mode === 'conquer' ? this.ledger.conquerView().score : this.ledger.extractionView().score,
+      sectors: this.mode === 'conquer' ? this.ledger.conquerView().sectors.map(s => ({ id: s.id, site: s.site, owner: s.owner, contested: s.contested })) : null,
+      objectives: this.mode === 'extraction' ? this.ledger.extractionView().objectives.map(o => ({ id: o.id, status: o.status, site: o.site, carrier: o.carrier })) : null,
+      smokeClouds: this.smokeClouds.map(c => ({ x: c.x, y: c.y, radiusM: c.radiusM })),
+      spotted: { US: [...this.spotted.US], VDV: [...this.spotted.VDV] },
+      fire: this.fireEvents,
+      units
+    });
+  }
+
+  runMatch(aiUS, aiVDV) {
+    while (!this.isFinished()) {
+      const order = this.prng.chanceBps(5000) ? ['US', 'VDV'] : ['VDV', 'US'];
+      for (const side of order) {
+        const ai = side === 'US' ? aiUS : aiVDV;
+        if (ai) {
+          const obs = this.observe(side);
+          const cmds = ai.decide(obs);
+          if (Array.isArray(cmds) && cmds.length) this.submitOrders(side, cmds);
+        }
+      }
+      this.step();
+    }
+    return {
+      ...this.result(),
+      replay: this.recordReplay ? { map: this.map, mode: this.mode, scale: this.scale, seed: this.seed, frames: this.replay } : null
+    };
+  }
+}
+
+module.exports = { MatchEngine };

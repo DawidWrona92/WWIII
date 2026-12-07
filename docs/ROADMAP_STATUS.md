@@ -28,11 +28,11 @@
 | AW-17 | Waldpass | Mapa kampanijna nr 1 (`waldpass.json`): alpejska przełęcz z granią piechoty/LZ (`elevationM=960`), drogą dolinną, 5 sektorami i 5 strefami ekstrakcji; 4/4 testów kontraktu, zasięgu, swapu pozycji i bindowania do `FormationLedger` |
 | AW-18 | Eisenbrück | Mapa kampanijna nr 2 (`eisenbruck.json`): dolina przemysłowa z 2 mostami, hutą centralną, lądowiskami i drogami obejścia; 4/4 testów kontraktu, zasięgu, swapu pozycji i bindowania do `FormationLedger` |
 | AW-19 | LAB | Mapy kontrolne `lab-conquer.json` i `lab-extraction.json` z twardą weryfikacją 180° symetrii geometrycznej, wysokości, osłony, tras i niezmienniczości po `swapMapPositions`; 4/4 testów |
-| AW-20 | Wspólny rdzeń AI | Następny: silnik symulacji terenowej + wspólny rdzeń AI (jedno API rozkazów, brak ukrytej informacji) |
-| AW-21 | AI USA | Otwarte |
-| AW-22 | AI VDV | Otwarte |
-| AW-23 | Osobowości i kompetencje AI | Otwarte |
-| AW-24 | Testy scenariuszowe jednostek | Otwarte |
+| AW-20 | Wspólny rdzeń AI | Zaliczone: deterministyczny symulator terenowy (`MatchEngine`, `terrain_los.js`, `combat_profiles.js`), ścisły Fog-of-War `observe(side)`, wspólny `SharedAI` + interaktywny Viewer/Sandbox (`viewer-server.js`, `viewer.html`); 8/8 testów `aw20_23.test.js` |
+| AW-21 | AI USA | Zaliczone: 4 profile doktrynalne 101. Airborne (`airmobile`, `infantry`, `support`, `mixed`) w `profiles_usa.js`, bez ukrytych premii |
+| AW-22 | AI VDV | Zaliczone: 4 profile doktrynalne WDW (`mechanized`, `infantry`, `artillery`, `mixed`) w `profiles_vdv.js`, bez ukrytych premii |
+| AW-23 | Osobowości i kompetencje AI | Zaliczone: 3 osobowości (`balanced`, `aggressive`, `defensive`) i 3 kompetencje (`novice`, `standard`, `commander`) w `personalities.js`; pełna regresja Node 22 zaliczona |
+| AW-24 | Testy scenariuszowe jednostek | Następny: automatyczne testy scenariuszowe 50 kart jednostek w symulatorze terenowym |
 | AW-25 | Testy neutralności | Otwarte |
 | AW-26 | Testy ekonomii i logistyki | Otwarte |
 | AW-27 | Testy mechanik | Otwarte |

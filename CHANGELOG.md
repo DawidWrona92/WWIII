@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## AW-20 – AW-23 — 2026-12-07
+- **Deterministyczny symulator terenowy (`simulation/engine/`):** `prng.js` (Mulberry32), `terrain_los.js` (LOS, `blocksLos`, wysokość, maskowanie, chmury dymne AW-14, prędkości nawierzchni, najkrótsze trasy), `combat_profiles.js` (jawne profile dla 50/50 kart AW-06), `match_engine.js` (`MatchEngine` bezpośrednio na `FormationLedger` + `VersionedStore` ze ścisłym Fog-of-War `observe(side)` i ujednoliconym `submitOrders`) oraz CLI `cli.js` (`npm run sim:match`).
+- **AW-20 – AW-23 AI (`simulation/ai/`):** wspólny rdzeń `SharedAI` (`ai_core.js`) korzystający wyłącznie z `observe(side)` i `readyActions` (zero cheatów), 4 profile USA 101st (`profiles_usa.js`), 4 profile VDV (`profiles_vdv.js`) oraz 3 osobowości i 3 kompetencje (`personalities.js`).
+- **Interaktywny Viewer & Sandbox (`simulation/tools/`):** lokalny serwer HTTP bez zależności `viewer-server.js` (`npm run sim:view`) + aplikacja taktyczna HTML5 Canvas `viewer.html` (odtwarzacz replayów AI-vs-AI z Fog-of-War + tryb Sandbox Człowiek-vs-AI z wydawaniem rozkazów i inspektorem składu osobowego).
+- Testy `aw20_23.test.js` (8/8) i pełna regresja Node 22 (`npm test` 23/23, `test:smoke` 3/3, `build` 10/10) zaliczone. Następny krok: AW-24 (Testy scenariuszowe jednostek).
+
 ## AW-16 – AW-19 — 2026-12-06
 - **AW-16 (Conquer):** opcjonalny `ConquerDomain` w `VersionedStore` (włączany dla `conquer`, opt-out dla `extraction`), sektory o zróżnicowanym terenie i jawnych funkcjach (`vp`, `supply`, `service`, `recon`, `air_infra`, `reserves`), wymóg akcji `capture` piechoty, pauza VP przy `contested`, identyczne naliczanie VP dla obu stron, `finalize` przy końcu meczu i `batch()`. Kompilator `compile-aw16.js`, 7/7 testów `aw16.test.js`.
 - **AW-17 (Waldpass), AW-18 (Eisenbrück), AW-19 (LAB):** wspólny kontrakt map terenowych `map_contract.js` (całkowitoliczbowa geometria w metrach, wysokości `elevationM`, osłona/maskowanie/LOS, przejezdność pojazdów, kwalifikacja LZ/FOB, weryfikator grafu tras, `swapMapPositions`, `bindMapToManifest`) oraz cztery mapy: `waldpass.json`, `eisenbruck.json`, `lab-conquer.json` i `lab-extraction.json` (z twardą kontrolą 180° symetrii lustrzanej). Testy `aw17.test.js` (4/4), `aw18.test.js` (4/4), `aw19.test.js` (4/4).

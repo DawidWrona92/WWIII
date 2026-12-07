@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>ALPENFRONT: 1985 — Tactical Simulator &amp; Sandbox</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #182028; --border: #2a3744;
+    --text: #dce6f0; --muted: #8fa1b3;
+    --us: #3b82f6; --vdv: #ef4444; --accent: #22c55e; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; letter-spacing: 1px; color: #f8fafc; }
+  .tabs { display: flex; gap: 6px; margin-left: auto; }
+  button, select, input { background: #10171f; color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 4px; font-size: 12px; }
+  button { cursor: pointer; }
+  button.primary { background: #1d4ed8; border-color: #3b82f6; color: #fff; font-weight: bold; }
+  button.active { background: #22c55e; border-color: #22c55e; color: #08120c; font-weight: bold; }
+  main { display: grid; grid-template-columns: 280px 1fr 300px; flex: 1; overflow: hidden; }
+  aside { background: var(--panel); border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; font-size: 12px; }
+  aside.right { border-right: none; border-left: 1px solid var(--border); }
+  .canvas-wrap { position: relative; display: flex; flex-direction: column; background: #0a0f14; }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .playback { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--border); }
+  .playback input[type=range] { flex: 1; }
+  .group { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .group label { display: block; color: var(--muted); margin-bottom: 4px; font-size: 11px; text-transform: uppercase; }
+  .row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .row > * { flex: 1; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+  .us { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid var(--us); }
+  .vdv { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--vdv); }
+  .stat { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed #22303c; }
+  .roster-item { padding: 3px 0; border-bottom: 1px solid #202c37; font-size: 11px; }
+  .log { font-size: 11px; color: var(--muted); max-height: 150px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ALPENFRONT: 1985 — TACTICAL SIMULATOR</h1>
+  <div id="hudScore"></div>
+  <div class="tabs">
+    <button id="tabReplay" class="active" onclick="setTab('replay')">Replay / AI vs AI</button>
+    <button id="tabSandbox" onclick="setTab('sandbox')">Sandbox (Ty vs AI)</button>
+  </div>
+</header>
+
+<main>
+  <aside id="leftPanel">
+    <div id="replayControls">
+      <div class="group">
+        <label>Konfiguracja meczu AI vs AI</label>
+        <div class="row"><select id="rMap"></select><select id="rMode"><option value="conquer">Conquer</option><option value="extraction">Extraction</option></select></div>
+        <div class="row"><select id="rScale"><option value="company">Company</option><option value="reinforced">Reinforced</option><option value="battalion">Battalion</option></select><input id="rSeed" type="number" value="42" title="Seed"></div>
+        <div class="row"><select id="rUS"></select><select id="rVDV"></select></div>
+        <div class="row"><select id="rPers"></select><select id="rComp"></select></div>
+        <div class="row"><button class="primary" onclick="runMatch()">Uruchom symulację</button></div>
+        <div class="row"><label style="margin:0"><input type="file" id="replayFile" accept=".json" onchange="loadReplayFile(event)"></label></div>
+      </div>
+      <div class="group">
+        <label>Mgła Wojny (Widok)</label>
+        <div class="row">
+          <button onclick="setFog('ALL')" id="fogALL" class="active">Sędzia</button>
+          <button onclick="setFog('US')" id="fogUS">USA</button>
+          <button onclick="setFog('VDV')" id="fogVDV">VDV</button>
+        </div>
+      </div>
+      <div class="group" id="matchStats"><label>Telemetria meczu</label><div class="log">Uruchom symulację lub załaduj plik replay JSON.</div></div>
+    </div>
+
+    <div id="sandboxControls" style="display:none">
+      <div class="group">
+        <label>Nowa Piaskownica (Ty vs AI)</label>
+        <div class="row"><select id="sMap"></select><select id="sMode"><option value="conquer">Conquer</option><option value="extraction">Extraction</option></select></div>
+        <div class="row"><select id="sSide"><option value="US">Grasz: USA (101st)</option><option value="VDV">Grasz: ZSRR (VDV)</option></select><select id="sAI"></select></div>
+        <div class="row"><input id="sSeed" type="number" value="42"><button class="primary" onclick="startSandbox()">Start Sandbox</button></div>
+      </div>
+      <div class="group">
+        <label>Symulacja czasu</label>
+        <div class="row">
+          <button class="primary" onclick="stepSandbox(1)">+5 s</button>
+          <button onclick="stepSandbox(6)">+30 s</button>
+          <button onclick="stepSandbox(12)">+60 s</button>
+        </div>
+      </div>
+      <div class="group">
+        <label>Wezwij z odwodu (RP)</label>
+        <div class="row"><select id="sReserve"></select></div>
+        <div class="row"><button onclick="sandboxCall()">Wezwij jednostkę</button></div>
+      </div>
+      <div class="group">
+        <label>Rozkazy dla wybranej jednostki</label>
+        <div class="log" id="sbHint">Kliknij swoją jednostkę na mapie, potem kliknij docelowy punkt (site) aby wydać rozkaz RUCHU, lub użyj przycisków poniżej.</div>
+        <div class="row" style="margin-top:6px">
+          <button onclick="sandboxAction('capture')">Przejmij sektor</button>
+          <button onclick="sandboxAction('extract_pickup')">Podnieś cel</button>
+        </div>
+        <div class="row">
+          <button onclick="sandboxAction('extract_deliver')">Dostarcz cel</button>
+          <button onclick="sandboxAction('smoke')">Dym AW-14</button>
+        </div>
+      </div>
+      <div class="group"><label>Log rozkazów</label><div class="log" id="sbLog"></div></div>
+    </div>
+  </aside>
+
+  <section class="canvas-wrap">
+    <canvas id="mapCanvas"></canvas>
+    <div class="playback" id="playbackBar">
+      <button onclick="togglePlay()" id="playBtn">Play</button>
+      <button onclick="setSpeed(1)">1×</button>
+      <button onclick="setSpeed(4)">4×</button>
+      <button onclick="setSpeed(16)">16×</button>
+      <input type="range" id="scrubber" min="0" max="0" value="0" oninput="seekFrame(Number(this.value))">
+      <span id="timeLabel">0 s</span>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="group">
+      <label>Inspektor jednostki</label>
+      <div id="unitInspector" class="log">Kliknij dowolną jednostkę na mapie, aby zobaczyć jej zapasy A/X/F/B/M, sprzęt i skład osobowy.</div>
+    </div>
+    <div class="group">
+      <label>Legenda terenu</label>
+      <div class="stat"><span>Urban / Industrial</span><span>Osłona 60-75%</span></div>
+      <div class="stat"><span>Forest / Ridge</span><span>Maskowanie + LOS</span></div>
+      <div class="stat"><span>Bridge / Road</span><span>Szybka trasa</span></div>
+      <div class="stat"><span>Biała chmura</span><span>Dym AW-14 (blok LOS)</span></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+let modeTab = 'replay';
+let replayData = null;
+let frameIdx = 0;
+let playing = false;
+let speed = 4;
+let fogMode = 'ALL';
+let timer = null;
+let selectedUnitId = null;
+let sandbox = null;
+
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = canvas.clientWidth;
+  canvas.height = canvas.clientHeight;
+  render();
+}
+window.addEventListener('resize', resize);
+
+async function init() {
+  try {
+    const meta = await fetch('/api/meta').then(r => r.json());
+    const fill = (id, items, labelFn = x => x) => {
+      const el = document.getElementById(id);
+      el.innerHTML = items.map(x => `<option value="${x.id || x}">${labelFn(x)}</option>`).join('');
+    };
+    fill('rMap', meta.maps, m => m.name);
+    fill('sMap', meta.maps, m => m.name);
+    fill('rUS', meta.usaProfiles, p => 'USA: ' + p);
+    fill('rVDV', meta.vdvProfiles, p => 'VDV: ' + p);
+    fill('sAI', [...meta.vdvProfiles, ...meta.usaProfiles]);
+    fill('rPers', meta.personalities, p => 'Osobowość: ' + p);
+    fill('rComp', meta.competences, c => 'Poziom: ' + c);
+  } catch (e) {
+    // Offline HTML mode (can still load replay files)
+  }
+  resize();
+}
+
+function setTab(t) {
+  modeTab = t;
+  document.getElementById('tabReplay').classList.toggle('active', t === 'replay');
+  document.getElementById('tabSandbox').classList.toggle('active', t === 'sandbox');
+  document.getElementById('replayControls').style.display = t === 'replay' ? '' : 'none';
+  document.getElementById('sandboxControls').style.display = t === 'sandbox' ? '' : 'none';
+  document.getElementById('playbackBar').style.display = t === 'replay' ? 'flex' : 'none';
+  playing = false;
+  render();
+}
+
+function setFog(f) {
+  fogMode = f;
+  for (const id of ['ALL', 'US', 'VDV']) document.getElementById('fog' + id).classList.toggle('active', f === id);
+  render();
+}
+
+async function runMatch() {
+  const payload = {
+    map: document.getElementById('rMap').value,
+    mode: document.getElementById('rMode').value,
+    scale: document.getElementById('rScale').value,
+    seed: Number(document.getElementById('rSeed').value),
+    usProfile: document.getElementById('rUS').value,
+    vdvProfile: document.getElementById('rVDV').value,
+    personality: document.getElementById('rPers').value,
+    competence: document.getElementById('rComp').value
+  };
+  document.getElementById('matchStats').innerHTML = '<label>Symulacja...</label>';
+  const res = await fetch('/api/run-match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(r => r.json());
+  if (res.error) { alert(res.error); return; }
+  replayData = res.replay;
+  frameIdx = 0;
+  document.getElementById('scrubber').max = Math.max(0, replayData.frames.length - 1);
+  document.getElementById('scrubber').value = 0;
+  renderStats(res);
+  render();
+}
+
+function loadReplayFile(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    replayData = JSON.parse(reader.result);
+    frameIdx = 0;
+    document.getElementById('scrubber').max = Math.max(0, replayData.frames.length - 1);
+    document.getElementById('scrubber').value = 0;
+    render();
+  };
+  reader.readAsText(f);
+}
+
+function renderStats(res) {
+  const t = res.telemetry;
+  document.getElementById('matchStats').innerHTML = `
+    <label>Wynik: ${res.winner} (${res.durationS} s)</label>
+    <div class="stat"><span>Strzały US / VDV</span><span>${t.shotsFired.US} / ${t.shotsFired.VDV}</span></div>
+    <div class="stat"><span>Trafienia US / VDV</span><span>${t.hits.US} / ${t.hits.VDV}</span></div>
+    <div class="stat"><span>Ranni zadani US / VDV</span><span>${t.woundsInflicted.US} / ${t.woundsInflicted.VDV}</span></div>
+    <div class="stat"><span>Zabici zadani US / VDV</span><span>${t.killsInflicted.US} / ${t.killsInflicted.VDV}</span></div>
+    <div class="stat"><span>Utracone kity US / VDV</span><span>${t.unitsLost.US} / ${t.unitsLost.VDV}</span></div>
+    <div class="stat"><span>Dym / Zrzuty US</span><span>${t.smokeUsed.US} / ${t.airdropsUsed.US}</span></div>
+    <div class="stat"><span>Dym / Zrzuty VDV</span><span>${t.smokeUsed.VDV} / ${t.airdropsUsed.VDV}</span></div>
+    <div class="stat"><span>Odrzucone rozkazy</span><span>${t.ordersRejected.US} / ${t.ordersRejected.VDV}</span></div>
+  `;
+}
+
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('playBtn').textContent = playing ? 'Pause' : 'Play';
+  if (timer) clearInterval(timer);
+  if (playing) {
+    timer = setInterval(() => {
+      if (!replayData || frameIdx >= replayData.frames.length - 1) { playing = false; document.getElementById('playBtn').textContent = 'Play'; clearInterval(timer); return; }
+      frameIdx++;
+      document.getElementById('scrubber').value = frameIdx;
+      render();
+    }, Math.max(40, Math.floor(600 / speed)));
+  }
+}
+
+function setSpeed(s) { speed = s; if (playing) { togglePlay(); togglePlay(); } }
+function seekFrame(i) { frameIdx = i; render(); }
+
+async function startSandbox() {
+  const payload = {
+    map: document.getElementById('sMap').value,
+    mode: document.getElementById('sMode').value,
+    humanSide: document.getElementById('sSide').value,
+    aiProfile: document.getElementById('sAI').value,
+    seed: Number(document.getElementById('sSeed').value)
+  };
+  sandbox = await fetch('/api/sandbox/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(r => r.json());
+  selectedUnitId = null;
+  updateSandboxUI('Piaskownica uruchomiona.');
+  render();
+}
+
+async function stepSandbox(steps) {
+  if (!sandbox) return;
+  sandbox = await fetch('/api/sandbox/step', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sandbox.sessionId, steps }) }).then(r => r.json());
+  updateSandboxUI('Przesunięto czas do ' + sandbox.observe.second + ' s.');
+  render();
+}
+
+async function sendSandboxOrder(order) {
+  if (!sandbox) return;
+  const res = await fetch('/api/sandbox/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sandbox.sessionId, orders: [order] }) }).then(r => r.json());
+  sandbox = res;
+  const r0 = res.results[0];
+  updateSandboxUI(`${order.type}: ${r0.ok ? 'OK' : 'ODRZUCONY (' + r0.reason + ')'}`);
+  render();
+}
+
+function sandboxCall() {
+  const unitId = document.getElementById('sReserve').value;
+  if (unitId) sendSandboxOrder({ type: 'call', unitId });
+}
+
+function sandboxAction(type) {
+  if (!sandbox || !selectedUnitId) return;
+  const u = sandbox.observe.ownUnits.find(x => x.id === selectedUnitId);
+  if (!u) return;
+  if (type === 'capture' && sandbox.observe.conquer) {
+    const sec = sandbox.observe.conquer.sectors.find(s => s.site === u.site);
+    if (sec) sendSandboxOrder({ type: 'capture', unitId: u.id, sectorId: sec.id });
+  } else if (type === 'extract_pickup' && sandbox.observe.extraction) {
+    const obj = sandbox.observe.extraction.objectives.find(o => o.status === 'on_ground' && o.site === u.site);
+    if (obj) sendSandboxOrder({ type: 'extract_pickup', carrierId: u.id, objectiveId: obj.id });
+  } else if (type === 'extract_deliver' && sandbox.observe.extraction) {
+    const obj = sandbox.observe.extraction.objectives.find(o => o.status === 'carried' && o.carrier === u.id);
+    if (obj) sendSandboxOrder({ type: 'extract_deliver', carrierId: u.id, objectiveId: obj.id });
+  } else if (type === 'smoke') {
+    sendSandboxOrder({ type: 'smoke', callerId: u.id, targetSite: u.site });
+  }
+}
+
+function updateSandboxUI(msg) {
+  if (!sandbox) return;
+  const sel = document.getElementById('sReserve');
+  sel.innerHTML = sandbox.observe.ownReserve.map(u => `<option value="${u.id}">${u.label} (${u.cost} RP, t>=${u.unlock}s)</option>`).join('');
+  const log = document.getElementById('sbLog');
+  log.innerHTML = `<div>[${sandbox.observe.second}s] ${msg}</div>` + log.innerHTML;
+}
+
+function toScreen(map, x, y) {
+  const pad = 45;
+  const sx = (canvas.width - pad * 2) / map.dimensions.widthM;
+  const sy = (canvas.height - pad * 2) / map.dimensions.heightM;
+  const scale = Math.min(sx, sy);
+  const ox = (canvas.width - map.dimensions.widthM * scale) / 2;
+  const oy = (canvas.height - map.dimensions.heightM * scale) / 2;
+  return { x: ox + x * scale, y: oy + y * scale, scale };
+}
+
+function currentState() {
+  if (modeTab === 'sandbox' && sandbox) return { map: sandbox.map, frame: sandbox.frame, fog: sandbox.humanSide };
+  if (replayData && replayData.frames.length) return { map: replayData.map, frame: replayData.frames[frameIdx], fog: fogMode };
+  return null;
+}
+
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const st = currentState();
+  if (!st || !st.frame) return;
+  const { map, frame, fog } = st;
+
+  document.getElementById('timeLabel').textContent = frame.second + ' s';
+  document.getElementById('hudScore').innerHTML = `<span class="badge us">US: ${frame.score.US} | ${frame.rp.US} RP</span> <span class="badge vdv">VDV: ${frame.score.VDV} | ${frame.rp.VDV} RP</span>`;
+
+  const byId = new Map(map.sites.map(s => [s.id, s]));
+
+  // Draw routes
+  for (const r of map.routes) {
+    const a = toScreen(map, byId.get(r.from).x, byId.get(r.from).y);
+    const b = toScreen(map, byId.get(r.to).x, byId.get(r.to).y);
+    ctx.strokeStyle = r.surface === 'road' ? '#475569' : r.surface === 'bridge' ? '#eab308' : r.surface === 'mountain_trail' ? '#78716c' : '#334155';
+    ctx.lineWidth = r.surface === 'road' || r.surface === 'bridge' ? 3 : 1.5;
+    ctx.setLineDash(r.vehiclePassable ? [] : [4, 4]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Draw sites & sectors
+  const secMap = new Map((frame.sectors || []).map(s => [s.site, s]));
+  const colors = { base: '#1e293b', road: '#334155', open: '#1e3a2f', forest: '#14532d', urban: '#3f3f46', industrial: '#44403c', alpine_ridge: '#475569', bridge: '#713f12' };
+  for (const s of map.sites) {
+    const p = toScreen(map, s.x, s.y);
+    const rad = Math.max(12, s.radiusM * p.scale);
+    ctx.fillStyle = colors[s.terrain] || '#27272a';
+    ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+    const sec = secMap.get(s.id);
+    ctx.strokeStyle = sec ? (sec.contested ? '#f59e0b' : sec.owner === 'US' ? '#3b82f6' : sec.owner === 'VDV' ? '#ef4444' : '#94a3b8') : '#475569';
+    ctx.lineWidth = sec ? 3 : 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '10px monospace';
+    ctx.fillText(`${s.id} (${s.elevationM}m)`, p.x - rad, p.y - rad - 4);
+  }
+
+  // Draw extraction objectives
+  for (const o of frame.objectives || []) {
+    if (o.status !== 'on_ground') continue;
+    const s = byId.get(o.site);
+    if (!s) continue;
+    const p = toScreen(map, s.x, s.y);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
+  }
+
+  // Draw smoke clouds
+  for (const c of frame.smokeClouds || []) {
+    const p = toScreen(map, c.x, c.y);
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.35)';
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(18, c.radiusM * p.scale), 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Draw fire lines
+  for (const f of frame.fire || []) {
+    const a = toScreen(map, f.fx, f.fy), b = toScreen(map, f.tx, f.ty);
+    ctx.strokeStyle = f.side === 'US' ? 'rgba(96,165,250,0.85)' : 'rgba(248,113,113,0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+
+  // Draw units (respecting Fog-of-War perspective)
+  const spottedSet = fog === 'ALL' ? null : new Set(frame.spotted[fog] || []);
+  for (const u of frame.units) {
+    if (fog !== 'ALL' && u.side !== fog && !spottedSet.has(u.id)) continue;
+    const p = toScreen(map, u.x, u.y);
+    ctx.fillStyle = u.side === 'US' ? '#3b82f6' : '#ef4444';
+    ctx.strokeStyle = u.id === selectedUnitId ? '#facc15' : '#ffffff';
+    ctx.lineWidth = u.id === selectedUnitId ? 2.5 : 1;
+    if (u.kind === 'air') {
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - 8); ctx.lineTo(p.x + 7, p.y + 6); ctx.lineTo(p.x - 7, p.y + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (u.kind === 'vehicle') {
+      ctx.fillRect(p.x - 6, p.y - 5, 12, 10); ctx.strokeRect(p.x - 6, p.y - 5, 12, 10);
+    } else {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+
+canvas.addEventListener('click', async ev => {
+  const st = currentState();
+  if (!st || !st.frame) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+  const { map, frame } = st;
+
+  // Check unit click first
+  for (const u of frame.units) {
+    const p = toScreen(map, u.x, u.y);
+    if (Math.hypot(p.x - mx, p.y - my) <= 12) {
+      selectedUnitId = u.id;
+      await inspectUnit(u);
+      render();
+      return;
+    }
+  }
+
+  // In sandbox mode, clicking a site with a selected own unit issues a move order
+  if (modeTab === 'sandbox' && sandbox && selectedUnitId) {
+    for (const s of map.sites) {
+      const p = toScreen(map, s.x, s.y);
+      if (Math.hypot(p.x - mx, p.y - my) <= Math.max(16, s.radiusM * p.scale)) {
+        await sendSandboxOrder({ type: 'move', unitId: selectedUnitId, targetSite: s.id });
+        return;
+      }
+    }
+  }
+});
+
+async function inspectUnit(u) {
+  let rosterHtml = '';
+  if (modeTab === 'sandbox' && sandbox) {
+    const data = await fetch(`/api/sandbox/unit?sessionId=${sandbox.sessionId}&unitId=${encodeURIComponent(u.id)}`).then(r => r.json());
+    rosterHtml = '<label style="margin-top:8px">Skład osobowy (AW-03/AW-13)</label>' +
+      (data.roster || []).map(p => `<div class="roster-item">${p.rank} <b>${p.name}</b> — ${p.tier} (${p.xp} XP)</div>`).join('');
+  }
+  document.getElementById('unitInspector').innerHTML = `
+    <div class="stat"><span>ID</span><span>${u.id}</span></div>
+    <div class="stat"><span>Typ</span><span>${u.type} (${u.kind})</span></div>
+    <div class="stat"><span>Faza / Miejsce</span><span>${u.phase} / ${u.site || '-'}</span></div>
+    <div class="stat"><span>Załoga / Poziom</span><span>${u.assigned}/${u.billets} (${u.tier})</span></div>
+    <div class="stat"><span>Kadłub HP</span><span>${u.maxHullHp ? u.hullHp + '/' + u.maxHullHp : 'piechota'}</span></div>
+    <div class="stat"><span>Zapasy A/X/F/B/M</span><span>${u.stock.A}/${u.stock.X}/${u.stock.F}/${u.stock.B}/${u.stock.M}</span></div>
+    <div class="stat"><span>Ładownia P/W/O</span><span>${u.occupancy.passengers}/${u.occupancy.wounded}/${u.occupancy.objectives}</span></div>
+    ${rosterHtml}
+  `;
+}
+
+init();
+</script>
+</body>
+</html>

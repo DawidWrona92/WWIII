@@ -1,0 +1,127 @@
+'use strict';
+// Terrain-aware geometry, integer-meter distances, LOS/smoke occlusion,
+// elevation/concealment detection, and shortest-path routing over map_contract.js maps.
+
+const SURFACE_SPEED_PCT = Object.freeze({
+  road: 100,
+  bridge: 90,
+  dirt: 75,
+  offroad: 55,
+  mountain_trail: 50
+});
+
+function distanceM(a, b) {
+  return Math.round(Math.hypot(a.x - b.x, a.y - b.y));
+}
+
+function pointToSegmentDistSq(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return (px - ax) * (px - ax) + (py - ay) * (py - ay);
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+  const cx = ax + t * dx;
+  const cy = ay + t * dy;
+  return (px - cx) * (px - cx) + (py - cy) * (py - cy);
+}
+
+// Checks whether line-of-sight between two positions is blocked by intervening
+// blocksLos terrain sites or active AW-14 smoke clouds.
+// Aircraft (flying) or elevated positions (+100m over obstacle) can see over ground cover.
+function hasLos(map, fromPos, toPos, smokeClouds = [], { observerAir = false, targetAir = false } = {}) {
+  const dist = distanceM(fromPos, toPos);
+  if (dist <= 180) return true;
+
+  // Smoke clouds block ground-to-ground LOS (and partially obscure ground from air)
+  for (const cloud of smokeClouds) {
+    const r = cloud.radiusM || 180;
+    const dSq = pointToSegmentDistSq(cloud.x, cloud.y, fromPos.x, fromPos.y, toPos.x, toPos.y);
+    if (dSq <= r * r && !observerAir && !targetAir) return false;
+  }
+
+  if (observerAir || targetAir) return true;
+
+  const avgElev = Math.floor(((fromPos.elevationM || 0) + (toPos.elevationM || 0)) / 2);
+  for (const s of map.sites) {
+    if (!s.blocksLos) continue;
+    // Ignore origin/destination sites themselves
+    if (distanceM(fromPos, s) <= s.radiusM + 20 || distanceM(toPos, s) <= s.radiusM + 20) continue;
+    // High ground sees over lower obstacles
+    if (avgElev >= s.elevationM + 90) continue;
+    const dSq = pointToSegmentDistSq(s.x, s.y, fromPos.x, fromPos.y, toPos.x, toPos.y);
+    if (dSq <= s.radiusM * s.radiusM) return false;
+  }
+  return true;
+}
+
+function detectionRangeM(observerSite, observerProfile, targetSite, targetProfile, { reconBonusPct = 0, targetAir = false } = {}) {
+  let base = observerProfile.visionM || 500;
+  if (targetAir) return Math.round(base * 1.45);
+  const obsElev = observerSite?.elevationM || 0;
+  const tgtElev = targetSite?.elevationM || 0;
+  const elevBonusPct = Math.max(-15, Math.min(30, Math.floor((obsElev - tgtElev) / 10)));
+  const concealment = targetSite ? targetSite.concealment : 20;
+  // Stealth/concealment reduces detection range up to 55%
+  const concealFactor = Math.max(45, 100 - Math.floor(concealment * 0.65));
+  const totalPct = Math.max(30, Math.floor((concealFactor * (100 + elevBonusPct + reconBonusPct)) / 100));
+  return Math.max(180, Math.floor((base * totalPct) / 100));
+}
+
+function terrainSpeedMps(baseSpeedMps, surface, unitKind) {
+  if (unitKind === 'air') return baseSpeedMps;
+  const pct = SURFACE_SPEED_PCT[surface] ?? 70;
+  return Math.max(1, Math.floor((baseSpeedMps * pct) / 100));
+}
+
+function shortestPathSites(map, fromSiteId, toSiteId, { vehicleOnly = false } = {}) {
+  if (fromSiteId === toSiteId) return [fromSiteId];
+  const byId = new Map(map.sites.map(s => [s.id, s]));
+  const adj = new Map(map.sites.map(s => [s.id, []]));
+  for (const e of map.routes) {
+    if (vehicleOnly && (!e.vehiclePassable || !byId.get(e.from).vehiclePassable || !byId.get(e.to).vehiclePassable)) {
+      continue;
+    }
+    if (!vehicleOnly && !e.infantryPassable) continue;
+    adj.get(e.from).push({ to: e.to, d: e.distanceM, surface: e.surface });
+    adj.get(e.to).push({ to: e.from, d: e.distanceM, surface: e.surface });
+  }
+  const dist = new Map([[fromSiteId, 0]]);
+  const prev = new Map();
+  const queue = [{ id: fromSiteId, d: 0 }];
+  while (queue.length) {
+    queue.sort((a, b) => a.d - b.d);
+    const cur = queue.shift();
+    if (cur.id === toSiteId) break;
+    if (cur.d > dist.get(cur.id)) continue;
+    for (const edge of adj.get(cur.id)) {
+      const nd = cur.d + edge.d;
+      if (!dist.has(edge.to) || nd < dist.get(edge.to)) {
+        dist.set(edge.to, nd);
+        prev.set(edge.to, cur.id);
+        queue.push({ id: edge.to, d: nd });
+      }
+    }
+  }
+  if (!dist.has(toSiteId)) return null;
+  const path = [];
+  let cur = toSiteId;
+  while (cur !== undefined) {
+    path.push(cur);
+    cur = prev.get(cur);
+  }
+  return path.reverse();
+}
+
+function routeBetween(map, a, b) {
+  return map.routes.find(e => (e.from === a && e.to === b) || (e.from === b && e.to === a)) || null;
+}
+
+module.exports = {
+  SURFACE_SPEED_PCT,
+  distanceM,
+  hasLos,
+  detectionRangeM,
+  terrainSpeedMps,
+  shortestPathSites,
+  routeBetween
+};
