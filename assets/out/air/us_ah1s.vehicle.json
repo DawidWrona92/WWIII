@@ -1,0 +1,338 @@
+{
+ "schema": "kuznia-pojazdow.vehicle.v1",
+ "root": "hull",
+ "godot": {
+  "mass": 4300.0,
+  "com": [
+   0.0,
+   0.8,
+   0.0
+  ],
+  "inertia": [
+   72359.82666666666,
+   70132.42666666665,
+   9937.586666666666
+  ],
+  "wheel_load_n": {
+   "wheel_skid_f_l": 3954.6562500000005,
+   "wheel_skid_f_r": 3954.6562499999964,
+   "wheel_skid_r_l": 17136.843750000004,
+   "wheel_skid_r_r": 17136.843750000004
+  },
+  "wheel_friction_slip": 0.8,
+  "suspension_stiffness_by_wheel": {
+   "wheel_skid_f_l": 14.212230337568677,
+   "wheel_skid_f_r": 14.212230337568663,
+   "wheel_skid_r_l": 61.5863314627976,
+   "wheel_skid_r_r": 61.5863314627976
+  },
+  "suspension_damping_by_wheel": {
+   "wheel_skid_f_l": 0.8482300164692443,
+   "wheel_skid_f_r": 0.8482300164692435,
+   "wheel_skid_r_l": 3.675663404700059,
+   "wheel_skid_r_r": 3.675663404700059
+  },
+  "suspension_stiffness": 37.89928090018313,
+  "suspension_travel": 0.2,
+  "suspension_max_force": 63274.5,
+  "wheel_rest_length": 0.1970664855011068,
+  "static_sag_m": 0.0970664855011068,
+  "connection_height_above_hub": 0.1,
+  "damping_relaxation": 2.261946710584651,
+  "damping_compression": 1.9226547039969535,
+  "max_steer_rad": 0.3141592653589793,
+  "collision_box": {
+   "size": [
+    3.28,
+    2.6780000000000004,
+    12.512
+   ],
+   "center": [
+    0,
+    1.854,
+    0
+   ]
+  },
+  "lean": null
+ },
+ "id": "us_ah1s",
+ "kind": "wheeled",
+ "title": "Bell AH-1S Cobra (US Army 101st Airborne 1985): M197 20 mm + 8x BGM-71 TOW",
+ "physics": {
+  "mass_kg": 4300,
+  "size": [
+   3.28,
+   4.12,
+   13.6
+  ],
+  "drag_cda": 4.0,
+  "rolling_resistance": 0.03,
+  "engine": {
+   "torque_curve": [
+    [
+     800,
+     100
+    ],
+    [
+     2000,
+     100
+    ],
+    [
+     3000,
+     0
+    ]
+   ],
+   "idle_rpm": 800,
+   "inertia": 1.0,
+   "gears": [
+    1.0
+   ],
+   "reverse": 1.0,
+   "final_drive": 1.0,
+   "efficiency": 0.8
+  },
+  "tire": {
+   "mu": 0.8,
+   "cornering_per_load": 6.0,
+   "long_per_load": 10.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.5
+  },
+  "suspension": {
+   "frequency_hz": 1.6,
+   "damping_ratio": 0.45,
+   "travel_m": 0.2,
+   "rest_length_m": 0.1,
+   "godot_k_scale": 1.5
+  },
+  "steering": {
+   "max_angle_deg": 18,
+   "rate_deg_s": 80
+  },
+  "brakes": {
+   "torque_nm": 12000,
+   "bias_front": 0.85
+  },
+  "nominal": {
+   "cruise_kmh": 227,
+   "mass_note": "Bell AH-1S Cobra: 13.60m fuselage, 13.40m 2-blade rotor, 3.28m wings, 4.12m height"
+  },
+  "sources_note": "Bell AH-1S Cobra: 13.60m fuselage, 13.40m 2-blade rotor, 3.28m wings, 4.12m height",
+  "collision_box": {
+   "size": [
+    3.28,
+    2.6780000000000004,
+    12.512
+   ],
+   "center": [
+    0,
+    1.854,
+    0
+   ]
+  }
+ },
+ "params": {},
+ "datasheet": {
+  "sources": {
+   "hars": "https://hars.org.au/display/bell-ah-1-huey-cobra/"
+  },
+  "values": {
+   "length_m": {
+    "value": 13.6,
+    "tol": 0.45,
+    "of_node": "hull"
+   },
+   "height_m": {
+    "value": 4.12,
+    "tol": 0.3
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "gunner",
+   "parent": "hull",
+   "pos": [
+    0.0,
+    1.6,
+    3.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world_pos": [
+    0.0,
+    1.6,
+    3.2
+   ],
+   "kind": "seat",
+   "facing": "forward",
+   "role": "gunner"
+  },
+  {
+   "name": "pilot",
+   "parent": "hull",
+   "pos": [
+    0.0,
+    1.88,
+    1.95
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world_pos": [
+    0.0,
+    1.88,
+    1.95
+   ],
+   "kind": "seat",
+   "facing": "forward",
+   "role": "pilot"
+  }
+ ],
+ "wheels": [
+  {
+   "name": "wheel_skid_f_l",
+   "hub": "hub_skid_f_l",
+   "pos": [
+    1.05,
+    0.08,
+    1.95
+   ],
+   "radius": 0.08,
+   "width": 0.08,
+   "steer": 0.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_skid_f_r",
+   "hub": "hub_skid_f_r",
+   "pos": [
+    -1.05,
+    0.08,
+    1.95
+   ],
+   "radius": 0.08,
+   "width": 0.08,
+   "steer": 0.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  },
+  {
+   "name": "wheel_skid_r_l",
+   "hub": "hub_skid_r_l",
+   "pos": [
+    1.05,
+    0.08,
+    -0.45
+   ],
+   "radius": 0.08,
+   "width": 0.08,
+   "steer": 0.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_skid_r_r",
+   "hub": "hub_skid_r_r",
+   "pos": [
+    -1.05,
+    0.08,
+    -0.45
+   ],
+   "radius": 0.08,
+   "width": 0.08,
+   "steer": 0.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  }
+ ],
+ "tracks": [],
+ "clips": {
+  "rotor_spin": {
+   "duration": 0.22,
+   "loop": true,
+   "events": []
+  }
+ },
+ "fx": {},
+ "nodes": [
+  {
+   "name": "chin_turret",
+   "parent": "hull",
+   "joint": {
+    "kind": "yaw",
+    "axis": "y"
+   },
+   "semantic": "vehicle"
+  },
+  {
+   "name": "rotor_main",
+   "parent": "hull",
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle"
+  },
+  {
+   "name": "rotor_tail",
+   "parent": "hull",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "vehicle"
+  },
+  {
+   "name": "wheel_skid_f_l",
+   "parent": "hub_skid_f_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_skid_f_r",
+   "parent": "hub_skid_f_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_skid_r_l",
+   "parent": "hub_skid_r_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_skid_r_r",
+   "parent": "hub_skid_r_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  }
+ ],
+ "glb": "us_ah1s.glb"
+}

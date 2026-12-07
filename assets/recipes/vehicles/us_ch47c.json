@@ -1,0 +1,592 @@
+{
+ "id": "us_ch47c",
+ "title": "Boeing Vertol CH-47C Chinook (US Army 101st Airborne 1985)",
+ "kind": "wheeled",
+ "paint": [
+  54,
+  64,
+  48
+ ],
+ "paint2": [
+  38,
+  44,
+  34
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "steel_dark",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "prism": {
+      "profile": [
+       [
+        -7.65,
+        1.35
+       ],
+       [
+        -7.65,
+        3.3
+       ],
+       [
+        -6.1,
+        4.95
+       ],
+       [
+        -4.8,
+        4.95
+       ],
+       [
+        -4.3,
+        3.55
+       ],
+       [
+        4.55,
+        3.55
+       ],
+       [
+        5.45,
+        4.45
+       ],
+       [
+        6.45,
+        4.45
+       ],
+       [
+        6.8,
+        3.05
+       ],
+       [
+        7.78,
+        2.05
+       ],
+       [
+        7.65,
+        1.25
+       ],
+       [
+        6.4,
+        0.95
+       ],
+       [
+        -6.2,
+        0.95
+       ]
+      ],
+      "width": 2.54
+     },
+     "mat": "paint",
+     "part": "fuselage"
+    },
+    {
+     "box": [
+      0.62,
+      1.05,
+      10.6
+     ],
+     "at": [
+      1.56,
+      1.48,
+      -0.35
+     ],
+     "mat": "paint",
+     "part": "fuel_sponson",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.42,
+      "len": 2.55,
+      "axis": "z"
+     },
+     "at": [
+      1.55,
+      3.35,
+      -5.2
+     ],
+     "mat": "paint2",
+     "part": "engine_t55",
+     "mirror": true
+    },
+    {
+     "box": [
+      2.0,
+      0.78,
+      0.08
+     ],
+     "at": [
+      0,
+      2.38,
+      7.22
+     ],
+     "rot": [
+      36,
+      0,
+      0
+     ],
+     "mat": "glass",
+     "part": "windshield"
+    },
+    {
+     "box": [
+      0.06,
+      0.44,
+      0.44
+     ],
+     "at": [
+      1.29,
+      2.48,
+      2.2
+     ],
+     "mat": "glass",
+     "part": "cabin_win_1",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.06,
+      0.44,
+      0.44
+     ],
+     "at": [
+      1.29,
+      2.48,
+      0.2
+     ],
+     "mat": "glass",
+     "part": "cabin_win_2",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.06,
+      0.44,
+      0.44
+     ],
+     "at": [
+      1.29,
+      2.48,
+      -1.8
+     ],
+     "mat": "glass",
+     "part": "cabin_win_3",
+     "mirror": true
+    },
+    {
+     "box": [
+      2.1,
+      0.14,
+      1.65
+     ],
+     "at": [
+      0,
+      1.05,
+      -7.25
+     ],
+     "rot": [
+      12,
+      0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "rear_ramp"
+    }
+   ]
+  },
+  {
+   "name": "rotor_front",
+   "parent": "hull",
+   "pos": [
+    0,
+    4.78,
+    5.95
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.32,
+      "len": 0.22,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "hub"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.64,
+      "span": 9.14,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      0.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_1"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.64,
+      "span": 9.14,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      120.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_2"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.64,
+      "span": 9.14,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      240.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_3"
+    }
+   ]
+  },
+  {
+   "name": "rotor_rear",
+   "parent": "hull",
+   "pos": [
+    0,
+    5.42,
+    -5.55
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.32,
+      "len": 0.22,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "hub"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.64,
+      "span": 9.14,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      0.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_1"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.64,
+      "span": 9.14,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      120.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_2"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.64,
+      "span": 9.14,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      240.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_3"
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "f",
+   "z": 3.85,
+   "track": 3.2,
+   "radius": 0.38,
+   "width": 0.34,
+   "steer": 0.0,
+   "drive": 0.0,
+   "tread": 0.02
+  },
+  {
+   "name": "r",
+   "z": -4.6,
+   "track": 3.36,
+   "radius": 0.34,
+   "width": 0.24,
+   "steer": 1.0,
+   "drive": 0.0,
+   "tread": 0.02
+  }
+ ],
+ "clips": {
+  "rotor_spin": {
+   "duration": 0.28,
+   "loop": true,
+   "tracks": [
+    {
+     "kind": "keys",
+     "node": "rotor_front",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       180.0
+      ],
+      [
+       0.28,
+       360.0
+      ]
+     ]
+    },
+    {
+     "kind": "keys",
+     "node": "rotor_rear",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       60.0
+      ],
+      [
+       0.14,
+       -120.0
+      ],
+      [
+       0.28,
+       -300.0
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 15000,
+  "size": [
+   3.78,
+   5.68,
+   15.54
+  ],
+  "drag_cda": 4.0,
+  "rolling_resistance": 0.03,
+  "engine": {
+   "torque_curve": [
+    [
+     800,
+     100
+    ],
+    [
+     2000,
+     100
+    ],
+    [
+     3000,
+     0
+    ]
+   ],
+   "idle_rpm": 800,
+   "inertia": 1.0,
+   "gears": [
+    1.0
+   ],
+   "reverse": 1.0,
+   "final_drive": 1.0,
+   "efficiency": 0.8
+  },
+  "tire": {
+   "mu": 0.8,
+   "cornering_per_load": 6.0,
+   "long_per_load": 10.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.5
+  },
+  "suspension": {
+   "frequency_hz": 1.6,
+   "damping_ratio": 0.45,
+   "travel_m": 0.2,
+   "rest_length_m": 0.1,
+   "godot_k_scale": 1.5
+  },
+  "steering": {
+   "max_angle_deg": 18,
+   "rate_deg_s": 80
+  },
+  "brakes": {
+   "torque_nm": 12000,
+   "bias_front": 0.85
+  },
+  "nominal": {
+   "cruise_kmh": 260,
+   "mass_note": "Boeing CH-47C: fuselage 15.54m, tandem 18.29m 3-blade rotors, height 5.68m"
+  },
+  "sources_note": "Boeing CH-47C: fuselage 15.54m, tandem 18.29m 3-blade rotors, height 5.68m",
+  "collision_box": {
+   "size": [
+    3.78,
+    3.6919999999999997,
+    14.2968
+   ],
+   "center": [
+    0,
+    2.556,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "museum": "https://www.combatairmuseum.org/aircraft/boeingchinook.html"
+  },
+  "values": {
+   "length_m": {
+    "value": 15.54,
+    "tol": 0.5,
+    "of_node": "hull"
+   },
+   "height_m": {
+    "value": 5.68,
+    "tol": 0.35
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "pilot",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    0.55,
+    2.0,
+    6.2
+   ],
+   "facing": "forward",
+   "role": "pilot"
+  },
+  {
+   "name": "cargo",
+   "kind": "cargo",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.5,
+    0.0
+   ]
+  },
+  {
+   "name": "sling",
+   "kind": "hitch",
+   "parent": "hull",
+   "pos": [
+    0,
+    0.9,
+    0.0
+   ]
+  }
+ ]
+}

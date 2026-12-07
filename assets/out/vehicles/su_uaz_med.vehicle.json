@@ -1,0 +1,339 @@
+{
+ "schema": "kuznia-pojazdow.vehicle.v1",
+ "root": "hull",
+ "godot": {
+  "mass": 2100.0,
+  "com": [
+   0.0,
+   0.8,
+   0.0
+  ],
+  "inertia": [
+   4091.0975000000003,
+   3985.3100000000004,
+   1423.0474999999997
+  ],
+  "wheel_load_n": {
+   "wheel_f_l": 5150.25,
+   "wheel_f_r": 5150.25,
+   "wheel_r_l": 5150.25,
+   "wheel_r_r": 5150.25
+  },
+  "wheel_friction_slip": 0.82,
+  "suspension_stiffness_by_wheel": {
+   "wheel_f_l": 25.853428728653572,
+   "wheel_f_r": 25.853428728653572,
+   "wheel_r_l": 25.853428728653572,
+   "wheel_r_r": 25.853428728653572
+  },
+  "suspension_damping_by_wheel": {
+   "wheel_f_l": 1.715309588860027,
+   "wheel_f_r": 1.715309588860027,
+   "wheel_r_l": 1.715309588860027,
+   "wheel_r_r": 1.715309588860027
+  },
+  "suspension_stiffness": 25.853428728653572,
+  "suspension_travel": 0.24,
+  "suspension_max_force": 30901.5,
+  "wheel_rest_length": 0.26703562300759376,
+  "static_sag_m": 0.14703562300759374,
+  "connection_height_above_hub": 0.12,
+  "damping_relaxation": 1.715309588860027,
+  "damping_compression": 1.4580131505310228,
+  "max_steer_rad": 0.5585053606381855,
+  "collision_box": {
+   "size": [
+    1.843,
+    1.5675,
+    4.142
+   ],
+   "center": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  "lean": null
+ },
+ "id": "su_uaz_med",
+ "kind": "wheeled",
+ "title": "UAZ-452A Field Ambulance (USSR VDV 1985)",
+ "physics": {
+  "mass_kg": 2100,
+  "size": [
+   1.94,
+   2.09,
+   4.36
+  ],
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
+  "engine": {
+   "torque_curve": [
+    [
+     700,
+     260
+    ],
+    [
+     1400,
+     420
+    ],
+    [
+     2200,
+     450
+    ],
+    [
+     3000,
+     360
+    ],
+    [
+     3600,
+     0
+    ]
+   ],
+   "idle_rpm": 700,
+   "inertia": 0.8,
+   "gears": [
+    5.2,
+    3.1,
+    1.9,
+    1.3,
+    1.0
+   ],
+   "reverse": 4.8,
+   "final_drive": 5.5,
+   "efficiency": 0.84
+  },
+  "tire": {
+   "mu": 0.82,
+   "cornering_per_load": 7.5,
+   "long_per_load": 15.0,
+   "relaxation_m": 0.3,
+   "inertia": 2.0
+  },
+  "suspension": {
+   "frequency_hz": 1.3,
+   "damping_ratio": 0.42,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.55
+  },
+  "steering": {
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
+  },
+  "brakes": {
+   "torque_nm": 18000,
+   "bias_front": 0.55
+  },
+  "nominal": {
+   "top_speed_kmh": 95,
+   "mass_note": "ODIN UAZ-452A: 4.36x1.94x2.09 m, wheelbase 2.30 m"
+  },
+  "sources_note": "ODIN UAZ-452A: 4.36x1.94x2.09 m, wheelbase 2.30 m",
+  "collision_box": {
+   "size": [
+    1.843,
+    1.5675,
+    4.142
+   ],
+   "center": [
+    0,
+    1.2,
+    0
+   ]
+  }
+ },
+ "params": {},
+ "datasheet": {
+  "sources": {
+   "wiki": "https://en.wikipedia.org/wiki/UAZ-452"
+  },
+  "values": {
+   "length_m": {
+    "value": 4.36,
+    "tol": 0.15
+   },
+   "width_m": {
+    "value": 1.94,
+    "tol": 0.12
+   },
+   "height_m": {
+    "value": 2.09,
+    "tol": 0.15
+   },
+   "wheels": {
+    "value": 4
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "driver",
+   "parent": "hull",
+   "pos": [
+    -0.46,
+    1.35,
+    1.45
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world_pos": [
+    -0.46,
+    1.35,
+    1.45
+   ],
+   "kind": "seat",
+   "facing": "forward",
+   "role": "driver"
+  },
+  {
+   "name": "cargo",
+   "parent": "hull",
+   "pos": [
+    0.0,
+    1.15,
+    -0.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world_pos": [
+    0.0,
+    1.15,
+    -0.65
+   ],
+   "kind": "cargo"
+  }
+ ],
+ "wheels": [
+  {
+   "name": "wheel_f_l",
+   "hub": "hub_f_l",
+   "pos": [
+    0.73,
+    0.39,
+    1.15
+   ],
+   "radius": 0.39,
+   "width": 0.22,
+   "steer": 1.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_f_r",
+   "hub": "hub_f_r",
+   "pos": [
+    -0.73,
+    0.39,
+    1.15
+   ],
+   "radius": 0.39,
+   "width": 0.22,
+   "steer": 1.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  },
+  {
+   "name": "wheel_r_l",
+   "hub": "hub_r_l",
+   "pos": [
+    0.73,
+    0.39,
+    -1.15
+   ],
+   "radius": 0.39,
+   "width": 0.22,
+   "steer": 0.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_r_r",
+   "hub": "hub_r_r",
+   "pos": [
+    -0.73,
+    0.39,
+    -1.15
+   ],
+   "radius": 0.39,
+   "width": 0.22,
+   "steer": 0.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  }
+ ],
+ "tracks": [],
+ "clips": {},
+ "fx": {},
+ "nodes": [
+  {
+   "name": "hub_f_l",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_f_l",
+   "parent": "hub_f_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "hub_f_r",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_f_r",
+   "parent": "hub_f_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_r_l",
+   "parent": "hub_r_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_r_r",
+   "parent": "hub_r_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  }
+ ],
+ "glb": "su_uaz_med.glb"
+}

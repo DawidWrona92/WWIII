@@ -1,0 +1,332 @@
+{
+ "id": "su_gaz",
+ "title": "GAZ-66 4x4 Tactical Truck (USSR VDV 1985)",
+ "kind": "wheeled",
+ "paint": [
+  72,
+  82,
+  54
+ ],
+ "paint2": [
+  54,
+  62,
+  42
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "paint2",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.88,
+      0.22,
+      5.62
+     ],
+     "at": [
+      0,
+      0.78,
+      0.0
+     ],
+     "mat": "steel_dark",
+     "part": "frame"
+    },
+    {
+     "box": [
+      2.22,
+      0.2,
+      0.18
+     ],
+     "at": [
+      0,
+      0.74,
+      2.86
+     ],
+     "mat": "steel_dark",
+     "part": "bumper_f"
+    },
+    {
+     "box": [
+      2.16,
+      1.48,
+      1.92
+     ],
+     "at": [
+      0,
+      1.72,
+      1.84
+     ],
+     "mat": "paint",
+     "part": "cab_coe"
+    },
+    {
+     "box": [
+      1.86,
+      0.54,
+      0.06
+     ],
+     "at": [
+      0,
+      2.04,
+      2.81
+     ],
+     "rot": [
+      -8,
+      0,
+      0
+     ],
+     "mat": "glass",
+     "part": "windshield"
+    },
+    {
+     "box": [
+      0.06,
+      0.5,
+      0.78
+     ],
+     "at": [
+      1.09,
+      2.04,
+      1.88
+     ],
+     "mat": "glass",
+     "part": "door_win",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.1,
+      "len": 0.06,
+      "axis": "z"
+     },
+     "at": [
+      0.78,
+      1.24,
+      2.81
+     ],
+     "mat": "lamp_glass",
+     "part": "headlight",
+     "mirror": true
+    },
+    {
+     "box": [
+      2.28,
+      0.62,
+      3.44
+     ],
+     "at": [
+      0,
+      1.38,
+      -1.04
+     ],
+     "mat": "paint",
+     "part": "cargo_bed"
+    },
+    {
+     "box": [
+      2.22,
+      0.9,
+      3.38
+     ],
+     "at": [
+      0,
+      2.08,
+      -1.04
+     ],
+     "mat": "paint2",
+     "part": "cargo_tarp"
+    },
+    {
+     "cyl": {
+      "r": 0.48,
+      "len": 0.28,
+      "axis": "z"
+     },
+     "at": [
+      0.55,
+      1.35,
+      0.76
+     ],
+     "mat": "tyre",
+     "part": "spare_wheel"
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "f",
+   "z": 1.65,
+   "track": 1.8,
+   "radius": 0.51,
+   "width": 0.3,
+   "steer": 1.0,
+   "drive": 1.0,
+   "tread": 0.05
+  },
+  {
+   "name": "r",
+   "z": -1.65,
+   "track": 1.8,
+   "radius": 0.51,
+   "width": 0.3,
+   "steer": 0.0,
+   "drive": 1.0,
+   "tread": 0.05
+  }
+ ],
+ "clips": {},
+ "fx": {},
+ "physics": {
+  "mass_kg": 3800,
+  "size": [
+   2.32,
+   2.52,
+   5.81
+  ],
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
+  "engine": {
+   "torque_curve": [
+    [
+     700,
+     260
+    ],
+    [
+     1400,
+     420
+    ],
+    [
+     2200,
+     450
+    ],
+    [
+     3000,
+     360
+    ],
+    [
+     3600,
+     0
+    ]
+   ],
+   "idle_rpm": 700,
+   "inertia": 0.8,
+   "gears": [
+    5.2,
+    3.1,
+    1.9,
+    1.3,
+    1.0
+   ],
+   "reverse": 4.8,
+   "final_drive": 5.5,
+   "efficiency": 0.84
+  },
+  "tire": {
+   "mu": 0.82,
+   "cornering_per_load": 7.5,
+   "long_per_load": 15.0,
+   "relaxation_m": 0.3,
+   "inertia": 2.0
+  },
+  "suspension": {
+   "frequency_hz": 1.3,
+   "damping_ratio": 0.42,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.55
+  },
+  "steering": {
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
+  },
+  "brakes": {
+   "torque_nm": 18000,
+   "bias_front": 0.55
+  },
+  "nominal": {
+   "top_speed_kmh": 90,
+   "mass_note": "ODIN GAZ-66: 5.805x2.322x2.52 m, wheelbase 3.30 m"
+  },
+  "sources_note": "ODIN GAZ-66: 5.805x2.322x2.52 m, wheelbase 3.30 m",
+  "collision_box": {
+   "size": [
+    2.2039999999999997,
+    1.8900000000000001,
+    5.519499999999999
+   ],
+   "center": [
+    0,
+    1.2,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "wiki": "https://en.wikipedia.org/wiki/GAZ-66"
+  },
+  "values": {
+   "length_m": {
+    "value": 5.805,
+    "tol": 0.2
+   },
+   "width_m": {
+    "value": 2.322,
+    "tol": 0.15
+   },
+   "height_m": {
+    "value": 2.52,
+    "tol": 0.2
+   },
+   "wheels": {
+    "value": 4
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "driver",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    -0.55,
+    1.75,
+    2.0
+   ],
+   "facing": "forward",
+   "role": "driver"
+  },
+  {
+   "name": "cargo",
+   "kind": "cargo",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.6,
+    -1.04
+   ]
+  },
+  {
+   "name": "hitch",
+   "kind": "hitch",
+   "parent": "hull",
+   "pos": [
+    0,
+    0.75,
+    -2.86
+   ]
+  }
+ ]
+}

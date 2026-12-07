@@ -1,0 +1,76 @@
+{
+ "id": "us_m35_c2",
+ "extends": "us_m35",
+ "title": "M35A2 Command / C2 Shelter Truck (US Army 101st Airborne 1985)",
+ "nodes": [
+  {
+   "name": "c2_kit",
+   "parent": "hull",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      2.28,
+      1.32,
+      3.55
+     ],
+     "at": [
+      0,
+      2.34,
+      -1.56
+     ],
+     "mat": "paint",
+     "part": "s280_shelter"
+    },
+    {
+     "box": [
+      0.65,
+      0.55,
+      0.65
+     ],
+     "at": [
+      0,
+      2.02,
+      0.25
+     ],
+     "mat": "steel_dark",
+     "part": "generator_unit"
+    },
+    {
+     "cyl": {
+      "r": 0.012,
+      "len": 2.4,
+      "axis": "y"
+     },
+     "at": [
+      0.92,
+      3.85,
+      -3.15
+     ],
+     "mat": "steel_dark",
+     "part": "whip_ant_1",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.035,
+      "len": 1.8,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      3.65,
+      -2.1
+     ],
+     "mat": "steel_dark",
+     "part": "comms_mast"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,406 @@
+{
+ "id": "su_uaz_med",
+ "title": "UAZ-452A Field Ambulance (USSR VDV 1985)",
+ "kind": "wheeled",
+ "paint": [
+  72,
+  82,
+  54
+ ],
+ "paint2": [
+  54,
+  62,
+  42
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "paint2",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      1.88,
+      1.48,
+      4.26
+     ],
+     "at": [
+      0,
+      1.32,
+      0.0
+     ],
+     "mat": "paint",
+     "part": "van_body"
+    },
+    {
+     "box": [
+      1.86,
+      0.14,
+      0.14
+     ],
+     "at": [
+      0,
+      0.54,
+      2.16
+     ],
+     "mat": "steel_dark",
+     "part": "bumper_f"
+    },
+    {
+     "box": [
+      1.86,
+      0.14,
+      0.14
+     ],
+     "at": [
+      0,
+      0.54,
+      -2.16
+     ],
+     "mat": "steel_dark",
+     "part": "bumper_r"
+    },
+    {
+     "box": [
+      1.56,
+      0.5,
+      0.06
+     ],
+     "at": [
+      0,
+      1.66,
+      2.14
+     ],
+     "rot": [
+      -6,
+      0,
+      0
+     ],
+     "mat": "glass",
+     "part": "windshield"
+    },
+    {
+     "box": [
+      0.06,
+      0.48,
+      0.72
+     ],
+     "at": [
+      0.95,
+      1.66,
+      1.35
+     ],
+     "mat": "glass",
+     "part": "front_win",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.06,
+      0.42,
+      0.62
+     ],
+     "at": [
+      0.95,
+      1.66,
+      -0.35
+     ],
+     "mat": "glass",
+     "part": "side_win",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.1,
+      "len": 0.06,
+      "axis": "z"
+     },
+     "at": [
+      0.66,
+      1.06,
+      2.15
+     ],
+     "mat": "lamp_glass",
+     "part": "headlight",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.04,
+      0.64,
+      0.64
+     ],
+     "at": [
+      0.96,
+      1.24,
+      -0.95
+     ],
+     "mat": [
+      232,
+      232,
+      226
+     ],
+     "part": "med_bg",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.05,
+      0.48,
+      0.16
+     ],
+     "at": [
+      0.97,
+      1.24,
+      -0.95
+     ],
+     "mat": [
+      178,
+      34,
+      30
+     ],
+     "part": "med_v",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.05,
+      0.16,
+      0.48
+     ],
+     "at": [
+      0.97,
+      1.24,
+      -0.95
+     ],
+     "mat": [
+      178,
+      34,
+      30
+     ],
+     "part": "med_h",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.56,
+      0.56,
+      0.04
+     ],
+     "at": [
+      0,
+      1.22,
+      -2.15
+     ],
+     "mat": [
+      232,
+      232,
+      226
+     ],
+     "part": "rear_med_bg"
+    },
+    {
+     "box": [
+      0.42,
+      0.14,
+      0.05
+     ],
+     "at": [
+      0,
+      1.22,
+      -2.16
+     ],
+     "mat": [
+      178,
+      34,
+      30
+     ],
+     "part": "rear_med_h"
+    },
+    {
+     "box": [
+      0.14,
+      0.42,
+      0.05
+     ],
+     "at": [
+      0,
+      1.22,
+      -2.16
+     ],
+     "mat": [
+      178,
+      34,
+      30
+     ],
+     "part": "rear_med_v"
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "f",
+   "z": 1.15,
+   "track": 1.46,
+   "radius": 0.39,
+   "width": 0.22,
+   "steer": 1.0,
+   "drive": 1.0,
+   "tread": 0.04
+  },
+  {
+   "name": "r",
+   "z": -1.15,
+   "track": 1.46,
+   "radius": 0.39,
+   "width": 0.22,
+   "steer": 0.0,
+   "drive": 1.0,
+   "tread": 0.04
+  }
+ ],
+ "clips": {},
+ "fx": {},
+ "physics": {
+  "mass_kg": 2100,
+  "size": [
+   1.94,
+   2.09,
+   4.36
+  ],
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
+  "engine": {
+   "torque_curve": [
+    [
+     700,
+     260
+    ],
+    [
+     1400,
+     420
+    ],
+    [
+     2200,
+     450
+    ],
+    [
+     3000,
+     360
+    ],
+    [
+     3600,
+     0
+    ]
+   ],
+   "idle_rpm": 700,
+   "inertia": 0.8,
+   "gears": [
+    5.2,
+    3.1,
+    1.9,
+    1.3,
+    1.0
+   ],
+   "reverse": 4.8,
+   "final_drive": 5.5,
+   "efficiency": 0.84
+  },
+  "tire": {
+   "mu": 0.82,
+   "cornering_per_load": 7.5,
+   "long_per_load": 15.0,
+   "relaxation_m": 0.3,
+   "inertia": 2.0
+  },
+  "suspension": {
+   "frequency_hz": 1.3,
+   "damping_ratio": 0.42,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.55
+  },
+  "steering": {
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
+  },
+  "brakes": {
+   "torque_nm": 18000,
+   "bias_front": 0.55
+  },
+  "nominal": {
+   "top_speed_kmh": 95,
+   "mass_note": "ODIN UAZ-452A: 4.36x1.94x2.09 m, wheelbase 2.30 m"
+  },
+  "sources_note": "ODIN UAZ-452A: 4.36x1.94x2.09 m, wheelbase 2.30 m",
+  "collision_box": {
+   "size": [
+    1.843,
+    1.5675,
+    4.142
+   ],
+   "center": [
+    0,
+    1.2,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "wiki": "https://en.wikipedia.org/wiki/UAZ-452"
+  },
+  "values": {
+   "length_m": {
+    "value": 4.36,
+    "tol": 0.15
+   },
+   "width_m": {
+    "value": 1.94,
+    "tol": 0.12
+   },
+   "height_m": {
+    "value": 2.09,
+    "tol": 0.15
+   },
+   "wheels": {
+    "value": 4
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "driver",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    -0.46,
+    1.35,
+    1.45
+   ],
+   "facing": "forward",
+   "role": "driver"
+  },
+  {
+   "name": "cargo",
+   "kind": "cargo",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.15,
+    -0.65
+   ]
+  }
+ ]
+}

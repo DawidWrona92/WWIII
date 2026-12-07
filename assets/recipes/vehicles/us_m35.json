@@ -1,0 +1,385 @@
+{
+ "id": "us_m35",
+ "title": "M35A2 2.5-ton 6x6 Cargo Truck (US Army 101st Airborne 1985)",
+ "kind": "wheeled",
+ "paint": [
+  64,
+  77,
+  56
+ ],
+ "paint2": [
+  48,
+  58,
+  42
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "paint2",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.9,
+      0.24,
+      6.72
+     ],
+     "at": [
+      0,
+      0.82,
+      0.0
+     ],
+     "mat": "steel_dark",
+     "part": "chassis_frame"
+    },
+    {
+     "box": [
+      2.26,
+      0.22,
+      0.2
+     ],
+     "at": [
+      0,
+      0.78,
+      3.42
+     ],
+     "mat": "steel_dark",
+     "part": "bumper_f"
+    },
+    {
+     "box": [
+      1.38,
+      0.78,
+      1.55
+     ],
+     "at": [
+      0,
+      1.46,
+      2.48
+     ],
+     "mat": "paint",
+     "part": "hood"
+    },
+    {
+     "box": [
+      0.46,
+      0.26,
+      1.48
+     ],
+     "at": [
+      0.94,
+      1.24,
+      2.48
+     ],
+     "mat": "paint",
+     "part": "fender_f",
+     "mirror": true
+    },
+    {
+     "box": [
+      1.88,
+      1.32,
+      1.38
+     ],
+     "at": [
+      0,
+      1.98,
+      1.08
+     ],
+     "mat": "paint",
+     "part": "cab"
+    },
+    {
+     "box": [
+      1.66,
+      0.52,
+      0.06
+     ],
+     "at": [
+      0,
+      2.22,
+      1.78
+     ],
+     "rot": [
+      -8,
+      0,
+      0
+     ],
+     "mat": "glass",
+     "part": "windshield"
+    },
+    {
+     "box": [
+      0.06,
+      0.48,
+      0.76
+     ],
+     "at": [
+      0.95,
+      2.22,
+      1.08
+     ],
+     "mat": "glass",
+     "part": "door_win",
+     "mirror": true
+    },
+    {
+     "box": [
+      2.32,
+      0.62,
+      3.68
+     ],
+     "at": [
+      0,
+      1.42,
+      -1.56
+     ],
+     "mat": "paint",
+     "part": "cargo_bed"
+    },
+    {
+     "box": [
+      2.26,
+      1.12,
+      3.62
+     ],
+     "at": [
+      0,
+      2.26,
+      -1.56
+     ],
+     "mat": "paint2",
+     "part": "cargo_tarp"
+    },
+    {
+     "cyl": {
+      "r": 0.1,
+      "len": 0.08,
+      "axis": "z"
+     },
+     "at": [
+      0.88,
+      1.24,
+      3.24
+     ],
+     "mat": "lamp_glass",
+     "part": "headlight",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.055,
+      "len": 1.45,
+      "axis": "y"
+     },
+     "at": [
+      -0.98,
+      1.95,
+      0.45
+     ],
+     "mat": "steel_dark",
+     "part": "exhaust_stack"
+    },
+    {
+     "box": [
+      0.46,
+      0.42,
+      0.72
+     ],
+     "at": [
+      0.92,
+      0.92,
+      0.35
+     ],
+     "mat": "paint2",
+     "part": "fuel_tank"
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "f",
+   "z": 2.15,
+   "track": 1.88,
+   "radius": 0.54,
+   "width": 0.28,
+   "steer": 1.0,
+   "drive": 1.0,
+   "tread": 0.05
+  },
+  {
+   "name": "m",
+   "z": -1.1,
+   "track": 1.88,
+   "radius": 0.54,
+   "width": 0.34,
+   "steer": 0.0,
+   "drive": 1.0,
+   "tread": 0.05
+  },
+  {
+   "name": "r",
+   "z": -2.35,
+   "track": 1.88,
+   "radius": 0.54,
+   "width": 0.34,
+   "steer": 0.0,
+   "drive": 1.0,
+   "tread": 0.05
+  }
+ ],
+ "clips": {},
+ "fx": {},
+ "physics": {
+  "mass_kg": 6750,
+  "size": [
+   2.36,
+   2.82,
+   6.98
+  ],
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
+  "engine": {
+   "torque_curve": [
+    [
+     700,
+     260
+    ],
+    [
+     1400,
+     420
+    ],
+    [
+     2200,
+     450
+    ],
+    [
+     3000,
+     360
+    ],
+    [
+     3600,
+     0
+    ]
+   ],
+   "idle_rpm": 700,
+   "inertia": 0.8,
+   "gears": [
+    5.2,
+    3.1,
+    1.9,
+    1.3,
+    1.0
+   ],
+   "reverse": 4.8,
+   "final_drive": 5.5,
+   "efficiency": 0.84
+  },
+  "tire": {
+   "mu": 0.82,
+   "cornering_per_load": 7.5,
+   "long_per_load": 15.0,
+   "relaxation_m": 0.3,
+   "inertia": 2.0
+  },
+  "suspension": {
+   "frequency_hz": 1.3,
+   "damping_ratio": 0.42,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.55
+  },
+  "steering": {
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
+  },
+  "brakes": {
+   "torque_nm": 18000,
+   "bias_front": 0.55
+  },
+  "nominal": {
+   "top_speed_kmh": 90,
+   "mass_note": "TM 9-2320-209-10: M35A2 6.98x2.36x2.82 m, 6750 kg empty"
+  },
+  "sources_note": "TM 9-2320-209-10: M35A2 6.98x2.36x2.82 m, 6750 kg empty",
+  "collision_box": {
+   "size": [
+    2.242,
+    2.1149999999999998,
+    6.631
+   ],
+   "center": [
+    0,
+    1.2,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "wiki": "https://en.wikipedia.org/wiki/M35_series_2%C2%BD-ton_6%C3%976_cargo_truck"
+  },
+  "values": {
+   "length_m": {
+    "value": 6.98,
+    "tol": 0.25
+   },
+   "width_m": {
+    "value": 2.36,
+    "tol": 0.15
+   },
+   "height_m": {
+    "value": 2.82,
+    "tol": 0.25
+   },
+   "wheels": {
+    "value": 6
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "driver",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    -0.45,
+    1.85,
+    1.1
+   ],
+   "facing": "forward",
+   "role": "driver"
+  },
+  {
+   "name": "cargo",
+   "kind": "cargo",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.65,
+    -1.56
+   ]
+  },
+  {
+   "name": "hitch",
+   "kind": "hitch",
+   "parent": "hull",
+   "pos": [
+    0,
+    0.8,
+    -3.45
+   ]
+  }
+ ]
+}

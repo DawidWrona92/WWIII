@@ -1,0 +1,101 @@
+{
+ "id": "us_uh60",
+ "title": "Sikorsky UH-60A Black Hawk (US Army 101st Airborne Air Assault, 1985)",
+ "kind": "wheeled",
+ "paint": [54, 64, 48],
+ "paint2": [38, 44, 34],
+ "materials": {"tyre": "tyre", "rim": "steel_dark", "hub": "steel_dark"},
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [0, 0, 0],
+   "semantic": "vehicle",
+   "parts": [
+    {"prism": {"profile": [[-2.40, 0.92], [-2.40, 2.74], [2.45, 2.74], [3.65, 2.02], [4.55, 1.56], [4.45, 1.05], [3.20, 0.92]], "width": 2.34}, "mat": "paint", "part": "fuselage_main"},
+    {"prism": {"profile": [[-9.90, 2.12], [-9.90, 2.68], [-2.35, 2.68], [-2.35, 1.08], [-4.10, 1.56]], "width": 0.62}, "mat": "paint", "part": "tail_boom"},
+    {"prism": {"profile": [[-10.65, 2.38], [-10.15, 4.92], [-9.35, 4.92], [-9.10, 2.38]], "width": 0.34}, "mat": "paint", "part": "tail_fin"},
+    {"box": [4.36, 0.14, 0.88], "at": [0, 2.26, -9.95], "mat": "paint", "part": "stabilator"},
+    {"box": [0.64, 0.62, 2.95], "at": [0.78, 2.96, 0.35], "mat": "paint", "part": "engine_nacelle", "mirror": true},
+    {"cyl": {"r": 0.24, "len": 0.65, "axis": "z"}, "at": [0.78, 2.96, 1.88], "mat": "steel_dark", "part": "intake", "mirror": true},
+    {"cyl": {"r": 0.22, "len": 0.55, "axis": "z"}, "at": [0.88, 2.98, -1.12], "rot": [0, 16, 0], "mat": "steel_dark", "part": "exhaust", "mirror": true},
+    {"box": [1.86, 0.58, 0.08], "at": [0, 2.18, 3.25], "rot": [52, 0, 0], "mat": "glass", "part": "cockpit_windshield"},
+    {"box": [0.06, 0.54, 1.10], "at": [1.18, 2.02, 2.55], "mat": "glass", "part": "cockpit_side_win", "mirror": true},
+    {"box": [0.08, 1.15, 1.95], "at": [1.20, 1.68, 0.35], "mat": "paint2", "part": "cabin_door", "mirror": true},
+    {"box": [0.09, 0.46, 0.72], "at": [1.21, 1.92, 0.35], "mat": "glass", "part": "cabin_window", "mirror": true},
+    {"box": [0.08, 0.42, 0.54], "at": [1.18, 1.92, -1.15], "mat": "glass", "part": "gunner_window", "mirror": true},
+    {"cyl": {"r": 0.08, "len": 1.15, "axis": "x"}, "at": [1.18, 0.82, 1.75], "rot": [0, 0, -28], "mat": "steel_dark", "part": "gear_strut_m", "mirror": true},
+    {"cyl": {"r": 0.06, "len": 1.65, "axis": "y"}, "at": [0, 1.38, -8.85], "rot": [-22, 0, 0], "mat": "steel_dark", "part": "gear_strut_t"},
+    {"cyl": {"r": 0.24, "len": 0.55, "axis": "y"}, "at": [0, 3.28, 0.95], "mat": "steel_dark", "part": "rotor_mast"}
+   ]
+  },
+  {
+   "name": "rotor_main",
+   "parent": "hull",
+   "pos": [0, 3.58, 0.95],
+   "joint": {"kind": "spin", "axis": "y"},
+   "semantic": "vehicle",
+   "parts": [
+    {"cyl": {"r": 0.36, "len": 0.24, "axis": "y"}, "at": [0, 0, 0], "mat": "steel_dark", "part": "hub_main"},
+    {"wing": {"naca": "0012", "chord": 0.53, "span": 8.18, "taper": 0.95, "sweep_deg": 2.0, "sym": false}, "at": [0, 0.04, 0], "rot": [0, 0, 0], "mat": "paint2", "part": "blade_1"},
+    {"wing": {"naca": "0012", "chord": 0.53, "span": 8.18, "taper": 0.95, "sweep_deg": 2.0, "sym": false}, "at": [0, 0.04, 0], "rot": [0, 90, 0], "mat": "paint2", "part": "blade_2"},
+    {"wing": {"naca": "0012", "chord": 0.53, "span": 8.18, "taper": 0.95, "sweep_deg": 2.0, "sym": false}, "at": [0, 0.04, 0], "rot": [0, 180, 0], "mat": "paint2", "part": "blade_3"},
+    {"wing": {"naca": "0012", "chord": 0.53, "span": 8.18, "taper": 0.95, "sweep_deg": 2.0, "sym": false}, "at": [0, 0.04, 0], "rot": [0, 270, 0], "mat": "paint2", "part": "blade_4"}
+   ]
+  },
+  {
+   "name": "rotor_tail",
+   "parent": "hull",
+   "pos": [-0.36, 4.48, -9.85],
+   "rot": [0, 0, 20],
+   "joint": {"kind": "spin", "axis": "x"},
+   "semantic": "vehicle",
+   "parts": [
+    {"cyl": {"r": 0.16, "len": 0.22, "axis": "x"}, "at": [0, 0, 0], "mat": "steel_dark", "part": "hub_tail"},
+    {"box": [0.05, 3.35, 0.24], "at": [-0.10, 0, 0], "mat": "paint2", "part": "tail_blade_a"},
+    {"box": [0.05, 0.24, 3.35], "at": [-0.10, 0, 0], "mat": "paint2", "part": "tail_blade_b"}
+   ]
+  }
+ ],
+ "axles": [
+  {"name": "main", "z": 1.75, "track": 2.70, "radius": 0.34, "width": 0.24, "steer": 0.0, "drive": 0.0, "tread": 0.02},
+  {"name": "tail", "z": -8.85, "track": 0.18, "radius": 0.20, "width": 0.14, "steer": 1.0, "drive": 0.0, "tread": 0.01}
+ ],
+ "clips": {
+  "rotor_spin": {
+   "duration": 0.24, "loop": true,
+   "tracks": [
+    {"kind": "keys", "node": "rotor_main", "channel": "joint", "keys": [[0.0, 0.0], [0.12, 180.0], [0.24, 360.0]]},
+    {"kind": "keys", "node": "rotor_tail", "channel": "joint", "keys": [[0.0, 0.0], [0.06, 180.0], [0.12, 360.0], [0.18, 540.0], [0.24, 720.0]]}
+   ]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 7400,
+  "size": [2.36, 5.13, 15.26],
+  "drag_cda": 4.2,
+  "rolling_resistance": 0.03,
+  "engine": {"torque_curve": [[800, 100], [2000, 100], [3000, 0]], "idle_rpm": 800, "inertia": 1.0, "gears": [1.0], "reverse": 1.0, "final_drive": 1.0, "efficiency": 0.8},
+  "tire": {"mu": 0.8, "cornering_per_load": 6.0, "long_per_load": 10.0, "relaxation_m": 0.3, "inertia": 1.5},
+  "suspension": {"frequency_hz": 1.6, "damping_ratio": 0.45, "travel_m": 0.25, "rest_length_m": 0.12, "godot_k_scale": 1.5},
+  "steering": {"max_angle_deg": 20, "rate_deg_s": 90},
+  "brakes": {"torque_nm": 12000, "bias_front": 0.9},
+  "nominal": {"cruise_kmh": 280, "mass_note": "5035 kg empty, 7400 kg mission weight, 9980 kg MTOW"},
+  "sources_note": "Sikorsky Archives & Vertipedia: UH-60A fuselage 15.26 m, main rotor 16.36 m (4 blades), tail rotor 3.35 m (canted 20 deg), height 5.13 m.",
+  "collision_box": {"size": [2.40, 2.80, 14.80], "center": [0, 2.20, -2.50]}
+ },
+ "datasheet": {
+  "sources": {"sikorsky": "https://sikorskyarchives.com/home/sikorsky-product-history/helicopter-innovation-era/sikorsky-s-70a-uh-60a-black-hawk/", "vertipedia": "https://vertipedia.vtol.org/aircraft/getAircraft/aircraftID/236"},
+  "values": {
+   "length_m": {"value": 15.26, "tol": 0.40, "of_node": "hull", "src": "Sikorsky Archives fuselage length"},
+   "height_m": {"value": 5.13, "tol": 0.30, "src": "overall height to tail rotor"}
+  }
+ },
+ "sockets": [
+  {"name": "pilot_r", "kind": "seat", "parent": "hull", "pos": [0.55, 1.65, 2.45], "facing": "forward", "role": "pilot"},
+  {"name": "pilot_l", "kind": "seat", "parent": "hull", "pos": [-0.55, 1.65, 2.45], "facing": "forward", "role": "copilot"},
+  {"name": "cargo", "kind": "cargo", "parent": "hull", "pos": [0, 1.40, 0.35]},
+  {"name": "sling", "kind": "hitch", "parent": "hull", "pos": [0, 0.88, 0.55]}
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "id": "us_m151",
+ "title": "M151A2 MUTT (1/4-ton 4x4 Utility Truck, US Army 101st Airborne 1985)",
+ "kind": "wheeled",
+ "paint": [64, 77, 56],
+ "paint2": [48, 58, 42],
+ "materials": {"tyre": "tyre", "rim": "paint2", "hub": "steel_dark"},
+ "params": {
+  "wheelbase": {"value": 2.16, "min": 1.9, "max": 2.5, "unit": "m"},
+  "track": {"value": 1.35, "min": 1.2, "max": 1.5, "unit": "m"},
+  "wheel_radius": {"value": 0.36, "min": 0.3, "max": 0.45, "unit": "m"},
+  "wheel_width": {"value": 0.19, "min": 0.14, "max": 0.25, "unit": "m"},
+  "body_width": {"value": 1.60, "min": 1.4, "max": 1.8, "unit": "m"},
+  "mass_kg": {"value": 1220, "min": 900, "max": 1800, "unit": "kg"}
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [0, 0, 0],
+   "semantic": "vehicle",
+   "parts": [
+    {"box": [1.56, 0.42, 3.22], "at": [0, 0.56, 0.0], "mat": "paint", "part": "tub"},
+    {"box": [1.58, 0.12, 0.14], "at": [0, 0.46, 1.63], "mat": "steel_dark", "part": "bumper_f"},
+    {"box": [1.56, 0.12, 0.12], "at": [0, 0.46, -1.62], "mat": "steel_dark", "part": "bumper_r"},
+    {"box": [1.14, 0.34, 1.15], "at": [0, 0.92, 0.98], "mat": "paint", "part": "hood"},
+    {"box": [0.24, 0.12, 1.10], "at": [0.68, 0.80, 0.98], "mat": "paint", "part": "fender_f", "mirror": true},
+    {"box": [0.10, 0.34, 1.60], "at": [0.74, 0.88, -0.78], "mat": "paint", "part": "side_wall", "mirror": true},
+    {"box": [1.56, 0.34, 0.10], "at": [0, 0.88, -1.56], "mat": "paint", "part": "rear_panel"},
+    {"box": [1.50, 0.58, 0.05], "at": [0, 1.36, 0.38], "rot": [-16, 0, 0], "mat": "paint2", "part": "ws_frame"},
+    {"box": [1.34, 0.44, 0.065], "at": [0, 1.36, 0.38], "rot": [-16, 0, 0], "mat": "glass", "part": "windshield"},
+    {"cyl": {"r": 0.025, "len": 0.90, "axis": "y"}, "at": [0.72, 1.35, -0.58], "mat": "paint2", "part": "rollbar_post", "mirror": true},
+    {"cyl": {"r": 0.025, "len": 1.46, "axis": "x"}, "at": [0, 1.79, -0.58], "mat": "paint2", "part": "rollbar_top"},
+    {"cyl": {"r": 0.022, "len": 0.95, "axis": "y"}, "at": [0.70, 1.32, -1.06], "rot": [30, 0, 0], "mat": "paint2", "part": "rollbar_brace", "mirror": true},
+    {"box": [0.46, 0.10, 0.44], "at": [0.38, 0.84, -0.10], "mat": "leather", "part": "seat_base", "mirror": true},
+    {"box": [0.46, 0.44, 0.08], "at": [0.38, 1.06, -0.30], "mat": "leather", "part": "seat_back", "mirror": true},
+    {"box": [1.16, 0.10, 0.42], "at": [0, 0.84, -1.05], "mat": "leather", "part": "rear_bench"},
+    {"box": [1.16, 0.40, 0.08], "at": [0, 1.04, -1.24], "mat": "leather", "part": "rear_back"},
+    {"cyl": {"r": 0.17, "len": 0.03, "axis": "z"}, "at": [-0.38, 1.12, 0.18], "rot": [28, 0, 0], "mat": "steel_dark", "part": "steering_wheel"},
+    {"box": [0.88, 0.24, 0.04], "at": [0, 0.90, 1.56], "mat": "steel_dark", "part": "grille"},
+    {"cyl": {"r": 0.085, "len": 0.06, "axis": "z"}, "at": [0.52, 0.92, 1.56], "mat": "lamp_glass", "part": "headlight", "mirror": true},
+    {"cyl": {"r": 0.045, "len": 0.06, "axis": "z"}, "at": [-0.66, 0.90, 1.42], "mat": "steel_dark", "part": "blackout_light"},
+    {"cyl": {"r": 0.34, "len": 0.18, "axis": "z"}, "at": [0.36, 0.88, -1.68], "mat": "tyre", "part": "spare_tyre"},
+    {"box": [0.17, 0.46, 0.34], "at": [-0.46, 0.92, -1.68], "mat": "paint2", "part": "jerrycan"},
+    {"cyl": {"r": 0.008, "len": 1.65, "axis": "y"}, "at": [-0.74, 1.72, -1.48], "mat": "steel_dark", "part": "antenna"}
+   ]
+  }
+ ],
+ "axles": [
+  {"name": "f", "z": 1.08, "track": "$track", "radius": "$wheel_radius", "width": "$wheel_width", "steer": 1.0, "drive": 1.0, "tread": 0.045},
+  {"name": "r", "z": -1.08, "track": "$track", "radius": "$wheel_radius", "width": "$wheel_width", "steer": 0.0, "drive": 1.0, "tread": 0.045}
+ ],
+ "clips": {},
+ "fx": {},
+ "physics": {
+  "mass_kg": "$mass_kg",
+  "size": [1.60, 1.80, 3.37],
+  "drag_cda": 2.1,
+  "rolling_resistance": 0.02,
+  "engine": {
+   "torque_curve": [[800, 95], [1800, 150], [2600, 165], [3600, 145], [4400, 90], [4800, 0]],
+   "idle_rpm": 800,
+   "inertia": 0.22,
+   "gears": [4.0, 2.5, 1.5, 1.0],
+   "reverse": 3.8,
+   "final_drive": 4.86,
+   "efficiency": 0.85
+  },
+  "tire": {"mu": 0.85, "cornering_per_load": 9.0, "long_per_load": 18.0, "relaxation_m": 0.25, "inertia": 0.9},
+  "suspension": {"frequency_hz": 1.5, "damping_ratio": 0.38, "travel_m": 0.20, "rest_length_m": 0.10, "godot_k_scale": 1.6},
+  "steering": {"max_angle_deg": 34, "rate_deg_s": 130},
+  "brakes": {"torque_nm": 5500, "bias_front": 0.6},
+  "nominal": {"top_speed_kmh": 105, "mass_note": "1032 kg empty, 1220 kg combat loaded"},
+  "sources_note": "TM 9-2320-218-10, American GI Museum: M151A2 3.37 x 1.60 x 1.80 m, wheelbase 2.16 m.",
+  "collision_box": {"size": [1.56, 1.20, 3.30], "center": [0, 0.95, 0]}
+ },
+ "datasheet": {
+  "sources": {"tm": "TM 9-2320-218-10", "museum": "https://americangimuseum.org/collections/restored-vehicles/m151a2-multi-utility-tactical-truck-1970-1978/"},
+  "values": {
+   "length_m": {"value": 3.37, "tol": 0.15, "src": "TM 9-2320-218-10"},
+   "width_m": {"value": 1.60, "tol": 0.10, "src": "TM 9-2320-218-10"},
+   "height_m": {"value": 1.80, "tol": 0.15, "src": "windshield/rollbar height"},
+   "wheels": {"value": 4, "src": "4x4"}
+  }
+ },
+ "sockets": [
+  {"name": "driver", "kind": "seat", "parent": "hull", "pos": [-0.38, 0.92, -0.10], "facing": "forward", "role": "driver"},
+  {"name": "passenger", "kind": "seat", "parent": "hull", "pos": [0.38, 0.92, -0.10], "facing": "forward", "role": "passenger"},
+  {"name": "cargo", "kind": "cargo", "parent": "hull", "pos": [0, 0.95, -1.05]},
+  {"name": "hitch", "kind": "hitch", "parent": "hull", "pos": [0, 0.46, -1.68]}
+ ]
+}

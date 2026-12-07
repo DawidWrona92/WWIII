@@ -1,0 +1,62 @@
+{
+ "id": "su_btrd_supply",
+ "extends": "su_btrd",
+ "title": "BTR-D \u2014 Supply & Logistics Carrier (USSR VDV 1985)",
+ "nodes": [
+  {
+   "name": "supply_load",
+   "parent": "hull",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.85,
+      0.42,
+      0.95
+     ],
+     "at": [
+      -0.35,
+      1.88,
+      -0.25
+     ],
+     "mat": "wood_ash_planed",
+     "part": "ammo_crate_1"
+    },
+    {
+     "box": [
+      0.75,
+      0.38,
+      0.85
+     ],
+     "at": [
+      0.42,
+      1.86,
+      -0.45
+     ],
+     "mat": "wood_ash_planed",
+     "part": "ammo_crate_2"
+    },
+    {
+     "cyl": {
+      "r": 0.24,
+      "len": 0.86,
+      "axis": "z"
+     },
+     "at": [
+      0.55,
+      1.88,
+      -1.45
+     ],
+     "mat": "paint2",
+     "part": "fuel_drum",
+     "mirror": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,365 @@
+{
+ "schema": "kuznia-pojazdow.vehicle.v1",
+ "root": "hull",
+ "godot": {
+  "mass": 15000.0,
+  "com": [
+   0.0,
+   0.8,
+   0.0
+  ],
+  "inertia": [
+   342192.49999999994,
+   319724.99999999994,
+   58188.49999999999
+  ],
+  "wheel_load_n": {
+   "wheel_f_l": 40052.66272189349,
+   "wheel_f_r": 40052.662721893495,
+   "wheel_r_l": 33522.33727810651,
+   "wheel_r_r": 33522.33727810651
+  },
+  "wheel_friction_slip": 0.8,
+  "suspension_stiffness_by_wheel": {
+   "wheel_f_l": 41.26312240019939,
+   "wheel_f_r": 41.26312240019939,
+   "wheel_r_l": 34.53543940016688,
+   "wheel_r_r": 34.53543940016688
+  },
+  "suspension_damping_by_wheel": {
+   "wheel_f_l": 2.4627112115241174,
+   "wheel_f_r": 2.4627112115241174,
+   "wheel_r_l": 2.0611822096451853,
+   "wheel_r_r": 2.0611822096451853
+  },
+  "suspension_stiffness": 37.89928090018313,
+  "suspension_travel": 0.2,
+  "suspension_max_force": 220725.0,
+  "wheel_rest_length": 0.1970664855011068,
+  "static_sag_m": 0.0970664855011068,
+  "connection_height_above_hub": 0.1,
+  "damping_relaxation": 2.261946710584651,
+  "damping_compression": 1.9226547039969535,
+  "max_steer_rad": 0.3141592653589793,
+  "collision_box": {
+   "size": [
+    3.78,
+    3.6919999999999997,
+    14.2968
+   ],
+   "center": [
+    0,
+    2.556,
+    0
+   ]
+  },
+  "lean": null
+ },
+ "id": "us_ch47c",
+ "kind": "wheeled",
+ "title": "Boeing Vertol CH-47C Chinook (US Army 101st Airborne 1985)",
+ "physics": {
+  "mass_kg": 15000,
+  "size": [
+   3.78,
+   5.68,
+   15.54
+  ],
+  "drag_cda": 4.0,
+  "rolling_resistance": 0.03,
+  "engine": {
+   "torque_curve": [
+    [
+     800,
+     100
+    ],
+    [
+     2000,
+     100
+    ],
+    [
+     3000,
+     0
+    ]
+   ],
+   "idle_rpm": 800,
+   "inertia": 1.0,
+   "gears": [
+    1.0
+   ],
+   "reverse": 1.0,
+   "final_drive": 1.0,
+   "efficiency": 0.8
+  },
+  "tire": {
+   "mu": 0.8,
+   "cornering_per_load": 6.0,
+   "long_per_load": 10.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.5
+  },
+  "suspension": {
+   "frequency_hz": 1.6,
+   "damping_ratio": 0.45,
+   "travel_m": 0.2,
+   "rest_length_m": 0.1,
+   "godot_k_scale": 1.5
+  },
+  "steering": {
+   "max_angle_deg": 18,
+   "rate_deg_s": 80
+  },
+  "brakes": {
+   "torque_nm": 12000,
+   "bias_front": 0.85
+  },
+  "nominal": {
+   "cruise_kmh": 260,
+   "mass_note": "Boeing CH-47C: fuselage 15.54m, tandem 18.29m 3-blade rotors, height 5.68m"
+  },
+  "sources_note": "Boeing CH-47C: fuselage 15.54m, tandem 18.29m 3-blade rotors, height 5.68m",
+  "collision_box": {
+   "size": [
+    3.78,
+    3.6919999999999997,
+    14.2968
+   ],
+   "center": [
+    0,
+    2.556,
+    0
+   ]
+  }
+ },
+ "params": {},
+ "datasheet": {
+  "sources": {
+   "museum": "https://www.combatairmuseum.org/aircraft/boeingchinook.html"
+  },
+  "values": {
+   "length_m": {
+    "value": 15.54,
+    "tol": 0.5,
+    "of_node": "hull"
+   },
+   "height_m": {
+    "value": 5.68,
+    "tol": 0.35
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "pilot",
+   "parent": "hull",
+   "pos": [
+    0.55,
+    2.0,
+    6.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world_pos": [
+    0.55,
+    2.0,
+    6.2
+   ],
+   "kind": "seat",
+   "facing": "forward",
+   "role": "pilot"
+  },
+  {
+   "name": "cargo",
+   "parent": "hull",
+   "pos": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world_pos": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "kind": "cargo"
+  },
+  {
+   "name": "sling",
+   "parent": "hull",
+   "pos": [
+    0.0,
+    0.9,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world_pos": [
+    0.0,
+    0.9,
+    0.0
+   ],
+   "kind": "hitch"
+  }
+ ],
+ "wheels": [
+  {
+   "name": "wheel_f_l",
+   "hub": "hub_f_l",
+   "pos": [
+    1.6,
+    0.38,
+    3.85
+   ],
+   "radius": 0.38,
+   "width": 0.34,
+   "steer": 0.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_f_r",
+   "hub": "hub_f_r",
+   "pos": [
+    -1.6,
+    0.38,
+    3.85
+   ],
+   "radius": 0.38,
+   "width": 0.34,
+   "steer": 0.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  },
+  {
+   "name": "wheel_r_l",
+   "hub": "hub_r_l",
+   "pos": [
+    1.68,
+    0.34,
+    -4.6
+   ],
+   "radius": 0.34,
+   "width": 0.24,
+   "steer": 1.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_r_r",
+   "hub": "hub_r_r",
+   "pos": [
+    -1.68,
+    0.34,
+    -4.6
+   ],
+   "radius": 0.34,
+   "width": 0.24,
+   "steer": 1.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  }
+ ],
+ "tracks": [],
+ "clips": {
+  "rotor_spin": {
+   "duration": 0.28,
+   "loop": true,
+   "events": []
+  }
+ },
+ "fx": {},
+ "nodes": [
+  {
+   "name": "rotor_front",
+   "parent": "hull",
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle"
+  },
+  {
+   "name": "rotor_rear",
+   "parent": "hull",
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle"
+  },
+  {
+   "name": "wheel_f_l",
+   "parent": "hub_f_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_f_r",
+   "parent": "hub_f_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "hub_r_l",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_r_l",
+   "parent": "hub_r_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "hub_r_r",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_r_r",
+   "parent": "hub_r_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  }
+ ],
+ "glb": "us_ch47c.glb"
+}

@@ -1,0 +1,19 @@
+{
+ "id": "alpen_vdv_afghanka",
+ "source": "Soviet VDV M81/Afghanka field cotton uniform (1985): weathered olive-khaki with subtle weave and panel seams.",
+ "family": "textile",
+ "frame": "wall",
+ "cloth": true,
+ "ramps": [
+  [[72, 66, 46], [96, 88, 62], [122, 112, 78], [140, 129, 92], [164, 152, 114]]
+ ],
+ "layers": [
+  {"id": "field-wear", "primitive": "blotches", "size": 0.28, "coverage": 0.18, "tone": 1},
+  {"id": "panel-seams", "primitive": "cloth-seams", "size": 0.20, "coverage": 0.28, "tone": 1}
+ ],
+ "surface": {
+  "roughness": 0.90,
+  "metallic": 0.0,
+  "pattern_scale_m": 0.03
+ }
+}

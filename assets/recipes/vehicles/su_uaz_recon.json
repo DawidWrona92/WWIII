@@ -1,0 +1,61 @@
+{
+ "id": "su_uaz_recon",
+ "extends": "su_uaz",
+ "title": "UAZ-469 \u2014 Reconnaissance Transport (USSR VDV 1985)",
+ "nodes": [
+  {
+   "name": "recon_kit",
+   "parent": "body",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      1.36,
+      0.14,
+      1.45
+     ],
+     "at": [
+      0,
+      2.04,
+      -0.55
+     ],
+     "mat": "steel_dark",
+     "part": "roof_rack"
+    },
+    {
+     "box": [
+      0.36,
+      0.22,
+      0.42
+     ],
+     "at": [
+      0.32,
+      2.18,
+      -0.65
+     ],
+     "mat": "paint2",
+     "part": "recon_case"
+    },
+    {
+     "cyl": {
+      "r": 0.008,
+      "len": 1.85,
+      "axis": "y"
+     },
+     "at": [
+      -0.82,
+      2.22,
+      -1.55
+     ],
+     "mat": "steel_dark",
+     "part": "recon_whip"
+    }
+   ]
+  }
+ ]
+}

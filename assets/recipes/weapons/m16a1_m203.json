@@ -1,0 +1,898 @@
+{
+ "id": "m16a1_m203",
+ "description": "M16A1 z podlufowym granatnikiem 40 mm M203 (101st Airborne, 1985).",
+ "item_scale": 1.0,
+ "armed": true,
+ "hand_kind": {
+  "primary": {
+   "kind": "pistol",
+   "index": "trigger"
+  },
+  "support": {
+   "kind": "support_under",
+   "socket": "handguard"
+  }
+ },
+ "parts": [
+  {
+   "id": "receiver",
+   "part": {
+    "description": "M16A1 forged aluminum upper/lower receiver, integral carry handle, pistol grip, trigger guard",
+    "sockets": {
+     "grip": {
+      "at": [
+       0,
+       -0.088,
+       0.025
+      ],
+      "rotation_deg": [
+       68,
+       180,
+       0
+      ]
+     },
+     "handguard": {
+      "at": [
+       0,
+       -0.008,
+       0.37
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "fore": {
+      "at": [
+       0,
+       -0.02,
+       0.3
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "magazine_well": {
+      "at": [
+       0,
+       -0.036,
+       0.165
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       0
+      ]
+     },
+     "stock_mount": {
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     "barrel_mount": {
+      "at": [
+       0,
+       0.014,
+       0.235
+      ]
+     },
+     "rail_top": {
+      "at": [
+       0,
+       0.072,
+       0.11
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "lower",
+      "shape": "profile",
+      "polygon": [
+       [
+        0,
+        -0.024
+       ],
+       [
+        0.225,
+        -0.024
+       ],
+       [
+        0.225,
+        0.004
+       ],
+       [
+        0,
+        0.004
+       ]
+      ],
+      "thickness": 0.03,
+      "material": "steel_dark:36393b",
+      "bevel": 0.003
+     },
+     {
+      "id": "upper",
+      "shape": "profile",
+      "polygon": [
+       [
+        0,
+        0.004
+       ],
+       [
+        0.235,
+        0.004
+       ],
+       [
+        0.235,
+        0.036
+       ],
+       [
+        0,
+        0.036
+       ]
+      ],
+      "thickness": 0.03,
+      "material": "steel_dark:36393b",
+      "bevel": 0.005
+     },
+     {
+      "id": "magwell",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.14,
+        -0.044
+       ],
+       [
+        0.222,
+        -0.044
+       ],
+       [
+        0.222,
+        -0.016
+       ],
+       [
+        0.14,
+        -0.016
+       ]
+      ],
+      "thickness": 0.034,
+      "material": "steel_dark:36393b",
+      "bevel": 0.003
+     },
+     {
+      "id": "carry_front",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.188,
+        0.034
+       ],
+       [
+        0.214,
+        0.034
+       ],
+       [
+        0.204,
+        0.074
+       ],
+       [
+        0.184,
+        0.074
+       ]
+      ],
+      "thickness": 0.02,
+      "material": "steel_dark:36393b",
+      "bevel": 0.002
+     },
+     {
+      "id": "carry_rear",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.018,
+        0.034
+       ],
+       [
+        0.056,
+        0.034
+       ],
+       [
+        0.052,
+        0.074
+       ],
+       [
+        0.022,
+        0.074
+       ]
+      ],
+      "thickness": 0.022,
+      "material": "steel_dark:36393b",
+      "bevel": 0.002
+     },
+     {
+      "id": "carry_top",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.02,
+        0.062
+       ],
+       [
+        0.206,
+        0.062
+       ],
+       [
+        0.206,
+        0.076
+       ],
+       [
+        0.02,
+        0.076
+       ]
+      ],
+      "thickness": 0.02,
+      "material": "steel_dark:36393b",
+      "bevel": 0.002
+     },
+     {
+      "id": "grip",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.014,
+        -0.022
+       ],
+       [
+        0.074,
+        -0.022
+       ],
+       [
+        0.056,
+        -0.088
+       ],
+       [
+        0.044,
+        -0.13
+       ],
+       [
+        0.008,
+        -0.13
+       ],
+       [
+        0.002,
+        -0.118
+       ],
+       [
+        0.014,
+        -0.06
+       ]
+      ],
+      "thickness": 0.029,
+      "material": "rubber:242626",
+      "bevel": 0.007,
+      "bevel_segments": 3
+     },
+     {
+      "id": "guard_a",
+      "shape": "rod",
+      "from": [
+       0,
+       -0.022,
+       0.082
+      ],
+      "to": [
+       0,
+       -0.05,
+       0.088
+      ],
+      "radius": 0.003,
+      "material": "steel_dark:36393b",
+      "segments": 6
+     },
+     {
+      "id": "guard_b",
+      "shape": "rod",
+      "from": [
+       0,
+       -0.05,
+       0.088
+      ],
+      "to": [
+       0,
+       -0.05,
+       0.142
+      ],
+      "radius": 0.003,
+      "material": "steel_dark:36393b",
+      "segments": 6
+     },
+     {
+      "id": "trigger",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.098,
+        -0.022
+       ],
+       [
+        0.106,
+        -0.022
+       ],
+       [
+        0.102,
+        -0.042
+       ],
+       [
+        0.095,
+        -0.044
+       ]
+      ],
+      "thickness": 0.006,
+      "material": "steel_dark:242626"
+     },
+     {
+      "id": "charging",
+      "shape": "box",
+      "center": [
+       0,
+       0.032,
+       -0.006
+      ],
+      "size": [
+       0.036,
+       0.01,
+       0.014
+      ],
+      "material": "steel_dark:2a2d2e"
+     }
+    ]
+   }
+  },
+  {
+   "id": "stock",
+   "attach": {
+    "to": "receiver.stock_mount",
+    "with": "mount"
+   },
+   "part": {
+    "description": "M16A1 fixed black polymer buttstock (255 mm)",
+    "sockets": {
+     "mount": {
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     "butt": {
+      "at": [
+       0,
+       -0.036,
+       -0.255
+      ]
+     },
+     "cheek": {
+      "at": [
+       0,
+       0.028,
+       -0.12
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "buttstock",
+      "shape": "profile",
+      "polygon": [
+       [
+        -0.255,
+        -0.096
+       ],
+       [
+        0.0,
+        -0.022
+       ],
+       [
+        0.0,
+        0.032
+       ],
+       [
+        -0.255,
+        0.032
+       ]
+      ],
+      "thickness": 0.036,
+      "material": "rubber:222424",
+      "bevel": 0.006,
+      "bevel_segments": 3
+     },
+     {
+      "id": "buttplate",
+      "shape": "profile",
+      "polygon": [
+       [
+        -0.262,
+        -0.098
+       ],
+       [
+        -0.252,
+        -0.098
+       ],
+       [
+        -0.252,
+        0.033
+       ],
+       [
+        -0.262,
+        0.033
+       ]
+      ],
+      "thickness": 0.038,
+      "material": "rubber:1a1c1c",
+      "bevel": 0.003
+     }
+    ]
+   }
+  },
+  {
+   "id": "magazine",
+   "attach": {
+    "to": "receiver.magazine_well",
+    "with": "mount"
+   },
+   "part": {
+    "description": "30-round 5.56x45 STANAG aluminum curved magazine",
+    "sockets": {
+     "mount": {
+      "at": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "mag",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.062,
+        0.0
+       ],
+       [
+        0.07,
+        -0.065
+       ],
+       [
+        0.088,
+        -0.145
+       ],
+       [
+        0.028,
+        -0.162
+       ],
+       [
+        0.01,
+        -0.07
+       ]
+      ],
+      "thickness": 0.023,
+      "material": "steel_dark:4f5452",
+      "bevel": 0.003
+     }
+    ]
+   }
+  },
+  {
+   "id": "barrel",
+   "attach": {
+    "to": "receiver.barrel_mount",
+    "with": "mount"
+   },
+   "part": {
+    "description": "508 mm M16A1 barrel, triangular handguard, A-frame front sight post, birdcage flash hider",
+    "sockets": {
+     "mount": {
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     "muzzle": {
+      "at": [
+       0,
+       0,
+       0.496
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "slipring",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.02,
+        0
+       ],
+       [
+        0.022,
+        0.018
+       ],
+       [
+        0,
+        0.018
+       ]
+      ],
+      "material": "steel_dark:36393b",
+      "segments": 12
+     },
+     {
+      "id": "hg_tri",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.018,
+        -0.028
+       ],
+       [
+        0.305,
+        -0.018
+       ],
+       [
+        0.305,
+        0.022
+       ],
+       [
+        0.018,
+        0.026
+       ]
+      ],
+      "thickness": 0.044,
+      "material": "rubber:232525",
+      "bevel": 0.009,
+      "bevel_segments": 3
+     },
+     {
+      "id": "barrel_tube",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        0.0
+       ],
+       [
+        0.009,
+        0.0
+       ],
+       [
+        0.009,
+        0.32
+       ],
+       [
+        0.008,
+        0.34
+       ],
+       [
+        0.008,
+        0.452
+       ],
+       [
+        0,
+        0.452
+       ]
+      ],
+      "material": "steel_dark:2c2f30",
+      "segments": 12
+     },
+     {
+      "id": "birdcage",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        0.45
+       ],
+       [
+        0.0105,
+        0.45
+       ],
+       [
+        0.011,
+        0.494
+       ],
+       [
+        0.0095,
+        0.496
+       ],
+       [
+        0,
+        0.496
+       ]
+      ],
+      "material": "steel_dark:252829",
+      "segments": 14
+     },
+     {
+      "id": "fsb_aframe",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.312,
+        -0.014
+       ],
+       [
+        0.365,
+        -0.014
+       ],
+       [
+        0.352,
+        0.066
+       ],
+       [
+        0.33,
+        0.066
+       ]
+      ],
+      "thickness": 0.018,
+      "material": "steel_dark:2e3133",
+      "bevel": 0.002
+     },
+     {
+      "id": "bayonet_lug",
+      "shape": "box",
+      "center": [
+       0,
+       -0.018,
+       0.352
+      ],
+      "size": [
+       0.012,
+       0.014,
+       0.022
+      ],
+      "material": "steel_dark:2e3133"
+     },
+     {
+      "id": "m203_tube",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        0.03
+       ],
+       [
+        0.025,
+        0.03
+       ],
+       [
+        0.025,
+        0.34
+       ],
+       [
+        0,
+        0.34
+       ]
+      ],
+      "material": "steel_dark:2b2e2f",
+      "segments": 12,
+      "center": [
+       0,
+       -0.042,
+       0
+      ]
+     },
+     {
+      "id": "m203_breech",
+      "shape": "box",
+      "center": [
+       0,
+       -0.036,
+       0.05
+      ],
+      "size": [
+       0.044,
+       0.046,
+       0.08
+      ],
+      "material": "steel_dark:36393b"
+     }
+    ]
+   }
+  },
+  {
+   "id": "optic",
+   "attach": {
+    "to": "receiver.rail_top",
+    "with": "mount"
+   },
+   "part": {
+    "description": "M16A1 rear aperture peep sight inside carry handle",
+    "sockets": {
+     "mount": {
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     "eye": {
+      "at": [
+       0,
+       0.006,
+       -0.07
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "peep",
+      "shape": "box",
+      "center": [
+       0,
+       0.0,
+       -0.065
+      ],
+      "size": [
+       0.014,
+       0.012,
+       0.012
+      ],
+      "material": "steel_dark:2a2d2e"
+     }
+    ]
+   }
+  }
+ ],
+ "sockets": {
+  "grip": "receiver.grip",
+  "fore": "receiver.fore",
+  "handguard": "receiver.handguard",
+  "muzzle": "barrel.muzzle",
+  "butt": "stock.butt",
+  "cheek": "stock.cheek",
+  "eye": "optic.eye"
+ },
+ "mount": {
+  "butt": "butt",
+  "cheek": "cheek",
+  "eye": "eye",
+  "muzzle": "muzzle"
+ },
+ "primary": {
+  "socket": "grip"
+ },
+ "support": {
+  "socket": "fore"
+ },
+ "pose": {
+  "mount": "low_ready",
+  "r": {
+   "pole": [
+    -0.25,
+    -1,
+    -0.1
+   ],
+   "support_pole": [
+    0.2,
+    -1,
+    0.05
+   ]
+  }
+ },
+ "profiles": {
+  "run": {
+   "keys": [
+    {
+     "mount": "low_ready",
+     "pitch_deg": -12,
+     "twist_deg": 30,
+     "stagger_m": 0,
+     "width_m": 0,
+     "time": 0.0
+    }
+   ]
+  }
+ },
+ "clips": {
+  "low_ready": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "low_ready",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "aim": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "shoot": {
+   "base": "idle",
+   "loop": false,
+   "events": [
+    {
+     "time": 0.08333333333333333,
+     "name": "shoot"
+    },
+    {
+     "time": 0.08333333333333333,
+     "name": "recoil"
+    }
+   ],
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "pitch_deg": 2.5,
+     "lean_deg": -1.5,
+     "twist_deg": 38,
+     "time": 0.08333333333333334
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.3333333333333333
+    }
+   ],
+   "duration": 0.4166666666666667,
+   "motion_end": 0.3333333333333333,
+   "default_frames": 5
+  }
+ },
+ "carry": {
+  "slot": "back",
+  "socket": "grip",
+  "layer": "over_cloak",
+  "alternatives": [
+   "back_outer"
+  ]
+ },
+ "rest": {
+  "ground": "butt",
+  "top": "muzzle",
+  "front": [
+   0,
+   -1,
+   0
+  ]
+ }
+}

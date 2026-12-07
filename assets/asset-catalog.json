@@ -1,0 +1,757 @@
+{
+  "schema": "alpenfront1985.assets.v1",
+  "sourceCatalog": "simulation/design/unit-catalog-aw06.json",
+  "cardCount": 50,
+  "entries": [
+    {
+      "id": "us_rifle",
+      "label": "Rifle Squad (M16A1)",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "infantry",
+      "headcount": 9,
+      "assetCategory": "character",
+      "recipe": "us_rifle",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m16a1",
+        "m16a1_m203"
+      ],
+      "glb": "assets/out/characters/us_rifle.glb",
+      "qc": "assets/out/characters/us_rifle_qc_views.png"
+    },
+    {
+      "id": "us_scout",
+      "label": "Scout Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "infantry",
+      "headcount": 4,
+      "assetCategory": "character",
+      "recipe": "us_scout",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m16a1"
+      ],
+      "glb": "assets/out/characters/us_scout.glb",
+      "qc": "assets/out/characters/us_scout_qc_views.png"
+    },
+    {
+      "id": "us_assault",
+      "label": "Reinforced Rifle Detachment",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "infantry",
+      "headcount": 8,
+      "assetCategory": "character",
+      "recipe": "us_assault",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m16a1_m203",
+        "m60"
+      ],
+      "glb": "assets/out/characters/us_assault.glb",
+      "qc": "assets/out/characters/us_assault_qc_views.png"
+    },
+    {
+      "id": "us_mg",
+      "label": "M60 Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "team",
+      "headcount": 3,
+      "assetCategory": "character",
+      "recipe": "us_mg",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m60"
+      ],
+      "glb": "assets/out/characters/us_mg.glb",
+      "qc": "assets/out/characters/us_mg_qc_views.png"
+    },
+    {
+      "id": "us_sniper",
+      "label": "M21 Marksman Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "team",
+      "headcount": 2,
+      "assetCategory": "character",
+      "recipe": "us_sniper",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m21"
+      ],
+      "glb": "assets/out/characters/us_sniper.glb",
+      "qc": "assets/out/characters/us_sniper_qc_views.png"
+    },
+    {
+      "id": "us_dragon",
+      "label": "Dragon Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "team",
+      "headcount": 3,
+      "assetCategory": "character",
+      "recipe": "us_dragon",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m47_dragon"
+      ],
+      "glb": "assets/out/characters/us_dragon.glb",
+      "qc": "assets/out/characters/us_dragon_qc_views.png"
+    },
+    {
+      "id": "us_tow",
+      "label": "TOW Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "team",
+      "headcount": 3,
+      "assetCategory": "character",
+      "recipe": "us_tow",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "bgm71_tow"
+      ],
+      "glb": "assets/out/characters/us_tow.glb",
+      "qc": "assets/out/characters/us_tow_qc_views.png"
+    },
+    {
+      "id": "us_aa",
+      "label": "Stinger Basic Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "team",
+      "headcount": 2,
+      "assetCategory": "character",
+      "recipe": "us_aa",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "fim92_stinger"
+      ],
+      "glb": "assets/out/characters/us_aa.glb",
+      "qc": "assets/out/characters/us_aa_qc_views.png"
+    },
+    {
+      "id": "us_mortar",
+      "label": "M224 Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "team",
+      "headcount": 4,
+      "assetCategory": "character",
+      "recipe": "us_mortar",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m224_mortar"
+      ],
+      "glb": "assets/out/characters/us_mortar.glb",
+      "qc": "assets/out/characters/us_mortar_qc_views.png"
+    },
+    {
+      "id": "us_engineer",
+      "label": "Engineer Detachment",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "infantry",
+      "headcount": 5,
+      "assetCategory": "character",
+      "recipe": "us_engineer",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m16a1"
+      ],
+      "glb": "assets/out/characters/us_engineer.glb",
+      "qc": "assets/out/characters/us_engineer_qc_views.png"
+    },
+    {
+      "id": "us_medic",
+      "label": "Aid Team",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "infantry",
+      "headcount": 3,
+      "assetCategory": "character",
+      "recipe": "us_medic",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m16a1"
+      ],
+      "glb": "assets/out/characters/us_medic.glb",
+      "qc": "assets/out/characters/us_medic_qc_views.png"
+    },
+    {
+      "id": "us_cmd",
+      "label": "Command Group",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "infantry",
+      "headcount": 4,
+      "assetCategory": "character",
+      "recipe": "us_cmd",
+      "baseAsset": "us_rifle",
+      "weapons": [
+        "m16a1"
+      ],
+      "glb": "assets/out/characters/us_cmd.glb",
+      "qc": "assets/out/characters/us_cmd_qc_views.png"
+    },
+    {
+      "id": "us_art",
+      "label": "M102 Battery Element",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "towed",
+      "headcount": 6,
+      "assetCategory": "vehicle",
+      "recipe": "us_art",
+      "baseAsset": "us_art",
+      "weapons": [],
+      "glb": "assets/out/vehicles/us_art.glb",
+      "qc": "assets/out/vehicles/us_art_qc_views.png"
+    },
+    {
+      "id": "us_m151",
+      "label": "M151A2 MUTT",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "vehicle",
+      "headcount": 2,
+      "assetCategory": "vehicle",
+      "recipe": "us_m151",
+      "baseAsset": "us_m151",
+      "weapons": [],
+      "glb": "assets/out/vehicles/us_m151.glb",
+      "qc": "assets/out/vehicles/us_m151_qc_views.png"
+    },
+    {
+      "id": "us_m35",
+      "label": "M35A2 cargo truck",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "vehicle",
+      "headcount": 2,
+      "assetCategory": "vehicle",
+      "recipe": "us_m35",
+      "baseAsset": "us_m35",
+      "weapons": [],
+      "glb": "assets/out/vehicles/us_m35.glb",
+      "qc": "assets/out/vehicles/us_m35_qc_views.png"
+    },
+    {
+      "id": "us_m35_service",
+      "label": "M35A2 — maintenance / service load",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "vehicle",
+      "headcount": 3,
+      "assetCategory": "vehicle",
+      "recipe": "us_m35_service",
+      "baseAsset": "us_m35",
+      "weapons": [],
+      "glb": "assets/out/vehicles/us_m35_service.glb",
+      "qc": "assets/out/vehicles/us_m35_service_qc_views.png"
+    },
+    {
+      "id": "us_m35_c2",
+      "label": "M35A2 — command transport",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "vehicle",
+      "headcount": 4,
+      "assetCategory": "vehicle",
+      "recipe": "us_m35_c2",
+      "baseAsset": "us_m35",
+      "weapons": [],
+      "glb": "assets/out/vehicles/us_m35_c2.glb",
+      "qc": "assets/out/vehicles/us_m35_c2_qc_views.png"
+    },
+    {
+      "id": "us_uh60",
+      "label": "UH-60A Black Hawk",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "air",
+      "headcount": 3,
+      "assetCategory": "air",
+      "recipe": "us_uh60",
+      "baseAsset": "us_uh60",
+      "weapons": [],
+      "glb": "assets/out/air/us_uh60.glb",
+      "qc": "assets/out/air/us_uh60_qc_views.png"
+    },
+    {
+      "id": "us_uh60_c2",
+      "label": "UH-60A — C2 mission",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "air",
+      "headcount": 5,
+      "assetCategory": "air",
+      "recipe": "us_uh60_c2",
+      "baseAsset": "us_uh60",
+      "weapons": [],
+      "glb": "assets/out/air/us_uh60_c2.glb",
+      "qc": "assets/out/air/us_uh60_c2_qc_views.png"
+    },
+    {
+      "id": "us_uh60_med",
+      "label": "UH-60A — MEDEVAC mission",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "air",
+      "headcount": 4,
+      "assetCategory": "air",
+      "recipe": "us_uh60_med",
+      "baseAsset": "us_uh60",
+      "weapons": [],
+      "glb": "assets/out/air/us_uh60_med.glb",
+      "qc": "assets/out/air/us_uh60_med_qc_views.png"
+    },
+    {
+      "id": "us_ch47c",
+      "label": "CH-47C Chinook",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "air",
+      "headcount": 4,
+      "assetCategory": "air",
+      "recipe": "us_ch47c",
+      "baseAsset": "us_ch47c",
+      "weapons": [],
+      "glb": "assets/out/air/us_ch47c.glb",
+      "qc": "assets/out/air/us_ch47c_qc_views.png"
+    },
+    {
+      "id": "us_ah1s",
+      "label": "AH-1S Cobra",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "air",
+      "headcount": 2,
+      "assetCategory": "air",
+      "recipe": "us_ah1s",
+      "baseAsset": "us_ah1s",
+      "weapons": [],
+      "glb": "assets/out/air/us_ah1s.glb",
+      "qc": "assets/out/air/us_ah1s_qc_views.png"
+    },
+    {
+      "id": "us_oh58a",
+      "label": "OH-58A Kiowa",
+      "faction": "USA",
+      "origin": "US101",
+      "kind": "air",
+      "headcount": 2,
+      "assetCategory": "air",
+      "recipe": "us_oh58a",
+      "baseAsset": "us_oh58a",
+      "weapons": [],
+      "glb": "assets/out/air/us_oh58a.glb",
+      "qc": "assets/out/air/us_oh58a_qc_views.png"
+    },
+    {
+      "id": "vdv_rifle",
+      "label": "Desantniki",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "infantry",
+      "headcount": 6,
+      "assetCategory": "character",
+      "recipe": "vdv_rifle",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "aks74",
+        "rpk74"
+      ],
+      "glb": "assets/out/characters/vdv_rifle.glb",
+      "qc": "assets/out/characters/vdv_rifle_qc_views.png"
+    },
+    {
+      "id": "vdv_scout",
+      "label": "Razvedka",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "infantry",
+      "headcount": 4,
+      "assetCategory": "character",
+      "recipe": "vdv_scout",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "aks74"
+      ],
+      "glb": "assets/out/characters/vdv_scout.glb",
+      "qc": "assets/out/characters/vdv_scout_qc_views.png"
+    },
+    {
+      "id": "vdv_assault",
+      "label": "Reinforced Desantniki Detachment",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "infantry",
+      "headcount": 7,
+      "assetCategory": "character",
+      "recipe": "vdv_assault",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "aks74",
+        "rpk74"
+      ],
+      "glb": "assets/out/characters/vdv_assault.glb",
+      "qc": "assets/out/characters/vdv_assault_qc_views.png"
+    },
+    {
+      "id": "vdv_mg",
+      "label": "PKM Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "team",
+      "headcount": 3,
+      "assetCategory": "character",
+      "recipe": "vdv_mg",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "pkm"
+      ],
+      "glb": "assets/out/characters/vdv_mg.glb",
+      "qc": "assets/out/characters/vdv_mg_qc_views.png"
+    },
+    {
+      "id": "vdv_sniper",
+      "label": "SVD Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "team",
+      "headcount": 2,
+      "assetCategory": "character",
+      "recipe": "vdv_sniper",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "svd"
+      ],
+      "glb": "assets/out/characters/vdv_sniper.glb",
+      "qc": "assets/out/characters/vdv_sniper_qc_views.png"
+    },
+    {
+      "id": "vdv_fagot",
+      "label": "Fagot Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "team",
+      "headcount": 3,
+      "assetCategory": "character",
+      "recipe": "vdv_fagot",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "fagot_9k111"
+      ],
+      "glb": "assets/out/characters/vdv_fagot.glb",
+      "qc": "assets/out/characters/vdv_fagot_qc_views.png"
+    },
+    {
+      "id": "vdv_aa",
+      "label": "Strela-3 Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "team",
+      "headcount": 2,
+      "assetCategory": "character",
+      "recipe": "vdv_aa",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "strela3_9k34"
+      ],
+      "glb": "assets/out/characters/vdv_aa.glb",
+      "qc": "assets/out/characters/vdv_aa_qc_views.png"
+    },
+    {
+      "id": "vdv_mortar",
+      "label": "82 mm Mortar Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "team",
+      "headcount": 4,
+      "assetCategory": "character",
+      "recipe": "vdv_mortar",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "podnos_2b14"
+      ],
+      "glb": "assets/out/characters/vdv_mortar.glb",
+      "qc": "assets/out/characters/vdv_mortar_qc_views.png"
+    },
+    {
+      "id": "vdv_engineer",
+      "label": "Sapper Detachment",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "infantry",
+      "headcount": 5,
+      "assetCategory": "character",
+      "recipe": "vdv_engineer",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "aks74"
+      ],
+      "glb": "assets/out/characters/vdv_engineer.glb",
+      "qc": "assets/out/characters/vdv_engineer_qc_views.png"
+    },
+    {
+      "id": "vdv_medic",
+      "label": "Medical Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "infantry",
+      "headcount": 3,
+      "assetCategory": "character",
+      "recipe": "vdv_medic",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "aks74"
+      ],
+      "glb": "assets/out/characters/vdv_medic.glb",
+      "qc": "assets/out/characters/vdv_medic_qc_views.png"
+    },
+    {
+      "id": "vdv_cmd",
+      "label": "Command Group",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "infantry",
+      "headcount": 4,
+      "assetCategory": "character",
+      "recipe": "vdv_cmd",
+      "baseAsset": "vdv_rifle",
+      "weapons": [
+        "aks74"
+      ],
+      "glb": "assets/out/characters/vdv_cmd.glb",
+      "qc": "assets/out/characters/vdv_cmd_qc_views.png"
+    },
+    {
+      "id": "vdv_zu",
+      "label": "ZU-23-2 Team",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "towed",
+      "headcount": 4,
+      "assetCategory": "vehicle",
+      "recipe": "vdv_zu",
+      "baseAsset": "vdv_zu",
+      "weapons": [],
+      "glb": "assets/out/vehicles/vdv_zu.glb",
+      "qc": "assets/out/vehicles/vdv_zu_qc_views.png"
+    },
+    {
+      "id": "vdv_d30",
+      "label": "D-30",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "towed",
+      "headcount": 6,
+      "assetCategory": "vehicle",
+      "recipe": "vdv_d30",
+      "baseAsset": "vdv_d30",
+      "weapons": [],
+      "glb": "assets/out/vehicles/vdv_d30.glb",
+      "qc": "assets/out/vehicles/vdv_d30_qc_views.png"
+    },
+    {
+      "id": "su_uaz",
+      "label": "UAZ-469",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 2,
+      "assetCategory": "vehicle",
+      "recipe": "su_uaz",
+      "baseAsset": "uaz",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_uaz.glb",
+      "qc": "assets/out/vehicles/su_uaz_qc_views.png"
+    },
+    {
+      "id": "su_uaz_recon",
+      "label": "UAZ-469 — reconnaissance transport",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 3,
+      "assetCategory": "vehicle",
+      "recipe": "su_uaz_recon",
+      "baseAsset": "su_uaz",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_uaz_recon.glb",
+      "qc": "assets/out/vehicles/su_uaz_recon_qc_views.png"
+    },
+    {
+      "id": "su_uaz_c2",
+      "label": "UAZ-469 — command transport",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 3,
+      "assetCategory": "vehicle",
+      "recipe": "su_uaz_c2",
+      "baseAsset": "su_uaz",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_uaz_c2.glb",
+      "qc": "assets/out/vehicles/su_uaz_c2_qc_views.png"
+    },
+    {
+      "id": "su_uaz_med",
+      "label": "UAZ-452A ambulance",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 2,
+      "assetCategory": "vehicle",
+      "recipe": "su_uaz_med",
+      "baseAsset": "su_uaz_med",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_uaz_med.glb",
+      "qc": "assets/out/vehicles/su_uaz_med_qc_views.png"
+    },
+    {
+      "id": "su_gaz",
+      "label": "GAZ-66 (older family; reference -01)",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 2,
+      "assetCategory": "vehicle",
+      "recipe": "su_gaz",
+      "baseAsset": "su_gaz",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_gaz.glb",
+      "qc": "assets/out/vehicles/su_gaz_qc_views.png"
+    },
+    {
+      "id": "su_gaz_service",
+      "label": "GAZ-66 — technical support load",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 3,
+      "assetCategory": "vehicle",
+      "recipe": "su_gaz_service",
+      "baseAsset": "su_gaz",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_gaz_service.glb",
+      "qc": "assets/out/vehicles/su_gaz_service_qc_views.png"
+    },
+    {
+      "id": "su_gaz_c2",
+      "label": "GAZ-66 — command / service transport",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 4,
+      "assetCategory": "vehicle",
+      "recipe": "su_gaz_c2",
+      "baseAsset": "su_gaz",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_gaz_c2.glb",
+      "qc": "assets/out/vehicles/su_gaz_c2_qc_views.png"
+    },
+    {
+      "id": "su_bmd1",
+      "label": "BMD-1",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 3,
+      "assetCategory": "vehicle",
+      "recipe": "su_bmd1",
+      "baseAsset": "su_bmd1",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_bmd1.glb",
+      "qc": "assets/out/vehicles/su_bmd1_qc_views.png"
+    },
+    {
+      "id": "su_bmd1k",
+      "label": "BMD-1K",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 6,
+      "assetCategory": "vehicle",
+      "recipe": "su_bmd1k",
+      "baseAsset": "su_bmd1",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_bmd1k.glb",
+      "qc": "assets/out/vehicles/su_bmd1k_qc_views.png"
+    },
+    {
+      "id": "su_btrd",
+      "label": "BTR-D",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 3,
+      "assetCategory": "vehicle",
+      "recipe": "su_btrd",
+      "baseAsset": "su_btrd",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_btrd.glb",
+      "qc": "assets/out/vehicles/su_btrd_qc_views.png"
+    },
+    {
+      "id": "su_btrd_supply",
+      "label": "BTR-D — supply load",
+      "faction": "USSR",
+      "origin": "SU106",
+      "kind": "vehicle",
+      "headcount": 3,
+      "assetCategory": "vehicle",
+      "recipe": "su_btrd_supply",
+      "baseAsset": "su_btrd",
+      "weapons": [],
+      "glb": "assets/out/vehicles/su_btrd_supply.glb",
+      "qc": "assets/out/vehicles/su_btrd_supply_qc_views.png"
+    },
+    {
+      "id": "su_mi8",
+      "label": "Mi-8T",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "kind": "air",
+      "headcount": 3,
+      "assetCategory": "air",
+      "recipe": "su_mi8",
+      "baseAsset": "su_mi8",
+      "weapons": [],
+      "glb": "assets/out/air/su_mi8.glb",
+      "qc": "assets/out/air/su_mi8_qc_views.png"
+    },
+    {
+      "id": "su_mi8_med",
+      "label": "Mi-8T — medical transport mission",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "kind": "air",
+      "headcount": 4,
+      "assetCategory": "air",
+      "recipe": "su_mi8_med",
+      "baseAsset": "su_mi8",
+      "weapons": [],
+      "glb": "assets/out/air/su_mi8_med.glb",
+      "qc": "assets/out/air/su_mi8_med_qc_views.png"
+    },
+    {
+      "id": "su_mi24",
+      "label": "Mi-24D",
+      "faction": "USSR",
+      "origin": "SUATT",
+      "kind": "air",
+      "headcount": 3,
+      "assetCategory": "air",
+      "recipe": "su_mi24",
+      "baseAsset": "su_mi24",
+      "weapons": [],
+      "glb": "assets/out/air/su_mi24.glb",
+      "qc": "assets/out/air/su_mi24_qc_views.png"
+    }
+  ]
+}

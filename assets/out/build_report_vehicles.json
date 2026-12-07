@@ -1,0 +1,150 @@
+[
+  {
+    "id": "us_art",
+    "status": "skipped"
+  },
+  {
+    "id": "us_m151",
+    "status": "skipped"
+  },
+  {
+    "id": "us_m35",
+    "status": "skipped"
+  },
+  {
+    "id": "us_m35_service",
+    "status": "skipped"
+  },
+  {
+    "id": "us_m35_c2",
+    "status": "skipped"
+  },
+  {
+    "id": "us_uh60",
+    "status": "skipped"
+  },
+  {
+    "id": "us_uh60_c2",
+    "status": "skipped"
+  },
+  {
+    "id": "us_uh60_med",
+    "status": "skipped"
+  },
+  {
+    "id": "us_ch47c",
+    "status": "skipped"
+  },
+  {
+    "id": "us_ah1s",
+    "status": "skipped"
+  },
+  {
+    "id": "us_oh58a",
+    "status": "skipped"
+  },
+  {
+    "id": "vdv_zu",
+    "status": "skipped"
+  },
+  {
+    "id": "vdv_d30",
+    "status": "skipped"
+  },
+  {
+    "id": "su_uaz",
+    "status": "skipped"
+  },
+  {
+    "id": "su_uaz_recon",
+    "status": "ok",
+    "seconds": 12.1,
+    "kib": 257,
+    "nodes": 16,
+    "clips": [],
+    "qc": {
+      "bounds_min_m": [
+        -0.935,
+        -0.019,
+        -2.02
+      ],
+      "bounds_max_m": [
+        0.935,
+        3.145,
+        2.02
+      ],
+      "width_x_m": 1.87,
+      "height_y_m": 3.164,
+      "length_z_m": 4.04,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_recon_qc_views.png"
+    }
+  },
+  {
+    "id": "su_uaz_c2",
+    "status": "ok",
+    "seconds": 11.7,
+    "kib": 269,
+    "nodes": 16,
+    "clips": [],
+    "qc": {
+      "bounds_min_m": [
+        -0.935,
+        -0.019,
+        -2.02
+      ],
+      "bounds_max_m": [
+        0.935,
+        3.625,
+        2.02
+      ],
+      "width_x_m": 1.87,
+      "height_y_m": 3.644,
+      "length_z_m": 4.04,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_c2_qc_views.png"
+    }
+  },
+  {
+    "id": "su_uaz_med",
+    "status": "skipped"
+  },
+  {
+    "id": "su_gaz",
+    "status": "skipped"
+  },
+  {
+    "id": "su_gaz_service",
+    "status": "skipped"
+  },
+  {
+    "id": "su_gaz_c2",
+    "status": "skipped"
+  },
+  {
+    "id": "su_bmd1",
+    "status": "skipped"
+  },
+  {
+    "id": "su_bmd1k",
+    "status": "skipped"
+  },
+  {
+    "id": "su_btrd",
+    "status": "skipped"
+  },
+  {
+    "id": "su_btrd_supply",
+    "status": "skipped"
+  },
+  {
+    "id": "su_mi8",
+    "status": "skipped"
+  },
+  {
+    "id": "su_mi8_med",
+    "status": "skipped"
+  },
+  {
+    "id": "su_mi24",
+    "status": "skipped"
+  }
+]

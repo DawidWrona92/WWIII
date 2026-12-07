@@ -1,0 +1,76 @@
+{
+ "id": "su_mi8_med",
+ "extends": "su_mi8",
+ "title": "Mil Mi-8T \u2014 Medical Evacuation Mission (USSR VVS/VDV 1985)",
+ "nodes": [
+  {
+   "name": "med_markings",
+   "parent": "hull",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.04,
+      0.96,
+      0.96
+     ],
+     "at": [
+      1.26,
+      2.3,
+      0.85
+     ],
+     "mat": [
+      232,
+      232,
+      226
+     ],
+     "part": "med_bg",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.05,
+      0.72,
+      0.24
+     ],
+     "at": [
+      1.27,
+      2.3,
+      0.85
+     ],
+     "mat": [
+      178,
+      34,
+      30
+     ],
+     "part": "med_v",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.05,
+      0.24,
+      0.72
+     ],
+     "at": [
+      1.27,
+      2.3,
+      0.85
+     ],
+     "mat": [
+      178,
+      34,
+      30
+     ],
+     "part": "med_h",
+     "mirror": true
+    }
+   ]
+  }
+ ]
+}

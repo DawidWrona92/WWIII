@@ -1,0 +1,306 @@
+{
+ "id": "m224_mortar",
+ "description": "M224 60 mm Lightweight Mortar (1016 mm lufa + plyta oporowa, US Army 1985).",
+ "item_scale": 1.0,
+ "armed": true,
+ "hand_kind": {
+  "primary": {
+   "kind": "pistol",
+   "index": "trigger"
+  },
+  "support": {
+   "kind": "support_under",
+   "socket": "handguard"
+  }
+ },
+ "parts": [
+  {
+   "id": "body",
+   "part": {
+    "description": "M224 60 mm Lightweight Mortar (1016 mm lufa + plyta oporowa, US Army 1985).",
+    "sockets": {
+     "grip": {
+      "at": [
+       0,
+       -0.09,
+       0.14
+      ],
+      "rotation_deg": [
+       70,
+       180,
+       0
+      ]
+     },
+     "fore": {
+      "at": [
+       0,
+       -0.05,
+       0.42
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "handguard": {
+      "at": [
+       0,
+       -0.05,
+       0.42
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "butt": {
+      "at": [
+       0,
+       -0.04,
+       -0.22
+      ]
+     },
+     "cheek": {
+      "at": [
+       0,
+       0.03,
+       0.04
+      ]
+     },
+     "eye": {
+      "at": [
+       -0.04,
+       0.05,
+       0.06
+      ]
+     },
+     "muzzle": {
+      "at": [
+       0,
+       0,
+       0.63
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "tube",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        -0.39
+       ],
+       [
+        0.038,
+        -0.39
+       ],
+       [
+        0.038,
+        0.63
+       ],
+       [
+        0,
+        0.63
+       ]
+      ],
+      "material": "steel_dark:3a4238",
+      "segments": 14
+     },
+     {
+      "id": "grip",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.1,
+        -0.03
+       ],
+       [
+        0.16,
+        -0.03
+       ],
+       [
+        0.15,
+        -0.13
+       ],
+       [
+        0.11,
+        -0.13
+       ]
+      ],
+      "thickness": 0.03,
+      "material": "steel_dark:2b2e2d",
+      "bevel": 0.004
+     },
+     {
+      "id": "baseplate",
+      "shape": "box",
+      "center": [
+       0,
+       -0.02,
+       -0.38
+      ],
+      "size": [
+       0.22,
+       0.04,
+       0.22
+      ],
+      "material": "car_paint:46523c"
+     },
+     {
+      "id": "handle",
+      "shape": "box",
+      "center": [
+       0,
+       0.045,
+       0.12
+      ],
+      "size": [
+       0.04,
+       0.06,
+       0.16
+      ],
+      "material": "steel_dark:2c302f"
+     }
+    ]
+   }
+  }
+ ],
+ "sockets": {
+  "grip": "body.grip",
+  "fore": "body.fore",
+  "handguard": "body.handguard",
+  "muzzle": "body.muzzle",
+  "butt": "body.butt",
+  "cheek": "body.cheek",
+  "eye": "body.eye"
+ },
+ "mount": {
+  "butt": "butt",
+  "cheek": "cheek",
+  "eye": "eye",
+  "muzzle": "muzzle"
+ },
+ "primary": {
+  "socket": "grip"
+ },
+ "support": {
+  "socket": "fore"
+ },
+ "pose": {
+  "mount": "low_ready",
+  "r": {
+   "pole": [
+    -0.25,
+    -1,
+    -0.1
+   ],
+   "support_pole": [
+    0.2,
+    -1,
+    0.05
+   ]
+  }
+ },
+ "profiles": {
+  "run": {
+   "keys": [
+    {
+     "mount": "low_ready",
+     "pitch_deg": -10,
+     "twist_deg": 28,
+     "stagger_m": 0,
+     "width_m": 0,
+     "time": 0.0
+    }
+   ]
+  }
+ },
+ "clips": {
+  "low_ready": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "low_ready",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "aim": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "shoot": {
+   "base": "idle",
+   "loop": false,
+   "events": [
+    {
+     "time": 0.08333333333333333,
+     "name": "shoot"
+    },
+    {
+     "time": 0.08333333333333333,
+     "name": "recoil"
+    }
+   ],
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "pitch_deg": 3,
+     "lean_deg": -2,
+     "twist_deg": 36,
+     "time": 0.08333333333333333
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.35
+    }
+   ],
+   "duration": 0.45,
+   "motion_end": 0.35,
+   "default_frames": 5
+  }
+ },
+ "carry": {
+  "slot": "back",
+  "socket": "grip",
+  "layer": "over_cloak",
+  "alternatives": [
+   "back_outer"
+  ]
+ },
+ "rest": {
+  "ground": "butt",
+  "top": "muzzle",
+  "front": [
+   0,
+   -1,
+   0
+  ]
+ }
+}

@@ -1,0 +1,404 @@
+{
+ "id": "su_btrd",
+ "title": "BTR-D Airborne Tracked APC (USSR VDV 1985): 6 road wheels, 10 troops",
+ "kind": "tracked",
+ "paint": [
+  72,
+  82,
+  54
+ ],
+ "paint2": [
+  54,
+  62,
+  42
+ ],
+ "materials": {
+  "rubber": "tyre",
+  "steel": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "prism": {
+      "profile": [
+       [
+        -2.92,
+        0.45
+       ],
+       [
+        -2.92,
+        1.48
+       ],
+       [
+        -2.55,
+        1.64
+       ],
+       [
+        1.45,
+        1.64
+       ],
+       [
+        2.45,
+        1.32
+       ],
+       [
+        2.94,
+        0.98
+       ],
+       [
+        2.62,
+        0.42
+       ],
+       [
+        -2.62,
+        0.42
+       ]
+      ],
+      "width": 2.04
+     },
+     "mat": "paint",
+     "part": "hull_main"
+    },
+    {
+     "box": [
+      0.28,
+      0.16,
+      5.42
+     ],
+     "at": [
+      1.16,
+      1.14,
+      0.0
+     ],
+     "mat": "paint",
+     "part": "sponson",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.54,
+      0.08,
+      0.48
+     ],
+     "at": [
+      0.0,
+      1.65,
+      1.45
+     ],
+     "mat": "paint2",
+     "part": "driver_hatch"
+    },
+    {
+     "box": [
+      0.48,
+      0.08,
+      0.44
+     ],
+     "at": [
+      0.68,
+      1.64,
+      1.32
+     ],
+     "mat": "paint2",
+     "part": "bow_hatch",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.92,
+      0.08,
+      0.78
+     ],
+     "at": [
+      0.0,
+      1.66,
+      -0.35
+     ],
+     "mat": "paint2",
+     "part": "troop_hatch"
+    },
+    {
+     "box": [
+      1.38,
+      0.05,
+      0.78
+     ],
+     "at": [
+      0,
+      1.66,
+      -2.05
+     ],
+     "mat": "steel_dark",
+     "part": "engine_grille"
+    },
+    {
+     "cyl": {
+      "r": 0.022,
+      "len": 0.48,
+      "axis": "z"
+     },
+     "at": [
+      0.76,
+      1.24,
+      2.48
+     ],
+     "mat": "steel_dark",
+     "part": "bow_pkt",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.075,
+      "len": 0.08,
+      "axis": "z"
+     },
+     "at": [
+      1.02,
+      1.26,
+      2.5
+     ],
+     "mat": "lamp_glass",
+     "part": "headlight",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.008,
+      "len": 1.85,
+      "axis": "y"
+     },
+     "at": [
+      -0.92,
+      2.55,
+      -0.75
+     ],
+     "mat": "steel_dark",
+     "part": "antenna"
+    }
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "side": "l",
+   "x": 1.18,
+   "road_wheels": 6,
+   "road_z": [
+    -2.05,
+    1.72
+   ],
+   "radius": 0.28,
+   "wheel_width": 0.24,
+   "sprocket_z": -2.58,
+   "sprocket_y": 0.68,
+   "sprocket_r": 0.27,
+   "idler_z": 2.38,
+   "idler_y": 0.68,
+   "idler_r": 0.26,
+   "support_rollers": 5,
+   "roller_r": 0.08,
+   "roller_dy": 0.02,
+   "pitch": 0.14
+  },
+  {
+   "side": "r",
+   "x": 1.18,
+   "road_wheels": 6,
+   "road_z": [
+    -2.05,
+    1.72
+   ],
+   "radius": 0.28,
+   "wheel_width": 0.24,
+   "sprocket_z": -2.58,
+   "sprocket_y": 0.68,
+   "sprocket_r": 0.27,
+   "idler_z": 2.38,
+   "idler_y": 0.68,
+   "idler_r": 0.26,
+   "support_rollers": 5,
+   "roller_r": 0.08,
+   "roller_dy": 0.02,
+   "pitch": 0.14
+  }
+ ],
+ "clips": {
+  "track_loop_l": {
+   "duration": 0.25,
+   "loop": true,
+   "distance_m": 0.14,
+   "tracks": [
+    {
+     "kind": "track_loop",
+     "side": "l",
+     "steps": 4
+    }
+   ]
+  },
+  "track_loop_r": {
+   "duration": 0.25,
+   "loop": true,
+   "distance_m": 0.14,
+   "tracks": [
+    {
+     "kind": "track_loop",
+     "side": "r",
+     "steps": 4
+    }
+   ]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 8000,
+  "size": [
+   2.63,
+   1.67,
+   5.88
+  ],
+  "drag_cda": 3.8,
+  "rolling_resistance": 0.05,
+  "engine": {
+   "torque_curve": [
+    [
+     700,
+     420
+    ],
+    [
+     1200,
+     580
+    ],
+    [
+     1800,
+     680
+    ],
+    [
+     2400,
+     650
+    ],
+    [
+     2800,
+     0
+    ]
+   ],
+   "idle_rpm": 700,
+   "inertia": 1.2,
+   "gears": [
+    5.0,
+    3.0,
+    2.0,
+    1.4,
+    1.05
+   ],
+   "reverse": 4.5,
+   "final_drive": 5.0,
+   "efficiency": 0.8
+  },
+  "tire": {
+   "mu": 0.78,
+   "cornering_per_load": 4.2,
+   "long_per_load": 14.0,
+   "relaxation_m": 0.35,
+   "inertia": 3.2,
+   "lateral_mu_ratio": 0.76
+  },
+  "suspension": {
+   "frequency_hz": 1.2,
+   "damping_ratio": 0.5,
+   "travel_m": 0.26,
+   "rest_length_m": 0.13,
+   "godot_k_scale": 1.5
+  },
+  "steering": {
+   "skid_gain": 1.0,
+   "max_diff": 0.85
+  },
+  "brakes": {
+   "torque_nm": 25000,
+   "bias_front": 0.5
+  },
+  "nominal": {
+   "top_speed_kmh": 61,
+   "mass_note": "8.0 t combat weight, 6 road wheels"
+  },
+  "sources_note": "ODIN BTR-D / Army Recognition: 5.88x2.63x1.67 m, 6 road wheels per side.",
+  "collision_box": {
+   "size": [
+    2.56,
+    1.25,
+    5.75
+   ],
+   "center": [
+    0,
+    0.95,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "armyrec": "https://www.armyrecognition.com/military-products/army/armoured-personnel-carriers/tracked-vehicles/btr-d-russia-uk"
+  },
+  "values": {
+   "length_m": {
+    "value": 5.88,
+    "tol": 0.18,
+    "of_node": "hull"
+   },
+   "width_m": {
+    "value": 2.63,
+    "tol": 0.12
+   },
+   "height_m": {
+    "value": 1.67,
+    "tol": 0.18
+   },
+   "wheels": {
+    "value": 12
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "driver",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.2,
+    1.45
+   ],
+   "facing": "forward",
+   "role": "driver"
+  },
+  {
+   "name": "cargo",
+   "kind": "cargo",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.2,
+    -0.35
+   ]
+  },
+  {
+   "name": "hitch",
+   "kind": "hitch",
+   "parent": "hull",
+   "pos": [
+    0,
+    0.55,
+    -2.95
+   ]
+  }
+ ]
+}

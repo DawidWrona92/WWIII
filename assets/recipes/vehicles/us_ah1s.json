@@ -1,0 +1,634 @@
+{
+ "id": "us_ah1s",
+ "title": "Bell AH-1S Cobra (US Army 101st Airborne 1985): M197 20 mm + 8x BGM-71 TOW",
+ "kind": "wheeled",
+ "paint": [
+  54,
+  64,
+  48
+ ],
+ "paint2": [
+  38,
+  44,
+  34
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "steel_dark",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "prism": {
+      "profile": [
+       [
+        -2.1,
+        0.96
+       ],
+       [
+        -2.1,
+        2.48
+       ],
+       [
+        1.45,
+        2.52
+       ],
+       [
+        2.45,
+        2.15
+       ],
+       [
+        4.65,
+        1.56
+       ],
+       [
+        5.4,
+        1.32
+       ],
+       [
+        5.2,
+        0.96
+       ]
+      ],
+      "width": 0.98
+     },
+     "mat": "paint",
+     "part": "fuselage"
+    },
+    {
+     "prism": {
+      "profile": [
+       [
+        -8.15,
+        1.88
+       ],
+       [
+        -8.15,
+        2.38
+       ],
+       [
+        -2.05,
+        2.4
+       ],
+       [
+        -2.05,
+        1.25
+       ]
+      ],
+      "width": 0.44
+     },
+     "mat": "paint",
+     "part": "tail_boom"
+    },
+    {
+     "prism": {
+      "profile": [
+       [
+        -8.55,
+        2.12
+       ],
+       [
+        -8.25,
+        4.08
+       ],
+       [
+        -7.55,
+        4.08
+       ],
+       [
+        -7.3,
+        2.12
+       ]
+      ],
+      "width": 0.24
+     },
+     "mat": "paint",
+     "part": "tail_fin"
+    },
+    {
+     "box": [
+      2.2,
+      0.1,
+      0.54
+     ],
+     "at": [
+      0,
+      2.02,
+      -5.85
+     ],
+     "mat": "paint",
+     "part": "elevator"
+    },
+    {
+     "prism": {
+      "profile": [
+       [
+        1.2,
+        2.38
+       ],
+       [
+        2.15,
+        2.42
+       ],
+       [
+        4.1,
+        1.82
+       ],
+       [
+        4.1,
+        1.56
+       ],
+       [
+        1.2,
+        1.72
+       ]
+      ],
+      "width": 0.88
+     },
+     "mat": "glass",
+     "part": "tandem_canopy"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.92,
+      "span": 1.64,
+      "taper": 0.75,
+      "sweep_deg": 10.0,
+      "sym": true
+     },
+     "at": [
+      0,
+      1.52,
+      0.55
+     ],
+     "mat": "paint",
+     "part": "stub_wings"
+    },
+    {
+     "box": [
+      0.42,
+      0.42,
+      1.48
+     ],
+     "at": [
+      1.45,
+      1.18,
+      0.65
+     ],
+     "mat": "paint2",
+     "part": "tow_quad_pod",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.16,
+      "len": 1.25,
+      "axis": "z"
+     },
+     "at": [
+      0.92,
+      1.22,
+      0.65
+     ],
+     "mat": "steel_dark",
+     "part": "rocket_pod",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.05,
+      "len": 4.4,
+      "axis": "z"
+     },
+     "at": [
+      1.05,
+      0.08,
+      0.9
+     ],
+     "mat": "steel_dark",
+     "part": "skid_tube",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.045,
+      "len": 1.05,
+      "axis": "y"
+     },
+     "at": [
+      0.82,
+      0.55,
+      1.95
+     ],
+     "rot": [
+      0,
+      0,
+      -24
+     ],
+     "mat": "steel_dark",
+     "part": "skid_strut_f",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.045,
+      "len": 1.05,
+      "axis": "y"
+     },
+     "at": [
+      0.82,
+      0.55,
+      -0.45
+     ],
+     "rot": [
+      0,
+      0,
+      -24
+     ],
+     "mat": "steel_dark",
+     "part": "skid_strut_r",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.18,
+      "len": 0.78,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      2.86,
+      0.55
+     ],
+     "mat": "steel_dark",
+     "part": "rotor_mast"
+    }
+   ]
+  },
+  {
+   "name": "chin_turret",
+   "parent": "hull",
+   "pos": [
+    0,
+    0.88,
+    4.65
+   ],
+   "joint": {
+    "kind": "yaw",
+    "axis": "y"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.42,
+      0.34,
+      0.52
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "m197_housing"
+    },
+    {
+     "cyl": {
+      "r": 0.042,
+      "len": 1.35,
+      "axis": "z"
+     },
+     "at": [
+      0,
+      -0.04,
+      0.82
+     ],
+     "mat": "steel_dark",
+     "part": "m197_barrels"
+    }
+   ]
+  },
+  {
+   "name": "rotor_main",
+   "parent": "hull",
+   "pos": [
+    0,
+    3.26,
+    0.55
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.32,
+      "len": 0.22,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "hub"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.68,
+      "span": 6.7,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      0.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_1"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.68,
+      "span": 6.7,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      180.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_2"
+    }
+   ]
+  },
+  {
+   "name": "rotor_tail",
+   "parent": "hull",
+   "pos": [
+    0.22,
+    3.62,
+    -8.1
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.12,
+      "len": 0.16,
+      "axis": "x"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "tail_hub"
+    },
+    {
+     "box": [
+      0.04,
+      2.59,
+      0.22
+     ],
+     "at": [
+      0.08,
+      0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "tail_blade"
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "skid_f",
+   "z": 1.95,
+   "track": 2.1,
+   "radius": 0.08,
+   "width": 0.08,
+   "steer": 0.0,
+   "drive": 0.0,
+   "tread": 0.0
+  },
+  {
+   "name": "skid_r",
+   "z": -0.45,
+   "track": 2.1,
+   "radius": 0.08,
+   "width": 0.08,
+   "steer": 0.0,
+   "drive": 0.0,
+   "tread": 0.0
+  }
+ ],
+ "clips": {
+  "rotor_spin": {
+   "duration": 0.22,
+   "loop": true,
+   "tracks": [
+    {
+     "kind": "keys",
+     "node": "rotor_main",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.11,
+       180.0
+      ],
+      [
+       0.22,
+       360.0
+      ]
+     ]
+    },
+    {
+     "kind": "keys",
+     "node": "rotor_tail",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.055,
+       180.0
+      ],
+      [
+       0.11,
+       360.0
+      ],
+      [
+       0.165,
+       540.0
+      ],
+      [
+       0.22,
+       720.0
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 4300,
+  "size": [
+   3.28,
+   4.12,
+   13.6
+  ],
+  "drag_cda": 4.0,
+  "rolling_resistance": 0.03,
+  "engine": {
+   "torque_curve": [
+    [
+     800,
+     100
+    ],
+    [
+     2000,
+     100
+    ],
+    [
+     3000,
+     0
+    ]
+   ],
+   "idle_rpm": 800,
+   "inertia": 1.0,
+   "gears": [
+    1.0
+   ],
+   "reverse": 1.0,
+   "final_drive": 1.0,
+   "efficiency": 0.8
+  },
+  "tire": {
+   "mu": 0.8,
+   "cornering_per_load": 6.0,
+   "long_per_load": 10.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.5
+  },
+  "suspension": {
+   "frequency_hz": 1.6,
+   "damping_ratio": 0.45,
+   "travel_m": 0.2,
+   "rest_length_m": 0.1,
+   "godot_k_scale": 1.5
+  },
+  "steering": {
+   "max_angle_deg": 18,
+   "rate_deg_s": 80
+  },
+  "brakes": {
+   "torque_nm": 12000,
+   "bias_front": 0.85
+  },
+  "nominal": {
+   "cruise_kmh": 227,
+   "mass_note": "Bell AH-1S Cobra: 13.60m fuselage, 13.40m 2-blade rotor, 3.28m wings, 4.12m height"
+  },
+  "sources_note": "Bell AH-1S Cobra: 13.60m fuselage, 13.40m 2-blade rotor, 3.28m wings, 4.12m height",
+  "collision_box": {
+   "size": [
+    3.28,
+    2.6780000000000004,
+    12.512
+   ],
+   "center": [
+    0,
+    1.854,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "hars": "https://hars.org.au/display/bell-ah-1-huey-cobra/"
+  },
+  "values": {
+   "length_m": {
+    "value": 13.6,
+    "tol": 0.45,
+    "of_node": "hull"
+   },
+   "height_m": {
+    "value": 4.12,
+    "tol": 0.3
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "gunner",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.6,
+    3.2
+   ],
+   "facing": "forward",
+   "role": "gunner"
+  },
+  {
+   "name": "pilot",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.88,
+    1.95
+   ],
+   "facing": "forward",
+   "role": "pilot"
+  }
+ ]
+}

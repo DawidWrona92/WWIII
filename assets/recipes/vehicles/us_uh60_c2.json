@@ -1,0 +1,63 @@
+{
+ "id": "us_uh60_c2",
+ "extends": "us_uh60",
+ "title": "UH-60A Black Hawk \u2014 C2 Command Mission (101st Airborne 1985)",
+ "nodes": [
+  {
+   "name": "c2_comms",
+   "parent": "hull",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.22,
+      0.16,
+      1.4
+     ],
+     "at": [
+      0.92,
+      1.12,
+      -4.6
+     ],
+     "mat": "steel_dark",
+     "part": "hf_towelbar",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.014,
+      "len": 1.2,
+      "axis": "y"
+     },
+     "at": [
+      0.42,
+      3.25,
+      -3.5
+     ],
+     "mat": "steel_dark",
+     "part": "vhf_ant",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.55,
+      0.22,
+      0.85
+     ],
+     "at": [
+      0,
+      2.86,
+      -1.65
+     ],
+     "mat": "paint2",
+     "part": "satcom_box"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "id": "su_bmd1k",
+ "extends": "su_bmd1",
+ "title": "BMD-1K Airborne Command IFV (USSR VDV 1985): dual radio masts + R-123/R-111",
+ "nodes": [
+  {
+   "name": "c2_radios",
+   "parent": "hull",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.012,
+      "len": 2.35,
+      "axis": "y"
+     },
+     "at": [
+      0.88,
+      2.62,
+      -0.55
+     ],
+     "mat": "steel_dark",
+     "part": "c2_antenna_r"
+    },
+    {
+     "cyl": {
+      "r": 0.025,
+      "len": 1.6,
+      "axis": "y"
+     },
+     "at": [
+      -0.88,
+      2.25,
+      -1.75
+     ],
+     "mat": "steel_dark",
+     "part": "clothesline_mast"
+    },
+    {
+     "box": [
+      0.42,
+      0.24,
+      0.36
+     ],
+     "at": [
+      0.66,
+      1.6,
+      -1.95
+     ],
+     "mat": "paint2",
+     "part": "ab1_generator"
+    }
+   ]
+  }
+ ]
+}

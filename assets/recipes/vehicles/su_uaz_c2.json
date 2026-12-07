@@ -1,0 +1,62 @@
+{
+ "id": "su_uaz_c2",
+ "extends": "su_uaz",
+ "title": "UAZ-469 \u2014 Command / C2 Transport (USSR VDV 1985)",
+ "nodes": [
+  {
+   "name": "c2_kit",
+   "parent": "body",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.65,
+      0.34,
+      0.55
+     ],
+     "at": [
+      0,
+      2.12,
+      -0.95
+     ],
+     "mat": "paint2",
+     "part": "r125_antenna_box"
+    },
+    {
+     "cyl": {
+      "r": 0.012,
+      "len": 2.35,
+      "axis": "y"
+     },
+     "at": [
+      -0.82,
+      2.45,
+      -1.65
+     ],
+     "mat": "steel_dark",
+     "part": "c2_whip_l",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.025,
+      "len": 1.4,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      2.75,
+      -1.15
+     ],
+     "mat": "steel_dark",
+     "part": "c2_mast"
+    }
+   ]
+  }
+ ]
+}

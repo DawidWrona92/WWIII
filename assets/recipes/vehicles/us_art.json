@@ -1,0 +1,86 @@
+{
+ "id": "us_art",
+ "title": "M102 105 mm Light Towed Howitzer (US Army 101st Airborne, 1985)",
+ "kind": "wheeled",
+ "paint": [64, 77, 56],
+ "paint2": [48, 58, 42],
+ "materials": {"tyre": "tyre", "rim": "paint2", "hub": "steel_dark"},
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [0, 0, 0],
+   "semantic": "vehicle",
+   "parts": [
+    {"cyl": {"r": 0.62, "len": 0.08, "axis": "y"}, "at": [0, 0.06, 0.15], "mat": "paint2", "part": "baseplate"},
+    {"box": [1.80, 0.12, 0.14], "at": [0, 0.42, 0.15], "mat": "paint", "part": "axle_beam"},
+    {"box": [0.16, 0.18, 2.85], "at": [0.22, 0.48, -1.25], "rot": [-7, 5, 0], "mat": "paint", "part": "box_trail", "mirror": true},
+    {"box": [0.76, 0.16, 0.24], "at": [0, 0.28, -2.62], "mat": "paint2", "part": "spade_plate"},
+    {"cyl": {"r": 0.06, "len": 0.22, "axis": "z"}, "at": [0, 0.30, -2.80], "mat": "steel_dark", "part": "lunette_ring"},
+    {"box": [0.58, 0.44, 0.66], "at": [0, 0.72, 0.15], "mat": "paint", "part": "carriage_cradle"}
+   ]
+  },
+  {
+   "name": "gun_cradle",
+   "parent": "hull",
+   "pos": [0, 0.96, 0.15],
+   "joint": {"kind": "pitch", "axis": "x"},
+   "semantic": "vehicle",
+   "parts": [
+    {"box": [0.34, 0.28, 0.92], "at": [0, 0, 0.15], "mat": "paint2", "part": "recoil_sleigh"},
+    {"cyl": {"r": 0.075, "len": 1.15, "axis": "z"}, "at": [0, -0.14, 0.30], "mat": "steel_dark", "part": "recuperator"},
+    {"box": [0.18, 0.24, 0.22], "at": [-0.28, 0.14, -0.12], "mat": "steel_dark", "part": "panoramic_sight"}
+   ]
+  },
+  {
+   "name": "barrel",
+   "parent": "gun_cradle",
+   "pos": [0, 0.06, -0.25],
+   "joint": {"kind": "slide", "axis": "z"},
+   "semantic": "vehicle",
+   "parts": [
+    {"box": [0.24, 0.24, 0.42], "at": [0, 0, 0.0], "mat": "steel_dark", "part": "breech_block"},
+    {"cyl": {"r": 0.082, "len": 1.25, "axis": "z"}, "at": [0, 0, 0.82], "mat": "paint", "part": "tube_rear"},
+    {"cyl": {"r": 0.066, "len": 2.10, "axis": "z"}, "at": [0, 0, 2.48], "mat": "paint", "part": "tube_front"}
+   ]
+  }
+ ],
+ "axles": [
+  {"name": "main", "z": 0.15, "track": 1.76, "radius": 0.42, "width": 0.20, "steer": 0.0, "drive": 0.0, "tread": 0.03}
+ ],
+ "clips": {
+  "fire_cannon": {
+   "duration": 0.70, "loop": false,
+   "events": [{"time": 0.04, "name": "cannon_shot"}],
+   "tracks": [{"kind": "recoil", "node": "barrel", "distance": 0.45, "back_s": 0.04, "return_s": 0.45}]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 1496,
+  "size": [1.96, 1.59, 5.18],
+  "drag_cda": 1.8,
+  "rolling_resistance": 0.03,
+  "engine": {"torque_curve": [[800, 10], [1600, 0]], "idle_rpm": 800, "inertia": 0.5, "gears": [1.0], "reverse": 1.0, "final_drive": 1.0, "efficiency": 0.8},
+  "tire": {"mu": 0.85, "cornering_per_load": 8.0, "long_per_load": 14.0, "relaxation_m": 0.25, "inertia": 1.0},
+  "suspension": {"frequency_hz": 1.8, "damping_ratio": 0.5, "travel_m": 0.14, "rest_length_m": 0.07, "godot_k_scale": 1.5},
+  "steering": {"max_angle_deg": 0, "rate_deg_s": 0},
+  "brakes": {"torque_nm": 4000, "bias_front": 1.0},
+  "nominal": {"mass_note": "1496 kg combat weight, L/32 105 mm barrel"},
+  "sources_note": "FM 6-70 & Wikipedia: M102 105 mm light towed howitzer, length 5.18 m travel / 6.4 m firing, width 1.96 m, height 1.59 m, barrel 3.36 m.",
+  "collision_box": {"size": [1.96, 1.30, 5.10], "center": [0, 0.70, 0.20]}
+ },
+ "datasheet": {
+  "sources": {"fm": "FM 6-70", "wikipedia": "https://en.wikipedia.org/wiki/M102_howitzer"},
+  "values": {
+   "width_m": {"value": 1.96, "tol": 0.12, "src": "Wikipedia"},
+   "height_m": {"value": 1.59, "tol": 0.20, "src": "Wikipedia"},
+   "wheels": {"value": 2, "src": "single axle towed carriage"}
+  }
+ },
+ "sockets": [
+  {"name": "hitch", "kind": "hitch", "parent": "hull", "pos": [0, 0.30, -2.85]},
+  {"name": "muzzle", "kind": "launcher", "parent": "barrel", "pos": [0, 0, 3.55]},
+  {"name": "gunner", "kind": "seat", "parent": "hull", "pos": [-0.55, 0.70, -0.35], "facing": "forward", "role": "gunner"}
+ ]
+}

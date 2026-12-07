@@ -1,0 +1,388 @@
+{
+ "id": "vdv_zu",
+ "title": "ZU-23-2 Twin 23 mm Towed Anti-Aircraft Autocannon (USSR VDV 1985)",
+ "kind": "wheeled",
+ "paint": [
+  72,
+  82,
+  54
+ ],
+ "paint2": [
+  54,
+  62,
+  42
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "paint2",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      1.85,
+      0.14,
+      1.55
+     ],
+     "at": [
+      0,
+      0.38,
+      0.0
+     ],
+     "mat": "paint",
+     "part": "carriage_frame"
+    },
+    {
+     "box": [
+      0.14,
+      0.12,
+      1.85
+     ],
+     "at": [
+      0,
+      0.36,
+      -1.55
+     ],
+     "mat": "paint2",
+     "part": "tow_bar"
+    },
+    {
+     "cyl": {
+      "r": 0.14,
+      "len": 0.12,
+      "axis": "y"
+     },
+     "at": [
+      0.95,
+      0.12,
+      0.85
+     ],
+     "mat": "steel_dark",
+     "part": "jack_f",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.14,
+      "len": 0.12,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      0.12,
+      -1.35
+     ],
+     "mat": "steel_dark",
+     "part": "jack_r"
+    }
+   ]
+  },
+  {
+   "name": "turret",
+   "parent": "hull",
+   "pos": [
+    0,
+    0.48,
+    0.05
+   ],
+   "joint": {
+    "kind": "yaw",
+    "axis": "y"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      1.05,
+      0.48,
+      0.92
+     ],
+     "at": [
+      0,
+      0.24,
+      0
+     ],
+     "mat": "paint",
+     "part": "mount_base"
+    },
+    {
+     "box": [
+      0.32,
+      0.34,
+      0.44
+     ],
+     "at": [
+      0.72,
+      0.38,
+      0.05
+     ],
+     "mat": "paint2",
+     "part": "ammo_box",
+     "mirror": true
+    },
+    {
+     "box": [
+      0.36,
+      0.08,
+      0.34
+     ],
+     "at": [
+      0.58,
+      0.22,
+      -0.58
+     ],
+     "mat": "leather",
+     "part": "gunner_seat",
+     "mirror": true
+    }
+   ]
+  },
+  {
+   "name": "gun_cradle",
+   "parent": "turret",
+   "pos": [
+    0,
+    0.56,
+    0.18
+   ],
+   "joint": {
+    "kind": "pitch",
+    "axis": "x"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      0.58,
+      0.22,
+      0.85
+     ],
+     "at": [
+      0,
+      0,
+      0.05
+     ],
+     "mat": "steel_dark",
+     "part": "receiver_twin"
+    }
+   ]
+  },
+  {
+   "name": "barrel",
+   "parent": "gun_cradle",
+   "pos": [
+    0,
+    0.02,
+    0.38
+   ],
+   "joint": {
+    "kind": "slide",
+    "axis": "z"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.032,
+      "len": 2.01,
+      "axis": "z"
+     },
+     "at": [
+      0.16,
+      0,
+      1.0
+     ],
+     "mat": "steel_dark",
+     "part": "barrel_2a14",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.048,
+      "len": 0.22,
+      "axis": "z"
+     },
+     "at": [
+      0.16,
+      0,
+      2.04
+     ],
+     "mat": "steel_dark",
+     "part": "flash_hider",
+     "mirror": true
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "main",
+   "z": 0.0,
+   "track": 1.68,
+   "radius": 0.36,
+   "width": 0.2,
+   "steer": 0.0,
+   "drive": 0.0,
+   "tread": 0.03
+  }
+ ],
+ "clips": {
+  "fire_cannon": {
+   "duration": 0.36,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.02,
+     "name": "cannon_shot"
+    },
+    {
+     "time": 0.14,
+     "name": "cannon_shot"
+    }
+   ],
+   "tracks": [
+    {
+     "kind": "recoil",
+     "node": "barrel",
+     "distance": 0.08,
+     "shots": 2,
+     "period": 0.12,
+     "back_s": 0.02,
+     "return_s": 0.08
+    }
+   ]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 950,
+  "size": [
+   2.88,
+   1.22,
+   4.57
+  ],
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
+  "engine": {
+   "torque_curve": [
+    [
+     700,
+     260
+    ],
+    [
+     1400,
+     420
+    ],
+    [
+     2200,
+     450
+    ],
+    [
+     3000,
+     360
+    ],
+    [
+     3600,
+     0
+    ]
+   ],
+   "idle_rpm": 700,
+   "inertia": 0.8,
+   "gears": [
+    5.2,
+    3.1,
+    1.9,
+    1.3,
+    1.0
+   ],
+   "reverse": 4.8,
+   "final_drive": 5.5,
+   "efficiency": 0.84
+  },
+  "tire": {
+   "mu": 0.82,
+   "cornering_per_load": 7.5,
+   "long_per_load": 15.0,
+   "relaxation_m": 0.3,
+   "inertia": 2.0
+  },
+  "suspension": {
+   "frequency_hz": 1.3,
+   "damping_ratio": 0.42,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.55
+  },
+  "steering": {
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
+  },
+  "brakes": {
+   "torque_nm": 18000,
+   "bias_front": 0.55
+  },
+  "nominal": {
+   "top_speed_kmh": 70,
+   "mass_note": "ZU-23-2: 4.57x2.88x1.22 m, 950 kg, twin 2.01m 2A14 barrels"
+  },
+  "sources_note": "ZU-23-2: 4.57x2.88x1.22 m, 950 kg, twin 2.01m 2A14 barrels",
+  "collision_box": {
+   "size": [
+    2.7359999999999998,
+    0.915,
+    4.3415
+   ],
+   "center": [
+    0,
+    0.65,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "wiki": "https://en.wikipedia.org/wiki/ZU-23-2"
+  },
+  "values": {
+   "height_m": {
+    "value": 1.22,
+    "tol": 0.25
+   },
+   "wheels": {
+    "value": 2
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "hitch",
+   "kind": "hitch",
+   "parent": "hull",
+   "pos": [
+    0,
+    0.36,
+    -2.48
+   ]
+  },
+  {
+   "name": "muzzle",
+   "kind": "launcher",
+   "parent": "barrel",
+   "pos": [
+    0,
+    0,
+    2.15
+   ]
+  }
+ ]
+}

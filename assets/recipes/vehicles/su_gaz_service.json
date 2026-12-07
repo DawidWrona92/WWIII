@@ -1,0 +1,48 @@
+{
+ "id": "su_gaz_service",
+ "extends": "su_gaz",
+ "title": "GAZ-66 \u2014 Technical Support / Workshop (USSR VDV 1985)",
+ "nodes": [
+  {
+   "name": "service_kung",
+   "parent": "hull",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      2.26,
+      1.24,
+      3.42
+     ],
+     "at": [
+      0,
+      2.24,
+      -1.04
+     ],
+     "mat": "paint",
+     "part": "kung_workshop"
+    },
+    {
+     "box": [
+      0.35,
+      0.45,
+      1.1
+     ],
+     "at": [
+      1.16,
+      1.56,
+      -1.0
+     ],
+     "mat": "steel_dark",
+     "part": "side_toolboxes",
+     "mirror": true
+    }
+   ]
+  }
+ ]
+}

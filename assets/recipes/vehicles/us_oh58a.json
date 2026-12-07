@@ -1,0 +1,532 @@
+{
+ "id": "us_oh58a",
+ "title": "Bell OH-58A Kiowa Observation Helicopter (US Army 101st Airborne 1985)",
+ "kind": "wheeled",
+ "paint": [
+  54,
+  64,
+  48
+ ],
+ "paint2": [
+  38,
+  44,
+  34
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "steel_dark",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "prism": {
+      "profile": [
+       [
+        -1.5,
+        0.78
+       ],
+       [
+        -1.5,
+        2.02
+       ],
+       [
+        0.85,
+        2.02
+       ],
+       [
+        2.45,
+        1.38
+       ],
+       [
+        2.8,
+        0.92
+       ],
+       [
+        2.1,
+        0.72
+       ]
+      ],
+      "width": 1.38
+     },
+     "mat": "paint",
+     "part": "cabin"
+    },
+    {
+     "prism": {
+      "profile": [
+       [
+        -6.85,
+        1.56
+       ],
+       [
+        -6.85,
+        1.86
+       ],
+       [
+        -1.45,
+        1.88
+       ],
+       [
+        -1.45,
+        1.08
+       ]
+      ],
+      "width": 0.34
+     },
+     "mat": "paint",
+     "part": "tail_boom"
+    },
+    {
+     "prism": {
+      "profile": [
+       [
+        -7.02,
+        1.18
+       ],
+       [
+        -6.85,
+        2.75
+       ],
+       [
+        -6.35,
+        2.75
+       ],
+       [
+        -6.15,
+        1.18
+       ]
+      ],
+      "width": 0.16
+     },
+     "mat": "paint",
+     "part": "tail_fin"
+    },
+    {
+     "box": [
+      1.65,
+      0.08,
+      0.38
+     ],
+     "at": [
+      0,
+      1.66,
+      -4.7
+     ],
+     "mat": "paint",
+     "part": "stabilizer"
+    },
+    {
+     "box": [
+      1.26,
+      0.62,
+      0.08
+     ],
+     "at": [
+      0,
+      1.65,
+      2.02
+     ],
+     "rot": [
+      44,
+      0,
+      0
+     ],
+     "mat": "glass",
+     "part": "windshield"
+    },
+    {
+     "box": [
+      0.06,
+      0.68,
+      1.45
+     ],
+     "at": [
+      0.7,
+      1.44,
+      0.85
+     ],
+     "mat": "glass",
+     "part": "side_doors",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.04,
+      "len": 3.4,
+      "axis": "z"
+     },
+     "at": [
+      0.95,
+      0.06,
+      0.55
+     ],
+     "mat": "steel_dark",
+     "part": "skid",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.035,
+      "len": 0.85,
+      "axis": "y"
+     },
+     "at": [
+      0.76,
+      0.44,
+      1.45
+     ],
+     "rot": [
+      0,
+      0,
+      -24
+     ],
+     "mat": "steel_dark",
+     "part": "skid_f",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.035,
+      "len": 0.85,
+      "axis": "y"
+     },
+     "at": [
+      0.76,
+      0.44,
+      -0.35
+     ],
+     "rot": [
+      0,
+      0,
+      -24
+     ],
+     "mat": "steel_dark",
+     "part": "skid_r",
+     "mirror": true
+    },
+    {
+     "cyl": {
+      "r": 0.14,
+      "len": 0.68,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      2.38,
+      0.25
+     ],
+     "mat": "steel_dark",
+     "part": "mast"
+    }
+   ]
+  },
+  {
+   "name": "rotor_main",
+   "parent": "hull",
+   "pos": [
+    0,
+    2.78,
+    0.25
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.32,
+      "len": 0.22,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "hub"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.36,
+      "span": 5.38,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      0.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_1"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.36,
+      "span": 5.38,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      180.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_2"
+    }
+   ]
+  },
+  {
+   "name": "rotor_tail",
+   "parent": "hull",
+   "pos": [
+    -0.18,
+    1.88,
+    -6.78
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.09,
+      "len": 0.12,
+      "axis": "x"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "tail_hub"
+    },
+    {
+     "box": [
+      0.03,
+      1.58,
+      0.14
+     ],
+     "at": [
+      -0.06,
+      0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "tail_blade"
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "skid_f",
+   "z": 1.45,
+   "track": 1.9,
+   "radius": 0.06,
+   "width": 0.06,
+   "steer": 0.0,
+   "drive": 0.0,
+   "tread": 0.0
+  },
+  {
+   "name": "skid_r",
+   "z": -0.35,
+   "track": 1.9,
+   "radius": 0.06,
+   "width": 0.06,
+   "steer": 0.0,
+   "drive": 0.0,
+   "tread": 0.0
+  }
+ ],
+ "clips": {
+  "rotor_spin": {
+   "duration": 0.2,
+   "loop": true,
+   "tracks": [
+    {
+     "kind": "keys",
+     "node": "rotor_main",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.1,
+       180.0
+      ],
+      [
+       0.2,
+       360.0
+      ]
+     ]
+    },
+    {
+     "kind": "keys",
+     "node": "rotor_tail",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.05,
+       180.0
+      ],
+      [
+       0.1,
+       360.0
+      ],
+      [
+       0.15,
+       540.0
+      ],
+      [
+       0.2,
+       720.0
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 1360,
+  "size": [
+   1.97,
+   2.92,
+   9.81
+  ],
+  "drag_cda": 4.0,
+  "rolling_resistance": 0.03,
+  "engine": {
+   "torque_curve": [
+    [
+     800,
+     100
+    ],
+    [
+     2000,
+     100
+    ],
+    [
+     3000,
+     0
+    ]
+   ],
+   "idle_rpm": 800,
+   "inertia": 1.0,
+   "gears": [
+    1.0
+   ],
+   "reverse": 1.0,
+   "final_drive": 1.0,
+   "efficiency": 0.8
+  },
+  "tire": {
+   "mu": 0.8,
+   "cornering_per_load": 6.0,
+   "long_per_load": 10.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.5
+  },
+  "suspension": {
+   "frequency_hz": 1.6,
+   "damping_ratio": 0.45,
+   "travel_m": 0.2,
+   "rest_length_m": 0.1,
+   "godot_k_scale": 1.5
+  },
+  "steering": {
+   "max_angle_deg": 18,
+   "rate_deg_s": 80
+  },
+  "brakes": {
+   "torque_nm": 12000,
+   "bias_front": 0.85
+  },
+  "nominal": {
+   "cruise_kmh": 190,
+   "mass_note": "Bell OH-58A Kiowa: 9.81m fuselage, 10.77m 2-blade rotor, 2.92m height"
+  },
+  "sources_note": "Bell OH-58A Kiowa: 9.81m fuselage, 10.77m 2-blade rotor, 2.92m height",
+  "collision_box": {
+   "size": [
+    1.97,
+    1.898,
+    9.025200000000002
+   ],
+   "center": [
+    0,
+    1.314,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "specs": "https://vietnam.warbirdsresourcegroup.org/oh58kiowa-specification.html"
+  },
+  "values": {
+   "length_m": {
+    "value": 9.81,
+    "tol": 0.35,
+    "of_node": "hull"
+   },
+   "height_m": {
+    "value": 2.92,
+    "tol": 0.25
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "pilot",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    0.35,
+    1.25,
+    1.15
+   ],
+   "facing": "forward",
+   "role": "pilot"
+  }
+ ]
+}

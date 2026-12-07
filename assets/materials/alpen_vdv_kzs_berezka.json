@@ -1,0 +1,20 @@
+{
+ "id": "alpen_vdv_kzs_berezka",
+ "source": "Soviet VDV KZS / Berezka (1970s-1985): muted olive-green base with pale yellow-sage birch-leaf blotches.",
+ "family": "textile",
+ "frame": "wall",
+ "cloth": true,
+ "ramps": [
+  [[46, 54, 34], [64, 74, 46], [84, 96, 60], [100, 112, 72], [122, 134, 94]],
+  [[96, 102, 66], [126, 134, 86], [158, 166, 108], [178, 186, 126], [202, 208, 152]]
+ ],
+ "layers": [
+  {"id": "birch-spots", "primitive": "blotches", "size": 0.11, "coverage": 0.28, "tone": 2, "variant": 1},
+  {"id": "panel-seams", "primitive": "cloth-seams", "size": 0.21, "coverage": 0.26, "tone": 1}
+ ],
+ "surface": {
+  "roughness": 0.92,
+  "metallic": 0.0,
+  "pattern_scale_m": 0.025
+ }
+}

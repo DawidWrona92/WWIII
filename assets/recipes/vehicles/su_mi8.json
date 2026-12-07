@@ -1,0 +1,613 @@
+{
+ "id": "su_mi8",
+ "title": "Mil Mi-8T Hip Transport Helicopter (USSR VVS/VDV 1985)",
+ "kind": "wheeled",
+ "paint": [
+  76,
+  84,
+  62
+ ],
+ "paint2": [
+  56,
+  62,
+  48
+ ],
+ "materials": {
+  "tyre": "tyre",
+  "rim": "steel_dark",
+  "hub": "steel_dark"
+ },
+ "nodes": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "prism": {
+      "profile": [
+       [
+        -2.6,
+        1.15
+       ],
+       [
+        -2.6,
+        3.32
+       ],
+       [
+        3.55,
+        3.32
+       ],
+       [
+        5.1,
+        2.85
+       ],
+       [
+        6.45,
+        2.02
+       ],
+       [
+        6.55,
+        1.35
+       ],
+       [
+        5.15,
+        0.98
+       ],
+       [
+        -1.75,
+        0.98
+       ]
+      ],
+      "width": 2.48
+     },
+     "mat": "paint",
+     "part": "fuselage"
+    },
+    {
+     "prism": {
+      "profile": [
+       [
+        -11.65,
+        2.48
+       ],
+       [
+        -11.65,
+        3.08
+       ],
+       [
+        -2.55,
+        3.12
+       ],
+       [
+        -2.55,
+        2.15
+       ]
+      ],
+      "width": 0.72
+     },
+     "mat": "paint",
+     "part": "tail_boom"
+    },
+    {
+     "prism": {
+      "profile": [
+       [
+        -12.15,
+        2.68
+       ],
+       [
+        -11.8,
+        5.38
+       ],
+       [
+        -11.05,
+        5.38
+       ],
+       [
+        -10.75,
+        2.68
+       ]
+      ],
+      "width": 0.34
+     },
+     "mat": "paint",
+     "part": "tail_fin"
+    },
+    {
+     "box": [
+      2.85,
+      0.12,
+      0.62
+     ],
+     "at": [
+      0,
+      2.75,
+      -9.85
+     ],
+     "mat": "paint",
+     "part": "stabilizer"
+    },
+    {
+     "cyl": {
+      "r": 0.36,
+      "len": 3.4,
+      "axis": "z"
+     },
+     "at": [
+      1.54,
+      1.42,
+      0.65
+     ],
+     "mat": "paint2",
+     "part": "ext_fuel_tank",
+     "mirror": true
+    },
+    {
+     "box": [
+      1.55,
+      0.88,
+      3.55
+     ],
+     "at": [
+      0,
+      3.72,
+      1.35
+     ],
+     "mat": "paint",
+     "part": "engine_doghouse"
+    },
+    {
+     "box": [
+      2.1,
+      0.74,
+      0.08
+     ],
+     "at": [
+      0,
+      2.38,
+      5.75
+     ],
+     "rot": [
+      34,
+      0,
+      0
+     ],
+     "mat": "glass",
+     "part": "cockpit_glass"
+    },
+    {
+     "cyl": {
+      "r": 0.24,
+      "len": 0.65,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      4.38,
+      1.65
+     ],
+     "mat": "steel_dark",
+     "part": "rotor_mast"
+    }
+   ]
+  },
+  {
+   "name": "rotor_main",
+   "parent": "hull",
+   "pos": [
+    0,
+    4.74,
+    1.65
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.32,
+      "len": 0.22,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "hub"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.52,
+      "span": 10.64,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      0.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_1"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.52,
+      "span": 10.64,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      72.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_2"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.52,
+      "span": 10.64,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      144.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_3"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.52,
+      "span": 10.64,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      216.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_4"
+    },
+    {
+     "wing": {
+      "naca": "0012",
+      "chord": 0.52,
+      "span": 10.64,
+      "taper": 0.94,
+      "sweep_deg": 1.0,
+      "sym": false
+     },
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "rot": [
+      0,
+      288.0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "blade_5"
+    }
+   ]
+  },
+  {
+   "name": "rotor_tail",
+   "parent": "hull",
+   "pos": [
+    0.36,
+    4.92,
+    -11.55
+   ],
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "cyl": {
+      "r": 0.16,
+      "len": 0.2,
+      "axis": "x"
+     },
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "mat": "steel_dark",
+     "part": "tail_hub"
+    },
+    {
+     "box": [
+      0.05,
+      3.9,
+      0.22
+     ],
+     "at": [
+      0.1,
+      0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "tail_blade_1"
+    },
+    {
+     "box": [
+      0.05,
+      3.9,
+      0.22
+     ],
+     "at": [
+      0.1,
+      0,
+      0
+     ],
+     "rot": [
+      60,
+      0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "tail_blade_2"
+    },
+    {
+     "box": [
+      0.05,
+      3.9,
+      0.22
+     ],
+     "at": [
+      0.1,
+      0,
+      0
+     ],
+     "rot": [
+      120,
+      0,
+      0
+     ],
+     "mat": "paint2",
+     "part": "tail_blade_3"
+    }
+   ]
+  }
+ ],
+ "axles": [
+  {
+   "name": "nose",
+   "z": 4.95,
+   "track": 0.36,
+   "radius": 0.28,
+   "width": 0.18,
+   "steer": 1.0,
+   "drive": 0.0,
+   "tread": 0.02
+  },
+  {
+   "name": "main",
+   "z": 0.45,
+   "track": 4.4,
+   "radius": 0.42,
+   "width": 0.28,
+   "steer": 0.0,
+   "drive": 0.0,
+   "tread": 0.02
+  }
+ ],
+ "clips": {
+  "rotor_spin": {
+   "duration": 0.28,
+   "loop": true,
+   "tracks": [
+    {
+     "kind": "keys",
+     "node": "rotor_main",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.14,
+       180.0
+      ],
+      [
+       0.28,
+       360.0
+      ]
+     ]
+    },
+    {
+     "kind": "keys",
+     "node": "rotor_tail",
+     "channel": "joint",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.07,
+       180.0
+      ],
+      [
+       0.14,
+       360.0
+      ],
+      [
+       0.21,
+       540.0
+      ],
+      [
+       0.28,
+       720.0
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fx": {},
+ "physics": {
+  "mass_kg": 11100,
+  "size": [
+   2.5,
+   5.5,
+   18.4
+  ],
+  "drag_cda": 4.0,
+  "rolling_resistance": 0.03,
+  "engine": {
+   "torque_curve": [
+    [
+     800,
+     100
+    ],
+    [
+     2000,
+     100
+    ],
+    [
+     3000,
+     0
+    ]
+   ],
+   "idle_rpm": 800,
+   "inertia": 1.0,
+   "gears": [
+    1.0
+   ],
+   "reverse": 1.0,
+   "final_drive": 1.0,
+   "efficiency": 0.8
+  },
+  "tire": {
+   "mu": 0.8,
+   "cornering_per_load": 6.0,
+   "long_per_load": 10.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.5
+  },
+  "suspension": {
+   "frequency_hz": 1.6,
+   "damping_ratio": 0.45,
+   "travel_m": 0.2,
+   "rest_length_m": 0.1,
+   "godot_k_scale": 1.5
+  },
+  "steering": {
+   "max_angle_deg": 18,
+   "rate_deg_s": 80
+  },
+  "brakes": {
+   "torque_nm": 12000,
+   "bias_front": 0.85
+  },
+  "nominal": {
+   "cruise_kmh": 225,
+   "mass_note": "Mil Mi-8T: 18.40m fuselage, 21.29m 5-blade main rotor, 5.50m height"
+  },
+  "sources_note": "Mil Mi-8T: 18.40m fuselage, 21.29m 5-blade main rotor, 5.50m height",
+  "collision_box": {
+   "size": [
+    2.5,
+    3.575,
+    16.928
+   ],
+   "center": [
+    0,
+    2.475,
+    0
+   ]
+  }
+ },
+ "datasheet": {
+  "sources": {
+   "culture": "https://ar.culture.ru/en/subject/voenno-transportnyy-vertolyot-mi-8t"
+  },
+  "values": {
+   "length_m": {
+    "value": 18.4,
+    "tol": 0.55,
+    "of_node": "hull"
+   },
+   "height_m": {
+    "value": 5.5,
+    "tol": 0.35
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "pilot",
+   "kind": "seat",
+   "parent": "hull",
+   "pos": [
+    -0.55,
+    2.0,
+    5.1
+   ],
+   "facing": "forward",
+   "role": "pilot"
+  },
+  {
+   "name": "cargo",
+   "kind": "cargo",
+   "parent": "hull",
+   "pos": [
+    0,
+    1.6,
+    0.8
+   ]
+  }
+ ]
+}

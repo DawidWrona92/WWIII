@@ -1,0 +1,62 @@
+{
+ "id": "su_gaz_c2",
+ "extends": "su_gaz",
+ "title": "GAZ-66 \u2014 R-142N Command / C2 Van (USSR VDV 1985)",
+ "nodes": [
+  {
+   "name": "c2_kung",
+   "parent": "hull",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "semantic": "vehicle",
+   "parts": [
+    {
+     "box": [
+      2.26,
+      1.28,
+      3.42
+     ],
+     "at": [
+      0,
+      2.26,
+      -1.04
+     ],
+     "mat": "paint",
+     "part": "kung_c2"
+    },
+    {
+     "cyl": {
+      "r": 0.032,
+      "len": 2.2,
+      "axis": "y"
+     },
+     "at": [
+      0,
+      3.55,
+      -2.45
+     ],
+     "mat": "steel_dark",
+     "part": "telescopic_mast"
+    },
+    {
+     "cyl": {
+      "r": 0.012,
+      "len": 2.3,
+      "axis": "y"
+     },
+     "at": [
+      0.95,
+      3.65,
+      -2.55
+     ],
+     "mat": "steel_dark",
+     "part": "c2_whip",
+     "mirror": true
+    }
+   ]
+  }
+ ]
+}
