@@ -54,7 +54,7 @@ def _iter2_micro_details(name: str, is_us: bool) -> list[dict]:
         details += [
             {"box": [0.10, 0.06, 0.04], "at": [0.60, 0.62, -1.58], "mirror": True, "mat": "paint_red", "part": "taillight"},
             {"box": [0.22, 0.02, 0.22], "at": [0.0, 1.12, 1.05], "mat": "paint_white", "part": "us_tactical_marking"},
-            {"box": [0.16, 0.14, 2.20], "at": [0.74, 0.45, 0.0], "mirror": True, "mat": "alpen_mud_splash", "part": "mud_sill"},
+            {"box": [0.05, 0.12, 1.24], "at": [0.75, 0.48, 0.0], "mirror": True, "mat": "alpen_mud_splash", "part": "mud_sill"},
         ]
     elif name == "us_m35":
         details += [
@@ -234,10 +234,13 @@ def build_all_ground_vehicles() -> None:
                 beveled_box_part((1.56, 0.12, 0.12), bevel=0.02, p=5.0, n=16, mat="paint2", part="bumper", at=(0, 0.46, 1.64)),
                 beveled_box_part((1.52, 0.11, 0.10), bevel=0.02, p=5.0, n=16, mat="paint2", part="bumper", at=(0, 0.48, -1.60)),
                 {"cyl": {"r": 0.03, "len": 0.08, "axis": "x", "seg": 12}, "at": [0.42, 0.46, 1.70], "mirror": True, "mat": "steel_dark", "part": "shackle"},
-                # Sloped windshield frame & clear protruding glass + wiper blades
-                beveled_box_part((1.44, 0.50, 0.05), bevel=0.015, p=4.5, n=16, mat="paint", part="ws_frame", at=(0, 1.34, 0.42), rot=(-16, 0, 0)),
-                {"box": [1.30, 0.38, 0.068], "at": [0, 1.35, 0.42], "rot": [-16, 0, 0], "mat": "glass", "part": "windshield"},
-                {"box": [0.015, 0.24, 0.02], "at": [0.28, 1.32, 0.46], "rot": [-16, 0, 22], "mirror": True, "mat": "rubber", "part": "wiper"},
+                # Open 4-bar sloped windshield frame + crisp split glass panes + wipers
+                {"box": [1.44, 0.055, 0.055], "at": [0, 1.56, 0.36], "rot": [-16, 0, 0], "mat": "paint", "part": "ws_top"},
+                {"box": [1.44, 0.055, 0.055], "at": [0, 1.12, 0.48], "rot": [-16, 0, 0], "mat": "paint", "part": "ws_bot"},
+                {"box": [0.055, 0.48, 0.055], "at": [0.69, 1.34, 0.42], "rot": [-16, 0, 0], "mirror": True, "mat": "paint", "part": "ws_side"},
+                {"box": [0.045, 0.44, 0.058], "at": [0, 1.34, 0.42], "rot": [-16, 0, 0], "mat": "paint", "part": "ws_mid"},
+                {"box": [1.32, 0.40, 0.032], "at": [0, 1.34, 0.42], "rot": [-16, 0, 0], "mat": "glass", "part": "windshield"},
+                {"box": [0.015, 0.22, 0.02], "at": [0.28, 1.32, 0.45], "rot": [-16, 0, 22], "mirror": True, "mat": "tyre", "part": "wiper"},
                 # Side mirrors on stalks
                 {"cyl": {"r": 0.01, "len": 0.18, "axis": "x", "seg": 10}, "at": [0.76, 1.24, 0.44], "mirror": True, "mat": "steel_dark", "part": "mirror_arm"},
                 {"cyl": {"r": 0.065, "len": 0.025, "axis": "z", "seg": 16}, "at": [0.84, 1.24, 0.44], "mirror": True, "mat": "steel_dark", "part": "mirror"},
@@ -249,9 +252,9 @@ def build_all_ground_vehicles() -> None:
                 beveled_box_part((0.46, 0.12, 0.46), bevel=0.03, p=3.2, n=16, mat="canvas_tan", part="seat", at=(0.34, 0.66, -0.08), mirror=True),
                 beveled_box_part((0.44, 0.48, 0.11), bevel=0.03, p=3.2, n=16, mat="canvas_tan", part="seatback", at=(0.34, 0.92, -0.28), rot=(-10, 0, 0), mirror=True),
                 {"cyl": {"r": 0.022, "len": 0.52, "axis": "z", "seg": 12}, "at": [0.36, 0.94, 0.30], "rot": [34, 0, 0], "mat": "steel_dark", "part": "steering"},
-                {"cyl": {"r": 0.18, "len": 0.025, "axis": "z", "seg": 20}, "at": [0.36, 1.08, 0.10], "rot": [34, 0, 0], "mat": "rubber", "part": "steering_wheel"},
+                {"cyl": {"r": 0.18, "len": 0.025, "axis": "z", "seg": 20}, "at": [0.36, 1.08, 0.10], "rot": [34, 0, 0], "mat": "tyre", "part": "steering_wheel"},
                 # Rear spare wheel + jerrycan + whip antenna
-                {"lathe": rounded_tube_lathe(0.35, 0.18, cap_bevel=0.04), "seg": 22, "axis": "z", "at": [0.18, 0.88, -1.66], "mat": "rubber", "part": "spare_tyre"},
+                {"lathe": rounded_tube_lathe(0.35, 0.18, cap_bevel=0.04), "seg": 22, "axis": "z", "at": [0.18, 0.88, -1.66], "mat": "tyre", "part": "spare_tyre"},
                 {"cyl": {"r": 0.20, "len": 0.19, "axis": "z", "seg": 16}, "at": [0.18, 0.88, -1.66], "mat": "paint", "part": "spare_rim"},
                 beveled_box_part((0.17, 0.46, 0.34), bevel=0.025, p=4.0, n=16, mat="paint2", part="jerrycan", at=(-0.44, 0.88, -1.62)),
                 {"cyl": {"r": 0.008, "len": 1.65, "axis": "y", "seg": 10}, "at": [-0.66, 1.82, -1.44], "mat": "steel_dark", "part": "antenna"},
@@ -506,13 +509,15 @@ def build_all_ground_vehicles() -> None:
                 # Curved front & rear bumpers
                 beveled_box_part((1.88, 0.14, 0.14), bevel=0.03, p=4.0, n=16, mat="paint2", part="bumper_f", at=(0, 0.54, 2.14)),
                 beveled_box_part((1.84, 0.14, 0.12), bevel=0.03, p=4.0, n=16, mat="paint2", part="bumper_r", at=(0, 0.54, -2.14)),
-                # Split windshield + recessed round headlights + oval Bukhanka grille
-                {"box": [0.68, 0.44, 0.14], "at": [0.40, 1.64, 2.04], "rot": [-16, 0, 0], "mirror": True, "mat": "glass", "part": "windshield"},
+                # Clean framed split windshield (sits cleanly proud of rounded Bukhanka nose with rubber gasket surround)
+                beveled_box_part((1.48, 0.42, 0.10), bevel=0.02, p=4.5, n=16, mat="tyre", part="ws_gasket", at=(0, 1.58, 2.11), rot=(-12, 0, 0)),
+                {"box": [0.64, 0.34, 0.12], "at": [0.37, 1.58, 2.12], "rot": [-12, 0, 0], "mirror": True, "mat": "glass", "part": "windshield"},
+                {"box": [0.06, 0.38, 0.13], "at": [0, 1.58, 2.12], "rot": [-12, 0, 0], "mat": "paint", "part": "ws_pillar"},
                 beveled_box_part((0.88, 0.24, 0.10), bevel=0.03, p=3.0, n=18, mat="paint2", part="grille", at=(0, 1.00, 2.15)),
                 {"lathe": rounded_tube_lathe(0.10, 0.10, cap_bevel=0.025), "seg": 20, "axis": "z", "at": [0.64, 1.02, 2.13], "mirror": True, "mat": "headlight", "part": "headlight"},
                 # Side cab & medical compartment windows + mirrors
-                {"box": [0.06, 0.38, 0.62], "at": [0.94, 1.60, 1.30], "mirror": True, "mat": "glass", "part": "cab_window"},
-                {"box": [0.06, 0.36, 0.54], "at": [0.94, 1.60, -1.28], "mirror": True, "mat": "glass", "part": "med_window"},
+                {"box": [0.08, 0.38, 0.62], "at": [0.95, 1.60, 1.30], "mirror": True, "mat": "glass", "part": "cab_window"},
+                {"box": [0.08, 0.36, 0.54], "at": [0.95, 1.60, -1.28], "mirror": True, "mat": "glass", "part": "med_window"},
                 {"box": [0.06, 0.22, 0.04], "at": [1.08, 1.56, 1.66], "mirror": True, "mat": "steel_dark", "part": "mirror"},
                 # Red Cross medical panels (sides + roof) + roof ambulance beacon
                 {"box": [0.03, 0.56, 0.56], "at": [0.96, 1.46, -0.35], "mirror": True, "mat": "white_paint", "part": "med_panel"},
@@ -559,14 +564,16 @@ def build_all_ground_vehicles() -> None:
                     {"z": 2.66, "a": 1.02, "b": 0.60, "y": 1.66, "p": 3.4},
                     {"z": 2.82, "a": 0.88, "b": 0.44, "y": 1.50, "p": 2.8},
                 ], "n": 26, "subdiv": 2}, "mat": "paint", "part": "cab"},
-                # Split windshield + side windows + stamped grille + round headlights + mirrors
-                {"box": [0.78, 0.44, 0.14], "at": [0.44, 1.98, 2.71], "rot": [-15, 0, 0], "mirror": True, "mat": "glass", "part": "windshield"},
-                {"box": [0.06, 0.40, 0.64], "at": [1.08, 1.98, 1.78], "mirror": True, "mat": "glass", "part": "window"},
+                # Clean framed split windshield (sits cleanly proud of rounded GAZ-66 cab nose) + side windows + grille + headlights
+                beveled_box_part((1.72, 0.48, 0.10), bevel=0.02, p=4.5, n=16, mat="tyre", part="ws_gasket", at=(0, 1.98, 2.72), rot=(-14, 0, 0)),
+                {"box": [0.75, 0.40, 0.12], "at": [0.43, 1.98, 2.73], "rot": [-14, 0, 0], "mirror": True, "mat": "glass", "part": "windshield"},
+                {"box": [0.06, 0.44, 0.13], "at": [0, 1.98, 2.73], "rot": [-14, 0, 0], "mat": "paint", "part": "ws_pillar"},
+                {"box": [0.08, 0.40, 0.64], "at": [1.08, 1.98, 1.78], "mirror": True, "mat": "glass", "part": "window"},
                 beveled_box_part((1.16, 0.34, 0.10), bevel=0.025, p=3.8, n=16, mat="paint2", part="grille", at=(0, 1.38, 2.82)),
                 {"lathe": rounded_tube_lathe(0.105, 0.10, cap_bevel=0.025), "seg": 20, "axis": "z", "at": [0.76, 1.36, 2.80], "mirror": True, "mat": "headlight", "part": "headlight"},
                 {"box": [0.07, 0.24, 0.04], "at": [1.22, 1.94, 2.22], "mirror": True, "mat": "steel_dark", "part": "mirror"},
                 # Spare tire mounted behind cab (iconic GAZ-66 detail!)
-                {"lathe": rounded_tube_lathe(0.46, 0.28, cap_bevel=0.05), "seg": 22, "axis": "z", "at": [0.46, 1.36, 0.62], "mat": "rubber", "part": "spare_tyre"},
+                {"lathe": rounded_tube_lathe(0.46, 0.28, cap_bevel=0.05), "seg": 22, "axis": "z", "at": [0.46, 1.36, 0.62], "mat": "tyre", "part": "spare_tyre"},
                 # Wooden/steel cargo bed
                 beveled_box_part((2.24, 0.62, 3.30), bevel=0.03, p=5.5, n=18, mat="paint", part="bed", at=(0, 1.32, -1.18)),
             ],

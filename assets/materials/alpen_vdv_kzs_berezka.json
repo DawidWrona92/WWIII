@@ -1,62 +1,62 @@
 {
  "id": "alpen_vdv_kzs_berezka",
- "source": "Soviet VDV 1985 KZS Berezka mesh oversuit (olive-green base + sun-bleached birch leaf patches + field wear).",
+ "source": "Soviet VDV 1985 KZS Berezka mesh oversuit (vivid olive-green base + sun-bleached birch leaf patches).",
  "family": "textile",
  "frame": "wall",
  "cloth": true,
  "ramps": [
   [
    [
-    62,
     74,
-    46
+    90,
+    54
    ],
    [
-    82,
     96,
-    60
+    114,
+    68
    ],
    [
-    104,
-    120,
-    76
+    118,
+    138,
+    84
    ],
    [
-    126,
-    142,
-    94
+    140,
+    160,
+    102
    ],
    [
-    148,
-    164,
-    112
+    162,
+    180,
+    122
    ]
   ],
   [
    [
-    138,
-    134,
-    96
+    154,
+    148,
+    104
    ],
    [
-    164,
-    158,
-    114
+    178,
+    172,
+    124
    ],
    [
-    188,
-    180,
-    134
+    200,
+    194,
+    144
    ],
    [
-    206,
-    198,
-    152
-   ],
-   [
-    220,
+    218,
     212,
-    168
+    164
+   ],
+   [
+    232,
+    226,
+    182
    ]
   ]
  ],
@@ -73,12 +73,12 @@
    "id": "mesh-wear",
    "primitive": "cloth-seams",
    "size": 0.16,
-   "coverage": 0.28,
+   "coverage": 0.26,
    "tone": 1
   }
  ],
  "surface": {
-  "roughness": 0.94,
+  "roughness": 0.93,
   "metallic": 0.0,
   "pattern_scale_m": 0.024
  }

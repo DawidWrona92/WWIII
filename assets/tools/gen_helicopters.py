@@ -146,11 +146,11 @@ def build_all_helicopters() -> None:
                         {"z": 6.45, "a": 0.66, "b": 0.44, "y": 1.44, "p": 2.4},
                         {"z": 7.00, "a": 0.20, "b": 0.16, "y": 1.32, "p": 2.0},
                     ], "n": 24, "subdiv": 2}, "mat": "paint", "part": "fuselage"},
-                    # Curved cockpit windshield & side chin windows
+                    # Curved cockpit windshield & side chin windows (cleanly proud of fuselage nose)
                     {"loft": {"sections": [
-                        {"z": 3.55, "a": 1.06, "b": 0.44, "y": 2.32, "p": 3.4},
-                        {"z": 5.05, "a": 0.90, "b": 0.36, "y": 2.06, "p": 2.8},
-                        {"z": 5.75, "a": 0.68, "b": 0.20, "y": 1.80, "p": 2.4},
+                        {"z": 3.45, "a": 1.15, "b": 0.48, "y": 2.38, "p": 3.4},
+                        {"z": 5.05, "a": 1.00, "b": 0.42, "y": 2.12, "p": 2.8},
+                        {"z": 5.85, "a": 0.76, "b": 0.26, "y": 1.84, "p": 2.4},
                     ], "n": 20, "subdiv": 1}, "mat": "glass", "part": "cockpit_glass"},
                     {"box": [0.06, 0.72, 1.85], "at": [1.18, 1.92, 0.80], "mirror": True, "mat": "glass", "part": "cabin_window"},
                     # Twin T700 turbine engine nacelles with HIRSS exhausts (mirrored loft!)

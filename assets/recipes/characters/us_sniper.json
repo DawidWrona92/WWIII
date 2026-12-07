@@ -32,11 +32,6 @@
   },
   "headwear": {
    "kind": "cap",
-   "color": [
-    86,
-    104,
-    70
-   ],
    "material": "alpen_us_m81_woodland",
    "ease": 0.007,
    "thick": 0.004
@@ -56,11 +51,6 @@
    {
     "preset": "army_shirt",
     "part": "bdu_blouse",
-    "color": [
-     89,
-     107,
-     73
-    ],
     "hem": -0.045,
     "ease": {
      "shoulder": 0.01,
@@ -85,11 +75,6 @@
    {
     "preset": "field_trousers",
     "part": "bdu_trousers",
-    "color": [
-     89,
-     107,
-     73
-    ],
     "blouse": 0.018,
     "ease": {
      "hip": 0.018,

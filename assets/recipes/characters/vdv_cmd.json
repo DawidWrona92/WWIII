@@ -77,11 +77,6 @@
    {
     "preset": "army_shirt",
     "part": "vdv_afghanka_shirt",
-    "color": [
-     143,
-     133,
-     91
-    ],
     "hem": -0.035,
     "ease": {
      "shoulder": 0.009,
@@ -101,23 +96,28 @@
      "flare": 0.09,
      "span": 0.08
     },
-    "material": "alpen_vdv_afghanka"
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
    },
    {
     "preset": "field_trousers",
     "part": "vdv_afghanka_trousers",
-    "color": [
-     143,
-     133,
-     91
-    ],
     "blouse": 0.018,
     "ease": {
      "hip": 0.018,
      "knee": 0.02,
      "hem": 0.015
     },
-    "material": "alpen_vdv_afghanka"
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
    },
    {
     "kind": "torso",

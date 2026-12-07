@@ -77,11 +77,6 @@
    {
     "preset": "army_shirt",
     "part": "vdv_afghanka_shirt",
-    "color": [
-     101,
-     117,
-     73
-    ],
     "hem": -0.035,
     "ease": {
      "shoulder": 0.009,
@@ -106,11 +101,6 @@
    {
     "preset": "field_trousers",
     "part": "vdv_afghanka_trousers",
-    "color": [
-     101,
-     117,
-     73
-    ],
     "blouse": 0.018,
     "ease": {
      "hip": 0.018,

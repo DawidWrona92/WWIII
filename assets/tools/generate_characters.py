@@ -71,13 +71,11 @@ def main() -> int:
         if hw is not None:
             hw_copy = copy.deepcopy(hw)
             if hw_copy.get("material") == "alpen_us_m81_woodland":
-                hw_copy["color"] = [86, 104, 70]
+                hw_copy.pop("color", None)
             ch["headwear"] = hw_copy
-        # Controlled per-unit fabric sun-fade & alpine dust variation (preserving authentic M81 green hue)
-        delta = (idx % 4 - 1) * 5
         for g in ch["garments"]:
             if g.get("material") == "alpen_us_m81_woodland":
-                g["color"] = [84 + delta, 102 + delta, 68 + delta]
+                g.pop("color", None)
         if light_kit:
             ch["garments"] = [g for g in ch["garments"] if g.get("part") != "pasgt_vest"]
         if cid in ("us_cmd", "us_engineer", "us_medic"):
@@ -86,7 +84,7 @@ def main() -> int:
                     g["items"][-1]["size"] = [0.24, 0.34]
                     g["items"][-1]["depth"] = 0.13
                     if cid == "us_medic":
-                        g["color"] = [82, 90, 66]
+                        g["color"] = [86, 96, 68]
         (CHAR_DIR / f"{cid}.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
 
     # (id, weapon, seed, height, age, weight, muscle, beard, skin, hw, mat, light_kit, doc)
@@ -122,14 +120,15 @@ def main() -> int:
             ch["skin"] = skin
         if hw is not None:
             ch["headwear"] = copy.deepcopy(hw)
-        delta = (idx % 4 - 1) * 5
+        delta = (idx % 3 - 1) * 5
         for g in ch["garments"]:
             if g.get("part") in ("vdv_afghanka_shirt", "vdv_afghanka_trousers"):
-                g["material"] = mat
                 if mat == "alpen_vdv_kzs_berezka":
-                    g["color"] = [96 + delta, 112 + delta, 68 + delta]
+                    g["material"] = mat
+                    g.pop("color", None)
                 else:
-                    g["color"] = [148 + delta, 138 + delta, 96 + delta]
+                    g["material"] = "cloth"
+                    g["color"] = [146 + delta, 134 + delta, 90 + delta]
         if light_kit:
             ch["garments"] = [g for g in ch["garments"] if g.get("part") != "6b2_vest"]
         if cid in ("vdv_cmd", "vdv_engineer", "vdv_medic"):
