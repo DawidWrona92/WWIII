@@ -1,0 +1,48 @@
+# ALPENFRONT: 1985 — Pakiet Projektowo-Symulacyjny v0.9.0
+
+Deterministyczny rdzeń domenowy, symulator taktyczny z terenem i Fog-of-War, AI doktrynalne (USA 101st Airborne vs ZSRR WDW), Simulation Lab v0.9 oraz interaktywne prototypy 2D i Greybox 3D dla gry wojennej **ALPENFRONT: 1985** (pipeline docelowy: **Kuźnia Animacji + Godot**).
+
+---
+
+## Najważniejsze dokumenty dla zespołu
+
+1. **[Skonsolidowany GDD v0.9 (`docs/ALPENFRONT_v0.9_GDD.md`)](docs/ALPENFRONT_v0.9_GDD.md)** — jedyne aktualne źródło prawdy: kanon wrzesień 1985, reguły domenowe `R-01`–`R-16`, zakres v1.0 dla Godot oraz pełny **kontrakt integracyjny API** (`observe`, `submitOrders`, replay).
+2. **[Przegląd gotowości v0.9 (`docs/audits/AW-39_Readiness_Review.md`)](docs/audits/AW-39_Readiness_Review.md)** — zestawienie wszystkich 40 etapów (`AW-00`–`AW-39`) i dowody weryfikacji.
+3. **[Raport walidacji balansu (`docs/audits/AW-24_32_Integration_And_Balance_Validation.md`)](docs/audits/AW-24_32_Integration_And_Balance_Validation.md)** — wyniki 256 pełnych meczów empirycznych, analiza neutralności i kalibracje `H1`–`H5`.
+4. **[Audyt historyczny i prawny (`docs/audits/AW-36_Historical_Legal_Audit.md`)](docs/audits/AW-36_Historical_Legal_Audit.md)** — weryfikacja 50 kart wyposażenia z 1985 r.
+5. **[Protokół playtestów ludzi (`docs/playtests/AW-38_Human_Playtest_Protocol.md`)](docs/playtests/AW-38_Human_Playtest_Protocol.md)** — instrukcja sesji i eksportu telemetrii `alpenfront-playtest-v0.9`.
+
+---
+
+## Szybkie uruchomienie (wymagany Node.js 22+, zero zależności zewnętrznych)
+
+```bash
+cd simulation
+
+# 1. Pełna regresja 29 zestawów testów (AW-02..AW-39 + audit_fixes):
+npm test
+
+# 2. Interaktywny Viewer 2D / Sandbox ('/') oraz Greybox 3D ('/greybox3d') na porcie 3085:
+npm run sim:view
+
+# 3. Simulation Lab v0.9 (macierz doktryn 4x4, weryfikacja SHA-256 replayu):
+npm run sim:lab -- --cmd verify-replay --map lab-extraction --mode extraction --base-seed 1985
+npm run sim:lab -- --cmd matrix --map waldpass --mode conquer --scale company --seeds 2 --format md
+```
+
+---
+
+## Struktura repozytorium
+
+- `docs/` — GDD v0.9, raporty audytowe (`audits/`), protokół playtestów (`playtests/`), status roadmapy (`ROADMAP_STATUS.md`).
+- `simulation/core/` — transakcyjny `VersionedStore`, `FormationLedger` i 10 domen (`personnel`, `command`, `logistics`, `transport`, `equipment`, `medical`, `experience`, `support`, `extraction`, `conquer`).
+- `simulation/design/` — kanoniczne pliki JSON (`scenario-1985.json`, `unit-catalog-aw06.json`, `economy-aw08.json`, 4 mapy w `maps/`), `map_contract.js` i kompilatory manifestów.
+- `simulation/engine/` — deterministyczny symulator terenowy `MatchEngine`, geometria LOS/dym/wysokości `terrain_los.js`, profile 50 kart `combat_profiles.js` i CLI.
+- `simulation/ai/` — bez-oszustwowy rdzeń `SharedAI` (ścisły Fog-of-War), 4 profile USA, 4 profile VDV, 3 osobowości i 3 poziomy kompetencji.
+- `simulation/lab/` — Simulation Lab v0.9 (`stats.js` — przedziały Wilsona/bootstrap/SHA-256; `runner.js`).
+- `simulation/tools/` — lokalny serwer HTTP (`viewer-server.js`), 2D Viewer/Sandbox (`viewer.html`) i Greybox 3D (`greybox3d.html`).
+
+---
+
+## Status prawny
+Wszelkie prawa zastrzeżone — szczegóły w pliku [LICENSE](LICENSE).

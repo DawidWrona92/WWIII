@@ -53,3 +53,51 @@ Status: Zsynchronizowany z plikami JSON w `simulation/design/` oraz kodem rdzeni
 - `npm run sim:match` — deterministyczny mecz CLI z zapisem replayu.
 - `npm run sim:view` — lokalny serwer HTTP (`http://localhost:3085`): 2D Tactical Viewer & Sandbox (`/`) oraz Greybox 3D Prototype (`/greybox3d`).
 - `npm run sim:lab` — Simulation Lab v0.9 (macierz 4×4, neutralność, weryfikacja SHA-256 replayu, raporty Markdown/JSON).
+
+---
+
+## 5. Kanon produkcyjny v1.0 (Kuźnia Animacji + Godot)
+
+| Obszar | Zatwierdzona decyzja v1.0 |
+|---|---|
+| **Silnik i pipeline graficzny** | **Kuźnia Animacji + Godot** (frontend 3D, animacje jednostek i UI w Godot; logika rozliczeniowa zgodna 1:1 z referencyjnym rdzeniem v0.9). |
+| **Termin kampanii i oprawa** | **Koniec września 1985** — jesienne Alpy (Austria), przed opadami zimowymi; historyczny stopień USA **`SP4`** (przed przemianowaniem na `SPC` w październiku 1985). |
+| **Zakres trybów v1.0** | **Pełne 1v1 USA (101st Airborne) vs ZSRR (VDV) — singleplayer + AI** (Conquer + Extraction, mapy Waldpass i Eisenbrück + kontrolne LAB). |
+| **Zakres v1.1+ (poza v1.0)** | Multiplayer sieciowy (oparty o deterministyczne rozkazy `submitOrders`) oraz frakcje sojusznicze (`CSLA`, `ALPINE`) i tryb 2v2 (`faction-policy.json`). |
+| **Pojemność desantu `su_bmd1`** | Zachowano historyczne **4 miejsca desantu** (zespoły zwiadu/KM/PPK); pełna 6-osobowa drużyna `vdv_rifle` korzysta z `su_btrd` (10 miejsc). |
+
+---
+
+## 6. Kontrakt integracyjny API dla Godot (`MatchEngine` / `VersionedStore`)
+
+Frontend w Godot komunikuje się z rdzeniem symulacji wyłącznie przez **dwa deterministyczne punkty styku** (identyczne dla gracza i AI):
+
+### 6.1. Obserwacja Fog-of-War: `observe(side)`
+Zwraca niemutowalną migawkę stanu widoczną wyłącznie dla `side` (`"US"` lub `"VDV"`):
+- `second`, `duration`, `mode`, `side`, `map` (geometria całkowitoliczbowa w metrach, `elevationM`, `sites`, `routes`),
+- `rp`, `rpCap`, `homeDepot`,
+- `ownUnits[]` — pełny stan własnych jednostek: `id`, `type`, `kind`, `phase`, `site`, `x`, `y`, `elevationM`, `stock` (`A/X/F/B/M`), `cargo`, `occupancy`, `passengers[]`, `condition` (`mobility`/`operation`/`communication`), `readyActions[]`, `hullHp`, `maxHullHp`, `assigned`, `billets`, `tier`, `meanXp`, `movingTo`, `profile`,
+- `ownReserve[]` — dostępne rezerwy (`id`, `type`, `cost`, `unlock`, `revision`),
+- `visibleEnemies[]` — **wyłącznie** wykryte jednostki wroga (tylko publiczne pola wizualne: `id`, `side`, `type`, `kind`, `phase`, `site`, `x`, `y`, `elevationM`, `armorClass`; brak RP/zapasów/rezerw wroga),
+- `smokeClouds[]`, `conquer`, `extraction`, `supportMissions[]` (tylko własne), `ownPatients[]` (tylko własne).
+
+### 6.2. Rozkazy: `submitOrders(side, orders)`
+Każdy rozkaz zwraca `{ ok: true }` lub `{ ok: false, reason }` bez częściowej mutacji stanu:
+
+| `type` | Wymagane pola JSON | Opis domenowy |
+|---|---|---|
+| `call` | `unitId`, opcjonalnie `destination` | Wezwanie rezerwy przez aktywne C2 (pobór RP, rezerwacja kitu) |
+| `move` | `unitId`, `targetSite` | Ruch lądowy po grafie tras lub lot śmigłowca na `landingEligible` |
+| `board` | `carrierId`, `passengerId` | Załadunek stacjonarnej drużyny piechoty do śmigłowca/wozu |
+| `leave` | `carrierId`, `passengerId` | Wyładunek pasażera na bieżącym `site` nośnika |
+| `capture` | `unitId`, `sectorId` | Przejęcie sektora Conquer przez piechotę z akcją `capture` |
+| `extract_pickup` | `carrierId`, `objectiveId` | Podjęcie celu Extraction przez uprawniony pojazd naziemny (`2` miejsca) |
+| `extract_deliver` | `carrierId`, `objectiveId` | Dostarczenie celu do własnego `dropZone` |
+| `smoke` | `callerId`, `targetSite` | Wezwanie zasłony dymnej AW-14 (`externalIndirect`, blokada LOS 40s) |
+| `airdrop` | `callerId`, `targetSite`, `payload` | Zrzut zaopatrzenia AW-14 pobierany atomowo z `SIDE:HOME` |
+| `repair` | `actorId`, `targetId`, `channel` | Naprawa kanału `mobility`/`operation`/`communication` za kredyty `B` |
+| `resupply_home` | `unitId` | Uzupełnienie zapasów jednostki ze współlokowanego magazynu bazowego |
+
+### 6.3. Weryfikacja zgodności portu w Godot
+Niezależnie od tego, czy zespół uruchomi rdzeń JS jako lokalny proces/host (JSON/HTTP jak `viewer-server.js`), czy przeportuje logikę do C#/GDScript, **zestaw 29 testów (`npm test`) oraz `npm run sim:lab -- --cmd verify-replay` (hash SHA-256 klatek replayu)** stanowią oficjalne wektory zgodności v0.9.
+

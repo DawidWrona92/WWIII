@@ -1,6 +1,8 @@
 # ALPENFRONT: 1985 — plan v0.9: Asymmetric Warfare
 
-**Status:** przyjęty kierunek projektowy; implementacja i walidacja przed nami.  
+> **Uwaga (2026-12-07):** Ten plik jest historycznym dokumentem planistycznym roadmapy `AW-00`–`AW-39` (wszystkie 40 etapów zostało zrealizowanych). Aktualnym, wiążącym źródłem prawdy dla zespołu twórców gry (**Kuźnia Animacji + Godot**) jest **[ALPENFRONT_v0.9_GDD.md](ALPENFRONT_v0.9_GDD.md)** oraz przegląd gotowości **[AW-39_Readiness_Review.md](audits/AW-39_Readiness_Review.md)**.
+
+**Status:** zrealizowany (wszystkie etapy AW-00 – AW-39 zamknięte w v0.9.0).  
 **Punkt odniesienia:** Simulation Lab v0.8 / GDD v1.0-RC2.  
 **Data decyzji:** 2026-12-03.
 
