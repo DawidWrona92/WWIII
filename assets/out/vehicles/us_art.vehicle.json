@@ -14,44 +14,44 @@
    794.0892666666667
   ],
   "wheel_load_n": {
-   "wheel_main_l": 7337.880000000001,
-   "wheel_main_r": 7337.879999999999
+   "wheel_main_l": 7337.880000000003,
+   "wheel_main_r": 7337.879999999997
   },
   "wheel_friction_slip": 0.85,
   "suspension_stiffness_by_wheel": {
-   "wheel_main_l": 95.93255477858858,
-   "wheel_main_r": 95.93255477858854
+   "wheel_main_l": 57.55953286715316,
+   "wheel_main_r": 57.55953286715311
   },
   "suspension_damping_by_wheel": {
-   "wheel_main_l": 5.6548667764616285,
-   "wheel_main_r": 5.654866776461627
+   "wheel_main_l": 3.2232740625831293,
+   "wheel_main_r": 3.223274062583127
   },
-  "suspension_stiffness": 95.93255477858855,
-  "suspension_travel": 0.14,
+  "suspension_stiffness": 57.55953286715314,
+  "suspension_travel": 0.24,
   "suspension_max_force": 44027.28,
-  "wheel_rest_length": 0.1466945070626029,
-  "static_sag_m": 0.0766945070626029,
-  "connection_height_above_hub": 0.07,
-  "damping_relaxation": 5.654866776461628,
-  "damping_compression": 4.806636759992383,
-  "max_steer_rad": 0.0,
+  "wheel_rest_length": 0.2563457903335163,
+  "static_sag_m": 0.1363457903335163,
+  "connection_height_above_hub": 0.12,
+  "damping_relaxation": 3.223274062583128,
+  "damping_compression": 2.739782953195659,
+  "max_steer_rad": 0.5585053606381855,
   "collision_box": {
    "size": [
-    1.96,
-    1.3,
-    5.1
+    1.8816,
+    1.3038,
+    4.972799999999999
    ],
    "center": [
     0,
-    0.7,
-    0.2
+    0.72,
+    0
    ]
   },
   "lean": null
  },
  "id": "us_art",
  "kind": "wheeled",
- "title": "M102 105 mm Light Towed Howitzer (US Army 101st Airborne, 1985)",
+ "title": "us_art",
  "physics": {
   "mass_kg": 1496,
   "size": [
@@ -59,72 +59,93 @@
    1.59,
    5.18
   ],
-  "drag_cda": 1.8,
-  "rolling_resistance": 0.03,
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
   "engine": {
    "torque_curve": [
     [
-     800,
-     10
+     700,
+     260
     ],
     [
      1600,
+     440
+    ],
+    [
+     2600,
+     410
+    ],
+    [
+     3400,
+     280
+    ],
+    [
+     3800,
      0
     ]
    ],
-   "idle_rpm": 800,
-   "inertia": 0.5,
+   "idle_rpm": 700,
+   "inertia": 0.45,
    "gears": [
+    5.5,
+    3.3,
+    2.0,
+    1.3,
     1.0
    ],
-   "reverse": 1.0,
-   "final_drive": 1.0,
-   "efficiency": 0.8
+   "reverse": 5.0,
+   "final_drive": 5.1,
+   "efficiency": 0.84
   },
   "tire": {
    "mu": 0.85,
    "cornering_per_load": 8.0,
-   "long_per_load": 14.0,
-   "relaxation_m": 0.25,
-   "inertia": 1.0
+   "long_per_load": 16.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.6
   },
   "suspension": {
-   "frequency_hz": 1.8,
-   "damping_ratio": 0.5,
-   "travel_m": 0.14,
-   "rest_length_m": 0.07,
-   "godot_k_scale": 1.5
+   "frequency_hz": 1.35,
+   "damping_ratio": 0.38,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.6
   },
   "steering": {
-   "max_angle_deg": 0,
-   "rate_deg_s": 0
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
   },
   "brakes": {
-   "torque_nm": 4000,
-   "bias_front": 1.0
+   "torque_nm": 12000,
+   "bias_front": 0.55
   },
   "nominal": {
-   "mass_note": "1496 kg combat weight, L/32 105 mm barrel"
+   "top_speed_kmh": 60,
+   "mass_note": "FM 6-70: M102 105mm towed howitzer, 1496 kg"
   },
-  "sources_note": "FM 6-70 & Wikipedia: M102 105 mm light towed howitzer, length 5.18 m travel / 6.4 m firing, width 1.96 m, height 1.59 m, barrel 3.36 m.",
+  "sources_note": "FM 6-70: M102 105mm towed howitzer, 1496 kg",
   "collision_box": {
    "size": [
-    1.96,
-    1.3,
-    5.1
+    1.8816,
+    1.3038,
+    4.972799999999999
    ],
    "center": [
     0,
-    0.7,
-    0.2
+    0.72,
+    0
    ]
   }
  },
- "params": {},
+ "params": {
+  "wheel_radius": 0.44,
+  "wheel_width": 0.22,
+  "track": 1.74
+ },
  "datasheet": {
   "sources": {
    "fm": "FM 6-70",
-   "wikipedia": "https://en.wikipedia.org/wiki/M102_howitzer"
+   "wikipedia": "M102 howitzer"
   },
   "values": {
    "width_m": {
@@ -139,85 +160,22 @@
    },
    "wheels": {
     "value": 2,
-    "src": "single axle towed carriage"
+    "src": "single axle"
    }
   }
  },
- "sockets": [
-  {
-   "name": "hitch",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    0.3,
-    -2.85
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    0.3,
-    -2.85
-   ],
-   "kind": "hitch"
-  },
-  {
-   "name": "muzzle",
-   "parent": "barrel",
-   "pos": [
-    0.0,
-    0.0,
-    3.55
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    1.02,
-    3.4499999999999997
-   ],
-   "kind": "launcher"
-  },
-  {
-   "name": "gunner",
-   "parent": "hull",
-   "pos": [
-    -0.55,
-    0.7,
-    -0.35
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    -0.55,
-    0.7,
-    -0.35
-   ],
-   "kind": "seat",
-   "facing": "forward",
-   "role": "gunner"
-  }
- ],
+ "sockets": [],
  "wheels": [
   {
    "name": "wheel_main_l",
    "hub": "hub_main_l",
    "pos": [
-    0.88,
-    0.42,
+    0.87,
+    0.44,
     0.15
    ],
-   "radius": 0.42,
-   "width": 0.2,
+   "radius": 0.44,
+   "width": 0.22,
    "steer": 0.0,
    "drive": 0.0,
    "brake": 1.0,
@@ -228,12 +186,12 @@
    "name": "wheel_main_r",
    "hub": "hub_main_r",
    "pos": [
-    -0.88,
-    0.42,
+    -0.87,
+    0.44,
     0.15
    ],
-   "radius": 0.42,
-   "width": 0.2,
+   "radius": 0.44,
+   "width": 0.22,
    "steer": 0.0,
    "drive": 0.0,
    "brake": 1.0,
@@ -242,38 +200,9 @@
   }
  ],
  "tracks": [],
- "clips": {
-  "fire_cannon": {
-   "duration": 0.7,
-   "loop": false,
-   "events": [
-    {
-     "time": 0.04,
-     "name": "cannon_shot"
-    }
-   ]
-  }
- },
+ "clips": {},
  "fx": {},
  "nodes": [
-  {
-   "name": "gun_cradle",
-   "parent": "hull",
-   "joint": {
-    "kind": "pitch",
-    "axis": "x"
-   },
-   "semantic": "vehicle"
-  },
-  {
-   "name": "barrel",
-   "parent": "gun_cradle",
-   "joint": {
-    "kind": "slide",
-    "axis": "z"
-   },
-   "semantic": "vehicle"
-  },
   {
    "name": "wheel_main_l",
    "parent": "hub_main_l",

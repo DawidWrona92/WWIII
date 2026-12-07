@@ -1,150 +1,932 @@
 {
- "id": "su_bmd1",
- "title": "BMD-1 (Airborne Tracked IFV, USSR VDV 1985): 73 mm 2A28 Grom, 9M14 Malyutka, bow PKTs",
- "kind": "tracked",
- "paint": [72, 82, 54],
- "paint2": [54, 62, 42],
- "materials": {"rubber": "tyre", "steel": "steel_dark"},
- "nodes": [
-  {
-   "name": "hull",
-   "parent": null,
-   "pos": [0, 0, 0],
-   "semantic": "vehicle",
-   "parts": [
-    {"prism": {"profile": [[-2.68, 0.45], [-2.68, 1.38], [-2.40, 1.46], [0.95, 1.46], [2.20, 1.24], [2.70, 0.96], [2.42, 0.42], [-2.38, 0.42]], "width": 1.94}, "mat": "paint", "part": "hull_main"},
-    {"box": [0.28, 0.16, 4.90], "at": [1.10, 1.12, -0.04], "mat": "paint", "part": "sponson", "mirror": true},
-    {"box": [1.32, 0.05, 0.72], "at": [0, 1.48, -1.85], "mat": "steel_dark", "part": "engine_grille"},
-    {"box": [0.54, 0.08, 0.48], "at": [0.0, 1.46, 1.32], "mat": "paint2", "part": "driver_hatch"},
-    {"box": [0.44, 0.08, 0.42], "at": [0.68, 1.44, 1.24], "mat": "paint2", "part": "bow_hatch", "mirror": true},
-    {"cyl": {"r": 0.022, "len": 0.48, "axis": "z"}, "at": [0.74, 1.16, 2.24], "mat": "steel_dark", "part": "bow_pkt", "mirror": true},
-    {"cyl": {"r": 0.075, "len": 0.08, "axis": "z"}, "at": [0.98, 1.22, 2.28], "mat": "lamp_glass", "part": "headlight", "mirror": true},
-    {"box": [0.24, 0.12, 0.56], "at": [1.05, 1.24, -2.18], "mat": "paint2", "part": "stowage_box", "mirror": true},
-    {"cyl": {"r": 0.11, "len": 0.22, "axis": "z"}, "at": [0.66, 0.94, -2.70], "mat": "steel_dark", "part": "waterjet", "mirror": true},
-    {"cyl": {"r": 0.008, "len": 1.85, "axis": "y"}, "at": [-0.88, 2.38, -0.55], "mat": "steel_dark", "part": "antenna"}
-   ]
+  "kind": "tracked",
+  "paint": [
+    72,
+    82,
+    54
+  ],
+  "datasheet": {
+    "sources": {
+      "odin": "ODIN BMD-1",
+      "wikipedia": "BMD-1"
+    },
+    "values": {
+      "length_m": {
+        "value": 5.41,
+        "tol": 0.15,
+        "of_node": "hull",
+        "src": "ODIN/Wikipedia"
+      },
+      "width_m": {
+        "value": 2.53,
+        "tol": 0.12,
+        "src": "ODIN/Wikipedia"
+      },
+      "height_m": {
+        "value": 1.97,
+        "tol": 0.15,
+        "src": "ODIN/Wikipedia"
+      },
+      "wheels": {
+        "value": 10,
+        "src": "5 road wheels per side"
+      }
+    }
   },
-  {
-   "name": "turret",
-   "parent": "hull",
-   "pos": [0, 1.46, 0.18],
-   "joint": {"kind": "yaw", "axis": "y"},
-   "semantic": "vehicle",
-   "parts": [
-    {"frustum": {"bottom": [1.52, 1.56], "top": [0.96, 0.98], "height": 0.46, "shift": [0, -0.08]}, "at": [0, 0.23, 0], "mat": "paint", "part": "turret_body"},
-    {"cyl": {"r": 0.30, "len": 0.07, "axis": "y"}, "at": [-0.14, 0.49, -0.10], "mat": "paint2", "part": "gunner_hatch"},
-    {"box": [0.28, 0.16, 0.26], "at": [0.26, 0.48, 0.16], "mat": "steel_dark", "part": "sight_hood"},
-    {"cyl": {"r": 0.09, "len": 0.14, "axis": "z"}, "at": [0.46, 0.32, 0.50], "mat": "steel_dark", "part": "ir_searchlight"}
-   ]
+  "physics": {
+    "mass_kg": 7500,
+    "size": [
+      2.53,
+      1.97,
+      5.41
+    ],
+    "drag_cda": 4.2,
+    "rolling_resistance": 0.055,
+    "engine": {
+      "torque_curve": [
+        [
+          700,
+          500
+        ],
+        [
+          1500,
+          820
+        ],
+        [
+          2400,
+          740
+        ],
+        [
+          2800,
+          0
+        ]
+      ],
+      "idle_rpm": 700,
+      "inertia": 0.7,
+      "gears": [
+        5.0,
+        3.0,
+        1.9,
+        1.25,
+        0.9
+      ],
+      "reverse": 4.5,
+      "final_drive": 4.5,
+      "efficiency": 0.8
+    },
+    "tire": {
+      "mu": 0.95,
+      "cornering_per_load": 10.0,
+      "long_per_load": 20.0,
+      "relaxation_m": 0.25,
+      "inertia": 2.2
+    },
+    "suspension": {
+      "frequency_hz": 1.6,
+      "damping_ratio": 0.42,
+      "travel_m": 0.22,
+      "rest_length_m": 0.12,
+      "godot_k_scale": 1.8
+    },
+    "steering": {
+      "max_angle_deg": 0,
+      "rate_deg_s": 90
+    },
+    "brakes": {
+      "torque_nm": 24000,
+      "bias_front": 0.5
+    },
+    "nominal": {
+      "top_speed_kmh": 61,
+      "mass_note": "ODIN/Wikipedia: BMD-1 5.41x2.53x1.97m, 7.5t"
+    },
+    "sources_note": "ODIN/Wikipedia: BMD-1 5.41x2.53x1.97m, 7.5t",
+    "collision_box": {
+      "size": [
+        2.4034999999999997,
+        1.6744999999999999,
+        5.1936
+      ],
+      "center": [
+        0,
+        0.985,
+        0
+      ]
+    }
   },
-  {
-   "name": "gun_cradle",
-   "parent": "turret",
-   "pos": [0, 0.24, 0.68],
-   "joint": {"kind": "pitch", "axis": "x"},
-   "semantic": "vehicle",
-   "parts": [
-    {"box": [0.34, 0.26, 0.32], "at": [0, 0, 0], "mat": "paint2", "part": "mantlet"},
-    {"cyl": {"r": 0.018, "len": 0.65, "axis": "z"}, "at": [0.16, 0.02, 0.38], "mat": "steel_dark", "part": "coax_pkt"}
-   ]
-  },
-  {
-   "name": "barrel",
-   "parent": "gun_cradle",
-   "pos": [0, 0.0, 0.10],
-   "joint": {"kind": "slide", "axis": "z"},
-   "semantic": "vehicle",
-   "parts": [
-    {"cyl": {"r": 0.056, "len": 0.70, "axis": "z"}, "at": [0, 0, 0.35], "mat": "steel_dark", "part": "breech_sleeve"},
-    {"cyl": {"r": 0.044, "len": 1.35, "axis": "z"}, "at": [0, 0, 1.32], "mat": "steel_dark", "part": "gun_2a28"}
-   ]
-  },
-  {
-   "name": "atgm_rail",
-   "parent": "gun_cradle",
-   "pos": [0, 0.22, 0.36],
-   "semantic": "vehicle",
-   "parts": [
-    {"box": [0.06, 0.04, 0.66], "at": [0, 0, 0.12], "mat": "steel_dark", "part": "malyutka_rail"}
-   ]
-  },
-  {
-   "name": "atgm_missile",
-   "parent": "atgm_rail",
-   "pos": [0, 0.08, 0.12],
-   "semantic": "vehicle",
-   "parts": [
-    {"cyl": {"r": 0.062, "len": 0.86, "axis": "z"}, "at": [0, 0, 0], "mat": "paint2", "part": "malyutka_body"},
-    {"box": [0.36, 0.014, 0.24], "at": [0, 0, -0.24], "mat": "steel_dark", "part": "malyutka_fins_h"},
-    {"box": [0.014, 0.36, 0.24], "at": [0, 0, -0.24], "mat": "steel_dark", "part": "malyutka_fins_v"}
-   ]
+  "tracks": [
+    {
+      "side": "l",
+      "x": 1.1,
+      "road_wheels": 5,
+      "road_z": [
+        -1.56,
+        1.56
+      ],
+      "radius": 0.25,
+      "wheel_width": 0.25,
+      "sprocket_z": -2.26,
+      "sprocket_y": 0.56,
+      "sprocket_r": 0.24,
+      "idler_z": 2.26,
+      "idler_y": 0.56,
+      "idler_r": 0.23,
+      "support_rollers": 4,
+      "roller_r": 0.08,
+      "roller_dy": 0.02,
+      "pitch": 0.14
+    },
+    {
+      "side": "r",
+      "x": 1.1,
+      "road_wheels": 5,
+      "road_z": [
+        -1.56,
+        1.56
+      ],
+      "radius": 0.25,
+      "wheel_width": 0.25,
+      "sprocket_z": -2.26,
+      "sprocket_y": 0.56,
+      "sprocket_r": 0.24,
+      "idler_z": 2.26,
+      "idler_y": 0.56,
+      "idler_r": 0.23,
+      "support_rollers": 4,
+      "roller_r": 0.08,
+      "roller_dy": 0.02,
+      "pitch": 0.14
+    }
+  ],
+  "nodes": [
+    {
+      "name": "hull",
+      "parent": null,
+      "parts": [
+        {
+          "prism": {
+            "profile": [
+              [
+                -2.62,
+                0.5
+              ],
+              [
+                -2.28,
+                0.34
+              ],
+              [
+                2.0,
+                0.34
+              ],
+              [
+                2.66,
+                0.8
+              ],
+              [
+                2.7,
+                0.92
+              ],
+              [
+                1.72,
+                1.16
+              ],
+              [
+                1.05,
+                1.38
+              ],
+              [
+                -1.35,
+                1.38
+              ],
+              [
+                -2.48,
+                1.18
+              ],
+              [
+                -2.68,
+                0.94
+              ]
+            ],
+            "width": 2.26
+          },
+          "mat": "paint",
+          "part": "hull"
+        },
+        {
+          "frustum": {
+            "bottom": [
+              2.26,
+              1.8
+            ],
+            "top": [
+              1.86,
+              1.1
+            ],
+            "height": 0.28,
+            "shift": [
+              0,
+              -0.25
+            ]
+          },
+          "at": [
+            0,
+            1.12,
+            1.72
+          ],
+          "mat": "paint",
+          "part": "glacis"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.17,
+                "a": 0.9412499999999999,
+                "b": 0.01625,
+                "p": 4.5
+              },
+              {
+                "z": -0.16125,
+                "a": 0.95,
+                "b": 0.025,
+                "p": 4.5
+              },
+              {
+                "z": 0.16125,
+                "a": 0.95,
+                "b": 0.025,
+                "p": 4.5
+              },
+              {
+                "z": 0.17,
+                "a": 0.9412499999999999,
+                "b": 0.01625,
+                "p": 4.5
+              }
+            ],
+            "n": 14,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "trim_vane",
+          "at": [
+            0,
+            1.02,
+            2.38
+          ],
+          "rot": [
+            22,
+            0,
+            0
+          ]
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -2.46,
+                "a": 0.1255,
+                "b": 0.045500000000000006,
+                "p": 4.5
+              },
+              {
+                "z": -2.4354999999999998,
+                "a": 0.15,
+                "b": 0.07,
+                "p": 4.5
+              },
+              {
+                "z": 2.4354999999999998,
+                "a": 0.15,
+                "b": 0.07,
+                "p": 4.5
+              },
+              {
+                "z": 2.46,
+                "a": 0.1255,
+                "b": 0.045500000000000006,
+                "p": 4.5
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint",
+          "part": "mudguard",
+          "at": [
+            1.1,
+            0.94,
+            0.0
+          ],
+          "mirror": true
+        },
+        {
+          "cyl": {
+            "r": 0.24,
+            "len": 0.07,
+            "axis": "y",
+            "seg": 18
+          },
+          "at": [
+            0,
+            1.4,
+            1.35
+          ],
+          "mat": "paint",
+          "part": "driver_hatch"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.05,
+                "a": 0.05600000000000001,
+                "b": 0.026000000000000002,
+                "p": 4.0
+              },
+              {
+                "z": -0.036000000000000004,
+                "a": 0.07,
+                "b": 0.04,
+                "p": 4.0
+              },
+              {
+                "z": 0.036000000000000004,
+                "a": 0.07,
+                "b": 0.04,
+                "p": 4.0
+              },
+              {
+                "z": 0.05,
+                "a": 0.05600000000000001,
+                "b": 0.026000000000000002,
+                "p": 4.0
+              }
+            ],
+            "n": 12,
+            "subdiv": 0
+          },
+          "mat": "steel_dark",
+          "part": "periscope",
+          "at": [
+            0.18,
+            1.43,
+            1.62
+          ],
+          "mirror": true
+        },
+        {
+          "cyl": {
+            "r": 0.02,
+            "len": 0.48,
+            "axis": "z",
+            "seg": 12
+          },
+          "at": [
+            0.76,
+            1.06,
+            2.24
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "bow_mg"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.44,
+                "a": 0.7695000000000001,
+                "b": 0.0195,
+                "p": 4.5
+              },
+              {
+                "z": -0.4295,
+                "a": 0.78,
+                "b": 0.03,
+                "p": 4.5
+              },
+              {
+                "z": 0.4295,
+                "a": 0.78,
+                "b": 0.03,
+                "p": 4.5
+              },
+              {
+                "z": 0.44,
+                "a": 0.7695000000000001,
+                "b": 0.0195,
+                "p": 4.5
+              }
+            ],
+            "n": 14,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "engine_grille",
+          "at": [
+            0,
+            1.36,
+            -1.78
+          ],
+          "rot": [
+            -10,
+            0,
+            0
+          ]
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.11
+            ],
+            [
+              0.11800000000000001,
+              -0.11
+            ],
+            [
+              0.14,
+              -0.088
+            ],
+            [
+              0.14,
+              -0.066
+            ],
+            [
+              0.14,
+              0.066
+            ],
+            [
+              0.14,
+              0.088
+            ],
+            [
+              0.11800000000000001,
+              0.11
+            ],
+            [
+              0.0,
+              0.11
+            ]
+          ],
+          "seg": 18,
+          "axis": "z",
+          "at": [
+            0.58,
+            0.68,
+            -2.62
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "waterjet"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.045
+            ],
+            [
+              0.07100000000000001,
+              -0.045
+            ],
+            [
+              0.08,
+              -0.036
+            ],
+            [
+              0.08,
+              -0.027
+            ],
+            [
+              0.08,
+              0.027
+            ],
+            [
+              0.08,
+              0.036
+            ],
+            [
+              0.07100000000000001,
+              0.045
+            ],
+            [
+              0.0,
+              0.045
+            ]
+          ],
+          "seg": 18,
+          "axis": "z",
+          "at": [
+            0.92,
+            1.06,
+            2.28
+          ],
+          "mirror": true,
+          "mat": "lamp_glass",
+          "part": "headlight"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.55,
+                "a": 0.07500000000000001,
+                "b": 0.10500000000000001,
+                "p": 4.5
+              },
+              {
+                "z": -0.525,
+                "a": 0.1,
+                "b": 0.13,
+                "p": 4.5
+              },
+              {
+                "z": 0.525,
+                "a": 0.1,
+                "b": 0.13,
+                "p": 4.5
+              },
+              {
+                "z": 0.55,
+                "a": 0.07500000000000001,
+                "b": 0.10500000000000001,
+                "p": 4.5
+              }
+            ],
+            "n": 14,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "stowage",
+          "at": [
+            1.08,
+            1.16,
+            -1.1
+          ],
+          "mirror": true
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "semantic": "vehicle"
+    },
+    {
+      "name": "turret",
+      "parent": "hull",
+      "parts": [
+        {
+          "lathe": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.92,
+              0.0
+            ],
+            [
+              0.9,
+              0.08
+            ],
+            [
+              0.76,
+              0.34
+            ],
+            [
+              0.58,
+              0.44
+            ],
+            [
+              0.0,
+              0.44
+            ]
+          ],
+          "seg": 26,
+          "axis": "y",
+          "mat": "paint",
+          "part": "turret"
+        },
+        {
+          "cyl": {
+            "r": 0.26,
+            "len": 0.11,
+            "axis": "y",
+            "seg": 20
+          },
+          "at": [
+            -0.26,
+            0.48,
+            -0.08
+          ],
+          "mat": "paint",
+          "part": "cupola"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.07
+            ],
+            [
+              0.076,
+              -0.07
+            ],
+            [
+              0.09,
+              -0.05600000000000001
+            ],
+            [
+              0.09,
+              -0.042
+            ],
+            [
+              0.09,
+              0.042
+            ],
+            [
+              0.09,
+              0.05600000000000001
+            ],
+            [
+              0.076,
+              0.07
+            ],
+            [
+              0.0,
+              0.07
+            ]
+          ],
+          "seg": 18,
+          "axis": "z",
+          "at": [
+            -0.3,
+            0.56,
+            0.18
+          ],
+          "mat": "steel_dark",
+          "part": "ir_lamp"
+        },
+        {
+          "cyl": {
+            "r": 0.045,
+            "len": 0.24,
+            "axis": "z",
+            "seg": 12
+          },
+          "at": [
+            0.72,
+            0.28,
+            -0.35
+          ],
+          "rot": [
+            -25,
+            20,
+            0
+          ],
+          "mirror": true,
+          "mat": "paint2",
+          "part": "smoke_discharger"
+        }
+      ],
+      "pos": [
+        0,
+        1.38,
+        0.25
+      ]
+    },
+    {
+      "name": "gun_cradle",
+      "parent": "turret",
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.16,
+                "a": 0.15,
+                "b": 0.09,
+                "p": 3.6
+              },
+              {
+                "z": -0.13,
+                "a": 0.18,
+                "b": 0.12,
+                "p": 3.6
+              },
+              {
+                "z": 0.13,
+                "a": 0.18,
+                "b": 0.12,
+                "p": 3.6
+              },
+              {
+                "z": 0.16,
+                "a": 0.15,
+                "b": 0.09,
+                "p": 3.6
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint",
+          "part": "mantlet",
+          "at": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "pos": [
+        0,
+        0.22,
+        0.74
+      ]
+    },
+    {
+      "name": "barrel",
+      "parent": "gun_cradle",
+      "parts": [
+        {
+          "lathe": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.072,
+              0.0
+            ],
+            [
+              0.068,
+              0.55
+            ],
+            [
+              0.056,
+              1.35
+            ],
+            [
+              0.052,
+              2.08
+            ],
+            [
+              0.06,
+              2.15
+            ],
+            [
+              0.042,
+              2.18
+            ],
+            [
+              0.0,
+              2.18
+            ]
+          ],
+          "seg": 20,
+          "axis": "z",
+          "mat": "steel_dark",
+          "part": "gun_barrel"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0.12
+      ]
+    },
+    {
+      "name": "atgm_rail",
+      "parent": "gun_cradle",
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.33,
+                "a": 0.021249999999999998,
+                "b": 0.01625,
+                "p": 4.5
+              },
+              {
+                "z": -0.32125000000000004,
+                "a": 0.03,
+                "b": 0.025,
+                "p": 4.5
+              },
+              {
+                "z": 0.32125000000000004,
+                "a": 0.03,
+                "b": 0.025,
+                "p": 4.5
+              },
+              {
+                "z": 0.33,
+                "a": 0.021249999999999998,
+                "b": 0.01625,
+                "p": 4.5
+              }
+            ],
+            "n": 12,
+            "subdiv": 0
+          },
+          "mat": "steel_dark",
+          "part": "atgm_rail",
+          "at": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "pos": [
+        0,
+        0.2,
+        0.38
+      ]
+    },
+    {
+      "name": "atgm_missile",
+      "parent": "atgm_rail",
+      "parts": [
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.36
+            ],
+            [
+              0.06,
+              -0.36
+            ],
+            [
+              0.06,
+              0.18
+            ],
+            [
+              0.02,
+              0.38
+            ],
+            [
+              0.0,
+              0.42
+            ]
+          ],
+          "seg": 16,
+          "axis": "z",
+          "mat": "paint",
+          "part": "malyutka"
+        },
+        {
+          "box": [
+            0.28,
+            0.012,
+            0.16
+          ],
+          "at": [
+            0,
+            0,
+            -0.22
+          ],
+          "mat": "steel_dark",
+          "part": "fins_h"
+        },
+        {
+          "box": [
+            0.012,
+            0.28,
+            0.16
+          ],
+          "at": [
+            0,
+            0,
+            -0.22
+          ],
+          "mat": "steel_dark",
+          "part": "fins_v"
+        }
+      ],
+      "pos": [
+        0,
+        0.09,
+        0.02
+      ]
+    }
+  ],
+  "id": "su_bmd1",
+  "paint2": [
+    54,
+    62,
+    42
+  ],
+  "materials": {
+    "tyre": "tyre",
+    "rim": "paint2",
+    "hub": "steel_dark"
   }
- ],
- "tracks": [
-  {
-   "side": "l", "x": 1.12, "road_wheels": 5, "road_z": [-1.82, 1.46], "radius": 0.28, "wheel_width": 0.24,
-   "sprocket_z": -2.35, "sprocket_y": 0.68, "sprocket_r": 0.27,
-   "idler_z": 2.14, "idler_y": 0.68, "idler_r": 0.26,
-   "support_rollers": 4, "roller_r": 0.08, "roller_dy": 0.02, "pitch": 0.14
-  },
-  {
-   "side": "r", "x": 1.12, "road_wheels": 5, "road_z": [-1.82, 1.46], "radius": 0.28, "wheel_width": 0.24,
-   "sprocket_z": -2.35, "sprocket_y": 0.68, "sprocket_r": 0.27,
-   "idler_z": 2.14, "idler_y": 0.68, "idler_r": 0.26,
-   "support_rollers": 4, "roller_r": 0.08, "roller_dy": 0.02, "pitch": 0.14
-  }
- ],
- "clips": {
-  "track_loop_l": {"duration": 0.25, "loop": true, "distance_m": 0.14, "tracks": [{"kind": "track_loop", "side": "l", "steps": 4}]},
-  "track_loop_r": {"duration": 0.25, "loop": true, "distance_m": 0.14, "tracks": [{"kind": "track_loop", "side": "r", "steps": 4}]},
-  "fire_cannon": {
-   "duration": 0.55, "loop": false,
-   "events": [{"time": 0.03, "name": "cannon_shot"}],
-   "tracks": [{"kind": "recoil", "node": "barrel", "distance": 0.24, "back_s": 0.03, "return_s": 0.28}]
-  },
-  "fire_atgm": {
-   "duration": 2.0, "loop": false,
-   "events": [{"time": 0.05, "name": "atgm_launch"}],
-   "tracks": [{"kind": "flight", "node": "atgm_missile", "dir": [0, 0.05, 1], "speed0": 12.0, "accel": 65.0, "speed_max": 120.0, "life_s": 1.8}]
-  }
- },
- "fx": {},
- "physics": {
-  "mass_kg": 7500,
-  "size": [2.53, 1.97, 5.41],
-  "drag_cda": 3.8,
-  "rolling_resistance": 0.05,
-  "engine": {
-   "torque_curve": [[700, 420], [1200, 580], [1800, 680], [2400, 650], [2800, 0]],
-   "idle_rpm": 700,
-   "inertia": 1.2,
-   "gears": [5.0, 3.0, 2.0, 1.4, 1.05],
-   "reverse": 4.5,
-   "final_drive": 5.0,
-   "efficiency": 0.8
-  },
-  "tire": {"mu": 0.78, "cornering_per_load": 4.2, "long_per_load": 14.0, "relaxation_m": 0.35, "inertia": 3.2, "lateral_mu_ratio": 0.76},
-  "suspension": {"frequency_hz": 1.2, "damping_ratio": 0.5, "travel_m": 0.26, "rest_length_m": 0.13, "godot_k_scale": 1.5},
-  "steering": {"skid_gain": 1.0, "max_diff": 0.85},
-  "brakes": {"torque_nm": 24000, "bias_front": 0.5},
-  "nominal": {"top_speed_kmh": 61, "mass_note": "7.5 t combat weight, 5D20 240 hp diesel"},
-  "sources_note": "ODIN BMD-1, Wikipedia, Inetres: 5.41 x 2.53 x 1.97 m, 5 road wheels per side, 73 mm 2A28 Grom + 9M14 Malyutka.",
-  "collision_box": {"size": [2.48, 1.35, 5.30], "center": [0, 0.95, 0]}
- },
- "datasheet": {
-  "sources": {"odin": "https://odin.t2com.army.mil/WEG/Asset/7f2e9dd3ec2de0cad0ee5dd1d9574b8f", "wikipedia": "https://en.wikipedia.org/wiki/BMD-1"},
-  "values": {
-   "length_m": {"value": 5.41, "tol": 0.15, "of_node": "hull", "src": "Wikipedia/Inetres"},
-   "width_m": {"value": 2.53, "tol": 0.12, "src": "Wikipedia/Inetres"},
-   "height_m": {"value": 1.97, "tol": 0.15, "src": "Wikipedia/Inetres"},
-   "wheels": {"value": 10, "src": "5 road wheels per side"}
-  }
- },
- "sockets": [
-  {"name": "driver", "kind": "seat", "parent": "hull", "pos": [0, 1.15, 1.30], "facing": "forward", "role": "driver"},
-  {"name": "commander", "kind": "seat", "parent": "hull", "pos": [-0.62, 1.15, 1.20], "facing": "forward", "role": "commander"},
-  {"name": "gunner", "kind": "seat", "parent": "turret", "pos": [0, 0.15, 0], "facing": "forward", "role": "gunner"},
-  {"name": "muzzle", "kind": "launcher", "parent": "barrel", "pos": [0, 0, 2.00]},
-  {"name": "hitch", "kind": "hitch", "parent": "hull", "pos": [0, 0.55, -2.72]}
- ]
 }

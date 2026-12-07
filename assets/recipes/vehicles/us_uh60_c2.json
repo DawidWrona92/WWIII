@@ -1,63 +1,123 @@
 {
- "id": "us_uh60_c2",
- "extends": "us_uh60",
- "title": "UH-60A Black Hawk \u2014 C2 Command Mission (101st Airborne 1985)",
- "nodes": [
-  {
-   "name": "c2_comms",
-   "parent": "hull",
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "semantic": "vehicle",
-   "parts": [
+  "extends": "us_uh60",
+  "nodes": [
     {
-     "box": [
-      0.22,
-      0.16,
-      1.4
-     ],
-     "at": [
-      0.92,
-      1.12,
-      -4.6
-     ],
-     "mat": "steel_dark",
-     "part": "hf_towelbar",
-     "mirror": true
-    },
-    {
-     "cyl": {
-      "r": 0.014,
-      "len": 1.2,
-      "axis": "y"
-     },
-     "at": [
-      0.42,
-      3.25,
-      -3.5
-     ],
-     "mat": "steel_dark",
-     "part": "vhf_ant",
-     "mirror": true
-    },
-    {
-     "box": [
-      0.55,
-      0.22,
-      0.85
-     ],
-     "at": [
-      0,
-      2.86,
-      -1.65
-     ],
-     "mat": "paint2",
-     "part": "satcom_box"
+      "name": "variant_kit",
+      "parent": "hull",
+      "parts": [
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.11
+            ],
+            [
+              0.298,
+              -0.11
+            ],
+            [
+              0.32,
+              -0.088
+            ],
+            [
+              0.32,
+              -0.066
+            ],
+            [
+              0.32,
+              0.066
+            ],
+            [
+              0.32,
+              0.088
+            ],
+            [
+              0.298,
+              0.11
+            ],
+            [
+              0.0,
+              0.11
+            ]
+          ],
+          "seg": 18,
+          "axis": "y",
+          "at": [
+            0,
+            2.98,
+            -2.2
+          ],
+          "mat": "paint2",
+          "part": "satcom_dome"
+        },
+        {
+          "cyl": {
+            "r": 0.014,
+            "len": 1.65,
+            "axis": "y",
+            "seg": 10
+          },
+          "at": [
+            0.44,
+            2.9,
+            -4.4
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "c2_ant"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.18
+            ],
+            [
+              0.144,
+              -0.18
+            ],
+            [
+              0.18,
+              -0.144
+            ],
+            [
+              0.18,
+              -0.108
+            ],
+            [
+              0.18,
+              0.108
+            ],
+            [
+              0.18,
+              0.144
+            ],
+            [
+              0.144,
+              0.18
+            ],
+            [
+              0.0,
+              0.18
+            ]
+          ],
+          "seg": 16,
+          "axis": "y",
+          "at": [
+            0,
+            1.02,
+            5.85
+          ],
+          "mat": "steel_dark",
+          "part": "flir_turret"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "id": "us_uh60_c2"
 }

@@ -1,48 +1,115 @@
 {
- "id": "su_gaz_service",
- "extends": "su_gaz",
- "title": "GAZ-66 \u2014 Technical Support / Workshop (USSR VDV 1985)",
- "nodes": [
-  {
-   "name": "service_kung",
-   "parent": "hull",
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "semantic": "vehicle",
-   "parts": [
+  "extends": "su_gaz",
+  "nodes": [
     {
-     "box": [
-      2.26,
-      1.24,
-      3.42
-     ],
-     "at": [
-      0,
-      2.24,
-      -1.04
-     ],
-     "mat": "paint",
-     "part": "kung_workshop"
-    },
-    {
-     "box": [
-      0.35,
-      0.45,
-      1.1
-     ],
-     "at": [
-      1.16,
-      1.56,
-      -1.0
-     ],
-     "mat": "steel_dark",
-     "part": "side_toolboxes",
-     "mirror": true
+      "name": "cargo_top",
+      "parent": "hull",
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -2.82,
+                "a": 1.12,
+                "b": 0.72,
+                "y": 2.04,
+                "p": 4.2
+              },
+              {
+                "z": -2.7,
+                "a": 1.16,
+                "b": 0.78,
+                "y": 2.06,
+                "p": 4.0
+              },
+              {
+                "z": 0.36,
+                "a": 1.16,
+                "b": 0.78,
+                "y": 2.06,
+                "p": 4.0
+              },
+              {
+                "z": 0.48,
+                "a": 1.12,
+                "b": 0.72,
+                "y": 2.04,
+                "p": 4.2
+              }
+            ],
+            "n": 24,
+            "subdiv": 0
+          },
+          "mat": "paint",
+          "part": "kung_van"
+        },
+        {
+          "box": [
+            0.06,
+            0.32,
+            0.46
+          ],
+          "at": [
+            1.16,
+            2.24,
+            -0.75
+          ],
+          "mirror": true,
+          "mat": "glass",
+          "part": "kung_win"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.43
+            ],
+            [
+              0.22,
+              -0.43
+            ],
+            [
+              0.26,
+              -0.39
+            ],
+            [
+              0.26,
+              -0.35
+            ],
+            [
+              0.26,
+              0.35
+            ],
+            [
+              0.26,
+              0.39
+            ],
+            [
+              0.22,
+              0.43
+            ],
+            [
+              0.0,
+              0.43
+            ]
+          ],
+          "seg": 18,
+          "axis": "z",
+          "at": [
+            -0.58,
+            2.86,
+            -1.9
+          ],
+          "mat": "paint2",
+          "part": "drum"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "id": "su_gaz_service"
 }

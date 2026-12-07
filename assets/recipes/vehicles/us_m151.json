@@ -1,92 +1,946 @@
 {
- "id": "us_m151",
- "title": "M151A2 MUTT (1/4-ton 4x4 Utility Truck, US Army 101st Airborne 1985)",
- "kind": "wheeled",
- "paint": [64, 77, 56],
- "paint2": [48, 58, 42],
- "materials": {"tyre": "tyre", "rim": "paint2", "hub": "steel_dark"},
- "params": {
-  "wheelbase": {"value": 2.16, "min": 1.9, "max": 2.5, "unit": "m"},
-  "track": {"value": 1.35, "min": 1.2, "max": 1.5, "unit": "m"},
-  "wheel_radius": {"value": 0.36, "min": 0.3, "max": 0.45, "unit": "m"},
-  "wheel_width": {"value": 0.19, "min": 0.14, "max": 0.25, "unit": "m"},
-  "body_width": {"value": 1.60, "min": 1.4, "max": 1.8, "unit": "m"},
-  "mass_kg": {"value": 1220, "min": 900, "max": 1800, "unit": "kg"}
- },
- "nodes": [
-  {
-   "name": "hull",
-   "parent": null,
-   "pos": [0, 0, 0],
-   "semantic": "vehicle",
-   "parts": [
-    {"box": [1.56, 0.42, 3.22], "at": [0, 0.56, 0.0], "mat": "paint", "part": "tub"},
-    {"box": [1.58, 0.12, 0.14], "at": [0, 0.46, 1.63], "mat": "steel_dark", "part": "bumper_f"},
-    {"box": [1.56, 0.12, 0.12], "at": [0, 0.46, -1.62], "mat": "steel_dark", "part": "bumper_r"},
-    {"box": [1.14, 0.34, 1.15], "at": [0, 0.92, 0.98], "mat": "paint", "part": "hood"},
-    {"box": [0.24, 0.12, 1.10], "at": [0.68, 0.80, 0.98], "mat": "paint", "part": "fender_f", "mirror": true},
-    {"box": [0.10, 0.34, 1.60], "at": [0.74, 0.88, -0.78], "mat": "paint", "part": "side_wall", "mirror": true},
-    {"box": [1.56, 0.34, 0.10], "at": [0, 0.88, -1.56], "mat": "paint", "part": "rear_panel"},
-    {"box": [1.50, 0.58, 0.05], "at": [0, 1.36, 0.38], "rot": [-16, 0, 0], "mat": "paint2", "part": "ws_frame"},
-    {"box": [1.34, 0.44, 0.065], "at": [0, 1.36, 0.38], "rot": [-16, 0, 0], "mat": "glass", "part": "windshield"},
-    {"cyl": {"r": 0.025, "len": 0.90, "axis": "y"}, "at": [0.72, 1.35, -0.58], "mat": "paint2", "part": "rollbar_post", "mirror": true},
-    {"cyl": {"r": 0.025, "len": 1.46, "axis": "x"}, "at": [0, 1.79, -0.58], "mat": "paint2", "part": "rollbar_top"},
-    {"cyl": {"r": 0.022, "len": 0.95, "axis": "y"}, "at": [0.70, 1.32, -1.06], "rot": [30, 0, 0], "mat": "paint2", "part": "rollbar_brace", "mirror": true},
-    {"box": [0.46, 0.10, 0.44], "at": [0.38, 0.84, -0.10], "mat": "leather", "part": "seat_base", "mirror": true},
-    {"box": [0.46, 0.44, 0.08], "at": [0.38, 1.06, -0.30], "mat": "leather", "part": "seat_back", "mirror": true},
-    {"box": [1.16, 0.10, 0.42], "at": [0, 0.84, -1.05], "mat": "leather", "part": "rear_bench"},
-    {"box": [1.16, 0.40, 0.08], "at": [0, 1.04, -1.24], "mat": "leather", "part": "rear_back"},
-    {"cyl": {"r": 0.17, "len": 0.03, "axis": "z"}, "at": [-0.38, 1.12, 0.18], "rot": [28, 0, 0], "mat": "steel_dark", "part": "steering_wheel"},
-    {"box": [0.88, 0.24, 0.04], "at": [0, 0.90, 1.56], "mat": "steel_dark", "part": "grille"},
-    {"cyl": {"r": 0.085, "len": 0.06, "axis": "z"}, "at": [0.52, 0.92, 1.56], "mat": "lamp_glass", "part": "headlight", "mirror": true},
-    {"cyl": {"r": 0.045, "len": 0.06, "axis": "z"}, "at": [-0.66, 0.90, 1.42], "mat": "steel_dark", "part": "blackout_light"},
-    {"cyl": {"r": 0.34, "len": 0.18, "axis": "z"}, "at": [0.36, 0.88, -1.68], "mat": "tyre", "part": "spare_tyre"},
-    {"box": [0.17, 0.46, 0.34], "at": [-0.46, 0.92, -1.68], "mat": "paint2", "part": "jerrycan"},
-    {"cyl": {"r": 0.008, "len": 1.65, "axis": "y"}, "at": [-0.74, 1.72, -1.48], "mat": "steel_dark", "part": "antenna"}
-   ]
-  }
- ],
- "axles": [
-  {"name": "f", "z": 1.08, "track": "$track", "radius": "$wheel_radius", "width": "$wheel_width", "steer": 1.0, "drive": 1.0, "tread": 0.045},
-  {"name": "r", "z": -1.08, "track": "$track", "radius": "$wheel_radius", "width": "$wheel_width", "steer": 0.0, "drive": 1.0, "tread": 0.045}
- ],
- "clips": {},
- "fx": {},
- "physics": {
-  "mass_kg": "$mass_kg",
-  "size": [1.60, 1.80, 3.37],
-  "drag_cda": 2.1,
-  "rolling_resistance": 0.02,
-  "engine": {
-   "torque_curve": [[800, 95], [1800, 150], [2600, 165], [3600, 145], [4400, 90], [4800, 0]],
-   "idle_rpm": 800,
-   "inertia": 0.22,
-   "gears": [4.0, 2.5, 1.5, 1.0],
-   "reverse": 3.8,
-   "final_drive": 4.86,
-   "efficiency": 0.85
+  "kind": "wheeled",
+  "paint": [
+    64,
+    77,
+    56
+  ],
+  "params": {
+    "wheel_radius": {
+      "value": 0.37
+    },
+    "wheel_width": {
+      "value": 0.19
+    },
+    "track": {
+      "value": 1.38
+    },
+    "mass_kg": {
+      "value": 1220
+    }
   },
-  "tire": {"mu": 0.85, "cornering_per_load": 9.0, "long_per_load": 18.0, "relaxation_m": 0.25, "inertia": 0.9},
-  "suspension": {"frequency_hz": 1.5, "damping_ratio": 0.38, "travel_m": 0.20, "rest_length_m": 0.10, "godot_k_scale": 1.6},
-  "steering": {"max_angle_deg": 34, "rate_deg_s": 130},
-  "brakes": {"torque_nm": 5500, "bias_front": 0.6},
-  "nominal": {"top_speed_kmh": 105, "mass_note": "1032 kg empty, 1220 kg combat loaded"},
-  "sources_note": "TM 9-2320-218-10, American GI Museum: M151A2 3.37 x 1.60 x 1.80 m, wheelbase 2.16 m.",
-  "collision_box": {"size": [1.56, 1.20, 3.30], "center": [0, 0.95, 0]}
- },
- "datasheet": {
-  "sources": {"tm": "TM 9-2320-218-10", "museum": "https://americangimuseum.org/collections/restored-vehicles/m151a2-multi-utility-tactical-truck-1970-1978/"},
-  "values": {
-   "length_m": {"value": 3.37, "tol": 0.15, "src": "TM 9-2320-218-10"},
-   "width_m": {"value": 1.60, "tol": 0.10, "src": "TM 9-2320-218-10"},
-   "height_m": {"value": 1.80, "tol": 0.15, "src": "windshield/rollbar height"},
-   "wheels": {"value": 4, "src": "4x4"}
+  "datasheet": {
+    "sources": {
+      "tm": "TM 9-2320-218-10",
+      "museum": "American GI Museum M151A2"
+    },
+    "values": {
+      "length_m": {
+        "value": 3.37,
+        "tol": 0.15,
+        "src": "TM 9-2320-218-10"
+      },
+      "width_m": {
+        "value": 1.6,
+        "tol": 0.1,
+        "src": "TM 9-2320-218-10"
+      },
+      "height_m": {
+        "value": 1.8,
+        "tol": 0.15,
+        "src": "windshield/rollbar"
+      },
+      "wheels": {
+        "value": 4,
+        "src": "4x4"
+      }
+    }
+  },
+  "physics": {
+    "mass_kg": 1220,
+    "size": [
+      1.6,
+      1.8,
+      3.37
+    ],
+    "drag_cda": 3.4,
+    "rolling_resistance": 0.025,
+    "engine": {
+      "torque_curve": [
+        [
+          700,
+          260
+        ],
+        [
+          1600,
+          440
+        ],
+        [
+          2600,
+          410
+        ],
+        [
+          3400,
+          280
+        ],
+        [
+          3800,
+          0
+        ]
+      ],
+      "idle_rpm": 700,
+      "inertia": 0.45,
+      "gears": [
+        5.5,
+        3.3,
+        2.0,
+        1.3,
+        1.0
+      ],
+      "reverse": 5.0,
+      "final_drive": 5.1,
+      "efficiency": 0.84
+    },
+    "tire": {
+      "mu": 0.85,
+      "cornering_per_load": 8.0,
+      "long_per_load": 16.0,
+      "relaxation_m": 0.3,
+      "inertia": 1.6
+    },
+    "suspension": {
+      "frequency_hz": 1.35,
+      "damping_ratio": 0.38,
+      "travel_m": 0.24,
+      "rest_length_m": 0.12,
+      "godot_k_scale": 1.6
+    },
+    "steering": {
+      "max_angle_deg": 32,
+      "rate_deg_s": 110
+    },
+    "brakes": {
+      "torque_nm": 12000,
+      "bias_front": 0.55
+    },
+    "nominal": {
+      "top_speed_kmh": 105,
+      "mass_note": "TM 9-2320-218-10: M151A2 3.37x1.60x1.80m"
+    },
+    "sources_note": "TM 9-2320-218-10: M151A2 3.37x1.60x1.80m",
+    "collision_box": {
+      "size": [
+        1.536,
+        1.476,
+        3.2352
+      ],
+      "center": [
+        0,
+        0.92,
+        0
+      ]
+    }
+  },
+  "axles": [
+    {
+      "name": "f",
+      "z": 1.08,
+      "track": "$track",
+      "radius": "$wheel_radius",
+      "width": "$wheel_width",
+      "steer": 1.0,
+      "drive": 1.0,
+      "tread": 0.042
+    },
+    {
+      "name": "r",
+      "z": -1.08,
+      "track": "$track",
+      "radius": "$wheel_radius",
+      "width": "$wheel_width",
+      "steer": 0.0,
+      "drive": 1.0,
+      "tread": 0.042
+    }
+  ],
+  "nodes": [
+    {
+      "name": "hull",
+      "parent": null,
+      "parts": [
+        {
+          "prism": {
+            "profile": [
+              [
+                -1.56,
+                0.42
+              ],
+              [
+                -1.56,
+                0.96
+              ],
+              [
+                -0.55,
+                0.96
+              ],
+              [
+                -0.45,
+                0.56
+              ],
+              [
+                0.5,
+                0.56
+              ],
+              [
+                0.58,
+                0.96
+              ],
+              [
+                1.58,
+                0.96
+              ],
+              [
+                1.62,
+                0.72
+              ],
+              [
+                1.56,
+                0.42
+              ]
+            ],
+            "arches": [
+              [
+                1.08,
+                0.37,
+                0.44
+              ],
+              [
+                -1.08,
+                0.37,
+                0.44
+              ]
+            ],
+            "base_y": 0.42,
+            "width": 1.5
+          },
+          "mat": "paint",
+          "part": "hull"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": 0.48,
+                "a": 0.62,
+                "b": 0.16,
+                "y": 0.98,
+                "p": 4.5
+              },
+              {
+                "z": 1.05,
+                "a": 0.58,
+                "b": 0.15,
+                "y": 0.97,
+                "p": 4.2
+              },
+              {
+                "z": 1.52,
+                "a": 0.52,
+                "b": 0.13,
+                "y": 0.94,
+                "p": 3.8
+              },
+              {
+                "z": 1.62,
+                "a": 0.46,
+                "b": 0.08,
+                "y": 0.9,
+                "p": 3.5
+              }
+            ],
+            "n": 20,
+            "subdiv": 1
+          },
+          "mat": "paint",
+          "part": "hood"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": 0.55,
+                "a": 0.16,
+                "b": 0.04,
+                "y": 0.88,
+                "p": 4.0
+              },
+              {
+                "z": 1.1,
+                "a": 0.18,
+                "b": 0.045,
+                "y": 0.92,
+                "p": 4.0
+              },
+              {
+                "z": 1.56,
+                "a": 0.15,
+                "b": 0.035,
+                "y": 0.85,
+                "p": 3.5
+              }
+            ],
+            "n": 16,
+            "subdiv": 1
+          },
+          "at": [
+            0.64,
+            0,
+            0
+          ],
+          "mirror": true,
+          "mat": "paint",
+          "part": "fender"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.03,
+                "a": 0.5195000000000001,
+                "b": 0.1595,
+                "p": 5.0
+              },
+              {
+                "z": -0.0195,
+                "a": 0.53,
+                "b": 0.17,
+                "p": 5.0
+              },
+              {
+                "z": 0.0195,
+                "a": 0.53,
+                "b": 0.17,
+                "p": 5.0
+              },
+              {
+                "z": 0.03,
+                "a": 0.5195000000000001,
+                "b": 0.1595,
+                "p": 5.0
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "grille",
+          "at": [
+            0,
+            0.78,
+            1.6
+          ]
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.035
+            ],
+            [
+              0.078,
+              -0.035
+            ],
+            [
+              0.085,
+              -0.028000000000000004
+            ],
+            [
+              0.085,
+              -0.021
+            ],
+            [
+              0.085,
+              0.021
+            ],
+            [
+              0.085,
+              0.028000000000000004
+            ],
+            [
+              0.078,
+              0.035
+            ],
+            [
+              0.0,
+              0.035
+            ]
+          ],
+          "seg": 20,
+          "axis": "z",
+          "at": [
+            0.46,
+            0.8,
+            1.61
+          ],
+          "mirror": true,
+          "mat": "lamp_glass",
+          "part": "headlight"
+        },
+        {
+          "cyl": {
+            "r": 0.095,
+            "len": 0.04,
+            "axis": "z",
+            "seg": 20
+          },
+          "at": [
+            0.46,
+            0.8,
+            1.59
+          ],
+          "mirror": true,
+          "mat": "paint2",
+          "part": "bezel"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.06,
+                "a": 0.76,
+                "b": 0.039999999999999994,
+                "p": 5.0
+              },
+              {
+                "z": -0.039999999999999994,
+                "a": 0.78,
+                "b": 0.06,
+                "p": 5.0
+              },
+              {
+                "z": 0.039999999999999994,
+                "a": 0.78,
+                "b": 0.06,
+                "p": 5.0
+              },
+              {
+                "z": 0.06,
+                "a": 0.76,
+                "b": 0.039999999999999994,
+                "p": 5.0
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "bumper",
+          "at": [
+            0,
+            0.46,
+            1.64
+          ]
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.05,
+                "a": 0.7425,
+                "b": 0.037500000000000006,
+                "p": 5.0
+              },
+              {
+                "z": -0.0325,
+                "a": 0.76,
+                "b": 0.055,
+                "p": 5.0
+              },
+              {
+                "z": 0.0325,
+                "a": 0.76,
+                "b": 0.055,
+                "p": 5.0
+              },
+              {
+                "z": 0.05,
+                "a": 0.7425,
+                "b": 0.037500000000000006,
+                "p": 5.0
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "bumper",
+          "at": [
+            0,
+            0.48,
+            -1.6
+          ]
+        },
+        {
+          "cyl": {
+            "r": 0.03,
+            "len": 0.08,
+            "axis": "x",
+            "seg": 12
+          },
+          "at": [
+            0.42,
+            0.46,
+            1.7
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "shackle"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.025,
+                "a": 0.7112499999999999,
+                "b": 0.24125,
+                "p": 4.5
+              },
+              {
+                "z": -0.01625,
+                "a": 0.72,
+                "b": 0.25,
+                "p": 4.5
+              },
+              {
+                "z": 0.01625,
+                "a": 0.72,
+                "b": 0.25,
+                "p": 4.5
+              },
+              {
+                "z": 0.025,
+                "a": 0.7112499999999999,
+                "b": 0.24125,
+                "p": 4.5
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint",
+          "part": "ws_frame",
+          "at": [
+            0,
+            1.34,
+            0.42
+          ],
+          "rot": [
+            -16,
+            0,
+            0
+          ]
+        },
+        {
+          "box": [
+            1.3,
+            0.38,
+            0.068
+          ],
+          "at": [
+            0,
+            1.35,
+            0.42
+          ],
+          "rot": [
+            -16,
+            0,
+            0
+          ],
+          "mat": "glass",
+          "part": "windshield"
+        },
+        {
+          "box": [
+            0.015,
+            0.24,
+            0.02
+          ],
+          "at": [
+            0.28,
+            1.32,
+            0.46
+          ],
+          "rot": [
+            -16,
+            0,
+            22
+          ],
+          "mirror": true,
+          "mat": "rubber",
+          "part": "wiper"
+        },
+        {
+          "cyl": {
+            "r": 0.01,
+            "len": 0.18,
+            "axis": "x",
+            "seg": 10
+          },
+          "at": [
+            0.76,
+            1.24,
+            0.44
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "mirror_arm"
+        },
+        {
+          "cyl": {
+            "r": 0.065,
+            "len": 0.025,
+            "axis": "z",
+            "seg": 16
+          },
+          "at": [
+            0.84,
+            1.24,
+            0.44
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "mirror"
+        },
+        {
+          "cyl": {
+            "r": 0.028,
+            "len": 0.84,
+            "axis": "y",
+            "seg": 16
+          },
+          "at": [
+            0.68,
+            1.34,
+            -0.42
+          ],
+          "mirror": true,
+          "mat": "paint2",
+          "part": "rollbar"
+        },
+        {
+          "cyl": {
+            "r": 0.028,
+            "len": 1.38,
+            "axis": "x",
+            "seg": 16
+          },
+          "at": [
+            0,
+            1.76,
+            -0.42
+          ],
+          "mat": "paint2",
+          "part": "rollbar"
+        },
+        {
+          "cyl": {
+            "r": 0.024,
+            "len": 0.94,
+            "axis": "z",
+            "seg": 14
+          },
+          "at": [
+            0.68,
+            1.36,
+            -0.92
+          ],
+          "rot": [
+            34,
+            0,
+            0
+          ],
+          "mirror": true,
+          "mat": "paint2",
+          "part": "rollbar_brace"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.23,
+                "a": 0.20900000000000002,
+                "b": 0.039,
+                "p": 3.2
+              },
+              {
+                "z": -0.20900000000000002,
+                "a": 0.23,
+                "b": 0.06,
+                "p": 3.2
+              },
+              {
+                "z": 0.20900000000000002,
+                "a": 0.23,
+                "b": 0.06,
+                "p": 3.2
+              },
+              {
+                "z": 0.23,
+                "a": 0.20900000000000002,
+                "b": 0.039,
+                "p": 3.2
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "cloth_ochre",
+          "part": "seat",
+          "at": [
+            0.34,
+            0.66,
+            -0.08
+          ],
+          "mirror": true
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.055,
+                "a": 0.20075,
+                "b": 0.22075,
+                "p": 3.2
+              },
+              {
+                "z": -0.035750000000000004,
+                "a": 0.22,
+                "b": 0.24,
+                "p": 3.2
+              },
+              {
+                "z": 0.035750000000000004,
+                "a": 0.22,
+                "b": 0.24,
+                "p": 3.2
+              },
+              {
+                "z": 0.055,
+                "a": 0.20075,
+                "b": 0.22075,
+                "p": 3.2
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "cloth_ochre",
+          "part": "seatback",
+          "at": [
+            0.34,
+            0.92,
+            -0.28
+          ],
+          "rot": [
+            -10,
+            0,
+            0
+          ],
+          "mirror": true
+        },
+        {
+          "cyl": {
+            "r": 0.022,
+            "len": 0.52,
+            "axis": "z",
+            "seg": 12
+          },
+          "at": [
+            0.36,
+            0.94,
+            0.3
+          ],
+          "rot": [
+            34,
+            0,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "steering"
+        },
+        {
+          "cyl": {
+            "r": 0.18,
+            "len": 0.025,
+            "axis": "z",
+            "seg": 20
+          },
+          "at": [
+            0.36,
+            1.08,
+            0.1
+          ],
+          "rot": [
+            34,
+            0,
+            0
+          ],
+          "mat": "rubber",
+          "part": "steering_wheel"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.09
+            ],
+            [
+              0.33199999999999996,
+              -0.09
+            ],
+            [
+              0.35,
+              -0.072
+            ],
+            [
+              0.35,
+              -0.054
+            ],
+            [
+              0.35,
+              0.054
+            ],
+            [
+              0.35,
+              0.072
+            ],
+            [
+              0.33199999999999996,
+              0.09
+            ],
+            [
+              0.0,
+              0.09
+            ]
+          ],
+          "seg": 22,
+          "axis": "z",
+          "at": [
+            0.18,
+            0.88,
+            -1.66
+          ],
+          "mat": "rubber",
+          "part": "spare_tyre"
+        },
+        {
+          "cyl": {
+            "r": 0.2,
+            "len": 0.19,
+            "axis": "z",
+            "seg": 16
+          },
+          "at": [
+            0.18,
+            0.88,
+            -1.66
+          ],
+          "mat": "paint",
+          "part": "spare_rim"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.17,
+                "a": 0.060000000000000005,
+                "b": 0.20500000000000002,
+                "p": 4.0
+              },
+              {
+                "z": -0.14500000000000002,
+                "a": 0.085,
+                "b": 0.23,
+                "p": 4.0
+              },
+              {
+                "z": 0.14500000000000002,
+                "a": 0.085,
+                "b": 0.23,
+                "p": 4.0
+              },
+              {
+                "z": 0.17,
+                "a": 0.060000000000000005,
+                "b": 0.20500000000000002,
+                "p": 4.0
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "jerrycan",
+          "at": [
+            -0.44,
+            0.88,
+            -1.62
+          ]
+        },
+        {
+          "cyl": {
+            "r": 0.008,
+            "len": 1.65,
+            "axis": "y",
+            "seg": 10
+          },
+          "at": [
+            -0.66,
+            1.82,
+            -1.44
+          ],
+          "mat": "steel_dark",
+          "part": "antenna"
+        },
+        {
+          "leaf_spring": {
+            "length": 0.86,
+            "width": 0.055,
+            "leaves": 5,
+            "camber": 0.07
+          },
+          "at": [
+            0.58,
+            0.4,
+            -1.06
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "suspension"
+        },
+        {
+          "cyl": {
+            "r": 0.032,
+            "len": 1.6,
+            "axis": "z",
+            "seg": 12
+          },
+          "at": [
+            -0.42,
+            0.36,
+            -0.6
+          ],
+          "mat": "steel_dark",
+          "part": "exhaust"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "semantic": "vehicle"
+    }
+  ],
+  "id": "us_m151",
+  "paint2": [
+    48,
+    58,
+    42
+  ],
+  "materials": {
+    "tyre": "tyre",
+    "rim": "paint2",
+    "hub": "steel_dark"
   }
- },
- "sockets": [
-  {"name": "driver", "kind": "seat", "parent": "hull", "pos": [-0.38, 0.92, -0.10], "facing": "forward", "role": "driver"},
-  {"name": "passenger", "kind": "seat", "parent": "hull", "pos": [0.38, 0.92, -0.10], "facing": "forward", "role": "passenger"},
-  {"name": "cargo", "kind": "cargo", "parent": "hull", "pos": [0, 0.95, -1.05]},
-  {"name": "hitch", "kind": "hitch", "parent": "hull", "pos": [0, 0.46, -1.68]}
- ]
 }

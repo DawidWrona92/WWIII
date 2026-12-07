@@ -6,11 +6,11 @@
  "weapon": "m16a1",
  "character": {
   "budget": "rts",
-  "height": 1.76,
+  "height": 1.75,
   "gender": 1.0,
   "age": 27,
-  "weight": 0.5,
-  "muscle": 0.58,
+  "weight": 0.42,
+  "muscle": 0.56,
   "detail": 2,
   "skin": [
    188,

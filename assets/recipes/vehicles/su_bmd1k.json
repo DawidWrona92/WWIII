@@ -1,61 +1,86 @@
 {
- "id": "su_bmd1k",
- "extends": "su_bmd1",
- "title": "BMD-1K Airborne Command IFV (USSR VDV 1985): dual radio masts + R-123/R-111",
- "nodes": [
-  {
-   "name": "c2_radios",
-   "parent": "hull",
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "semantic": "vehicle",
-   "parts": [
+  "extends": "su_bmd1",
+  "nodes": [
     {
-     "cyl": {
-      "r": 0.012,
-      "len": 2.35,
-      "axis": "y"
-     },
-     "at": [
-      0.88,
-      2.62,
-      -0.55
-     ],
-     "mat": "steel_dark",
-     "part": "c2_antenna_r"
-    },
-    {
-     "cyl": {
-      "r": 0.025,
-      "len": 1.6,
-      "axis": "y"
-     },
-     "at": [
-      -0.88,
-      2.25,
-      -1.75
-     ],
-     "mat": "steel_dark",
-     "part": "clothesline_mast"
-    },
-    {
-     "box": [
-      0.42,
-      0.24,
-      0.36
-     ],
-     "at": [
-      0.66,
-      1.6,
-      -1.95
-     ],
-     "mat": "paint2",
-     "part": "ab1_generator"
+      "name": "variant_kit",
+      "parent": "hull",
+      "parts": [
+        {
+          "cyl": {
+            "r": 0.014,
+            "len": 2.35,
+            "axis": "y",
+            "seg": 12
+          },
+          "at": [
+            0.96,
+            2.48,
+            -1.75
+          ],
+          "mat": "steel_dark",
+          "part": "c2_antenna_r"
+        },
+        {
+          "cyl": {
+            "r": 0.014,
+            "len": 2.35,
+            "axis": "y",
+            "seg": 12
+          },
+          "at": [
+            -0.96,
+            2.48,
+            -1.75
+          ],
+          "mat": "steel_dark",
+          "part": "c2_antenna_l"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.21,
+                "a": 0.20500000000000002,
+                "b": 0.08499999999999999,
+                "p": 4.5
+              },
+              {
+                "z": -0.185,
+                "a": 0.23,
+                "b": 0.11,
+                "p": 4.5
+              },
+              {
+                "z": 0.185,
+                "a": 0.23,
+                "b": 0.11,
+                "p": 4.5
+              },
+              {
+                "z": 0.21,
+                "a": 0.20500000000000002,
+                "b": 0.08499999999999999,
+                "p": 4.5
+              }
+            ],
+            "n": 14,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "aux_gen",
+          "at": [
+            0.56,
+            1.48,
+            -1.6
+          ]
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "id": "su_bmd1k"
 }

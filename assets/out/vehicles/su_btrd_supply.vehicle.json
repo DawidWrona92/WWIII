@@ -14,66 +14,66 @@
    6470.533333333333
   ],
   "wheel_load_n": {
-   "road_l0": 5313.285335354298,
-   "road_l1": 5803.97120121258,
-   "road_l2": 6294.657067070861,
-   "road_l3": 6785.342932929141,
-   "road_l4": 7276.028798787422,
-   "road_l5": 7766.714664645703,
-   "road_r0": 5313.2853353543005,
-   "road_r1": 5803.97120121258,
-   "road_r2": 6294.6570670708625,
-   "road_r3": 6785.342932929143,
-   "road_r4": 7276.028798787424,
-   "road_r5": 7766.714664645704
+   "road_l0": 6539.999999999999,
+   "road_l1": 6540.0,
+   "road_l2": 6540.0,
+   "road_l3": 6540.0,
+   "road_l4": 6540.0,
+   "road_l5": 6540.0,
+   "road_r0": 6540.0,
+   "road_r1": 6540.0,
+   "road_r2": 6540.0,
+   "road_r3": 6540.0,
+   "road_r4": 6540.0,
+   "road_r5": 6540.0
   },
-  "wheel_friction_slip": 0.78,
+  "wheel_friction_slip": 0.95,
   "suspension_stiffness_by_wheel": {
-   "road_l0": 5.773213687712623,
-   "road_l1": 6.30637428014131,
-   "road_l2": 6.839534872569995,
-   "road_l3": 7.372695464998682,
-   "road_l4": 7.905856057427366,
-   "road_l5": 8.439016649856054,
-   "road_r0": 5.773213687712625,
-   "road_r1": 6.30637428014131,
-   "road_r2": 6.839534872569997,
-   "road_r3": 7.372695464998684,
-   "road_r4": 7.9058560574273695,
-   "road_r5": 8.439016649856056
+   "road_l0": 15.15971236007325,
+   "road_l1": 15.159712360073254,
+   "road_l2": 15.159712360073254,
+   "road_l3": 15.159712360073254,
+   "road_l4": 15.159712360073254,
+   "road_l5": 15.159712360073254,
+   "road_r0": 15.159712360073254,
+   "road_r1": 15.159712360073254,
+   "road_r2": 15.159712360073254,
+   "road_r3": 15.159712360073254,
+   "road_r4": 15.159712360073254,
+   "road_r5": 15.159712360073254
   },
   "suspension_damping_by_wheel": {
-   "road_l0": 0.5104641644029188,
-   "road_l1": 0.5576059109289349,
-   "road_l2": 0.6047476574549507,
-   "road_l3": 0.6518894039809667,
-   "road_l4": 0.6990311505069825,
-   "road_l5": 0.7461728970329986,
-   "road_r0": 0.510464164402919,
-   "road_r1": 0.5576059109289349,
-   "road_r2": 0.604747657454951,
-   "road_r3": 0.6518894039809668,
-   "road_r4": 0.6990311505069828,
-   "road_r5": 0.7461728970329987
+   "road_l0": 0.7037167544041135,
+   "road_l1": 0.7037167544041136,
+   "road_l2": 0.7037167544041136,
+   "road_l3": 0.7037167544041136,
+   "road_l4": 0.7037167544041136,
+   "road_l5": 0.7037167544041136,
+   "road_r0": 0.7037167544041136,
+   "road_r1": 0.7037167544041136,
+   "road_r2": 0.7037167544041136,
+   "road_r3": 0.7037167544041136,
+   "road_r4": 0.7037167544041136,
+   "road_r5": 0.7037167544041136
   },
-  "suspension_stiffness": 7.1061151687843385,
-  "suspension_travel": 0.26,
+  "suspension_stiffness": 15.159712360073254,
+  "suspension_travel": 0.22,
   "suspension_max_force": 39240.0,
-  "wheel_rest_length": 0.30256264089085655,
-  "static_sag_m": 0.17256264089085654,
-  "connection_height_above_hub": 0.13,
-  "damping_relaxation": 0.6283185307179586,
-  "damping_compression": 0.5340707511102648,
-  "max_steer_rad": 0.5235987755982988,
+  "wheel_rest_length": 0.2070664855011068,
+  "static_sag_m": 0.0970664855011068,
+  "connection_height_above_hub": 0.11,
+  "damping_relaxation": 0.7037167544041137,
+  "damping_compression": 0.5981592412434966,
+  "max_steer_rad": 0.0,
   "collision_box": {
    "size": [
-    2.56,
-    1.25,
-    5.75
+    2.4985,
+    1.4195,
+    5.6448
    ],
    "center": [
     0,
-    0.95,
+    0.835,
     0
    ]
   },
@@ -81,7 +81,7 @@
  },
  "id": "su_btrd_supply",
  "kind": "tracked",
- "title": "BTR-D — Supply & Logistics Carrier (USSR VDV 1985)",
+ "title": "su_btrd_supply",
  "physics": {
   "mass_kg": 8000,
   "size": [
@@ -89,25 +89,21 @@
    1.67,
    5.88
   ],
-  "drag_cda": 3.8,
-  "rolling_resistance": 0.05,
+  "drag_cda": 4.2,
+  "rolling_resistance": 0.055,
   "engine": {
    "torque_curve": [
     [
      700,
-     420
+     500
     ],
     [
-     1200,
-     580
-    ],
-    [
-     1800,
-     680
+     1500,
+     820
     ],
     [
      2400,
-     650
+     740
     ],
     [
      2800,
@@ -115,55 +111,54 @@
     ]
    ],
    "idle_rpm": 700,
-   "inertia": 1.2,
+   "inertia": 0.7,
    "gears": [
     5.0,
     3.0,
-    2.0,
-    1.4,
-    1.05
+    1.9,
+    1.25,
+    0.9
    ],
    "reverse": 4.5,
-   "final_drive": 5.0,
+   "final_drive": 4.5,
    "efficiency": 0.8
   },
   "tire": {
-   "mu": 0.78,
-   "cornering_per_load": 4.2,
-   "long_per_load": 14.0,
-   "relaxation_m": 0.35,
-   "inertia": 3.2,
-   "lateral_mu_ratio": 0.76
+   "mu": 0.95,
+   "cornering_per_load": 10.0,
+   "long_per_load": 20.0,
+   "relaxation_m": 0.25,
+   "inertia": 2.2
   },
   "suspension": {
-   "frequency_hz": 1.2,
-   "damping_ratio": 0.5,
-   "travel_m": 0.26,
-   "rest_length_m": 0.13,
-   "godot_k_scale": 1.5
+   "frequency_hz": 1.6,
+   "damping_ratio": 0.42,
+   "travel_m": 0.22,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.8
   },
   "steering": {
-   "skid_gain": 1.0,
-   "max_diff": 0.85
+   "max_angle_deg": 0,
+   "rate_deg_s": 90
   },
   "brakes": {
-   "torque_nm": 25000,
+   "torque_nm": 24000,
    "bias_front": 0.5
   },
   "nominal": {
-   "top_speed_kmh": 61,
-   "mass_note": "8.0 t combat weight, 6 road wheels"
+   "top_speed_kmh": 60,
+   "mass_note": "ODIN: BTR-D 5.88x2.63x1.67m, 8.0t"
   },
-  "sources_note": "ODIN BTR-D / Army Recognition: 5.88x2.63x1.67 m, 6 road wheels per side.",
+  "sources_note": "ODIN: BTR-D 5.88x2.63x1.67m, 8.0t",
   "collision_box": {
    "size": [
-    2.56,
-    1.25,
-    5.75
+    2.4985,
+    1.4195,
+    5.6448
    ],
    "center": [
     0,
-    0.95,
+    0.835,
     0
    ]
   }
@@ -171,102 +166,43 @@
  "params": {},
  "datasheet": {
   "sources": {
-   "armyrec": "https://www.armyrecognition.com/military-products/army/armoured-personnel-carriers/tracked-vehicles/btr-d-russia-uk"
+   "army_rec": "Army Recognition BTR-D",
+   "odin": "ODIN BTR-D"
   },
   "values": {
    "length_m": {
     "value": 5.88,
     "tol": 0.18,
-    "of_node": "hull"
+    "src": "ODIN/Army Recognition"
    },
    "width_m": {
     "value": 2.63,
-    "tol": 0.12
+    "tol": 0.15,
+    "src": "ODIN/Army Recognition"
    },
    "height_m": {
     "value": 1.67,
-    "tol": 0.18
+    "tol": 0.15,
+    "src": "ODIN/Army Recognition"
    },
    "wheels": {
-    "value": 12
+    "value": 12,
+    "src": "6 road wheels per side"
    }
   }
  },
- "sockets": [
-  {
-   "name": "driver",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    1.2,
-    1.45
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    1.2,
-    1.45
-   ],
-   "kind": "seat",
-   "facing": "forward",
-   "role": "driver"
-  },
-  {
-   "name": "cargo",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    1.2,
-    -0.35
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    1.2,
-    -0.35
-   ],
-   "kind": "cargo"
-  },
-  {
-   "name": "hitch",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    0.55,
-    -2.95
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    0.55,
-    -2.95
-   ],
-   "kind": "hitch"
-  }
- ],
+ "sockets": [],
  "wheels": [
   {
    "name": "road_l0",
    "hub": "road_l0",
    "pos": [
-    1.18,
-    0.32,
-    -2.05
+    1.15,
+    0.29,
+    -1.85
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -277,12 +213,12 @@
    "name": "road_l1",
    "hub": "road_l1",
    "pos": [
-    1.18,
-    0.32,
-    -1.2959999999999998
+    1.15,
+    0.29,
+    -1.11
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -293,12 +229,12 @@
    "name": "road_l2",
    "hub": "road_l2",
    "pos": [
-    1.18,
-    0.32,
-    -0.542
+    1.15,
+    0.29,
+    -0.3700000000000001
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -309,12 +245,12 @@
    "name": "road_l3",
    "hub": "road_l3",
    "pos": [
-    1.18,
-    0.32,
-    0.21199999999999974
+    1.15,
+    0.29,
+    0.3700000000000001
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -325,12 +261,12 @@
    "name": "road_l4",
    "hub": "road_l4",
    "pos": [
-    1.18,
-    0.32,
-    0.9659999999999997
+    1.15,
+    0.29,
+    1.1099999999999999
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -341,12 +277,12 @@
    "name": "road_l5",
    "hub": "road_l5",
    "pos": [
-    1.18,
-    0.32,
-    1.7199999999999998
+    1.15,
+    0.29,
+    1.85
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -357,12 +293,12 @@
    "name": "road_r0",
    "hub": "road_r0",
    "pos": [
-    -1.18,
-    0.32,
-    -2.05
+    -1.15,
+    0.29,
+    -1.85
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -373,12 +309,12 @@
    "name": "road_r1",
    "hub": "road_r1",
    "pos": [
-    -1.18,
-    0.32,
-    -1.2959999999999998
+    -1.15,
+    0.29,
+    -1.11
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -389,12 +325,12 @@
    "name": "road_r2",
    "hub": "road_r2",
    "pos": [
-    -1.18,
-    0.32,
-    -0.542
+    -1.15,
+    0.29,
+    -0.3700000000000001
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -405,12 +341,12 @@
    "name": "road_r3",
    "hub": "road_r3",
    "pos": [
-    -1.18,
-    0.32,
-    0.21199999999999974
+    -1.15,
+    0.29,
+    0.3700000000000001
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -421,12 +357,12 @@
    "name": "road_r4",
    "hub": "road_r4",
    "pos": [
-    -1.18,
-    0.32,
-    0.9659999999999997
+    -1.15,
+    0.29,
+    1.1099999999999999
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -437,12 +373,12 @@
    "name": "road_r5",
    "hub": "road_r5",
    "pos": [
-    -1.18,
-    0.32,
-    1.7199999999999998
+    -1.15,
+    0.29,
+    1.85
    ],
-   "radius": 0.32,
-   "width": 0.24,
+   "radius": 0.29,
+   "width": 0.26,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -453,39 +389,27 @@
  "tracks": [
   {
    "side": "l",
-   "links": 85,
-   "pitch_m": 0.14038566355707705
+   "links": 84,
+   "pitch_m": 0.14049187068617794
   },
   {
    "side": "r",
-   "links": 85,
-   "pitch_m": 0.14038566355707705
+   "links": 84,
+   "pitch_m": 0.14049187068617794
   }
  ],
  "clips": {
-  "track_loop_l": {
-   "duration": 0.25,
-   "loop": true,
-   "events": [],
-   "distance_m": 0.14
-  },
-  "track_loop_r": {
-   "duration": 0.25,
-   "loop": true,
-   "events": [],
-   "distance_m": 0.14
-  },
   "track_cycle_l": {
    "duration": 0.5,
    "loop": true,
    "events": [],
-   "distance_m": 0.14038566355707705
+   "distance_m": 0.14049187068617794
   },
   "track_cycle_r": {
    "duration": 0.5,
    "loop": true,
    "events": [],
-   "distance_m": 0.14038566355707705
+   "distance_m": 0.14049187068617794
   }
  },
  "fx": {},
@@ -599,15 +523,6 @@
    "semantic": "wheel"
   },
   {
-   "name": "roller_l4",
-   "parent": "track_l",
-   "joint": {
-    "kind": "spin",
-    "axis": "x"
-   },
-   "semantic": "wheel"
-  },
-  {
    "name": "road_r0",
    "parent": "track_r",
    "joint": {
@@ -708,15 +623,6 @@
   },
   {
    "name": "roller_r3",
-   "parent": "track_r",
-   "joint": {
-    "kind": "spin",
-    "axis": "x"
-   },
-   "semantic": "wheel"
-  },
-  {
-   "name": "roller_r4",
    "parent": "track_r",
    "joint": {
     "kind": "spin",

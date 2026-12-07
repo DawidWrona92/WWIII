@@ -1,395 +1,521 @@
 {
- "id": "vdv_d30",
- "title": "2A18 (D-30) 122 mm Towed Howitzer (USSR VDV 1985)",
- "kind": "wheeled",
- "paint": [
-  72,
-  82,
-  54
- ],
- "paint2": [
-  54,
-  62,
-  42
- ],
- "materials": {
-  "tyre": "tyre",
-  "rim": "paint2",
-  "hub": "steel_dark"
- },
- "nodes": [
-  {
-   "name": "hull",
-   "parent": null,
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "cyl": {
-      "r": 0.54,
-      "len": 0.18,
-      "axis": "y"
-     },
-     "at": [
-      0,
-      0.12,
-      0.0
-     ],
-     "mat": "paint2",
-     "part": "firing_jack"
-    },
-    {
-     "box": [
-      1.72,
-      0.14,
-      0.16
-     ],
-     "at": [
-      0,
-      0.44,
-      0.0
-     ],
-     "mat": "paint",
-     "part": "axle"
-    },
-    {
-     "box": [
-      0.18,
-      0.16,
-      2.65
-     ],
-     "at": [
-      0,
-      0.34,
-      -1.45
-     ],
-     "rot": [
-      -5,
-      0,
-      0
-     ],
-     "mat": "paint",
-     "part": "trail_center"
-    },
-    {
-     "box": [
-      0.16,
-      0.15,
-      2.55
-     ],
-     "at": [
-      0.78,
-      0.34,
-      -1.25
-     ],
-     "rot": [
-      -5,
-      32,
-      0
-     ],
-     "mat": "paint",
-     "part": "trail_side",
-     "mirror": true
-    },
-    {
-     "box": [
-      1.38,
-      0.88,
-      0.06
-     ],
-     "at": [
-      0,
-      1.05,
-      0.25
-     ],
-     "rot": [
-      -18,
-      0,
-      0
-     ],
-     "mat": "paint",
-     "part": "gun_shield"
-    }
-   ]
-  },
-  {
-   "name": "gun_cradle",
-   "parent": "hull",
-   "pos": [
-    0,
-    0.94,
-    0.05
-   ],
-   "joint": {
-    "kind": "pitch",
-    "axis": "x"
-   },
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "box": [
-      0.36,
-      0.32,
-      1.15
-     ],
-     "at": [
-      0,
-      0,
-      0.22
-     ],
-     "mat": "paint2",
-     "part": "cradle"
-    },
-    {
-     "cyl": {
-      "r": 0.1,
-      "len": 1.65,
-      "axis": "z"
-     },
-     "at": [
-      0,
-      0.24,
-      0.65
-     ],
-     "mat": "paint",
-     "part": "recoil_cyl_top"
-    }
-   ]
-  },
-  {
-   "name": "barrel",
-   "parent": "gun_cradle",
-   "pos": [
-    0,
-    0.04,
-    -0.4
-   ],
-   "joint": {
-    "kind": "slide",
-    "axis": "z"
-   },
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "box": [
-      0.28,
-      0.28,
-      0.48
-     ],
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "mat": "steel_dark",
-     "part": "breech"
-    },
-    {
-     "cyl": {
-      "r": 0.095,
-      "len": 1.6,
-      "axis": "z"
-     },
-     "at": [
-      0,
-      0,
-      1.02
-     ],
-     "mat": "paint",
-     "part": "tube_rear"
-    },
-    {
-     "cyl": {
-      "r": 0.074,
-      "len": 2.68,
-      "axis": "z"
-     },
-     "at": [
-      0,
-      0,
-      3.1
-     ],
-     "mat": "paint",
-     "part": "tube_front"
-    },
-    {
-     "box": [
-      0.22,
-      0.2,
-      0.44
-     ],
-     "at": [
-      0,
-      0,
-      4.54
-     ],
-     "mat": "steel_dark",
-     "part": "muzzle_brake"
-    }
-   ]
-  }
- ],
- "axles": [
-  {
-   "name": "main",
-   "z": 0.0,
-   "track": 1.72,
-   "radius": 0.44,
-   "width": 0.22,
-   "steer": 0.0,
-   "drive": 0.0,
-   "tread": 0.03
-  }
- ],
- "clips": {
-  "fire_cannon": {
-   "duration": 0.8,
-   "loop": false,
-   "events": [
-    {
-     "time": 0.04,
-     "name": "cannon_shot"
-    }
-   ],
-   "tracks": [
-    {
-     "kind": "recoil",
-     "node": "barrel",
-     "distance": 0.55,
-     "back_s": 0.04,
-     "return_s": 0.55
-    }
-   ]
-  }
- },
- "fx": {},
- "physics": {
-  "mass_kg": 3210,
-  "size": [
-   1.9,
-   1.6,
-   5.4
+  "kind": "wheeled",
+  "paint": [
+    72,
+    82,
+    54
   ],
-  "drag_cda": 3.4,
-  "rolling_resistance": 0.025,
-  "engine": {
-   "torque_curve": [
-    [
-     700,
-     260
+  "params": {
+    "wheel_radius": {
+      "value": 0.46
+    },
+    "wheel_width": {
+      "value": 0.24
+    },
+    "track": {
+      "value": 1.72
+    }
+  },
+  "datasheet": {
+    "sources": {
+      "ws": "Weaponsystems.net D-30",
+      "wiki": "122 mm howitzer 2A18 (D-30)"
+    },
+    "values": {
+      "width_m": {
+        "value": 1.9,
+        "tol": 0.18,
+        "src": "D-30"
+      },
+      "height_m": {
+        "value": 1.6,
+        "tol": 0.2,
+        "src": "D-30"
+      }
+    }
+  },
+  "physics": {
+    "mass_kg": 3210,
+    "size": [
+      1.9,
+      1.6,
+      5.4
     ],
-    [
-     1400,
-     420
-    ],
-    [
-     2200,
-     450
-    ],
-    [
-     3000,
-     360
-    ],
-    [
-     3600,
-     0
-    ]
-   ],
-   "idle_rpm": 700,
-   "inertia": 0.8,
-   "gears": [
-    5.2,
-    3.1,
-    1.9,
-    1.3,
-    1.0
-   ],
-   "reverse": 4.8,
-   "final_drive": 5.5,
-   "efficiency": 0.84
+    "drag_cda": 3.4,
+    "rolling_resistance": 0.025,
+    "engine": {
+      "torque_curve": [
+        [
+          700,
+          260
+        ],
+        [
+          1600,
+          440
+        ],
+        [
+          2600,
+          410
+        ],
+        [
+          3400,
+          280
+        ],
+        [
+          3800,
+          0
+        ]
+      ],
+      "idle_rpm": 700,
+      "inertia": 0.45,
+      "gears": [
+        5.5,
+        3.3,
+        2.0,
+        1.3,
+        1.0
+      ],
+      "reverse": 5.0,
+      "final_drive": 5.1,
+      "efficiency": 0.84
+    },
+    "tire": {
+      "mu": 0.85,
+      "cornering_per_load": 8.0,
+      "long_per_load": 16.0,
+      "relaxation_m": 0.3,
+      "inertia": 1.6
+    },
+    "suspension": {
+      "frequency_hz": 1.35,
+      "damping_ratio": 0.38,
+      "travel_m": 0.24,
+      "rest_length_m": 0.12,
+      "godot_k_scale": 1.6
+    },
+    "steering": {
+      "max_angle_deg": 32,
+      "rate_deg_s": 110
+    },
+    "brakes": {
+      "torque_nm": 12000,
+      "bias_front": 0.55
+    },
+    "nominal": {
+      "top_speed_kmh": 60,
+      "mass_note": "D-30 122mm 2A18 howitzer, 3210 kg"
+    },
+    "sources_note": "D-30 122mm 2A18 howitzer, 3210 kg",
+    "collision_box": {
+      "size": [
+        1.8239999999999998,
+        1.312,
+        5.184
+      ],
+      "center": [
+        0,
+        0.78,
+        0
+      ]
+    }
   },
-  "tire": {
-   "mu": 0.82,
-   "cornering_per_load": 7.5,
-   "long_per_load": 15.0,
-   "relaxation_m": 0.3,
-   "inertia": 2.0
-  },
-  "suspension": {
-   "frequency_hz": 1.3,
-   "damping_ratio": 0.42,
-   "travel_m": 0.24,
-   "rest_length_m": 0.12,
-   "godot_k_scale": 1.55
-  },
-  "steering": {
-   "max_angle_deg": 32,
-   "rate_deg_s": 110
-  },
-  "brakes": {
-   "torque_nm": 18000,
-   "bias_front": 0.55
-  },
-  "nominal": {
-   "top_speed_kmh": 60,
-   "mass_note": "2A18 D-30 122mm: 5.40x1.90x1.60 m, 4.66m L/38 barrel, 3210 kg"
-  },
-  "sources_note": "2A18 D-30 122mm: 5.40x1.90x1.60 m, 4.66m L/38 barrel, 3210 kg",
-  "collision_box": {
-   "size": [
-    1.805,
-    1.2000000000000002,
-    5.13
-   ],
-   "center": [
-    0,
-    0.8,
-    0
-   ]
+  "axles": [
+    {
+      "name": "main",
+      "z": 0.15,
+      "track": "$track",
+      "radius": "$wheel_radius",
+      "width": "$wheel_width",
+      "steer": 0.0,
+      "drive": 0.0,
+      "tread": 0.045
+    }
+  ],
+  "nodes": [
+    {
+      "name": "hull",
+      "parent": null,
+      "parts": [
+        {
+          "lathe": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.46,
+              0.0
+            ],
+            [
+              0.5,
+              0.1
+            ],
+            [
+              0.44,
+              0.18
+            ],
+            [
+              0.0,
+              0.18
+            ]
+          ],
+          "seg": 22,
+          "at": [
+            0,
+            0.05,
+            0.1
+          ],
+          "mat": "paint",
+          "part": "firing_jack"
+        },
+        {
+          "cyl": {
+            "r": 0.07,
+            "len": 1.76,
+            "axis": "x",
+            "seg": 16
+          },
+          "at": [
+            0,
+            0.46,
+            0.15
+          ],
+          "mat": "paint2",
+          "part": "axle"
+        },
+        {
+          "frustum": {
+            "bottom": [
+              0.16,
+              2.7
+            ],
+            "top": [
+              0.12,
+              2.65
+            ],
+            "height": 0.2,
+            "shift": [
+              0,
+              0
+            ]
+          },
+          "at": [
+            0,
+            0.34,
+            -1.25
+          ],
+          "mat": "paint",
+          "part": "trail_center"
+        },
+        {
+          "frustum": {
+            "bottom": [
+              0.15,
+              2.55
+            ],
+            "top": [
+              0.11,
+              2.5
+            ],
+            "height": 0.18,
+            "shift": [
+              0,
+              0
+            ]
+          },
+          "at": [
+            0.58,
+            0.34,
+            -1.1
+          ],
+          "rot": [
+            0,
+            26,
+            0
+          ],
+          "mirror": true,
+          "mat": "paint",
+          "part": "trail_side"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.1,
+                "a": 0.20500000000000002,
+                "b": 0.11500000000000002,
+                "p": 4.5
+              },
+              {
+                "z": -0.07500000000000001,
+                "a": 0.23,
+                "b": 0.14,
+                "p": 4.5
+              },
+              {
+                "z": 0.07500000000000001,
+                "a": 0.23,
+                "b": 0.14,
+                "p": 4.5
+              },
+              {
+                "z": 0.1,
+                "a": 0.20500000000000002,
+                "b": 0.11500000000000002,
+                "p": 4.5
+              }
+            ],
+            "n": 14,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "spade",
+          "at": [
+            0,
+            0.22,
+            -2.56
+          ]
+        },
+        {
+          "prism": {
+            "profile": [
+              [
+                0.42,
+                0.56
+              ],
+              [
+                0.5,
+                0.56
+              ],
+              [
+                0.34,
+                1.48
+              ],
+              [
+                0.26,
+                1.48
+              ]
+            ],
+            "width": 1.44
+          },
+          "mat": "paint",
+          "part": "gun_shield"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "semantic": "vehicle"
+    },
+    {
+      "name": "gun_cradle",
+      "parent": "hull",
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.625,
+                "a": 0.17,
+                "b": 0.15,
+                "p": 3.8
+              },
+              {
+                "z": -0.595,
+                "a": 0.2,
+                "b": 0.18,
+                "p": 3.8
+              },
+              {
+                "z": 0.595,
+                "a": 0.2,
+                "b": 0.18,
+                "p": 3.8
+              },
+              {
+                "z": 0.625,
+                "a": 0.17,
+                "b": 0.15,
+                "p": 3.8
+              }
+            ],
+            "n": 18,
+            "subdiv": 0
+          },
+          "mat": "paint",
+          "part": "cradle",
+          "at": [
+            0,
+            0,
+            0.15
+          ]
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.975
+            ],
+            [
+              0.08,
+              -0.975
+            ],
+            [
+              0.11,
+              -0.945
+            ],
+            [
+              0.11,
+              -0.915
+            ],
+            [
+              0.11,
+              0.915
+            ],
+            [
+              0.11,
+              0.945
+            ],
+            [
+              0.08,
+              0.975
+            ],
+            [
+              0.0,
+              0.975
+            ]
+          ],
+          "seg": 20,
+          "axis": "z",
+          "at": [
+            0,
+            0.26,
+            0.72
+          ],
+          "mat": "paint",
+          "part": "recuperator_top"
+        },
+        {
+          "cyl": {
+            "r": 0.04,
+            "len": 0.36,
+            "axis": "y",
+            "seg": 14
+          },
+          "at": [
+            -0.3,
+            0.26,
+            -0.15
+          ],
+          "mat": "steel_dark",
+          "part": "sight"
+        }
+      ],
+      "pos": [
+        0,
+        0.96,
+        0.1
+      ]
+    },
+    {
+      "name": "barrel",
+      "parent": "gun_cradle",
+      "parts": [
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.9
+            ],
+            [
+              0.15,
+              -0.9
+            ],
+            [
+              0.15,
+              -0.42
+            ],
+            [
+              0.115,
+              -0.35
+            ],
+            [
+              0.105,
+              0.6
+            ],
+            [
+              0.088,
+              2.2
+            ],
+            [
+              0.078,
+              3.3
+            ],
+            [
+              0.125,
+              3.34
+            ],
+            [
+              0.125,
+              3.44
+            ],
+            [
+              0.092,
+              3.46
+            ],
+            [
+              0.125,
+              3.48
+            ],
+            [
+              0.125,
+              3.58
+            ],
+            [
+              0.092,
+              3.6
+            ],
+            [
+              0.125,
+              3.62
+            ],
+            [
+              0.125,
+              3.74
+            ],
+            [
+              0.072,
+              3.76
+            ],
+            [
+              0.0,
+              3.76
+            ]
+          ],
+          "seg": 22,
+          "axis": "z",
+          "mat": "steel_dark",
+          "part": "barrel_122mm"
+        }
+      ],
+      "pos": [
+        0,
+        0.02,
+        0.0
+      ]
+    }
+  ],
+  "id": "vdv_d30",
+  "paint2": [
+    54,
+    62,
+    42
+  ],
+  "materials": {
+    "tyre": "tyre",
+    "rim": "paint2",
+    "hub": "steel_dark"
   }
- },
- "datasheet": {
-  "sources": {
-   "wiki": "https://en.wikipedia.org/wiki/122_mm_howitzer_2A18_(D-30)"
-  },
-  "values": {
-   "width_m": {
-    "value": 1.9,
-    "tol": 0.15
-   },
-   "height_m": {
-    "value": 1.6,
-    "tol": 0.25
-   },
-   "wheels": {
-    "value": 2
-   }
-  }
- },
- "sockets": [
-  {
-   "name": "hitch",
-   "kind": "hitch",
-   "parent": "barrel",
-   "pos": [
-    0,
-    0,
-    4.78
-   ]
-  },
-  {
-   "name": "muzzle",
-   "kind": "launcher",
-   "parent": "barrel",
-   "pos": [
-    0,
-    0,
-    4.76
-   ]
-  }
- ]
 }

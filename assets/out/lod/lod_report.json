@@ -1,0 +1,353 @@
+{
+  "su_bmd1": {
+    "lod0_triangles": 12960,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_bmd1_lod1.glb",
+      "triangles": 11256,
+      "bytes": 476968
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_bmd1_lod2.glb",
+      "triangles": 8830,
+      "bytes": 320984
+    }
+  },
+  "su_bmd1k": {
+    "lod0_triangles": 13168,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_bmd1k_lod1.glb",
+      "triangles": 11378,
+      "bytes": 493424
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_bmd1k_lod2.glb",
+      "triangles": 8886,
+      "bytes": 329124
+    }
+  },
+  "su_btrd": {
+    "lod0_triangles": 12468,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_btrd_lod1.glb",
+      "triangles": 11260,
+      "bytes": 360148
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_btrd_lod2.glb",
+      "triangles": 9088,
+      "bytes": 258568
+    }
+  },
+  "su_btrd_supply": {
+    "lod0_triangles": 12992,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_btrd_supply_lod1.glb",
+      "triangles": 11784,
+      "bytes": 427796
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_btrd_supply_lod2.glb",
+      "triangles": 9434,
+      "bytes": 303796
+    }
+  },
+  "su_gaz": {
+    "lod0_triangles": 6944,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_gaz_lod1.glb",
+      "triangles": 6304,
+      "bytes": 637612
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_gaz_lod2.glb",
+      "triangles": 5406,
+      "bytes": 550664
+    }
+  },
+  "su_gaz_c2": {
+    "lod0_triangles": 6920,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_gaz_c2_lod1.glb",
+      "triangles": 6204,
+      "bytes": 625268
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_gaz_c2_lod2.glb",
+      "triangles": 5294,
+      "bytes": 536808
+    }
+  },
+  "su_gaz_service": {
+    "lod0_triangles": 7040,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_gaz_service_lod1.glb",
+      "triangles": 6400,
+      "bytes": 649988
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_gaz_service_lod2.glb",
+      "triangles": 5358,
+      "bytes": 544892
+    }
+  },
+  "su_mi24": {
+    "lod0_triangles": 10440,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi24_lod1.glb",
+      "triangles": 9688,
+      "bytes": 1231020
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi24_lod2.glb",
+      "triangles": 7212,
+      "bytes": 919016
+    }
+  },
+  "su_mi8": {
+    "lod0_triangles": 8856,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi8_lod1.glb",
+      "triangles": 8228,
+      "bytes": 1046828
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi8_lod2.glb",
+      "triangles": 6330,
+      "bytes": 807664
+    }
+  },
+  "su_mi8_med": {
+    "lod0_triangles": 9120,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi8_med_lod1.glb",
+      "triangles": 8492,
+      "bytes": 1081672
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi8_med_lod2.glb",
+      "triangles": 6496,
+      "bytes": 830152
+    }
+  },
+  "su_uaz": {
+    "lod0_triangles": 3120,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_lod1.glb",
+      "triangles": 3088,
+      "bytes": 248128
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_lod2.glb",
+      "triangles": 2542,
+      "bytes": 205032
+    }
+  },
+  "su_uaz_c2": {
+    "lod0_triangles": 3328,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_c2_lod1.glb",
+      "triangles": 3224,
+      "bytes": 266328
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_c2_lod2.glb",
+      "triangles": 2598,
+      "bytes": 213148
+    }
+  },
+  "su_uaz_med": {
+    "lod0_triangles": 5544,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_med_lod1.glb",
+      "triangles": 5056,
+      "bytes": 479712
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_med_lod2.glb",
+      "triangles": 4080,
+      "bytes": 382684
+    }
+  },
+  "su_uaz_recon": {
+    "lod0_triangles": 3504,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_recon_lod1.glb",
+      "triangles": 3436,
+      "bytes": 293056
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_uaz_recon_lod2.glb",
+      "triangles": 2642,
+      "bytes": 218700
+    }
+  },
+  "us_ah1s": {
+    "lod0_triangles": 7748,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_ah1s_lod1.glb",
+      "triangles": 6926,
+      "bytes": 882644
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_ah1s_lod2.glb",
+      "triangles": 5112,
+      "bytes": 654064
+    }
+  },
+  "us_art": {
+    "lod0_triangles": 2872,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_art_lod1.glb",
+      "triangles": 2702,
+      "bytes": 347344
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_art_lod2.glb",
+      "triangles": 1806,
+      "bytes": 234428
+    }
+  },
+  "us_ch47c": {
+    "lod0_triangles": 8884,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_ch47c_lod1.glb",
+      "triangles": 8436,
+      "bytes": 971676
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_ch47c_lod2.glb",
+      "triangles": 6754,
+      "bytes": 780396
+    }
+  },
+  "us_m151": {
+    "lod0_triangles": 6892,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m151_lod1.glb",
+      "triangles": 5770,
+      "bytes": 575724
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m151_lod2.glb",
+      "triangles": 3818,
+      "bytes": 355964
+    }
+  },
+  "us_m35": {
+    "lod0_triangles": 9120,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m35_lod1.glb",
+      "triangles": 8294,
+      "bytes": 891212
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m35_lod2.glb",
+      "triangles": 7364,
+      "bytes": 780072
+    }
+  },
+  "us_m35_c2": {
+    "lod0_triangles": 9104,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m35_c2_lod1.glb",
+      "triangles": 8202,
+      "bytes": 879896
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m35_c2_lod2.glb",
+      "triangles": 7196,
+      "bytes": 759172
+    }
+  },
+  "us_m35_service": {
+    "lod0_triangles": 9400,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m35_service_lod1.glb",
+      "triangles": 8544,
+      "bytes": 922996
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_m35_service_lod2.glb",
+      "triangles": 7374,
+      "bytes": 781612
+    }
+  },
+  "us_oh58a": {
+    "lod0_triangles": 6208,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_oh58a_lod1.glb",
+      "triangles": 5398,
+      "bytes": 689900
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_oh58a_lod2.glb",
+      "triangles": 4164,
+      "bytes": 534404
+    }
+  },
+  "us_uh60": {
+    "lod0_triangles": 8800,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_uh60_lod1.glb",
+      "triangles": 7950,
+      "bytes": 1011848
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_uh60_lod2.glb",
+      "triangles": 5936,
+      "bytes": 758064
+    }
+  },
+  "us_uh60_c2": {
+    "lod0_triangles": 9288,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_uh60_c2_lod1.glb",
+      "triangles": 8296,
+      "bytes": 1056524
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_uh60_c2_lod2.glb",
+      "triangles": 6108,
+      "bytes": 780804
+    }
+  },
+  "us_uh60_med": {
+    "lod0_triangles": 9064,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_uh60_med_lod1.glb",
+      "triangles": 8214,
+      "bytes": 1046688
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_uh60_med_lod2.glb",
+      "triangles": 6100,
+      "bytes": 780300
+    }
+  },
+  "vdv_d30": {
+    "lod0_triangles": 2808,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/vdv_d30_lod1.glb",
+      "triangles": 2728,
+      "bytes": 350404
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/vdv_d30_lod2.glb",
+      "triangles": 1738,
+      "bytes": 225636
+    }
+  },
+  "vdv_zu": {
+    "lod0_triangles": 3344,
+    "lod1": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/vdv_zu_lod1.glb",
+      "triangles": 2754,
+      "bytes": 354520
+    },
+    "lod2": {
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/vdv_zu_lod2.glb",
+      "triangles": 1728,
+      "bytes": 225208
+    }
+  }
+}

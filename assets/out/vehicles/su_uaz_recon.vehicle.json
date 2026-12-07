@@ -57,7 +57,7 @@
  },
  "id": "su_uaz_recon",
  "kind": "wheeled",
- "title": "UAZ-469 — Reconnaissance Transport (USSR VDV 1985)",
+ "title": "Lekki terenowy samochód 4x4 (klasa UAZ-469)",
  "physics": {
   "mass_kg": 1700,
   "size": [

@@ -1,332 +1,594 @@
 {
- "id": "su_gaz",
- "title": "GAZ-66 4x4 Tactical Truck (USSR VDV 1985)",
- "kind": "wheeled",
- "paint": [
-  72,
-  82,
-  54
- ],
- "paint2": [
-  54,
-  62,
-  42
- ],
- "materials": {
-  "tyre": "tyre",
-  "rim": "paint2",
-  "hub": "steel_dark"
- },
- "nodes": [
-  {
-   "name": "hull",
-   "parent": null,
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "box": [
-      0.88,
-      0.22,
-      5.62
-     ],
-     "at": [
-      0,
-      0.78,
-      0.0
-     ],
-     "mat": "steel_dark",
-     "part": "frame"
-    },
-    {
-     "box": [
-      2.22,
-      0.2,
-      0.18
-     ],
-     "at": [
-      0,
-      0.74,
-      2.86
-     ],
-     "mat": "steel_dark",
-     "part": "bumper_f"
-    },
-    {
-     "box": [
-      2.16,
-      1.48,
-      1.92
-     ],
-     "at": [
-      0,
-      1.72,
-      1.84
-     ],
-     "mat": "paint",
-     "part": "cab_coe"
-    },
-    {
-     "box": [
-      1.86,
-      0.54,
-      0.06
-     ],
-     "at": [
-      0,
-      2.04,
-      2.81
-     ],
-     "rot": [
-      -8,
-      0,
-      0
-     ],
-     "mat": "glass",
-     "part": "windshield"
-    },
-    {
-     "box": [
-      0.06,
-      0.5,
-      0.78
-     ],
-     "at": [
-      1.09,
-      2.04,
-      1.88
-     ],
-     "mat": "glass",
-     "part": "door_win",
-     "mirror": true
-    },
-    {
-     "cyl": {
-      "r": 0.1,
-      "len": 0.06,
-      "axis": "z"
-     },
-     "at": [
-      0.78,
-      1.24,
-      2.81
-     ],
-     "mat": "lamp_glass",
-     "part": "headlight",
-     "mirror": true
-    },
-    {
-     "box": [
-      2.28,
-      0.62,
-      3.44
-     ],
-     "at": [
-      0,
-      1.38,
-      -1.04
-     ],
-     "mat": "paint",
-     "part": "cargo_bed"
-    },
-    {
-     "box": [
-      2.22,
-      0.9,
-      3.38
-     ],
-     "at": [
-      0,
-      2.08,
-      -1.04
-     ],
-     "mat": "paint2",
-     "part": "cargo_tarp"
-    },
-    {
-     "cyl": {
-      "r": 0.48,
-      "len": 0.28,
-      "axis": "z"
-     },
-     "at": [
-      0.55,
-      1.35,
-      0.76
-     ],
-     "mat": "tyre",
-     "part": "spare_wheel"
-    }
-   ]
-  }
- ],
- "axles": [
-  {
-   "name": "f",
-   "z": 1.65,
-   "track": 1.8,
-   "radius": 0.51,
-   "width": 0.3,
-   "steer": 1.0,
-   "drive": 1.0,
-   "tread": 0.05
-  },
-  {
-   "name": "r",
-   "z": -1.65,
-   "track": 1.8,
-   "radius": 0.51,
-   "width": 0.3,
-   "steer": 0.0,
-   "drive": 1.0,
-   "tread": 0.05
-  }
- ],
- "clips": {},
- "fx": {},
- "physics": {
-  "mass_kg": 3800,
-  "size": [
-   2.32,
-   2.52,
-   5.81
+  "kind": "wheeled",
+  "paint": [
+    72,
+    82,
+    54
   ],
-  "drag_cda": 3.4,
-  "rolling_resistance": 0.025,
-  "engine": {
-   "torque_curve": [
-    [
-     700,
-     260
+  "params": {
+    "wheel_radius": {
+      "value": 0.52
+    },
+    "wheel_width": {
+      "value": 0.32
+    },
+    "track": {
+      "value": 1.82
+    }
+  },
+  "datasheet": {
+    "sources": {
+      "wiki": "GAZ-66"
+    },
+    "values": {
+      "length_m": {
+        "value": 5.8,
+        "tol": 0.22,
+        "src": "GAZ-66"
+      },
+      "width_m": {
+        "value": 2.32,
+        "tol": 0.15,
+        "src": "GAZ-66"
+      },
+      "height_m": {
+        "value": 2.49,
+        "tol": 0.2,
+        "src": "GAZ-66"
+      },
+      "wheels": {
+        "value": 4,
+        "src": "4x4"
+      }
+    }
+  },
+  "physics": {
+    "mass_kg": 3470,
+    "size": [
+      2.32,
+      2.49,
+      5.8
     ],
-    [
-     1400,
-     420
-    ],
-    [
-     2200,
-     450
-    ],
-    [
-     3000,
-     360
-    ],
-    [
-     3600,
-     0
-    ]
-   ],
-   "idle_rpm": 700,
-   "inertia": 0.8,
-   "gears": [
-    5.2,
-    3.1,
-    1.9,
-    1.3,
-    1.0
-   ],
-   "reverse": 4.8,
-   "final_drive": 5.5,
-   "efficiency": 0.84
+    "drag_cda": 3.4,
+    "rolling_resistance": 0.025,
+    "engine": {
+      "torque_curve": [
+        [
+          700,
+          260
+        ],
+        [
+          1600,
+          440
+        ],
+        [
+          2600,
+          410
+        ],
+        [
+          3400,
+          280
+        ],
+        [
+          3800,
+          0
+        ]
+      ],
+      "idle_rpm": 700,
+      "inertia": 0.45,
+      "gears": [
+        5.5,
+        3.3,
+        2.0,
+        1.3,
+        1.0
+      ],
+      "reverse": 5.0,
+      "final_drive": 5.1,
+      "efficiency": 0.84
+    },
+    "tire": {
+      "mu": 0.85,
+      "cornering_per_load": 8.0,
+      "long_per_load": 16.0,
+      "relaxation_m": 0.3,
+      "inertia": 1.6
+    },
+    "suspension": {
+      "frequency_hz": 1.35,
+      "damping_ratio": 0.38,
+      "travel_m": 0.24,
+      "rest_length_m": 0.12,
+      "godot_k_scale": 1.6
+    },
+    "steering": {
+      "max_angle_deg": 32,
+      "rate_deg_s": 110
+    },
+    "brakes": {
+      "torque_nm": 12000,
+      "bias_front": 0.55
+    },
+    "nominal": {
+      "top_speed_kmh": 90,
+      "mass_note": "GAZ-66 4x4 5.80x2.32x2.49m"
+    },
+    "sources_note": "GAZ-66 4x4 5.80x2.32x2.49m",
+    "collision_box": {
+      "size": [
+        2.2272,
+        2.0418,
+        5.568
+      ],
+      "center": [
+        0,
+        1.25,
+        0
+      ]
+    }
   },
-  "tire": {
-   "mu": 0.82,
-   "cornering_per_load": 7.5,
-   "long_per_load": 15.0,
-   "relaxation_m": 0.3,
-   "inertia": 2.0
-  },
-  "suspension": {
-   "frequency_hz": 1.3,
-   "damping_ratio": 0.42,
-   "travel_m": 0.24,
-   "rest_length_m": 0.12,
-   "godot_k_scale": 1.55
-  },
-  "steering": {
-   "max_angle_deg": 32,
-   "rate_deg_s": 110
-  },
-  "brakes": {
-   "torque_nm": 18000,
-   "bias_front": 0.55
-  },
-  "nominal": {
-   "top_speed_kmh": 90,
-   "mass_note": "ODIN GAZ-66: 5.805x2.322x2.52 m, wheelbase 3.30 m"
-  },
-  "sources_note": "ODIN GAZ-66: 5.805x2.322x2.52 m, wheelbase 3.30 m",
-  "collision_box": {
-   "size": [
-    2.2039999999999997,
-    1.8900000000000001,
-    5.519499999999999
-   ],
-   "center": [
-    0,
-    1.2,
-    0
-   ]
+  "axles": [
+    {
+      "name": "f",
+      "z": 1.72,
+      "track": "$track",
+      "radius": "$wheel_radius",
+      "width": "$wheel_width",
+      "steer": 1.0,
+      "drive": 1.0,
+      "tread": 0.055
+    },
+    {
+      "name": "r",
+      "z": -1.58,
+      "track": "$track",
+      "radius": "$wheel_radius",
+      "width": "$wheel_width",
+      "steer": 0.0,
+      "drive": 1.0,
+      "tread": 0.055
+    }
+  ],
+  "nodes": [
+    {
+      "name": "hull",
+      "parent": null,
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -2.725,
+                "a": 0.05,
+                "b": 0.09,
+                "p": 5.0
+              },
+              {
+                "z": -2.705,
+                "a": 0.07,
+                "b": 0.11,
+                "p": 5.0
+              },
+              {
+                "z": 2.705,
+                "a": 0.07,
+                "b": 0.11,
+                "p": 5.0
+              },
+              {
+                "z": 2.725,
+                "a": 0.05,
+                "b": 0.09,
+                "p": 5.0
+              }
+            ],
+            "n": 14,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "chassis",
+          "at": [
+            0.45,
+            0.72,
+            0.05
+          ],
+          "mirror": true
+        },
+        {
+          "leaf_spring": {
+            "length": 1.25,
+            "width": 0.08,
+            "leaves": 7,
+            "camber": 0.1
+          },
+          "at": [
+            0.72,
+            0.62,
+            1.72
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "suspension_f"
+        },
+        {
+          "leaf_spring": {
+            "length": 1.32,
+            "width": 0.08,
+            "leaves": 8,
+            "camber": 0.1
+          },
+          "at": [
+            0.72,
+            0.62,
+            -1.58
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "suspension_r"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.1,
+                "a": 1.0950000000000002,
+                "b": 0.07500000000000001,
+                "p": 5.0
+              },
+              {
+                "z": -0.07500000000000001,
+                "a": 1.12,
+                "b": 0.1,
+                "p": 5.0
+              },
+              {
+                "z": 0.07500000000000001,
+                "a": 1.12,
+                "b": 0.1,
+                "p": 5.0
+              },
+              {
+                "z": 0.1,
+                "a": 1.0950000000000002,
+                "b": 0.07500000000000001,
+                "p": 5.0
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "bumper",
+          "at": [
+            0,
+            0.76,
+            2.78
+          ]
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": 0.88,
+                "a": 1.06,
+                "b": 0.66,
+                "y": 1.74,
+                "p": 4.2
+              },
+              {
+                "z": 2.25,
+                "a": 1.08,
+                "b": 0.68,
+                "y": 1.74,
+                "p": 4.0
+              },
+              {
+                "z": 2.66,
+                "a": 1.02,
+                "b": 0.6,
+                "y": 1.66,
+                "p": 3.4
+              },
+              {
+                "z": 2.82,
+                "a": 0.88,
+                "b": 0.44,
+                "y": 1.5,
+                "p": 2.8
+              }
+            ],
+            "n": 26,
+            "subdiv": 2
+          },
+          "mat": "paint",
+          "part": "cab"
+        },
+        {
+          "box": [
+            0.78,
+            0.44,
+            0.14
+          ],
+          "at": [
+            0.44,
+            1.98,
+            2.71
+          ],
+          "rot": [
+            -15,
+            0,
+            0
+          ],
+          "mirror": true,
+          "mat": "glass",
+          "part": "windshield"
+        },
+        {
+          "box": [
+            0.06,
+            0.4,
+            0.64
+          ],
+          "at": [
+            1.08,
+            1.98,
+            1.78
+          ],
+          "mirror": true,
+          "mat": "glass",
+          "part": "window"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.05,
+                "a": 0.5625,
+                "b": 0.15250000000000002,
+                "p": 3.8
+              },
+              {
+                "z": -0.0325,
+                "a": 0.58,
+                "b": 0.17,
+                "p": 3.8
+              },
+              {
+                "z": 0.0325,
+                "a": 0.58,
+                "b": 0.17,
+                "p": 3.8
+              },
+              {
+                "z": 0.05,
+                "a": 0.5625,
+                "b": 0.15250000000000002,
+                "p": 3.8
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "grille",
+          "at": [
+            0,
+            1.38,
+            2.82
+          ]
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.05
+            ],
+            [
+              0.095,
+              -0.05
+            ],
+            [
+              0.105,
+              -0.04
+            ],
+            [
+              0.105,
+              -0.03
+            ],
+            [
+              0.105,
+              0.03
+            ],
+            [
+              0.105,
+              0.04
+            ],
+            [
+              0.095,
+              0.05
+            ],
+            [
+              0.0,
+              0.05
+            ]
+          ],
+          "seg": 20,
+          "axis": "z",
+          "at": [
+            0.76,
+            1.36,
+            2.8
+          ],
+          "mirror": true,
+          "mat": "lamp_glass",
+          "part": "headlight"
+        },
+        {
+          "box": [
+            0.07,
+            0.24,
+            0.04
+          ],
+          "at": [
+            1.22,
+            1.94,
+            2.22
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "mirror"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.14
+            ],
+            [
+              0.432,
+              -0.14
+            ],
+            [
+              0.46,
+              -0.11200000000000002
+            ],
+            [
+              0.46,
+              -0.084
+            ],
+            [
+              0.46,
+              0.084
+            ],
+            [
+              0.46,
+              0.11200000000000002
+            ],
+            [
+              0.432,
+              0.14
+            ],
+            [
+              0.0,
+              0.14
+            ]
+          ],
+          "seg": 22,
+          "axis": "z",
+          "at": [
+            0.46,
+            1.36,
+            0.62
+          ],
+          "mat": "rubber",
+          "part": "spare_tyre"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -1.65,
+                "a": 1.09,
+                "b": 0.28,
+                "p": 5.5
+              },
+              {
+                "z": -1.6199999999999999,
+                "a": 1.12,
+                "b": 0.31,
+                "p": 5.5
+              },
+              {
+                "z": 1.6199999999999999,
+                "a": 1.12,
+                "b": 0.31,
+                "p": 5.5
+              },
+              {
+                "z": 1.65,
+                "a": 1.09,
+                "b": 0.28,
+                "p": 5.5
+              }
+            ],
+            "n": 18,
+            "subdiv": 0
+          },
+          "mat": "paint",
+          "part": "bed",
+          "at": [
+            0,
+            1.32,
+            -1.18
+          ]
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "semantic": "vehicle"
+    },
+    {
+      "name": "cargo_top",
+      "parent": "hull",
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -2.8,
+                "a": 1.1,
+                "b": 0.48,
+                "y": 2.02,
+                "p": 3.0
+              },
+              {
+                "z": -1.8,
+                "a": 1.12,
+                "b": 0.51,
+                "y": 2.04,
+                "p": 2.9
+              },
+              {
+                "z": -0.6,
+                "a": 1.12,
+                "b": 0.51,
+                "y": 2.04,
+                "p": 2.9
+              },
+              {
+                "z": 0.44,
+                "a": 1.1,
+                "b": 0.48,
+                "y": 2.02,
+                "p": 3.0
+              }
+            ],
+            "n": 24,
+            "subdiv": 1
+          },
+          "mat": "alpen_vdv_afghanka",
+          "part": "canopy"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "id": "su_gaz",
+  "paint2": [
+    54,
+    62,
+    42
+  ],
+  "materials": {
+    "tyre": "tyre",
+    "rim": "paint2",
+    "hub": "steel_dark"
   }
- },
- "datasheet": {
-  "sources": {
-   "wiki": "https://en.wikipedia.org/wiki/GAZ-66"
-  },
-  "values": {
-   "length_m": {
-    "value": 5.805,
-    "tol": 0.2
-   },
-   "width_m": {
-    "value": 2.322,
-    "tol": 0.15
-   },
-   "height_m": {
-    "value": 2.52,
-    "tol": 0.2
-   },
-   "wheels": {
-    "value": 4
-   }
-  }
- },
- "sockets": [
-  {
-   "name": "driver",
-   "kind": "seat",
-   "parent": "hull",
-   "pos": [
-    -0.55,
-    1.75,
-    2.0
-   ],
-   "facing": "forward",
-   "role": "driver"
-  },
-  {
-   "name": "cargo",
-   "kind": "cargo",
-   "parent": "hull",
-   "pos": [
-    0,
-    1.6,
-    -1.04
-   ]
-  },
-  {
-   "name": "hitch",
-   "kind": "hitch",
-   "parent": "hull",
-   "pos": [
-    0,
-    0.75,
-    -2.86
-   ]
-  }
- ]
 }

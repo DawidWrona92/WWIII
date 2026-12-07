@@ -17,7 +17,7 @@
   {
    "id": "body",
    "part": {
-    "description": "M21 stock, M14 receiver, 20-rd box magazine, 559 mm barrel, ART II scope",
+    "description": "M21 contoured stock, M14 receiver, 20-rd box magazine, 559 mm barrel, ART II scope",
     "sockets": {
      "grip": {
       "at": [
@@ -80,7 +80,7 @@
       "at": [
        0,
        0.012,
-       0.84
+       0.85
       ]
      }
     },
@@ -91,11 +91,15 @@
       "polygon": [
        [
         -0.28,
-        -0.105
+        -0.108
        ],
        [
-        -0.04,
-        -0.042
+        -0.08,
+        -0.046
+       ],
+       [
+        -0.02,
+        -0.036
        ],
        [
         0.46,
@@ -114,39 +118,59 @@
         0.012
        ]
       ],
-      "thickness": 0.038,
+      "thickness": 0.04,
       "material": "wood_ash_planed:664329",
-      "bevel": 0.006
+      "bevel": 0.008
      },
      {
       "id": "rcv",
-      "shape": "box",
-      "center": [
-       0,
-       0.022,
-       0.14
+      "shape": "profile",
+      "polygon": [
+       [
+        0.02,
+        0.005
+       ],
+       [
+        0.26,
+        0.005
+       ],
+       [
+        0.26,
+        0.04
+       ],
+       [
+        0.02,
+        0.04
+       ]
       ],
-      "size": [
-       0.036,
-       0.034,
-       0.24
-      ],
-      "material": "steel_dark:2c2f30"
+      "thickness": 0.038,
+      "material": "steel_dark:2c2f30",
+      "bevel": 0.005
      },
      {
       "id": "mag",
-      "shape": "box",
-      "center": [
-       0,
-       -0.075,
-       0.18
+      "shape": "profile",
+      "polygon": [
+       [
+        0.14,
+        -0.132
+       ],
+       [
+        0.22,
+        -0.132
+       ],
+       [
+        0.22,
+        -0.015
+       ],
+       [
+        0.14,
+        -0.015
+       ]
       ],
-      "size": [
-       0.026,
-       0.115,
-       0.078
-      ],
-      "material": "steel_dark:2b2e2f"
+      "thickness": 0.028,
+      "material": "steel_dark:2b2e2f",
+      "bevel": 0.004
      },
      {
       "id": "barrel",
@@ -157,24 +181,32 @@
         0.24
        ],
        [
-        0.01,
+        0.011,
         0.24
        ],
        [
-        0.009,
+        0.0095,
         0.76
        ],
        [
-        0.012,
-        0.84
+        0.013,
+        0.79
+       ],
+       [
+        0.013,
+        0.85
+       ],
+       [
+        0.008,
+        0.855
        ],
        [
         0,
-        0.84
+        0.855
        ]
       ],
       "material": "steel_dark:272a2b",
-      "segments": 12,
+      "segments": 18,
       "center": [
        0,
        0.014,
@@ -187,11 +219,15 @@
       "profile": [
        [
         0,
-        -0.02
+        -0.03
        ],
        [
-        0.02,
-        -0.02
+        0.022,
+        -0.03
+       ],
+       [
+        0.022,
+        0.02
        ],
        [
         0.016,
@@ -202,21 +238,50 @@
         0.22
        ],
        [
-        0.024,
-        0.3
+        0.026,
+        0.26
+       ],
+       [
+        0.026,
+        0.32
        ],
        [
         0,
-        0.3
+        0.32
        ]
       ],
       "material": "steel_dark:222526",
-      "segments": 12,
+      "segments": 18,
       "center": [
        0,
        0.068,
        0
       ]
+     },
+     {
+      "id": "scope_mount",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.07,
+        0.035
+       ],
+       [
+        0.21,
+        0.035
+       ],
+       [
+        0.2,
+        0.06
+       ],
+       [
+        0.08,
+        0.06
+       ]
+      ],
+      "thickness": 0.02,
+      "material": "steel_dark:26292a",
+      "bevel": 0.003
      }
     ]
    }

@@ -57,7 +57,7 @@
  },
  "id": "su_uaz",
  "kind": "wheeled",
- "title": "UAZ-469 (USSR VDV 1985, 4BO Protective Green)",
+ "title": "Lekki terenowy samochód 4x4 (klasa UAZ-469)",
  "physics": {
   "mass_kg": 1700,
   "size": [

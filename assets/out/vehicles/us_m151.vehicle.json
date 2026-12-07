@@ -21,35 +21,35 @@
   },
   "wheel_friction_slip": 0.85,
   "suspension_stiffness_by_wheel": {
-   "wheel_f_l": 35.53057584392169,
-   "wheel_f_r": 35.53057584392169,
-   "wheel_r_l": 35.53057584392169,
-   "wheel_r_r": 35.53057584392169
+   "wheel_f_l": 28.77976643357657,
+   "wheel_f_r": 28.77976643357657,
+   "wheel_r_l": 28.77976643357657,
+   "wheel_r_r": 28.77976643357657
   },
   "suspension_damping_by_wheel": {
-   "wheel_f_l": 1.7907078125461822,
-   "wheel_f_r": 1.7907078125461822,
-   "wheel_r_l": 1.7907078125461822,
-   "wheel_r_r": 1.7907078125461822
+   "wheel_f_l": 1.611637031291564,
+   "wheel_f_r": 1.611637031291564,
+   "wheel_r_l": 1.611637031291564,
+   "wheel_r_r": 1.611637031291564
   },
-  "suspension_stiffness": 35.53057584392169,
-  "suspension_travel": 0.2,
+  "suspension_stiffness": 28.77976643357657,
+  "suspension_travel": 0.24,
   "suspension_max_force": 17952.300000000003,
-  "wheel_rest_length": 0.2104400901701482,
-  "static_sag_m": 0.11044009017014818,
-  "connection_height_above_hub": 0.1,
-  "damping_relaxation": 1.7907078125461822,
-  "damping_compression": 1.522101640664255,
-  "max_steer_rad": 0.5934119456780721,
+  "wheel_rest_length": 0.2563457903335163,
+  "static_sag_m": 0.1363457903335163,
+  "connection_height_above_hub": 0.12,
+  "damping_relaxation": 1.611637031291564,
+  "damping_compression": 1.3698914765978294,
+  "max_steer_rad": 0.5585053606381855,
   "collision_box": {
    "size": [
-    1.56,
-    1.2,
-    3.3
+    1.536,
+    1.476,
+    3.2352
    ],
    "center": [
     0,
-    0.95,
+    0.92,
     0
    ]
   },
@@ -57,7 +57,7 @@
  },
  "id": "us_m151",
  "kind": "wheeled",
- "title": "M151A2 MUTT (1/4-ton 4x4 Utility Truck, US Army 101st Airborne 1985)",
+ "title": "us_m151",
  "physics": {
   "mass_kg": 1220,
   "size": [
@@ -65,99 +65,94 @@
    1.8,
    3.37
   ],
-  "drag_cda": 2.1,
-  "rolling_resistance": 0.02,
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
   "engine": {
    "torque_curve": [
     [
-     800,
-     95
+     700,
+     260
     ],
     [
-     1800,
-     150
+     1600,
+     440
     ],
     [
      2600,
-     165
+     410
     ],
     [
-     3600,
-     145
+     3400,
+     280
     ],
     [
-     4400,
-     90
-    ],
-    [
-     4800,
+     3800,
      0
     ]
    ],
-   "idle_rpm": 800,
-   "inertia": 0.22,
+   "idle_rpm": 700,
+   "inertia": 0.45,
    "gears": [
-    4.0,
-    2.5,
-    1.5,
+    5.5,
+    3.3,
+    2.0,
+    1.3,
     1.0
    ],
-   "reverse": 3.8,
-   "final_drive": 4.86,
-   "efficiency": 0.85
+   "reverse": 5.0,
+   "final_drive": 5.1,
+   "efficiency": 0.84
   },
   "tire": {
    "mu": 0.85,
-   "cornering_per_load": 9.0,
-   "long_per_load": 18.0,
-   "relaxation_m": 0.25,
-   "inertia": 0.9
+   "cornering_per_load": 8.0,
+   "long_per_load": 16.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.6
   },
   "suspension": {
-   "frequency_hz": 1.5,
+   "frequency_hz": 1.35,
    "damping_ratio": 0.38,
-   "travel_m": 0.2,
-   "rest_length_m": 0.1,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
    "godot_k_scale": 1.6
   },
   "steering": {
-   "max_angle_deg": 34,
-   "rate_deg_s": 130
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
   },
   "brakes": {
-   "torque_nm": 5500,
-   "bias_front": 0.6
+   "torque_nm": 12000,
+   "bias_front": 0.55
   },
   "nominal": {
    "top_speed_kmh": 105,
-   "mass_note": "1032 kg empty, 1220 kg combat loaded"
+   "mass_note": "TM 9-2320-218-10: M151A2 3.37x1.60x1.80m"
   },
-  "sources_note": "TM 9-2320-218-10, American GI Museum: M151A2 3.37 x 1.60 x 1.80 m, wheelbase 2.16 m.",
+  "sources_note": "TM 9-2320-218-10: M151A2 3.37x1.60x1.80m",
   "collision_box": {
    "size": [
-    1.56,
-    1.2,
-    3.3
+    1.536,
+    1.476,
+    3.2352
    ],
    "center": [
     0,
-    0.95,
+    0.92,
     0
    ]
   }
  },
  "params": {
-  "wheelbase": 2.16,
-  "track": 1.35,
-  "wheel_radius": 0.36,
+  "wheel_radius": 0.37,
   "wheel_width": 0.19,
-  "body_width": 1.6,
+  "track": 1.38,
   "mass_kg": 1220
  },
  "datasheet": {
   "sources": {
    "tm": "TM 9-2320-218-10",
-   "museum": "https://americangimuseum.org/collections/restored-vehicles/m151a2-multi-utility-tactical-truck-1970-1978/"
+   "museum": "American GI Museum M151A2"
   },
   "values": {
    "length_m": {
@@ -173,7 +168,7 @@
    "height_m": {
     "value": 1.8,
     "tol": 0.15,
-    "src": "windshield/rollbar height"
+    "src": "windshield/rollbar"
    },
    "wheels": {
     "value": 4,
@@ -181,102 +176,17 @@
    }
   }
  },
- "sockets": [
-  {
-   "name": "driver",
-   "parent": "hull",
-   "pos": [
-    -0.38,
-    0.92,
-    -0.1
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    -0.38,
-    0.92,
-    -0.1
-   ],
-   "kind": "seat",
-   "facing": "forward",
-   "role": "driver"
-  },
-  {
-   "name": "passenger",
-   "parent": "hull",
-   "pos": [
-    0.38,
-    0.92,
-    -0.1
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.38,
-    0.92,
-    -0.1
-   ],
-   "kind": "seat",
-   "facing": "forward",
-   "role": "passenger"
-  },
-  {
-   "name": "cargo",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    0.95,
-    -1.05
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    0.95,
-    -1.05
-   ],
-   "kind": "cargo"
-  },
-  {
-   "name": "hitch",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    0.46,
-    -1.68
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    0.46,
-    -1.68
-   ],
-   "kind": "hitch"
-  }
- ],
+ "sockets": [],
  "wheels": [
   {
    "name": "wheel_f_l",
    "hub": "hub_f_l",
    "pos": [
-    0.675,
-    0.36,
+    0.69,
+    0.37,
     1.08
    ],
-   "radius": 0.36,
+   "radius": 0.37,
    "width": 0.19,
    "steer": 1.0,
    "drive": 1.0,
@@ -288,11 +198,11 @@
    "name": "wheel_f_r",
    "hub": "hub_f_r",
    "pos": [
-    -0.675,
-    0.36,
+    -0.69,
+    0.37,
     1.08
    ],
-   "radius": 0.36,
+   "radius": 0.37,
    "width": 0.19,
    "steer": 1.0,
    "drive": 1.0,
@@ -304,11 +214,11 @@
    "name": "wheel_r_l",
    "hub": "hub_r_l",
    "pos": [
-    0.675,
-    0.36,
+    0.69,
+    0.37,
     -1.08
    ],
-   "radius": 0.36,
+   "radius": 0.37,
    "width": 0.19,
    "steer": 0.0,
    "drive": 1.0,
@@ -320,11 +230,11 @@
    "name": "wheel_r_r",
    "hub": "hub_r_r",
    "pos": [
-    -0.675,
-    0.36,
+    -0.69,
+    0.37,
     -1.08
    ],
-   "radius": 0.36,
+   "radius": 0.37,
    "width": 0.19,
    "steer": 0.0,
    "drive": 1.0,

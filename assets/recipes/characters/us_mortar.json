@@ -6,11 +6,11 @@
  "weapon": "m224_mortar",
  "character": {
   "budget": "rts",
-  "height": 1.81,
+  "height": 1.82,
   "gender": 1.0,
   "age": 27,
-  "weight": 0.5,
-  "muscle": 0.58,
+  "weight": 0.56,
+  "muscle": 0.7,
   "detail": 2,
   "skin": [
    192,
@@ -23,7 +23,7 @@
    28
   ],
   "hair_style": "buzz",
-  "beard": "none",
+  "beard": "stubble",
   "face": {
    "jaw": 1.06,
    "nose": 1.04,

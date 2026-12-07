@@ -12,8 +12,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2517912,
-        "kib": 2458.9,
+        "bytes": 2454868,
+        "kib": 2397.3,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -34,8 +34,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2400708,
-        "kib": 2344.4,
+        "bytes": 2320100,
+        "kib": 2265.7,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -43,7 +43,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 16020
+        "triangles": 15966
       },
       "status": "PASS"
     },
@@ -56,8 +56,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2540680,
-        "kib": 2481.1,
+        "bytes": 2374908,
+        "kib": 2319.2,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -65,7 +65,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 15904
+        "triangles": 16222
       },
       "status": "PASS"
     },
@@ -78,8 +78,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2521772,
-        "kib": 2462.7,
+        "bytes": 2526508,
+        "kib": 2467.3,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -87,7 +87,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 15388
+        "triangles": 15958
       },
       "status": "PASS"
     },
@@ -100,8 +100,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2351124,
-        "kib": 2296.0,
+        "bytes": 2329916,
+        "kib": 2275.3,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -109,7 +109,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 15356
+        "triangles": 15776
       },
       "status": "PASS"
     },
@@ -122,8 +122,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2458188,
-        "kib": 2400.6,
+        "bytes": 2290152,
+        "kib": 2236.5,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -131,7 +131,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 14966
+        "triangles": 15554
       },
       "status": "PASS"
     },
@@ -144,8 +144,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2432636,
-        "kib": 2375.6,
+        "bytes": 2485892,
+        "kib": 2427.6,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -153,7 +153,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 14850
+        "triangles": 15692
       },
       "status": "PASS"
     },
@@ -166,8 +166,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2444624,
-        "kib": 2387.3,
+        "bytes": 2408692,
+        "kib": 2352.2,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -175,7 +175,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 14832
+        "triangles": 15236
       },
       "status": "PASS"
     },
@@ -188,8 +188,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2465908,
-        "kib": 2408.1,
+        "bytes": 2359948,
+        "kib": 2304.6,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -197,7 +197,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 14966
+        "triangles": 15722
       },
       "status": "PASS"
     },
@@ -210,52 +210,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2588616,
-        "kib": 2527.9,
-        "nodes": 84,
-        "meshes": 1,
-        "materials": 1,
-        "images": 1,
-        "animations": [
-          "walk"
-        ],
-        "triangles": 16044
-      },
-      "status": "PASS"
-    },
-    {
-      "id": "us_medic",
-      "faction": "USA",
-      "category": "character",
-      "glb_exists": true,
-      "qc_exists": true,
-      "sidecar_exists": null,
-      "errors": [],
-      "glb_info": {
-        "bytes": 2297340,
-        "kib": 2243.5,
-        "nodes": 84,
-        "meshes": 1,
-        "materials": 1,
-        "images": 1,
-        "animations": [
-          "walk"
-        ],
-        "triangles": 14504
-      },
-      "status": "PASS"
-    },
-    {
-      "id": "us_cmd",
-      "faction": "USA",
-      "category": "character",
-      "glb_exists": true,
-      "qc_exists": true,
-      "sidecar_exists": null,
-      "errors": [],
-      "glb_info": {
-        "bytes": 2604864,
-        "kib": 2543.8,
+        "bytes": 2416644,
+        "kib": 2360.0,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -268,6 +224,50 @@
       "status": "PASS"
     },
     {
+      "id": "us_medic",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2241796,
+        "kib": 2189.3,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14556
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_cmd",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2542792,
+        "kib": 2483.2,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 16284
+      },
+      "status": "PASS"
+    },
+    {
       "id": "us_art",
       "faction": "USA",
       "category": "vehicle",
@@ -276,16 +276,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 255988,
-        "kib": 250.0,
-        "nodes": 10,
+        "bytes": 368772,
+        "kib": 360.1,
+        "nodes": 7,
         "meshes": 5,
         "materials": 4,
         "images": 0,
-        "animations": [
-          "fire_cannon"
-        ],
-        "triangles": 1968
+        "animations": [],
+        "triangles": 2872
       },
       "status": "PASS"
     },
@@ -298,14 +296,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 262868,
-        "kib": 256.7,
-        "nodes": 13,
+        "bytes": 717100,
+        "kib": 700.3,
+        "nodes": 9,
         "meshes": 3,
-        "materials": 7,
+        "materials": 8,
         "images": 0,
         "animations": [],
-        "triangles": 2028
+        "triangles": 5636
       },
       "status": "PASS"
     },
@@ -318,14 +316,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 395512,
-        "kib": 386.2,
-        "nodes": 16,
-        "meshes": 5,
-        "materials": 6,
+        "bytes": 995292,
+        "kib": 972.0,
+        "nodes": 14,
+        "meshes": 6,
+        "materials": 8,
         "images": 0,
         "animations": [],
-        "triangles": 3064
+        "triangles": 7816
       },
       "status": "PASS"
     },
@@ -338,14 +336,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 408168,
-        "kib": 398.6,
-        "nodes": 17,
+        "bytes": 1030860,
+        "kib": 1006.7,
+        "nodes": 14,
         "meshes": 6,
-        "materials": 6,
+        "materials": 7,
         "images": 0,
         "animations": [],
-        "triangles": 3156
+        "triangles": 8096
       },
       "status": "PASS"
     },
@@ -358,14 +356,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 420768,
-        "kib": 410.9,
-        "nodes": 17,
+        "bytes": 993552,
+        "kib": 970.3,
+        "nodes": 14,
         "meshes": 6,
-        "materials": 6,
+        "materials": 7,
         "images": 0,
         "animations": [],
-        "triangles": 3256
+        "triangles": 7800
       },
       "status": "PASS"
     },
@@ -378,16 +376,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 656756,
-        "kib": 641.4,
-        "nodes": 15,
+        "bytes": 1118960,
+        "kib": 1092.7,
+        "nodes": 11,
         "meshes": 7,
-        "materials": 5,
+        "materials": 6,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 5124
+        "animations": [],
+        "triangles": 8800
       },
       "status": "PASS"
     },
@@ -400,16 +396,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 676472,
-        "kib": 660.6,
-        "nodes": 16,
+        "bytes": 1181528,
+        "kib": 1153.8,
+        "nodes": 12,
         "meshes": 8,
-        "materials": 5,
+        "materials": 6,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 5272
+        "animations": [],
+        "triangles": 9288
       },
       "status": "PASS"
     },
@@ -422,16 +416,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 671744,
-        "kib": 656.0,
-        "nodes": 16,
+        "bytes": 1153800,
+        "kib": 1126.8,
+        "nodes": 12,
         "meshes": 8,
-        "materials": 7,
+        "materials": 8,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 5232
+        "animations": [],
+        "triangles": 9064
       },
       "status": "PASS"
     },
@@ -444,16 +436,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 574152,
-        "kib": 560.7,
-        "nodes": 14,
+        "bytes": 1013008,
+        "kib": 989.3,
+        "nodes": 11,
         "meshes": 6,
-        "materials": 5,
+        "materials": 6,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 4480
+        "animations": [],
+        "triangles": 7964
       },
       "status": "PASS"
     },
@@ -466,16 +456,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 249136,
-        "kib": 243.3,
-        "nodes": 14,
-        "meshes": 6,
+        "bytes": 986224,
+        "kib": 963.1,
+        "nodes": 11,
+        "meshes": 7,
         "materials": 5,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 1900
+        "animations": [],
+        "triangles": 7748
       },
       "status": "PASS"
     },
@@ -488,16 +476,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 199996,
-        "kib": 195.3,
-        "nodes": 12,
-        "meshes": 5,
+        "bytes": 791972,
+        "kib": 773.4,
+        "nodes": 11,
+        "meshes": 7,
         "materials": 5,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 1520
+        "animations": [],
+        "triangles": 6208
       },
       "status": "PASS"
     },
@@ -510,8 +496,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2538296,
-        "kib": 2478.8,
+        "bytes": 2473512,
+        "kib": 2415.5,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -532,8 +518,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2491036,
-        "kib": 2432.7,
+        "bytes": 2411156,
+        "kib": 2354.6,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -541,7 +527,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 17724
+        "triangles": 17686
       },
       "status": "PASS"
     },
@@ -554,8 +540,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2527888,
-        "kib": 2468.6,
+        "bytes": 2390616,
+        "kib": 2334.6,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -563,7 +549,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 16838
+        "triangles": 16996
       },
       "status": "PASS"
     },
@@ -576,8 +562,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2421460,
-        "kib": 2364.7,
+        "bytes": 2574196,
+        "kib": 2513.9,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -585,7 +571,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 16822
+        "triangles": 17022
       },
       "status": "PASS"
     },
@@ -598,8 +584,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2481664,
-        "kib": 2423.5,
+        "bytes": 2419712,
+        "kib": 2363.0,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -607,7 +593,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 17385
+        "triangles": 17397
       },
       "status": "PASS"
     },
@@ -620,8 +606,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2387096,
-        "kib": 2331.1,
+        "bytes": 2355372,
+        "kib": 2300.2,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -629,7 +615,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 14704
+        "triangles": 15002
       },
       "status": "PASS"
     },
@@ -642,8 +628,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2383968,
-        "kib": 2328.1,
+        "bytes": 2379016,
+        "kib": 2323.3,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -651,7 +637,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 14758
+        "triangles": 15256
       },
       "status": "PASS"
     },
@@ -664,8 +650,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2422264,
-        "kib": 2365.5,
+        "bytes": 2285304,
+        "kib": 2231.7,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -673,7 +659,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 14724
+        "triangles": 15336
       },
       "status": "PASS"
     },
@@ -686,8 +672,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2619384,
-        "kib": 2558.0,
+        "bytes": 2412692,
+        "kib": 2356.1,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -695,7 +681,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 17432
+        "triangles": 17434
       },
       "status": "PASS"
     },
@@ -708,8 +694,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2320372,
-        "kib": 2266.0,
+        "bytes": 2236360,
+        "kib": 2183.9,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -717,7 +703,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 15884
+        "triangles": 15872
       },
       "status": "PASS"
     },
@@ -730,8 +716,8 @@
       "sidecar_exists": null,
       "errors": [],
       "glb_info": {
-        "bytes": 2808856,
-        "kib": 2743.0,
+        "bytes": 2696656,
+        "kib": 2633.5,
         "nodes": 84,
         "meshes": 1,
         "materials": 1,
@@ -739,7 +725,7 @@
         "animations": [
           "walk"
         ],
-        "triangles": 19307
+        "triangles": 19285
       },
       "status": "PASS"
     },
@@ -752,16 +738,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 255864,
-        "kib": 249.9,
-        "nodes": 10,
-        "meshes": 6,
+        "bytes": 428864,
+        "kib": 418.8,
+        "nodes": 7,
+        "meshes": 5,
         "materials": 5,
         "images": 0,
-        "animations": [
-          "fire_cannon"
-        ],
-        "triangles": 1960
+        "animations": [],
+        "triangles": 3344
       },
       "status": "PASS"
     },
@@ -774,16 +758,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 254632,
-        "kib": 248.7,
-        "nodes": 9,
+        "bytes": 360488,
+        "kib": 352.0,
+        "nodes": 7,
         "meshes": 5,
         "materials": 4,
         "images": 0,
-        "animations": [
-          "fire_cannon"
-        ],
-        "triangles": 1960
+        "animations": [],
+        "triangles": 2808
       },
       "status": "PASS"
     },
@@ -816,14 +798,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 263312,
-        "kib": 257.1,
+        "bytes": 301624,
+        "kib": 294.6,
         "nodes": 16,
         "meshes": 4,
         "materials": 9,
         "images": 0,
         "animations": [],
-        "triangles": 2016
+        "triangles": 2320
       },
       "status": "PASS"
     },
@@ -836,14 +818,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 275896,
-        "kib": 269.4,
+        "bytes": 279436,
+        "kib": 272.9,
         "nodes": 16,
         "meshes": 4,
         "materials": 9,
         "images": 0,
         "animations": [],
-        "triangles": 2116
+        "triangles": 2144
       },
       "status": "PASS"
     },
@@ -856,14 +838,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 211124,
-        "kib": 206.2,
-        "nodes": 11,
+        "bytes": 541204,
+        "kib": 528.5,
+        "nodes": 9,
         "meshes": 3,
         "materials": 8,
         "images": 0,
         "animations": [],
-        "triangles": 1620
+        "triangles": 4240
       },
       "status": "PASS"
     },
@@ -876,14 +858,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 210416,
-        "kib": 205.5,
-        "nodes": 12,
-        "meshes": 3,
-        "materials": 6,
+        "bytes": 718252,
+        "kib": 701.4,
+        "nodes": 10,
+        "meshes": 4,
+        "materials": 8,
         "images": 0,
         "animations": [],
-        "triangles": 1616
+        "triangles": 5640
       },
       "status": "PASS"
     },
@@ -896,14 +878,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 216012,
-        "kib": 210.9,
-        "nodes": 13,
+        "bytes": 730632,
+        "kib": 713.5,
+        "nodes": 10,
         "meshes": 4,
-        "materials": 6,
+        "materials": 7,
         "images": 0,
         "animations": [],
-        "triangles": 1652
+        "triangles": 5736
       },
       "status": "PASS"
     },
@@ -916,14 +898,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 234148,
-        "kib": 228.7,
-        "nodes": 13,
+        "bytes": 715488,
+        "kib": 698.7,
+        "nodes": 10,
         "meshes": 4,
-        "materials": 6,
+        "materials": 7,
         "images": 0,
         "animations": [],
-        "triangles": 1796
+        "triangles": 5616
       },
       "status": "PASS"
     },
@@ -936,21 +918,17 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 445000,
-        "kib": 434.6,
-        "nodes": 191,
+        "bytes": 636992,
+        "kib": 622.1,
+        "nodes": 184,
         "meshes": 11,
         "materials": 5,
         "images": 0,
         "animations": [
-          "track_loop_l",
-          "track_loop_r",
-          "fire_cannon",
-          "fire_atgm",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 1736
+        "triangles": 3972
       },
       "status": "PASS"
     },
@@ -963,21 +941,17 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 461716,
-        "kib": 450.9,
-        "nodes": 192,
+        "bytes": 664288,
+        "kib": 648.7,
+        "nodes": 185,
         "meshes": 12,
         "materials": 5,
         "images": 0,
         "animations": [
-          "track_loop_l",
-          "track_loop_r",
-          "fire_cannon",
-          "fire_atgm",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 1860
+        "triangles": 4180
       },
       "status": "PASS"
     },
@@ -990,19 +964,17 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 386504,
-        "kib": 377.4,
-        "nodes": 202,
+        "bytes": 459440,
+        "kib": 448.7,
+        "nodes": 195,
         "meshes": 6,
         "materials": 5,
         "images": 0,
         "animations": [
-          "track_loop_l",
-          "track_loop_r",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 1204
+        "triangles": 2528
       },
       "status": "PASS"
     },
@@ -1015,19 +987,17 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 404880,
-        "kib": 395.4,
-        "nodes": 203,
+        "bytes": 527088,
+        "kib": 514.7,
+        "nodes": 196,
         "meshes": 7,
-        "materials": 6,
+        "materials": 7,
         "images": 0,
         "animations": [
-          "track_loop_l",
-          "track_loop_r",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 1340
+        "triangles": 3052
       },
       "status": "PASS"
     },
@@ -1040,16 +1010,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 604000,
-        "kib": 589.8,
-        "nodes": 13,
+        "bytes": 1125972,
+        "kib": 1099.6,
+        "nodes": 11,
         "meshes": 7,
-        "materials": 5,
+        "materials": 6,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 4708
+        "animations": [],
+        "triangles": 8856
       },
       "status": "PASS"
     },
@@ -1062,16 +1030,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 614448,
-        "kib": 600.0,
-        "nodes": 14,
+        "bytes": 1160812,
+        "kib": 1133.6,
+        "nodes": 12,
         "meshes": 8,
-        "materials": 7,
+        "materials": 8,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 4780
+        "animations": [],
+        "triangles": 9120
       },
       "status": "PASS"
     },
@@ -1084,16 +1050,14 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 646276,
-        "kib": 631.1,
-        "nodes": 14,
-        "meshes": 8,
-        "materials": 5,
+        "bytes": 1325784,
+        "kib": 1294.7,
+        "nodes": 11,
+        "meshes": 7,
+        "materials": 6,
         "images": 0,
-        "animations": [
-          "rotor_spin"
-        ],
-        "triangles": 5036
+        "animations": [],
+        "triangles": 10440
       },
       "status": "PASS"
     }

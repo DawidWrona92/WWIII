@@ -1,15 +1,14 @@
 {
- "id": "su_uaz",
- "extends": "uaz",
- "title": "UAZ-469 (USSR VDV 1985, 4BO Protective Green)",
- "paint": [
-  72,
-  82,
-  54
- ],
- "paint2": [
-  54,
-  62,
-  42
- ]
+  "extends": "uaz",
+  "paint": [
+    72,
+    82,
+    54
+  ],
+  "id": "su_uaz",
+  "paint2": [
+    54,
+    62,
+    42
+  ]
 }

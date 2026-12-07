@@ -57,14 +57,14 @@ def _build_one_character(entry: dict, skip_existing: bool) -> dict:
     glb_path.parent.mkdir(parents=True, exist_ok=True)
     rec = json.loads((CHARACTERS_DIR / f"{entry['recipe']}.json").read_text(encoding="utf-8"))
     char = copy.deepcopy(rec["character"])
-    char["detail"] = 1
+    char["detail"] = 2
     sk, parts = build_humanoid(char, seed=rec["seed"])
     if rec.get("weapon"):
         parts = equip_weapon(parts, None, item_recipe(rec["weapon"]), dominant="r")
 
-    render_character_qc(sk, parts, qc_path, ppm=130.0, size=(200, 280))
+    render_character_qc(sk, parts, qc_path, ppm=200.0, size=(320, 420), include_clay=True)
 
-    c_walk, _, s_walk = bake_equipped(parts, "walk", max_error_m=0.002)
+    c_walk, _, s_walk = bake_equipped(parts, "walk", max_error_m=0.006)
     rep = export_character_glb(parts, {"walk": c_walk}, glb_path, sources={"walk": s_walk})
     dt = round(time.time() - t0, 1)
     kib = glb_path.stat().st_size // 1024

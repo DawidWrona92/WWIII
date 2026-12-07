@@ -1,0 +1,1101 @@
+{
+  "total": 50,
+  "passed": 50,
+  "failed": 0,
+  "results": [
+    {
+      "id": "us_rifle",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2517912,
+        "kib": 2458.9,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 15714
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_scout",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2400708,
+        "kib": 2344.4,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 16020
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_assault",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2540680,
+        "kib": 2481.1,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 15904
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_mg",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2521772,
+        "kib": 2462.7,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 15388
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_sniper",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2351124,
+        "kib": 2296.0,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 15356
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_dragon",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2458188,
+        "kib": 2400.6,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14966
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_tow",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2432636,
+        "kib": 2375.6,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14850
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_aa",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2444624,
+        "kib": 2387.3,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14832
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_mortar",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2465908,
+        "kib": 2408.1,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14966
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_engineer",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2588616,
+        "kib": 2527.9,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 16044
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_medic",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2297340,
+        "kib": 2243.5,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14504
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_cmd",
+      "faction": "USA",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2604864,
+        "kib": 2543.8,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 16272
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_art",
+      "faction": "USA",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 255988,
+        "kib": 250.0,
+        "nodes": 10,
+        "meshes": 5,
+        "materials": 4,
+        "images": 0,
+        "animations": [
+          "fire_cannon"
+        ],
+        "triangles": 1968
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_m151",
+      "faction": "USA",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 262868,
+        "kib": 256.7,
+        "nodes": 13,
+        "meshes": 3,
+        "materials": 7,
+        "images": 0,
+        "animations": [],
+        "triangles": 2028
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_m35",
+      "faction": "USA",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 395512,
+        "kib": 386.2,
+        "nodes": 16,
+        "meshes": 5,
+        "materials": 6,
+        "images": 0,
+        "animations": [],
+        "triangles": 3064
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_m35_service",
+      "faction": "USA",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 408168,
+        "kib": 398.6,
+        "nodes": 17,
+        "meshes": 6,
+        "materials": 6,
+        "images": 0,
+        "animations": [],
+        "triangles": 3156
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_m35_c2",
+      "faction": "USA",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 420768,
+        "kib": 410.9,
+        "nodes": 17,
+        "meshes": 6,
+        "materials": 6,
+        "images": 0,
+        "animations": [],
+        "triangles": 3256
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_uh60",
+      "faction": "USA",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 656756,
+        "kib": 641.4,
+        "nodes": 15,
+        "meshes": 7,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 5124
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_uh60_c2",
+      "faction": "USA",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 676472,
+        "kib": 660.6,
+        "nodes": 16,
+        "meshes": 8,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 5272
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_uh60_med",
+      "faction": "USA",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 671744,
+        "kib": 656.0,
+        "nodes": 16,
+        "meshes": 8,
+        "materials": 7,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 5232
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_ch47c",
+      "faction": "USA",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 574152,
+        "kib": 560.7,
+        "nodes": 14,
+        "meshes": 6,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 4480
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_ah1s",
+      "faction": "USA",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 249136,
+        "kib": 243.3,
+        "nodes": 14,
+        "meshes": 6,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 1900
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "us_oh58a",
+      "faction": "USA",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 199996,
+        "kib": 195.3,
+        "nodes": 12,
+        "meshes": 5,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 1520
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_rifle",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2538296,
+        "kib": 2478.8,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 17128
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_scout",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2491036,
+        "kib": 2432.7,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 17724
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_assault",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2527888,
+        "kib": 2468.6,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 16838
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_mg",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2421460,
+        "kib": 2364.7,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 16822
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_sniper",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2481664,
+        "kib": 2423.5,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 17385
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_fagot",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2387096,
+        "kib": 2331.1,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14704
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_aa",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2383968,
+        "kib": 2328.1,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14758
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_mortar",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2422264,
+        "kib": 2365.5,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 14724
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_engineer",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2619384,
+        "kib": 2558.0,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 17432
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_medic",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2320372,
+        "kib": 2266.0,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 15884
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_cmd",
+      "faction": "USSR",
+      "category": "character",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": null,
+      "errors": [],
+      "glb_info": {
+        "bytes": 2808856,
+        "kib": 2743.0,
+        "nodes": 84,
+        "meshes": 1,
+        "materials": 1,
+        "images": 1,
+        "animations": [
+          "walk"
+        ],
+        "triangles": 19307
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_zu",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 255864,
+        "kib": 249.9,
+        "nodes": 10,
+        "meshes": 6,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "fire_cannon"
+        ],
+        "triangles": 1960
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "vdv_d30",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 254632,
+        "kib": 248.7,
+        "nodes": 9,
+        "meshes": 5,
+        "materials": 4,
+        "images": 0,
+        "animations": [
+          "fire_cannon"
+        ],
+        "triangles": 1960
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_uaz",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 252160,
+        "kib": 246.2,
+        "nodes": 15,
+        "meshes": 3,
+        "materials": 9,
+        "images": 0,
+        "animations": [],
+        "triangles": 1936
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_uaz_recon",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 263312,
+        "kib": 257.1,
+        "nodes": 16,
+        "meshes": 4,
+        "materials": 9,
+        "images": 0,
+        "animations": [],
+        "triangles": 2016
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_uaz_c2",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 275896,
+        "kib": 269.4,
+        "nodes": 16,
+        "meshes": 4,
+        "materials": 9,
+        "images": 0,
+        "animations": [],
+        "triangles": 2116
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_uaz_med",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 211124,
+        "kib": 206.2,
+        "nodes": 11,
+        "meshes": 3,
+        "materials": 8,
+        "images": 0,
+        "animations": [],
+        "triangles": 1620
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_gaz",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 210416,
+        "kib": 205.5,
+        "nodes": 12,
+        "meshes": 3,
+        "materials": 6,
+        "images": 0,
+        "animations": [],
+        "triangles": 1616
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_gaz_service",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 216012,
+        "kib": 210.9,
+        "nodes": 13,
+        "meshes": 4,
+        "materials": 6,
+        "images": 0,
+        "animations": [],
+        "triangles": 1652
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_gaz_c2",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 234148,
+        "kib": 228.7,
+        "nodes": 13,
+        "meshes": 4,
+        "materials": 6,
+        "images": 0,
+        "animations": [],
+        "triangles": 1796
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_bmd1",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 445000,
+        "kib": 434.6,
+        "nodes": 191,
+        "meshes": 11,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "track_loop_l",
+          "track_loop_r",
+          "fire_cannon",
+          "fire_atgm",
+          "track_cycle_l",
+          "track_cycle_r"
+        ],
+        "triangles": 1736
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_bmd1k",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 461716,
+        "kib": 450.9,
+        "nodes": 192,
+        "meshes": 12,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "track_loop_l",
+          "track_loop_r",
+          "fire_cannon",
+          "fire_atgm",
+          "track_cycle_l",
+          "track_cycle_r"
+        ],
+        "triangles": 1860
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_btrd",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 386504,
+        "kib": 377.4,
+        "nodes": 202,
+        "meshes": 6,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "track_loop_l",
+          "track_loop_r",
+          "track_cycle_l",
+          "track_cycle_r"
+        ],
+        "triangles": 1204
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_btrd_supply",
+      "faction": "USSR",
+      "category": "vehicle",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 404880,
+        "kib": 395.4,
+        "nodes": 203,
+        "meshes": 7,
+        "materials": 6,
+        "images": 0,
+        "animations": [
+          "track_loop_l",
+          "track_loop_r",
+          "track_cycle_l",
+          "track_cycle_r"
+        ],
+        "triangles": 1340
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_mi8",
+      "faction": "USSR",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 604000,
+        "kib": 589.8,
+        "nodes": 13,
+        "meshes": 7,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 4708
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_mi8_med",
+      "faction": "USSR",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 614448,
+        "kib": 600.0,
+        "nodes": 14,
+        "meshes": 8,
+        "materials": 7,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 4780
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "su_mi24",
+      "faction": "USSR",
+      "category": "air",
+      "glb_exists": true,
+      "qc_exists": true,
+      "sidecar_exists": true,
+      "errors": [],
+      "glb_info": {
+        "bytes": 646276,
+        "kib": 631.1,
+        "nodes": 14,
+        "meshes": 8,
+        "materials": 5,
+        "images": 0,
+        "animations": [
+          "rotor_spin"
+        ],
+        "triangles": 5036
+      },
+      "status": "PASS"
+    }
+  ]
+}

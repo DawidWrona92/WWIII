@@ -6,11 +6,11 @@
  "weapon": "bgm71_tow",
  "character": {
   "budget": "rts",
-  "height": 1.8,
+  "height": 1.81,
   "gender": 1.0,
-  "age": 28,
-  "weight": 0.5,
-  "muscle": 0.58,
+  "age": 29,
+  "weight": 0.58,
+  "muscle": 0.72,
   "detail": 2,
   "skin": [
    194,
@@ -23,7 +23,7 @@
    28
   ],
   "hair_style": "buzz",
-  "beard": "none",
+  "beard": "mustache",
   "face": {
    "jaw": 1.06,
    "nose": 1.04,

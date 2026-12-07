@@ -1,722 +1,1013 @@
 {
- "id": "su_mi24",
- "title": "Mil Mi-24D Hind-D Gunship (USSR VVS/VDV 1985): YakB-12.7 + 9M17 Falanga + UB-32",
- "kind": "wheeled",
- "paint": [
-  76,
-  84,
-  62
- ],
- "paint2": [
-  56,
-  62,
-  48
- ],
- "materials": {
-  "tyre": "tyre",
-  "rim": "steel_dark",
-  "hub": "steel_dark"
- },
- "nodes": [
-  {
-   "name": "hull",
-   "parent": null,
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "prism": {
-      "profile": [
-       [
-        -2.35,
-        1.1
-       ],
-       [
-        -2.35,
-        3.1
-       ],
-       [
-        2.45,
-        3.15
-       ],
-       [
-        3.65,
-        2.75
-       ],
-       [
-        5.85,
-        2.05
-       ],
-       [
-        6.6,
-        1.48
-       ],
-       [
-        6.2,
-        1.02
-       ],
-       [
-        -1.75,
-        1.02
-       ]
-      ],
-      "width": 1.72
-     },
-     "mat": "paint",
-     "part": "fuselage"
-    },
-    {
-     "prism": {
-      "profile": [
-       [
-        -10.65,
-        2.28
-       ],
-       [
-        -10.65,
-        2.86
-       ],
-       [
-        -2.3,
-        2.95
-       ],
-       [
-        -2.3,
-        1.65
-       ]
-      ],
-      "width": 0.62
-     },
-     "mat": "paint",
-     "part": "tail_boom"
-    },
-    {
-     "prism": {
-      "profile": [
-       [
-        -11.15,
-        2.52
-       ],
-       [
-        -10.75,
-        5.25
-       ],
-       [
-        -9.95,
-        5.25
-       ],
-       [
-        -9.65,
-        2.52
-       ]
-      ],
-      "width": 0.28
-     },
-     "mat": "paint",
-     "part": "tail_fin"
-    },
-    {
-     "box": [
-      3.1,
-      0.12,
-      0.64
-     ],
-     "at": [
-      0,
-      2.52,
-      -8.9
-     ],
-     "mat": "paint",
-     "part": "stabilizer"
-    },
-    {
-     "box": [
-      1.22,
-      0.78,
-      1.45
-     ],
-     "at": [
-      0,
-      2.75,
-      4.45
-     ],
-     "rot": [
-      18,
-      0,
-      0
-     ],
-     "mat": "glass",
-     "part": "bubble_front"
-    },
-    {
-     "box": [
-      1.3,
-      0.82,
-      1.45
-     ],
-     "at": [
-      0,
-      3.22,
-      3.05
-     ],
-     "rot": [
-      14,
-      0,
-      0
-     ],
-     "mat": "glass",
-     "part": "bubble_rear"
-    },
-    {
-     "wing": {
-      "naca": "0012",
-      "chord": 1.35,
-      "span": 3.25,
-      "taper": 0.68,
-      "sweep_deg": 14.0,
-      "dihedral_deg": -12.0,
-      "sym": true
-     },
-     "at": [
-      0,
-      2.38,
-      0.85
-     ],
-     "mat": "paint",
-     "part": "stub_wings"
-    },
-    {
-     "cyl": {
-      "r": 0.22,
-      "len": 1.65,
-      "axis": "z"
-     },
-     "at": [
-      1.85,
-      1.65,
-      0.95
-     ],
-     "mat": "steel_dark",
-     "part": "ub32_pod_in",
-     "mirror": true
-    },
-    {
-     "cyl": {
-      "r": 0.22,
-      "len": 1.65,
-      "axis": "z"
-     },
-     "at": [
-      2.55,
-      1.52,
-      0.85
-     ],
-     "mat": "steel_dark",
-     "part": "ub32_pod_out",
-     "mirror": true
-    },
-    {
-     "cyl": {
-      "r": 0.08,
-      "len": 1.25,
-      "axis": "z"
-     },
-     "at": [
-      3.18,
-      1.42,
-      0.85
-     ],
-     "mat": "paint2",
-     "part": "falanga_rail",
-     "mirror": true
-    },
-    {
-     "box": [
-      1.45,
-      0.75,
-      2.8
-     ],
-     "at": [
-      0,
-      3.55,
-      1.15
-     ],
-     "mat": "paint",
-     "part": "engine_cowling"
-    },
-    {
-     "cyl": {
-      "r": 0.22,
-      "len": 0.65,
-      "axis": "y"
-     },
-     "at": [
-      0,
-      4.18,
-      1.25
-     ],
-     "mat": "steel_dark",
-     "part": "rotor_mast"
-    }
-   ]
-  },
-  {
-   "name": "chin_turret",
-   "parent": "hull",
-   "pos": [
-    0,
-    1.08,
-    6.28
-   ],
-   "joint": {
-    "kind": "yaw",
-    "axis": "y"
-   },
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "box": [
-      0.4,
-      0.36,
-      0.48
-     ],
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "mat": "steel_dark",
-     "part": "yakb_mount"
-    },
-    {
-     "cyl": {
-      "r": 0.045,
-      "len": 1.05,
-      "axis": "z"
-     },
-     "at": [
-      0,
-      -0.02,
-      0.65
-     ],
-     "mat": "steel_dark",
-     "part": "yakb_barrels"
-    }
-   ]
-  },
-  {
-   "name": "rotor_main",
-   "parent": "hull",
-   "pos": [
-    0,
-    4.56,
-    1.25
-   ],
-   "joint": {
-    "kind": "spin",
-    "axis": "y"
-   },
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "cyl": {
-      "r": 0.32,
-      "len": 0.22,
-      "axis": "y"
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "mat": "steel_dark",
-     "part": "hub"
-    },
-    {
-     "wing": {
-      "naca": "0012",
-      "chord": 0.54,
-      "span": 8.65,
-      "taper": 0.94,
-      "sweep_deg": 1.0,
-      "sym": false
-     },
-     "at": [
-      0,
-      0.04,
-      0
-     ],
-     "rot": [
-      0,
-      0.0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "blade_1"
-    },
-    {
-     "wing": {
-      "naca": "0012",
-      "chord": 0.54,
-      "span": 8.65,
-      "taper": 0.94,
-      "sweep_deg": 1.0,
-      "sym": false
-     },
-     "at": [
-      0,
-      0.04,
-      0
-     ],
-     "rot": [
-      0,
-      72.0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "blade_2"
-    },
-    {
-     "wing": {
-      "naca": "0012",
-      "chord": 0.54,
-      "span": 8.65,
-      "taper": 0.94,
-      "sweep_deg": 1.0,
-      "sym": false
-     },
-     "at": [
-      0,
-      0.04,
-      0
-     ],
-     "rot": [
-      0,
-      144.0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "blade_3"
-    },
-    {
-     "wing": {
-      "naca": "0012",
-      "chord": 0.54,
-      "span": 8.65,
-      "taper": 0.94,
-      "sweep_deg": 1.0,
-      "sym": false
-     },
-     "at": [
-      0,
-      0.04,
-      0
-     ],
-     "rot": [
-      0,
-      216.0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "blade_4"
-    },
-    {
-     "wing": {
-      "naca": "0012",
-      "chord": 0.54,
-      "span": 8.65,
-      "taper": 0.94,
-      "sweep_deg": 1.0,
-      "sym": false
-     },
-     "at": [
-      0,
-      0.04,
-      0
-     ],
-     "rot": [
-      0,
-      288.0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "blade_5"
-    }
-   ]
-  },
-  {
-   "name": "rotor_tail",
-   "parent": "hull",
-   "pos": [
-    -0.3,
-    4.78,
-    -10.55
-   ],
-   "joint": {
-    "kind": "spin",
-    "axis": "x"
-   },
-   "semantic": "vehicle",
-   "parts": [
-    {
-     "cyl": {
-      "r": 0.15,
-      "len": 0.18,
-      "axis": "x"
-     },
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "mat": "steel_dark",
-     "part": "tail_hub"
-    },
-    {
-     "box": [
-      0.05,
-      3.85,
-      0.22
-     ],
-     "at": [
-      -0.09,
-      0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "tail_b1"
-    },
-    {
-     "box": [
-      0.05,
-      3.85,
-      0.22
-     ],
-     "at": [
-      -0.09,
-      0,
-      0
-     ],
-     "rot": [
-      60,
-      0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "tail_b2"
-    },
-    {
-     "box": [
-      0.05,
-      3.85,
-      0.22
-     ],
-     "at": [
-      -0.09,
-      0,
-      0
-     ],
-     "rot": [
-      120,
-      0,
-      0
-     ],
-     "mat": "paint2",
-     "part": "tail_b3"
-    }
-   ]
-  }
- ],
- "axles": [
-  {
-   "name": "nose",
-   "z": 4.75,
-   "track": 0.36,
-   "radius": 0.26,
-   "width": 0.18,
-   "steer": 1.0,
-   "drive": 0.0,
-   "tread": 0.02
-  },
-  {
-   "name": "main",
-   "z": 0.65,
-   "track": 3.05,
-   "radius": 0.38,
-   "width": 0.24,
-   "steer": 0.0,
-   "drive": 0.0,
-   "tread": 0.02
-  }
- ],
- "clips": {
-  "rotor_spin": {
-   "duration": 0.26,
-   "loop": true,
-   "tracks": [
-    {
-     "kind": "keys",
-     "node": "rotor_main",
-     "channel": "joint",
-     "keys": [
-      [
-       0.0,
-       0.0
-      ],
-      [
-       0.13,
-       180.0
-      ],
-      [
-       0.26,
-       360.0
-      ]
-     ]
-    },
-    {
-     "kind": "keys",
-     "node": "rotor_tail",
-     "channel": "joint",
-     "keys": [
-      [
-       0.0,
-       0.0
-      ],
-      [
-       0.065,
-       180.0
-      ],
-      [
-       0.13,
-       360.0
-      ],
-      [
-       0.195,
-       540.0
-      ],
-      [
-       0.26,
-       720.0
-      ]
-     ]
-    }
-   ]
-  }
- },
- "fx": {},
- "physics": {
-  "mass_kg": 11000,
-  "size": [
-   6.5,
-   6.5,
-   17.5
+  "kind": "wheeled",
+  "paint": [
+    68,
+    78,
+    52
   ],
-  "drag_cda": 4.0,
-  "rolling_resistance": 0.03,
-  "engine": {
-   "torque_curve": [
-    [
-     800,
-     100
+  "datasheet": {
+    "sources": {
+      "ws": "Weaponsystems.net Mi-24D",
+      "wiki": "Mil Mi-24"
+    },
+    "values": {
+      "length_m": {
+        "value": 17.5,
+        "tol": 0.5,
+        "of_node": "hull",
+        "src": "Mi-24D"
+      },
+      "height_m": {
+        "value": 6.5,
+        "tol": 0.55,
+        "src": "Mi-24D"
+      }
+    }
+  },
+  "physics": {
+    "mass_kg": 11200,
+    "size": [
+      6.5,
+      6.5,
+      17.5
     ],
-    [
-     2000,
-     100
-    ],
-    [
-     3000,
-     0
-    ]
-   ],
-   "idle_rpm": 800,
-   "inertia": 1.0,
-   "gears": [
-    1.0
-   ],
-   "reverse": 1.0,
-   "final_drive": 1.0,
-   "efficiency": 0.8
+    "drag_cda": 3.0,
+    "rolling_resistance": 0.04,
+    "engine": {
+      "torque_curve": [
+        [
+          1000,
+          1200
+        ],
+        [
+          3000,
+          1800
+        ],
+        [
+          4500,
+          0
+        ]
+      ],
+      "idle_rpm": 1000,
+      "inertia": 1.0,
+      "gears": [
+        1.0
+      ],
+      "reverse": 1.0,
+      "final_drive": 1.0,
+      "efficiency": 0.9
+    },
+    "tire": {
+      "mu": 0.8,
+      "cornering_per_load": 6.0,
+      "long_per_load": 10.0,
+      "relaxation_m": 0.3,
+      "inertia": 1.2
+    },
+    "suspension": {
+      "frequency_hz": 1.6,
+      "damping_ratio": 0.45,
+      "travel_m": 0.2,
+      "rest_length_m": 0.1,
+      "godot_k_scale": 1.5
+    },
+    "steering": {
+      "max_angle_deg": 20,
+      "rate_deg_s": 80
+    },
+    "brakes": {
+      "torque_nm": 8000,
+      "bias_front": 0.5
+    },
+    "nominal": {
+      "top_speed_kmh": 310,
+      "mass_note": "Mi-24D Hind-D: 17.50m hull, 17.30m 5-blade rotor"
+    },
+    "sources_note": "Mi-24D Hind-D: 17.50m hull, 17.30m 5-blade rotor",
+    "collision_box": {
+      "size": [
+        5.8500000000000005,
+        5.5249999999999995,
+        16.1
+      ],
+      "center": [
+        0,
+        2.9250000000000003,
+        0
+      ]
+    }
   },
-  "tire": {
-   "mu": 0.8,
-   "cornering_per_load": 6.0,
-   "long_per_load": 10.0,
-   "relaxation_m": 0.3,
-   "inertia": 1.5
+  "nodes": [
+    {
+      "name": "hull",
+      "parent": null,
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -9.9,
+                "a": 0.2,
+                "b": 0.26,
+                "y": 2.48,
+                "p": 2.4
+              },
+              {
+                "z": -6.2,
+                "a": 0.34,
+                "b": 0.4,
+                "y": 2.34,
+                "p": 2.6
+              },
+              {
+                "z": -2.4,
+                "a": 0.58,
+                "b": 0.66,
+                "y": 2.18,
+                "p": 3.0
+              },
+              {
+                "z": -0.6,
+                "a": 0.94,
+                "b": 1.02,
+                "y": 1.98,
+                "p": 3.4
+              },
+              {
+                "z": 2.6,
+                "a": 0.96,
+                "b": 1.06,
+                "y": 1.96,
+                "p": 3.4
+              },
+              {
+                "z": 4.9,
+                "a": 0.84,
+                "b": 0.88,
+                "y": 1.8,
+                "p": 3.0
+              },
+              {
+                "z": 6.6,
+                "a": 0.68,
+                "b": 0.64,
+                "y": 1.6,
+                "p": 2.6
+              },
+              {
+                "z": 7.6,
+                "a": 0.24,
+                "b": 0.26,
+                "y": 1.44,
+                "p": 2.2
+              }
+            ],
+            "n": 24,
+            "subdiv": 2
+          },
+          "mat": "paint",
+          "part": "fuselage"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": 5.35,
+                "a": 0.6,
+                "b": 0.44,
+                "y": 2.24,
+                "p": 2.2
+              },
+              {
+                "z": 6.3,
+                "a": 0.64,
+                "b": 0.48,
+                "y": 2.18,
+                "p": 2.0
+              },
+              {
+                "z": 7.2,
+                "a": 0.42,
+                "b": 0.3,
+                "y": 1.96,
+                "p": 2.0
+              }
+            ],
+            "n": 20,
+            "subdiv": 1
+          },
+          "mat": "glass",
+          "part": "gunner_bubble"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": 3.45,
+                "a": 0.66,
+                "b": 0.52,
+                "y": 2.74,
+                "p": 2.2
+              },
+              {
+                "z": 4.55,
+                "a": 0.68,
+                "b": 0.54,
+                "y": 2.72,
+                "p": 2.0
+              },
+              {
+                "z": 5.55,
+                "a": 0.52,
+                "b": 0.36,
+                "y": 2.48,
+                "p": 2.0
+              }
+            ],
+            "n": 20,
+            "subdiv": 1
+          },
+          "mat": "glass",
+          "part": "pilot_bubble"
+        },
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.4,
+                "a": 0.36,
+                "b": 0.34,
+                "y": 3.16,
+                "p": 2.8
+              },
+              {
+                "z": 1.8,
+                "a": 0.44,
+                "b": 0.4,
+                "y": 3.2,
+                "p": 3.0
+              },
+              {
+                "z": 3.55,
+                "a": 0.4,
+                "b": 0.34,
+                "y": 3.16,
+                "p": 2.8
+              },
+              {
+                "z": 4.0,
+                "a": 0.28,
+                "b": 0.24,
+                "y": 3.1,
+                "p": 2.2
+              }
+            ],
+            "n": 18,
+            "subdiv": 1
+          },
+          "at": [
+            0.46,
+            0,
+            0
+          ],
+          "mirror": true,
+          "mat": "paint",
+          "part": "engine_nacelle"
+        },
+        {
+          "wing": {
+            "naca": "2412",
+            "chord": 1.48,
+            "span": 3.22,
+            "taper": 0.66,
+            "sweep_deg": 12.0,
+            "dihedral_deg": -12.0,
+            "n": 14,
+            "segments": 4,
+            "sym": true
+          },
+          "at": [
+            0,
+            2.42,
+            1.65
+          ],
+          "mat": "paint",
+          "part": "stub_wing"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.925
+            ],
+            [
+              0.18,
+              -0.925
+            ],
+            [
+              0.24,
+              -0.865
+            ],
+            [
+              0.24,
+              -0.805
+            ],
+            [
+              0.24,
+              0.805
+            ],
+            [
+              0.24,
+              0.865
+            ],
+            [
+              0.18,
+              0.925
+            ],
+            [
+              0.0,
+              0.925
+            ]
+          ],
+          "seg": 18,
+          "axis": "z",
+          "at": [
+            1.62,
+            1.82,
+            1.6
+          ],
+          "mirror": true,
+          "mat": "paint2",
+          "part": "ub32_in"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.925
+            ],
+            [
+              0.18,
+              -0.925
+            ],
+            [
+              0.24,
+              -0.865
+            ],
+            [
+              0.24,
+              -0.805
+            ],
+            [
+              0.24,
+              0.805
+            ],
+            [
+              0.24,
+              0.865
+            ],
+            [
+              0.18,
+              0.925
+            ],
+            [
+              0.0,
+              0.925
+            ]
+          ],
+          "seg": 18,
+          "axis": "z",
+          "at": [
+            2.44,
+            1.64,
+            1.5
+          ],
+          "mirror": true,
+          "mat": "paint2",
+          "part": "ub32_out"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.58
+            ],
+            [
+              0.075,
+              -0.58
+            ],
+            [
+              0.075,
+              0.34
+            ],
+            [
+              0.025,
+              0.62
+            ],
+            [
+              0.0,
+              0.66
+            ]
+          ],
+          "seg": 14,
+          "axis": "z",
+          "at": [
+            3.26,
+            1.78,
+            1.4
+          ],
+          "mirror": true,
+          "mat": "paint",
+          "part": "falanga_atgm"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.19
+            ],
+            [
+              0.20199999999999999,
+              -0.19
+            ],
+            [
+              0.24,
+              -0.152
+            ],
+            [
+              0.24,
+              -0.11399999999999999
+            ],
+            [
+              0.24,
+              0.11399999999999999
+            ],
+            [
+              0.24,
+              0.152
+            ],
+            [
+              0.20199999999999999,
+              0.19
+            ],
+            [
+              0.0,
+              0.19
+            ]
+          ],
+          "seg": 18,
+          "axis": "y",
+          "at": [
+            0,
+            1.06,
+            7.1
+          ],
+          "mat": "steel_dark",
+          "part": "yakb_turret"
+        },
+        {
+          "cyl": {
+            "r": 0.045,
+            "len": 1.1,
+            "axis": "z",
+            "seg": 14
+          },
+          "at": [
+            0,
+            1.02,
+            7.65
+          ],
+          "mat": "steel_dark",
+          "part": "yakb_barrel"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.22
+            ],
+            [
+              0.13599999999999998,
+              -0.22
+            ],
+            [
+              0.18,
+              -0.176
+            ],
+            [
+              0.18,
+              -0.132
+            ],
+            [
+              0.18,
+              0.132
+            ],
+            [
+              0.18,
+              0.176
+            ],
+            [
+              0.13599999999999998,
+              0.22
+            ],
+            [
+              0.0,
+              0.22
+            ]
+          ],
+          "seg": 16,
+          "axis": "z",
+          "at": [
+            -0.46,
+            1.24,
+            6.55
+          ],
+          "mat": "paint2",
+          "part": "raduga_pod"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 1.45,
+            "span": 2.75,
+            "taper": 0.5,
+            "sweep_deg": 34.0,
+            "n": 12,
+            "segments": 3
+          },
+          "at": [
+            0,
+            2.38,
+            -9.55
+          ],
+          "rot": [
+            0,
+            0,
+            90
+          ],
+          "mat": "paint",
+          "part": "tail_fin"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.78,
+            "span": 1.62,
+            "taper": 0.72,
+            "sweep_deg": 10.0,
+            "n": 10,
+            "segments": 2,
+            "sym": true
+          },
+          "at": [
+            0,
+            2.44,
+            -7.8
+          ],
+          "mat": "paint",
+          "part": "stabilizer"
+        },
+        {
+          "cyl": {
+            "r": 0.055,
+            "len": 1.05,
+            "axis": "y",
+            "seg": 14
+          },
+          "at": [
+            0,
+            0.78,
+            5.2
+          ],
+          "mat": "steel_dark",
+          "part": "nose_strut"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.14
+            ],
+            [
+              0.252,
+              -0.14
+            ],
+            [
+              0.28,
+              -0.11200000000000002
+            ],
+            [
+              0.28,
+              -0.084
+            ],
+            [
+              0.28,
+              0.084
+            ],
+            [
+              0.28,
+              0.11200000000000002
+            ],
+            [
+              0.252,
+              0.14
+            ],
+            [
+              0.0,
+              0.14
+            ]
+          ],
+          "seg": 18,
+          "axis": "x",
+          "at": [
+            0,
+            0.28,
+            5.2
+          ],
+          "mat": "rubber",
+          "part": "nose_wheel"
+        },
+        {
+          "cyl": {
+            "r": 0.07,
+            "len": 1.15,
+            "axis": "y",
+            "seg": 14
+          },
+          "at": [
+            1.32,
+            0.85,
+            0.65
+          ],
+          "rot": [
+            0,
+            0,
+            -18
+          ],
+          "mirror": true,
+          "mat": "steel_dark",
+          "part": "main_strut"
+        },
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.14
+            ],
+            [
+              0.352,
+              -0.14
+            ],
+            [
+              0.38,
+              -0.11200000000000002
+            ],
+            [
+              0.38,
+              -0.084
+            ],
+            [
+              0.38,
+              0.084
+            ],
+            [
+              0.38,
+              0.11200000000000002
+            ],
+            [
+              0.352,
+              0.14
+            ],
+            [
+              0.0,
+              0.14
+            ]
+          ],
+          "seg": 20,
+          "axis": "x",
+          "at": [
+            1.54,
+            0.38,
+            0.65
+          ],
+          "mirror": true,
+          "mat": "rubber",
+          "part": "main_wheel"
+        },
+        {
+          "cyl": {
+            "r": 0.2,
+            "len": 0.96,
+            "axis": "y",
+            "seg": 18
+          },
+          "at": [
+            0,
+            3.92,
+            1.55
+          ],
+          "mat": "steel_dark",
+          "part": "mast"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "semantic": "vehicle"
+    },
+    {
+      "name": "rotor_main",
+      "parent": "hull",
+      "parts": [
+        {
+          "lathe": [
+            [
+              0.0,
+              -0.26
+            ],
+            [
+              0.22,
+              -0.26
+            ],
+            [
+              0.26,
+              -0.1
+            ],
+            [
+              0.34,
+              0.0
+            ],
+            [
+              0.34,
+              0.14
+            ],
+            [
+              0.16,
+              0.24
+            ],
+            [
+              0.0,
+              0.24
+            ]
+          ],
+          "seg": 20,
+          "axis": "y",
+          "at": [
+            0,
+            0.04,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "rotor_hub"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.54,
+            "span": 8.65,
+            "taper": 0.9,
+            "twist_deg": -6.0,
+            "n": 12,
+            "segments": 4
+          },
+          "at": [
+            0,
+            0.08,
+            0
+          ],
+          "rot": [
+            0,
+            0.0,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "rotor_blade"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.54,
+            "span": 8.65,
+            "taper": 0.9,
+            "twist_deg": -6.0,
+            "n": 12,
+            "segments": 4
+          },
+          "at": [
+            0,
+            0.08,
+            0
+          ],
+          "rot": [
+            0,
+            72.0,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "rotor_blade"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.54,
+            "span": 8.65,
+            "taper": 0.9,
+            "twist_deg": -6.0,
+            "n": 12,
+            "segments": 4
+          },
+          "at": [
+            0,
+            0.08,
+            0
+          ],
+          "rot": [
+            0,
+            144.0,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "rotor_blade"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.54,
+            "span": 8.65,
+            "taper": 0.9,
+            "twist_deg": -6.0,
+            "n": 12,
+            "segments": 4
+          },
+          "at": [
+            0,
+            0.08,
+            0
+          ],
+          "rot": [
+            0,
+            216.0,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "rotor_blade"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.54,
+            "span": 8.65,
+            "taper": 0.9,
+            "twist_deg": -6.0,
+            "n": 12,
+            "segments": 4
+          },
+          "at": [
+            0,
+            0.08,
+            0
+          ],
+          "rot": [
+            0,
+            288.0,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "rotor_blade"
+        }
+      ],
+      "pos": [
+        0,
+        4.48,
+        1.55
+      ]
+    },
+    {
+      "name": "rotor_tail",
+      "parent": "hull",
+      "parts": [
+        {
+          "cyl": {
+            "r": 0.12,
+            "len": 0.24,
+            "axis": "x",
+            "seg": 16
+          },
+          "at": [
+            0.0,
+            0,
+            0
+          ],
+          "mat": "steel_dark",
+          "part": "tr_hub"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.26,
+            "span": 1.95,
+            "taper": 0.85,
+            "n": 10,
+            "segments": 2
+          },
+          "at": [
+            0.0,
+            0,
+            0
+          ],
+          "rot": [
+            0.0,
+            0,
+            90
+          ],
+          "mat": "steel_dark",
+          "part": "tr_blade"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.26,
+            "span": 1.95,
+            "taper": 0.85,
+            "n": 10,
+            "segments": 2
+          },
+          "at": [
+            0.0,
+            0,
+            0
+          ],
+          "rot": [
+            120.0,
+            0,
+            90
+          ],
+          "mat": "steel_dark",
+          "part": "tr_blade"
+        },
+        {
+          "wing": {
+            "naca": "0012",
+            "chord": 0.26,
+            "span": 1.95,
+            "taper": 0.85,
+            "n": 10,
+            "segments": 2
+          },
+          "at": [
+            0.0,
+            0,
+            0
+          ],
+          "rot": [
+            240.0,
+            0,
+            90
+          ],
+          "mat": "steel_dark",
+          "part": "tr_blade"
+        }
+      ],
+      "pos": [
+        -0.42,
+        4.82,
+        -10.1
+      ]
+    }
+  ],
+  "id": "su_mi24",
+  "paint2": [
+    50,
+    58,
+    38
+  ],
+  "materials": {
+    "tyre": "tyre",
+    "rim": "paint2",
+    "hub": "steel_dark"
   },
-  "suspension": {
-   "frequency_hz": 1.6,
-   "damping_ratio": 0.45,
-   "travel_m": 0.2,
-   "rest_length_m": 0.1,
-   "godot_k_scale": 1.5
-  },
-  "steering": {
-   "max_angle_deg": 18,
-   "rate_deg_s": 80
-  },
-  "brakes": {
-   "torque_nm": 12000,
-   "bias_front": 0.85
-  },
-  "nominal": {
-   "cruise_kmh": 290,
-   "mass_note": "Mil Mi-24D Hind-D: 17.50m fuselage, 6.50m stub wings, 17.30m 5-blade rotor"
-  },
-  "sources_note": "Mil Mi-24D Hind-D: 17.50m fuselage, 6.50m stub wings, 17.30m 5-blade rotor",
-  "collision_box": {
-   "size": [
-    3.8,
-    4.2250000000000005,
-    16.1
-   ],
-   "center": [
-    0,
-    2.9250000000000003,
-    0
-   ]
-  }
- },
- "datasheet": {
-  "sources": {
-   "ws": "https://weaponsystems.net/system/1297-Mil+Mi-24A"
-  },
-  "values": {
-   "length_m": {
-    "value": 17.5,
-    "tol": 0.55,
-    "of_node": "hull"
-   }
-  }
- },
- "sockets": [
-  {
-   "name": "gunner",
-   "kind": "seat",
-   "parent": "hull",
-   "pos": [
-    0,
-    2.2,
-    4.4
-   ],
-   "facing": "forward",
-   "role": "gunner"
-  },
-  {
-   "name": "pilot",
-   "kind": "seat",
-   "parent": "hull",
-   "pos": [
-    0,
-    2.6,
-    3.0
-   ],
-   "facing": "forward",
-   "role": "pilot"
-  }
- ]
+  "axles": [
+    {
+      "name": "main",
+      "z": 1.6,
+      "track": 2.4,
+      "radius": 0.28,
+      "width": 0.2,
+      "steer": 0.0,
+      "drive": 0.0,
+      "tread": 0.02
+    },
+    {
+      "name": "tail",
+      "z": -4.8,
+      "track": 0.16,
+      "radius": 0.16,
+      "width": 0.12,
+      "steer": 1.0,
+      "drive": 0.0,
+      "tread": 0.01
+    }
+  ]
 }

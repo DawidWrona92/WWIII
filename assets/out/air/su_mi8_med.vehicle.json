@@ -14,23 +14,23 @@
    33762.5
   ],
   "wheel_load_n": {
-   "wheel_nose_l": 0.0,
-   "wheel_nose_r": 0.0,
-   "wheel_main_l": 54445.5,
-   "wheel_main_r": 54445.5
+   "wheel_main_l": 40834.125,
+   "wheel_main_r": 40834.12500000001,
+   "wheel_tail_l": 13611.374999999995,
+   "wheel_tail_r": 13611.374999999995
   },
   "wheel_friction_slip": 0.8,
   "suspension_stiffness_by_wheel": {
-   "wheel_nose_l": 0.0,
-   "wheel_nose_r": 0.0,
-   "wheel_main_l": 75.79856180036626,
-   "wheel_main_r": 75.79856180036626
+   "wheel_main_l": 56.84892135027469,
+   "wheel_main_r": 56.84892135027471,
+   "wheel_tail_l": 18.949640450091557,
+   "wheel_tail_r": 18.949640450091557
   },
   "suspension_damping_by_wheel": {
-   "wheel_nose_l": 0.0,
-   "wheel_nose_r": 0.0,
-   "wheel_main_l": 4.523893421169302,
-   "wheel_main_r": 4.523893421169302
+   "wheel_main_l": 3.392920065876977,
+   "wheel_main_r": 3.3929200658769774,
+   "wheel_tail_l": 1.1309733552923251,
+   "wheel_tail_r": 1.1309733552923251
   },
   "suspension_stiffness": 37.89928090018313,
   "suspension_travel": 0.2,
@@ -40,11 +40,11 @@
   "connection_height_above_hub": 0.1,
   "damping_relaxation": 2.261946710584651,
   "damping_compression": 1.9226547039969535,
-  "max_steer_rad": 0.3141592653589793,
+  "max_steer_rad": 0.3490658503988659,
   "collision_box": {
    "size": [
-    2.5,
-    3.575,
+    2.25,
+    4.675,
     16.928
    ],
    "center": [
@@ -57,7 +57,7 @@
  },
  "id": "su_mi8_med",
  "kind": "wheeled",
- "title": "Mil Mi-8T — Medical Evacuation Mission (USSR VVS/VDV 1985)",
+ "title": "su_mi8_med",
  "physics": {
   "mass_kg": 11100,
   "size": [
@@ -65,38 +65,38 @@
    5.5,
    18.4
   ],
-  "drag_cda": 4.0,
-  "rolling_resistance": 0.03,
+  "drag_cda": 3.0,
+  "rolling_resistance": 0.04,
   "engine": {
    "torque_curve": [
     [
-     800,
-     100
-    ],
-    [
-     2000,
-     100
+     1000,
+     1200
     ],
     [
      3000,
+     1800
+    ],
+    [
+     4500,
      0
     ]
    ],
-   "idle_rpm": 800,
+   "idle_rpm": 1000,
    "inertia": 1.0,
    "gears": [
     1.0
    ],
    "reverse": 1.0,
    "final_drive": 1.0,
-   "efficiency": 0.8
+   "efficiency": 0.9
   },
   "tire": {
    "mu": 0.8,
    "cornering_per_load": 6.0,
    "long_per_load": 10.0,
    "relaxation_m": 0.3,
-   "inertia": 1.5
+   "inertia": 1.2
   },
   "suspension": {
    "frequency_hz": 1.6,
@@ -106,22 +106,22 @@
    "godot_k_scale": 1.5
   },
   "steering": {
-   "max_angle_deg": 18,
+   "max_angle_deg": 20,
    "rate_deg_s": 80
   },
   "brakes": {
-   "torque_nm": 12000,
-   "bias_front": 0.85
+   "torque_nm": 8000,
+   "bias_front": 0.5
   },
   "nominal": {
-   "cruise_kmh": 225,
-   "mass_note": "Mil Mi-8T: 18.40m fuselage, 21.29m 5-blade main rotor, 5.50m height"
+   "top_speed_kmh": 250,
+   "mass_note": "Mi-8T Hip: 18.40m hull, 21.29m 5-blade rotor"
   },
-  "sources_note": "Mil Mi-8T: 18.40m fuselage, 21.29m 5-blade main rotor, 5.50m height",
+  "sources_note": "Mi-8T Hip: 18.40m hull, 21.29m 5-blade rotor",
   "collision_box": {
    "size": [
-    2.5,
-    3.575,
+    2.25,
+    4.675,
     16.928
    ],
    "center": [
@@ -134,107 +134,35 @@
  "params": {},
  "datasheet": {
   "sources": {
-   "culture": "https://ar.culture.ru/en/subject/voenno-transportnyy-vertolyot-mi-8t"
+   "culture_ru": "Mi-8T",
+   "wiki": "Mil Mi-8"
   },
   "values": {
    "length_m": {
     "value": 18.4,
-    "tol": 0.55,
-    "of_node": "hull"
+    "tol": 0.5,
+    "of_node": "hull",
+    "src": "Mi-8T"
    },
    "height_m": {
     "value": 5.5,
-    "tol": 0.35
+    "tol": 0.4,
+    "src": "Mi-8T"
    }
   }
  },
- "sockets": [
-  {
-   "name": "pilot",
-   "parent": "hull",
-   "pos": [
-    -0.55,
-    2.0,
-    5.1
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    -0.55,
-    2.0,
-    5.1
-   ],
-   "kind": "seat",
-   "facing": "forward",
-   "role": "pilot"
-  },
-  {
-   "name": "cargo",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    1.6,
-    0.8
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    1.6,
-    0.8
-   ],
-   "kind": "cargo"
-  }
- ],
+ "sockets": [],
  "wheels": [
-  {
-   "name": "wheel_nose_l",
-   "hub": "hub_nose_l",
-   "pos": [
-    0.18,
-    0.28,
-    4.95
-   ],
-   "radius": 0.28,
-   "width": 0.18,
-   "steer": 1.0,
-   "drive": 0.0,
-   "brake": 1.0,
-   "side": "l",
-   "track": null
-  },
-  {
-   "name": "wheel_nose_r",
-   "hub": "hub_nose_r",
-   "pos": [
-    -0.18,
-    0.28,
-    4.95
-   ],
-   "radius": 0.28,
-   "width": 0.18,
-   "steer": 1.0,
-   "drive": 0.0,
-   "brake": 1.0,
-   "side": "r",
-   "track": null
-  },
   {
    "name": "wheel_main_l",
    "hub": "hub_main_l",
    "pos": [
-    2.2,
-    0.42,
-    0.45
+    1.2,
+    0.28,
+    1.6
    ],
-   "radius": 0.42,
-   "width": 0.28,
+   "radius": 0.28,
+   "width": 0.2,
    "steer": 0.0,
    "drive": 0.0,
    "brake": 1.0,
@@ -245,13 +173,45 @@
    "name": "wheel_main_r",
    "hub": "hub_main_r",
    "pos": [
-    -2.2,
-    0.42,
-    0.45
+    -1.2,
+    0.28,
+    1.6
    ],
-   "radius": 0.42,
-   "width": 0.28,
+   "radius": 0.28,
+   "width": 0.2,
    "steer": 0.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  },
+  {
+   "name": "wheel_tail_l",
+   "hub": "hub_tail_l",
+   "pos": [
+    0.08,
+    0.16,
+    -4.8
+   ],
+   "radius": 0.16,
+   "width": 0.12,
+   "steer": 1.0,
+   "drive": 0.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_tail_r",
+   "hub": "hub_tail_r",
+   "pos": [
+    -0.08,
+    0.16,
+    -4.8
+   ],
+   "radius": 0.16,
+   "width": 0.12,
+   "steer": 1.0,
    "drive": 0.0,
    "brake": 1.0,
    "side": "r",
@@ -259,69 +219,9 @@
   }
  ],
  "tracks": [],
- "clips": {
-  "rotor_spin": {
-   "duration": 0.28,
-   "loop": true,
-   "events": []
-  }
- },
+ "clips": {},
  "fx": {},
  "nodes": [
-  {
-   "name": "rotor_main",
-   "parent": "hull",
-   "joint": {
-    "kind": "spin",
-    "axis": "y"
-   },
-   "semantic": "vehicle"
-  },
-  {
-   "name": "rotor_tail",
-   "parent": "hull",
-   "joint": {
-    "kind": "spin",
-    "axis": "x"
-   },
-   "semantic": "vehicle"
-  },
-  {
-   "name": "hub_nose_l",
-   "parent": null,
-   "joint": {
-    "kind": "steer",
-    "axis": "y"
-   },
-   "semantic": ""
-  },
-  {
-   "name": "wheel_nose_l",
-   "parent": "hub_nose_l",
-   "joint": {
-    "kind": "spin",
-    "axis": "x"
-   },
-   "semantic": "wheel"
-  },
-  {
-   "name": "hub_nose_r",
-   "parent": null,
-   "joint": {
-    "kind": "steer",
-    "axis": "y"
-   },
-   "semantic": ""
-  },
-  {
-   "name": "wheel_nose_r",
-   "parent": "hub_nose_r",
-   "joint": {
-    "kind": "spin",
-    "axis": "x"
-   },
-   "semantic": "wheel"
-  },
   {
    "name": "wheel_main_l",
    "parent": "hub_main_l",
@@ -334,6 +234,42 @@
   {
    "name": "wheel_main_r",
    "parent": "hub_main_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "hub_tail_l",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_tail_l",
+   "parent": "hub_tail_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "hub_tail_r",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_tail_r",
+   "parent": "hub_tail_r",
    "joint": {
     "kind": "spin",
     "axis": "x"

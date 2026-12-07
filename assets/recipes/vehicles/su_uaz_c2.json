@@ -1,62 +1,86 @@
 {
- "id": "su_uaz_c2",
- "extends": "su_uaz",
- "title": "UAZ-469 \u2014 Command / C2 Transport (USSR VDV 1985)",
- "nodes": [
-  {
-   "name": "c2_kit",
-   "parent": "body",
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "semantic": "vehicle",
-   "parts": [
+  "extends": "su_uaz",
+  "nodes": [
     {
-     "box": [
-      0.65,
-      0.34,
-      0.55
-     ],
-     "at": [
-      0,
-      2.12,
-      -0.95
-     ],
-     "mat": "paint2",
-     "part": "r125_antenna_box"
-    },
-    {
-     "cyl": {
-      "r": 0.012,
-      "len": 2.35,
-      "axis": "y"
-     },
-     "at": [
-      -0.82,
-      2.45,
-      -1.65
-     ],
-     "mat": "steel_dark",
-     "part": "c2_whip_l",
-     "mirror": true
-    },
-    {
-     "cyl": {
-      "r": 0.025,
-      "len": 1.4,
-      "axis": "y"
-     },
-     "at": [
-      0,
-      2.75,
-      -1.15
-     ],
-     "mat": "steel_dark",
-     "part": "c2_mast"
+      "name": "variant_kit",
+      "parent": "body",
+      "parts": [
+        {
+          "loft": {
+            "sections": [
+              {
+                "z": -0.32,
+                "a": 0.25,
+                "b": 0.12,
+                "p": 4.5
+              },
+              {
+                "z": -0.29000000000000004,
+                "a": 0.28,
+                "b": 0.15,
+                "p": 4.5
+              },
+              {
+                "z": 0.29000000000000004,
+                "a": 0.28,
+                "b": 0.15,
+                "p": 4.5
+              },
+              {
+                "z": 0.32,
+                "a": 0.25,
+                "b": 0.12,
+                "p": 4.5
+              }
+            ],
+            "n": 16,
+            "subdiv": 0
+          },
+          "mat": "paint2",
+          "part": "radio_box",
+          "at": [
+            0,
+            2.14,
+            -0.45
+          ]
+        },
+        {
+          "cyl": {
+            "r": 0.014,
+            "len": 2.05,
+            "axis": "y",
+            "seg": 10
+          },
+          "at": [
+            0.66,
+            2.4,
+            -1.45
+          ],
+          "mat": "steel_dark",
+          "part": "antenna_r"
+        },
+        {
+          "cyl": {
+            "r": 0.012,
+            "len": 1.8,
+            "axis": "y",
+            "seg": 10
+          },
+          "at": [
+            -0.66,
+            2.25,
+            -1.45
+          ],
+          "mat": "steel_dark",
+          "part": "antenna_l"
+        }
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "id": "su_uaz_c2"
 }

@@ -10,36 +10,36 @@
   ],
   "inertia": [
    1771.2195833333335,
-   2310.027916666667,
-   774.4716666666667
+   1918.509166666667,
+   382.95291666666674
   ],
   "wheel_load_n": {
-   "wheel_main_l": 4659.749999999999,
-   "wheel_main_r": 4659.750000000001
+   "wheel_main_l": 4659.75,
+   "wheel_main_r": 4659.749999999999
   },
-  "wheel_friction_slip": 0.82,
+  "wheel_friction_slip": 0.85,
   "suspension_stiffness_by_wheel": {
-   "wheel_main_l": 51.70685745730713,
-   "wheel_main_r": 51.70685745730716
+   "wheel_main_l": 57.55953286715314,
+   "wheel_main_r": 57.55953286715312
   },
   "suspension_damping_by_wheel": {
-   "wheel_main_l": 3.430619177720053,
-   "wheel_main_r": 3.4306191777200548
+   "wheel_main_l": 3.223274062583128,
+   "wheel_main_r": 3.223274062583127
   },
-  "suspension_stiffness": 51.706857457307144,
+  "suspension_stiffness": 57.55953286715314,
   "suspension_travel": 0.24,
   "suspension_max_force": 27958.5,
-  "wheel_rest_length": 0.26703562300759376,
-  "static_sag_m": 0.14703562300759374,
+  "wheel_rest_length": 0.2563457903335163,
+  "static_sag_m": 0.1363457903335163,
   "connection_height_above_hub": 0.12,
-  "damping_relaxation": 3.430619177720054,
-  "damping_compression": 2.9160263010620455,
+  "damping_relaxation": 3.223274062583128,
+  "damping_compression": 2.739782953195659,
   "max_steer_rad": 0.5585053606381855,
   "collision_box": {
    "size": [
-    2.7359999999999998,
-    0.915,
-    4.3415
+    1.7568,
+    1.0004,
+    4.3872
    ],
    "center": [
     0,
@@ -51,11 +51,11 @@
  },
  "id": "vdv_zu",
  "kind": "wheeled",
- "title": "ZU-23-2 Twin 23 mm Towed Anti-Aircraft Autocannon (USSR VDV 1985)",
+ "title": "vdv_zu",
  "physics": {
   "mass_kg": 950,
   "size": [
-   2.88,
+   1.83,
    1.22,
    4.57
   ],
@@ -68,67 +68,67 @@
      260
     ],
     [
-     1400,
-     420
+     1600,
+     440
     ],
     [
-     2200,
-     450
+     2600,
+     410
     ],
     [
-     3000,
-     360
+     3400,
+     280
     ],
     [
-     3600,
+     3800,
      0
     ]
    ],
    "idle_rpm": 700,
-   "inertia": 0.8,
+   "inertia": 0.45,
    "gears": [
-    5.2,
-    3.1,
-    1.9,
+    5.5,
+    3.3,
+    2.0,
     1.3,
     1.0
    ],
-   "reverse": 4.8,
-   "final_drive": 5.5,
+   "reverse": 5.0,
+   "final_drive": 5.1,
    "efficiency": 0.84
   },
   "tire": {
-   "mu": 0.82,
-   "cornering_per_load": 7.5,
-   "long_per_load": 15.0,
+   "mu": 0.85,
+   "cornering_per_load": 8.0,
+   "long_per_load": 16.0,
    "relaxation_m": 0.3,
-   "inertia": 2.0
+   "inertia": 1.6
   },
   "suspension": {
-   "frequency_hz": 1.3,
-   "damping_ratio": 0.42,
+   "frequency_hz": 1.35,
+   "damping_ratio": 0.38,
    "travel_m": 0.24,
    "rest_length_m": 0.12,
-   "godot_k_scale": 1.55
+   "godot_k_scale": 1.6
   },
   "steering": {
    "max_angle_deg": 32,
    "rate_deg_s": 110
   },
   "brakes": {
-   "torque_nm": 18000,
+   "torque_nm": 12000,
    "bias_front": 0.55
   },
   "nominal": {
-   "top_speed_kmh": 70,
-   "mass_note": "ZU-23-2: 4.57x2.88x1.22 m, 950 kg, twin 2.01m 2A14 barrels"
+   "top_speed_kmh": 60,
+   "mass_note": "ZU-23-2 twin 23mm AA, 950 kg"
   },
-  "sources_note": "ZU-23-2: 4.57x2.88x1.22 m, 950 kg, twin 2.01m 2A14 barrels",
+  "sources_note": "ZU-23-2 twin 23mm AA, 950 kg",
   "collision_box": {
    "size": [
-    2.7359999999999998,
-    0.915,
-    4.3415
+    1.7568,
+    1.0004,
+    4.3872
    ],
    "center": [
     0,
@@ -137,74 +137,40 @@
    ]
   }
  },
- "params": {},
+ "params": {
+  "wheel_radius": 0.36,
+  "wheel_width": 0.18,
+  "track": 1.62
+ },
  "datasheet": {
   "sources": {
-   "wiki": "https://en.wikipedia.org/wiki/ZU-23-2"
+   "wiki": "ZU-23-2"
   },
   "values": {
+   "width_m": {
+    "value": 1.83,
+    "tol": 0.25,
+    "src": "ZU-23-2"
+   },
    "height_m": {
     "value": 1.22,
-    "tol": 0.25
-   },
-   "wheels": {
-    "value": 2
+    "tol": 0.35,
+    "src": "ZU-23-2"
    }
   }
  },
- "sockets": [
-  {
-   "name": "hitch",
-   "parent": "hull",
-   "pos": [
-    0.0,
-    0.36,
-    -2.48
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    0.36,
-    -2.48
-   ],
-   "kind": "hitch"
-  },
-  {
-   "name": "muzzle",
-   "parent": "barrel",
-   "pos": [
-    0.0,
-    0.0,
-    2.15
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "world_pos": [
-    0.0,
-    1.06,
-    2.76
-   ],
-   "kind": "launcher"
-  }
- ],
+ "sockets": [],
  "wheels": [
   {
    "name": "wheel_main_l",
    "hub": "hub_main_l",
    "pos": [
-    0.84,
+    0.81,
     0.36,
     0.0
    ],
    "radius": 0.36,
-   "width": 0.2,
+   "width": 0.18,
    "steer": 0.0,
    "drive": 0.0,
    "brake": 1.0,
@@ -215,12 +181,12 @@
    "name": "wheel_main_r",
    "hub": "hub_main_r",
    "pos": [
-    -0.84,
+    -0.81,
     0.36,
     0.0
    ],
    "radius": 0.36,
-   "width": 0.2,
+   "width": 0.18,
    "steer": 0.0,
    "drive": 0.0,
    "brake": 1.0,
@@ -229,51 +195,9 @@
   }
  ],
  "tracks": [],
- "clips": {
-  "fire_cannon": {
-   "duration": 0.36,
-   "loop": false,
-   "events": [
-    {
-     "time": 0.02,
-     "name": "cannon_shot"
-    },
-    {
-     "time": 0.14,
-     "name": "cannon_shot"
-    }
-   ]
-  }
- },
+ "clips": {},
  "fx": {},
  "nodes": [
-  {
-   "name": "turret",
-   "parent": "hull",
-   "joint": {
-    "kind": "yaw",
-    "axis": "y"
-   },
-   "semantic": "vehicle"
-  },
-  {
-   "name": "gun_cradle",
-   "parent": "turret",
-   "joint": {
-    "kind": "pitch",
-    "axis": "x"
-   },
-   "semantic": "vehicle"
-  },
-  {
-   "name": "barrel",
-   "parent": "gun_cradle",
-   "joint": {
-    "kind": "slide",
-    "axis": "z"
-   },
-   "semantic": "vehicle"
-  },
   {
    "name": "wheel_main_l",
    "parent": "hub_main_l",

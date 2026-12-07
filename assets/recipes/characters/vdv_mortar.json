@@ -6,11 +6,11 @@
  "weapon": "podnos_2b14",
  "character": {
   "budget": "rts",
-  "height": 1.8,
+  "height": 1.81,
   "gender": 1.0,
-  "age": 27,
-  "weight": 0.49,
-  "muscle": 0.56,
+  "age": 28,
+  "weight": 0.58,
+  "muscle": 0.7,
   "detail": 2,
   "skin": [
    186,
@@ -23,7 +23,7 @@
    36
   ],
   "hair_style": "buzz",
-  "beard": "none",
+  "beard": "stubble",
   "face": {
    "jaw": 1.08,
    "nose": 1.08,

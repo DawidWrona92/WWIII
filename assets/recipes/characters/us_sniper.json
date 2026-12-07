@@ -8,8 +8,8 @@
   "budget": "rts",
   "height": 1.77,
   "gender": 1.0,
-  "age": 30,
-  "weight": 0.5,
+  "age": 31,
+  "weight": 0.44,
   "muscle": 0.58,
   "detail": 2,
   "skin": [
@@ -23,7 +23,7 @@
    28
   ],
   "hair_style": "buzz",
-  "beard": "none",
+  "beard": "stubble",
   "face": {
    "jaw": 1.06,
    "nose": 1.04,
