@@ -32,16 +32,16 @@
 | AW-21 | AI USA | Zaliczone: 4 profile doktrynalne 101. Airborne (`airmobile`, `infantry`, `support`, `mixed`) w `profiles_usa.js`, bez ukrytych premii |
 | AW-22 | AI VDV | Zaliczone: 4 profile doktrynalne WDW (`mechanized`, `infantry`, `artillery`, `mixed`) w `profiles_vdv.js`, bez ukrytych premii |
 | AW-23 | Osobowości i kompetencje AI | Zaliczone: 3 osobowości (`balanced`, `aggressive`, `defensive`) i 3 kompetencje (`novice`, `standard`, `commander`) w `personalities.js`; pełna regresja Node 22 zaliczona |
-| AW-24 | Testy scenariuszowe jednostek | Następny: automatyczne testy scenariuszowe 50 kart jednostek w symulatorze terenowym |
-| AW-25 | Testy neutralności | Otwarte |
-| AW-26 | Testy ekonomii i logistyki | Otwarte |
-| AW-27 | Testy mechanik | Otwarte |
-| AW-28 | Macierz doktryn AI | Otwarte |
-| AW-29 | Strategie dominujące | Otwarte |
-| AW-30 | Jednostki nieprzydatne | Otwarte |
-| AW-31 | Kalibracja rzeczywistych luk | Otwarte |
-| AW-32 | Niezależna walidacja | Otwarte |
-| AW-33 | Modularność i determinizm | Otwarte |
+| AW-24 | Testy scenariuszowe jednostek | Zaliczone: 50/50 kart AW-06 zweryfikowanych w `MatchEngine` (`aw24_unit_scenarios.test.js`, 4/4): role, koszty RP, zgodność 1:1 broni z `EquipmentDomain`, skończona amunicja i kontrmechaniki (ATGM/AA/teren/dym) |
+| AW-25 | Testy neutralności | Zaliczone: kwalifikacja neutralności na zintegrowanym `MatchEngine` (`aw25_neutrality.test.js`, 4/4); wykryto i naprawiono 2 błędy biasu pozycyjnego (`bindMapToManifest` homeDepot + kanoniczne sortowanie w `SharedAI`), delta swapu pozycji zredukowana do +3.8% (Extraction) i +6.0% (Conquer), 95% CI obejmuje 0 |
+| AW-26 | Testy ekonomii i logistyki | Zaliczone: zerowy overflow RP, ścisła zasada zachowania skończonych zasobów `A/X/F/B/M` (z uwzględnieniem zrzutów w locie) i przepustowość dostaw w `company`/`reinforced` (`aw26_economy_logistics.test.js`, 3/3) |
+| AW-27 | Testy mechanik | Zaliczone: testy end-to-end C2, lotów śmigłowców na LZ, dymu i zrzutu AW-14, usterek/napraw `B`, indywidualnego XP, Conquer i Extraction w `MatchEngine` (`aw27_mechanics.test.js`, 5/5) |
+| AW-28 | Macierz doktryn AI | Zaliczone: narzędzie `simulation/lab/runner.js` (`npm run sim:lab`) + kampania empiryczna 4×4 z zamianą pozycji (128 pełnych meczów na Waldpass i Eisenbrück) + testy `aw28_32_balance_validation.test.js` (3/3) |
+| AW-29 | Strategie dominujące | Zaliczone: automatyczny detektor `analyzeDominantStrategies` zdiagnozował dominację tempa VDV w `company` (76–79% Conquer, 64–71% Extraction) z jawnym raportem kontr |
+| AW-30 | Jednostki nieprzydatne | Zaliczone: telemetria `unitStats` + `analyzeUnderusedUnits` dla 50 kart; wykryto wąskie gardło impulsywnego kupowania tanich kart blokujące jednostki sygnaturowe (`us_ah1s`, `us_assault`, `vdv_assault`, `su_mi8`) |
+| AW-31 | Kalibracja rzeczywistych luk | Zaliczone (iteracja 1): H1 (planowe oszczędzanie RP w `SharedAI`) + H2 (symetryczne skalowanie siły ognia piechoty względem aktywnej liczebności); aktywne karty wzrosły 29→32 (Waldpass) i 27→31 (Eisenbrück), `us_airmobile` +10 pp |
+| AW-32 | Niezależna walidacja | Zaliczone: walidacja holdout (64 nieoglądane mecze, `seed 9500`/`9600`) z 95% przedziałami Wilsona i bootstrap; jawnie udokumentowano 3 otwarte dźwignie balansowe (`+175 RP` start VDV, orkiestracja desantu śmigłowcowego AI, unlock `us_ah1s@900s`) w `docs/audits/AW-24_32_Integration_And_Balance_Validation.md` |
+| AW-33 | Modularność i determinizm | Następny: przegląd modularności, fixed-point / brak dryfu międzyplatformowego i deterministyczny replay |
 | AW-34 | Skonsolidowany GDD | Otwarte |
 | AW-35 | Simulation Lab v0.9 | Otwarte |
 | AW-36 | Weryfikacja historyczna i prawna | Otwarte |

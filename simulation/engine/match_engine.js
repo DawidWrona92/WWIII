@@ -23,6 +23,15 @@ const SIDES = ['US', 'VDV'];
 const TIER_ACC_BONUS_PCT = Object.freeze({ green: 0, trained: 5, veteran: 10, elite: 15, uncrewed: 0 });
 const SMOKE_DURATION_S = 40;
 const SMOKE_RADIUS_M = 200;
+const MANIFEST_CACHE = new Map();
+
+function getCompiledManifest(scale, mode) {
+  const key = scale + ':' + mode;
+  if (!MANIFEST_CACHE.has(key)) {
+    MANIFEST_CACHE.set(key, compileConquer(scale, mode, 1985).manifest);
+  }
+  return structuredClone(MANIFEST_CACHE.get(key));
+}
 
 class MatchEngine {
   constructor({ map, mode = 'conquer', scale = 'company', seed = 1985, swapPositions = false, stepSeconds = 5, recordReplay = true }) {
@@ -40,8 +49,7 @@ class MatchEngine {
     this.recordReplay = Boolean(recordReplay);
     this.prng = new PRNG(this.seed);
 
-    const compiled = compileConquer(scale, mode, 1985);
-    const bound = bindMapToManifest(compiled.manifest, this.map, mode);
+    const bound = bindMapToManifest(getCompiledManifest(scale, mode), this.map, mode);
     this.ledger = new FormationLedger(bound);
 
     this.phys = new Map();
@@ -65,11 +73,13 @@ class MatchEngine {
       smokeUsed: { US: 0, VDV: 0 },
       airdropsUsed: { US: 0, VDV: 0 },
       repairsDone: { US: 0, VDV: 0 },
-      medevacsDone: { US: 0, VDV: 0 }
+      medevacsDone: { US: 0, VDV: 0 },
+      unitStats: {}
     };
 
     // Place all initial active units at their side's homeSite
     for (const u of this.ledger.view().units) {
+      const st = this.#unitStat(u.type);
       const prof = getCombatProfile(u.type);
       const home = this.sitesById.get(this.map.spawns[u.side].homeSite);
       this.phys.set(u.id, {
@@ -88,6 +98,7 @@ class MatchEngine {
         maxHullHp: prof.hullHp
       });
       if (u.status === 'active') {
+        st.startedActive++;
         const t = this.#tUnit(u.id);
         this.ledger.transportEvent(u.side, u.id, t.revision, 'place', {
           confirmed: true,
@@ -101,6 +112,15 @@ class MatchEngine {
 
     this.#updateDetection();
     if (this.recordReplay) this.#pushReplayFrame();
+  }
+
+  #unitStat(cardType) {
+    let s = this.telemetry.unitStats[cardType];
+    if (!s) {
+      s = { startedActive: 0, called: 0, shots: 0, hits: 0, lost: 0 };
+      this.telemetry.unitStats[cardType] = s;
+    }
+    return s;
   }
 
   #tUnit(id) {
@@ -253,6 +273,7 @@ class MatchEngine {
       const res = this.ledger.call(side, u.id, u.revision, dest);
       if (res.ok) {
         this.telemetry.callsOrdered[side]++;
+        this.#unitStat(u.type).called++;
         this.pendingDeliveries.set(u.id, { revision: res.revision, route: res.route, dispatched: false });
       }
       return this.#recordOrder(side, res);
@@ -745,18 +766,26 @@ class MatchEngine {
 
         sPh.cooldownUntil = now + best.weapon.cooldownS;
         this.telemetry.shotsFired[side]++;
+        this.#unitStat(s.type).shots++;
         this.fireEvents.push({ from: s.id, to: best.target.id, fx: sPh.x, fy: sPh.y, tx: best.targetPh.x, ty: best.targetPh.y, side });
 
-        // Compute hit probability (basis points 0..10000) with terrain cover, elevation, and crew XP tier
+        // Compute hit probability (basis points 0..10000) with terrain cover, elevation, headcount (AW-31 H2) and crew XP tier
         const tSite = best.targetTr.site ? this.sitesById.get(best.targetTr.site) : null;
         const cover = best.targetTr.phase === 'flying' ? 10 : tSite ? tSite.cover : 20;
         const elevBonus = Math.max(-10, Math.min(15, Math.floor((sPh.elevationM - best.targetPh.elevationM) / 15)));
-        const tierBonus = TIER_ACC_BONUS_PCT[expMap.get(s.id)?.tier || 'green'] || 0;
+        const expEntry = expMap.get(s.id);
+        const tierBonus = TIER_ACC_BONUS_PCT[expEntry?.tier || 'green'] || 0;
+        const headcountPct =
+          sProf.armorClass === 'infantry'
+            ? 55 + Math.floor((45 * Math.min(expEntry?.assigned || 1, 10)) / 6)
+            : 100;
+        const effPower = Math.max(1, Math.floor((best.power * headcountPct) / 100));
         const coverFactor = Math.max(30, 100 - Math.floor(cover * 0.6));
-        const hitBps = Math.max(800, Math.min(8500, Math.floor(best.power * coverFactor * (100 + elevBonus + tierBonus) / 100)));
+        const hitBps = Math.max(800, Math.min(8500, Math.floor((effPower * coverFactor * (100 + elevBonus + tierBonus)) / 100)));
 
         if (!this.prng.chanceBps(hitBps)) continue;
         this.telemetry.hits[side]++;
+        this.#unitStat(s.type).hits++;
 
         // Apply real domain damage
         this.#applyHit(side, s.id, best.target, best.targetProf, best.power);
@@ -839,6 +868,7 @@ class MatchEngine {
     const delivery = { passengers, patients, objectiveSite: dropSite };
     if (this.ledger.event(enemy, target.id, u.revision, 'loss', crewDisp, delivery).ok) {
       this.telemetry.unitsLost[enemy]++;
+      this.#unitStat(target.type).lost++;
       this.#awardShooterXp(attackerSide, attackerId, 45);
     }
   }
@@ -960,10 +990,13 @@ class MatchEngine {
 
   runMatch(aiUS, aiVDV) {
     while (!this.isFinished()) {
+      const now = this.ledger.view().second;
       const order = this.prng.chanceBps(5000) ? ['US', 'VDV'] : ['VDV', 'US'];
       for (const side of order) {
         const ai = side === 'US' ? aiUS : aiVDV;
         if (ai) {
+          const cadence = ai.competence?.decisionCadenceS || 1;
+          if (now % cadence !== 0) continue;
           const obs = this.observe(side);
           const cmds = ai.decide(obs);
           if (Array.isArray(cmds) && cmds.length) this.submitOrders(side, cmds);

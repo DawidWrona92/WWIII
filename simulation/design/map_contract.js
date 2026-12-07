@@ -228,6 +228,13 @@ function bindMapToManifest(manifest, map, mode) {
   if (!map.modes.includes(mode)) throw Error('Map ' + map.id + ' does not support mode ' + mode);
   const m = JSON.parse(JSON.stringify(manifest));
   m.mapId = map.id;
+  if (m.logistics && Array.isArray(m.logistics.depots)) {
+    for (const d of m.logistics.depots) {
+      if (d.kind === 'home' && map.spawns[d.side]) {
+        d.site = map.spawns[d.side].homeSite;
+      }
+    }
+  }
   if (mode === 'conquer' && m.conquer) {
     m.conquer.sectors = map.sites
       .filter(s => s.sector)

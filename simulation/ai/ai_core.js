@@ -84,27 +84,37 @@ class SharedAI {
       }
     }
 
-    // 3. Purchasing from finite reserves according to profile weights & mode needs
+    // 3. Purchasing from finite reserves according to profile weights, tactical counters & planned saving (AW-31 H1)
     if (orders.length < budget) {
       const spendable = obs.rp - (this.personality.reserveBufferRp || 0);
-      const affordable = obs.ownReserve.filter(u => u.unlock <= obs.second && u.cost <= spendable);
-      if (affordable.length) {
+      const unlocked = obs.ownReserve.filter(u => u.unlock <= obs.second && u.cost <= obs.rpCap);
+      if (unlocked.length && spendable > 0) {
         const enemyArmorSeen = obs.visibleEnemies.some(e => e.armorClass === 'armored');
         const enemyAirSeen = obs.visibleEnemies.some(e => e.armorClass === 'air');
         const ownExtractors = obs.ownUnits.filter(u => u.profile.canExtract).length;
 
         let best = null;
-        for (const u of affordable) {
+        for (const u of unlocked) {
           let w = (this.profile.buyWeights[u.type] ?? this.profile.kindWeights[u.kind] ?? 10);
           if (obs.mode === 'extraction' && u.profile.canExtract && ownExtractors < 2) w += 60;
           if (obs.mode === 'conquer' && u.profile.canCapture) w += 15;
-          if (enemyArmorSeen && (u.type.includes('tow') || u.type.includes('dragon') || u.type.includes('fagot'))) w += 30;
-          if (enemyAirSeen && (u.type.includes('_aa') || u.type.includes('_zu'))) w += 30;
+          if (enemyArmorSeen && (u.type.includes('tow') || u.type.includes('dragon') || u.type.includes('fagot'))) w += 35;
+          if (enemyAirSeen && (u.type.includes('_aa') || u.type.includes('_zu'))) w += 35;
+          if (u.cost <= spendable) w += 10; // slight preference for immediately deployable reinforcement
           w += this.prng.nextInt(0, 8);
           if (!best || w > best.w) best = { u, w };
         }
-        if (best && push({ type: 'call', unitId: best.u.id })) {
-          this.stats.buys++;
+        if (best) {
+          if (best.u.cost <= spendable) {
+            if (push({ type: 'call', unitId: best.u.id })) this.stats.buys++;
+          } else if (best.u.cost > spendable + 240 || obs.rp >= obs.rpCap - 40) {
+            // Fallback to best currently affordable unit if top target is too far away or near RP cap
+            const affordable = unlocked.filter(u => u.cost <= spendable);
+            if (affordable.length) {
+              affordable.sort((a, b) => (this.profile.buyWeights[b.type] ?? 10) - (this.profile.buyWeights[a.type] ?? 10));
+              if (push({ type: 'call', unitId: affordable[0].id })) this.stats.buys++;
+            }
+          }
         }
       }
     }
@@ -171,10 +181,12 @@ class SharedAI {
       }
     }
 
-    // Air units: fly only to landingEligible sites (prefer high-value / recon LZs)
+    // Air units: fly only to non-home landingEligible sites (canonical distance order)
     if (u.kind === 'air') {
       if (u.stock.F <= 1) return null;
-      const lzs = obs.map.sites.filter(s => s.landingEligible && s.id !== homeSite);
+      const lzs = obs.map.sites
+        .filter(s => s.landingEligible && s.role !== 'home')
+        .sort((a, b) => distanceM(u, a) - distanceM(u, b));
       if (!lzs.length) return null;
       if (u.site === homeSite || this.prng.chanceBps(2000)) {
         return this.prng.pick(lzs).id;
@@ -199,7 +211,11 @@ class SharedAI {
       if (!candidates.length) return null;
 
       const unowned = candidates.filter(s => s.owner !== obs.side);
-      const pool = unowned.length ? unowned : candidates;
+      const pool = (unowned.length ? unowned : candidates).slice().sort((a, b) => {
+        const da = distanceM(u, sitesById.get(a.site));
+        const db = distanceM(u, sitesById.get(b.site));
+        return da - db || b.vpRate - a.vpRate;
+      });
       if (!unowned.length && u.site !== homeSite) return null;
 
       let best = null;
