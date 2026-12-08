@@ -19,7 +19,7 @@
     ["fence", 1526.8, 1700.8, 89],
     ["fence", 1530.3, 1702.7, 16],
     ["trail_board", 1463.4, 1767.6, 15, "Waldweiher\nRuheplatz"],
-    ["vehicle__golf1", 1470.0, 1768.7, 18],
+    ["vehicle__golf1__forest", 1470.0, 1768.7, 18],
     ["forest_shelter", 1453.7, 1782.8, 24],
     ["picnic", 1452.6, 1785.4, 21],
     ["litter_bin", 1456.4, 1784.3, 18],

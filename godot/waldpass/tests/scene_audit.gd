@@ -168,6 +168,33 @@ static func run(scene: Node3D, report_path: String) -> void:
 			checks.errors.append("Observation platform failed at " + tower.name)
 	checks["lookouts"] = lookouts
 
+	var bridge_checks := 0
+	for group: Dictionary in scene.dressing_groups:
+		for row: Array in group.props:
+			if row[0] != "wood_bridge":
+				continue
+			var deck_pos := Vector3(row[1], row[2], row[3])
+			var deck_ray := _vertical_ray(space, deck_pos, 2)
+			if deck_ray.is_empty() or absf(deck_ray.position.y - deck_pos.y - 0.305) > 0.025:
+				checks.errors.append("Bridge deck lacks physical support")
+			bridge_checks += 1
+	checks["bridgeDecks"] = bridge_checks
+
+	if is_instance_valid(scene.surroundings):
+		var surroundings: Node3D = scene.surroundings
+		var exterior_colliders := 0
+		for point in [Vector2(-12,1003), Vector2(3212,1004), Vector2(1600,-12), Vector2(1600,2012)]:
+			var hit := _vertical_ray(space, Vector3(point.x,surroundings.elevation(point),point.y), 3)
+			if not hit.is_empty():
+				exterior_colliders += 1
+		checks["surroundings"] = {
+			"seamErrorM": surroundings.maximum_seam_error,
+			"visualReachM": surroundings.reach_m, "visualTiles": surroundings.render_tiles,
+			"visualVertices": surroundings.vertex_count, "outsideCollisionHits": exterior_colliders
+		}
+		if surroundings.maximum_seam_error > 0.007 or exterior_colliders > 0 or surroundings.render_tiles == 0:
+			checks.errors.append("Exterior mesh broke the visual seam or added collision outside the play area")
+
 	checks["world"] = scene.counters
 	checks["passed"] = checks.errors.is_empty()
 	var report := JSON.stringify(checks, "\t")

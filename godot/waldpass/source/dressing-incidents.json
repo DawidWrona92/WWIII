@@ -3,7 +3,7 @@
     ["odjazd", "Passblick · nieodbyty wyjazd", 1754.5, 1022.7, 1741.5, 1018.6],
     ["dostawa", "Gruber · przerwana dostawa", 1597.0, 1010.5, 1587.7, 1020.3],
     ["pobocze", "Passstraße · samochód w rowie", 1805.0, 998.0, 1817.0, 992.1],
-    ["warsztat", "Passlager · niedokończona naprawa", 2380.6, 1491.7, 2397.2, 1483.5],
+    ["warsztat", "Passlager · niedokończona naprawa", 2385.3, 1498.9, 2394.3, 1485.0],
     ["sklad", "Lagerzufahrt · ślady małego pożaru", 2317.3, 1473.0, 2300.3, 1475.2]
   ],
   "remove": [["vehicle__golf2",1744.8,1016.7],["vehicle__t3",2381.5,1491.7],["bike",1577.8,1019.5],["vehicle__postbus",1658.2,1007.6]],

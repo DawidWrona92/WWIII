@@ -6,6 +6,9 @@ const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
 const FACADE_MATERIALS := preload("res://facade_materials.gd")
+const SURROUNDINGS := preload("res://surroundings.gd")
+const CAMERA_FAR_M := 7800.0
+const CAMERA_MAX_DISTANCE_M := 4350.0
 const DRESSING := preload("res://dressing.gd")
 const OBSERVATION := preload("res://observation.gd")
 const INSPECTION := preload("res://inspection.gd")
@@ -13,6 +16,7 @@ const ENVIRONMENT_QUERY := preload("res://environment_query.gd")
 const WATER := preload("res://water.gdshader")
 const IMPOSTOR := preload("res://tree_impostor.gdshader")
 const TREE_LOD_M := 106.0
+const VEHICLE_LOD_M := 156.0
 const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
@@ -25,6 +29,8 @@ const PROP_COLLISIONS := {
 
 var manifest: Dictionary
 var dressing_groups: Array
+var surroundings: Node3D
+var boundary_hint: Label
 var terrain: RefCounted
 var environment_query: RefCounted
 var ground_material: ShaderMaterial
@@ -81,6 +87,11 @@ func _ready() -> void:
 	route_network = ROUTES.new(manifest)
 	_build_lighting(args.has("--neutral"))
 	_build_ground(args.has("--neutral"))
+	if not args.has("--no-surroundings"):
+		surroundings = SURROUNDINGS.new()
+		surroundings.name = "VisibleCountryside"
+		add_child(surroundings)
+		surroundings.build(terrain, ground_material, CAMERA_FAR_M, CAMERA_MAX_DISTANCE_M)
 	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
 		_build_water()
 	if not _build_props(args.has("--neutral")):
@@ -285,7 +296,7 @@ func _build_props(neutral: bool) -> bool:
 				part.material_override = mat
 		building_root.add_child(node)
 		if finishes != null:
-			finishes.dress(node, building)
+			finishes.dress(node, building, dressing_groups.size() >= 1, dressing_groups.size() >= 2)
 		if building.has("access"):
 			_add_threshold(node, building)
 		var body := StaticBody3D.new()
@@ -319,9 +330,12 @@ func _build_props(neutral: bool) -> bool:
 			if not assets.has(key):
 				if not _prepare_batch(key):
 					return false
-			_add_batch(node, assets[key].near, rows, 0, TREE_LOD_M if assets[key].lod.size() else _far_distance(key))
-			if assets[key].lod.size():
-				_add_batch(node, assets[key].lod, rows, TREE_LOD_M, 0.0)
+			var lod_near := VEHICLE_LOD_M if key.begins_with("vehicle__") else TREE_LOD_M
+			var far: float = _far_distance(key)
+			var distant: Array = assets[key].lod
+			_add_batch(node, assets[key].near, rows, 0, lod_near if not distant.is_empty() else far)
+			if not distant.is_empty():
+				_add_batch(node, distant, rows, lod_near, far)
 			counters.instances += rows.size()
 			for row: Array in rows:
 				var origin := Vector3(row[1], row[2], row[3])
@@ -521,7 +535,7 @@ func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = 49.0
 	camera.near = 0.45
-	camera.far = 7800
+	camera.far = CAMERA_FAR_M
 	add_child(camera)
 	inspector = INSPECTION.new()
 	add_child(inspector)
@@ -548,10 +562,22 @@ func _build_controls() -> void:
 	hints.add_theme_color_override("font_shadow_color", Color("#232b27"))
 	hints.add_theme_constant_override("shadow_offset_y", 2)
 	stack.add_child(hints)
+	boundary_hint = Label.new()
+	boundary_hint.text = "Granica obszaru działań"
+	boundary_hint.modulate = Color("#eed6a6")
+	boundary_hint.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	boundary_hint.add_theme_constant_override("shadow_offset_y", 2)
+	boundary_hint.hide()
+	stack.add_child(boundary_hint)
 
 
 func _process(delta: float) -> void:
-	if camera == null or view_name == null or inspector.active:
+	if camera == null or view_name == null:
+		return
+	var current: Vector3 = inspector.position if inspector.active else focus
+	var boundary := minf(minf(current.x, terrain.width - current.x), minf(current.z, terrain.length - current.z))
+	boundary_hint.visible = boundary < 78.0
+	if inspector.active:
 		return
 	var movement := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	movement += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -598,7 +624,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			distance = maxf(distance * 0.85, 24.0)
 			_update_camera()
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			distance = minf(distance / 0.85, 4350.0)
+			distance = minf(distance / 0.85, CAMERA_MAX_DISTANCE_M)
 			_update_camera()
 	elif event is InputEventMouseMotion:
 		if drag_rotate:
@@ -631,7 +657,10 @@ func _update_camera() -> void:
 	var offset := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, heading)
 	camera.position = focus + offset * distance
 	landscape_environment.fog_density = lerpf(0.00014, 0.000045, smoothstep(1200.0, 3000.0, distance))
-	camera.position.y = maxf(camera.position.y, terrain.height_at(camera.position.x, camera.position.z) + 2.6)
+	var camera_ground: float = terrain.height_at(camera.position.x, camera.position.z)
+	if is_instance_valid(surroundings):
+		camera_ground = surroundings.elevation(Vector2(camera.position.x, camera.position.z))
+	camera.position.y = maxf(camera.position.y, camera_ground + 2.6)
 	camera.look_at(focus, Vector3.UP)
 
 
@@ -646,9 +675,17 @@ func _preset(index: int) -> void:
 		[Vector2(3148, 930), 148.0, 0.77, 0.56],
 		[Vector2(1440, 1790), 86.0, -0.65, 1.33],
 		[Vector2(1615, 987), 24.0, 0.18, 0.64],
-		[Vector2(1682, 337), 37.0, -0.75, 0.41]
+		[Vector2(1682, 337), 37.0, -0.75, 0.41],
+		[],
+		[Vector2(122, 986), 620.0, 1.50, 0.41],
+		[Vector2(3074, 978), 550.0, -1.60, 0.39],
+		[Vector2(1620, 1050), CAMERA_MAX_DISTANCE_M, -0.34, 1.18],
+		[Vector2(3138, 982), 28.0, -1.74, 0.17],
+		[Vector2(1100, 1868), 510.0, 3.09, 0.37]
 	]
 	var view: Array = views[index]
+	if view.is_empty():
+		return
 	focus = Vector3(view[0].x, terrain.height_at(view[0].x, view[0].y) + 5.0, view[0].y)
 	distance = view[1]
 	heading = view[2]
@@ -663,7 +700,7 @@ func _capture_all(output: String, selection: String) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(output)
 	var reports: Array = []
-	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts", "watchtower", "watchpoint"]
+	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts", "watchtower", "watchpoint", "west_edge", "east_edge", "max_zoom", "east_close", "south_edge"]
 	var filters := selection.split(",", false)
 	for filter in filters:
 		if not views.has(filter):

@@ -18,6 +18,8 @@ uniform sampler2D meadow_roughness : filter_linear_mipmap_anisotropic;
 uniform sampler2D asphalt_roughness : filter_linear_mipmap_anisotropic;
 uniform vec2 extent = vec2(3200.0, 2000.0);
 uniform bool neutral = false;
+uniform bool surroundings_enabled = false;
+uniform vec4 outer_segments[64];
 uniform bool survey = false;
 uniform sampler2D surface_colors : source_color, filter_nearest, repeat_disable;
 
@@ -43,9 +45,52 @@ float variation(vec2 p) {
 		mix(terrain_hash(cell + vec2(0.0, 1.0)), terrain_hash(cell + vec2(1.0)), fade.x), fade.y);
 }
 
+float outer_path(vec2 p, int start) {
+	float best = 1.0e12;
+	for (int i = 0; i < 16; i++) {
+		vec4 segment = outer_segments[start + i];
+		vec2 delta = segment.zw - segment.xy;
+		float ll = dot(delta, delta);
+		if (ll > 0.1) {
+			float t = clamp(dot(p - segment.xy, delta) / ll, 0.0, 1.0);
+			vec2 local = p - segment.xy - t * delta;
+			best = min(best, dot(local, local));
+		}
+	}
+	return sqrt(best);
+}
+
 void fragment() {
 	vec2 xz = ground_position.xz;
 	vec4 mask = texture(land_use, xz / extent);
+	vec2 limit = max(-xz, xz - extent);
+	float exterior = max(0.0, max(limit.x, limit.y));
+	float road_out = 0.0;
+	float road_shoulder = 0.0;
+	float river_out = 0.0;
+	if (surroundings_enabled && (xz.x < 201.0 || xz.x > extent.x - 201.0) && xz.y > 795.0 && xz.y < 1290.0 && exterior < 1600.0) {
+		bool east = xz.x > extent.x * 0.5;
+		float road_gap = outer_path(xz, east ? 16 : 0);
+		float connect = 1.0;
+		float taper = 1.0 - smoothstep(1390.0, 1530.0, exterior);
+		road_out = (1.0 - smoothstep(2.85, 3.35, road_gap)) * connect * taper;
+		road_shoulder = (1.0 - smoothstep(3.35, 4.8, road_gap)) * taper;
+		if (exterior > 0.0) {
+			float bed = outer_path(xz, east ? 48 : 32);
+			river_out = (1.0 - smoothstep(1.7, 2.45, bed)) * (1.0 - smoothstep(1440.0, 1595.0, exterior));
+		}
+	}
+	if (exterior > 0.0) {
+		float match_edge = 1.0 - smoothstep(0.0, 200.0, exterior);
+		float forest_patches = smoothstep(0.32, 0.67, variation(xz / 165.0));
+		float altitude = 1.0 - smoothstep(1320.0, 1650.0, ground_position.y);
+		float wooded = forest_patches * altitude;
+		float fields = 0.33 * smoothstep(0.47, 0.81, variation(floor(xz / vec2(98.0, 140.0))))
+			* (1.0 - wooded) * (1.0 - smoothstep(1150.0, 1500.0, exterior));
+		mask = mix(vec4(0.0, 0.0, fields, wooded), mask, match_edge);
+	}
+	mask.r = max(mask.r, road_out);
+	mask.g = max(mask.g, road_shoulder * 0.36 * (1.0 - road_out));
 	if (survey) {
 		vec3 key = texture(surface_colors, xz / extent).rgb;
 		ALBEDO = key * 0.27;
@@ -87,10 +132,19 @@ void fragment() {
 		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
 		ground = mix(ground, dirt_col, mask.g);
 		ground = mix(ground, road_col, mask.r);
-		float wet = texture(hydrology, xz / extent).r;
+		float wet = texture(hydrology, xz / extent).r * (1.0 - smoothstep(0.0, 34.0, exterior));
 		float mud = wet * smoothstep(0.22, 0.92, wet) * (1.0 - mask.r);
 		ground = mix(ground, soil_col * vec3(0.57, 0.60, 0.49), mud * 0.75);
 		ground *= mix(0.82, 1.15, variation(xz / 84.0)) * (1.0 - wet * 0.23);
+		if (exterior > 0.0) {
+			float scree = smoothstep(1250.0, 1790.0, ground_position.y) * smoothstep(0.02, 0.44, slope + 0.14);
+			ground = mix(ground, rock_col * vec3(0.88, 0.92, 0.98), scree * 0.86);
+			float snow = smoothstep(1830.0, 2010.0, ground_position.y + 110.0 * detail)
+				* (1.0 - smoothstep(0.15, 0.52, slope)) * smoothstep(1250.0, 3300.0, exterior);
+			ground = mix(ground, vec3(0.56, 0.64, 0.68), snow);
+			ground = mix(ground, mix(vec3(0.060, 0.101, 0.098), vec3(0.091, 0.142, 0.140),
+				variation(xz / 4.0)), river_out * 0.94);
+		}
 		ALBEDO = ground;
 		float roughness = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
 		ROUGHNESS = mix(roughness, 0.58, wet * 0.71);

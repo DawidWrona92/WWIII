@@ -81,6 +81,13 @@ def export_dressing(directory, world):
     from civil_vehicles import vehicle
     from dressing_assets import civil, incident, rural
     kinds = {row[0] for group in world["dressing"].values() for row in group["props"]}
+    base = {row[0] for row in world["props"]} | {b["asset"] for b in world["buildings"]}
+    world["assets"] = {name: asset for name, asset in world["assets"].items() if name in base | kinds}
+    def export_merged(scene, name, filename):
+        model = Scene()
+        model.add(SceneObject(name, scene.merged_mesh()))
+        export(model, directory / filename, patterns=False)
+
     for kind in sorted(kinds - EXISTING):
         if kind.startswith("vehicle__"):
             mesh = vehicle(kind)
@@ -93,7 +100,9 @@ def export_dressing(directory, world):
         else:
             mesh = civil(kind)
         filename = f"{kind}.glb"
-        model = Scene()
-        model.add(SceneObject(kind, mesh.merged_mesh()))
-        export(model, directory / filename, patterns=False)
+        export_merged(mesh, kind, filename)
         world["assets"][kind] = {"filename": filename}
+        if kind.startswith("vehicle__"):
+            far = f"{kind}-far.glb"
+            export_merged(vehicle(kind, detailed=False), kind, far)
+            world["assets"][kind]["lod"] = far

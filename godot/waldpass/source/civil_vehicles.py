@@ -1,6 +1,8 @@
 """Original 1985 civilian meshes, in metres with noses facing positive Z."""
 import math
 
+from mpx.mesh import box, rotate_x, translate
+from mpx.scene import SceneObject
 from mpx.gen.solids import frustum, loft
 from mpx.materials import variant
 
@@ -21,7 +23,7 @@ COLORS = {
 }
 
 
-def vehicle(key):
+def vehicle(key, detailed=True):
     _, model, *options = key.split("__")
     state = options[0] if options else "parked"
     length, width, height, base, radius, belt, cabin = PROPORTIONS[model]
@@ -30,6 +32,8 @@ def vehicle(key):
     van = model == "t3"
     k = Kit()
     finish = COLORS[model] if state not in ("ditch", "burnt") else (101, 109, 91) if state=="ditch" else (51, 48, 43)
+    if state in ("forest", "beige"):
+        finish = (86, 102, 79) if state == "forest" else (160, 143, 111)
     paint = variant("car_paint", finish)
     chrome = "metal" if model in ("w123", "golf1") else BLACK
     glass = "glass" if state != "burnt" else IRON
@@ -43,15 +47,15 @@ def vehicle(key):
             tread = width * (.17 if driver or bus else .125)
             inner = positive * (width/2-tread)
             outer = positive * width/2
-            k.rod("rounded_tyrewall",(inner,y,z),(outer,y,z),r,BLACK,24)
-            k.rod("pressed_wheel",(outer,y,z),(outer+positive*.022,y,z),r*.48,"metal",18)
-            for i in range(5):
+            k.rod("rounded_tyrewall",(inner,y,z),(outer,y,z),r,BLACK,24 if detailed else 12)
+            k.rod("pressed_wheel",(outer,y,z),(outer+positive*.022,y,z),r*.48,"metal",18 if detailed else 9)
+            for i in range(5 if detailed else 0):
                 a = i * math.tau/5
                 k.rod("lug",(outer,y+math.sin(a)*r*.23,z+math.cos(a)*r*.23),
                       (outer+positive*.032,y+math.sin(a)*r*.23,z+math.cos(a)*r*.23),.009 if not bus else .017,IRON,6)
     shell = [(-l, .88, .83), (-l+.17,.99,.97), (-base/2,1,1),(base/2,1,1),(l-.17,.98,.98),(l,.84,.83)]
     hull = loft([dict(z=z,y=belt*.67,a=w*wide,b=belt*.42*tall,p=6) for z,wide,tall in shell],
-                n=24,subdiv=1,material=paint,part="sculpted_shell")
+                n=24 if detailed else 12,subdiv=int(detailed),material=paint,part="sculpted_shell")
     k.add(hull,"body")
     centre = -.32 if driver else -.16 if model.startswith("golf") else 0
     glazing_h = height-belt-.075
@@ -69,15 +73,16 @@ def vehicle(key):
         k.board("headlamp",(.26 if not bus else .32,.132,.055),(s*w*.61,belt*.79,l-.055),"lamp_glass")
         k.board("tail_lamp",(.23,.115,.045),(s*w*.68,belt*.73,-l+.024),"paint_red")
         front_z = centre+cabin*.36
-        k.rod("mirror_arm",(s*w*.92,belt+.12,front_z),(s*(w+.15),belt+.18,front_z),.023,IRON)
-        k.board("mirror",(.105,.113,.055),(s*(w+.15),belt+.18,front_z-.012),chrome)
-        k.board("rub_strip",(.027,.047,length*.85),(s*w*.985,belt*.67,0),BLACK)
-        k.board("door_handle",(.024,.031,.13),(s*w*.952,belt*.98,centre-.42),chrome)
-        k.rod("wiper",(s*w*.39,belt+.047,centre+cabin*.5+.003),(s*w*.55,belt+glazing_h*.43,centre+cabin*.45),.013,BLACK)
+        if detailed:
+            k.rod("mirror_arm",(s*w*.92,belt+.12,front_z),(s*(w+.15),belt+.18,front_z),.023,IRON)
+            k.board("mirror",(.105,.113,.055),(s*(w+.15),belt+.18,front_z-.012),chrome)
+            k.board("rub_strip",(.027,.047,length*.85),(s*w*.985,belt*.67,0),BLACK)
+            k.board("door_handle",(.024,.031,.13),(s*w*.952,belt*.98,centre-.42),chrome)
+            k.rod("wiper",(s*w*.39,belt+.047,centre+cabin*.5+.003),(s*w*.55,belt+glazing_h*.43,centre+cabin*.45),.013,BLACK)
     for direction in (-1,1):
         k.board("bumper",(body_width*.81,.095 if not bus else .19,.135),(0,belt*.49,direction*(l+.018)),chrome)
         k.board("black_registration",(.343,.112,.025),(0,belt*.60,direction*(l+.04)),IRON)
-        for i in (-3,-2,-1,1,2,3):
+        for i in ((-3,-2,-1,1,2,3) if detailed else ()):
             k.board("registration_glyph",(.018,.056,.008),(i*.040,belt*.60,direction*(l+.056)),CREAM)
     k.board("radiator_grille",(body_width*.42,.144,.045),(0,belt*.81,l-.016),IRON)
     if state in ("evacuation", "open"):
@@ -96,10 +101,7 @@ def vehicle(key):
         k.board("torn_bonnet",(.73,.09,.63),(.25,belt+.16,l-.71),"rust_metal",16)
         k.board("wrecked_rear",(.46,.22,.33),(-.36,belt*.52,-l+.06),IRON,11)
     if state=="service":
-        from mpx.mesh import rotate_x
         lid = rotate_x(-53)
-        from mpx.mesh import box, translate
-        from mpx.scene import SceneObject
         k.scene.add(SceneObject("raised_service_bonnet", box((body_width*.92,.065,.52),paint),
                                 translate(0,belt+.26,l-.33) @ lid))
         for z in (l-.51, l-.25):

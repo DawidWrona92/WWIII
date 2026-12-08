@@ -32,6 +32,22 @@ godot --path godot/waldpass -- --survey --capture /tmp/waldpass-diagnoza --views
 
 Trasa inspekcji zapisuje kadry posesji, lokalnych ulic i punktów krajobrazowych. Zapytania do sceny opisuje [raport funkcjonalności](reviews/03-funkcjonalnosc.md).
 
+### Environmental storytelling i dalszy krajobraz
+
+- [Iteracja I — infrastruktura cywilna](reviews/07-infrastruktura-cywilna.md)
+- [Iteracja II — przerwane życie](reviews/08-przerwane-zycie.md)
+- [Iteracja III — las i pastwiska](reviews/09-las-i-pastwiska.md)
+- [Iteracja IV — otoczenie mapy](reviews/10-otoczenie.md)
+
+Wypiek dodaje zestawy rekwizytów z `source/dressing-*.json`. Opcja `--dressing-only` odświeża ich położenie, GLB i manifest na wcześniej wypieczonym terenie. Sceny i nowe modele są gotowe do uruchomienia z dołączonej paczki.
+
+Scena obsługuje `--dressing-through 0…3` do porównań kolejnych iteracji i `--no-surroundings` do kontroli warstw zewnętrznych. Klawisz **O** przełącza nakładkę sektorów. Przy krawędzi wyświetla się komunikat o granicy obszaru działań.
+
+```bash
+godot --path godot/waldpass -- --tour /tmp/ulica --tour-views przystanek,ulica,dostawa,mostek
+godot --path godot/waldpass -- --capture /tmp/granice --views east_edge,east_close,west_edge,south_edge,max_zoom
+```
+
 ## Materiały produkcyjne
 
 - [layout.json](source/layout.json) zawiera przebiegi tras, parametry rzeźby i płaty lasu. [settlement.json](source/settlement.json) zawiera działki, dojazdy, pola, rekwizyty i wymiary typów zabudowy.
