@@ -1,0 +1,145 @@
+"""Produce original Waldpass kits through Kuźnia Assetów."""
+
+import numpy as np
+
+from mpx.gen.architecture import build_house
+from mpx.gen.buildings import build_bench
+from mpx.gen.rocks import build_boulder, build_outcrop
+from mpx.gen.vegetation import build_bush, build_tree, build_tuft
+from mpx.materials import variant
+from mpx.mesh import box, cone, cylinder, rotate_y, translate
+from mpx.scene import Scene, SceneObject
+from mpx.scene_glb import export_scene_glb
+
+PLASTER = variant("plaster", (203, 199, 183))
+TIMBER = variant("wood", (105, 78, 57))
+STONE = variant("stone", (124, 125, 115))
+ROOF = variant("roof_clay_tiles", (135, 80, 60))
+SHEET = variant("metal", (111, 121, 112))
+CONCRETE = variant("stone", (147, 147, 130))
+
+
+def add(scene, name, mesh, point, yaw=0):
+    scene.add(SceneObject(name, mesh, translate(*point) @ rotate_y(yaw)))
+
+
+def building(kit, spec, seed):
+    rng = np.random.default_rng(seed)
+    color = rng.integers(-12, 12)
+    plaster = variant("plaster", tuple(int(v + color) for v in (203, 193, 172)))
+    residential = kit in ("house", "cottage", "inn", "shop", "farm")
+    economic = kit in ("warehouse", "garage", "workshop")
+    wood = kit in ("shed", "barn")
+    params = {
+        **spec, "frame": False, "lit_windows": 0, "ground_wall": TIMBER if wood else plaster,
+        "upper_wall": TIMBER if kit in ("farm", "cottage") else plaster,
+        "roof": SHEET if economic or kit == "shed" else ROOF,
+        "plinth_material": STONE, "timber": TIMBER,
+        "windows": kit not in ("barn", "shed", "shelter"),
+        "shutters": residential, "weathering": None,
+        "overhang": 0.9 if residential else 0.48,
+        "gable_overhang": 0.72 if residential else 0.35,
+        "door_width": 4.2 if economic else (3.15 if wood else 1.15),
+        "door_height": 3.0 if economic and spec["ground_h"] >= 4 else (2.65 if wood and kit == "barn" else 2.07),
+        "chimney": residential,
+        "win_spacing": 2.8 if residential else 5.1,
+        "win_upper": (0.95, 1.18), "win_ground": (0.94, 1.08)
+    }
+    w, d = spec["width"], spec["depth"]
+    if kit == "shelter":
+        scene = Scene()
+        add(scene, "walls", box((w, 2.25, 0.12), TIMBER), (0, 1.12, -d / 2))
+        for sign in (-1, 1):
+            add(scene, f"side_{sign}", box((0.14, 2.26, d), TIMBER), (sign * w / 2, 1.13, 0))
+        add(scene, "roof", box((w + 0.45, 0.18, d + 0.55), SHEET), (0, 2.32, 0))
+        add(scene, "seat", box((w - 0.25, 0.12, 0.38), TIMBER), (0, 0.5, -0.65))
+        return scene
+    scene = build_house(params, seed)
+    if residential:
+        balcony_y, front = params.get("ground_h", 2.7) + 0.18, d / 2
+        add(scene, "balcony_floor", box((w * 0.74, 0.16, 1.24), TIMBER), (0, balcony_y, front + 0.58))
+        add(scene, "balcony_rail", box((w * 0.76, 0.12, 0.1), TIMBER), (0, balcony_y + 0.98, front + 1.12))
+        for index, px in enumerate(np.linspace(-w * 0.37, w * 0.37, int(w / 0.24))):
+            add(scene, f"baluster_{index}", box((0.085, 0.94, 0.075), TIMBER), (px, balcony_y + 0.5, front + 1.12))
+        for sign in (-1, 1):
+            add(scene, f"balcony_return_{sign}", box((0.12, 0.12, 1.1), TIMBER), (sign * w * 0.37, balcony_y + 0.98, front + 0.56))
+    if economic:
+        add(scene, "dock", box((w * 0.71, 0.7, 2.2), CONCRETE), (0, -0.18, d / 2 + 0.82))
+        add(scene, "canopy", box((w * 0.72, 0.16, 2.72), SHEET), (0, 3.65, d / 2 + 1.02))
+        for sign in (-1, 1):
+            add(scene, f"column_{sign}", box((0.16, 3.6, 0.16), SHEET), (sign * w * 0.34, 1.8, d / 2 + 2.05))
+    if kit == "church":
+        z = -d / 2 + 2.2
+        add(scene, "tower", box((3.5, 12.2, 3.55), plaster), (0, 6.1, z))
+        add(scene, "cornice", box((3.9, 0.3, 3.9), STONE), (0, 12.0, z))
+        add(scene, "spire", cone(2.15, 5.2, segments=8, material=SHEET), (0, 12.15, z))
+        add(scene, "cross_upright", box((0.07, 0.92, 0.07), "metal_iron_wrought"), (0, 17.76, z))
+        add(scene, "cross_arm", box((0.58, 0.07, 0.07), "metal_iron_wrought"), (0, 17.87, z))
+        for side in (-1, 1):
+            add(scene, f"louver_{side}", box((0.66, 1.22, 0.045), TIMBER), (0, 10.8, z + side * 1.8))
+    return scene
+
+
+def prop(kind):
+    if kind == "bench":
+        return build_bench(1.9)
+    scene = Scene()
+    if kind in ("logs", "woodpile"):
+        length, radius, count = (4.4, 0.18, 7) if kind == "logs" else (0.85, 0.10, 8)
+        from mpx.mesh import cylinder_between
+        for row in range(3):
+            for col in range(count - row):
+                x = (col - (count - row - 1) / 2) * radius * 2.04
+                y = radius * (1 + row * 1.74)
+                mesh = cylinder_between((x, y, -length / 2), (x, y, length / 2),
+                                        radius, "tree_bark", segments=9)
+                add(scene, f"log_{row}_{col}", mesh, (0, 0, 0))
+                for end in (-1, 1):
+                    a, b = end * length / 2, end * (length / 2 + 0.014)
+                    disk = cylinder_between((x, y, a), (x, y, b), radius * 0.92, "wood", segments=9)
+                    add(scene, f"cut_{row}_{col}_{end}", disk, (0, 0, 0))
+    elif kind == "pallets":
+        for level in range(3):
+            for plank in range(5):
+                add(scene, f"slat_{level}_{plank}", box((1.2, 0.055, 0.13), TIMBER),
+                    (0, 0.13 + level * 0.14, (plank - 2) * 0.158))
+            for rail in (-1, 0, 1):
+                add(scene, f"rail_{level}_{rail}", box((0.11, 0.12, 0.8), TIMBER), (rail * 0.47, 0.06 + level * 0.14, 0))
+    elif kind == "fountain":
+        add(scene, "rim", cylinder(1.28, 0.48, segments=12, material=STONE), (0, 0, 0))
+        add(scene, "water_surface", cylinder(1.13, 0.02, segments=12, material="glass"), (0, 0.49, 0))
+        add(scene, "pillar", cylinder(0.19, 1.37, segments=10, material=STONE), (0, 0, 0))
+    else:
+        raise ValueError(f"Unknown property asset: {kind}")
+    return scene
+
+
+def vegetation_variants():
+    # The current Kuźnia botanics have spruce and several broadleaf generators.
+    # These are silhouette proxies with explicit variant recipes, not species identifications.
+    for index in range(8):
+        conifer = index < 6
+        height = (21.5, 17.5, 24, 21, 14, 19, 16, 19)[index]
+        params = {"height": height, "trunk_radius": 0.20 + height / 108,
+                  "crown_radius": (2.45, 2.95, 2.7, 2.4, 1.85, 2.35, 3.8, 3.5)[index],
+                  "species": "spruce" if conifer else "linden",
+                  "season": "autumn" if index == 7 else "summer", "leaf_density": 0.72,
+                  "max_foliage_triangles": 1250, "foliage_budget_leaf_scale": 1.65}
+        low = {**params, "max_foliage_triangles": 128, "foliage_budget_leaf_scale": 2.0,
+               "leaf_density": 0.17}
+        if conifer:
+            params.update(tier_count=13 + index % 4, branches_per_tier=5, crown_base=0.15 + 0.034 * (index % 4))
+            low.update(tier_count=6, branches_per_tier=3, crown_base=params["crown_base"])
+        yield f"tree{index}", build_tree(params, 1985 + index), build_tree(low, 1985 + index)
+    for index in range(2):
+        yield f"understory{index}", build_bush({"height": 0.85 + index * 0.38, "stems": 7, "leaves": 10}, 49 + index), None
+    for index in range(2):
+        yield f"scree{index}", build_boulder({"width": 1.3 + index, "height": 0.76 + index * 0.52,
+                                            "depth": 1.3, "rock": "limestone"}, 130 + index), None
+    yield "outcrop", build_outcrop({"width": 8, "height": 2.9, "depth": 4, "rock": "limestone"}, 121), None
+    yield "tuft", build_tuft(seed=321, height=0.44, blades=11), None
+
+
+def export(scene, filename, patterns):
+    return export_scene_glb(scene, filename, patterns=patterns, impostors=False,
+                            navigation=None, audit="off")

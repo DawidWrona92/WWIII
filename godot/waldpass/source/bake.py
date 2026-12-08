@@ -1,0 +1,250 @@
+"""Bake the Waldpass scene and review maps. Requires a sibling Skills checkout."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
+                     heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
+
+SETTLEMENT = Path(__file__).with_name("settlement.json")
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+
+
+def sample(field, x, z, cell):
+    x, z = np.asarray(x) / cell, np.asarray(z) / cell
+    ix = np.clip(np.floor(x).astype(int), 0, field.shape[1] - 2)
+    iz = np.clip(np.floor(z).astype(int), 0, field.shape[0] - 2)
+    u, v = x - ix, z - iz
+    a, b = field[iz, ix], field[iz, ix + 1]
+    c, d = field[iz + 1, ix], field[iz + 1, ix + 1]
+    # The Godot terrain uses the same diagonal (north-east to south-west).
+    return np.where(u + v <= 1, a + u * (b - a) + v * (c - a), d + (1 - u) * (c - d) + (1 - v) * (b - d))
+
+
+def min_road_distance(x, z, routes):
+    result = np.full(np.shape(x), np.inf)
+    for route in routes:
+        distance, _ = distance_field(np.atleast_1d(x), np.atleast_1d(z), route["points"], 50)
+        result = np.minimum(result, distance.reshape(result.shape) - route["widthM"] / 2)
+    return result
+
+
+def building_footprint(x, z, yaw, width, depth):
+    theta = np.radians(yaw)
+    return [(x + u * np.cos(theta) + v * np.sin(theta), z - u * np.sin(theta) + v * np.cos(theta))
+            for u, v in ((-width / 2, -depth / 2), (width / 2, -depth / 2),
+                         (width / 2, depth / 2), (-width / 2, depth / 2))]
+
+
+def prepare_settlement(heights, contract, layout, routes, settlement):
+    x_grid, z_grid = grid(contract, layout["cellM"])
+    cell = layout["cellM"]
+    placement = []
+    for index, (name, kit, x, z, yaw) in enumerate(settlement["buildings"]):
+        spec = settlement["buildingKits"][kit]
+        rng = np.random.default_rng(layout["seed"] + index)
+        width = spec["width"] * rng.uniform(0.92, 1.08)
+        depth = spec["depth"] * rng.uniform(0.92, 1.08)
+        foot = building_footprint(x, z, yaw, width, depth)
+        guard = building_footprint(x, z, yaw, width + 1.4, depth + 1.4)
+        checks = [tuple(a * (1 - t) + b * t for a, b in zip(a, b))
+                  for a, b in zip(guard, guard[1:] + guard[:1]) for t in (0, 0.25, 0.5, 0.75)]
+        px, pz = np.array(checks).T
+        if min_road_distance(px, pz, routes).min() < 0:
+            raise ValueError(f"{name} intersects a contract corridor")
+        angle = np.radians(yaw)
+        dx, dz = x_grid - x, z_grid - z
+        local_x = dx * np.cos(angle) - dz * np.sin(angle)
+        local_z = dx * np.sin(angle) + dz * np.cos(angle)
+        outside = np.hypot(np.maximum(0, abs(local_x) - width / 2),
+                           np.maximum(0, abs(local_z) - depth / 2))
+        area = outside < 12
+        level = float(sample(heights, x, z, cell))
+        protection = smoothstep((min_road_distance(x_grid[area], z_grid[area], routes) - 3) / 9)
+        weight = (1 - smoothstep((outside[area] - cell * 0.9) / 7.5)) * protection
+        heights[area] += (level - heights[area]) * weight
+        placement.append({
+            "name": name, "kit": kit, "asset": f"building{index:02}", "at": [x, level - 0.08, z],
+            "yaw": yaw, "footprint": foot, "width": width, "depth": depth,
+            "wallHeight": spec.get("ground_h", 2.7) + (spec["storeys"] - 1) * 2.45
+        })
+    return placement
+
+
+def terrain_mask(out, contract, layout, routes, forests, settlement):
+    width, length = contract["dimensions"].values()
+    scale = 1.0
+    size = int(width * scale) + 1, int(length * scale) + 1
+    mask = Image.new("RGB", size)
+    draw = ImageDraw.Draw(mask)
+    for feature in settlement["properties"]:
+        if feature["type"] == "lane":
+            draw.line([tuple(p) for p in feature["points"]], fill=(0, 210, 0), width=round(feature["width"]), joint="curve")
+        elif feature["type"] in ("yard", "field"):
+            x, z = feature["center"]
+            w, l = feature["size"]
+            color = (0, 145, 0) if feature["type"] == "yard" else (0, 0, 120)
+            draw.rectangle((x - w / 2, z - l / 2, x + w / 2, z + l / 2), fill=color)
+    for route in reversed(routes):
+        coords = [(p[0], p[2]) for p in route["points"]]
+        surface = route["surface"]
+        draw.line(coords, fill=(0, 120, 0), width=round(route["widthM"] + 3), joint="curve")
+        color = {"road": (255, 0, 0), "dirt": (0, 255, 0), "mountain_trail": (0, 165, 0)}[surface]
+        draw.line(coords, fill=color, width=round(route["widthM"]), joint="curve")
+    alpha = Image.fromarray(np.uint8(forests * 255)).resize(size, Image.Resampling.BILINEAR)
+    mask.putalpha(alpha)
+    mask.save(out / "terrain-mask.png")
+
+
+def placement_points(contract, layout, heights, routes, settlement, buildings):
+    rng = np.random.default_rng(layout["seed"])
+    cell = layout["cellM"]
+    width, length = contract["dimensions"].values()
+    x, z = np.meshgrid(np.arange(5, width - 5, 9.5), np.arange(5, length - 5, 9.5))
+    x = x.ravel() + rng.uniform(-4.1, 4.1, x.size)
+    z = z.ravel() + rng.uniform(-4.1, 4.1, z.size)
+    y = sample(heights, x, z, cell)
+    dz, dx = np.gradient(heights, cell)
+    steepness = np.hypot(sample(dx, x, z, cell), sample(dz, x, z, cell))
+    stands = forest_cover(x, z, layout)
+    drainage = 0.69 + 0.29 * np.sin(x / 92 + z / 85) ** 2
+    distance = min_road_distance(x, z, routes)
+    allowed = distance > 7
+    for site in contract["sites"]:
+        radius = 30 if site["landingEligible"] else 13
+        allowed &= np.hypot(x - site["x"], z - site["y"]) > radius
+    allowed &= np.hypot(x - 1600, z - 1000) > 176
+    allowed &= np.hypot(x - 2350, z - 1470) > 81
+    for building in buildings:
+        allowed &= np.hypot(x - building["at"][0], z - building["at"][2]) > max(building["width"], building["depth"]) * 0.7 + 4
+    for feature in settlement["properties"]:
+        if "center" in feature:
+            allowed &= (abs(x - feature["center"][0]) > feature["size"][0] / 2 + 5) | (
+                abs(z - feature["center"][1]) > feature["size"][1] / 2 + 5)
+    age = rng.beta(3.1, 2.2, x.size)
+    tree = allowed & (steepness < 0.72) & (rng.random(x.size) < stands * drainage)
+    rock = allowed & ~tree & (steepness > 0.44) & (rng.random(x.size) < 0.055 + 0.075 * (y > 890))
+    shrub = allowed & ~tree & ~rock & (rng.random(x.size) < 0.16 * stands + 0.012)
+    entries = []
+    for index in np.flatnonzero(tree | rock | shrub):
+        if tree[index]:
+            broad = y[index] < 835 and rng.random() < 0.25
+            kind = f"tree{int(rng.integers(6, 8) if broad else rng.integers(0, 6))}"
+            height = 0.28 + age[index] * 1.12
+        elif rock[index]:
+            kind = "outcrop" if steepness[index] > 0.65 and rng.random() < 0.24 else f"scree{rng.integers(0, 2)}"
+            height = float(rng.uniform(0.56, 1.38))
+        else:
+            kind = f"understory{rng.integers(0, 2)}"
+            height = float(rng.uniform(0.62, 1.6))
+        entries.append([kind, round(x[index], 3), round(y[index] - 0.1, 3), round(z[index], 3),
+                        round(float(rng.uniform(0, 360)), 2), round(height, 3)])
+    for kind, a, b, yaw in settlement["props"]:
+        entries.append([kind, a, round(float(sample(heights, a, b, cell)), 3), b, yaw, 1])
+    return entries
+
+
+def overlay_placements(overview, out, cell, buildings, placements):
+    image = Image.open(overview).convert("RGB")
+    draw = ImageDraw.Draw(image)
+    for building in buildings:
+        points = [(x / cell, z / cell) for x, z in building["footprint"]]
+        draw.polygon(points, fill="#bf5b39", outline="#472f20")
+    image.save(out / "buildings.png")
+    image = Image.open(out / "forest-stands.png").convert("RGB")
+    draw = ImageDraw.Draw(image)
+    for kind, x, _, z, _, _ in placements:
+        if kind.startswith(("tree", "understory")):
+            draw.point((int(x / cell), int(z / cell)), fill="#b5c77a" if kind.startswith("tree") else "#76945e")
+    image.save(out / "vegetation.png")
+    image = Image.open(out / "navigation-grade.png").convert("RGB")
+    draw = ImageDraw.Draw(image)
+    for building in buildings:
+        draw.polygon([(x / cell, z / cell) for x, z in building["footprint"]], fill="#251e22")
+    for kind, x, _, z, _, _ in placements:
+        if kind.startswith(("tree", "scree", "outcrop")):
+            draw.point((int(x / cell), int(z / cell)), fill="#352c27")
+    image.save(out / "collision-navigation.png")
+
+
+def export_models(directory, buildings, settlement, placements, seed):
+    from assets import building, export, prop, vegetation_variants
+    library = {}
+    for index, item in enumerate(buildings):
+        kit, key = item["kit"], item["asset"]
+        spec = {**settlement["buildingKits"][kit], "width": item["width"], "depth": item["depth"]}
+        report = export(building(kit, spec, seed + index), directory / f"{key}.glb", patterns=True)
+        library[key] = {"filename": f"{key}.glb"}
+        if not report:
+            raise ValueError(f"No export report for {key}")
+    used_assets = {p[0] for p in placements}
+    for key, source, low_source in vegetation_variants():
+        if key not in used_assets:
+            continue
+        export(source, directory / f"{key}.glb", patterns=False)
+        library[key] = {"filename": f"{key}.glb"}
+        if low_source is not None:
+            export(low_source, directory / f"{key}-lod.glb", patterns=False)
+            library[key]["lod"] = f"{key}-lod.glb"
+    for key in sorted({p[0] for p in settlement["props"]}):
+        export(prop(key), directory / f"{key}.glb", patterns=True)
+        library[key] = {"filename": f"{key}.glb"}
+    return library
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skills", type=Path, default=ROOT.parents[2] / "Skills")
+    parser.add_argument("--out", type=Path, default=ROOT / "baked")
+    parser.add_argument("--terrain-only", action="store_true", help="Regenerate terrain, placements and diagrams without exporting GLB")
+    args = parser.parse_args()
+    start = time.monotonic()
+    sys.path[:0] = [str(args.skills / module) for module in ("modern-pixel", "terrain-forge")]
+    from heightmap import read_heightmap
+
+    out = args.out
+    models, maps = out / "models", out / "maps"
+    models.mkdir(parents=True, exist_ok=True)
+    maps.mkdir(parents=True, exist_ok=True)
+    contract, layout = load_inputs()
+    settlement = json.loads(SETTLEMENT.read_text())
+    routes = list(route_specs(contract, layout))
+    heights, roads = grade_terrain(contract, layout, routes)
+    buildings = prepare_settlement(heights, contract, layout, routes, settlement)
+    heightmap_png(heights, layout["heightEncodingM"], maps / "height.png")
+    # Use the Kuźnia 16-bit decoder so the review image and the scene reproduce the same heights.
+    heights = read_heightmap(maps / "height.png", *layout["heightEncodingM"])
+    (out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
+    x, z = grid(contract, layout["cellM"])
+    forest = forest_cover(x, z, layout)
+    terrain_mask(out, contract, layout, routes, forest, settlement)
+    map_layers(maps, contract, layout, heights, routes, forest, roads)
+    placements = placement_points(contract, layout, heights, routes, settlement, buildings)
+    overlay_placements(maps / "roads.png", maps, layout["cellM"], buildings, placements)
+    manifest_path = out / "world.json"
+    if args.terrain_only:
+        library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
+    else:
+        library = export_models(models, buildings, settlement, placements, layout["seed"])
+    write_json(manifest_path, {
+        "schema": 1, "map": contract, "routes": routes, "buildings": buildings,
+        "props": placements, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
+        "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
+        "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
+        "heightEncodingM": layout["heightEncodingM"],
+    })
+    print(f"Waldpass: {len(buildings)} buildings, {len(placements)} instances, "
+          f"{len(routes)} routes, {len(library)} assets. Bake: {time.monotonic() - start:.1f} s")
+
+
+if __name__ == "__main__":
+    main()
