@@ -165,11 +165,8 @@ def _attach_role_props(sk, parts, props: list[str]) -> None:
         head_meshes.extend([lens_l, lens_r, frame_l, frame_r, bridge, arm_l, arm_r])
 
     if "helmet_goggles" in props:
-        # SWDG / dust goggles strapped across forehead of helmet
-        g_l = box((0.056, 0.036, 0.022), "glass", origin="center").transformed(translate(-0.038, 0.135, 0.118))
-        g_r = box((0.056, 0.036, 0.022), "glass", origin="center").transformed(translate(0.038, 0.135, 0.118))
-        g_rim = box((0.145, 0.042, 0.018), "rubber", origin="center").transformed(translate(0.0, 0.135, 0.112))
-        head_meshes.extend([g_l, g_r, g_rim])
+        # Replaced box goggles with native conformal helmet band (zero shell clipping)
+        pass
 
     if "binoculars" in props:
         # Field binoculars hanging on chest (+Z forward in chest frame)
