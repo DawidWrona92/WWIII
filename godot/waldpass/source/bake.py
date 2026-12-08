@@ -182,13 +182,14 @@ def overlay_placements(overview, out, cell, buildings, placements):
     for building in buildings:
         draw.polygon([(x / cell, z / cell) for x, z in building["footprint"]], fill="#251e22")
     for kind, x, _, z, _, _ in placements:
-        if kind.startswith(("tree", "scree", "outcrop")):
+        if kind.startswith(("tree", "scree", "outcrop")) or kind in (
+                "hatchback", "fence", "logs", "pallets", "barrels", "fountain", "lightpole"):
             draw.point((int(x / cell), int(z / cell)), fill="#352c27")
     image.save(out / "collision-navigation.png")
 
 
 def export_models(directory, buildings, settlement, placements, seed):
-    from assets import building, export, prop
+    from assets import building, export
     library = {}
     for index, item in enumerate(buildings):
         kit, key = item["kit"], item["asset"]
@@ -198,10 +199,15 @@ def export_models(directory, buildings, settlement, placements, seed):
         if not report:
             raise ValueError(f"No export report for {key}")
     export_vegetation(directory, library, {p[0] for p in placements})
+    export_props(directory, library, settlement)
+    return library
+
+
+def export_props(directory, library, settlement):
+    from assets import export, prop
     for key in sorted({p[0] for p in settlement["props"]}):
         export(prop(key), directory / f"{key}.glb", patterns=True)
         library[key] = {"filename": f"{key}.glb"}
-    return library
 
 
 def export_vegetation(directory, library, used_assets):
@@ -221,8 +227,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skills", type=Path, default=ROOT.parents[2] / "Skills")
     parser.add_argument("--out", type=Path, default=ROOT / "baked")
-    parser.add_argument("--terrain-only", action="store_true", help="Regenerate terrain, placements and diagrams without exporting GLB")
-    parser.add_argument("--vegetation-only", action="store_true", help="Refresh vegetation models in an existing bake")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--terrain-only", action="store_true", help="Regenerate terrain, placements and diagrams without exporting GLB")
+    scope.add_argument("--vegetation-only", action="store_true", help="Refresh vegetation models in an existing bake")
+    scope.add_argument("--props-only", action="store_true", help="Refresh settlement props in an existing bake")
     args = parser.parse_args()
     start = time.monotonic()
     sys.path[:0] = [str(args.skills / module) for module in ("modern-pixel", "terrain-forge")]
@@ -231,15 +239,18 @@ def main():
     out = args.out
     models, maps = out / "models", out / "maps"
     manifest_path = out / "world.json"
-    if args.vegetation_only:
+    settlement = json.loads(SETTLEMENT.read_text())
+    if args.vegetation_only or args.props_only:
         world = json.loads(manifest_path.read_text())
-        export_vegetation(models, world["assets"], {p[0] for p in world["props"]})
+        if args.vegetation_only:
+            export_vegetation(models, world["assets"], {p[0] for p in world["props"]})
+        else:
+            export_props(models, world["assets"], settlement)
         write_json(manifest_path, world)
         return
     models.mkdir(parents=True, exist_ok=True)
     maps.mkdir(parents=True, exist_ok=True)
     contract, layout = load_inputs()
-    settlement = json.loads(SETTLEMENT.read_text())
     routes = list(route_specs(contract, layout))
     heights, roads = grade_terrain(contract, layout, routes)
     buildings = prepare_settlement(heights, contract, layout, routes, settlement)

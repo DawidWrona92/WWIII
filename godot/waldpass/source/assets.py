@@ -4,10 +4,11 @@ import numpy as np
 
 from mpx.gen.architecture import build_house
 from mpx.gen.buildings import build_bench
+from mpx.gen.solids import loft, frustum
 from mpx.gen.rocks import build_boulder, build_outcrop
 from mpx.gen.vegetation import build_bush, build_tree, build_tuft
 from mpx.materials import variant
-from mpx.mesh import box, cone, cylinder, icosphere, merge, rotate_y, scale, translate
+from mpx.mesh import box, cone, cylinder, cylinder_between, icosphere, merge, rotate_y, scale, translate
 from mpx.scene import Scene, SceneObject
 from mpx.scene_glb import export_scene_glb
 
@@ -80,13 +81,43 @@ def building(kit, spec, seed):
     return scene
 
 
+def hatchback():
+    """Unbranded compact, with proportions and trim of a late-1970s utility car."""
+    scene = Scene()
+    paint = variant("car_paint", (103, 116, 94))
+    outline = (
+        (-1.9, 0.63, 0.25), (-1.79, 0.78, 0.30), (-1.44, 0.82, 0.32),
+        (0.76, 0.82, 0.31), (1.72, 0.76, 0.24), (1.88, 0.63, 0.18)
+    )
+    body = loft([{"z": z, "y": 0.58, "a": a, "b": b, "p": 5.2} for z, a, b in outline],
+                n=16, subdiv=1, material=paint, part="body")
+    add(scene, "body", body, (0, 0, 0))
+    cabin = frustum((1.50, 2.26), (1.18, 1.58), 0.59, (0, -0.07), "glass", "cabin")
+    add(scene, "cabin", cabin, (0, 0.81, -0.32))
+    add(scene, "roof", box((1.21, 0.08, 1.62), paint), (0, 1.4, -0.39))
+    for sign in (-1, 1):
+        for z in (-1.16, 1.12):
+            start = (sign * 0.67, 0.28, z)
+            end = (sign * 0.85, 0.28, z)
+            add(scene, f"wheel{sign}_{z}", cylinder_between(start, end, 0.29, "tyre", segments=18), (0, 0, 0))
+            cap = (sign * 0.866, 0.28, z)
+            add(scene, f"hub{sign}_{z}", cylinder_between(end, cap, 0.145, "metal", segments=14), (0, 0, 0))
+        add(scene, f"pillar{sign}", box((0.055, 0.52, 0.055), paint), (sign * 0.69, 1.08, -0.3))
+        add(scene, f"headlamp{sign}", box((0.24, 0.11, 0.06), "lamp_glass"), (sign * 0.48, 0.62, 1.822))
+        add(scene, f"taillamp{sign}", box((0.31, 0.105, 0.055), "paint_red"), (sign * 0.47, 0.60, -1.866))
+    for sign in (-1, 1):
+        add(scene, f"bumper{sign}", box((1.26, 0.11, 0.12), "rubber"), (0, 0.41, sign * 1.912))
+    return scene
+
+
 def prop(kind):
     if kind == "bench":
         return build_bench(1.9)
+    if kind == "hatchback":
+        return hatchback()
     scene = Scene()
     if kind in ("logs", "woodpile"):
         length, radius, count = (4.4, 0.18, 7) if kind == "logs" else (0.85, 0.10, 8)
-        from mpx.mesh import cylinder_between
         for row in range(3):
             for col in range(count - row):
                 x = (col - (count - row - 1) / 2) * radius * 2.04
@@ -109,6 +140,30 @@ def prop(kind):
         add(scene, "rim", cylinder(1.28, 0.48, segments=12, material=STONE), (0, 0, 0))
         add(scene, "water_surface", cylinder(1.13, 0.02, segments=12, material="glass"), (0, 0.49, 0))
         add(scene, "pillar", cylinder(0.19, 1.37, segments=10, material=STONE), (0, 0, 0))
+    elif kind == "fence":
+        for sign in (-1, 1):
+            add(scene, f"post{sign}", box((0.17, 1.18, 0.15), TIMBER), (sign * 1.93, 0.36, 0), sign * 2)
+        for level in (0.27, 0.68):
+            add(scene, f"rail{level}", box((4.04, 0.13, 0.08), "wood_pine_aged"), (0, level, 0.08))
+    elif kind == "lightpole":
+        add(scene, "shaft", cylinder(0.077, 6.2, segments=12, material=SHEET), (0, 0, 0))
+        add(scene, "pedestal", cylinder(0.16, 0.46, segments=12, material=CONCRETE), (0, 0, 0))
+        add(scene, "arm", cylinder_between((0, 6.05, 0), (0, 6.30, 1.25), 0.049, SHEET), (0, 0, 0))
+        add(scene, "hood", box((0.34, 0.16, 0.52), SHEET), (0, 6.29, 1.23))
+        add(scene, "glass", box((0.28, 0.06, 0.40), "lamp_glass"), (0, 6.20, 1.23))
+    elif kind == "ladder":
+        for sign in (-1, 1):
+            start, end = (sign * 0.27, -0.08, 0), (sign * 0.27, 2.75, -0.93)
+            add(scene, f"upright{sign}", cylinder_between(start, end, 0.036, TIMBER), (0, 0, 0))
+        for index in range(10):
+            y = 0.23 + index * 0.26
+            add(scene, f"rung{index}", box((0.56, 0.04, 0.05), TIMBER), (0, y, -y * 0.33))
+    elif kind == "barrels":
+        for index, (x, z) in enumerate(((0.0, 0.0), (0.63, 0.2), (-0.3, 0.63))):
+            shade = "steel_painted" if index == 1 else "rust_metal"
+            add(scene, f"drum{index}", cylinder(0.286, 0.88, segments=18, material=shade), (x, 0, z))
+            for band, y in enumerate((0.04, 0.29, 0.59, 0.83)):
+                add(scene, f"hoop{index}_{band}", cylinder(0.297, 0.045, segments=18, material=shade), (x, y, z))
     else:
         raise ValueError(f"Unknown property asset: {kind}")
     return scene

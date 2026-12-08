@@ -7,6 +7,12 @@ const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
 const IMPOSTOR := preload("res://tree_impostor.gdshader")
 const TREE_LOD_M := 162.0
+const PROP_COLLISIONS := {
+	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
+	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
+	"barrels": Vector3(1.05, 0.9, 1.2), "fountain": Vector3(1.8, 0.5, 1.8),
+	"lightpole": Vector3(0.3, 5.9, 0.3)
+}
 
 var manifest: Dictionary
 var terrain: RefCounted
@@ -255,6 +261,10 @@ func _build_props(neutral: bool) -> bool:
 					var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
 					obstruction.size = extent * factor
 					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4])
+				elif PROP_COLLISIONS.has(key):
+					var obstruction := BoxShape3D.new()
+					obstruction.size = PROP_COLLISIONS[key]
+					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.45, row[4])
 	return true
 
 
