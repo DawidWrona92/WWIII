@@ -117,6 +117,27 @@ class BakeAudit(unittest.TestCase):
             limit = 0.30 if approach["kind"] == "vehicle" else 0.48
             self.assertTrue(np.all(grades <= limit + 0.001), building["name"])
 
+    def test_road_cuts_have_a_graded_verge(self):
+        def height(xz):
+            location = xz / self.world["cell"]
+            location = np.clip(location, (0, 0), (self.heights.shape[1] - 1, self.heights.shape[0] - 1))
+            ix, iz = np.minimum(location.astype(int), (self.heights.shape[1] - 2, self.heights.shape[0] - 2)).T
+            u, v = (location - np.column_stack((ix, iz))).T
+            a, b = self.heights[iz, ix], self.heights[iz, ix + 1]
+            c, d = self.heights[iz + 1, ix], self.heights[iz + 1, ix + 1]
+            return np.where(u + v <= 1, a + u * (b - a) + v * (c - a), d + (1 - u) * (c - d) + (1 - v) * (b - d))
+
+        cuts = {True: [], False: []}
+        for route in self.world["routes"]:
+            axis = np.asarray(route["points"])[3:-3, :][:, [0, 2]]
+            direction = np.gradient(axis, axis=0)
+            normal = direction[:, [1, 0]] * [-1, 1] / np.linalg.norm(direction, axis=1)[:, None]
+            centre = height(axis)
+            for side in (-1, 1):
+                cuts[route["vehiclePassable"]].extend(height(axis + 18 * side * normal) - centre)
+        self.assertLess(float(np.percentile(cuts[True], 95)), 9)
+        self.assertLess(float(np.percentile(cuts[False], 95)), 12)
+
     def test_review_layers(self):
         for name in ("height", "topography", "roads", "sectors", "buildings", "vegetation", "collision-navigation"):
             with Image.open(self.bake / "maps" / (name + ".png")) as image:

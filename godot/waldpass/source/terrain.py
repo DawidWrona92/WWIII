@@ -120,10 +120,21 @@ def grade_terrain(contract, layout, routes):
     route_height = np.zeros(x.shape)
     shoulder_weights = np.zeros(x.shape)
     shoulder_height = np.zeros(x.shape)
+    cut_envelope = np.full(x.shape, np.inf)
     for route in routes:
         width, shoulder = route["widthM"], route["gradeShoulderM"]
         reach = width + shoulder * 2.8
-        distance, elevation = distance_field(x, z, route["points"], reach)
+        cut_reach = 225.0 if route["vehiclePassable"] else 145.0
+        distance, elevation = distance_field(x, z, route["points"], max(reach, cut_reach))
+        # A graded verge rises gently away from the carriageway. Blend it
+        # back into the hillside as the existing terrain converges with it.
+        cross_grade = 0.32 if route["vehiclePassable"] else 0.48
+        available = np.maximum(0, distance - width * 0.6 - layout["cellM"])
+        verge_level = elevation + cross_grade * available + 0.0014 * available ** 2
+        fade = 1 - smoothstep((distance - cut_reach * 0.55) / (cut_reach * 0.45))
+        excess = np.maximum(0, heights - verge_level)
+        graded_cut = np.where((excess > 0) & (fade > 0), heights - excess * fade, np.inf)
+        cut_envelope = np.minimum(cut_envelope, graded_cut)
         normalized = np.maximum(0, distance - width * 0.6 - layout["cellM"]) / shoulder
         closer = normalized < nearest
         nearest[closer] = normalized[closer]
@@ -138,6 +149,14 @@ def grade_terrain(contract, layout, routes):
         road_mask = np.maximum(road_mask, 1 - smoothstep((distance - width / 2) / 13))
     influence = 1 - smoothstep(nearest)
     heights += shoulder_weights * (1 - influence) * (shoulder_height - heights)
+    # Pad the match anchors and the driveable surfaces independently of the
+    # surrounding shaping. A nearby verge cannot lower another route bed.
+    protection = np.ones(x.shape)
+    for site in contract["sites"]:
+        radius = 30 if site["landingEligible"] else 9
+        distance = np.hypot(x - site["x"], z - site["y"])
+        protection *= smoothstep((distance - radius) / 18)
+    heights -= np.maximum(0, heights - cut_envelope) * protection
     heights += influence * (route_height - heights)
     return heights, road_mask
 
