@@ -1,0 +1,68 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
+uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D meadow_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D gravel_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D meadow_roughness : filter_linear_mipmap_anisotropic;
+uniform sampler2D asphalt_roughness : filter_linear_mipmap_anisotropic;
+uniform vec2 extent = vec2(3200.0, 2000.0);
+uniform bool neutral = false;
+
+varying vec3 ground_position;
+varying vec3 ground_normal;
+
+void vertex() {
+	ground_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ground_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+
+float variation(vec2 p) {
+	return 0.5 + 0.19 * sin(p.x + sin(p.y * 1.7)) + 0.14 * cos(p.y * 1.43 - p.x * 0.79)
+		+ 0.1 * sin(p.x * 2.71 + p.y * 3.13);
+}
+
+void fragment() {
+	vec2 xz = ground_position.xz;
+	vec4 mask = texture(land_use, xz / extent);
+	if (neutral) {
+		ALBEDO = mix(vec3(0.36, 0.39, 0.37), vec3(0.21, 0.24, 0.22), mask.r + mask.g * 0.45);
+		ROUGHNESS = 0.87;
+	} else {
+		float slope = 1.0 - clamp(ground_normal.y, 0.0, 1.0);
+		float detail = variation(xz / 31.0);
+		float dry = smoothstep(0.61, 0.93, detail) * (1.0 - mask.a);
+		float exposed = smoothstep(0.17, 0.49, slope + 0.11 * detail);
+		float stone = exposed * (0.63 + 0.37 * smoothstep(755.0, 935.0, ground_position.y));
+		vec2 grass_uv = (xz + vec2(0.35, 0.81) * detail) / 15.0;
+		vec2 rock_uv = vec2(xz.x + 0.08 * xz.y, ground_position.y * 0.72 + xz.y * 0.68) / 2.7;
+		vec2 road_uv = xz / 2.1;
+		vec3 grass_col = texture(meadow, grass_uv).rgb;
+		vec3 forest_col = texture(forest, xz / 3.15).rgb * vec3(0.71, 0.76, 0.61);
+		vec3 soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
+		vec3 ground = mix(grass_col, forest_col, mask.a * 0.78);
+		ground = mix(ground, soil_col, clamp(dry * 0.42 + mask.b, 0.0, 1.0));
+		vec3 rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
+		ground = mix(ground, rock_col, stone);
+		vec3 road_col = texture(asphalt, road_uv).rgb * mix(0.8, 1.05, detail);
+		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.91, 0.81, 0.67);
+		ground = mix(ground, dirt_col, mask.g);
+		ground = mix(ground, road_col, mask.r);
+		ground *= mix(0.71, 1.2, variation(xz / 84.0));
+		ALBEDO = ground;
+		ROUGHNESS = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
+		vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
+		detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
+		detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);
+		NORMAL_MAP = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, mask.r);
+		NORMAL_MAP_DEPTH = 0.56;
+	}
+}

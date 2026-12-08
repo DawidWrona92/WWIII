@@ -81,9 +81,8 @@ def prepare_settlement(heights, contract, layout, routes, settlement):
 
 
 def terrain_mask(out, contract, layout, routes, forests, settlement):
-    width, length = contract["dimensions"].values()
-    scale = 1.0
-    size = int(width * scale) + 1, int(length * scale) + 1
+    width, length = (contract["dimensions"][key] for key in ("widthM", "heightM"))
+    size = width + 1, length + 1
     mask = Image.new("RGB", size)
     draw = ImageDraw.Draw(mask)
     for feature in settlement["properties"]:
@@ -108,7 +107,7 @@ def terrain_mask(out, contract, layout, routes, forests, settlement):
 def placement_points(contract, layout, heights, routes, settlement, buildings):
     rng = np.random.default_rng(layout["seed"])
     cell = layout["cellM"]
-    width, length = contract["dimensions"].values()
+    width, length = (contract["dimensions"][key] for key in ("widthM", "heightM"))
     x, z = np.meshgrid(np.arange(5, width - 5, 9.5), np.arange(5, length - 5, 9.5))
     x = x.ravel() + rng.uniform(-4.1, 4.1, x.size)
     z = z.ravel() + rng.uniform(-4.1, 4.1, z.size)
@@ -177,7 +176,7 @@ def overlay_placements(overview, out, cell, buildings, placements):
 
 
 def export_models(directory, buildings, settlement, placements, seed):
-    from assets import building, export, prop, vegetation_variants
+    from assets import building, export, prop
     library = {}
     for index, item in enumerate(buildings):
         kit, key = item["kit"], item["asset"]
@@ -186,19 +185,24 @@ def export_models(directory, buildings, settlement, placements, seed):
         library[key] = {"filename": f"{key}.glb"}
         if not report:
             raise ValueError(f"No export report for {key}")
-    used_assets = {p[0] for p in placements}
-    for key, source, low_source in vegetation_variants():
-        if key not in used_assets:
-            continue
-        export(source, directory / f"{key}.glb", patterns=False)
-        library[key] = {"filename": f"{key}.glb"}
-        if low_source is not None:
-            export(low_source, directory / f"{key}-lod.glb", patterns=False)
-            library[key]["lod"] = f"{key}-lod.glb"
+    export_vegetation(directory, library, {p[0] for p in placements})
     for key in sorted({p[0] for p in settlement["props"]}):
         export(prop(key), directory / f"{key}.glb", patterns=True)
         library[key] = {"filename": f"{key}.glb"}
     return library
+
+
+def export_vegetation(directory, library, used_assets):
+    from assets import export, export_impostor, vegetation_variants
+    for key, source, has_impostor in vegetation_variants():
+        if key not in used_assets:
+            continue
+        export(source, directory / f"{key}.glb", patterns=False)
+        library[key] = {"filename": f"{key}.glb"}
+        if has_impostor:
+            name = f"{key}-far.glb"
+            export_impostor(source, directory / name)
+            library[key]["lod"] = name
 
 
 def main():
@@ -206,6 +210,7 @@ def main():
     parser.add_argument("--skills", type=Path, default=ROOT.parents[2] / "Skills")
     parser.add_argument("--out", type=Path, default=ROOT / "baked")
     parser.add_argument("--terrain-only", action="store_true", help="Regenerate terrain, placements and diagrams without exporting GLB")
+    parser.add_argument("--vegetation-only", action="store_true", help="Refresh vegetation models in an existing bake")
     args = parser.parse_args()
     start = time.monotonic()
     sys.path[:0] = [str(args.skills / module) for module in ("modern-pixel", "terrain-forge")]
@@ -213,6 +218,12 @@ def main():
 
     out = args.out
     models, maps = out / "models", out / "maps"
+    manifest_path = out / "world.json"
+    if args.vegetation_only:
+        world = json.loads(manifest_path.read_text())
+        export_vegetation(models, world["assets"], {p[0] for p in world["props"]})
+        write_json(manifest_path, world)
+        return
     models.mkdir(parents=True, exist_ok=True)
     maps.mkdir(parents=True, exist_ok=True)
     contract, layout = load_inputs()
@@ -230,7 +241,6 @@ def main():
     map_layers(maps, contract, layout, heights, routes, forest, roads)
     placements = placement_points(contract, layout, heights, routes, settlement, buildings)
     overlay_placements(maps / "roads.png", maps, layout["cellM"], buildings, placements)
-    manifest_path = out / "world.json"
     if args.terrain_only:
         library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
     else:

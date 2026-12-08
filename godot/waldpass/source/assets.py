@@ -125,21 +125,26 @@ def vegetation_variants():
                   "species": "spruce" if conifer else "linden",
                   "season": "autumn" if index == 7 else "summer", "leaf_density": 0.72,
                   "max_foliage_triangles": 1250, "foliage_budget_leaf_scale": 1.65}
-        low = {**params, "max_foliage_triangles": 128, "foliage_budget_leaf_scale": 2.0,
-               "leaf_density": 0.17}
         if conifer:
             params.update(tier_count=13 + index % 4, branches_per_tier=5, crown_base=0.15 + 0.034 * (index % 4))
-            low.update(tier_count=6, branches_per_tier=3, crown_base=params["crown_base"])
-        yield f"tree{index}", build_tree(params, 1985 + index), build_tree(low, 1985 + index)
+        yield f"tree{index}", build_tree(params, 1985 + index), True
     for index in range(2):
-        yield f"understory{index}", build_bush({"height": 0.85 + index * 0.38, "stems": 7, "leaves": 10}, 49 + index), None
+        yield f"understory{index}", build_bush({"height": 0.85 + index * 0.38, "stems": 7, "leaves": 10}, 49 + index), False
     for index in range(2):
-        yield f"scree{index}", build_boulder({"width": 1.3 + index, "height": 0.76 + index * 0.52,
-                                            "depth": 1.3, "rock": "limestone"}, 130 + index), None
-    yield "outcrop", build_outcrop({"width": 8, "height": 2.9, "depth": 4, "rock": "limestone"}, 121), None
-    yield "tuft", build_tuft(seed=321, height=0.44, blades=11), None
+        yield f"scree{index}", build_boulder({"w": 1.3 + index, "h": 0.76 + index * 0.52,
+                                            "d": 1.3, "kind": "limestone"}, 130 + index), False
+    yield "outcrop", build_outcrop({"size": 6.4, "height": 2.9, "kind": "limestone"}, 121), False
+    yield "tuft", build_tuft(seed=321, height=0.44, blades=11), False
 
 
 def export(scene, filename, patterns):
     return export_scene_glb(scene, filename, patterns=patterns, impostors=False,
+                            navigation=None, audit="off")
+
+def export_impostor(scene, filename):
+    # Kuźnia generates padded views with a common world-space ground anchor.
+    budget = {"screen_px": 84, "chain": [
+        {"use": "impostor", "from_px": 0, "directions": 4, "elevations_deg": [15, 42, 75]}
+    ]}
+    return export_scene_glb(scene, filename, budget=budget, patterns=False, impostors=True,
                             navigation=None, audit="off")

@@ -14,4 +14,4 @@ Thumbs.db
 # Waldpass Godot import and regenerated map
 /godot/waldpass/.godot/
 /godot/waldpass/baked/
-/godot/waldpass/source/__pycache__/
+/godot/waldpass/**/__pycache__/

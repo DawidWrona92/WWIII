@@ -1,0 +1,96 @@
+"""Independent checks on baked outputs and the canonical scenario (no generator imports)."""
+import argparse
+import hashlib
+import itertools
+import json
+from pathlib import Path
+import struct
+import unittest
+
+import numpy as np
+from PIL import Image
+
+PROJECT = Path(__file__).resolve().parents[1]
+CONTRACT = PROJECT.parents[1] / "simulation/design/maps/waldpass.json"
+
+
+def polygon_overlap(a, b):
+    for polygon in (a, b):
+        for index in (0, 1):
+            edge = polygon[index + 1] - polygon[index]
+            axis = np.array([edge[1], -edge[0]])
+            u, v = a @ axis, b @ axis
+            if u.max() <= v.min() or v.max() <= u.min():
+                return False
+    return True
+
+
+class BakeAudit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.world = json.loads((cls.bake / "world.json").read_text())
+        cls.contract = json.loads(CONTRACT.read_text())
+        cls.heights = np.fromfile(cls.bake / "heights.f32", "<f4").reshape(cls.world["rows"], cls.world["columns"])
+
+    def test_exact_contract(self):
+        self.assertEqual(self.world["map"], self.contract)
+        self.assertEqual(hashlib.sha256(CONTRACT.read_bytes()).hexdigest(), self.world["contractSha256"])
+        scale = self.world["cell"]
+        self.assertEqual((self.heights.shape[1] - 1) * scale, self.contract["dimensions"]["widthM"])
+        self.assertEqual((self.heights.shape[0] - 1) * scale, self.contract["dimensions"]["heightM"])
+        self.assertTrue(np.all(np.isfinite(self.heights)))
+        for site in self.contract["sites"]:
+            x, z = np.floor([site["x"] / scale, site["y"] / scale]).astype(int)
+            np.testing.assert_allclose(self.heights[z:z+2, x:x+2], site["elevationM"], atol=0.009)
+
+    def test_heightmap_round_trip(self):
+        with Image.open(self.bake / "maps/height.png") as image:
+            samples = np.asarray(image)
+        self.assertEqual(samples.shape, self.heights.shape)
+        low, high = self.world["heightEncodingM"]
+        decoded = low + (high - low) * samples.astype(float) / 65535
+        np.testing.assert_allclose(decoded, self.heights, atol=0.00009, rtol=0)
+
+    def test_route_connectors(self):
+        sites = {s["id"]: s for s in self.contract["sites"]}
+        for canon, route in zip(self.contract["routes"], self.world["routes"], strict=True):
+            self.assertEqual(canon, {key: route[key] for key in canon})
+            a, b = [sites[canon[key]] for key in ("from", "to")]
+            self.assertEqual(route["points"][0], [a["x"], a["elevationM"], a["y"]])
+            self.assertEqual(route["points"][-1], [b["x"], b["elevationM"], b["y"]])
+            distinct = np.linalg.norm(np.diff(np.asarray(route["points"]), axis=0), axis=1)
+            self.assertGreater(distinct.min(), 0)
+            self.assertLess(distinct.max(), 12)
+
+    def test_buildings_do_not_overlap(self):
+        for a, b in itertools.combinations(self.world["buildings"], 2):
+            self.assertFalse(polygon_overlap(np.array(a["footprint"]), np.array(b["footprint"])),
+                             (a["name"], b["name"]))
+
+    def test_models_and_licenses(self):
+        for asset in self.world["assets"].values():
+            for filename in asset.values():
+                path = self.bake / "models" / filename
+                with path.open("rb") as model:
+                    magic, version, byte_length = struct.unpack("<4sII", model.read(12))
+                self.assertEqual((magic, version, byte_length), (b"glTF", 2, path.stat().st_size), filename)
+        required = {building["asset"] for building in self.world["buildings"]} | {prop[0] for prop in self.world["props"]}
+        self.assertEqual(set(self.world["assets"]), required)
+        library = PROJECT / "materials"
+        for record in json.loads((library / "sources.json").read_text()).values():
+            self.assertEqual(record["license"], "CC0-1.0")
+            for texture in record["textures"].values():
+                self.assertEqual(hashlib.sha256((library / texture["file"]).read_bytes()).hexdigest(), texture["sha256"])
+
+    def test_review_layers(self):
+        for name in ("height", "topography", "roads", "sectors", "buildings", "vegetation", "collision-navigation"):
+            with Image.open(self.bake / "maps" / (name + ".png")) as image:
+                self.assertEqual(image.size, self.heights.shape[::-1], name)
+                self.assertGreater(np.asarray(image).std(), 0, name)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bake", type=Path, default=PROJECT / "baked")
+    BakeAudit.bake = parser.parse_args().bake
+    unittest.main(argv=[__file__], verbosity=2)

@@ -1,0 +1,494 @@
+extends Node3D
+## Standalone visual scene. The simulation remains authoritative for rules and orders.
+
+const BAKE := "res://baked/"
+const TERRAIN_MESH := preload("res://terrain_mesh.gd")
+const ROUTES := preload("res://route_network.gd")
+const MAT := preload("res://terrain.gdshader")
+const IMPOSTOR := preload("res://tree_impostor.gdshader")
+const TREE_LOD_M := 270.0
+
+var manifest: Dictionary
+var terrain: RefCounted
+var route_network: RefCounted
+var camera: Camera3D
+var overlay: Node3D
+var overlay_labels: Dictionary
+var assets: Dictionary
+var chunks: Dictionary
+var focus := Vector3(1600, 780, 1000)
+var distance := 770.0
+var heading := 0.21
+var pitch := 0.92
+var drag_rotate := false
+var drag_pan := false
+var current_mode := "conquer"
+var view_name: Label
+var counters := {"terrainChunks": 0, "buildingBodies": 0, "obstacleShapes": 0,
+	"instances": 0, "multiMeshes": 0, "models": 0, "loadMs": 0}
+
+
+func _ready() -> void:
+	var started := Time.get_ticks_msec()
+	if not FileAccess.file_exists(BAKE + "world.json"):
+		push_error("Missing Waldpass bake. Run godot/waldpass/source/bake.py.")
+		get_tree().quit(2)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BAKE + "world.json"))
+	if not parsed is Dictionary or parsed.get("schema") != 1:
+		push_error("Invalid Waldpass bake")
+		get_tree().quit(2)
+		return
+	manifest = parsed
+	var heights := FileAccess.get_file_as_bytes(BAKE + "heights.f32").to_float32_array()
+	if heights.size() != int(manifest.rows) * int(manifest.columns):
+		push_error("Waldpass heightfield size differs from manifest")
+		get_tree().quit(2)
+		return
+
+	var args := OS.get_cmdline_user_args()
+	terrain = TERRAIN_MESH.new(manifest, heights)
+	route_network = ROUTES.new(manifest)
+	_build_lighting()
+	_build_ground(args.has("--neutral"))
+	if not _build_props(args.has("--neutral")):
+		get_tree().quit(2)
+		return
+	_build_markers()
+	_build_camera()
+	if not args.has("--capture"):
+		_build_controls()
+		set_mode("conquer")
+	overlay.visible = not args.has("--capture")
+	counters.loadMs = Time.get_ticks_msec() - started
+	print("Waldpass loaded ", JSON.stringify(counters))
+	if args.has("--audit"):
+		await preload("res://tests/scene_audit.gd").run(self, _argument(args, "--audit"))
+	elif args.has("--capture"):
+		await _capture_all(_argument(args, "--capture"))
+
+
+func _argument(args: PackedStringArray, key: String) -> String:
+	var index := args.find(key)
+	return args[index + 1] if index >= 0 and index + 1 < args.size() else ""
+
+
+func _build_lighting() -> void:
+	var world := WorldEnvironment.new()
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("#405e79")
+	sky_material.sky_horizon_color = Color("#bac8ca")
+	sky_material.ground_horizon_color = Color("#bac8ca")
+	sky_material.ground_bottom_color = Color("#626966")
+	sky.sky_material = sky_material
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#ced9e1")
+	env.ambient_light_energy = 0.52
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color("#bbc9cf")
+	env.fog_density = 0.00029
+	env.fog_sky_affect = 0.48
+	world.environment = env
+	add_child(world)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, -126, 0)
+	sun.light_color = Color("#fff1da")
+	sun.light_energy = 1.16
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 620.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	add_child(sun)
+
+
+func _texture(path: String) -> ImageTexture:
+	var image := Image.load_from_file(path)
+	if image == null or image.is_empty():
+		push_error("Missing texture: " + path)
+		return null
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+func _ground_material(neutral: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = MAT
+	mat.set_shader_parameter("neutral", neutral)
+	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
+	mat.set_shader_parameter("land_use", _texture(BAKE + "terrain-mask.png"))
+	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
+		mat.set_shader_parameter(name, _texture("res://materials/" + name + "-color.jpg"))
+	for name in ["meadow", "rock", "asphalt", "gravel"]:
+		mat.set_shader_parameter(name + "_normal", _texture("res://materials/" + name + "-normal.jpg"))
+	for name in ["meadow", "asphalt"]:
+		mat.set_shader_parameter(name + "_roughness", _texture("res://materials/" + name + "-roughness.jpg"))
+	return mat
+
+
+func _build_ground(neutral: bool) -> void:
+	var ground := Node3D.new()
+	ground.name = "Terrain"
+	add_child(ground)
+	var mat: Material = null if DisplayServer.get_name() == "headless" else _ground_material(neutral)
+	var step := int(manifest.chunkCells)
+	for z in range(0, terrain.rows - 1, step):
+		for x in range(0, terrain.columns - 1, step):
+			var id := Vector2i(x / step, z / step)
+			var chunk := Node3D.new()
+			chunk.name = "Tile_%d_%d" % [id.x, id.y]
+			chunks[id] = chunk
+			ground.add_child(chunk)
+			var instance := MeshInstance3D.new()
+			instance.mesh = terrain.chunk(x, z, mini(x + step, terrain.columns - 1), mini(z + step, terrain.rows - 1))
+			instance.material_override = mat
+			chunk.add_child(instance)
+			instance.create_trimesh_collision()
+			counters.terrainChunks += 1
+
+
+func _import_asset(file: String) -> Node3D:
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var error := document.append_from_file(ProjectSettings.globalize_path(BAKE + "models/" + file), state)
+	if error != OK:
+		push_error("Cannot import " + file + ": " + error_string(error))
+		return null
+	return document.generate_scene(state)
+
+
+func _mesh_parts(node: Node3D, transform: Transform3D, result: Array) -> void:
+	var local := transform * node.transform
+	if node is MeshInstance3D and node.mesh != null:
+		var part := {"mesh": node.mesh, "transform": local}
+		var extras: Variant = node.get_meta("extras", {})
+		if extras is Dictionary and extras.has("mpx_impostor"):
+			var info: Dictionary = extras.mpx_impostor
+			var material := ShaderMaterial.new()
+			material.shader = IMPOSTOR
+			var source: BaseMaterial3D = node.mesh.surface_get_material(0)
+			material.set_shader_parameter("atlas", source.albedo_texture)
+			material.set_shader_parameter("directions", int(info.directions))
+			var elevations := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+			for i in info.elevations_deg.size():
+				elevations[i] = info.elevations_deg[i]
+			material.set_shader_parameter("rows", info.elevations_deg.size())
+			material.set_shader_parameter("elevations", elevations)
+			part["material"] = material
+		result.append(part)
+	for child in node.get_children():
+		if child is Node3D:
+			_mesh_parts(child, local, result)
+
+
+func _build_props(neutral: bool) -> bool:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#c4c5bd")
+	mat.roughness = 0.89
+	var building_root := Node3D.new()
+	building_root.name = "Settlement"
+	add_child(building_root)
+	for building: Dictionary in manifest.buildings:
+		if not manifest.assets.has(building.asset):
+			push_error("Cannot find building asset " + building.asset)
+			return false
+		var node := _import_asset(manifest.assets[building.asset].filename)
+		if node == null:
+			return false
+		node.name = building.asset
+		node.position = _as_vector(building.at)
+		node.rotation.y = deg_to_rad(building.yaw)
+		node.set_meta("place_name", building.name)
+		if neutral:
+			for part in node.find_children("*", "MeshInstance3D", true, false):
+				part.material_override = mat
+		building_root.add_child(node)
+		var body := StaticBody3D.new()
+		body.collision_layer = 2
+		node.add_child(body)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(building.width, building.wallHeight + 0.4, building.depth)
+		_add_shape(body, shape, Vector3(0, shape.size.y / 2.0 - 0.28, 0))
+		counters.buildingBodies += 1
+		counters.models += 1
+	if neutral:
+		return true
+
+	var tile_size: float = float(manifest.chunkCells) * terrain.cell
+	var batches: Dictionary = {}
+	for row: Array in manifest.props:
+		var id := Vector2i(floori(row[1] / tile_size), floori(row[3] / tile_size))
+		if not batches.has(id):
+			batches[id] = {}
+		if not batches[id].has(row[0]):
+			batches[id][row[0]] = []
+		batches[id][row[0]].append(row)
+	for id: Vector2i in batches:
+		var node: Node3D = chunks[id]
+		var obstacles := StaticBody3D.new()
+		obstacles.name = "Obstacles"
+		obstacles.collision_layer = 2
+		node.add_child(obstacles)
+		for key: String in batches[id]:
+			var rows: Array = batches[id][key]
+			if not assets.has(key):
+				if not _prepare_batch(key):
+					return false
+			_add_batch(node, assets[key].near, rows, 0, TREE_LOD_M if assets[key].lod.size() else _far_distance(key))
+			if assets[key].lod.size():
+				_add_batch(node, assets[key].lod, rows, TREE_LOD_M, 0.0)
+			counters.instances += rows.size()
+			for row: Array in rows:
+				var origin := Vector3(row[1], row[2], row[3])
+				var factor := float(row[5])
+				if key.begins_with("tree"):
+					var trunk := CylinderShape3D.new()
+					trunk.radius = 0.35 * factor
+					trunk.height = 3.8 * factor
+					_add_shape(obstacles, trunk, origin + Vector3.UP * trunk.height * 0.43)
+				elif key.begins_with("scree") or key == "outcrop":
+					var obstruction := BoxShape3D.new()
+					var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
+					obstruction.size = extent * factor
+					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4])
+	return true
+
+
+func _far_distance(key: String) -> float:
+	if key.begins_with("understory"):
+		return 560.0
+	if key.begins_with("scree"):
+		return 740.0
+	return 0.0
+
+
+func _prepare_batch(key: String) -> bool:
+	if not manifest.assets.has(key):
+		push_error("Unknown Waldpass asset " + key)
+		return false
+	var record: Dictionary = manifest.assets[key]
+	var parts := {"near": [], "lod": []}
+	for type: String in parts:
+		var file: String = record.get("filename" if type == "near" else "lod", "")
+		if file.is_empty():
+			continue
+		var model := _import_asset(file)
+		if model == null:
+			return false
+		_mesh_parts(model, Transform3D.IDENTITY, parts[type])
+		model.free()
+		counters.models += 1
+	assets[key] = parts
+	return true
+
+
+func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: float) -> void:
+	for part: Dictionary in parts:
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = part.mesh
+		multi.instance_count = rows.size()
+		for i in rows.size():
+			var row: Array = rows[i]
+			var basis := Basis(Vector3.UP, deg_to_rad(row[4])).scaled(Vector3.ONE * row[5])
+			var placement := Transform3D(basis, Vector3(row[1], row[2], row[3]))
+			multi.set_instance_transform(i, placement * part.transform)
+		var batch := MultiMeshInstance3D.new()
+		batch.multimesh = multi
+		if part.has("material"):
+			batch.material_override = part.material
+			batch.extra_cull_margin = 24.0
+		batch.visibility_range_begin = begin
+		batch.visibility_range_end = end
+		batch.visibility_range_begin_margin = 18.0 if begin > 0 else 0.0
+		batch.visibility_range_end_margin = 18.0 if end > 0 else 0.0
+		if begin > 0:
+			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(batch)
+		counters.multiMeshes += 1
+
+
+func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 0.0) -> void:
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = position_m
+	collision.rotation.y = deg_to_rad(yaw)
+	body.add_child(collision)
+	counters.obstacleShapes += 1
+
+
+func _as_vector(point: Array) -> Vector3:
+	return Vector3(point[0], point[1], point[2])
+
+
+func _build_markers() -> void:
+	overlay = Node3D.new()
+	overlay.name = "Gameplay"
+	add_child(overlay)
+	for site: Dictionary in manifest.map.sites:
+		var node := Marker3D.new()
+		node.name = site.id.replace(":", "_")
+		node.position = Vector3(site.x, site.elevationM, site.y)
+		node.set_meta("contract", site.duplicate(true))
+		overlay.add_child(node)
+		var label := Label3D.new()
+		label.position.y = 12.0
+		label.font_size = 34
+		label.pixel_size = 0.19
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.modulate = Color("#fff0cf")
+		label.outline_size = 10
+		node.add_child(label)
+		overlay_labels[site.id] = label
+
+
+func set_mode(mode: String) -> void:
+	current_mode = mode
+	for site: Dictionary in manifest.map.sites:
+		var label: Label3D = overlay_labels[site.id]
+		var details := ""
+		if mode == "conquer" and site.has("sector"):
+			details = "  ·  +%d VP" % site.sector.vpRate
+		if mode == "extraction" and site.has("extractionObjectiveId"):
+			details = "  ·  " + site.extractionObjectiveId
+		label.text = site.id.trim_prefix("wp-").replace("-", " ").capitalize() + details
+		label.visible = not details.is_empty() or site.role == "home"
+
+
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.fov = 49.0
+	camera.near = 0.45
+	camera.far = 7800
+	add_child(camera)
+	_update_camera()
+
+
+func _build_controls() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var margin := MarginContainer.new()
+	margin.position = Vector2(24, 21)
+	layer.add_child(margin)
+	var stack := VBoxContainer.new()
+	margin.add_child(stack)
+	view_name = Label.new()
+	view_name.text = "WALDPASS   /   ALPENFRONT: 1985"
+	view_name.add_theme_font_size_override("font_size", 22)
+	view_name.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	view_name.add_theme_constant_override("shadow_offset_x", 1)
+	view_name.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(view_name)
+	var hints := Label.new()
+	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    1–5: widoki"
+	hints.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	hints.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(hints)
+
+
+func _process(delta: float) -> void:
+	if camera == null or view_name == null:
+		return
+	var movement := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	movement += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	if not movement.is_zero_approx():
+		_pan(movement.normalized() * delta * distance * 0.75)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if camera == null or view_name == null:
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			drag_rotate = event.pressed
+		elif event.button_index == MOUSE_BUTTON_MIDDLE:
+			drag_pan = event.pressed
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance = maxf(distance * 0.85, 24.0)
+			_update_camera()
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance = minf(distance / 0.85, 4350.0)
+			_update_camera()
+	elif event is InputEventMouseMotion:
+		if drag_rotate:
+			heading -= event.relative.x * 0.004
+			pitch = clampf(pitch + event.relative.y * 0.004, 0.12, 1.52)
+			_update_camera()
+		elif drag_pan:
+			_pan(-event.relative * distance * 0.0014)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_M:
+			set_mode("extraction" if current_mode == "conquer" else "conquer")
+		elif event.physical_keycode == KEY_O:
+			overlay.visible = not overlay.visible
+		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
+			_preset(event.physical_keycode - KEY_1)
+
+
+func _pan(move: Vector2) -> void:
+	focus += Vector3(move.x, 0, move.y).rotated(Vector3.UP, heading)
+	focus.x = clampf(focus.x, 0, terrain.width)
+	focus.z = clampf(focus.z, 0, terrain.length)
+	focus.y = terrain.height_at(focus.x, focus.z)
+	_update_camera()
+
+
+func _update_camera() -> void:
+	var offset := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, heading)
+	camera.position = focus + offset * distance
+	camera.position.y = maxf(camera.position.y, terrain.height_at(camera.position.x, camera.position.z) + 2.6)
+	camera.look_at(focus, Vector3.UP)
+
+
+func _preset(index: int) -> void:
+	var views := [
+		[Vector2(1600, 1000), 3330.0, 0.0, 1.558],
+		[Vector2(1585, 1000), 840.0, -0.46, 0.73],
+		[Vector2(1594, 985), 110.0, 0.27, 0.30],
+		[Vector2(1610, 332), 540.0, 0.68, 0.52],
+		[Vector2(2353, 1463), 166.0, 0.24, 0.47],
+		[Vector2(1520, 1705), 260.0, 1.21, 0.43]
+	]
+	var view: Array = views[index]
+	focus = Vector3(view[0].x, terrain.height_at(view[0].x, view[0].y) + 5.0, view[0].y)
+	distance = view[1]
+	heading = view[2]
+	pitch = view[3]
+	_update_camera()
+
+
+func _capture_all(output: String) -> void:
+	if output.is_empty() or DisplayServer.get_name() == "headless":
+		push_error("Capture requires a destination and a display")
+		get_tree().quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(output)
+	var reports: Array = []
+	var views := ["overview", "rts", "village", "ridge", "depot", "forest"]
+	for index in views.size():
+		_preset(index)
+		for frame in 3:
+			await RenderingServer.frame_post_draw
+		var started := Time.get_ticks_usec()
+		var frame_count := 6
+		for frame in frame_count:
+			await RenderingServer.frame_post_draw
+		var ms := (Time.get_ticks_usec() - started) / (1000.0 * frame_count)
+		var report := {"view": views[index], "meanFrameMs": ms,
+			"drawCalls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
+		reports.append(report)
+		var image := get_viewport().get_texture().get_image()
+		if image == null or image.is_empty() or image.save_png(output.path_join(views[index] + ".png")) != OK:
+			push_error("Capture failed for " + views[index])
+			get_tree().quit(1)
+			return
+	var report_file := FileAccess.open(output.path_join("performance.json"), FileAccess.WRITE)
+	report_file.store_string(JSON.stringify({"resolution": str(get_viewport().size), "world": counters,
+		"adapter": RenderingServer.get_video_adapter_name(), "views": reports}, "\t"))
+	get_tree().quit()

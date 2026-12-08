@@ -1,0 +1,91 @@
+extends RefCounted
+## Physical rays and route reachability against the native Godot scene.
+
+static func run(scene: Node3D, report_path: String) -> void:
+	await scene.get_tree().physics_frame
+	await scene.get_tree().physics_frame
+	var space := scene.get_world_3d().direct_space_state
+	var checks := {"errors": [], "sites": 0, "routeProbes": 0, "buildings": 0, "connections": 0,
+		"maxElevationErrorM": 0.0, "maxRouteGrade": {"road": 0.0, "dirt": 0.0, "mountain_trail": 0.0}}
+	var contract: Dictionary = scene.manifest.map
+	for site: Dictionary in contract.sites:
+		var point := Vector3(site.x, site.elevationM, site.y)
+		var ray := _vertical_ray(space, point, 1)
+		var error_m := absf(ray.position.y - point.y) if ray.has("position") else 999.0
+		checks.maxElevationErrorM = maxf(checks.maxElevationErrorM, error_m)
+		checks.sites += 1
+		if error_m > 0.025:
+			checks.errors.append("Height mismatch at " + site.id)
+		if site.landingEligible:
+			for dx in [-18.0, 0.0, 18.0]:
+				for dz in [-18.0, 0.0, 18.0]:
+					var offset := point + Vector3(dx, 0, dz)
+					var hit := _vertical_ray(space, offset, 1)
+					if hit.is_empty() or absf(hit.position.y - point.y) > 2.2:
+						checks.errors.append("Poor landing grade at " + site.id)
+					if not _vertical_ray(space, offset, 2).is_empty():
+						checks.errors.append("Landing zone obstructed at " + site.id)
+		for spawn in contract.spawns.values():
+			if site.has("sector"):
+				checks.connections += 1
+				if scene.route_network.path(spawn.homeSite, site.id, false).is_empty():
+					checks.errors.append("Unreachable Conquer sector " + site.id)
+			if site.has("extractionObjectiveId"):
+				checks.connections += 1
+				if scene.route_network.path(spawn.homeSite, site.id, true).is_empty():
+					checks.errors.append("Unreachable Extraction objective " + site.id)
+	if not scene.route_network.path(contract.spawns.US.homeSite, "wp-north-ridge", true).is_empty():
+		checks.errors.append("Vehicle reached infantry-only ridge")
+	for route: Dictionary in scene.manifest.routes:
+		var last_height := NAN
+		for i in route.points.size():
+			var p: Array = route.points[i]
+			var point := Vector3(p[0], p[1], p[2])
+			var ray := _vertical_ray(space, point, 1)
+			checks.routeProbes += 1
+			if ray.is_empty():
+				checks.errors.append("Missing terrain on " + route.from + " to " + route.to)
+				continue
+			if not _vertical_ray(space, point, 2).is_empty():
+				checks.errors.append("Occluded centerline on " + route.from + " to " + route.to)
+			if not is_nan(last_height):
+				var last: Array = route.points[i - 1]
+				var horizontal := Vector2(p[0] - last[0], p[2] - last[2]).length()
+				var grade := absf(ray.position.y - last_height) / horizontal
+				checks.maxRouteGrade[route.surface] = maxf(grade, checks.maxRouteGrade[route.surface])
+			last_height = ray.position.y
+	for building: Dictionary in scene.manifest.buildings:
+		checks.buildings += 1
+		var point := Vector3(building.at[0], building.at[1], building.at[2])
+		var hit := _vertical_ray(space, point, 2)
+		if hit.is_empty():
+			checks.errors.append("Missing collision at " + building.name)
+		if absf(scene.terrain.height_at(point.x, point.z) - point.y) > 0.75:
+			checks.errors.append("Foundation offset at " + building.name)
+	var area := Vector3(1616, scene.terrain.height_at(1616, 972) + 2.0, 970)
+	var obstacle_ray := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+		area + Vector3(-23, 0, 0), area + Vector3(24, 0, 0), 2))
+	checks["villageBuildingBlocksRay"] = not obstacle_ray.is_empty()
+	if not checks.villageBuildingBlocksRay:
+		checks.errors.append("Expected village obstruction missing from physical LOS")
+	for surface in checks.maxRouteGrade:
+		var limit := 0.65 if surface == "mountain_trail" else 0.26
+		if checks.maxRouteGrade[surface] > limit:
+			checks.errors.append("Grade limit exceeded on " + surface)
+	checks["world"] = scene.counters
+	checks["passed"] = checks.errors.is_empty()
+	var report := JSON.stringify(checks, "\t")
+	print(report)
+	if not report_path.is_empty():
+		var file := FileAccess.open(report_path, FileAccess.WRITE)
+		if file == null:
+			push_error("Cannot write scene audit to " + report_path)
+			scene.get_tree().quit(2)
+			return
+		file.store_string(report + "\n")
+	scene.get_tree().quit(0 if checks.passed else 1)
+
+
+static func _vertical_ray(space: PhysicsDirectSpaceState3D, point: Vector3, mask: int) -> Dictionary:
+	return space.intersect_ray(PhysicsRayQueryParameters3D.create(
+		point + Vector3.UP * 120, point - Vector3.UP * 120, mask))
