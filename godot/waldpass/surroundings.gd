@@ -156,11 +156,18 @@ func _tile(side: int, start: int, stop: int, cells: int, step: int, rings: Packe
 			var across := vertices[j * width + mini(i + 1, width - 1)] - vertices[j * width + maxi(i - 1, 0)]
 			var outwards := vertices[mini(j + 1, rings.size() - 1) * width + i] - vertices[maxi(j - 1, 0) * width + i]
 			var normal := outwards.cross(across).normalized()
+			var p := vertices[a]
 			if rings[j] == 0.0:
-				var p := vertices[a]
 				var d: float = terrain.cell
 				var dx: float = terrain.height_at(p.x+d,p.z) - terrain.height_at(p.x-d,p.z)
 				var dz: float = terrain.height_at(p.x,p.z+d) - terrain.height_at(p.x,p.z-d)
+				normal = Vector3(-dx, 2.0*d, -dz).normalized()
+			elif rings[j] == INNER_REACH or i == 0 or i == width - 1:
+				# Use the same world-space stencil on both sides of each tile seam.
+				var d: float = maxf(terrain.cell, rings[j] * 0.021)
+				var centre := Vector2(p.x,p.z)
+				var dx := elevation(centre+Vector2(d,0)) - elevation(centre-Vector2(d,0))
+				var dz := elevation(centre+Vector2(0,d)) - elevation(centre-Vector2(0,d))
 				normal = Vector3(-dx, 2.0*d, -dz).normalized()
 			normal = normal if normal.y > 0 else -normal
 			normals.append(normal)
@@ -215,6 +222,7 @@ func _groves(mask: Image) -> void:
 			var standalone := clampf(0.27 + 0.30 * sin(p.x / 157.0 + p.y / 107.0)
 				+ 0.18 * cos(p.x / 67.0 - p.y / 272.0), 0, 0.85)
 			var density := lerpf(inherited, standalone, smoothstep(12.0,250.0,radial))
+			density *= 1.0 - smoothstep(440.0, 800.0, radial + 68.0 * sin(p.x/170.0+p.y/265.0))
 			if rng.randf() > density:
 				continue
 			if _distance(p, WEST_ROAD) < 14 or _distance(p, EAST_ROAD) < 14:
