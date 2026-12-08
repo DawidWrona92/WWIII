@@ -215,6 +215,8 @@ func _build_props(neutral: bool) -> bool:
 			for part in node.find_children("*", "MeshInstance3D", true, false):
 				part.material_override = mat
 		building_root.add_child(node)
+		if building.has("access"):
+			_add_threshold(node, building)
 		var body := StaticBody3D.new()
 		body.collision_layer = 2
 		node.add_child(body)
@@ -268,6 +270,36 @@ func _build_props(neutral: bool) -> bool:
 					obstruction.size = PROP_COLLISIONS[key]
 					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.45, row[4])
 	return true
+
+
+func _add_threshold(node: Node3D, building: Dictionary) -> void:
+	var access: Dictionary = building.access
+	if building.kit == "shelter":
+		return
+	var edge := float(building.depth) / 2.0
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color("#79786c") if access.kind == "vehicle" else Color("#9c9b8c")
+	stone.roughness = 0.90
+	for index in 3:
+		var step_z := edge + 0.18 + index * 0.34
+		var point := node.to_global(Vector3(0, 0, step_z))
+		var grade: float = terrain.height_at(point.x, point.z)
+		var upper: float = access.thresholdY - index * 0.105
+		if upper < grade + 0.022:
+			continue
+		var size := Vector3(access.widthM, upper - grade + 0.20, 0.36)
+		var block := BoxMesh.new()
+		block.size = size
+		var step := MeshInstance3D.new()
+		step.mesh = block
+		step.material_override = stone
+		step.position = Vector3(0, upper - node.position.y - size.y / 2, step_z)
+		node.add_child(step)
+		var body := StaticBody3D.new()
+		step.add_child(body)
+		var shape := BoxShape3D.new()
+		shape.size = size
+		_add_shape(body, shape, Vector3.ZERO)
 
 
 func _far_distance(key: String) -> float:

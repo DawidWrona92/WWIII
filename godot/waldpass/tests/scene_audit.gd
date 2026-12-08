@@ -6,7 +6,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	await scene.get_tree().physics_frame
 	var space := scene.get_world_3d().direct_space_state
 	var checks := {"errors": [], "sites": 0, "routeProbes": 0, "buildings": 0, "connections": 0,
-		"vehicleWidthProbes": 0, "maxElevationErrorM": 0.0, "maxRouteGrade": {"road": 0.0, "dirt": 0.0, "mountain_trail": 0.0}}
+		"vehicleWidthProbes": 0, "approaches": 0, "approachProbes": 0, "maxElevationErrorM": 0.0, "maxRouteGrade": {"road": 0.0, "dirt": 0.0, "mountain_trail": 0.0}}
 	var contract: Dictionary = scene.manifest.map
 	for site: Dictionary in contract.sites:
 		var point := Vector3(site.x, site.elevationM, site.y)
@@ -71,6 +71,17 @@ static func run(scene: Node3D, report_path: String) -> void:
 			checks.errors.append("Missing collision at " + building.name)
 		if absf(scene.terrain.height_at(point.x, point.z) - point.y) > 0.75:
 			checks.errors.append("Foundation offset at " + building.name)
+		if building.has("access"):
+			checks.approaches += 1
+			for position: Array in building.access.points:
+				var access_point := Vector3(position[0], position[1], position[2])
+				checks.approachProbes += 1
+				var contact := _vertical_ray(space, access_point, 1)
+				if contact.is_empty() or absf(contact.position.y - access_point.y) > 0.10:
+					checks.errors.append("Approach grade differs at " + building.name)
+				if not _vertical_ray(space, access_point, 2).is_empty():
+					checks.errors.append("Approach blocked at " + building.name)
+
 	var area := Vector3(1616, scene.terrain.height_at(1616, 972) + 2.0, 970)
 	var obstacle_ray := space.intersect_ray(PhysicsRayQueryParameters3D.create(
 		area + Vector3(-23, 0, 0), area + Vector3(24, 0, 0), 2))

@@ -54,6 +54,8 @@
     {"name": "Wagnerhofzufahrt", "type": "lane", "width": 3.4, "points": [[1528,1002],[1529,1031],[1532,1058],[1533,1084]]},
     {"name": "Bachlerhofzufahrt", "type": "lane", "width": 3.5, "points": [[1657,1003],[1659,1035],[1662,1056],[1663,1084]]},
     {"name": "Lagerzufahrt", "type": "lane", "width": 7.2, "points": [[2350,1480],[2350,1469],[2349,1454],[2322,1452],[2311,1453]]},
+    {"name": "Forstzufahrt", "type": "lane", "width": 3.2, "points": [[1500.2,1638.2],[1498,1650],[1508,1665],[1503,1680],[1486,1695],[1479,1701]]},
+    {"name": "Riedweg", "type": "lane", "width": 3.3, "points": [[791.15,560.94],[801,576],[823,587],[848,595],[856,613],[856,636]]},
     {"name": "Verladeplatz", "type": "yard", "center": [2352,1468], "size": [74,28]},
     {"name": "Kirchplatz", "type": "yard", "center": [1617,987], "size": [22,13]},
     {"name": "Oberhof", "type": "field", "center": [1465,906], "size": [106,72]},
@@ -98,6 +100,11 @@
     ["fence", 1620, 957, -10], ["fence", 1624, 956, -10], ["fence", 1628, 955, -10],
     ["fence", 1502, 1101, 2], ["fence", 1498, 1101, 2], ["fence", 1494, 1101, 2],
     ["fence", 1656, 1096, 8], ["fence", 1652, 1096, 8], ["fence", 1648, 1097, 8],
+    ["rainbarrel", 1581, 960, 4], ["rainbarrel", 1490, 1664, 62], ["rainbarrel", 1699, 1079, 5],
+    ["planter", 1568, 968, 4], ["planter", 1580, 968, 4], ["planter", 1637, 956, 5],
+    ["gardenbed", 1550, 914, 15], ["gardenbed", 1553, 915, 15], ["gardenbed", 1499, 1082, -8],
+    ["washline", 1698, 1031, -6], ["washline", 1648, 954, 77],
+    ["noticeboard", 1648, 993, -5], ["noticeboard", 2388, 1517, -15],
     ["barrels", 2378, 1456, 24], ["barrels", 2405, 1487, -8]
   ]
 }

@@ -158,6 +158,41 @@ def prop(kind):
         for index in range(10):
             y = 0.23 + index * 0.26
             add(scene, f"rung{index}", box((0.56, 0.04, 0.05), TIMBER), (0, y, -y * 0.33))
+    elif kind == "rainbarrel":
+        add(scene, "oak_staves", cylinder(0.39, 0.88, 14, "wood_oak_riven"), (0, 0, 0))
+        for band, y in enumerate((0.07, 0.47, 0.80)):
+            add(scene, f"iron_band_{band}", cylinder(0.403, 0.045, 14, "metal_iron_wrought"), (0, y, 0))
+        add(scene, "dark_water", cylinder(0.32, 0.02, 14, "water"), (0, 0.885, 0))
+    elif kind == "planter":
+        add(scene, "terracotta", frustum((0.79, 0.32), (0.96, 0.42), 0.31, (0, 0), ROOF, "pot"), (0, 0, 0))
+        add(scene, "soil", box((0.86, 0.035, 0.33), "ground"), (0, 0.321, 0))
+        for i, x in enumerate((-0.32, -0.02, 0.28)):
+            tuft = build_tuft(seed=108 + i, height=0.20 + i * 0.045, blades=8, broad=True)
+            scene.add_scene(tuft, transform=translate(x, 0.32, 0.02 * i), prefix=f"tuft{i}_")
+    elif kind == "gardenbed":
+        add(scene, "earth", box((1.06, 0.075, 2.45), "ground"), (0, 0.04, 0))
+        for sign in (-1, 1):
+            add(scene, f"edging_{sign}", box((0.055, 0.14, 2.48), "wood_pine_aged"), (sign * 0.55, 0.05, 0))
+            for i, z in enumerate(np.linspace(-1, 1, 7)):
+                tuft = build_tuft(seed=815 + i * 3 + sign, height=0.15 + 0.03 * (i % 3), blades=8, broad=True)
+                scene.add_scene(tuft, transform=translate(sign * 0.24, 0.065, z), prefix=f"plant{sign}_{i}_")
+    elif kind == "washline":
+        for sign in (-1, 1):
+            add(scene, f"pole_{sign}", box((0.08, 1.94, 0.08), "wood_pine_aged"), (sign * 2.32, 0.96, 0))
+        for i, (x, y, width, material) in enumerate((
+            (-1.6, 0.48, 0.72, "cloth_linen_travel"), (-0.65, 0.61, 0.56, "cloth_blue"),
+            (0.4, 0.74, 0.81, "cloth"), (1.51, 0.53, 0.62, "cloth_ochre")
+        )):
+            add(scene, f"cloth_{i}", box((width, y, 0.024), material), (x, 1.73 - y / 2, i * 0.012), i * 2)
+        add(scene, "line_a", cylinder_between((-2.32, 1.82, 0), (0, 1.70, 0), 0.012, "rope"), (0, 0, 0))
+        add(scene, "line_b", cylinder_between((0, 1.70, 0), (2.32, 1.82, 0), 0.012, "rope"), (0, 0, 0))
+    elif kind == "noticeboard":
+        for sign in (-1, 1):
+            add(scene, f"post_{sign}", box((0.1, 1.87, 0.13), TIMBER), (sign * 0.58, 0.89, 0))
+        add(scene, "back", box((1.31, 0.78, 0.074), "wood_pine_aged"), (0, 1.41, 0.01))
+        add(scene, "shingle", box((1.49, 0.09, 0.43), ROOF), (0, 1.87, 0.04))
+        for i, (x, y) in enumerate(((-0.41, 1.51), (-0.05, 1.40), (0.34, 1.53))):
+            add(scene, f"notice_{i}", box((0.23, 0.30 - 0.031 * i, 0.011), "paper"), (x, y, 0.054))
     elif kind == "barrels":
         for index, (x, z) in enumerate(((0.0, 0.0), (0.63, 0.2), (-0.3, 0.63))):
             shade = "steel_painted" if index == 1 else "rust_metal"

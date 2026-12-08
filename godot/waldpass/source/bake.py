@@ -10,6 +10,7 @@ import time
 import numpy as np
 from PIL import Image, ImageDraw
 
+from access import author_access, front_layout
 from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
                      heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
 
@@ -81,7 +82,23 @@ def prepare_settlement(heights, contract, layout, routes, settlement):
     return placement
 
 
-def terrain_mask(out, contract, layout, routes, forests, settlement):
+def grade_aprons(heights, contract, layout, routes, buildings):
+    x, z = grid(contract, layout["cellM"])
+    for building in buildings:
+        edge, front, length, width, threshold = front_layout(building)
+        u = (x - edge[0]) * front[0] + (z - edge[1]) * front[1]
+        v = (x - edge[0]) * front[1] - (z - edge[1]) * front[0]
+        distance = np.hypot(u - length / 2, v)
+        area = (distance < 7.5) & (u > -4)
+        weight = (1 - smoothstep((distance[area] - width / 2) / 5.7))
+        weight *= smoothstep((min_road_distance(x[area], z[area], routes) - 0.8) / 4.0)
+        for site in contract["sites"]:
+            weight *= smoothstep((np.hypot(x[area] - site["x"], z[area] - site["y"]) - 7) / 8)
+        bed = threshold - np.clip(0.10 + u[area] * 0.066, 0.09, 0.28)
+        heights[area] += (bed - heights[area]) * weight
+
+
+def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
     width, length = (contract["dimensions"][key] for key in ("widthM", "heightM"))
     size = width + 1, length + 1
     mask = Image.new("RGB", size)
@@ -96,6 +113,13 @@ def terrain_mask(out, contract, layout, routes, forests, settlement):
             w, l = feature["size"]
             color = (0, 145, 0) if feature["type"] == "yard" else (0, 0, 92)
             draw.rectangle((x - w / 2, z - l / 2, x + w / 2, z + l / 2), fill=color)
+    for building in buildings:
+        approach = building["access"]
+        points = approach["points"]
+        if len(points) > 1:
+            coords = [(p[0], p[2]) for p in [approach["door"], *points]]
+            color = (0, 172, 0) if approach["kind"] == "vehicle" else (0, 110, 0)
+            draw.line(coords, fill=color, width=round(approach["widthM"]), joint="curve")
     for route in reversed(routes):
         coords = [(p[0], p[2]) for p in route["points"]]
         surface = route["surface"]
@@ -174,6 +198,12 @@ def overlay_placements(overview, out, cell, buildings, placements):
         points = [(x / cell, z / cell) for x, z in building["footprint"]]
         draw.polygon(points, fill="#bf5b39", outline="#472f20")
     image.save(out / "buildings.png")
+    for building in buildings:
+        access = building["access"]
+        path = [(x / cell, z / cell) for x, _, z in access["points"]]
+        draw.line(path, fill="#ecdaa5" if access["kind"] == "foot" else "#8ecac8", width=1)
+        draw.point(path[0], fill="#fff5c3")
+    image.save(out / "property-access.png")
     image = Image.open(out / "forest-stands.png").convert("RGB")
     draw = ImageDraw.Draw(image)
     for kind, x, _, z, _, _ in placements:
@@ -271,13 +301,15 @@ def main():
     routes = list(route_specs(contract, layout))
     heights, roads = grade_terrain(contract, layout, routes)
     buildings = prepare_settlement(heights, contract, layout, routes, settlement)
+    grade_aprons(heights, contract, layout, routes, buildings)
     heightmap_png(heights, layout["heightEncodingM"], maps / "height.png")
     # Use the Kuźnia 16-bit decoder so the review image and the scene reproduce the same heights.
     heights = read_heightmap(maps / "height.png", *layout["heightEncodingM"])
     (out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
     x, z = grid(contract, layout["cellM"])
     forest = forest_cover(x, z, layout)
-    terrain_mask(out, contract, layout, routes, forest, settlement)
+    author_access(buildings, routes, settlement, lambda x, z: sample(heights, x, z, layout["cellM"]))
+    terrain_mask(out, contract, layout, routes, forest, settlement, buildings)
     map_layers(maps, contract, layout, heights, routes, forest, roads)
     placements = placement_points(contract, layout, heights, routes, settlement, buildings)
     overlay_placements(maps / "roads.png", maps, layout["cellM"], buildings, placements)
