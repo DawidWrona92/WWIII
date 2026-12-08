@@ -219,9 +219,473 @@
   }
  ],
  "tracks": [],
- "clips": {},
- "fx": {},
+ "clips": {
+  "takeoff": {
+   "duration": 3.0,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.1,
+     "name": "turbine_spool_up",
+     "node": "hull"
+    },
+    {
+     "time": 0.95,
+     "name": "rotor_downwash_dust_ring",
+     "node": "hull"
+    },
+    {
+     "time": 1.35,
+     "name": "liftoff_ground_effect",
+     "node": "hull"
+    }
+   ]
+  },
+  "landing": {
+   "duration": 3.0,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.7,
+     "name": "landing_flare",
+     "node": "hull"
+    },
+    {
+     "time": 1.45,
+     "name": "rotor_downwash_dust_ring",
+     "node": "hull"
+    },
+    {
+     "time": 2.25,
+     "name": "touchdown_dust_burst",
+     "node": "hull"
+    }
+   ]
+  },
+  "fly_forward": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "rotor_blade_slap_loop",
+     "node": "hull"
+    }
+   ]
+  },
+  "fly_sideways": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "lateral_cyclic_bank",
+     "node": "hull"
+    }
+   ]
+  },
+  "fly_backward": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "rear_cyclic_flare",
+     "node": "hull"
+    }
+   ]
+  },
+  "climb": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.05,
+     "name": "turbine_collective_surge",
+     "node": "hull"
+    }
+   ]
+  },
+  "descend": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.3,
+     "name": "descent_vortex_buffet",
+     "node": "hull"
+    }
+   ]
+  },
+  "turn": {
+   "duration": 2.0,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.4,
+     "name": "banked_turn_blade_slap",
+     "node": "hull"
+    }
+   ]
+  },
+  "turret_track": {
+   "duration": 3.2,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "turret_servo_track",
+     "node": "chin_turret"
+    }
+   ]
+  },
+  "fire_cannon": {
+   "duration": 1.6,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.22,
+     "name": "cannon_target_lock_independent",
+     "node": "chin_turret"
+    },
+    {
+     "time": 0.24,
+     "name": "cannon_burst_start",
+     "node": "muzzle_flash"
+    },
+    {
+     "time": 0.26,
+     "name": "cannon_brass_and_smoke",
+     "node": "chin_gun"
+    },
+    {
+     "time": 1.08,
+     "name": "cannon_burst_end",
+     "node": "muzzle_flash"
+    }
+   ]
+  },
+  "fire_rocket": {
+   "duration": 2.4,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.06,
+     "name": "rocket_booster_ignite_l",
+     "node": "hull"
+    },
+    {
+     "time": 0.1,
+     "name": "rocket_backblast_smoke_l",
+     "node": "hull"
+    },
+    {
+     "time": 0.26,
+     "name": "rocket_booster_ignite_r",
+     "node": "hull"
+    },
+    {
+     "time": 0.3,
+     "name": "rocket_backblast_smoke_r",
+     "node": "hull"
+    },
+    {
+     "time": 0.58,
+     "name": "rocket_burnout_ballistic_coast",
+     "node": "hull"
+    }
+   ]
+  },
+  "hit": {
+   "duration": 1.0,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.02,
+     "name": "airframe_hit_sparks",
+     "node": "hull"
+    },
+    {
+     "time": 0.04,
+     "name": "hit_metal_debris",
+     "node": "hull"
+    }
+   ]
+  },
+  "damage": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "turbine_damage_dark_smoke",
+     "node": "damage_smoke_puff"
+    },
+    {
+     "time": 0.45,
+     "name": "engine_misfire_sparks",
+     "node": "damage_smoke_puff"
+    }
+   ]
+  },
+  "damaged_flight": {
+   "duration": 2.0,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "damaged_flight_smoke_trail",
+     "node": "damage_smoke_puff"
+    },
+    {
+     "time": 0.65,
+     "name": "airframe_stress_sparks",
+     "node": "hull"
+    }
+   ]
+  },
+  "falling": {
+   "duration": 2.4,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "tail_rotor_loss_alarm",
+     "node": "hull"
+    },
+    {
+     "time": 0.05,
+     "name": "falling_fire_and_black_smoke_trail",
+     "node": "damage_smoke_puff"
+    }
+   ]
+  },
+  "destroy": {
+   "duration": 1.8,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.02,
+     "name": "midair_explosion",
+     "node": "hull"
+    },
+    {
+     "time": 0.12,
+     "name": "wreck_fire_ignite",
+     "node": "hull"
+    },
+    {
+     "time": 0.25,
+     "name": "wreck_black_smoke_column",
+     "node": "hull"
+    }
+   ]
+  },
+  "crash": {
+   "duration": 2.2,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.42,
+     "name": "crash_ground_impact",
+     "node": "hull"
+    },
+    {
+     "time": 0.44,
+     "name": "crash_dust_and_dirt_plume",
+     "node": "hull"
+    },
+    {
+     "time": 0.5,
+     "name": "rotor_blade_shatter",
+     "node": "rotor_main"
+    },
+    {
+     "time": 0.6,
+     "name": "wreck_fire_ignite",
+     "node": "hull"
+    },
+    {
+     "time": 0.75,
+     "name": "wreck_black_smoke_column",
+     "node": "hull"
+    }
+   ]
+  }
+ },
+ "fx": {
+  "flight_dynamics": {
+   "hclass": "utility_c2",
+   "cruise_speed_kmh": 270,
+   "forward_pitch_deg": 10.0,
+   "backward_pitch_deg": -10.0,
+   "sideways_roll_deg": 14.0,
+   "max_turn_bank_deg": 22.0,
+   "tandem_rotors": false
+  },
+  "weapon_ballistics": {
+   "cannon": {
+    "independent_turret": true,
+    "turret_node": "chin_turret",
+    "gun_node": "chin_gun",
+    "barrels_node": "gun_barrels",
+    "yaw_range_deg": [
+     -60.0,
+     60.0
+    ],
+    "pitch_range_deg": [
+     -45.0,
+     15.0
+    ],
+    "rotary_gatling": false
+   },
+   "unguided_rocket": {
+    "enabled": false,
+    "guided": false,
+    "booster_burn_s": 0.0,
+    "forward_boost_accel_m_s2": 72.0,
+    "post_burnout_mode": "ballistic_gravity",
+    "gravity_m_s2": 9.81
+   },
+   "guided_atgm": {
+    "enabled": false,
+    "guided": true,
+    "booster_burn_s": 0.0,
+    "guidance_mode": "proportional_navigation_after_booster",
+    "max_turn_rate_deg_s": 28.0,
+    "los_loss_fallback": "ballistic_gravity"
+   }
+  },
+  "rotor_downwash_dust": {
+   "kind": "dust_ring",
+   "node": "hull",
+   "at": [
+    0.0,
+    0.05,
+    1.2
+   ],
+   "radius_m": 4.5,
+   "color": [
+    156,
+    144,
+    118
+   ],
+   "altitude_cutoff_m": 18.0
+  },
+  "turbine_exhaust": {
+   "kind": "heat_haze",
+   "node": "hull",
+   "at": [
+    0.8,
+    2.96,
+    -1.85
+   ],
+   "color": [
+    72,
+    74,
+    78
+   ],
+   "size_m": 0.85
+  },
+  "damage_smoke": {
+   "kind": "smoke",
+   "node": "damage_smoke_puff",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": [
+    28,
+    28,
+    32
+   ],
+   "size_m": 2.4,
+   "rate_hz": 18.0
+  },
+  "wreck_fire": {
+   "kind": "fire_smoke",
+   "node": "hull",
+   "at": [
+    0.0,
+    1.8,
+    0.5
+   ],
+   "flame_size_m": 2.2,
+   "smoke_size_m": 4.8,
+   "smoke_color": [
+    22,
+    22,
+    24
+   ]
+  }
+ },
  "nodes": [
+  {
+   "name": "rotor_main",
+   "parent": "hull",
+   "joint": {
+    "kind": "spin",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "rotor_tail",
+   "parent": "hull",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "chin_turret",
+   "parent": "hull",
+   "joint": {
+    "kind": "yaw",
+    "axis": "y",
+    "range": [
+     -65.0,
+     65.0
+    ]
+   },
+   "semantic": ""
+  },
+  {
+   "name": "chin_gun",
+   "parent": "chin_turret",
+   "joint": {
+    "kind": "pitch",
+    "axis": "x",
+    "range": [
+     -45.0,
+     20.0
+    ]
+   },
+   "semantic": ""
+  },
+  {
+   "name": "gun_barrels",
+   "parent": "chin_gun",
+   "joint": {
+    "kind": "spin",
+    "axis": "z"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "muzzle_flash",
+   "parent": "chin_gun",
+   "joint": null,
+   "semantic": "fx"
+  },
+  {
+   "name": "damage_smoke_puff",
+   "parent": "hull",
+   "joint": null,
+   "semantic": "fx"
+  },
   {
    "name": "wheel_main_l",
    "parent": "hub_main_l",

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from alpen_geometry import beveled_box_part, rounded_tube_lathe
+from gen_heli_animations import attach_helicopter_animations
 
 VEHICLES_DIR = Path(__file__).resolve().parents[1] / "recipes" / "vehicles"
 
@@ -62,6 +63,7 @@ def _write(name: str, data: dict) -> None:
             n["pos"] = n.pop("at")
         if n.get("parent") is None and "extends" not in out:
             n.setdefault("semantic", "vehicle")
+    attach_helicopter_animations(name, out)
     (VEHICLES_DIR / f"{name}.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
 
