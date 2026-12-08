@@ -21,8 +21,9 @@ W środowisku WWIII z onboardingu można użyć `/workspace/.wwiii-tools/skills-
 - [Krajobraz i hydrologia](reviews/02-krajobraz.md)
 - [Geometria i dane dla gry](reviews/03-funkcjonalnosc.md)
 - [Inspekcja końcowa](reviews/04-inspekcja.md)
+- [Taras wioski, asfalt i wieże](reviews/06-wioska.md)
 
-Klawisz **F** przełącza między spacerem na wysokości oczu a kamerą RTS. W trybie spaceru działają WASD i rozglądanie myszą, a Escape przywraca kamerę RTS. **G** pokazuje klasy podłoża w trybie RTS.
+Klawisz **F** przełącza między spacerem na wysokości oczu a kamerą RTS. W trybie spaceru działają WASD i rozglądanie myszą, a Escape przywraca kamerę RTS. **G** pokazuje klasy podłoża w trybie RTS. **T** przenosi na kolejną platformę obserwacyjną. Na wieży obowiązuje sterowanie ze spaceru. Escape wraca do kamery RTS.
 
 ```bash
 godot --path godot/waldpass -- --tour /tmp/waldpass-spacer

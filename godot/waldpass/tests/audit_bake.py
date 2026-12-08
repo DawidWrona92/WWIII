@@ -117,7 +117,19 @@ class BakeAudit(unittest.TestCase):
             limit = 0.30 if approach["kind"] == "vehicle" else 0.48
             self.assertTrue(np.all(grades <= limit + 0.001), building["name"])
 
-    def test_road_cuts_have_a_graded_verge(self):
+    def test_village_bench_and_asphalt(self):
+        village = next(site for site in self.contract["sites"] if site["id"] == "wp-pass-village")
+        z, x = np.indices(self.heights.shape) * self.world["cell"]
+        bench = ((x - village["x"]) / 160) ** 2 + ((z - village["y"]) / 120) ** 2 <= 1
+        self.assertLess(float(np.ptp(np.percentile(self.heights[bench], [5, 95]))), 3)
+        with Image.open(self.bake / "terrain-mask.png") as mask:
+            for route in self.world["routes"]:
+                x, _, z = route["points"][len(route["points"]) // 2]
+                asphalt, gravel, *_ = mask.getpixel((round(x), round(z)))
+                self.assertEqual(asphalt > gravel, route["vehiclePassable"], (route["from"], route["to"]))
+
+
+    def test_road_cuts_and_fills_have_a_graded_verge(self):
         def height(xz):
             location = xz / self.world["cell"]
             location = np.clip(location, (0, 0), (self.heights.shape[1] - 1, self.heights.shape[0] - 1))
@@ -127,16 +139,16 @@ class BakeAudit(unittest.TestCase):
             c, d = self.heights[iz + 1, ix], self.heights[iz + 1, ix + 1]
             return np.where(u + v <= 1, a + u * (b - a) + v * (c - a), d + (1 - u) * (c - d) + (1 - v) * (b - d))
 
-        cuts = {True: [], False: []}
+        offsets = {True: [], False: []}
         for route in self.world["routes"]:
             axis = np.asarray(route["points"])[3:-3, :][:, [0, 2]]
             direction = np.gradient(axis, axis=0)
             normal = direction[:, [1, 0]] * [-1, 1] / np.linalg.norm(direction, axis=1)[:, None]
             centre = height(axis)
             for side in (-1, 1):
-                cuts[route["vehiclePassable"]].extend(height(axis + 18 * side * normal) - centre)
-        self.assertLess(float(np.percentile(cuts[True], 95)), 9)
-        self.assertLess(float(np.percentile(cuts[False], 95)), 12)
+                offsets[route["vehiclePassable"]].extend(abs(height(axis + 18 * side * normal) - centre))
+        self.assertLess(float(np.percentile(offsets[True], 95)), 4.5)
+        self.assertLess(float(np.percentile(offsets[False], 95)), 12)
 
     def test_review_layers(self):
         for name in ("height", "topography", "roads", "sectors", "buildings", "vegetation", "collision-navigation"):
