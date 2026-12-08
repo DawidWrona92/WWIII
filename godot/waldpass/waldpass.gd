@@ -700,7 +700,9 @@ func _preset(index: int) -> void:
 		[Vector2(3074, 978), 550.0, -1.60, 0.39],
 		[Vector2(1620, 1050), CAMERA_MAX_DISTANCE_M, -0.34, 1.18],
 		[Vector2(3138, 982), 28.0, -1.74, 0.17],
-		[Vector2(1100, 1868), 510.0, 3.09, 0.37]
+		[Vector2(1100, 1868), 510.0, 3.09, 0.37],
+		[Vector2(252, 1002), 265.0, -0.49, 1.24],
+		[Vector2(2964, 998), 265.0, 0.55, 1.24]
 	]
 	var view: Array = views[index]
 	if view.is_empty():
@@ -719,7 +721,7 @@ func _capture_all(output: String, selection: String) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(output)
 	var reports: Array = []
-	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts", "watchtower", "watchpoint", "west_edge", "east_edge", "max_zoom", "east_close", "south_edge"]
+	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts", "watchtower", "watchpoint", "west_edge", "east_edge", "max_zoom", "east_close", "south_edge", "west_junction", "east_junction"]
 	var filters := selection.split(",", false)
 	for filter in filters:
 		if not views.has(filter):

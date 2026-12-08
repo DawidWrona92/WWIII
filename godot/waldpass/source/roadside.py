@@ -11,7 +11,7 @@ def roadside_instances(routes, buildings, contract, settlements, elevation, road
     candidates = []
     signs = []
     for route in routes:
-        if not route["vehiclePassable"]:
+        if not route["vehiclePassable"] or "via" in route:
             continue
         xz = np.asarray(route["points"])[:, [0, 2]]
         segment = np.diff(xz, axis=0)
@@ -25,7 +25,7 @@ def roadside_instances(routes, buildings, contract, settlements, elevation, road
             normal = tangent[[1, 0]] * [-1, 1]
             yaw = np.degrees(np.arctan2(-tangent[0], -tangent[1]))
             offset = route["widthM"] / 2
-            for side in (-1, 1):
+            for side in (-1, 1) if route["surface"] == "road" else ():
                 candidates.append(("road_post", base + side * normal * (offset + 2.2), yaw + (180 if side < 0 else 0), 1.0))
             if i % 4 != 0:
                 shrub = base + (-1 if i % 2 else 1) * normal * (offset + 5.4 + 1.6 * np.sin(i * 0.73))

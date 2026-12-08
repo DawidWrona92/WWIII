@@ -1,7 +1,9 @@
 """Original vegetation and roadside cover meshes made with Kuźnia primitives."""
 import math
 
-from mpx.gen.vegetation import build_bush, build_tuft, grass_field
+import numpy as np
+
+from mpx.gen.vegetation import build_tree, build_tuft, grass_field
 from mpx.materials import variant
 from mpx.mesh import box, cylinder_between, merge, translate
 from mpx.scene import Scene, SceneObject
@@ -26,15 +28,26 @@ def model(key):
             bunch = build_tuft(63 + i, .65 + .04 * i, 9, broad=True,
                                material=variant("foliage", (70, 99, 49)))
             scene.add_scene(bunch, transform=translate(.44*math.cos(phi),0,.41*math.sin(phi)), prefix=f"frond{i}_")
-    elif key in ("bramble", "sapling"):
-        if key == "bramble":
-            return build_bush({"radius": 1.34, "height": 1.33, "blobs": 12,
-                               "foliage": variant("foliage", (78, 105, 54))}, 152)
-        scene.add(SceneObject("stem", cylinder_between((0,0,0),(.10,2.44,-.06),.044,"tree_bark",segments=7)))
-        for i, size in enumerate((.76, .64, .48)):
-            branch = build_bush({"radius": size, "height": .52, "blobs": 5,
-                                 "foliage": variant("foliage", (84, 105, 62))}, 178 + i)
-            scene.add_scene(branch, transform=translate(i*.07, .52+i*.54, -i*.05), prefix=f"crown{i}_")
+    elif key == "bramble":
+        rng = np.random.default_rng(152)
+        n = 48
+        p = np.arange(n) * 2.399 + rng.uniform(-.35,.35,n)
+        reach = np.sqrt(np.linspace(.015,1,n))
+        points = np.column_stack((reach*np.cos(p)*1.12, reach*np.sin(p)*1.05))
+        def branch_height(x, z):
+            return .19 + .83 * np.maximum(.05, 1.0 - (x*x + z*z) / 1.57) + .09 * np.sin(x*12 + z*8)
+        foliage = ((87,107,65), (78,98,52), (110,124,71))
+        for i, tint in enumerate(foliage):
+            leaves = grass_field(points[i::3], branch_height, 152+i, (.27,.55), 7, .093,
+                                 broad=True, material=variant("foliage",tint))
+            scene.add(SceneObject(f"sprays{i}", leaves, semantic="foliage"))
+        branches = [cylinder_between((x*.28,.08,z*.28),(x,branch_height(x,z)+.1,z),.018,
+                                     "tree_bark",segments=5) for x,z in points[1::3]]
+        scene.add(SceneObject("branch_fan",merge(*branches)))
+    elif key == "sapling":
+        scene = build_tree({"species":"birch","height":2.46,"trunk_radius":.039,
+                            "crown_radius":.87,"leaf_density":.56,"leaf_len":.12,
+                            "max_foliage_triangles":630,"woody_detail":.25},174)
     elif key == "concrete_kerb":
         scene.add(SceneObject("body", box((3.10,.93,.62), "stone"), translate(0,.41,0)))
         scene.add(SceneObject("cap", box((3.12,.10,.65), "stone"), translate(0,.89,0)))

@@ -108,6 +108,23 @@ def align_profile(points, chainage, a, b, edge, contract):
     return axis
 
 
+def approach_junction(points, reverse):
+    """Blend a side road into a transverse approach to the through street."""
+    path = points[::-1].copy() if reverse else points.copy()
+    chainage = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    join = int(np.searchsorted(chainage, 121))
+    start, end = path[0], path[join]
+    separation = chainage[join]
+    bearing = np.sign(end[1] - start[1])
+    start_derivative = np.array([0.0, bearing * separation * 0.77])
+    end_derivative = path[join+1] - path[join-1]
+    end_derivative *= separation / np.linalg.norm(end_derivative)
+    u = (chainage[:join + 1] / separation)[:, None]
+    path[:join + 1] = ((2*u**3 - 3*u**2 + 1) * start + (u**3 - 2*u**2 + u) * start_derivative
+                       + (-2*u**3 + 3*u**2) * end + (u**3 - u**2) * end_derivative)
+    return path[::-1] if reverse else path
+
+
 def route_specs(contract, layout):
     sites = {s["id"]: s for s in contract["sites"]}
     for i, edge in enumerate(contract["routes"]):
@@ -128,6 +145,10 @@ def route_specs(contract, layout):
             t = np.linspace(0, 1, int(length / 6) + 2)
             offset = 3 * t * (1 - t) * ((1 - t) * bends[0] + t * bends[1])
             points = start + t[:, None] * delta + offset[:, None] * normal
+            if a["id"] == "US:HOME" and b["id"] != "wp-pass-village":
+                points = approach_junction(points, reverse=False)
+            if b["id"] == "VDV:HOME" and a["id"] != "wp-pass-village":
+                points = approach_junction(points, reverse=True)
         chainage = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
         elevations = align_profile(points, chainage, a, b, edge, contract)
         surface = layout["surfaces"][edge["surface"]]
