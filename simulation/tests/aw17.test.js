@@ -52,4 +52,51 @@ test('Waldpass binds cleanly to Conquer and Extraction FormationLedger manifests
   assert.equal(extLedger.extractionView().objectives.length, 5);
 });
 
+test('Waldpass local routes preserve strategic distances and existing surface rules', () => {
+  const { shortestDistances } = require('../design/map_contract');
+  const { terrainSpeedMps, routeCourse, routePosition } = require('../engine/terrain_los');
+  const originals = { ...waldpass, sites: waldpass.sites.filter(site => !site.local),
+    routes: waldpass.routes.filter(route => !route.via) };
+  for (const spawn of Object.values(waldpass.spawns)) {
+    for (const vehicleOnly of [false, true]) {
+      const current = shortestDistances(waldpass, spawn.homeSite, { vehicleOnly });
+      for (const [site, distance] of shortestDistances(originals, spawn.homeSite, { vehicleOnly })) {
+        assert.equal(current.get(site), distance, site);
+      }
+    }
+  }
+  assert(terrainSpeedMps(20,'road','vehicle') > terrainSpeedMps(20,'dirt','vehicle'));
+  assert(terrainSpeedMps(20,'dirt','vehicle') > terrainSpeedMps(20,'offroad','vehicle'));
+  for (const map of [waldpass, swapMapPositions(waldpass)]) {
+    const route = map.routes.find(edge => edge.to === 'wp-holzplatz');
+    const a = map.sites.find(site => site.id === route.from);
+    const b = map.sites.find(site => site.id === route.to);
+    const forward = routeCourse(route, a, b);
+    const reverse = routeCourse(route, b, a);
+    assert.deepEqual(routePosition(forward,0), [a.x,a.y,a.elevationM]);
+    assert.deepEqual(routePosition(forward,1), [b.x,b.y,b.elevationM]);
+    assert.deepEqual(routePosition(forward,0.25), routePosition(reverse,0.75));
+  }
+});
+
+test('Both sides can enter leafy local positions on foot after a start swap', () => {
+  const { MatchEngine } = require('../engine/match_engine');
+  for (const swapPositions of [false, true]) {
+    const match = new MatchEngine({map:waldpass, mode:'conquer', swapPositions, recordReplay:false});
+    for (const side of ['US','VDV']) {
+      const units = match.observe(side).ownUnits;
+      const infantry = units.find(unit => unit.kind === 'infantry');
+      const vehicle = units.find(unit => unit.kind === 'vehicle');
+      const targetSite = side === 'US' ? 'wp-oberhof-orchard' : 'wp-sattel-hedge';
+      const order = unit => ({type:'move',unitId:unit.id,targetSite});
+      const [denied, accepted] = match.submitOrders(side,[order(vehicle), order(infantry)]);
+      assert.equal(denied.reason,'NO_PASSABLE_ROUTE');
+      assert(accepted.ok, JSON.stringify(accepted));
+    }
+    for (let i=0;i<130;i++) match.step();
+    assert(match.observe('US').ownUnits.some(unit => unit.site === 'wp-oberhof-orchard'));
+    assert(match.observe('VDV').ownUnits.some(unit => unit.site === 'wp-sattel-hedge'));
+  }
+});
+
 console.log('RESULT ' + n + '/' + n);

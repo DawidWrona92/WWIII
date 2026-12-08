@@ -130,7 +130,10 @@ void fragment() {
 		float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
 		vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail) * (1.0 - repair * 0.41);
 		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
-		ground = mix(ground, dirt_col, mask.g);
+		float track = smoothstep(0.75, 0.85, mask.g);
+		vec3 wheel_track = texture(earth, xz / 2.40).rgb * vec3(0.58, 0.57, 0.50);
+		wheel_track *= mix(0.69, 1.14, variation(xz / 3.8));
+		ground = mix(ground, mix(dirt_col, wheel_track, track), mask.g);
 		ground = mix(ground, road_col, mask.r);
 		float wet = texture(hydrology, xz / extent).r * (1.0 - smoothstep(0.0, 34.0, exterior));
 		float mud = wet * smoothstep(0.22, 0.92, wet) * (1.0 - mask.r);

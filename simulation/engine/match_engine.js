@@ -16,7 +16,9 @@ const {
   detectionRangeM,
   terrainSpeedMps,
   shortestPathSites,
-  routeBetween
+  routeBetween,
+  routeCourse,
+  routePosition
 } = require('./terrain_los');
 
 const SIDES = ['US', 'VDV'];
@@ -41,6 +43,14 @@ class MatchEngine {
     validateMap(this.baseMap);
     this.map = this.baseMap;
     this.sitesById = new Map(this.map.sites.map(s => [s.id, s]));
+    this.localCourses = new Map();
+    for (const route of this.map.routes) {
+      if (!route.via) continue;
+      const a = this.sitesById.get(route.from);
+      const b = this.sitesById.get(route.to);
+      this.localCourses.set(a.id + '|' + b.id, routeCourse(route, a, b));
+      this.localCourses.set(b.id + '|' + a.id, routeCourse(route, b, a));
+    }
     this.mode = mode;
     this.scale = scale;
     this.seed = seed >>> 0;
@@ -625,9 +635,14 @@ class MatchEngine {
             const a = this.sitesById.get(ph.path[ph.pathIdx]);
             const b = this.sitesById.get(ph.path[ph.pathIdx + 1]);
             const frac = ph.edgeProgressM / Math.max(1, ph.edgeDistM);
-            ph.x = Math.round(a.x + (b.x - a.x) * frac);
-            ph.y = Math.round(a.y + (b.y - a.y) * frac);
-            ph.elevationM = Math.round(a.elevationM + (b.elevationM - a.elevationM) * frac);
+            const course = this.localCourses.get(a.id + '|' + b.id);
+            if (course) {
+              [ph.x, ph.y, ph.elevationM] = routePosition(course, frac);
+            } else {
+              ph.x = Math.round(a.x + (b.x - a.x) * frac);
+              ph.y = Math.round(a.y + (b.y - a.y) * frac);
+              ph.elevationM = Math.round(a.elevationM + (b.elevationM - a.elevationM) * frac);
+            }
           }
         }
         if (ph.pathIdx >= ph.path.length - 1) {

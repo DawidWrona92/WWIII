@@ -129,7 +129,7 @@ class BakeAudit(unittest.TestCase):
             for route in self.world["routes"]:
                 x, _, z = route["points"][len(route["points"]) // 2]
                 asphalt, gravel, *_ = mask.getpixel((round(x), round(z)))
-                self.assertEqual(asphalt > gravel, route["vehiclePassable"], (route["from"], route["to"]))
+                self.assertEqual(asphalt > gravel, route["surface"] == "road", (route["from"], route["to"]))
 
 
     def test_road_cuts_and_fills_have_a_graded_verge(self):

@@ -11,6 +11,7 @@
   "surfaces": {
     "road": {"widthM": 6.4, "gradeShoulderM": 35, "mapColor": "#474b49"},
     "dirt": {"widthM": 4.2, "gradeShoulderM": 29, "mapColor": "#9c8363"},
+    "offroad": {"widthM": 2.4, "gradeShoulderM": 17, "mapColor": "#9d8a65"},
     "mountain_trail": {"widthM": 1.65, "gradeShoulderM": 16, "mapColor": "#b2a183"}
   },
   "forestStands": [

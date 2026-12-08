@@ -116,6 +116,27 @@ function routeBetween(map, a, b) {
   return map.routes.find(e => (e.from === a && e.to === b) || (e.from === b && e.to === a)) || null;
 }
 
+function routeCourse(route, from, to) {
+  const waypoints = route.via ?? [];
+  const intermediates = route.from === from.id ? waypoints : [...waypoints].reverse();
+  const points = [[from.x, from.y, from.elevationM], ...intermediates, [to.x, to.y, to.elevationM]];
+  const chainage = [0];
+  for (let i = 1; i < points.length; i++) {
+    chainage.push(chainage[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  }
+  return { points, chainage };
+}
+
+function routePosition(course, progress) {
+  const { points, chainage } = course;
+  const distance = Math.min(1, Math.max(0, progress)) * chainage.at(-1);
+  let i = 1;
+  while (i < points.length - 1 && distance > chainage[i]) i++;
+  const length = chainage[i] - chainage[i - 1];
+  const fraction = length === 0 ? 0 : (distance - chainage[i - 1]) / length;
+  return points[i - 1].map((value, axis) => Math.round(value + (points[i][axis] - value) * fraction));
+}
+
 module.exports = {
   SURFACE_SPEED_PCT,
   distanceM,
@@ -123,5 +144,7 @@ module.exports = {
   detectionRangeM,
   terrainSpeedMps,
   shortestPathSites,
-  routeBetween
+  routeBetween,
+  routeCourse,
+  routePosition
 };

@@ -137,7 +137,9 @@ def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
         draw.polygon([tuple(vertex) for vertex in meadow["outline"]], fill=(0, 0, meadow["tone"]))
     for feature in settlement["properties"]:
         if feature["type"] == "lane":
-            draw.line([tuple(p) for p in feature["points"]], fill=(235, 0, 0), width=round(feature["width"]), joint="curve")
+            surface = feature.get("surface", "road")
+            lane_color = (235, 0, 0) if surface == "road" else (0, 177 if surface == "dirt" else 123, 0)
+            draw.line([tuple(p) for p in feature["points"]], fill=lane_color, width=round(feature["width"]), joint="curve")
         elif feature["type"] in ("yard", "field", "orchard"):
             x, z = feature["center"]
             w, l = feature["size"]
@@ -150,10 +152,12 @@ def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
             coords = [(p[0], p[2]) for p in [approach["door"], *points]]
             color = (0, 172, 0) if approach["kind"] == "vehicle" else (0, 110, 0)
             draw.line(coords, fill=color, width=round(approach["widthM"]), joint="curve")
-    for route in reversed(routes):
+    for route in sorted(routes, key=lambda route: route["surface"] == "road"):
         coords = [(p[0], p[2]) for p in route["points"]]
         draw.line(coords, fill=(0, 120, 0), width=round(route["widthM"] + 3), joint="curve")
-        color = (255, 0, 0) if route["vehiclePassable"] else (0, 165, 0)
+        shade = {"road": (255, 0, 0), "dirt": (0, 220, 0),
+                 "offroad": (0, 105, 0), "mountain_trail": (0, 152, 0)}
+        color = shade[route["surface"]]
         draw.line(coords, fill=color, width=round(route["widthM"]), joint="curve")
     alpha = Image.fromarray(np.uint8(forests * 255)).resize(size, Image.Resampling.BILINEAR)
     mask.putalpha(alpha)

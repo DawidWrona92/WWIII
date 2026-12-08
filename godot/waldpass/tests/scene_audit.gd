@@ -6,7 +6,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	await scene.get_tree().physics_frame
 	var space := scene.get_world_3d().direct_space_state
 	var checks := {"errors": [], "sites": 0, "routeProbes": 0, "buildings": 0, "connections": 0,
-		"vehicleWidthProbes": 0, "approaches": 0, "approachProbes": 0, "maxElevationErrorM": 0.0, "maxRouteGrade": {"road": 0.0, "dirt": 0.0, "mountain_trail": 0.0}}
+		"vehicleWidthProbes": 0, "approaches": 0, "approachProbes": 0, "maxElevationErrorM": 0.0, "maxRouteGrade": {"road": 0.0, "dirt": 0.0, "mountain_trail": 0.0, "offroad": 0.0}}
 	var contract: Dictionary = scene.manifest.map
 	for site: Dictionary in contract.sites:
 		var point := Vector3(site.x, site.elevationM, site.y)
@@ -89,7 +89,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	if not checks.villageBuildingBlocksRay:
 		checks.errors.append("Expected village obstruction missing from physical LOS")
 	for surface in checks.maxRouteGrade:
-		var limit := 0.65 if surface == "mountain_trail" else 0.26
+		var limit := 0.65 if surface in ["mountain_trail", "offroad"] else 0.26
 		if checks.maxRouteGrade[surface] > limit:
 			checks.errors.append("Grade limit exceeded on " + surface)
 	if not scene.manifest.get("surfaceCatalog", []).is_empty():

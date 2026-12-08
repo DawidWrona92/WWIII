@@ -135,6 +135,23 @@ function validateMap(map) {
     ) {
       throw Error('Invalid route');
     }
+    if (e.via !== undefined) {
+      if (!Array.isArray(e.via) || e.via.length === 0 || !e.via.every(p =>
+        Array.isArray(p) && p.length === 3 && int(p[0], 0, widthM) &&
+        int(p[1], 0, heightM) && int(p[2], -500, 5000))) {
+        throw Error('Invalid route waypoints: ' + e.from + '->' + e.to);
+      }
+      const from = byId.get(e.from), to = byId.get(e.to);
+      const points = [[from.x, from.y], ...e.via, [to.x, to.y]];
+      let length = 0;
+      for (let i = 1; i < points.length; i++) {
+        const d = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+        if (d === 0) throw Error('Repeated route waypoint: ' + e.from + '->' + e.to);
+        length += d;
+      }
+      if (e.distanceM < Math.floor(length)) throw Error('Route distance shorter than its waypoints: ' + e.from + '->' + e.to);
+    }
+
     const minD = euclideanM(byId.get(e.from), byId.get(e.to));
     if (!int(e.distanceM, Math.max(1, minD), 100000)) {
       throw Error('Route distance shorter than Euclidean geometry: ' + e.from + '->' + e.to);
@@ -216,6 +233,9 @@ function swapMapPositions(map) {
   for (const s of copy.sites) {
     s.x = widthM - s.x;
     s.y = heightM - s.y;
+  }
+  for (const route of copy.routes) {
+    if (route.via) route.via = route.via.map(([x, y, z]) => [widthM - x, heightM - y, z]);
   }
   const us = copy.spawns.US;
   copy.spawns.US = copy.spawns.VDV;

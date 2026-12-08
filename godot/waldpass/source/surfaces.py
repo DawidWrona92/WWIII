@@ -6,7 +6,7 @@ SURFACES = (
     ("grass", "#829465"), ("forest_floor", "#50674b"), ("rock", "#9d9a8b"),
     ("gravel", "#b2a488"), ("asphalt", "#656c75"), ("wet_meadow", "#627d67"),
     ("mud", "#88644c"), ("shallow_water", "#79aebb"), ("deeper_water", "#406c81"),
-    ("cultivated_ground", "#ac945f"),
+    ("cultivated_ground", "#ac945f"), ("dirt_track", "#947353"),
 )
 
 
@@ -22,6 +22,7 @@ def surface_layers(out, heights, cell):
     ids[slope > 0.62] = 2
     ids[ground[:, :, 2] > 24] = 9
     ids[ground[:, :, 1] > 85] = 3
+    ids[ground[:, :, 1] > 198] = 10
     ids[water[:, :, 0] > 61] = 5
     ids[water[:, :, 0] > 156] = 6
     ids[water[:, :, 1] > 14] = 7

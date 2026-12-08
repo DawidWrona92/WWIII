@@ -32,6 +32,9 @@
     ["fallenwood", 2665, 1689, 47], ["scree1", 562, 892, -14]
   ],
   "views": [
+    ["riedweg-siec","Riedweg i dojście od zachodniej polany",901,597,908,611],
+    ["holzlager-siec","Boczna droga do placu drewna",2006,1659,1959,1685],
+    ["sattel-siec","Od miedzy Sattelwald ku przełęczy",1938,933,1908,939],
     ["riedbach-taktyka","Zarośla nad Riedbachem",405,811,397,799],
     ["miedza-taktyka","Miedza Bachlerhofu",1670,1117,1684,1128],
     ["las-taktyka","Podszyt przy Forsthaus",1511,1707,1523,1715],

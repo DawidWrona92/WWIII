@@ -69,7 +69,7 @@ def base_ground(x, z, contract):
     heights += (terrace - heights) * (1 - smoothstep((bench - 0.78) / 1.15))
     for site in contract["sites"]:
         d = np.hypot(x - site["x"], z - site["y"])
-        level_radius = 25 if site["id"] == "wp-north-ridge" else (42 if site["landingEligible"] else 23)
+        level_radius = 6 if site.get("local") else (25 if site["id"] == "wp-north-ridge" else (42 if site["landingEligible"] else 23))
         influence = 1 - smoothstep((d - level_radius) / (site["radiusM"] * 0.82))
         heights += (site["elevationM"] - heights) * influence
     return heights
@@ -80,8 +80,13 @@ def align_profile(points, chainage, a, b, edge, contract):
     target = np.convolve(np.pad(natural, 5, mode="edge"), np.hanning(11) / 5, mode="valid")
     # Keep a nearly level forecourt at the village and level runouts at the
     # other gameplay anchors. Fit the intervening profile to the terrain.
-    run_a = 133 if a["id"] == "wp-pass-village" else 26
-    run_b = 133 if b["id"] == "wp-pass-village" else 26
+    run_a = 17 if a.get("local") else 133 if a["id"] == "wp-pass-village" else 26
+    run_b = 17 if b.get("local") else 133 if b["id"] == "wp-pass-village" else 26
+    # Short field connections still need a variable grade between the flat ends.
+    if run_a + run_b > chainage[-1] * 0.75:
+        factor = chainage[-1] * 0.75 / (run_a + run_b)
+        run_a *= factor
+        run_b *= factor
     start, finish = a["elevationM"], b["elevationM"]
     length = chainage[-1]
     travel = np.clip(chainage - run_a, 0, length - run_a - run_b)
@@ -105,17 +110,24 @@ def align_profile(points, chainage, a, b, edge, contract):
 
 def route_specs(contract, layout):
     sites = {s["id"]: s for s in contract["sites"]}
-    for edge, bends in zip(contract["routes"], layout["routeBendsM"], strict=True):
+    for i, edge in enumerate(contract["routes"]):
         a, b = [sites[edge[key]] for key in ("from", "to")]
         start = np.array([a["x"], a["y"]], dtype=float)
         finish = np.array([b["x"], b["y"]], dtype=float)
         delta = finish - start
         length = np.linalg.norm(delta)
-        normal = np.array([-delta[1], delta[0]]) / length
-        # Cubic curve with hand-authored lateral controls; densely sampled before grading.
-        t = np.linspace(0, 1, int(length / 6) + 2)
-        offset = 3 * t * (1 - t) * ((1 - t) * bends[0] + t * bends[1])
-        points = start + t[:, None] * delta + offset[:, None] * normal
+        if "via" in edge:
+            knots = np.array([start, *(k[:2] for k in edge["via"]), finish])
+            points = np.concatenate([
+                np.linspace(u, v, max(1, int(np.ceil(np.linalg.norm(v-u) / 5))), endpoint=False)
+                for u, v in zip(knots, knots[1:])] + [knots[-1:]])
+        else:
+            bends = layout["routeBendsM"][i]
+            normal = np.array([-delta[1], delta[0]]) / length
+            # Cubic curve with hand-authored lateral controls; densely sampled before grading.
+            t = np.linspace(0, 1, int(length / 6) + 2)
+            offset = 3 * t * (1 - t) * ((1 - t) * bends[0] + t * bends[1])
+            points = start + t[:, None] * delta + offset[:, None] * normal
         chainage = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
         elevations = align_profile(points, chainage, a, b, edge, contract)
         surface = layout["surfaces"][edge["surface"]]
@@ -160,6 +172,8 @@ def grade_terrain(contract, layout, routes):
     for route in routes:
         width, shoulder = route["widthM"], route["gradeShoulderM"]
         reach = 265.0 if route["vehiclePassable"] else 215.0
+        if "via" in route:
+            reach *= 0.58
         distance, elevation = distance_field(x, z, route["points"], reach)
         available = np.maximum(0, distance - width * 0.6 - layout["cellM"])
         cross_grade = 0.26 if route["vehiclePassable"] else 0.43
