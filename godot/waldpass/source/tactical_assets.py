@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from mpx.gen.vegetation import build_tree, build_tuft, grass_field
+from mpx.gen.vegetation import build_tuft, grass_field
 from mpx.materials import variant
 from mpx.mesh import box, cylinder_between, merge, translate
 from mpx.scene import Scene, SceneObject
@@ -45,9 +45,29 @@ def model(key):
                                      "tree_bark",segments=5) for x,z in points[1::3]]
         scene.add(SceneObject("branch_fan",merge(*branches)))
     elif key == "sapling":
-        scene = build_tree({"species":"birch","height":2.46,"trunk_radius":.039,
-                            "crown_radius":.87,"leaf_density":.56,"leaf_len":.12,
-                            "max_foliage_triangles":630,"woody_detail":.25},174)
+        dark_bark = variant("tree_bark", (99, 86, 62))
+        young_bark = variant("tree_bark", (153, 138, 108))
+        parts = [
+            cylinder_between((0,0,0),(.07,1.43,-.04),.038,young_bark,segments=8),
+            cylinder_between((.07,1.41,-.04),(.13,2.44,-.06),.022,young_bark,segments=7),
+        ]
+        for i in range(10):
+            angle = i * 2.399
+            crown_y = .65 + i * .155
+            span = .54 + .27 * math.sin(i / 9 * math.pi) - .32 * (i / 9)**3
+            x, z = math.cos(angle) * span, math.sin(angle) * span
+            trunk = (.10, crown_y, -.04)
+            tip = (x, crown_y + .15, z)
+            parts.append(cylinder_between(trunk, tip, .019 - i * .001, dark_bark, segments=6))
+            spray = [(x * reach + .08 * math.sin(phi), z * reach + .08 * math.cos(phi))
+                     for reach in (.52,.70,.85,1.0,1.08) for phi in (angle-.65,angle+.65)]
+            def twig_height(x_v, z_v, base=crown_y):
+                return np.full_like(x_v, base+.16)
+            tint = ((110,132,62), (88,116,57), (133,142,73))[i % 3]
+            leaves = grass_field(spray, twig_height, 174+i, (.19,.39), 5, .069,
+                                 broad=True, material=variant("foliage",tint))
+            scene.add(SceneObject(f"leaf_spray_{i}", leaves, semantic="foliage"))
+        scene.add(SceneObject("young_wood", merge(*parts)))
     elif key == "concrete_kerb":
         scene.add(SceneObject("body", box((3.10,.93,.62), "stone"), translate(0,.41,0)))
         scene.add(SceneObject("cap", box((3.12,.10,.65), "stone"), translate(0,.89,0)))
