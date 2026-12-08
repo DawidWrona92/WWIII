@@ -14,16 +14,23 @@ var index: Image
 var hydrology: Image
 var catalog: Array
 var concealment_cells: Dictionary
+var canopy: Dictionary
+var cover_classes: Dictionary
 
 
 func _init(world: Dictionary, land: RefCounted, root_path: String) -> void:
 	terrain = land
+	canopy = CANOPY.duplicate()
+	for key: String in world.get("tactical", {}).get("visualConcealment", {}):
+		var size: Array = world.tactical.visualConcealment[key]
+		canopy[key] = Vector2(size[0], size[1])
+	cover_classes = world.get("tactical", {}).get("coverClasses", {})
 	catalog = world.get("surfaceCatalog", [])
 	if not catalog.is_empty():
 		index = Image.load_from_file(root_path + "surface-index.png")
 		hydrology = Image.load_from_file(root_path + "hydrology.png")
 	for row: Array in world.props:
-		if not CANOPY.has(row[0]):
+		if not canopy.has(row[0]):
 			continue
 		var cell := _cell(row[1], row[3])
 		if not concealment_cells.has(cell):
@@ -58,7 +65,7 @@ func vegetation_at(point: Vector3) -> Array:
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
 			for row: Array in concealment_cells.get(cell + Vector2i(dx, dz), []):
-				var estimate: Vector2 = CANOPY[row[0]] * float(row[5])
+				var estimate: Vector2 = canopy[row[0]] * float(row[5])
 				var horizontal := Vector2(point.x - row[1], point.z - row[3])
 				if horizontal.length_squared() <= estimate.x * estimate.x and point.y >= row[2] and point.y <= row[2] + estimate.y:
 					result.append(row[0])
@@ -74,4 +81,6 @@ func obstruction(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -
 		return {"class": "terrain", "point": hit.position}
 	var owner_id := body.shape_find_owner(hit.shape)
 	var shape: Object = body.shape_owner_get_owner(owner_id)
-	return {"class": shape.get_meta("environment_class", "obstacle"), "point": hit.position}
+	var kind: String = shape.get_meta("environment_class", "obstacle")
+	var cover: String = cover_classes.get(kind, "partial" if kind.begins_with("vehicle__") else "none")
+	return {"class": kind, "cover": cover, "point": hit.position}

@@ -1,0 +1,56 @@
+"""Original vegetation and roadside cover meshes made with Kuźnia primitives."""
+import math
+
+from mpx.gen.vegetation import build_bush, build_tuft, grass_field
+from mpx.materials import variant
+from mpx.mesh import box, cylinder_between, merge, translate
+from mpx.scene import Scene, SceneObject
+
+
+def model(key):
+    scene = Scene()
+    if key in ("grass_tall", "reed_tall"):
+        reed = key == "reed_tall"
+        points = [(.43*math.cos(i*2.39), .42*math.sin(i*2.39)) for i in range(8)]
+        height = (.68, 1.65) if reed else (.51, 1.37)
+        leaf = variant("grass_blade", (113, 130, 65) if reed else (118, 127, 71))
+        scene.add(SceneObject("stems", grass_field(points, None, 428 if reed else 918,
+                                                   height, 7, .14, material=leaf), semantic="foliage"))
+        if reed:
+            mesh = [cylinder_between((a*.55, 1.2, b*.55),(a*.65,1.52,b*.65),.027,"wood_pine_aged",segments=5)
+                    for a, b in points[::2]]
+            scene.add(SceneObject("seedheads", merge(*mesh), semantic="foliage"))
+    elif key == "fern_colony":
+        for i in range(5):
+            phi = i * 2.39
+            bunch = build_tuft(63 + i, .65 + .04 * i, 9, broad=True,
+                               material=variant("foliage", (70, 99, 49)))
+            scene.add_scene(bunch, transform=translate(.44*math.cos(phi),0,.41*math.sin(phi)), prefix=f"frond{i}_")
+    elif key in ("bramble", "sapling"):
+        if key == "bramble":
+            return build_bush({"radius": 1.34, "height": 1.33, "blobs": 12,
+                               "foliage": variant("foliage", (78, 105, 54))}, 152)
+        scene.add(SceneObject("stem", cylinder_between((0,0,0),(.10,2.44,-.06),.044,"tree_bark",segments=7)))
+        for i, size in enumerate((.76, .64, .48)):
+            branch = build_bush({"radius": size, "height": .52, "blobs": 5,
+                                 "foliage": variant("foliage", (84, 105, 62))}, 178 + i)
+            scene.add_scene(branch, transform=translate(i*.07, .52+i*.54, -i*.05), prefix=f"crown{i}_")
+    elif key == "concrete_kerb":
+        scene.add(SceneObject("body", box((3.10,.93,.62), "stone"), translate(0,.41,0)))
+        scene.add(SceneObject("cap", box((3.12,.10,.65), "stone"), translate(0,.89,0)))
+        for x in (-1.04, 0, 1.04):
+            scene.add(SceneObject(f"joint{x}", box((.027,.69,.012), "stone_granite_field"), translate(x,.43,.315)))
+    elif key == "fallenwood":
+        orange = variant("wood", (140, 113, 73))
+        scene.add(SceneObject("trunk", cylinder_between((0,.24,-3.18),(.05,.35,3.19),.25,"tree_bark",segments=12)))
+        scene.add(SceneObject("cut", cylinder_between((0,.24,-3.20),(0,.24,-3.18),.215,orange,segments=12)))
+        for i in range(6):
+            z = -1.6 + i * .72
+            side = (-1)**i
+            scene.add(SceneObject(f"branch{i}", cylinder_between((0,.32,z),(side*(.56+.09*i),.57,z+.42),
+                                                                 .055,"tree_bark",segments=7)))
+    else:
+        raise ValueError(f"Unknown tactical asset {key}")
+    combined = Scene()
+    combined.add(SceneObject(key, scene.merged_mesh()))
+    return combined

@@ -77,6 +77,7 @@ class BakeAudit(unittest.TestCase):
         required = {building["asset"] for building in self.world["buildings"]} | {prop[0] for prop in self.world["props"]}
         for group in self.world.get("dressing", {}).values():
             required.update(row[0] for row in group["props"])
+        required.update(row[0] for row in self.world.get("tactical", {}).get("props", []))
         self.assertEqual(set(self.world["assets"]), required)
         library = PROJECT / "materials"
         for record in json.loads((library / "sources.json").read_text()).values():

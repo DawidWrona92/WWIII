@@ -29,6 +29,8 @@ const PROP_COLLISIONS := {
 
 var manifest: Dictionary
 var dressing_groups: Array
+var local_collision_boxes: Dictionary
+var tactical_readout: Label
 var surroundings: Node3D
 var boundary_hint: Label
 var terrain: RefCounted
@@ -81,6 +83,10 @@ func _ready() -> void:
 		dressing_limit = clampi(int(_argument(args, "--dressing-through")), 0, 3)
 	dressing_groups = DRESSING.select(manifest, dressing_limit)
 	manifest.props = DRESSING.props(manifest.props, dressing_groups)
+	local_collision_boxes = manifest.get("dressingBoxes", {}).duplicate()
+	if not args.has("--no-tactical"):
+		manifest.props.append_array(manifest.get("tactical", {}).get("props", []))
+		local_collision_boxes.merge(manifest.get("tactical", {}).get("collisionBoxes", {}))
 	terrain = TERRAIN_MESH.new(manifest, heights)
 	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, BAKE)
 	survey_enabled = args.has("--survey")
@@ -365,14 +371,14 @@ func _build_props(neutral: bool) -> bool:
 					var deck := BoxShape3D.new()
 					deck.size = Vector3(1.48, 0.19, 5.2)
 					_add_shape(obstacles, deck, origin + Vector3.UP * 0.21, row[4], "bridge_deck")
-				elif PROP_COLLISIONS.has(key) or manifest.get("dressingBoxes", {}).has(key):
+				elif PROP_COLLISIONS.has(key) or local_collision_boxes.has(key):
 					var obstruction := BoxShape3D.new()
 					obstruction.size = PROP_COLLISIONS.get(key, Vector3.ZERO)
 					if obstruction.size.is_zero_approx():
-						obstruction.size = _as_vector(manifest.dressingBoxes[key])
+						obstruction.size = _as_vector(local_collision_boxes[key])
 					var shape_node := _add_shape(obstacles, obstruction,
 						origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
-					if key == "logs":
+					if key in ["logs", "fallenwood"]:
 						shape_node.basis = _ground_basis(origin, row[4])
 	return true
 
@@ -408,6 +414,8 @@ func _add_threshold(node: Node3D, building: Dictionary) -> void:
 
 
 func _far_distance(key: String) -> float:
+	if manifest.get("tactical", {}).get("visualConcealment", {}).has(key):
+		return 540.0 if key in ["bramble", "sapling"] else 310.0
 	if key.begins_with("vehicle__"):
 		return 1050.0
 	if not PROP_COLLISIONS.has(key) and manifest.get("dressingBoxes", {}).has(key):
@@ -451,7 +459,7 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 			var row: Array = rows[i]
 			var origin := Vector3(row[1], row[2], row[3])
 			var basis := Basis(Vector3.UP, deg_to_rad(row[4]))
-			if row[0] in ["logs", "ladder"]:
+			if row[0] in ["logs", "ladder", "fallenwood"]:
 				basis = _ground_basis(origin, row[4])
 			if row[0] == "ladder":
 				basis = basis * Basis(Vector3.RIGHT, -deg_to_rad(71.3))
@@ -569,6 +577,10 @@ func _build_controls() -> void:
 	boundary_hint.add_theme_constant_override("shadow_offset_y", 2)
 	boundary_hint.hide()
 	stack.add_child(boundary_hint)
+	tactical_readout = Label.new()
+	tactical_readout.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	tactical_readout.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(tactical_readout)
 
 
 func _process(delta: float) -> void:
@@ -577,6 +589,13 @@ func _process(delta: float) -> void:
 	var current: Vector3 = inspector.position if inspector.active else focus
 	var boundary := minf(minf(current.x, terrain.width - current.x), minf(current.z, terrain.length - current.z))
 	boundary_hint.visible = boundary < 78.0
+	tactical_readout.visible = inspector.active and survey_enabled
+	if tactical_readout.visible:
+		var ground: Dictionary = environment_query.ground_at(current.x, current.z)
+		var sample_point := Vector3(current.x, ground.get("heightM", current.y) + 1.0, current.z)
+		var screened: bool = not environment_query.vegetation_at(sample_point).is_empty()
+		tactical_readout.text = "%s   ·   %s" % [ground.get("surface", ""),
+			"ukrycie roślinne" if screened else "otwarta przestrzeń"]
 	if inspector.active:
 		return
 	var movement := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")

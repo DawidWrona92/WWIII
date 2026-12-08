@@ -16,6 +16,7 @@ from dressing import assemble, export_dressing
 from hydrology import profile, save_masks
 from roadside import roadside_instances, ROAD_FURNITURE
 from surfaces import surface_layers
+from tactical import bake_tactical, export_tactical
 from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
                      heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
 
@@ -336,6 +337,14 @@ def export_vegetation(directory, library, used_assets):
             library[key]["lod"] = name
 
 
+def refresh_tactical(world, out, heights, export_models=True):
+    size = world["map"]["dimensions"]
+    bake_tactical(world, out, lambda x, z: sample(heights, x, z, world["cell"]), min_road_distance,
+                  (size["widthM"], size["heightM"]))
+    if export_models:
+        export_tactical(out / "models", world)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skills", type=Path, default=ROOT.parents[2] / "Skills")
@@ -347,6 +356,7 @@ def main():
     scope.add_argument("--facades-only", action="store_true", help="Refresh authored facade variants in an existing bake")
     scope.add_argument("--props-only", action="store_true", help="Refresh settlement props in an existing bake")
     scope.add_argument("--dressing-only", action="store_true", help="Refresh world dressing on an existing terrain bake")
+    scope.add_argument("--tactical-only", action="store_true", help="Refresh tactical placements on the existing terrain")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -361,12 +371,17 @@ def main():
     watersheds = json.loads(WATERSHEDS.read_text())
     character = json.loads(CHARACTER.read_text())
     lookouts = json.loads(Path(__file__).with_name("lookouts.json").read_text())
-    if args.dressing_only or args.vegetation_only or args.props_only or args.facades_only:
+    if args.tactical_only or args.dressing_only or args.vegetation_only or args.props_only or args.facades_only:
         world = json.loads(manifest_path.read_text())
-        if args.dressing_only:
+        if args.tactical_only:
+            heights = np.fromfile(out / "heights.f32", "<f4").reshape(world["rows"], world["columns"])
+            refresh_tactical(world, out, heights)
+        elif args.dressing_only:
             heights = np.fromfile(out / "heights.f32", "<f4").reshape(world["rows"], world["columns"])
             world["dressing"], world["dressingBoxes"] = assemble(world, lambda x, z: sample(heights, x, z, world["cell"]))
             export_dressing(models, world)
+            if "tactical" in world:
+                export_tactical(models, world)
         elif args.facades_only:
             _, layout = load_inputs()
             tasks = building_tasks(models, world["buildings"], settlement, character["facades"], layout["seed"], changed_only=True)
@@ -432,6 +447,7 @@ def main():
     world["dressing"], world["dressingBoxes"] = assemble(world, lambda x, z: sample(heights, x, z, world["cell"]))
     if not args.terrain_only:
         export_dressing(models, world)
+    refresh_tactical(world, out, heights, export_models=not args.terrain_only)
     write_json(manifest_path, world)
     print(f"Waldpass: {len(buildings)} buildings, {len(placements)} instances, "
           f"{len(routes)} routes, {len(library)} assets. Bake: {time.monotonic() - start:.1f} s")

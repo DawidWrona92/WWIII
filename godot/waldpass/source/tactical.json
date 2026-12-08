@@ -1,0 +1,40 @@
+{
+  "habitats": [
+    {"name":"Miedze Buchenrainu","kind":"rough","line":[[363,912],[450,888],[539,874],[611,882]],"width":22},
+    {"name":"Zarastający brzeg Riedbachu","kind":"bank","line":[[81,827],[177,838],[298,825],[404,799]],"width":21},
+    {"name":"Obrzeże zachodnich pastwisk","kind":"hedge","line":[[648,1050],[705,1074],[776,1095],[867,1092]],"width":16},
+    {"name":"Północne skarpy Riedweg","kind":"scrub","line":[[795,647],[866,650],[923,665],[987,700]],"width":24},
+    {"name":"Zarośla nad Oberhofem","kind":"hedge","line":[[1421,877],[1497,886],[1546,902],[1590,892]],"width":12},
+    {"name":"Zdziczały skraj sadu","kind":"rough","line":[[1697,904],[1730,895],[1778,912],[1802,924]],"width":16},
+    {"name":"Miedza Bachlerhofu","kind":"hedge","line":[[1632,1107],[1655,1123],[1695,1134],[1766,1121]],"width":13},
+    {"name":"Łąki pod Wagnerhofem","kind":"rough","line":[[1415,1080],[1433,1118],[1475,1151],[1497,1186]],"width":17},
+    {"name":"Krawędź leśna Sattelwald","kind":"scrub","line":[[1869,841],[1936,898],[1999,916],[2079,897],[2140,884]],"width":34},
+    {"name":"Łęg Kalter Graben","kind":"bank","line":[[3104,809],[3122,863],[3121,912],[3170,982]],"width":16},
+    {"name":"Północna krawędź składu","kind":"rough","line":[[2192,1380],[2278,1395],[2359,1392],[2440,1406]],"width":18},
+    {"name":"Zachodni dojazd leśny","kind":"scrub","line":[[990,1527],[1090,1541],[1178,1556],[1273,1578]],"width":27},
+    {"name":"Podszyt przy Forsthaus","kind":"scrub","line":[[1450,1661],[1480,1695],[1523,1710],[1572,1714],[1651,1738]],"width":21},
+    {"name":"Wysokie trawy Forstrinne","kind":"bank","line":[[1335,1818],[1376,1793],[1420,1794],[1453,1789],[1490,1810]],"width":17},
+    {"name":"Łąki nad południową drogą","kind":"hedge","line":[[1730,1554],[1801,1521],[1857,1505],[1926,1494]],"width":20},
+    {"name":"Suchy brzeg Scheibenbachwaldu","kind":"scrub","line":[[2460,1622],[2539,1629],[2610,1669],[2720,1680],[2825,1674]],"width":31},
+    {"name":"Polany pod Falkenleiten","kind":"scrub","line":[[2110,425],[2161,403],[2215,405],[2280,428],[2315,447]],"width":23},
+    {"name":"Ziołorośla wapienne","kind":"rough","line":[[1293,456],[1350,428],[1405,402],[1470,388]],"width":15}
+  ],
+  "covers": [
+    ["stonewall", 1547, 1010, 3], ["stonewall", 1551, 1010.4, 5],
+    ["stonewall", 1712, 1026, -8], ["logs", 1555, 1707, 28],
+    ["scree1", 1472, 401, 26], ["scree1", 2222, 436, 11],
+    ["outcrop", 1651, 525, 48], ["outcrop", 2488, 1664, 19],
+    ["fallenwood", 1933, 909, 72], ["fallenwood", 1191, 1575, 116],
+    ["fallenwood", 1490, 1810, -31], ["pallets", 2322, 1408, 11],
+    ["concrete_kerb", 2378, 1410, -8], ["concrete_kerb", 2381.2, 1409.8, -8],
+    ["stonewall", 857, 663, 84], ["stonewall", 857.4, 667, 84],
+    ["stonewall", 1443, 1151, -22], ["stonewall", 1439.2, 1149.5, -22],
+    ["fallenwood", 2665, 1689, 47], ["scree1", 562, 892, -14]
+  ],
+  "views": [
+    ["riedbach-taktyka","Zarośla nad Riedbachem",405,811,397,799],
+    ["miedza-taktyka","Miedza Bachlerhofu",1670,1117,1684,1128],
+    ["las-taktyka","Podszyt przy Forsthaus",1511,1707,1523,1715],
+    ["sklad-taktyka","Zaplecze składu",2375,1416,2380,1409]
+  ]
+}
