@@ -1,5 +1,6 @@
 """Bake the Waldpass scene and review maps. Requires a sibling Skills checkout."""
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -190,16 +191,27 @@ def overlay_placements(overview, out, cell, buildings, placements):
     image.save(out / "collision-navigation.png")
 
 
-def export_models(directory, buildings, settlement, placements, seed):
+def export_building(job):
+    directory, item, spec, seed = job
     from assets import building, export
-    library = {}
+    key = item["asset"]
+    name = f"{key}.glb"
+    report = export(building(item["kit"], spec, seed), directory / name, patterns=True)
+    if not report:
+        raise ValueError(f"No export report for {key}")
+    return key, {"filename": name}
+
+
+def export_models(directory, buildings, settlement, placements, seed, jobs):
+    tasks = []
     for index, item in enumerate(buildings):
-        kit, key = item["kit"], item["asset"]
-        spec = {**settlement["buildingKits"][kit], "width": item["width"], "depth": item["depth"]}
-        report = export(building(kit, spec, seed + index), directory / f"{key}.glb", patterns=True)
-        library[key] = {"filename": f"{key}.glb"}
-        if not report:
-            raise ValueError(f"No export report for {key}")
+        spec = {**settlement["buildingKits"][item["kit"]], "width": item["width"], "depth": item["depth"]}
+        tasks.append((directory, item, spec, seed + index))
+    if jobs == 1:
+        library = dict(map(export_building, tasks))
+    else:
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
+            library = dict(pool.map(export_building, tasks))
     export_vegetation(directory, library, {p[0] for p in placements})
     export_props(directory, library, settlement)
     return library
@@ -229,11 +241,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skills", type=Path, default=ROOT.parents[2] / "Skills")
     parser.add_argument("--out", type=Path, default=ROOT / "baked")
+    parser.add_argument("--jobs", type=int, default=1, help="Parallel workers for independent building exports")
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--terrain-only", action="store_true", help="Regenerate terrain, placements and diagrams without exporting GLB")
     scope.add_argument("--vegetation-only", action="store_true", help="Refresh vegetation models in an existing bake")
     scope.add_argument("--props-only", action="store_true", help="Refresh settlement props in an existing bake")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     start = time.monotonic()
     sys.path[:0] = [str(args.skills / module) for module in ("modern-pixel", "terrain-forge")]
     from heightmap import read_heightmap
@@ -269,7 +284,7 @@ def main():
     if args.terrain_only:
         library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
     else:
-        library = export_models(models, buildings, settlement, placements, layout["seed"])
+        library = export_models(models, buildings, settlement, placements, layout["seed"], args.jobs)
     write_json(manifest_path, {
         "schema": 1, "map": contract, "routes": routes, "buildings": buildings,
         "props": placements, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],

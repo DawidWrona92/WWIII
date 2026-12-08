@@ -6,7 +6,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	await scene.get_tree().physics_frame
 	var space := scene.get_world_3d().direct_space_state
 	var checks := {"errors": [], "sites": 0, "routeProbes": 0, "buildings": 0, "connections": 0,
-		"maxElevationErrorM": 0.0, "maxRouteGrade": {"road": 0.0, "dirt": 0.0, "mountain_trail": 0.0}}
+		"vehicleWidthProbes": 0, "maxElevationErrorM": 0.0, "maxRouteGrade": {"road": 0.0, "dirt": 0.0, "mountain_trail": 0.0}}
 	var contract: Dictionary = scene.manifest.map
 	for site: Dictionary in contract.sites:
 		var point := Vector3(site.x, site.elevationM, site.y)
@@ -48,6 +48,15 @@ static func run(scene: Node3D, report_path: String) -> void:
 				continue
 			if not _vertical_ray(space, point, 2).is_empty():
 				checks.errors.append("Occluded centerline on " + route.from + " to " + route.to)
+			if route.vehiclePassable and i > 0 and i < route.points.size() - 1:
+				var previous: Array = route.points[i - 1]
+				var next: Array = route.points[i + 1]
+				var tangent := Vector3(next[0] - previous[0], 0, next[2] - previous[2]).normalized()
+				for side in [-1, 1]:
+					var edge: Vector3 = point + tangent.cross(Vector3.UP) * route.widthM * 0.42 * side
+					checks.vehicleWidthProbes += 1
+					if _vertical_ray(space, edge, 1).is_empty() or not _vertical_ray(space, edge, 2).is_empty():
+						checks.errors.append("Vehicle corridor edge obstructed on " + route.from + " to " + route.to)
 			if not is_nan(last_height):
 				var last: Array = route.points[i - 1]
 				var horizontal := Vector2(p[0] - last[0], p[2] - last[2]).length()
