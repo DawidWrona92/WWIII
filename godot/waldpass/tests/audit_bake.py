@@ -82,6 +82,25 @@ class BakeAudit(unittest.TestCase):
             for texture in record["textures"].values():
                 self.assertEqual(hashlib.sha256((library / texture["file"]).read_bytes()).hexdigest(), texture["sha256"])
 
+    def test_hydrology_and_wetland_layers(self):
+        features = self.world["water"]
+        self.assertEqual(len(features), 6)
+        for feature in features:
+            vertices = np.asarray(feature["mesh"])
+            self.assertEqual(vertices.shape[1], 3)
+            self.assertEqual(vertices.shape[0] % 3, 0)
+            self.assertTrue(np.all(np.isfinite(vertices)))
+            if feature["kind"] == "stream":
+                self.assertTrue((np.diff(feature["waterline"]) <= 0.0001).all(), feature["name"])
+            else:
+                self.assertLess(float(np.ptp(vertices[:, 1])), 0.001)
+        with Image.open(self.bake / "hydrology.png") as image:
+            mask = np.asarray(image)
+        self.assertEqual(mask.shape[:2], self.heights.shape)
+        self.assertGreater((mask[:, :, 0] > 45).sum(), 500)
+        self.assertGreater((mask[:, :, 1] > 12).sum(), 100)
+        self.assertGreater(sum(item[0] == "tuft" for item in self.world["props"]), 100)
+
     def test_review_layers(self):
         for name in ("height", "topography", "roads", "sectors", "buildings", "vegetation", "collision-navigation"):
             with Image.open(self.bake / "maps" / (name + ".png")) as image:

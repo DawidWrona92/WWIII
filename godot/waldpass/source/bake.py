@@ -11,10 +11,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from access import author_access, front_layout
+from hydrology import profile, save_masks
 from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
                      heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
 
 SETTLEMENT = Path(__file__).with_name("settlement.json")
+WATERSHEDS = Path(__file__).with_name("watersheds.json")
 
 
 def write_json(path, value):
@@ -131,7 +133,7 @@ def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
     mask.save(out / "terrain-mask.png")
 
 
-def placement_points(contract, layout, heights, routes, settlement, buildings):
+def placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground):
     rng = np.random.default_rng(layout["seed"])
     cell = layout["cellM"]
     width, length = (contract["dimensions"][key] for key in ("widthM", "heightM"))
@@ -139,12 +141,14 @@ def placement_points(contract, layout, heights, routes, settlement, buildings):
     x = x.ravel() + rng.uniform(-4.1, 4.1, x.size)
     z = z.ravel() + rng.uniform(-4.1, 4.1, z.size)
     y = sample(heights, x, z, cell)
-    dz, dx = np.gradient(heights, cell)
+    original_y = sample(original_ground, x, z, cell)
+    dz, dx = np.gradient(original_ground, cell)
     steepness = np.hypot(sample(dx, x, z, cell), sample(dz, x, z, cell))
     stands = forest_cover(x, z, layout)
     drainage = 0.69 + 0.29 * np.sin(x / 92 + z / 85) ** 2
     distance = min_road_distance(x, z, routes)
     allowed = distance > 7
+    submerged = sample(water_depth, x, z, cell) > 0.04
     for site in contract["sites"]:
         radius = 30 if site["landingEligible"] else 13
         allowed &= np.hypot(x - site["x"], z - site["y"]) > radius
@@ -158,12 +162,12 @@ def placement_points(contract, layout, heights, routes, settlement, buildings):
                 abs(z - feature["center"][1]) > feature["size"][1] / 2 + 5)
     age = rng.beta(3.1, 2.2, x.size)
     tree = allowed & (steepness < 0.72) & (rng.random(x.size) < stands * drainage)
-    rock = allowed & ~tree & (steepness > 0.44) & (rng.random(x.size) < 0.055 + 0.075 * (y > 890))
+    rock = allowed & ~tree & (steepness > 0.44) & (rng.random(x.size) < 0.055 + 0.075 * (original_y > 890))
     shrub = allowed & ~tree & ~rock & (rng.random(x.size) < 0.16 * stands + 0.012)
     entries = []
     for index in np.flatnonzero(tree | rock | shrub):
         if tree[index]:
-            broad = y[index] < 835 and rng.random() < 0.25
+            broad = original_y[index] < 835 and rng.random() < 0.25
             kind = f"tree{int(rng.integers(6, 8) if broad else rng.integers(0, 6))}"
             height = 0.28 + age[index] * 1.12
         elif rock[index]:
@@ -172,20 +176,43 @@ def placement_points(contract, layout, heights, routes, settlement, buildings):
         else:
             kind = f"understory{rng.integers(0, 2)}"
             height = float(rng.uniform(0.62, 1.6))
-        entries.append([kind, round(x[index], 3), round(y[index] - 0.1, 3), round(z[index], 3),
-                        round(float(rng.uniform(0, 360)), 2), round(height, 3)])
+        yaw = round(float(rng.uniform(0, 360)), 2)
+        if not submerged[index]:
+            entries.append([kind, round(x[index], 3), round(y[index] - 0.1, 3), round(z[index], 3), yaw, round(height, 3)])
     for feature in settlement["properties"]:
         if feature["type"] != "orchard":
             continue
         cx, cz = feature["center"]
-        width, depth = feature["size"]
-        for a in np.arange(cx - width / 2 + 5, cx + width / 2, 8.5):
+        orchard_width, depth = feature["size"]
+        for a in np.arange(cx - orchard_width / 2 + 5, cx + orchard_width / 2, 8.5):
             for b in np.arange(cz - depth / 2 + 4, cz + depth / 2, 8.5):
                 yaw = float(rng.uniform(0, 360))
                 if min_road_distance(np.array([a]), np.array([b]), routes)[0] < 4.0:
                     continue
                 entries.append(["tree7", round(a, 2), round(float(sample(heights, a, b, cell)), 3),
                                 round(b, 2), round(yaw, 2), round(float(rng.uniform(0.22, 0.38)), 3)])
+    # Local understory in wet and semi-open margins. Spacing is a clustered
+    # secondary layer independent of the mature tree lattice.
+    rng = np.random.default_rng(layout["seed"] + 82)
+    banks = np.argwhere((wetness > 0.20) & (wetness < 0.85) & (water_depth < 0.022))
+    selected = banks[rng.choice(len(banks), size=min(325, len(banks)), replace=False)]
+    sampled_xz = selected[:, ::-1] * cell + rng.uniform(-0.88, 0.88, selected.shape)
+    valid = min_road_distance(sampled_xz[:, 0], sampled_xz[:, 1], routes) >= 10
+    for (a, b), clear in zip(sampled_xz, valid):
+        if not clear or not (0 < a < width and 0 < b < length):
+            continue
+        if any(np.hypot(a - tree["at"][0], b - tree["at"][2]) < 8 for tree in buildings):
+            continue
+        kind = "tuft" if rng.random() < 0.79 else "understory1"
+        entries.append([kind, round(a, 2), round(float(sample(heights, a, b, cell)), 3),
+                        round(b, 2), round(float(rng.uniform(0, 360)), 2), round(float(rng.uniform(0.58, 1.23)), 3)])
+    for band in watersheds["rockBands"]:
+        for index, (a, b) in enumerate(np.linspace(band["from"], band["to"], band["axes"])):
+            if min_road_distance(np.array(a), np.array(b), routes) < 16:
+                continue
+            kind = "outcrop" if index % 3 != 1 else "scree0"
+            entries.append([kind, round(a, 3), round(float(sample(heights, a, b, cell)) - 0.34, 3),
+                            round(b, 3), band["yaw"] + index * 2, 0.74 + 0.22 * np.sin(index * 2.3)])
     for kind, a, b, yaw in settlement["props"]:
         entries.append([kind, a, round(float(sample(heights, a, b, cell)), 3), b, yaw, 1])
     return entries
@@ -207,7 +234,7 @@ def overlay_placements(overview, out, cell, buildings, placements):
     image = Image.open(out / "forest-stands.png").convert("RGB")
     draw = ImageDraw.Draw(image)
     for kind, x, _, z, _, _ in placements:
-        if kind.startswith(("tree", "understory")):
+        if kind.startswith(("tree", "understory")) or kind == "tuft":
             draw.point((int(x / cell), int(z / cell)), fill="#b5c77a" if kind.startswith("tree") else "#76945e")
     image.save(out / "vegetation.png")
     image = Image.open(out / "navigation-grade.png").convert("RGB")
@@ -287,6 +314,7 @@ def main():
     models, maps = out / "models", out / "maps"
     manifest_path = out / "world.json"
     settlement = json.loads(SETTLEMENT.read_text())
+    watersheds = json.loads(WATERSHEDS.read_text())
     if args.vegetation_only or args.props_only:
         world = json.loads(manifest_path.read_text())
         if args.vegetation_only:
@@ -302,6 +330,14 @@ def main():
     heights, roads = grade_terrain(contract, layout, routes)
     buildings = prepare_settlement(heights, contract, layout, routes, settlement)
     grade_aprons(heights, contract, layout, routes, buildings)
+    x, z = grid(contract, layout["cellM"])
+    clearance = 1 - roads.copy()
+    for site in contract["sites"]:
+        clearance *= smoothstep((np.hypot(x - site["x"], z - site["y"]) - 24) / 18)
+    original_ground = heights.copy()
+    water, wetness, water_depth = profile(
+        watersheds, heights, x, z, lambda a, b: sample(heights, a, b, layout["cellM"]), clearance)
+    save_masks(out / "hydrology.png", wetness, water_depth)
     heightmap_png(heights, layout["heightEncodingM"], maps / "height.png")
     # Use the Kuźnia 16-bit decoder so the review image and the scene reproduce the same heights.
     heights = read_heightmap(maps / "height.png", *layout["heightEncodingM"])
@@ -311,7 +347,7 @@ def main():
     author_access(buildings, routes, settlement, lambda x, z: sample(heights, x, z, layout["cellM"]))
     terrain_mask(out, contract, layout, routes, forest, settlement, buildings)
     map_layers(maps, contract, layout, heights, routes, forest, roads)
-    placements = placement_points(contract, layout, heights, routes, settlement, buildings)
+    placements = placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground)
     overlay_placements(maps / "roads.png", maps, layout["cellM"], buildings, placements)
     if args.terrain_only:
         library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
@@ -322,7 +358,7 @@ def main():
         "props": placements, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
         "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
-        "heightEncodingM": layout["heightEncodingM"],
+        "heightEncodingM": layout["heightEncodingM"], "water": water,
     })
     print(f"Waldpass: {len(buildings)} buildings, {len(placements)} instances, "
           f"{len(routes)} routes, {len(library)} assets. Bake: {time.monotonic() - start:.1f} s")

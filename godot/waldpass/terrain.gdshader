@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
+uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic;
@@ -66,9 +67,13 @@ void fragment() {
 		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.91, 0.81, 0.67);
 		ground = mix(ground, dirt_col, mask.g);
 		ground = mix(ground, road_col, mask.r);
-		ground *= mix(0.82, 1.15, variation(xz / 84.0));
+		float wet = texture(hydrology, xz / extent).r;
+		float mud = wet * smoothstep(0.22, 0.92, wet) * (1.0 - mask.r);
+		ground = mix(ground, soil_col * vec3(0.57, 0.60, 0.49), mud * 0.75);
+		ground *= mix(0.82, 1.15, variation(xz / 84.0)) * (1.0 - wet * 0.23);
 		ALBEDO = ground;
-		ROUGHNESS = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
+		float roughness = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
+		ROUGHNESS = mix(roughness, 0.58, wet * 0.71);
 		vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
 		detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
 		detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);

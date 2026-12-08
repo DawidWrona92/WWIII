@@ -5,6 +5,7 @@ const BAKE := "res://baked/"
 const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
+const WATER := preload("res://water.gdshader")
 const IMPOSTOR := preload("res://tree_impostor.gdshader")
 const TREE_LOD_M := 106.0
 const PROP_COLLISIONS := {
@@ -58,6 +59,8 @@ func _ready() -> void:
 	route_network = ROUTES.new(manifest)
 	_build_lighting(args.has("--neutral"))
 	_build_ground(args.has("--neutral"))
+	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
+		_build_water()
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
 		return
@@ -129,6 +132,8 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 	mat.set_shader_parameter("neutral", neutral)
 	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 	mat.set_shader_parameter("land_use", _texture(BAKE + "terrain-mask.png"))
+	if FileAccess.file_exists(BAKE + "hydrology.png"):
+		mat.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
 		mat.set_shader_parameter(name, _texture("res://materials/" + name + "-color.jpg"))
 	for name in ["meadow", "rock", "asphalt", "gravel"]:
@@ -157,6 +162,31 @@ func _build_ground(neutral: bool) -> void:
 			chunk.add_child(instance)
 			instance.create_trimesh_collision()
 			counters.terrainChunks += 1
+
+
+func _build_water() -> void:
+	var features: Array = manifest.get("water", [])
+	if features.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = "Watercourses"
+	add_child(root)
+	var material := ShaderMaterial.new()
+	material.shader = WATER
+	material.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
+	material.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
+	for feature: Dictionary in features:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_material(material)
+		for point: Array in feature.mesh:
+			surface.set_normal(Vector3.UP)
+			surface.add_vertex(_as_vector(point))
+		var water := MeshInstance3D.new()
+		water.name = feature.name
+		water.mesh = surface.commit()
+		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(water)
 
 
 func _import_asset(file: String) -> Node3D:
@@ -303,6 +333,8 @@ func _add_threshold(node: Node3D, building: Dictionary) -> void:
 
 
 func _far_distance(key: String) -> float:
+	if key == "tuft":
+		return 135.0
 	if key.begins_with("understory"):
 		return 560.0
 	if key.begins_with("scree"):
@@ -497,7 +529,9 @@ func _preset(index: int) -> void:
 		[Vector2(1594, 985), 110.0, 0.27, 0.30],
 		[Vector2(1610, 332), 540.0, 0.68, 0.52],
 		[Vector2(2353, 1463), 166.0, 0.24, 0.47],
-		[Vector2(1520, 1705), 260.0, 1.21, 0.43]
+		[Vector2(1520, 1705), 260.0, 1.21, 0.43],
+		[Vector2(3148, 930), 148.0, 0.77, 0.56],
+		[Vector2(1440, 1790), 86.0, -0.65, 1.33]
 	]
 	var view: Array = views[index]
 	focus = Vector3(view[0].x, terrain.height_at(view[0].x, view[0].y) + 5.0, view[0].y)
@@ -514,7 +548,7 @@ func _capture_all(output: String, selection: String) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(output)
 	var reports: Array = []
-	var views := ["overview", "rts", "village", "ridge", "depot", "forest"]
+	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond"]
 	var filters := selection.split(",", false)
 	for filter in filters:
 		if not views.has(filter):
