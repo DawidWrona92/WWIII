@@ -1,0 +1,30 @@
+{
+  "seed": 198509,
+  "cellM": 4,
+  "chunkCells": 50,
+  "heightEncodingM": [550, 1080],
+  "routeBendsM": [
+    [-33, 54], [18, -38], [22, -9], [76, 82], [42, 18],
+    [33, 92], [-70, -92], [15, 58], [-47, 42], [31, -32],
+    [-45, 28], [0, -38], [28, 67], [-15, 35]
+  ],
+  "surfaces": {
+    "road": {"widthM": 6.4, "gradeShoulderM": 35, "mapColor": "#474b49"},
+    "dirt": {"widthM": 4.2, "gradeShoulderM": 29, "mapColor": "#9c8363"},
+    "mountain_trail": {"widthM": 1.65, "gradeShoulderM": 16, "mapColor": "#b2a183"}
+  },
+  "forestStands": [
+    {"name": "Waldpasser Forst", "center": [1510, 1660], "radius": [590, 330], "density": 0.87, "rotation": -12},
+    {"name": "Riedhang", "center": [1060, 1810], "radius": [620, 250], "density": 0.81, "rotation": 10},
+    {"name": "Oberer Kalkwald", "center": [1290, 440], "radius": [490, 170], "density": 0.82, "rotation": -28},
+    {"name": "Falkenleiten", "center": [2200, 240], "radius": [640, 210], "density": 0.80, "rotation": 8},
+    {"name": "Scheibenbachwald", "center": [2740, 1880], "radius": [490, 300], "density": 0.91, "rotation": -20},
+    {"name": "Buchenrain", "center": [440, 640], "radius": [350, 240], "density": 0.73, "rotation": 20},
+    {"name": "Sattelwald", "center": [2010, 760], "radius": [270, 165], "density": 0.67, "rotation": -22}
+  ],
+  "clearings": [
+    {"center": [1510, 1675], "radius": 34},
+    {"center": [1740, 1615], "radius": 47},
+    {"center": [1360, 1830], "radius": 61}
+  ]
+}

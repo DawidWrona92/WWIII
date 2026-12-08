@@ -10,3 +10,8 @@ npm-debug.log*
 # OS / editor artifacts
 .DS_Store
 Thumbs.db
+
+# Waldpass Godot import and regenerated map
+/godot/waldpass/.godot/
+/godot/waldpass/baked/
+/godot/waldpass/source/__pycache__/
