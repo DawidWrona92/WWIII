@@ -48,6 +48,20 @@ godot --path godot/waldpass -- --tour /tmp/ulica --tour-views przystanek,ulica,d
 godot --path godot/waldpass -- --capture /tmp/granice --views east_edge,east_close,west_edge,south_edge,max_zoom
 ```
 
+### Taktyczne dopracowanie Waldpass
+
+- [Iteracja I — osłony i ukrycie](reviews/11-oslony-i-ukrycie.md)
+- [Iteracja II — sieć i podłoże](reviews/12-siec-i-podloze.md)
+- [Iteracja III — skrzyżowania i tereny przejściowe](reviews/13-spojnosc-srodowiska.md)
+- [Iteracja IV — walidacja taktyczna](reviews/14-walidacja-taktyczna.md)
+
+`--tactical-only` odświeża osłony, roślinność i modele na gotowym wypieku. Do porównań sceny służy `--no-tactical`. **G** w spacerze przełącza odczyt podłoża, roślinności i osłony wskazywanej wzrokiem.
+
+```bash
+python godot/waldpass/tests/audit_tactical.py --out /tmp/waldpass-mapy
+node simulation/engine/cli.js --map waldpass --mode extraction --seed 42 --us airmobile --vdv mechanized --swap
+```
+
 ## Materiały produkcyjne
 
 - [layout.json](source/layout.json) zawiera przebiegi tras, parametry rzeźby i płaty lasu. [settlement.json](source/settlement.json) zawiera działki, dojazdy, pola, rekwizyty i wymiary typów zabudowy.

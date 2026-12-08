@@ -99,4 +99,34 @@ test('Both sides can enter leafy local positions on foot after a start swap', ()
   }
 });
 
+test('Waldpass local woodland anchors use the existing cover and detection models', () => {
+  const { detectionRangeM, hasLos, terrainCoverPct } = require('../engine/terrain_los');
+  const sites = new Map(waldpass.sites.map(s => [s.id,s]));
+  const woods = sites.get('wp-sattel-hedge');
+  const open = sites.get('wp-riedweg-edge');
+  assert.equal(woods.cover, sites.get('wp-south-forest').cover);
+  assert.equal(woods.concealment, sites.get('wp-south-forest').concealment);
+  assert(terrainCoverPct(woods.cover) < terrainCoverPct(open.cover));
+  const observer = { elevationM: woods.elevationM };
+  const sameGrade = { ...open, elevationM: woods.elevationM };
+  assert(detectionRangeM(observer,{visionM:700},woods,{}) <
+         detectionRangeM(observer,{visionM:700},sameGrade,{}));
+  const a = {x:woods.x-290,y:woods.y,elevationM:woods.elevationM};
+  const b = {x:woods.x+290,y:woods.y,elevationM:woods.elevationM};
+  assert(!hasLos(waldpass,a,b));
+  assert(hasLos(waldpass,a,b,[],{observerAir:true}));
+});
+
+test('US and VDV vehicles both reach the forestry siding in Extraction', () => {
+  const { MatchEngine } = require('../engine/match_engine');
+  for (const side of ['US','VDV']) {
+    const match = new MatchEngine({map:waldpass, mode:'extraction', recordReplay:false});
+    const vehicle = match.observe(side).ownUnits.find(unit => unit.kind === 'vehicle');
+    const [order] = match.submitOrders(side,[{type:'move',unitId:vehicle.id,targetSite:'wp-holzplatz'}]);
+    assert(order.ok, JSON.stringify(order));
+    for (let i=0;i<130;i++) match.step();
+    assert.equal(match.observe(side).ownUnits.find(unit => unit.id === vehicle.id).site,'wp-holzplatz');
+  }
+});
+
 console.log('RESULT ' + n + '/' + n);

@@ -15,6 +15,7 @@ const {
   hasLos,
   detectionRangeM,
   terrainSpeedMps,
+  terrainCoverPct,
   shortestPathSites,
   routeBetween,
   routeCourse,
@@ -834,7 +835,7 @@ class MatchEngine {
             ? 75 + Math.floor((25 * Math.min(expEntry?.assigned || 1, 10)) / 6)
             : 100;
         const effPower = Math.max(1, Math.floor((best.power * headcountPct) / 100));
-        const coverFactor = Math.max(30, 100 - Math.floor(cover * 0.6));
+        const coverFactor = terrainCoverPct(cover);
         const hitBps = Math.max(800, Math.min(8500, Math.floor((effPower * coverFactor * (100 + elevBonus + tierBonus)) / 100)));
 
         if (!this.prng.chanceBps(hitBps)) continue;

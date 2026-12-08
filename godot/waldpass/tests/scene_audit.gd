@@ -195,6 +195,9 @@ static func run(scene: Node3D, report_path: String) -> void:
 		if surroundings.maximum_seam_error > 0.007 or exterior_colliders > 0 or surroundings.render_tiles == 0:
 			checks.errors.append("Exterior mesh broke the visual seam or added collision outside the play area")
 
+	if scene.manifest.has("tactical") and not OS.get_cmdline_user_args().has("--no-tactical"):
+		checks["tacticalEnvironment"] = _check_tactical(scene, space, checks.errors)
+
 	checks["world"] = scene.counters
 	checks["passed"] = checks.errors.is_empty()
 	var report := JSON.stringify(checks, "\t")
@@ -212,3 +215,42 @@ static func run(scene: Node3D, report_path: String) -> void:
 static func _vertical_ray(space: PhysicsDirectSpaceState3D, point: Vector3, mask: int) -> Dictionary:
 	return space.intersect_ray(PhysicsRayQueryParameters3D.create(
 		point + Vector3.UP * 120, point - Vector3.UP * 120, mask))
+
+
+static func _check_tactical(scene: Node3D, space: PhysicsDirectSpaceState3D, errors: Array) -> Dictionary:
+	var concealment_clear := 0
+	var cover_found := {}
+	for row: Array in scene.manifest.tactical.props:
+		var key: String = row[0]
+		var point := Vector3(row[1], row[2] + 0.9, row[3])
+		if key in ["reed_tall", "bramble", "sapling"] and concealment_clear < 20:
+			if not scene.environment_query.vegetation_at(point).is_empty() and _vertical_ray(space,point,2).is_empty():
+				concealment_clear += 1
+		if key in ["concrete_kerb", "fallenwood"] and not cover_found.has(key):
+			var probe: Dictionary = scene.environment_query.obstruction(space, point + Vector3.UP * 1.7, point - Vector3.UP * 1.4)
+			var expected := "physical" if key == "concrete_kerb" else "partial"
+			if probe.get("class", "") == key and probe.get("cover", "") == expected:
+				cover_found[key] = expected
+	if concealment_clear < 20 or cover_found.size() != 2:
+		errors.append("Tactical foliage, solid cover or partial cover did not match scene affordances")
+	var junction_angles := {}
+	for home in ["US:HOME", "VDV:HOME"]:
+		var tangents: Array[Vector2] = []
+		var through := Vector2.ZERO
+		for route: Dictionary in scene.manifest.routes:
+			if route.has("via") or home not in [route.from,route.to]:
+				continue
+			var start: Array = route.points[0 if route.from == home else -1]
+			var next: Array = route.points[1 if route.from == home else -2]
+			var bearing := Vector2(next[0]-start[0],next[2]-start[2]).normalized()
+			if "wp-pass-village" in [route.from,route.to]:
+				through = bearing
+			else:
+				tangents.append(bearing)
+		var angles := []
+		for bearing in tangents:
+			angles.append(rad_to_deg(acos(clampf(absf(through.dot(bearing)),0.0,1.0))))
+		junction_angles[home] = angles
+		if angles.size() != 2 or angles.any(func(angle): return angle < 75.0):
+			errors.append("Expected transverse branches at " + home)
+	return {"walkableConcealmentSamples":concealment_clear, "cover":cover_found, "junctionAnglesDeg":junction_angles}

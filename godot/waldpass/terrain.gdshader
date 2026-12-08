@@ -150,7 +150,8 @@ void fragment() {
 		}
 		ALBEDO = ground;
 		float roughness = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
-		ROUGHNESS = mix(roughness, 0.58, wet * 0.71);
+		ROUGHNESS = mix(max(roughness, 0.86 - mask.r * 0.17), 0.64, wet * 0.61);
+		SPECULAR = mix(0.12 + mask.r * 0.07, 0.24, wet * 0.58);
 		vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
 		detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
 		detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);

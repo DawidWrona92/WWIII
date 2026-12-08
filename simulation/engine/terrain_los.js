@@ -116,6 +116,10 @@ function routeBetween(map, a, b) {
   return map.routes.find(e => (e.from === a && e.to === b) || (e.from === b && e.to === a)) || null;
 }
 
+function terrainCoverPct(cover) {
+  return Math.max(30, 100 - Math.floor(cover * 0.6));
+}
+
 function routeCourse(route, from, to) {
   const waypoints = route.via ?? [];
   const intermediates = route.from === from.id ? waypoints : [...waypoints].reverse();
@@ -143,6 +147,7 @@ module.exports = {
   hasLos,
   detectionRangeM,
   terrainSpeedMps,
+  terrainCoverPct,
   shortestPathSites,
   routeBetween,
   routeCourse,

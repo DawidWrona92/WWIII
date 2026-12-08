@@ -594,8 +594,12 @@ func _process(delta: float) -> void:
 		var ground: Dictionary = environment_query.ground_at(current.x, current.z)
 		var sample_point := Vector3(current.x, ground.get("heightM", current.y) + 1.0, current.z)
 		var screened: bool = not environment_query.vegetation_at(sample_point).is_empty()
-		tactical_readout.text = "%s   ·   %s" % [ground.get("surface", ""),
-			"ukrycie roślinne" if screened else "otwarta przestrzeń"]
+		var probe: Dictionary = environment_query.obstruction(get_world_3d().direct_space_state,
+			camera.global_position, camera.global_position - camera.global_basis.z * 36.0)
+		var protection: String = probe.get("cover", "none")
+		var description := {"physical":"osłona fizyczna","partial":"osłona częściowa","none":"brak osłony"}
+		tactical_readout.text = "%s   ·   %s   ·   %s" % [ground.get("surface", ""),
+			"ukrycie roślinne" if screened else "otwarta przestrzeń", description[protection]]
 	if inspector.active:
 		return
 	var movement := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -609,6 +613,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if camera == null or view_name == null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_G:
+			survey_enabled = not survey_enabled
+			if ground_material != null:
+				ground_material.set_shader_parameter("survey", survey_enabled and not inspector.active)
+			return
 		if event.physical_keycode == KEY_T and not observation.points.is_empty():
 			observation_index = (observation_index + 1) % observation.points.size()
 			var marker: Marker3D = observation.points[observation_index]
@@ -616,12 +625,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			var target: Vector2 = marker.get_meta("target")
 			var facing := atan2(p.x - target.x, p.z - target.y)
 			inspector.enter(camera, terrain, Vector2(p.x, p.z), facing, p.y - 1.68)
+			if ground_material != null:
+				ground_material.set_shader_parameter("survey", false)
 			return
 		if event.physical_keycode == KEY_F or (inspector.active and event.physical_keycode == KEY_ESCAPE):
 			if inspector.active:
 				focus = Vector3(inspector.position.x, 0, inspector.position.z)
 				focus.y = terrain.height_at(focus.x, focus.z)
 				inspector.leave()
+				if ground_material != null:
+					ground_material.set_shader_parameter("survey", survey_enabled)
 				_update_camera()
 			else:
 				var entry: Vector3 = focus
@@ -629,6 +642,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 					entry = Vector3(1611, terrain.height_at(1611, 1004), 1004)
 				inspector.enter(camera, terrain, Vector2(entry.x, entry.z), heading)
+				if ground_material != null:
+					ground_material.set_shader_parameter("survey", false)
 			return
 	if inspector.active:
 		if event is InputEventMouseMotion:
@@ -657,9 +672,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_mode("extraction" if current_mode == "conquer" else "conquer")
 		elif event.physical_keycode == KEY_O:
 			overlay.visible = not overlay.visible
-		elif event.physical_keycode == KEY_G and ground_material != null:
-			survey_enabled = not survey_enabled
-			ground_material.set_shader_parameter("survey", survey_enabled)
 		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
 			_preset(event.physical_keycode - KEY_1)
 
