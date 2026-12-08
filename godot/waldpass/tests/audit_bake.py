@@ -75,6 +75,8 @@ class BakeAudit(unittest.TestCase):
                     magic, version, byte_length = struct.unpack("<4sII", model.read(12))
                 self.assertEqual((magic, version, byte_length), (b"glTF", 2, path.stat().st_size), filename)
         required = {building["asset"] for building in self.world["buildings"]} | {prop[0] for prop in self.world["props"]}
+        for group in self.world.get("dressing", {}).values():
+            required.update(row[0] for row in group["props"])
         self.assertEqual(set(self.world["assets"]), required)
         library = PROJECT / "materials"
         for record in json.loads((library / "sources.json").read_text()).values():

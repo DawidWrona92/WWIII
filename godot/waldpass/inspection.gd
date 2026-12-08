@@ -112,6 +112,11 @@ static func capture_tour(scene: Node3D, output: String, focus_only: bool, select
 				"target": target - front * 8 + front.cross(Vector3.UP) * 2.5})
 			break
 
+		for group: Dictionary in scene.manifest.get("dressing", {}).values():
+			for spot: Array in group.get("cases", []):
+				checkpoints.append({"file": spot[0], "name": spot[1], "x": spot[2], "z": spot[3],
+					"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + EYE_M * 0.72, spot[5])})
+
 	for spot in [
 		["plac", "Plac przy kościele", 1611, 1004, 1617, 971],
 		["las", "Wnętrze lasu", 1470, 1786, 1440, 1790],

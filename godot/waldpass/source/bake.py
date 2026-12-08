@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 
 from access import author_access, front_layout
 from character import paving_repairs
+from dressing import assemble, export_dressing
 from hydrology import profile, save_masks
 from roadside import roadside_instances, ROAD_FURNITURE
 from surfaces import surface_layers
@@ -345,6 +346,7 @@ def main():
     scope.add_argument("--vegetation-only", action="store_true", help="Refresh vegetation models in an existing bake")
     scope.add_argument("--facades-only", action="store_true", help="Refresh authored facade variants in an existing bake")
     scope.add_argument("--props-only", action="store_true", help="Refresh settlement props in an existing bake")
+    scope.add_argument("--dressing-only", action="store_true", help="Refresh world dressing on an existing terrain bake")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -359,9 +361,13 @@ def main():
     watersheds = json.loads(WATERSHEDS.read_text())
     character = json.loads(CHARACTER.read_text())
     lookouts = json.loads(Path(__file__).with_name("lookouts.json").read_text())
-    if args.vegetation_only or args.props_only or args.facades_only:
+    if args.dressing_only or args.vegetation_only or args.props_only or args.facades_only:
         world = json.loads(manifest_path.read_text())
-        if args.facades_only:
+        if args.dressing_only:
+            heights = np.fromfile(out / "heights.f32", "<f4").reshape(world["rows"], world["columns"])
+            world["dressing"], world["dressingBoxes"] = assemble(world, lambda x, z: sample(heights, x, z, world["cell"]))
+            export_dressing(models, world)
+        elif args.facades_only:
             _, layout = load_inputs()
             tasks = building_tasks(models, world["buildings"], settlement, character["facades"], layout["seed"], changed_only=True)
             world["assets"].update(export_buildings(tasks, args.jobs))
@@ -415,14 +421,18 @@ def main():
         library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
     else:
         library = export_models(models, buildings, settlement, placements, layout, character, args.jobs)
-    write_json(manifest_path, {
+    world = {
         "schema": 1, "map": contract, "routes": routes, "buildings": buildings,
         "props": placements, "lookouts": lookouts, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
         "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
         "heightEncodingM": layout["heightEncodingM"], "water": water, "surfaceCatalog": surface_catalog,
         "propertyLanes": lanes,
-    })
+    }
+    world["dressing"], world["dressingBoxes"] = assemble(world, lambda x, z: sample(heights, x, z, world["cell"]))
+    if not args.terrain_only:
+        export_dressing(models, world)
+    write_json(manifest_path, world)
     print(f"Waldpass: {len(buildings)} buildings, {len(placements)} instances, "
           f"{len(routes)} routes, {len(library)} assets. Bake: {time.monotonic() - start:.1f} s")
 

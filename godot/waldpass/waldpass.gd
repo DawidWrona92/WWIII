@@ -6,6 +6,7 @@ const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
 const FACADE_MATERIALS := preload("res://facade_materials.gd")
+const DRESSING := preload("res://dressing.gd")
 const OBSERVATION := preload("res://observation.gd")
 const INSPECTION := preload("res://inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://environment_query.gd")
@@ -23,6 +24,7 @@ const PROP_COLLISIONS := {
 }
 
 var manifest: Dictionary
+var dressing_groups: Array
 var terrain: RefCounted
 var environment_query: RefCounted
 var ground_material: ShaderMaterial
@@ -68,6 +70,11 @@ func _ready() -> void:
 		return
 
 	var args := OS.get_cmdline_user_args()
+	var dressing_limit := 3
+	if args.has("--dressing-through"):
+		dressing_limit = clampi(int(_argument(args, "--dressing-through")), 0, 3)
+	dressing_groups = DRESSING.select(manifest, dressing_limit)
+	manifest.props = DRESSING.props(manifest.props, dressing_groups)
 	terrain = TERRAIN_MESH.new(manifest, heights)
 	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, BAKE)
 	survey_enabled = args.has("--survey")
@@ -79,6 +86,8 @@ func _ready() -> void:
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
 		return
+	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
+		DRESSING.build(self, terrain, dressing_groups)
 	observation = OBSERVATION.new()
 	observation.name = "ObservationStructures"
 	add_child(observation)
@@ -338,9 +347,11 @@ func _build_props(neutral: bool) -> bool:
 					var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
 					obstruction.size = extent * factor
 					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4], "rock")
-				elif PROP_COLLISIONS.has(key):
+				elif PROP_COLLISIONS.has(key) or manifest.get("dressingBoxes", {}).has(key):
 					var obstruction := BoxShape3D.new()
-					obstruction.size = PROP_COLLISIONS[key]
+					obstruction.size = PROP_COLLISIONS.get(key, Vector3.ZERO)
+					if obstruction.size.is_zero_approx():
+						obstruction.size = _as_vector(manifest.dressingBoxes[key])
 					var shape_node := _add_shape(obstacles, obstruction,
 						origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
 					if key == "logs":
@@ -379,6 +390,10 @@ func _add_threshold(node: Node3D, building: Dictionary) -> void:
 
 
 func _far_distance(key: String) -> float:
+	if key.begins_with("vehicle__"):
+		return 1050.0
+	if not PROP_COLLISIONS.has(key) and manifest.get("dressingBoxes", {}).has(key):
+		return 440.0
 	if key == "tuft":
 		return 135.0
 	if key.begins_with("understory"):
