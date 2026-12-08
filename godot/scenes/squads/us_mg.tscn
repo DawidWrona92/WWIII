@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_mg.glb" id="2_us_mg"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_mg_asst.glb" id="3_us_mg_asst"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_sl.glb" id="4_us_sl"]
+
+[node name="us_mg" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "us_mg"
+faction = "USA"
+squad_label = "US M60 Machine Gun Team"
+headcount = 3
+squad_abilities = PackedStringArray("ogien_zaporowy_m60", "rozstawienie_dwonogu", "przygwozdzenie_piechoty")
+
+[node name="Member_0_M60_Gunner" parent="." instance=ExtResource("2_us_mg")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 0.000, 0.000, 0.550)
+metadata/slot_index = 0
+metadata/role_pl = "Celowniczy M60"
+metadata/role_en = "M60 Gunner"
+metadata/weapon = "m60"
+metadata/abilities = PackedStringArray("ogien_zaporowy_m60", "rozstawienie_dwonogu")
+
+[node name="Member_1_Assistant_Gunner" parent="." instance=ExtResource("3_us_mg_asst")]
+transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -1.150, 0.000, -0.100)
+metadata/slot_index = 1
+metadata/role_pl = "Amunicyjny M60 (pasy 7.62 mm)"
+metadata/role_en = "Assistant Gunner"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("podawanie_tasm_762", "wymiana_lufy")
+
+[node name="Member_2_Team_Leader" parent="." instance=ExtResource("4_us_sl")]
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 1.180, 0.000, -0.350)
+metadata/slot_index = 2
+metadata/role_pl = "Dowódca / obserwator"
+metadata/role_en = "Team Leader"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("korygowanie_ognia")

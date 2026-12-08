@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/vdv_sniper.glb" id="2_vdv_sniper"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_spotter.glb" id="3_vdv_spotter"]
+
+[node name="vdv_sniper" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "vdv_sniper"
+faction = "USSR"
+squad_label = "VDV SVD Sniper Team"
+headcount = 2
+squad_abilities = PackedStringArray("strzal_precyzyjny", "zwiad_optyczny_daleki", "maskowanie_terenowe")
+
+[node name="Member_0_Sniper" parent="." instance=ExtResource("2_vdv_sniper")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -0.620, 0.000, 0.350)
+metadata/slot_index = 0
+metadata/role_pl = "Strzelec wyborowy SWD"
+metadata/role_en = "Sniper"
+metadata/weapon = "svd"
+metadata/abilities = PackedStringArray("strzal_precyzyjny", "maskowanie_terenowe")
+
+[node name="Member_1_Spotter" parent="." instance=ExtResource("3_vdv_spotter")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 0.680, 0.000, -0.250)
+metadata/slot_index = 1
+metadata/role_pl = "Obserwator (KZS + adidasy)"
+metadata/role_en = "Spotter"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("lornetka_rozpoznanie", "oznaczanie_celow")
