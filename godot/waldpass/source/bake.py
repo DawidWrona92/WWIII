@@ -85,13 +85,15 @@ def terrain_mask(out, contract, layout, routes, forests, settlement):
     size = width + 1, length + 1
     mask = Image.new("RGB", size)
     draw = ImageDraw.Draw(mask)
+    for meadow in settlement["meadows"]:
+        draw.polygon([tuple(vertex) for vertex in meadow["outline"]], fill=(0, 0, meadow["tone"]))
     for feature in settlement["properties"]:
         if feature["type"] == "lane":
             draw.line([tuple(p) for p in feature["points"]], fill=(0, 210, 0), width=round(feature["width"]), joint="curve")
         elif feature["type"] in ("yard", "field", "orchard"):
             x, z = feature["center"]
             w, l = feature["size"]
-            color = (0, 145, 0) if feature["type"] == "yard" else (0, 0, 120)
+            color = (0, 145, 0) if feature["type"] == "yard" else (0, 0, 92)
             draw.rectangle((x - w / 2, z - l / 2, x + w / 2, z + l / 2), fill=color)
     for route in reversed(routes):
         coords = [(p[0], p[2]) for p in route["points"]]

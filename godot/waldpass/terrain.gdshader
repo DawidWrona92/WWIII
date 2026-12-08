@@ -55,7 +55,11 @@ void fragment() {
 			texture(forest, xz / 3.15).rgb * vec3(0.49, 0.53, 0.36), distinct);
 		vec3 soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
 		vec3 ground = mix(grass_col, forest_col, mask.a * 0.78);
-		ground = mix(ground, soil_col, clamp(dry * 0.42 + mask.b, 0.0, 1.0));
+		ground = mix(ground, soil_col, dry * 0.24);
+		float meadow_mask = smoothstep(0.0, 0.12, mask.b);
+		float mowing = 0.019 * cos(diagonal.x * 2.15 + 0.48 * sin(diagonal.y * 0.17)) * distinct;
+		vec3 cultivated = mix(vec3(0.087, 0.121, 0.046), vec3(0.168, 0.172, 0.074), mask.b * 1.75);
+		ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.70);
 		vec3 rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
 		ground = mix(ground, rock_col, stone);
 		vec3 road_col = texture(asphalt, road_uv).rgb * mix(0.8, 1.05, detail);

@@ -18,6 +18,7 @@ var manifest: Dictionary
 var terrain: RefCounted
 var route_network: RefCounted
 var camera: Camera3D
+var landscape_environment: Environment
 var overlay: Node3D
 var overlay_labels: Dictionary
 var assets: Dictionary
@@ -100,6 +101,7 @@ func _build_lighting(neutral: bool) -> void:
 	env.fog_density = 0.00014
 	env.fog_sky_affect = 0.48
 	world.environment = env
+	landscape_environment = env
 	add_child(world)
 
 	var sun := DirectionalLight3D.new()
@@ -451,6 +453,7 @@ func _pan(move: Vector2) -> void:
 func _update_camera() -> void:
 	var offset := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, heading)
 	camera.position = focus + offset * distance
+	landscape_environment.fog_density = lerpf(0.00014, 0.000045, smoothstep(1200.0, 3000.0, distance))
 	camera.position.y = maxf(camera.position.y, terrain.height_at(camera.position.x, camera.position.z) + 2.6)
 	camera.look_at(focus, Vector3.UP)
 
