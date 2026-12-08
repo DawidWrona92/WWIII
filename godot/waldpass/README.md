@@ -15,6 +15,22 @@ godot --path godot/waldpass
 
 W środowisku WWIII z onboardingu można użyć `/workspace/.wwiii-tools/skills-venv/bin/python` i `/workspace/.wwiii-tools/godot/godot`. Interfejs podglądu obsługuje przesuwanie WASD lub środkowym przyciskiem, obrót prawym przyciskiem, zbliżenie rolką, zmianę nakładki trybu klawiszem M i widoki klawiszami 1–5.
 
+## Przegląd iteracji
+
+- [Osada i dojścia](reviews/01-osada.md)
+- [Krajobraz i hydrologia](reviews/02-krajobraz.md)
+- [Geometria i dane dla gry](reviews/03-funkcjonalnosc.md)
+- [Inspekcja końcowa](reviews/04-inspekcja.md)
+
+Klawisz **F** przełącza między spacerem na wysokości oczu a kamerą RTS. W trybie spaceru działają WASD i rozglądanie myszą, a Escape przywraca kamerę RTS. **G** pokazuje klasy podłoża w trybie RTS.
+
+```bash
+godot --path godot/waldpass -- --tour /tmp/waldpass-spacer
+godot --path godot/waldpass -- --survey --capture /tmp/waldpass-diagnoza --views overview,rts
+```
+
+Trasa inspekcji zapisuje kadry posesji, lokalnych ulic i punktów krajobrazowych. Zapytania do sceny opisuje [raport funkcjonalności](reviews/03-funkcjonalnosc.md).
+
 ## Materiały produkcyjne
 
 - [layout.json](source/layout.json) zawiera przebiegi tras, parametry rzeźby i płaty lasu. [settlement.json](source/settlement.json) zawiera działki, dojazdy, pola, rekwizyty i wymiary typów zabudowy.

@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from access import author_access, front_layout
+from character import paving_repairs
 from hydrology import profile, save_masks
 from surfaces import surface_layers
 from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
@@ -18,6 +19,7 @@ from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain
 
 SETTLEMENT = Path(__file__).with_name("settlement.json")
 WATERSHEDS = Path(__file__).with_name("watersheds.json")
+CHARACTER = Path(__file__).with_name("character.json")
 
 
 def write_json(path, value):
@@ -134,7 +136,7 @@ def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
     mask.save(out / "terrain-mask.png")
 
 
-def placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground):
+def placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground, character):
     rng = np.random.default_rng(layout["seed"])
     cell = layout["cellM"]
     width, length = (contract["dimensions"][key] for key in ("widthM", "heightM"))
@@ -214,6 +216,8 @@ def placement_points(contract, layout, heights, routes, settlement, buildings, w
             kind = "outcrop" if index % 3 != 1 else "scree0"
             entries.append([kind, round(a, 3), round(float(sample(heights, a, b, cell)) - 0.34, 3),
                             round(b, 3), band["yaw"] + index * 2, 0.74 + 0.22 * np.sin(index * 2.3)])
+    for kind, a, b, yaw, scale in character["landmarks"]:
+        entries.append([kind, a, round(float(sample(heights, a, b, cell)), 3), b, yaw, scale])
     for kind, a, b, yaw in settlement["props"]:
         entries.append([kind, a, round(float(sample(heights, a, b, cell)), 3), b, yaw, 1])
     return entries
@@ -244,7 +248,7 @@ def overlay_placements(overview, out, cell, buildings, placements):
         draw.polygon([(x / cell, z / cell) for x, z in building["footprint"]], fill="#251e22")
     for kind, x, _, z, _, _ in placements:
         if kind.startswith(("tree", "scree", "outcrop")) or kind in (
-                "hatchback", "fence", "logs", "pallets", "barrels", "fountain", "lightpole"):
+                "hatchback", "fence", "logs", "pallets", "barrels", "fountain", "lightpole", "stonewall", "cutstump"):
             draw.point((int(x / cell), int(z / cell)), fill="#352c27")
     image.save(out / "collision-navigation.png")
 
@@ -260,16 +264,30 @@ def export_building(job):
     return key, {"filename": name}
 
 
-def export_models(directory, buildings, settlement, placements, seed, jobs):
+def building_tasks(directory, buildings, settlement, profiles, seed, changed_only=False):
     tasks = []
     for index, item in enumerate(buildings):
-        spec = {**settlement["buildingKits"][item["kit"]], "width": item["width"], "depth": item["depth"]}
+        authored = profiles.get(item["name"], {})
+        if changed_only and not authored:
+            continue
+        spec = {**settlement["buildingKits"][item["kit"]], **authored,
+                "width": item["width"], "depth": item["depth"]}
         tasks.append((directory, item, spec, seed + index))
+    return tasks
+
+
+def export_buildings(tasks, jobs):
     if jobs == 1:
         library = dict(map(export_building, tasks))
     else:
         with ProcessPoolExecutor(max_workers=jobs) as pool:
             library = dict(pool.map(export_building, tasks))
+    return library
+
+
+def export_models(directory, buildings, settlement, placements, layout, character, jobs):
+    tasks = building_tasks(directory, buildings, settlement, character["facades"], layout["seed"])
+    library = export_buildings(tasks, jobs)
     export_vegetation(directory, library, {p[0] for p in placements})
     export_props(directory, library, settlement)
     return library
@@ -303,6 +321,7 @@ def main():
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--terrain-only", action="store_true", help="Regenerate terrain, placements and diagrams without exporting GLB")
     scope.add_argument("--vegetation-only", action="store_true", help="Refresh vegetation models in an existing bake")
+    scope.add_argument("--facades-only", action="store_true", help="Refresh authored facade variants in an existing bake")
     scope.add_argument("--props-only", action="store_true", help="Refresh settlement props in an existing bake")
     args = parser.parse_args()
     if args.jobs < 1:
@@ -316,9 +335,14 @@ def main():
     manifest_path = out / "world.json"
     settlement = json.loads(SETTLEMENT.read_text())
     watersheds = json.loads(WATERSHEDS.read_text())
-    if args.vegetation_only or args.props_only:
+    character = json.loads(CHARACTER.read_text())
+    if args.vegetation_only or args.props_only or args.facades_only:
         world = json.loads(manifest_path.read_text())
-        if args.vegetation_only:
+        if args.facades_only:
+            _, layout = load_inputs()
+            tasks = building_tasks(models, world["buildings"], settlement, character["facades"], layout["seed"], changed_only=True)
+            world["assets"].update(export_buildings(tasks, args.jobs))
+        elif args.vegetation_only:
             export_vegetation(models, world["assets"], {p[0] for p in world["props"]})
         else:
             export_props(models, world["assets"], settlement)
@@ -348,19 +372,26 @@ def main():
     author_access(buildings, routes, settlement, lambda x, z: sample(heights, x, z, layout["cellM"]))
     terrain_mask(out, contract, layout, routes, forest, settlement, buildings)
     surface_catalog = surface_layers(out, heights, layout["cellM"])
+    paving_repairs(out, contract, routes, character)
+    for building in buildings:
+        profile_data = character["facades"].get(building["name"], {})
+        for key in ("sign", "plasterRGB"):
+            if key in profile_data:
+                building["facadeRGB" if key == "plasterRGB" else key] = profile_data[key]
     map_layers(maps, contract, layout, heights, routes, forest, roads)
-    placements = placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground)
+    placements = placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground, character)
     overlay_placements(maps / "roads.png", maps, layout["cellM"], buildings, placements)
     if args.terrain_only:
         library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
     else:
-        library = export_models(models, buildings, settlement, placements, layout["seed"], args.jobs)
+        library = export_models(models, buildings, settlement, placements, layout, character, args.jobs)
     write_json(manifest_path, {
         "schema": 1, "map": contract, "routes": routes, "buildings": buildings,
         "props": placements, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
         "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
         "heightEncodingM": layout["heightEncodingM"], "water": water, "surfaceCatalog": surface_catalog,
+        "propertyLanes": [lane for lane in settlement["properties"] if lane["type"] == "lane"],
     })
     print(f"Waldpass: {len(buildings)} buildings, {len(placements)} instances, "
           f"{len(routes)} routes, {len(library)} assets. Bake: {time.monotonic() - start:.1f} s")

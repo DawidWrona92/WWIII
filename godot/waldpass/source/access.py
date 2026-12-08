@@ -66,11 +66,12 @@ def author_access(buildings, routes, settlement, elevation):
         if vehicle:
             # Leave a clear turning apron outside the width of the dock.
             clear &= building_gap > 1.55
+        dimensions = {"fence": (4, 0.22), "hatchback": (1.7, 3.9), "logs": (2.56, 4.4),
+                      "pallets": (1.2, 0.8), "barrels": (1.05, 1.2), "fountain": (2.56, 2.56),
+                      "stonewall": (4.0, 0.52), "cutstump": (0.5, 0.5)}
         for kind, a, b, rotation in settlement["props"]:
-            dims = {"fence": (4, 0.22), "hatchback": (1.7, 3.9), "logs": (2.56, 4.4),
-                    "pallets": (1.2, 0.8), "barrels": (1.05, 1.2), "fountain": (2.56, 2.56)}
-            if kind in dims:
-                clear &= rectangle_distance(xx, zz, (a, b), *dims[kind], rotation) > width / 2
+            if kind in dimensions:
+                clear &= rectangle_distance(xx, zz, (a, b), *dimensions[kind], rotation) > width / 2
         reached = lane_distance(xx, zz, traces) <= 1.5
         start = (len(axes) // 2, len(axes) // 2)
         if not clear[start]:

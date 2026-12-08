@@ -1,0 +1,53 @@
+{
+  "facades": {
+    "Gasthof zur Passhöhe": {
+      "plasterRGB": [218, 198, 155], "pitch_deg": 24, "roof": "roof_oak_shingles",
+      "dormers": [{"wing": 0, "side": 1, "at": 0.62, "width": 1.65}],
+      "age": 0.49, "moisture": 0.32, "sign": "GASTHOF  ZUR  PASSHÖHE"
+    },
+    "Dorfkirche St. Leonhard": {
+      "plasterRGB": [222, 209, 185], "pitch_deg": 44, "roof": "roof_clay_tiles",
+      "age": 0.62, "moisture": 0.46
+    },
+    "Kaufhaus Gruber": {
+      "plasterRGB": [189, 201, 188], "pitch_deg": 31,
+      "age": 0.22, "moisture": 0.30, "sign": "KAUFHAUS  GRUBER"
+    },
+    "Haus an der Linde": {
+      "plasterRGB": [216, 203, 174], "pitch_deg": 37, "hip": true,
+      "age": 0.39, "moisture": 0.37
+    },
+    "Passmeisterhaus": {
+      "plasterRGB": [183, 197, 193], "pitch_deg": 25, "roof": "roof_oak_shingles",
+      "upperMaterial": "wood_pine_aged", "balcony": false,
+      "age": 0.55, "moisture": 0.40, "sign": "PASSMEISTER"
+    },
+    "Oberhof": {
+      "plasterRGB": [189, 178, 149], "pitch_deg": 21, "roof": "roof_oak_shingles",
+      "age": 0.61, "moisture": 0.42, "sign": "OBERHOF"
+    },
+    "Passlager Halle 1": {
+      "plasterRGB": [177, 175, 161], "pitch_deg": 14,
+      "age": 0.22, "moisture": 0.35, "sign": "HOLZLAGER  ·  HALLE  1"
+    }
+  },
+  "pavingRepairs": [
+    {"at": [1517,995], "length": 5.2, "width": 2.4, "tone": 165},
+    {"at": [1561,998], "length": 6.4, "width": 3.8, "tone": 145},
+    {"at": [1595,999], "length": 5.1, "width": 1.9, "tone": 207},
+    {"at": [1639,1000], "length": 5.2, "width": 3.1, "tone": 155},
+    {"at": [1748,998], "length": 7.8, "width": 2.7, "tone": 170},
+    {"at": [2372,1461], "length": 4.8, "width": 3.4, "tone": 195},
+    {"at": [2475,1378], "length": 8.3, "width": 2.2, "tone": 113}
+  ],
+  "landmarks": [
+    ["tree6", 1597, 973, 37, 0.72],
+    ["understory0", 1584, 967, 0, 0.83],
+    ["understory1", 1630, 966, 14, 0.63],
+    ["understory0", 1488, 1778, 77, 0.93],
+    ["understory0", 1478, 1802, 177, 1.02],
+    ["tree7", 1454, 1796, 90, 0.34],
+    ["tuft", 1452, 1799, 53, 1.08],
+    ["tuft", 1432, 1797, 23, 0.94]
+  ]
+}

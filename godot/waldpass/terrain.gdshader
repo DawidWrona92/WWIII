@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
+uniform sampler2D paving_repairs : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
@@ -28,16 +29,27 @@ void vertex() {
 	ground_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
+float terrain_hash(vec2 p) {
+	vec3 d = fract(vec3(p.xyx) * 0.1031);
+	d += dot(d, d.yzx + 33.33);
+	return fract((d.x + d.y) * d.z);
+}
+
 float variation(vec2 p) {
-	return 0.5 + 0.19 * sin(p.x + sin(p.y * 1.7)) + 0.14 * cos(p.y * 1.43 - p.x * 0.79)
-		+ 0.1 * sin(p.x * 2.71 + p.y * 3.13);
+	vec2 cell = floor(p);
+	vec2 local = fract(p);
+	vec2 fade = local * local * (3.0 - 2.0 * local);
+	return mix(mix(terrain_hash(cell), terrain_hash(cell + vec2(1.0, 0.0)), fade.x),
+		mix(terrain_hash(cell + vec2(0.0, 1.0)), terrain_hash(cell + vec2(1.0)), fade.x), fade.y);
 }
 
 void fragment() {
 	vec2 xz = ground_position.xz;
 	vec4 mask = texture(land_use, xz / extent);
 	if (survey) {
-		ALBEDO = texture(surface_colors, xz / extent).rgb;
+		vec3 key = texture(surface_colors, xz / extent).rgb;
+		ALBEDO = key * 0.27;
+		EMISSION = key * 0.56;
 		ROUGHNESS = 0.91;
 	} else if (neutral) {
 		ALBEDO = mix(vec3(0.36, 0.39, 0.37), vec3(0.21, 0.24, 0.22), mask.r + mask.g * 0.45);
@@ -68,8 +80,9 @@ void fragment() {
 		ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.70);
 		vec3 rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
 		ground = mix(ground, rock_col, stone);
-		vec3 road_col = texture(asphalt, road_uv).rgb * mix(0.8, 1.05, detail);
-		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.91, 0.81, 0.67);
+		float repair = texture(paving_repairs, xz / extent).r;
+		vec3 road_col = texture(asphalt, road_uv).rgb * mix(0.78, 1.05, detail) * (1.0 - repair * 0.41);
+		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
 		ground = mix(ground, dirt_col, mask.g);
 		ground = mix(ground, road_col, mask.r);
 		float wet = texture(hydrology, xz / extent).r;

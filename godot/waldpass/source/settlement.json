@@ -105,6 +105,10 @@
     ["gardenbed", 1550, 914, 15], ["gardenbed", 1553, 915, 15], ["gardenbed", 1499, 1082, -8],
     ["washline", 1698, 1031, -6], ["washline", 1648, 954, 77],
     ["noticeboard", 1648, 993, -5], ["noticeboard", 2388, 1517, -15],
+    ["stonewall", 1609, 965, -6], ["stonewall", 1613, 964, -8],
+    ["stonewall", 1535, 920, 88], ["stonewall", 1534, 916, 96],
+    ["cutstump", 1482, 1705, 33], ["cutstump", 1490, 1709, 9], ["cutstump", 1468, 1696, 103],
+    ["cutstump", 1453, 1788, 80], ["cutstump", 1475, 1797, 14],
     ["barrels", 2378, 1456, 24], ["barrels", 2405, 1487, -8]
   ]
 }

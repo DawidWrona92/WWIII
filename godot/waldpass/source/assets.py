@@ -27,17 +27,17 @@ def add(scene, name, mesh, point, yaw=0):
 def building(kit, spec, seed):
     rng = np.random.default_rng(seed)
     color = rng.integers(-12, 12)
-    plaster = variant("plaster", tuple(int(v + color) for v in (203, 193, 172)))
+    plaster = variant("plaster", tuple(spec.get("plasterRGB", (203 + int(color), 193 + int(color), 172 + int(color)))))
     residential = kit in ("house", "cottage", "inn", "shop", "farm")
     economic = kit in ("warehouse", "garage", "workshop")
     wood = kit in ("shed", "barn")
     params = {
         **spec, "frame": False, "lit_windows": 0, "ground_wall": TIMBER if wood else plaster,
-        "upper_wall": TIMBER if kit in ("farm", "cottage") else plaster,
-        "roof": SHEET if economic or kit == "shed" else ROOF,
+        "upper_wall": spec.get("upperMaterial", TIMBER if kit in ("farm", "cottage") else plaster),
+        "roof": spec.get("roof", SHEET if economic or kit == "shed" else ROOF),
         "plinth_material": STONE, "timber": TIMBER,
         "windows": kit not in ("barn", "shed", "shelter"),
-        "shutters": residential, "weathering": None,
+        "shutters": residential, "weathering": ({"age": spec["age"], "moisture": spec["moisture"], "exposure": 0.57} if "age" in spec else None),
         "overhang": 0.9 if residential else 0.48,
         "gable_overhang": 0.72 if residential else 0.35,
         "door_width": 4.2 if economic else (3.15 if wood else 1.15),
@@ -56,7 +56,7 @@ def building(kit, spec, seed):
         add(scene, "seat", box((w - 0.25, 0.12, 0.38), TIMBER), (0, 0.5, -0.65))
         return scene
     scene = build_house(params, seed)
-    if residential:
+    if residential and spec.get("balcony", True):
         balcony_y, front = params.get("ground_h", 2.7) + 0.18, d / 2
         add(scene, "balcony_floor", box((w * 0.74, 0.16, 1.24), TIMBER), (0, balcony_y, front + 0.58))
         add(scene, "balcony_rail", box((w * 0.76, 0.12, 0.1), TIMBER), (0, balcony_y + 0.98, front + 1.12))
@@ -193,6 +193,25 @@ def prop(kind):
         add(scene, "shingle", box((1.49, 0.09, 0.43), ROOF), (0, 1.87, 0.04))
         for i, (x, y) in enumerate(((-0.41, 1.51), (-0.05, 1.40), (0.34, 1.53))):
             add(scene, f"notice_{i}", box((0.23, 0.30 - 0.031 * i, 0.011), "paper"), (x, y, 0.054))
+    elif kind == "stonewall":
+        rng = np.random.default_rng(8149)
+        for course in range(3):
+            for i in range(6):
+                x = (i - 2.5) * 0.66 + (course % 2 - 0.5) * 0.23 + rng.uniform(-0.035, 0.035)
+                y = 0.23 * course - 0.07 + rng.uniform(-0.04, 0.024)
+                stone = build_boulder({"w": rng.uniform(0.65, 0.76), "h": rng.uniform(0.23, 0.32),
+                                       "d": rng.uniform(0.34, 0.49), "kind": "limestone", "moss": 0.18 + course * 0.06},
+                                      855 + course * 13 + i)
+                scene.add_scene(stone, transform=translate(x, y, rng.uniform(-0.11, 0.11)) @ rotate_y(rng.uniform(-7, 8)),
+                                prefix=f"stone{course}_{i}_")
+    elif kind == "cutstump":
+        bark = "tree_bark"
+        add(scene, "bole", cylinder(0.24, 0.38, 13, bark), (0, -0.02, 0))
+        add(scene, "cut", cylinder(0.214, 0.01, 13, "wood_section_ring"), (0.008, 0.36, 0))
+        for i, angle in enumerate(np.linspace(0, 2 * np.pi, 6, endpoint=False)):
+            a = (0, 0.12, 0)
+            b = (np.cos(angle) * (0.43 + 0.09 * (i % 3)), -0.04, np.sin(angle) * 0.52)
+            add(scene, f"buttress_{i}", cylinder_between(a, b, 0.062, bark, segments=7), (0, 0, 0))
     elif kind == "barrels":
         for index, (x, z) in enumerate(((0.0, 0.0), (0.63, 0.2), (-0.3, 0.63))):
             shade = "steel_painted" if index == 1 else "rust_metal"

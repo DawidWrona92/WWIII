@@ -2,6 +2,8 @@
 
 Mapy barwy, normalnych OpenGL i szorstkości w tym katalogu pochodzą z Poly Haven. Licencja każdego zestawu to [CC0 1.0](https://polyhaven.com/license). Rejestr [sources.json](sources.json) podaje autorów, źródłowy adres każdego pliku i SHA-256 pobranych tekstur 1K. W czasie pobierania sprawdzono je też względem sum opublikowanych przez API Poly Haven.
 
+Zestawy `facade-plaster` i `facade-wood` zawierają mapy barwy, normalnych i chropowatości w skali elewacji. Są używane w Godocie na tynku i drewnianych partiach ścian.
+
 Własne modele pochodzą z przepisów Waldpass oraz generatorów i materiałów Kuźni Assetów w checkoucie Skills `ecd6beeaab17ea168ba839f1ef12bbe9cf05cc1f`. Nie dołączono fotografii archiwalnych do dystrybucji. Obiekty w fikcyjnej miejscowości nie odwzorowują określonej miejscowości lub chronionego projektu.
 
 | Odniesienie | Zastosowanie |

@@ -117,6 +117,38 @@ static func run(scene: Node3D, report_path: String) -> void:
 		if physical.get("class") != "building" or not soft:
 			checks.errors.append("Environmental query conflated visible concealment with physical geometry")
 
+	# Exercise the same capsule used by the human-height inspection.
+	var church: Dictionary = scene.manifest.buildings[1]
+	var outside: Array = church.access.points[0]
+	var observer := Vector3(outside[0], float(church.at[1]) + 1.52, outside[2])
+	var inside := Vector3(church.at[0], observer.y, church.at[2])
+	var blocked := KinematicCollision3D.new()
+	var supported := KinematicCollision3D.new()
+	var capsule: CharacterBody3D = scene.inspector
+	var basis := Transform3D(Basis.IDENTITY, observer)
+	var has_support := capsule.test_move(basis, Vector3.DOWN * 3.0, supported)
+	var hit_wall := capsule.test_move(basis, inside - observer, blocked)
+	var collider: Object = blocked.get_collider() if hit_wall else null
+	var wall_blocks: bool = collider is StaticBody3D and collider.collision_layer == 2
+	checks["inspectionCapsule"] = {"supportedByGround": has_support, "blockedByWall": wall_blocks}
+	if not has_support or not wall_blocks:
+		checks.errors.append("Inspection capsule did not make expected contacts")
+
+	# Local lanes are scenery connectors, separate from the AW-17 graph.
+	var lane_grades := {}
+	for lane: Dictionary in scene.manifest.get("propertyLanes", []):
+		var maximum := 0.0
+		for i in range(1, lane.points.size()):
+			var from := Vector2(lane.points[i - 1][0], lane.points[i - 1][1])
+			var to := Vector2(lane.points[i][0], lane.points[i][1])
+			var distance := from.distance_to(to)
+			if distance < 0.01:
+				continue
+			var grade := absf(scene.terrain.height_at(to.x, to.y) - scene.terrain.height_at(from.x, from.y)) / distance
+			maximum = maxf(maximum, grade)
+		lane_grades[lane.name] = maximum
+	checks["localLaneMaxChordGrades"] = lane_grades
+
 	checks["world"] = scene.counters
 	checks["passed"] = checks.errors.is_empty()
 	var report := JSON.stringify(checks, "\t")

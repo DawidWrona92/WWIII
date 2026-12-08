@@ -5,6 +5,8 @@ const BAKE := "res://baked/"
 const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
+const FACADE_MATERIALS := preload("res://facade_materials.gd")
+const INSPECTION := preload("res://inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://environment_query.gd")
 const WATER := preload("res://water.gdshader")
 const IMPOSTOR := preload("res://tree_impostor.gdshader")
@@ -13,7 +15,8 @@ const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
 	"barrels": Vector3(1.05, 0.9, 1.2), "fountain": Vector3(1.8, 0.5, 1.8),
-	"lightpole": Vector3(0.3, 5.9, 0.3)
+	"lightpole": Vector3(0.3, 5.9, 0.3), "stonewall": Vector3(4.0, 0.72, 0.52),
+	"cutstump": Vector3(0.50, 0.38, 0.50)
 }
 
 var manifest: Dictionary
@@ -23,6 +26,7 @@ var ground_material: ShaderMaterial
 var survey_enabled := false
 var route_network: RefCounted
 var camera: Camera3D
+var inspector: CharacterBody3D
 var landscape_environment: Environment
 var overlay: Node3D
 var overlay_labels: Dictionary
@@ -72,14 +76,16 @@ func _ready() -> void:
 		return
 	_build_markers()
 	_build_camera()
-	if not args.has("--capture"):
+	if not args.has("--capture") and not args.has("--tour"):
 		_build_controls()
 		set_mode("conquer")
-	overlay.visible = not args.has("--capture")
+	overlay.visible = not args.has("--capture") and not args.has("--tour")
 	counters.loadMs = Time.get_ticks_msec() - started
 	print("Waldpass loaded ", JSON.stringify(counters))
 	if args.has("--audit"):
 		await preload("res://tests/scene_audit.gd").run(self, _argument(args, "--audit"))
+	elif args.has("--tour"):
+		await INSPECTION.capture_tour(self, _argument(args, "--tour"), args.has("--tour-focus"), _argument(args, "--tour-views"))
 	elif args.has("--capture"):
 		await _capture_all(_argument(args, "--capture"), _argument(args, "--views"))
 
@@ -102,7 +108,7 @@ func _build_lighting(neutral: bool) -> void:
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#ced9e1")
+	env.ambient_light_color = Color("#cedce8")
 	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = not neutral
@@ -115,7 +121,7 @@ func _build_lighting(neutral: bool) -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, -126, 0)
-	sun.light_color = Color("#fff1da")
+	sun.light_color = Color("#f8eddf")
 	sun.light_energy = 0.98
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 480.0
@@ -141,6 +147,8 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 		mat.set_shader_parameter("survey", survey_enabled)
 	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 	mat.set_shader_parameter("land_use", _texture(BAKE + "terrain-mask.png"))
+	if FileAccess.file_exists(BAKE + "paving-repairs.png"):
+		mat.set_shader_parameter("paving_repairs", _texture(BAKE + "paving-repairs.png"))
 	if FileAccess.file_exists(BAKE + "hydrology.png"):
 		mat.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
@@ -237,6 +245,9 @@ func _build_props(neutral: bool) -> bool:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("#c4c5bd")
 	mat.roughness = 0.89
+	var finishes: RefCounted
+	if not neutral and DisplayServer.get_name() != "headless":
+		finishes = FACADE_MATERIALS.new()
 	var building_root := Node3D.new()
 	building_root.name = "Settlement"
 	add_child(building_root)
@@ -255,6 +266,8 @@ func _build_props(neutral: bool) -> bool:
 			for part in node.find_children("*", "MeshInstance3D", true, false):
 				part.material_override = mat
 		building_root.add_child(node)
+		if finishes != null:
+			finishes.dress(node, building)
 		if building.has("access"):
 			_add_threshold(node, building)
 		var body := StaticBody3D.new()
@@ -308,7 +321,10 @@ func _build_props(neutral: bool) -> bool:
 				elif PROP_COLLISIONS.has(key):
 					var obstruction := BoxShape3D.new()
 					obstruction.size = PROP_COLLISIONS[key]
-					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
+					var shape_node := _add_shape(obstacles, obstruction,
+						origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
+					if key == "logs":
+						shape_node.basis = _ground_basis(origin, row[4])
 	return true
 
 
@@ -380,8 +396,15 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 		multi.instance_count = rows.size()
 		for i in rows.size():
 			var row: Array = rows[i]
-			var basis := Basis(Vector3.UP, deg_to_rad(row[4])).scaled(Vector3.ONE * row[5])
-			var placement := Transform3D(basis, Vector3(row[1], row[2], row[3]))
+			var origin := Vector3(row[1], row[2], row[3])
+			var basis := Basis(Vector3.UP, deg_to_rad(row[4]))
+			if row[0] in ["logs", "ladder"]:
+				basis = _ground_basis(origin, row[4])
+			if row[0] == "ladder":
+				basis = basis * Basis(Vector3.RIGHT, -deg_to_rad(71.3))
+				origin += Vector3.UP * 0.14
+			basis = basis.scaled(Vector3.ONE * row[5])
+			var placement := Transform3D(basis, origin)
 			multi.set_instance_transform(i, placement * part.transform)
 		var batch := MultiMeshInstance3D.new()
 		batch.multimesh = multi
@@ -398,7 +421,15 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 		counters.multiMeshes += 1
 
 
-func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 0.0, category := "obstacle") -> void:
+func _ground_basis(origin: Vector3, yaw: float) -> Basis:
+	var dx: float = terrain.height_at(origin.x + 1.0, origin.z) - terrain.height_at(origin.x - 1.0, origin.z)
+	var dz: float = terrain.height_at(origin.x, origin.z + 1.0) - terrain.height_at(origin.x, origin.z - 1.0)
+	var up := Vector3(-dx * 0.5, 1.0, -dz * 0.5).normalized()
+	var along := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(yaw)).slide(up).normalized()
+	return Basis(up.cross(along), up, along)
+
+
+func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 0.0, category := "obstacle") -> CollisionShape3D:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	collision.set_meta("environment_class", category)
@@ -406,6 +437,7 @@ func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 
 	collision.rotation.y = deg_to_rad(yaw)
 	body.add_child(collision)
 	counters.obstacleShapes += 1
+	return collision
 
 
 func _as_vector(point: Array) -> Vector3:
@@ -452,6 +484,8 @@ func _build_camera() -> void:
 	camera.near = 0.45
 	camera.far = 7800
 	add_child(camera)
+	inspector = INSPECTION.new()
+	add_child(inspector)
 	_update_camera()
 
 
@@ -471,14 +505,14 @@ func _build_controls() -> void:
 	view_name.add_theme_constant_override("shadow_offset_y", 2)
 	stack.add_child(view_name)
 	var hints := Label.new()
-	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    G: podłoże    1–5: widoki"
+	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    G: podłoże    F: spacer    1–5: widoki"
 	hints.add_theme_color_override("font_shadow_color", Color("#232b27"))
 	hints.add_theme_constant_override("shadow_offset_y", 2)
 	stack.add_child(hints)
 
 
 func _process(delta: float) -> void:
-	if camera == null or view_name == null:
+	if camera == null or view_name == null or inspector.active:
 		return
 	var movement := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	movement += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -489,6 +523,24 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if camera == null or view_name == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_F or (inspector.active and event.physical_keycode == KEY_ESCAPE):
+			if inspector.active:
+				focus = Vector3(inspector.position.x, 0, inspector.position.z)
+				focus.y = terrain.height_at(focus.x, focus.z)
+				inspector.leave()
+				_update_camera()
+			else:
+				var entry: Vector3 = focus
+				var ray := PhysicsRayQueryParameters3D.create(entry + Vector3.UP * 30, entry - Vector3.UP * 30, 2)
+				if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+					entry = Vector3(1611, terrain.height_at(1611, 1004), 1004)
+				inspector.enter(camera, terrain, Vector2(entry.x, entry.z), heading)
+			return
+	if inspector.active:
+		if event is InputEventMouseMotion:
+			inspector.turn(event)
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
@@ -545,7 +597,8 @@ func _preset(index: int) -> void:
 		[Vector2(2353, 1463), 166.0, 0.24, 0.47],
 		[Vector2(1520, 1705), 260.0, 1.21, 0.43],
 		[Vector2(3148, 930), 148.0, 0.77, 0.56],
-		[Vector2(1440, 1790), 86.0, -0.65, 1.33]
+		[Vector2(1440, 1790), 86.0, -0.65, 1.33],
+		[Vector2(1615, 987), 24.0, 0.18, 0.64]
 	]
 	var view: Array = views[index]
 	focus = Vector3(view[0].x, terrain.height_at(view[0].x, view[0].y) + 5.0, view[0].y)
@@ -562,7 +615,7 @@ func _capture_all(output: String, selection: String) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(output)
 	var reports: Array = []
-	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond"]
+	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts"]
 	var filters := selection.split(",", false)
 	for filter in filters:
 		if not views.has(filter):
