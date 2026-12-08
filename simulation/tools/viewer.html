@@ -349,12 +349,19 @@ function render() {
 
   // Draw routes
   for (const r of map.routes) {
-    const a = toScreen(map, byId.get(r.from).x, byId.get(r.from).y);
-    const b = toScreen(map, byId.get(r.to).x, byId.get(r.to).y);
+    const a = byId.get(r.from), b = byId.get(r.to);
+    const start = toScreen(map, a.x, a.y);
+    const points = [...(r.via ?? []), [b.x, b.y]];
     ctx.strokeStyle = r.surface === 'road' ? '#475569' : r.surface === 'bridge' ? '#eab308' : r.surface === 'mountain_trail' ? '#78716c' : '#334155';
     ctx.lineWidth = r.surface === 'road' || r.surface === 'bridge' ? 3 : 1.5;
     ctx.setLineDash(r.vehiclePassable ? [] : [4, 4]);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    for (const [x, y] of points) {
+      const point = toScreen(map, x, y);
+      ctx.lineTo(point.x, point.y);
+    }
+    ctx.stroke();
   }
   ctx.setLineDash([]);
 

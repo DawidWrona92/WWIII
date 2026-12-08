@@ -18,12 +18,12 @@ Siedem nowych połączeń ma 3359 m osi w kontrakcie i cztery stanowiska pośred
 
 Scenariusze doprowadziły piesze jednostki USA i VDV na stanowiska alternatywne po zwykłym starcie i po zamianie stron. Rozkaz pojazdu dla stanowiska pieszego został odrzucony. Pojazdy obu frakcji dotarły do placu drewna w Extraction. Osobne próby sprawdziły zasłonięcie linii widzenia między stanowiskami, odległość wykrycia w lesie i fizyczne trafienia promienia w Godocie.
 
-W rozgrywkach kompanii z ziarnem 42 i profilami airmobile / mechanized wyniki oraz czasy pokryły się z poprzednią mapą. Conquer zakończył się wynikiem 214–0 i 72–0 dla USA odpowiednio przed i po zamianie startów. Extraction zakończył się 2–3 i 1–3 dla VDV. Wyniki jednego ziarna odtwarzają istniejącą asymetrię. Pełne przebiegi i dane o wykonanych rozkazach są w `odbior/symulacja`.
+W rozgrywkach kompanii z ziarnem 42 i profilami airmobile / mechanized wyniki oraz czasy pokryły się z poprzednią mapą. Conquer zakończył się wynikiem 214–0 i 72–0 dla USA odpowiednio przed i po zamianie startów. Extraction zakończył się 2–3 i 1–3 dla VDV. Wyniki jednego ziarna odtwarzają istniejącą asymetrię. Pełne przebiegi i dane o wykonanych rozkazach są w `odbior/symulacja`. Webowe podglądy 2D i greybox rysują nowe trasy po tych samych punktach pośrednich, które odczytuje silnik.
 
 Profil wydajności w 1152 × 720 jest dołączony do kadrów. Przykładowo w parze zdjęć iteracji III liczba wywołań rysowania w kadrze RTS wyniosła 6501 przed zmianą i 6479 po zmianie. Silnik renderował na llvmpipe współdzieląc zasoby wykonawcze. Wymagana jest osobna próba na docelowej karcie przy jednostkach i pełnym HUD gry. Kuźnia nie wymagała modyfikacji biblioteki.
 
 ## Granice weryfikacji
 
-Symulator testuje istniejące profile jednostek i operuje na stanowiskach. Przestrzenne obrysy pojedynczych traw i murków są w Godocie. Te dwie warstwy nie są jeszcze spięte przez klienta 3D z żywymi jednostkami. Lokalny model ugrzęźnięcia oraz interpretacja wody, błota i kolizji w ciągłym ruchu jednostek wymagają integracji. Nie zmieniano zatwierdzonych mnożników prędkości, wykrycia ani trafienia. Dwa pola ze skąpą osłoną przy drodze warto ocenić na kolejnym playteście.
+Symulator testuje istniejące profile jednostek i operuje na stanowiskach. Przestrzenne obrysy pojedynczych traw i murków są w Godocie. Te dwie warstwy nie są jeszcze spięte przez klienta 3D z żywymi jednostkami. Lokalny model ugrzęźnięcia oraz interpretacja wody, błota i kolizji w ciągłym ruchu jednostek wymagają integracji. Nie zmieniano zatwierdzonych mnożników prędkości, wykrycia ani trafienia. Dwa pola ze skąpą osłoną przy drodze zaczynają się w punktach (1200, 1000) i (2400, 1000). Warto ocenić je w playteście z jednostkami w scenie.
 
 Klawisz **G** pokazuje podłoże z kamery RTS, a w spacerze **F** odczyt podłoża, ukrycia oraz typu osłony przed kamerą.

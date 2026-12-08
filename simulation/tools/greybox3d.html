@@ -134,12 +134,18 @@ function draw() {
   const byId = new Map(map.sites.map(s => [s.id, s]));
   for (const r of map.routes) {
     const a = byId.get(r.from), b = byId.get(r.to);
-    const pa = project(a.x, a.y, a.elevationM, map);
-    const pb = project(b.x, b.y, b.elevationM, map);
+    const start = project(a.x, a.y, a.elevationM, map);
+    const points = [...(r.via ?? []), [b.x, b.y, b.elevationM]];
     ctx.strokeStyle = r.surface === 'road' ? '#64748b' : r.surface === 'bridge' ? '#f59e0b' : r.surface === 'mountain_trail' ? '#a78bfa' : '#475569';
     ctx.lineWidth = (r.surface === 'road' || r.surface === 'bridge' ? 2.5 : 1.5) * devicePixelRatio;
     ctx.setLineDash(r.vehiclePassable ? [] : [6, 6]);
-    ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(start.sx, start.sy);
+    for (const [x, y, elevation] of points) {
+      const point = project(x, y, elevation, map);
+      ctx.lineTo(point.sx, point.sy);
+    }
+    ctx.stroke();
   }
   ctx.setLineDash([]);
 
