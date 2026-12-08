@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 
 from access import author_access, front_layout
 from hydrology import profile, save_masks
+from surfaces import surface_layers
 from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
                      heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
 
@@ -346,6 +347,7 @@ def main():
     forest = forest_cover(x, z, layout)
     author_access(buildings, routes, settlement, lambda x, z: sample(heights, x, z, layout["cellM"]))
     terrain_mask(out, contract, layout, routes, forest, settlement, buildings)
+    surface_catalog = surface_layers(out, heights, layout["cellM"])
     map_layers(maps, contract, layout, heights, routes, forest, roads)
     placements = placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground)
     overlay_placements(maps / "roads.png", maps, layout["cellM"], buildings, placements)
@@ -358,7 +360,7 @@ def main():
         "props": placements, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
         "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
-        "heightEncodingM": layout["heightEncodingM"], "water": water,
+        "heightEncodingM": layout["heightEncodingM"], "water": water, "surfaceCatalog": surface_catalog,
     })
     print(f"Waldpass: {len(buildings)} buildings, {len(placements)} instances, "
           f"{len(routes)} routes, {len(library)} assets. Bake: {time.monotonic() - start:.1f} s")

@@ -17,6 +17,8 @@ uniform sampler2D meadow_roughness : filter_linear_mipmap_anisotropic;
 uniform sampler2D asphalt_roughness : filter_linear_mipmap_anisotropic;
 uniform vec2 extent = vec2(3200.0, 2000.0);
 uniform bool neutral = false;
+uniform bool survey = false;
+uniform sampler2D surface_colors : source_color, filter_nearest, repeat_disable;
 
 varying vec3 ground_position;
 varying vec3 ground_normal;
@@ -34,7 +36,10 @@ float variation(vec2 p) {
 void fragment() {
 	vec2 xz = ground_position.xz;
 	vec4 mask = texture(land_use, xz / extent);
-	if (neutral) {
+	if (survey) {
+		ALBEDO = texture(surface_colors, xz / extent).rgb;
+		ROUGHNESS = 0.91;
+	} else if (neutral) {
 		ALBEDO = mix(vec3(0.36, 0.39, 0.37), vec3(0.21, 0.24, 0.22), mask.r + mask.g * 0.45);
 		ROUGHNESS = 0.87;
 	} else {

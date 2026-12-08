@@ -101,6 +101,22 @@ class BakeAudit(unittest.TestCase):
         self.assertGreater((mask[:, :, 1] > 12).sum(), 100)
         self.assertGreater(sum(item[0] == "tuft" for item in self.world["props"]), 100)
 
+    def test_surface_index_and_approaches(self):
+        with Image.open(self.bake / "surface-index.png") as image:
+            ids = np.asarray(image)
+        dimensions = self.contract["dimensions"]
+        self.assertEqual(ids.shape, (dimensions["heightM"] + 1, dimensions["widthM"] + 1))
+        self.assertEqual(len(np.unique(ids)), len(self.world["surfaceCatalog"]))
+        for building in self.world["buildings"]:
+            approach = building["access"]
+            points = np.asarray(approach["points"])
+            self.assertGreaterEqual(len(points), 1)
+            self.assertTrue(np.all(np.isfinite(points)))
+            delta = np.diff(points, axis=0)
+            grades = abs(delta[:, 1]) / np.linalg.norm(delta[:, [0, 2]], axis=1)
+            limit = 0.30 if approach["kind"] == "vehicle" else 0.48
+            self.assertTrue(np.all(grades <= limit + 0.001), building["name"])
+
     def test_review_layers(self):
         for name in ("height", "topography", "roads", "sectors", "buildings", "vegetation", "collision-navigation"):
             with Image.open(self.bake / "maps" / (name + ".png")) as image:

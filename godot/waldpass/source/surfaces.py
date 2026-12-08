@@ -1,0 +1,33 @@
+"""Bake surface classification of the visible map, separate from game rules."""
+import numpy as np
+from PIL import Image
+
+SURFACES = (
+    ("grass", "#829465"), ("forest_floor", "#50674b"), ("rock", "#9d9a8b"),
+    ("gravel", "#b2a488"), ("asphalt", "#656c75"), ("wet_meadow", "#627d67"),
+    ("mud", "#88644c"), ("shallow_water", "#79aebb"), ("deeper_water", "#406c81"),
+    ("cultivated_ground", "#ac945f"),
+)
+
+
+def surface_layers(out, heights, cell):
+    with Image.open(out / "terrain-mask.png") as land, Image.open(out / "hydrology.png") as hydro:
+        ground = np.asarray(land)
+        water = np.asarray(hydro.resize(land.size, Image.Resampling.BILINEAR))
+    dz, dx = np.gradient(heights, cell)
+    slope = np.asarray(Image.fromarray(np.hypot(dz, dx).astype(np.float32)).resize(
+        (ground.shape[1], ground.shape[0]), Image.Resampling.BILINEAR))
+    ids = np.zeros(ground.shape[:2], dtype=np.uint8)
+    ids[ground[:, :, 3] > 100] = 1
+    ids[slope > 0.62] = 2
+    ids[ground[:, :, 2] > 24] = 9
+    ids[ground[:, :, 1] > 85] = 3
+    ids[water[:, :, 0] > 61] = 5
+    ids[water[:, :, 0] > 156] = 6
+    ids[water[:, :, 1] > 14] = 7
+    ids[water[:, :, 1] > 87] = 8
+    ids[ground[:, :, 0] > 127] = 4
+    Image.fromarray(ids).save(out / "surface-index.png")
+    palette = np.asarray([tuple(bytes.fromhex(color[1:])) for _, color in SURFACES], dtype=np.uint8)
+    Image.fromarray(palette[ids]).save(out / "maps/surfaces.png")
+    return [dict(id=name, color=color) for name, color in SURFACES]

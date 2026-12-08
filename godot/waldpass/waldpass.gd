@@ -5,6 +5,7 @@ const BAKE := "res://baked/"
 const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
+const ENVIRONMENT_QUERY := preload("res://environment_query.gd")
 const WATER := preload("res://water.gdshader")
 const IMPOSTOR := preload("res://tree_impostor.gdshader")
 const TREE_LOD_M := 106.0
@@ -17,6 +18,9 @@ const PROP_COLLISIONS := {
 
 var manifest: Dictionary
 var terrain: RefCounted
+var environment_query: RefCounted
+var ground_material: ShaderMaterial
+var survey_enabled := false
 var route_network: RefCounted
 var camera: Camera3D
 var landscape_environment: Environment
@@ -56,6 +60,8 @@ func _ready() -> void:
 
 	var args := OS.get_cmdline_user_args()
 	terrain = TERRAIN_MESH.new(manifest, heights)
+	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, BAKE)
+	survey_enabled = args.has("--survey")
 	route_network = ROUTES.new(manifest)
 	_build_lighting(args.has("--neutral"))
 	_build_ground(args.has("--neutral"))
@@ -130,6 +136,9 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = MAT
 	mat.set_shader_parameter("neutral", neutral)
+	if FileAccess.file_exists(BAKE + "maps/surfaces.png"):
+		mat.set_shader_parameter("surface_colors", _texture(BAKE + "maps/surfaces.png"))
+		mat.set_shader_parameter("survey", survey_enabled)
 	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 	mat.set_shader_parameter("land_use", _texture(BAKE + "terrain-mask.png"))
 	if FileAccess.file_exists(BAKE + "hydrology.png"):
@@ -147,7 +156,8 @@ func _build_ground(neutral: bool) -> void:
 	var ground := Node3D.new()
 	ground.name = "Terrain"
 	add_child(ground)
-	var mat: Material = null if DisplayServer.get_name() == "headless" else _ground_material(neutral)
+	if DisplayServer.get_name() != "headless":
+		ground_material = _ground_material(neutral)
 	var step := int(manifest.chunkCells)
 	for z in range(0, terrain.rows - 1, step):
 		for x in range(0, terrain.columns - 1, step):
@@ -158,7 +168,7 @@ func _build_ground(neutral: bool) -> void:
 			ground.add_child(chunk)
 			var instance := MeshInstance3D.new()
 			instance.mesh = terrain.chunk(x, z, mini(x + step, terrain.columns - 1), mini(z + step, terrain.rows - 1))
-			instance.material_override = mat
+			instance.material_override = ground_material
 			chunk.add_child(instance)
 			instance.create_trimesh_collision()
 			counters.terrainChunks += 1
@@ -252,7 +262,7 @@ func _build_props(neutral: bool) -> bool:
 		node.add_child(body)
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(building.width, building.wallHeight + 0.4, building.depth)
-		_add_shape(body, shape, Vector3(0, shape.size.y / 2.0 - 0.28, 0))
+		_add_shape(body, shape, Vector3(0, shape.size.y / 2.0 - 0.28, 0), 0.0, "building")
 		counters.buildingBodies += 1
 		counters.models += 1
 	if neutral:
@@ -289,16 +299,16 @@ func _build_props(neutral: bool) -> bool:
 					var trunk := CylinderShape3D.new()
 					trunk.radius = 0.35 * factor
 					trunk.height = 3.8 * factor
-					_add_shape(obstacles, trunk, origin + Vector3.UP * trunk.height * 0.43)
+					_add_shape(obstacles, trunk, origin + Vector3.UP * trunk.height * 0.43, 0.0, "trunk")
 				elif key.begins_with("scree") or key == "outcrop":
 					var obstruction := BoxShape3D.new()
 					var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
 					obstruction.size = extent * factor
-					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4])
+					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4], "rock")
 				elif PROP_COLLISIONS.has(key):
 					var obstruction := BoxShape3D.new()
 					obstruction.size = PROP_COLLISIONS[key]
-					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.45, row[4])
+					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
 	return true
 
 
@@ -388,9 +398,10 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 		counters.multiMeshes += 1
 
 
-func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 0.0) -> void:
+func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 0.0, category := "obstacle") -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
+	collision.set_meta("environment_class", category)
 	collision.position = position_m
 	collision.rotation.y = deg_to_rad(yaw)
 	body.add_child(collision)
@@ -460,7 +471,7 @@ func _build_controls() -> void:
 	view_name.add_theme_constant_override("shadow_offset_y", 2)
 	stack.add_child(view_name)
 	var hints := Label.new()
-	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    1–5: widoki"
+	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    G: podłoże    1–5: widoki"
 	hints.add_theme_color_override("font_shadow_color", Color("#232b27"))
 	hints.add_theme_constant_override("shadow_offset_y", 2)
 	stack.add_child(hints)
@@ -502,6 +513,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_mode("extraction" if current_mode == "conquer" else "conquer")
 		elif event.physical_keycode == KEY_O:
 			overlay.visible = not overlay.visible
+		elif event.physical_keycode == KEY_G and ground_material != null:
+			survey_enabled = not survey_enabled
+			ground_material.set_shader_parameter("survey", survey_enabled)
 		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
 			_preset(event.physical_keycode - KEY_1)
 

@@ -92,6 +92,31 @@ static func run(scene: Node3D, report_path: String) -> void:
 		var limit := 0.65 if surface == "mountain_trail" else 0.26
 		if checks.maxRouteGrade[surface] > limit:
 			checks.errors.append("Grade limit exceeded on " + surface)
+	if not scene.manifest.get("surfaceCatalog", []).is_empty():
+		var land: RefCounted = scene.environment_query
+		var road: Dictionary = contract.routes[0]
+		var mesh_route: Dictionary = scene.manifest.routes[0]
+		var mid: Array = mesh_route.points[mesh_route.points.size() / 2]
+		var road_sample: Dictionary = land.ground_at(mid[0], mid[2])
+		var pond: Dictionary = land.ground_at(1440.0, 1790.0)
+		var physical: Dictionary = land.obstruction(space, area + Vector3(-23, 0, 0), area + Vector3(24, 0, 0))
+		var soft := false
+		for row: Array in scene.manifest.props:
+			if row[0] != "tuft":
+				continue
+			var foliage := Vector3(row[1], row[2] + 0.1, row[3])
+			if not land.vegetation_at(foliage).is_empty() and _vertical_ray(space, foliage, 2).is_empty():
+				soft = true
+				break
+		checks["environment"] = {"road": road_sample, "pond": pond,
+			"buildingRay": physical.get("class", ""), "softCoverWithoutCollider": soft}
+		if road.surface == "road" and road_sample.get("surface") != "asphalt":
+			checks.errors.append("Surface map did not classify the reference asphalt")
+		if pond.get("surface") not in ["shallow_water", "deeper_water"] or pond.get("waterDepthSampleM", 0) <= 0.1:
+			checks.errors.append("Surface map did not classify the reference pool")
+		if physical.get("class") != "building" or not soft:
+			checks.errors.append("Environmental query conflated visible concealment with physical geometry")
+
 	checks["world"] = scene.counters
 	checks["passed"] = checks.errors.is_empty()
 	var report := JSON.stringify(checks, "\t")
