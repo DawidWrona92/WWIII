@@ -60,6 +60,49 @@ def relief(x, z):
 
 
 
+def base_ground(x, z, contract):
+    heights = relief(x, z)
+    village = next(site for site in contract["sites"] if site["id"] == "wp-pass-village")
+    bench = np.hypot((x - village["x"]) / 218, (z - village["y"]) / 174)
+    terrace = village["elevationM"] + np.clip((x - village["x"]) * 0.006, -2.0, 2.0)
+    # A valley bench with enough space for parcels on both sides of the street.
+    heights += (terrace - heights) * (1 - smoothstep((bench - 0.78) / 1.15))
+    for site in contract["sites"]:
+        d = np.hypot(x - site["x"], z - site["y"])
+        level_radius = 25 if site["id"] == "wp-north-ridge" else (42 if site["landingEligible"] else 23)
+        influence = 1 - smoothstep((d - level_radius) / (site["radiusM"] * 0.82))
+        heights += (site["elevationM"] - heights) * influence
+    return heights
+
+
+def align_profile(points, chainage, a, b, edge, contract):
+    natural = base_ground(points[:, 0], points[:, 1], contract)
+    target = np.convolve(np.pad(natural, 5, mode="edge"), np.hanning(11) / 5, mode="valid")
+    # Keep a nearly level forecourt at the village and level runouts at the
+    # other gameplay anchors. Fit the intervening profile to the terrain.
+    run_a = 133 if a["id"] == "wp-pass-village" else 26
+    run_b = 133 if b["id"] == "wp-pass-village" else 26
+    start, finish = a["elevationM"], b["elevationM"]
+    length = chainage[-1]
+    travel = np.clip(chainage - run_a, 0, length - run_a - run_b)
+    remaining = length - run_a - run_b - travel
+    grade = 0.21 if edge["vehiclePassable"] else 0.52
+    grade = max(grade, abs(start - finish) / (length - run_a - run_b) * 1.08)
+    lower = np.maximum(start - travel * grade, finish - remaining * grade)
+    upper = np.minimum(start + travel * grade, finish + remaining * grade)
+    axis = np.clip(target, lower, upper)
+    # A two-sided grade envelope gives a continuous profile at every crossing
+    # of the terrain-fitting target and the constraints from either end.
+    ds = np.diff(chainage)
+    for i, step in enumerate(ds, start=1):
+        axis[i] = np.clip(axis[i], axis[i - 1] - grade * step, axis[i - 1] + grade * step)
+    for i in range(len(ds) - 1, -1, -1):
+        axis[i] = np.clip(axis[i], axis[i + 1] - grade * ds[i], axis[i + 1] + grade * ds[i])
+    axis = np.convolve(np.pad(axis, 3, mode="edge"), np.hanning(7) / 3, mode="valid")
+    axis[0], axis[-1] = start, finish
+    return axis
+
+
 def route_specs(contract, layout):
     sites = {s["id"]: s for s in contract["sites"]}
     for edge, bends in zip(contract["routes"], layout["routeBendsM"], strict=True):
@@ -74,9 +117,7 @@ def route_specs(contract, layout):
         offset = 3 * t * (1 - t) * ((1 - t) * bends[0] + t * bends[1])
         points = start + t[:, None] * delta + offset[:, None] * normal
         chainage = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
-        grade_run = chainage[-1] - 48
-        progress = smoothstep((chainage - 24) / grade_run)
-        elevations = a["elevationM"] + (b["elevationM"] - a["elevationM"]) * progress
+        elevations = align_profile(points, chainage, a, b, edge, contract)
         surface = layout["surfaces"][edge["surface"]]
         yield {**edge, **surface, "points": np.column_stack((points[:, 0], elevations, points[:, 1])).round(5).tolist(),
                "geometryLengthM": round(float(chainage[-1]), 2),
@@ -108,56 +149,43 @@ def distance_field(x, z, points, reach):
 
 def grade_terrain(contract, layout, routes):
     x, z = grid(contract, layout["cellM"])
-    heights = relief(x, z)
-    for site in contract["sites"]:
-        d = np.hypot(x - site["x"], z - site["y"])
-        level_radius = 25 if site["id"] == "wp-north-ridge" else (42 if site["landingEligible"] else 23)
-        influence = 1 - smoothstep((d - level_radius) / (site["radiusM"] * 0.82))
-        heights += (site["elevationM"] - heights) * influence
+    heights = base_ground(x, z, contract)
 
     nearest = np.full(x.shape, np.inf)
     road_mask = np.zeros(x.shape)
     route_height = np.zeros(x.shape)
-    shoulder_weights = np.zeros(x.shape)
-    shoulder_height = np.zeros(x.shape)
-    cut_envelope = np.full(x.shape, np.inf)
+    verge_weight = np.zeros(x.shape)
+    verge_mass = np.zeros(x.shape)
+    verge_delta = np.zeros(x.shape)
     for route in routes:
         width, shoulder = route["widthM"], route["gradeShoulderM"]
-        reach = width + shoulder * 2.8
-        cut_reach = 225.0 if route["vehiclePassable"] else 145.0
-        distance, elevation = distance_field(x, z, route["points"], max(reach, cut_reach))
-        # A graded verge rises gently away from the carriageway. Blend it
-        # back into the hillside as the existing terrain converges with it.
-        cross_grade = 0.32 if route["vehiclePassable"] else 0.48
+        reach = 265.0 if route["vehiclePassable"] else 215.0
+        distance, elevation = distance_field(x, z, route["points"], reach)
         available = np.maximum(0, distance - width * 0.6 - layout["cellM"])
-        verge_level = elevation + cross_grade * available + 0.0014 * available ** 2
-        fade = 1 - smoothstep((distance - cut_reach * 0.55) / (cut_reach * 0.45))
-        excess = np.maximum(0, heights - verge_level)
-        graded_cut = np.where((excess > 0) & (fade > 0), heights - excess * fade, np.inf)
-        cut_envelope = np.minimum(cut_envelope, graded_cut)
-        normalized = np.maximum(0, distance - width * 0.6 - layout["cellM"]) / shoulder
+        cross_grade = 0.26 if route["vehiclePassable"] else 0.43
+        tolerance = cross_grade * available + 0.0015 * available ** 2
+        # Apply the same envelope to cuts and fills. A road hugging a hillside
+        # can have an upslope cut and downslope fill at the same chainage.
+        target = np.clip(heights, elevation - tolerance, elevation + tolerance)
+        weight = 1 - smoothstep((distance - reach * 0.32) / (reach * 0.68))
+        mass = weight / (1 + (distance / 24) ** 4)
+        verge_mass += mass
+        verge_delta += (target - heights) * mass
+        verge_weight = np.maximum(verge_weight, weight)
+        normalized = available / shoulder
         closer = normalized < nearest
         nearest[closer] = normalized[closer]
         route_height[closer] = elevation[closer]
-        # Broad cut-and-fill shoulders are limited to places requiring a large
-        # vertical correction. Blending with distance avoids terrace-shaped walls.
-        cut = np.abs(elevation - heights)
-        earthwork = 0.72 * smoothstep((cut - 9) / 48) * (1 - smoothstep(distance / reach))
-        stronger = earthwork > shoulder_weights
-        shoulder_weights[stronger] = earthwork[stronger]
-        shoulder_height[stronger] = elevation[stronger]
         road_mask = np.maximum(road_mask, 1 - smoothstep((distance - width / 2) / 13))
-    influence = 1 - smoothstep(nearest)
-    heights += shoulder_weights * (1 - influence) * (shoulder_height - heights)
-    # Pad the match anchors and the driveable surfaces independently of the
-    # surrounding shaping. A nearby verge cannot lower another route bed.
     protection = np.ones(x.shape)
     for site in contract["sites"]:
         radius = 30 if site["landingEligible"] else 9
         distance = np.hypot(x - site["x"], z - site["y"])
         protection *= smoothstep((distance - radius) / 18)
-    heights -= np.maximum(0, heights - cut_envelope) * protection
-    heights += influence * (route_height - heights)
+    heights += verge_delta / np.maximum(verge_mass, 1e-8) * verge_weight * protection
+    # Keep the running surface distinct from the gradual side grading.
+    core = 1 - smoothstep(nearest * 4.0)
+    heights += core * (route_height - heights)
     return heights, road_mask
 
 
