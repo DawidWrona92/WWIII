@@ -139,6 +139,8 @@ def _write(name: str, data: dict) -> None:
             n["pos"] = n.pop("at")
         if n.get("parent") is None and "extends" not in out:
             n.setdefault("semantic", "vehicle")
+    from gen_vehicle_animations import attach_ground_animations
+    attach_ground_animations(name, out)
     (VEHICLES_DIR / f"{name}.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
 

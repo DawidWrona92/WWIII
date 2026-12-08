@@ -362,6 +362,188 @@
   }
  ],
  "clips": {
+  "drive": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.02,
+     "name": "engine_startup_black_smoke",
+     "node": "hull"
+    },
+    {
+     "time": 0.15,
+     "name": "wheel_dust_start",
+     "node": "hull"
+    },
+    {
+     "time": 0.85,
+     "name": "wheel_dust_pulse",
+     "node": "hull"
+    }
+   ],
+   "distance_m": 7.62
+  },
+  "turn": {
+   "duration": 2.0,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.05,
+     "name": "corner_slowdown",
+     "node": "hull",
+     "target_kmh": 22
+    },
+    {
+     "time": 0.5,
+     "name": "wheel_dust_turn_skid",
+     "node": "hull"
+    }
+   ]
+  },
+  "brake": {
+   "duration": 1.4,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.08,
+     "name": "brake_dust_burst",
+     "node": "hull"
+    },
+    {
+     "time": 0.52,
+     "name": "suspension_rebound",
+     "node": "hull"
+    }
+   ]
+  },
+  "fire": {
+   "duration": 2.0,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.01,
+     "name": "muzzle_flash",
+     "node": "muzzle_flash"
+    },
+    {
+     "time": 0.03,
+     "name": "muzzle_smoke_plume",
+     "node": "muzzle_flash"
+    },
+    {
+     "time": 0.05,
+     "name": "blast_ground_dust",
+     "node": "hull"
+    }
+   ]
+  },
+  "turret_rotate": {
+   "duration": 6.0,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "turret_traverse_motor",
+     "node": "turret"
+    }
+   ]
+  },
+  "smoke_grenade": {
+   "duration": 1.8,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.05,
+     "name": "smoke_launcher_pop_l",
+     "node": "hull"
+    },
+    {
+     "time": 0.16,
+     "name": "smoke_launcher_pop_r",
+     "node": "hull"
+    },
+    {
+     "time": 1.05,
+     "name": "smoke_screen_bloom_l",
+     "node": "hull"
+    },
+    {
+     "time": 1.16,
+     "name": "smoke_screen_bloom_r",
+     "node": "hull"
+    }
+   ]
+  },
+  "hit": {
+   "duration": 1.0,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.01,
+     "name": "hit_sparks",
+     "node": "hull"
+    },
+    {
+     "time": 0.03,
+     "name": "hit_dust_cloud",
+     "node": "hull"
+    }
+   ]
+  },
+  "damage": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "engine_damage_dark_smoke",
+     "node": "hull"
+    },
+    {
+     "time": 0.45,
+     "name": "damage_electrical_sparks",
+     "node": "hull"
+    }
+   ]
+  },
+  "destroy": {
+   "duration": 1.8,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.02,
+     "name": "destruction_explosion",
+     "node": "hull"
+    },
+    {
+     "time": 0.12,
+     "name": "wreck_fire_ignite",
+     "node": "hull"
+    },
+    {
+     "time": 0.25,
+     "name": "wreck_black_smoke_column",
+     "node": "hull"
+    }
+   ]
+  },
+  "fire_atgm": {
+   "duration": 3.2,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.15,
+     "name": "atgm_booster_ignite",
+     "node": "atgm_missile"
+    },
+    {
+     "time": 0.18,
+     "name": "atgm_backblast_smoke",
+     "node": "turret"
+    }
+   ]
+  },
   "track_cycle_l": {
    "duration": 0.5,
    "loop": true,
@@ -375,8 +557,218 @@
    "distance_m": 0.13970336497944089
   }
  },
- "fx": {},
+ "fx": {
+  "cornering_dynamics": {
+   "vclass": "tracked_ifv",
+   "top_speed_kmh": 61,
+   "corner_max_speed_kmh": 22,
+   "corner_decel_ratio": 0.42,
+   "max_body_roll_deg": 3.4,
+   "max_brake_dive_deg": 3.4,
+   "recoil_rock_deg": 4.8
+  },
+  "wheel_dust": {
+   "kind": "dust",
+   "node": "hull",
+   "emitters": [
+    [
+     1.1,
+     0.06,
+     -1.8
+    ],
+    [
+     -1.1,
+     0.06,
+     -1.8
+    ]
+   ],
+   "color": [
+    156,
+    144,
+    118
+   ],
+   "size_m": 0.85,
+   "speed_threshold_kmh": 6.0
+  },
+  "smoke_screen_l": {
+   "kind": "smoke",
+   "node": "hull",
+   "at": [
+    4.5,
+    1.4,
+    7.5
+   ],
+   "color": [
+    210,
+    212,
+    206
+   ],
+   "size_m": 4.8,
+   "grow_s": 2.4,
+   "life_s": 18.0
+  },
+  "smoke_screen_r": {
+   "kind": "smoke",
+   "node": "hull",
+   "at": [
+    -4.5,
+    1.4,
+    7.5
+   ],
+   "color": [
+    210,
+    212,
+    206
+   ],
+   "size_m": 4.8,
+   "grow_s": 2.4,
+   "life_s": 18.0
+  },
+  "damage_smoke": {
+   "kind": "smoke",
+   "node": "hull",
+   "at": [
+    0.0,
+    1.35,
+    0.85
+   ],
+   "color": [
+    42,
+    44,
+    42
+   ],
+   "size_m": 1.6,
+   "rate_hz": 12.0
+  },
+  "wreck_fire": {
+   "kind": "fire_smoke",
+   "node": "hull",
+   "at": [
+    0.0,
+    1.25,
+    0.25
+   ],
+   "flame_size_m": 1.4,
+   "smoke_size_m": 3.4,
+   "smoke_color": [
+    24,
+    24,
+    24
+   ]
+  },
+  "engine_exhaust": {
+   "kind": "smoke",
+   "node": "exhaust_puff",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "startup_color": [
+    26,
+    26,
+    28
+   ],
+   "cruise_color": [
+    58,
+    60,
+    62
+   ],
+   "startup_size_m": 0.95,
+   "startup_life_s": 1.4
+  },
+  "muzzle_blast": {
+   "kind": "flash_smoke",
+   "node": "muzzle_flash",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "flash_size_m": 0.55,
+   "flash_life_s": 0.08,
+   "smoke_size_m": 1.5,
+   "smoke_life_s": 2.8,
+   "blast_dust_radius_m": 1.8
+  }
+ },
  "nodes": [
+  {
+   "name": "turret",
+   "parent": "hull",
+   "joint": {
+    "kind": "yaw",
+    "axis": "y",
+    "range": [
+     -180.0,
+     180.0
+    ]
+   },
+   "semantic": ""
+  },
+  {
+   "name": "gun_cradle",
+   "parent": "turret",
+   "joint": {
+    "kind": "pitch",
+    "axis": "x",
+    "range": [
+     -10.0,
+     30.0
+    ]
+   },
+   "semantic": ""
+  },
+  {
+   "name": "barrel",
+   "parent": "gun_cradle",
+   "joint": {
+    "kind": "slide",
+    "axis": "z",
+    "range": [
+     -0.24,
+     0.0
+    ]
+   },
+   "semantic": ""
+  },
+  {
+   "name": "whip_antenna",
+   "parent": "hull",
+   "joint": {
+    "kind": "pitch",
+    "axis": "x",
+    "range": [
+     -35.0,
+     35.0
+    ]
+   },
+   "semantic": ""
+  },
+  {
+   "name": "muzzle_flash",
+   "parent": "barrel",
+   "joint": null,
+   "semantic": "fx"
+  },
+  {
+   "name": "exhaust_puff",
+   "parent": "hull",
+   "joint": null,
+   "semantic": "fx"
+  },
+  {
+   "name": "smoke_can_l",
+   "parent": "turret",
+   "joint": null,
+   "semantic": "munition"
+  },
+  {
+   "name": "smoke_can_r",
+   "parent": "turret",
+   "joint": null,
+   "semantic": "munition"
+  },
   {
    "name": "road_l0",
    "parent": "track_l",

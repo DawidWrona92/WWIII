@@ -276,14 +276,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 368788,
-        "kib": 360.1,
-        "nodes": 7,
-        "meshes": 5,
-        "materials": 4,
+        "bytes": 401504,
+        "kib": 392.1,
+        "nodes": 10,
+        "meshes": 7,
+        "materials": 5,
         "images": 0,
-        "animations": [],
-        "triangles": 2872
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 2984
       },
       "status": "PASS"
     },
@@ -296,14 +306,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 717036,
-        "kib": 700.2,
-        "nodes": 9,
-        "meshes": 3,
-        "materials": 10,
+        "bytes": 758048,
+        "kib": 740.3,
+        "nodes": 13,
+        "meshes": 6,
+        "materials": 11,
         "images": 0,
-        "animations": [],
-        "triangles": 5628
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 5740
       },
       "status": "PASS"
     },
@@ -316,14 +336,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 1010860,
-        "kib": 987.2,
-        "nodes": 14,
-        "meshes": 6,
-        "materials": 12,
+        "bytes": 1049560,
+        "kib": 1025.0,
+        "nodes": 17,
+        "meshes": 8,
+        "materials": 13,
         "images": 0,
-        "animations": [],
-        "triangles": 7928
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 8040
       },
       "status": "PASS"
     },
@@ -336,14 +366,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 1046424,
-        "kib": 1021.9,
-        "nodes": 14,
-        "meshes": 6,
-        "materials": 11,
+        "bytes": 1085124,
+        "kib": 1059.7,
+        "nodes": 17,
+        "meshes": 8,
+        "materials": 12,
         "images": 0,
-        "animations": [],
-        "triangles": 8208
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 8320
       },
       "status": "PASS"
     },
@@ -356,14 +396,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 1009116,
-        "kib": 985.5,
-        "nodes": 14,
-        "meshes": 6,
-        "materials": 11,
+        "bytes": 1058036,
+        "kib": 1033.2,
+        "nodes": 18,
+        "meshes": 9,
+        "materials": 12,
         "images": 0,
-        "animations": [],
-        "triangles": 7912
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 8064
       },
       "status": "PASS"
     },
@@ -738,14 +788,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 428876,
-        "kib": 418.8,
-        "nodes": 7,
-        "meshes": 5,
-        "materials": 5,
+        "bytes": 462664,
+        "kib": 451.8,
+        "nodes": 10,
+        "meshes": 7,
+        "materials": 6,
         "images": 0,
-        "animations": [],
-        "triangles": 3344
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 3456
       },
       "status": "PASS"
     },
@@ -758,14 +818,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 360500,
-        "kib": 352.1,
-        "nodes": 7,
-        "meshes": 5,
-        "materials": 4,
+        "bytes": 393212,
+        "kib": 384.0,
+        "nodes": 10,
+        "meshes": 7,
+        "materials": 5,
         "images": 0,
-        "animations": [],
-        "triangles": 2808
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 2920
       },
       "status": "PASS"
     },
@@ -778,14 +848,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 252160,
-        "kib": 246.2,
-        "nodes": 15,
-        "meshes": 3,
-        "materials": 9,
+        "bytes": 288144,
+        "kib": 281.4,
+        "nodes": 18,
+        "meshes": 5,
+        "materials": 11,
         "images": 0,
-        "animations": [],
-        "triangles": 1936
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 2048
       },
       "status": "PASS"
     },
@@ -798,14 +878,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 301780,
-        "kib": 294.7,
-        "nodes": 16,
-        "meshes": 4,
-        "materials": 10,
+        "bytes": 347836,
+        "kib": 339.7,
+        "nodes": 20,
+        "meshes": 7,
+        "materials": 11,
         "images": 0,
-        "animations": [],
-        "triangles": 2320
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 2472
       },
       "status": "PASS"
     },
@@ -818,14 +908,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 279592,
-        "kib": 273.0,
-        "nodes": 16,
-        "meshes": 4,
-        "materials": 10,
+        "bytes": 325644,
+        "kib": 318.0,
+        "nodes": 20,
+        "meshes": 7,
+        "materials": 11,
         "images": 0,
-        "animations": [],
-        "triangles": 2144
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 2296
       },
       "status": "PASS"
     },
@@ -838,14 +938,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 565480,
-        "kib": 552.2,
-        "nodes": 9,
-        "meshes": 3,
-        "materials": 9,
+        "bytes": 601308,
+        "kib": 587.2,
+        "nodes": 12,
+        "meshes": 5,
+        "materials": 10,
         "images": 0,
-        "animations": [],
-        "triangles": 4428
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 4540
       },
       "status": "PASS"
     },
@@ -858,14 +968,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 744400,
-        "kib": 727.0,
-        "nodes": 10,
-        "meshes": 4,
-        "materials": 10,
+        "bytes": 780228,
+        "kib": 761.9,
+        "nodes": 13,
+        "meshes": 6,
+        "materials": 11,
         "images": 0,
-        "animations": [],
-        "triangles": 5840
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 5952
       },
       "status": "PASS"
     },
@@ -878,14 +998,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 756776,
-        "kib": 739.0,
-        "nodes": 10,
-        "meshes": 4,
-        "materials": 9,
+        "bytes": 792608,
+        "kib": 774.0,
+        "nodes": 13,
+        "meshes": 6,
+        "materials": 10,
         "images": 0,
-        "animations": [],
-        "triangles": 5936
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 6048
       },
       "status": "PASS"
     },
@@ -898,14 +1028,24 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 741632,
-        "kib": 724.2,
-        "nodes": 10,
-        "meshes": 4,
-        "materials": 9,
+        "bytes": 787680,
+        "kib": 769.2,
+        "nodes": 14,
+        "meshes": 7,
+        "materials": 10,
         "images": 0,
-        "animations": [],
-        "triangles": 5816
+        "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy"
+        ],
+        "triangles": 5968
       },
       "status": "PASS"
     },
@@ -918,17 +1058,27 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 653384,
-        "kib": 638.1,
-        "nodes": 184,
-        "meshes": 11,
-        "materials": 9,
+        "bytes": 893052,
+        "kib": 872.1,
+        "nodes": 189,
+        "meshes": 15,
+        "materials": 11,
         "images": 0,
         "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy",
+          "fire_atgm",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 4092
+        "triangles": 4316
       },
       "status": "PASS"
     },
@@ -941,17 +1091,27 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 680680,
-        "kib": 664.7,
-        "nodes": 185,
-        "meshes": 12,
-        "materials": 9,
+        "bytes": 920356,
+        "kib": 898.8,
+        "nodes": 190,
+        "meshes": 16,
+        "materials": 11,
         "images": 0,
         "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy",
+          "fire_atgm",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 4300
+        "triangles": 4524
       },
       "status": "PASS"
     },
@@ -964,17 +1124,26 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 475800,
-        "kib": 464.6,
-        "nodes": 195,
-        "meshes": 6,
-        "materials": 9,
+        "bytes": 719896,
+        "kib": 703.0,
+        "nodes": 200,
+        "meshes": 10,
+        "materials": 11,
         "images": 0,
         "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 2648
+        "triangles": 2832
       },
       "status": "PASS"
     },
@@ -987,17 +1156,26 @@
       "sidecar_exists": true,
       "errors": [],
       "glb_info": {
-        "bytes": 543460,
-        "kib": 530.7,
-        "nodes": 196,
-        "meshes": 7,
-        "materials": 11,
+        "bytes": 787728,
+        "kib": 769.3,
+        "nodes": 201,
+        "meshes": 11,
+        "materials": 13,
         "images": 0,
         "animations": [
+          "drive",
+          "turn",
+          "brake",
+          "fire",
+          "turret_rotate",
+          "smoke_grenade",
+          "hit",
+          "damage",
+          "destroy",
           "track_cycle_l",
           "track_cycle_r"
         ],
-        "triangles": 3172
+        "triangles": 3356
       },
       "status": "PASS"
     },

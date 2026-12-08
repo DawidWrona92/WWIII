@@ -1,16 +1,624 @@
 [
   {
-    "id": "vdv_aa",
+    "id": "us_art",
     "status": "ok",
-    "seconds": 278.2,
-    "kib": 2298,
-    "triangles": 15324
+    "seconds": 7.1,
+    "kib": 392,
+    "nodes": 10,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -0.98,
+        -0.014,
+        -2.535
+      ],
+      "bounds_max_m": [
+        0.98,
+        1.35,
+        2.78
+      ],
+      "width_x_m": 1.96,
+      "height_y_m": 1.364,
+      "length_z_m": 5.315,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_art_qc_views.png"
+    }
   },
   {
-    "id": "vdv_mortar",
+    "id": "us_m151",
     "status": "ok",
-    "seconds": 278.9,
-    "kib": 2194,
-    "triangles": 15418
+    "seconds": 8.2,
+    "kib": 740,
+    "nodes": 13,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -0.905,
+        -0.016,
+        -1.79
+      ],
+      "bounds_max_m": [
+        0.905,
+        2.63,
+        1.73
+      ],
+      "width_x_m": 1.81,
+      "height_y_m": 2.646,
+      "length_z_m": 3.52,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_m151_qc_views.png"
+    }
+  },
+  {
+    "id": "us_m35",
+    "status": "ok",
+    "seconds": 7.2,
+    "kib": 1024,
+    "nodes": 17,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.2,
+        -0.021,
+        -3.38
+      ],
+      "bounds_max_m": [
+        1.19,
+        2.8,
+        3.35
+      ],
+      "width_x_m": 2.39,
+      "height_y_m": 2.821,
+      "length_z_m": 6.73,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_m35_qc_views.png"
+    }
+  },
+  {
+    "id": "us_m35_service",
+    "status": "ok",
+    "seconds": 8.0,
+    "kib": 1059,
+    "nodes": 17,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.27,
+        -0.021,
+        -3.404
+      ],
+      "bounds_max_m": [
+        1.27,
+        3.28,
+        3.35
+      ],
+      "width_x_m": 2.54,
+      "height_y_m": 3.301,
+      "length_z_m": 6.754,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_m35_service_qc_views.png"
+    }
+  },
+  {
+    "id": "us_m35_c2",
+    "status": "ok",
+    "seconds": 6.9,
+    "kib": 1033,
+    "nodes": 18,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.2,
+        -0.021,
+        -3.38
+      ],
+      "bounds_max_m": [
+        1.19,
+        4.9,
+        3.35
+      ],
+      "width_x_m": 2.39,
+      "height_y_m": 4.921,
+      "length_z_m": 6.73,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/us_m35_c2_qc_views.png"
+    }
+  },
+  {
+    "id": "vdv_zu",
+    "status": "ok",
+    "seconds": 6.3,
+    "kib": 451,
+    "nodes": 10,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -0.9,
+        -0.014,
+        -2.245
+      ],
+      "bounds_max_m": [
+        0.9,
+        1.518,
+        2.29
+      ],
+      "width_x_m": 1.8,
+      "height_y_m": 1.533,
+      "length_z_m": 4.535,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/vdv_zu_qc_views.png"
+    }
+  },
+  {
+    "id": "vdv_d30",
+    "status": "ok",
+    "seconds": 5.0,
+    "kib": 383,
+    "nodes": 10,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.206,
+        -0.016,
+        -2.66
+      ],
+      "bounds_max_m": [
+        1.206,
+        1.48,
+        3.9
+      ],
+      "width_x_m": 2.413,
+      "height_y_m": 1.496,
+      "length_z_m": 6.56,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/vdv_d30_qc_views.png"
+    }
+  },
+  {
+    "id": "su_uaz",
+    "status": "ok",
+    "seconds": 6.9,
+    "kib": 281,
+    "nodes": 18,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -0.935,
+        -0.019,
+        -2.02
+      ],
+      "bounds_max_m": [
+        0.935,
+        1.95,
+        2.02
+      ],
+      "width_x_m": 1.87,
+      "height_y_m": 1.969,
+      "length_z_m": 4.04,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_qc_views.png"
+    }
+  },
+  {
+    "id": "su_uaz_recon",
+    "status": "ok",
+    "seconds": 6.2,
+    "kib": 339,
+    "nodes": 20,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -0.935,
+        -0.019,
+        -2.02
+      ],
+      "bounds_max_m": [
+        0.935,
+        2.975,
+        2.02
+      ],
+      "width_x_m": 1.87,
+      "height_y_m": 2.994,
+      "length_z_m": 4.04,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_recon_qc_views.png"
+    }
+  },
+  {
+    "id": "su_uaz_c2",
+    "status": "ok",
+    "seconds": 6.8,
+    "kib": 318,
+    "nodes": 20,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -0.935,
+        -0.019,
+        -2.02
+      ],
+      "bounds_max_m": [
+        0.935,
+        3.425,
+        2.02
+      ],
+      "width_x_m": 1.87,
+      "height_y_m": 3.444,
+      "length_z_m": 4.04,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_c2_qc_views.png"
+    }
+  },
+  {
+    "id": "su_uaz_med",
+    "status": "ok",
+    "seconds": 6.0,
+    "kib": 587,
+    "nodes": 12,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.11,
+        -0.016,
+        -2.268
+      ],
+      "bounds_max_m": [
+        1.11,
+        2.23,
+        2.223
+      ],
+      "width_x_m": 2.22,
+      "height_y_m": 2.246,
+      "length_z_m": 4.491,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_uaz_med_qc_views.png"
+    }
+  },
+  {
+    "id": "su_gaz",
+    "status": "ok",
+    "seconds": 6.7,
+    "kib": 761,
+    "nodes": 13,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.255,
+        -0.021,
+        -2.86
+      ],
+      "bounds_max_m": [
+        1.255,
+        2.556,
+        2.88
+      ],
+      "width_x_m": 2.51,
+      "height_y_m": 2.577,
+      "length_z_m": 5.74,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_gaz_qc_views.png"
+    }
+  },
+  {
+    "id": "su_gaz_service",
+    "status": "ok",
+    "seconds": 6.2,
+    "kib": 774,
+    "nodes": 13,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.255,
+        -0.021,
+        -2.86
+      ],
+      "bounds_max_m": [
+        1.255,
+        3.116,
+        2.88
+      ],
+      "width_x_m": 2.51,
+      "height_y_m": 3.137,
+      "length_z_m": 5.74,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_gaz_service_qc_views.png"
+    }
+  },
+  {
+    "id": "su_gaz_c2",
+    "status": "ok",
+    "seconds": 6.8,
+    "kib": 769,
+    "nodes": 14,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.255,
+        -0.021,
+        -2.86
+      ],
+      "bounds_max_m": [
+        1.255,
+        4.9,
+        2.88
+      ],
+      "width_x_m": 2.51,
+      "height_y_m": 4.921,
+      "length_z_m": 5.74,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_gaz_c2_qc_views.png"
+    }
+  },
+  {
+    "id": "su_bmd1",
+    "status": "ok",
+    "seconds": 10.1,
+    "kib": 872,
+    "nodes": 189,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy",
+      "fire_atgm",
+      "track_cycle_l",
+      "track_cycle_r"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.28,
+        -0.013,
+        -2.73
+      ],
+      "bounds_max_m": [
+        1.28,
+        3.28,
+        3.31
+      ],
+      "width_x_m": 2.56,
+      "height_y_m": 3.293,
+      "length_z_m": 6.04,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_bmd1_qc_views.png"
+    }
+  },
+  {
+    "id": "su_bmd1k",
+    "status": "ok",
+    "seconds": 11.1,
+    "kib": 898,
+    "nodes": 190,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy",
+      "fire_atgm",
+      "track_cycle_l",
+      "track_cycle_r"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.28,
+        -0.013,
+        -2.73
+      ],
+      "bounds_max_m": [
+        1.28,
+        3.73,
+        3.31
+      ],
+      "width_x_m": 2.56,
+      "height_y_m": 3.743,
+      "length_z_m": 6.04,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_bmd1k_qc_views.png"
+    }
+  },
+  {
+    "id": "su_btrd",
+    "status": "ok",
+    "seconds": 10.9,
+    "kib": 703,
+    "nodes": 200,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy",
+      "track_cycle_l",
+      "track_cycle_r"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.3,
+        -0.013,
+        -2.97
+      ],
+      "bounds_max_m": [
+        1.3,
+        3.13,
+        2.94
+      ],
+      "width_x_m": 2.6,
+      "height_y_m": 3.143,
+      "length_z_m": 5.91,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_btrd_qc_views.png"
+    }
+  },
+  {
+    "id": "su_btrd_supply",
+    "status": "ok",
+    "seconds": 9.8,
+    "kib": 769,
+    "nodes": 201,
+    "clips": [
+      "drive",
+      "turn",
+      "brake",
+      "fire",
+      "turret_rotate",
+      "smoke_grenade",
+      "hit",
+      "damage",
+      "destroy",
+      "track_cycle_l",
+      "track_cycle_r"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -1.3,
+        -0.013,
+        -2.97
+      ],
+      "bounds_max_m": [
+        1.3,
+        3.13,
+        2.94
+      ],
+      "width_x_m": 2.6,
+      "height_y_m": 3.143,
+      "length_z_m": 5.91,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/vehicles/su_btrd_supply_qc_views.png"
+    }
   }
 ]

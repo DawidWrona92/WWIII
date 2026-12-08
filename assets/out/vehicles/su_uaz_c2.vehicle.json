@@ -523,9 +523,337 @@
   }
  ],
  "tracks": [],
- "clips": {},
- "fx": {},
+ "clips": {
+  "drive": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.02,
+     "name": "engine_startup_smoke",
+     "node": "body"
+    },
+    {
+     "time": 0.15,
+     "name": "wheel_dust_start",
+     "node": "body"
+    },
+    {
+     "time": 0.85,
+     "name": "wheel_dust_pulse",
+     "node": "body"
+    }
+   ],
+   "distance_m": 11.88
+  },
+  "turn": {
+   "duration": 2.0,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.05,
+     "name": "corner_slowdown",
+     "node": "body",
+     "target_kmh": 28
+    },
+    {
+     "time": 0.5,
+     "name": "wheel_dust_turn_skid",
+     "node": "body"
+    }
+   ]
+  },
+  "brake": {
+   "duration": 1.4,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.08,
+     "name": "brake_dust_burst",
+     "node": "body"
+    },
+    {
+     "time": 0.52,
+     "name": "suspension_rebound",
+     "node": "body"
+    }
+   ]
+  },
+  "fire": {
+   "duration": 2.0,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.01,
+     "name": "muzzle_flash",
+     "node": "body"
+    },
+    {
+     "time": 0.03,
+     "name": "muzzle_smoke_plume",
+     "node": "body"
+    },
+    {
+     "time": 0.05,
+     "name": "blast_ground_dust",
+     "node": "body"
+    }
+   ]
+  },
+  "turret_rotate": {
+   "duration": 6.0,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "turret_traverse_motor",
+     "node": "body"
+    }
+   ]
+  },
+  "smoke_grenade": {
+   "duration": 1.8,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.05,
+     "name": "smoke_launcher_pop_l",
+     "node": "body"
+    },
+    {
+     "time": 0.16,
+     "name": "smoke_launcher_pop_r",
+     "node": "body"
+    },
+    {
+     "time": 1.05,
+     "name": "smoke_screen_bloom_l",
+     "node": "body"
+    },
+    {
+     "time": 1.16,
+     "name": "smoke_screen_bloom_r",
+     "node": "body"
+    }
+   ]
+  },
+  "hit": {
+   "duration": 1.0,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.01,
+     "name": "hit_sparks",
+     "node": "body"
+    },
+    {
+     "time": 0.03,
+     "name": "hit_dust_cloud",
+     "node": "body"
+    }
+   ]
+  },
+  "damage": {
+   "duration": 1.6,
+   "loop": true,
+   "events": [
+    {
+     "time": 0.0,
+     "name": "engine_damage_dark_smoke",
+     "node": "body"
+    },
+    {
+     "time": 0.45,
+     "name": "damage_electrical_sparks",
+     "node": "body"
+    }
+   ]
+  },
+  "destroy": {
+   "duration": 1.8,
+   "loop": false,
+   "events": [
+    {
+     "time": 0.02,
+     "name": "destruction_explosion",
+     "node": "body"
+    },
+    {
+     "time": 0.12,
+     "name": "wreck_fire_ignite",
+     "node": "body"
+    },
+    {
+     "time": 0.25,
+     "name": "wreck_black_smoke_column",
+     "node": "body"
+    }
+   ]
+  }
+ },
+ "fx": {
+  "cornering_dynamics": {
+   "vclass": "light_4x4",
+   "top_speed_kmh": 95,
+   "corner_max_speed_kmh": 28,
+   "corner_decel_ratio": 0.34,
+   "max_body_roll_deg": 6.0,
+   "max_brake_dive_deg": 4.2,
+   "recoil_rock_deg": 1.4
+  },
+  "wheel_dust": {
+   "kind": "dust",
+   "node": "body",
+   "emitters": [
+    [
+     0.74,
+     0.06,
+     1.18
+    ],
+    [
+     -0.74,
+     0.06,
+     1.18
+    ],
+    [
+     0.74,
+     0.06,
+     -1.18
+    ],
+    [
+     -0.74,
+     0.06,
+     -1.18
+    ]
+   ],
+   "color": [
+    156,
+    144,
+    118
+   ],
+   "size_m": 0.85,
+   "speed_threshold_kmh": 6.0
+  },
+  "smoke_screen_l": {
+   "kind": "smoke",
+   "node": "body",
+   "at": [
+    4.5,
+    1.4,
+    7.5
+   ],
+   "color": [
+    210,
+    212,
+    206
+   ],
+   "size_m": 4.8,
+   "grow_s": 2.4,
+   "life_s": 18.0
+  },
+  "smoke_screen_r": {
+   "kind": "smoke",
+   "node": "body",
+   "at": [
+    -4.5,
+    1.4,
+    7.5
+   ],
+   "color": [
+    210,
+    212,
+    206
+   ],
+   "size_m": 4.8,
+   "grow_s": 2.4,
+   "life_s": 18.0
+  },
+  "damage_smoke": {
+   "kind": "smoke",
+   "node": "body",
+   "at": [
+    0.0,
+    1.35,
+    0.85
+   ],
+   "color": [
+    42,
+    44,
+    42
+   ],
+   "size_m": 1.6,
+   "rate_hz": 12.0
+  },
+  "wreck_fire": {
+   "kind": "fire_smoke",
+   "node": "body",
+   "at": [
+    0.0,
+    1.25,
+    0.25
+   ],
+   "flame_size_m": 1.4,
+   "smoke_size_m": 3.4,
+   "smoke_color": [
+    24,
+    24,
+    24
+   ]
+  },
+  "engine_exhaust": {
+   "kind": "smoke",
+   "node": "exhaust_puff",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "startup_color": [
+    88,
+    90,
+    94
+   ],
+   "cruise_color": [
+    140,
+    142,
+    146
+   ],
+   "startup_size_m": 0.55,
+   "startup_life_s": 0.8
+  }
+ },
  "nodes": [
+  {
+   "name": "exhaust_puff",
+   "parent": "body",
+   "joint": null,
+   "semantic": "fx"
+  },
+  {
+   "name": "smoke_can_l",
+   "parent": "body",
+   "joint": null,
+   "semantic": "munition"
+  },
+  {
+   "name": "smoke_can_r",
+   "parent": "body",
+   "joint": null,
+   "semantic": "munition"
+  },
+  {
+   "name": "whip_antenna",
+   "parent": "body",
+   "joint": {
+    "kind": "pitch",
+    "axis": "x",
+    "range": [
+     -35.0,
+     35.0
+    ]
+   },
+   "semantic": ""
+  },
   {
    "name": "hub_f_l",
    "parent": null,
