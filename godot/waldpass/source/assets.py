@@ -7,7 +7,7 @@ from mpx.gen.buildings import build_bench
 from mpx.gen.rocks import build_boulder, build_outcrop
 from mpx.gen.vegetation import build_bush, build_tree, build_tuft
 from mpx.materials import variant
-from mpx.mesh import box, cone, cylinder, rotate_y, translate
+from mpx.mesh import box, cone, cylinder, icosphere, merge, rotate_y, scale, translate
 from mpx.scene import Scene, SceneObject
 from mpx.scene_glb import export_scene_glb
 
@@ -114,6 +114,50 @@ def prop(kind):
     return scene
 
 
+def canopy_volume(scene, seed, conifer):
+    """Fill the core sprays along botanically generated branch supports.
+
+    Coarse, shaded sprays give crowns density from an RTS camera. The Kuźnia
+    leaf geometry remains in place for fine edge detail. The silhouettes follow
+    actual branch paths and preserve gaps between whorls.
+    """
+    rng = np.random.default_rng(seed)
+    units = []
+    species = [variant("foliage_spruce", rgb) for rgb in
+               ((39, 67, 45), (49, 80, 52), (61, 90, 58), (46, 71, 45))]
+    if not conifer:
+        autumn = scene.meta["species"] == "linden" and seed % 2 == 0
+        species = [variant("foliage", rgb) for rgb in (
+            ((101, 114, 55), (132, 125, 62), (76, 97, 52), (141, 130, 62)) if autumn else
+            ((65, 92, 48), (73, 99, 49), (82, 110, 53), (63, 81, 44)))]
+    for index, support in enumerate(scene.meta["parts"]):
+        if support["kind"] not in ("branch" if conifer else "bough",):
+            continue
+        path = np.asarray(support["points_m"])
+        root, tip = path[0], path[-1]
+        heading = np.degrees(np.arctan2(-((tip - root)[2]), (tip - root)[0]))
+        length = np.linalg.norm(tip - root)
+        if length < 0.1:
+            continue
+        for position in (0.50, 0.78, 0.96):
+            center = root * (1 - position) + tip * position
+            if conifer:
+                masses = (max(0.31, length * 0.46), max(0.19, length * 0.36),
+                          max(0.22, length * 0.37 * (1.35 - position)))
+                center[1] += 0.14
+            else:
+                masses = (max(0.49, length * 0.67), max(0.49, length * 0.57), max(0.46, length * 0.56))
+                center[1] += 0.7
+            center += rng.uniform(-0.15, 0.16, 3)
+            mass = icosphere(1, subdiv=1, material=species[(index + int(position * 10)) % len(species)])
+            mass.vertices *= rng.uniform(0.83, 1.16, size=(len(mass.vertices), 1))
+            matrix = translate(*center) @ rotate_y(heading) @ scale(*masses)
+            units.append(mass.transformed(matrix))
+    if units:
+        scene.add(SceneObject("canopy_core", merge(*units), semantic="foliage"))
+    return scene
+
+
 def vegetation_variants():
     # The current Kuźnia botanics have spruce and several broadleaf generators.
     # These are silhouette proxies with explicit variant recipes, not species identifications.
@@ -124,10 +168,10 @@ def vegetation_variants():
                   "crown_radius": (2.45, 2.95, 2.7, 2.4, 1.85, 2.35, 3.8, 3.5)[index],
                   "species": "spruce" if conifer else "linden",
                   "season": "autumn" if index == 7 else "summer", "leaf_density": 0.72,
-                  "max_foliage_triangles": 1250, "foliage_budget_leaf_scale": 1.65}
+                  "wood_detail": 0.55, "max_foliage_triangles": 3650, "foliage_budget_leaf_scale": 1.84}
         if conifer:
             params.update(tier_count=13 + index % 4, branches_per_tier=5, crown_base=0.15 + 0.034 * (index % 4))
-        yield f"tree{index}", build_tree(params, 1985 + index), True
+        yield f"tree{index}", canopy_volume(build_tree(params, 1985 + index), 1985 + index, conifer), True
     for index in range(2):
         yield f"understory{index}", build_bush({"height": 0.85 + index * 0.38, "stems": 7, "leaves": 10}, 49 + index), False
     for index in range(2):

@@ -34,13 +34,30 @@ def relief(x, z):
     south = 47 * np.exp(-((z - 1820 - 85 * np.sin(x / 370)) / 333) ** 2)
     shoulder = 46 * np.exp(-((x - 710) / 400) ** 2 - ((z - 1660) / 365) ** 2)
     apron = -66 * np.exp(-((x - 1690) / 580) ** 2 - ((z - 1500) / 440) ** 2)
-    cut = (z - 310) / 590
-    ravine_wave = x + z * 0.36 + 45 * np.sin(z / 197)
-    gullies = -23 * np.exp(-((cut - 0.54) / 0.52) ** 2) * (
-        0.5 + 0.5 * np.cos(ravine_wave / 27)) ** 6
-    bedding = 11 * np.sin((z + 0.27 * x) / 23) * np.exp(-((z - spine) / 185) ** 2)
+    # Asymmetric catchments. Each headcut bends and tapers independently as its
+    # drainage disperses at the foot of the scarp. Two gullies branch upstream.
+    gullies = np.zeros(x.shape)
+    for begin, end, head, mouth, width, deep, bend in (
+        (320, 715, 285, 425, 49, 25, -31),
+        (189, 698, 710, 836, 35, 41, 58),
+        (370, 695, 1130, 1000, 62, 33, -29),
+        (235, 795, 1320, 1510, 47, 48, 82),
+        (390, 769, 1740, 1519, 29, 22, 38),
+        (150, 742, 1960, 2034, 55, 39, -113),
+        (280, 620, 2330, 2390, 72, 26, 44),
+        (304, 845, 2720, 2570, 47, 42, -55),
+        (195, 608, 2948, 3085, 58, 24, 21),
+    ):
+        t = np.clip((z - begin) / (end - begin), 0, 1)
+        channel = head + (mouth - head) * t + bend * np.sin(np.pi * t)
+        envelope = smoothstep(t / 0.30) * (1 - smoothstep((t - 0.44) / 0.56))
+        reach = width * (0.53 + 0.78 * t)
+        gullies -= deep * envelope * np.exp(-((x - channel) / reach) ** 2)
+    bedding = 9 * np.sin((z + 0.18 * x + 24 * np.sin(x / 198)) / 22) * np.exp(-((z - spine) / 149) ** 2)
+    gravel_fans = 13 * np.exp(-((z - 703 - 48 * np.cos(x / 198)) / 128) ** 2) * np.sin(x / 128 + z / 193) ** 2
     grain = 3.2 * np.sin(x / 39 + z / 48) * np.sin(z / 25 - x / 98)
-    return saddle + north + south + shoulder + apron + gullies + bedding + grain
+    return saddle + north + south + shoulder + apron + gullies + bedding + grain + gravel_fans
+
 
 
 def route_specs(contract, layout):
@@ -101,15 +118,26 @@ def grade_terrain(contract, layout, routes):
     nearest = np.full(x.shape, np.inf)
     road_mask = np.zeros(x.shape)
     route_height = np.zeros(x.shape)
+    shoulder_weights = np.zeros(x.shape)
+    shoulder_height = np.zeros(x.shape)
     for route in routes:
         width, shoulder = route["widthM"], route["gradeShoulderM"]
-        distance, elevation = distance_field(x, z, route["points"], shoulder + width)
+        reach = width + shoulder * 2.8
+        distance, elevation = distance_field(x, z, route["points"], reach)
         normalized = np.maximum(0, distance - width * 0.6 - layout["cellM"]) / shoulder
         closer = normalized < nearest
         nearest[closer] = normalized[closer]
         route_height[closer] = elevation[closer]
+        # Broad cut-and-fill shoulders are limited to places requiring a large
+        # vertical correction. Blending with distance avoids terrace-shaped walls.
+        cut = np.abs(elevation - heights)
+        earthwork = 0.72 * smoothstep((cut - 9) / 48) * (1 - smoothstep(distance / reach))
+        stronger = earthwork > shoulder_weights
+        shoulder_weights[stronger] = earthwork[stronger]
+        shoulder_height[stronger] = elevation[stronger]
         road_mask = np.maximum(road_mask, 1 - smoothstep((distance - width / 2) / 13))
     influence = 1 - smoothstep(nearest)
+    heights += shoulder_weights * (1 - influence) * (shoulder_height - heights)
     heights += influence * (route_height - heights)
     return heights, road_mask
 

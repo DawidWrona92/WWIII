@@ -45,8 +45,14 @@ void fragment() {
 		vec2 grass_uv = (xz + vec2(0.35, 0.81) * detail) / 15.0;
 		vec2 rock_uv = vec2(xz.x + 0.08 * xz.y, ground_position.y * 0.72 + xz.y * 0.68) / 2.7;
 		vec2 road_uv = xz / 2.1;
-		vec3 grass_col = texture(meadow, grass_uv).rgb;
-		vec3 forest_col = texture(forest, xz / 3.15).rgb * vec3(0.71, 0.76, 0.61);
+		float pixel_span = max(length(dFdx(xz)), length(dFdy(xz)));
+		float distinct = 1.0 - smoothstep(0.12, 1.4, pixel_span);
+		vec2 diagonal = vec2(xz.x * 0.79 - xz.y * 0.61, xz.x * 0.61 + xz.y * 0.79);
+		vec3 turf = mix(texture(meadow, grass_uv).rgb, texture(meadow, diagonal / 9.7 + 0.37).rgb, detail * 0.73);
+		vec3 distant_turf = mix(vec3(0.094, 0.134, 0.052), vec3(0.169, 0.185, 0.076), detail);
+		vec3 grass_col = mix(distant_turf, turf * vec3(0.49, 0.64, 0.53), distinct * 0.68);
+		vec3 forest_col = mix(vec3(0.056, 0.075, 0.045),
+			texture(forest, xz / 3.15).rgb * vec3(0.49, 0.53, 0.36), distinct);
 		vec3 soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
 		vec3 ground = mix(grass_col, forest_col, mask.a * 0.78);
 		ground = mix(ground, soil_col, clamp(dry * 0.42 + mask.b, 0.0, 1.0));
@@ -56,13 +62,13 @@ void fragment() {
 		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.91, 0.81, 0.67);
 		ground = mix(ground, dirt_col, mask.g);
 		ground = mix(ground, road_col, mask.r);
-		ground *= mix(0.71, 1.2, variation(xz / 84.0));
+		ground *= mix(0.82, 1.15, variation(xz / 84.0));
 		ALBEDO = ground;
 		ROUGHNESS = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
 		vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
 		detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
 		detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);
 		NORMAL_MAP = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, mask.r);
-		NORMAL_MAP_DEPTH = 0.56;
+		NORMAL_MAP_DEPTH = 0.47 * distinct;
 	}
 }

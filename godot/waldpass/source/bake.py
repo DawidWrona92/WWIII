@@ -88,7 +88,7 @@ def terrain_mask(out, contract, layout, routes, forests, settlement):
     for feature in settlement["properties"]:
         if feature["type"] == "lane":
             draw.line([tuple(p) for p in feature["points"]], fill=(0, 210, 0), width=round(feature["width"]), joint="curve")
-        elif feature["type"] in ("yard", "field"):
+        elif feature["type"] in ("yard", "field", "orchard"):
             x, z = feature["center"]
             w, l = feature["size"]
             color = (0, 145, 0) if feature["type"] == "yard" else (0, 0, 120)
@@ -147,6 +147,18 @@ def placement_points(contract, layout, heights, routes, settlement, buildings):
             height = float(rng.uniform(0.62, 1.6))
         entries.append([kind, round(x[index], 3), round(y[index] - 0.1, 3), round(z[index], 3),
                         round(float(rng.uniform(0, 360)), 2), round(height, 3)])
+    for feature in settlement["properties"]:
+        if feature["type"] != "orchard":
+            continue
+        cx, cz = feature["center"]
+        width, depth = feature["size"]
+        for a in np.arange(cx - width / 2 + 5, cx + width / 2, 8.5):
+            for b in np.arange(cz - depth / 2 + 4, cz + depth / 2, 8.5):
+                yaw = float(rng.uniform(0, 360))
+                if min_road_distance(np.array([a]), np.array([b]), routes)[0] < 4.0:
+                    continue
+                entries.append(["tree7", round(a, 2), round(float(sample(heights, a, b, cell)), 3),
+                                round(b, 2), round(yaw, 2), round(float(rng.uniform(0.22, 0.38)), 3)])
     for kind, a, b, yaw in settlement["props"]:
         entries.append([kind, a, round(float(sample(heights, a, b, cell)), 3), b, yaw, 1])
     return entries

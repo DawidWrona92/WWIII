@@ -6,7 +6,7 @@ const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
 const IMPOSTOR := preload("res://tree_impostor.gdshader")
-const TREE_LOD_M := 270.0
+const TREE_LOD_M := 162.0
 
 var manifest: Dictionary
 var terrain: RefCounted
@@ -49,7 +49,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	terrain = TERRAIN_MESH.new(manifest, heights)
 	route_network = ROUTES.new(manifest)
-	_build_lighting()
+	_build_lighting(args.has("--neutral"))
 	_build_ground(args.has("--neutral"))
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
@@ -73,7 +73,7 @@ func _argument(args: PackedStringArray, key: String) -> String:
 	return args[index + 1] if index >= 0 and index + 1 < args.size() else ""
 
 
-func _build_lighting() -> void:
+func _build_lighting(neutral: bool) -> void:
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
 	var sky := Sky.new()
@@ -87,11 +87,11 @@ func _build_lighting() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#ced9e1")
-	env.ambient_light_energy = 0.52
+	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.fog_enabled = true
+	env.fog_enabled = not neutral
 	env.fog_light_color = Color("#bbc9cf")
-	env.fog_density = 0.00029
+	env.fog_density = 0.00014
 	env.fog_sky_affect = 0.48
 	world.environment = env
 	add_child(world)
@@ -99,9 +99,9 @@ func _build_lighting() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, -126, 0)
 	sun.light_color = Color("#fff1da")
-	sun.light_energy = 1.16
+	sun.light_energy = 0.98
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 620.0
+	sun.directional_shadow_max_distance = 480.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	add_child(sun)
 
@@ -448,7 +448,7 @@ func _update_camera() -> void:
 func _preset(index: int) -> void:
 	var views := [
 		[Vector2(1600, 1000), 3330.0, 0.0, 1.558],
-		[Vector2(1585, 1000), 840.0, -0.46, 0.73],
+		[Vector2(1585, 995), 495.0, -0.41, 0.83],
 		[Vector2(1594, 985), 110.0, 0.27, 0.30],
 		[Vector2(1610, 332), 540.0, 0.68, 0.52],
 		[Vector2(2353, 1463), 166.0, 0.24, 0.47],

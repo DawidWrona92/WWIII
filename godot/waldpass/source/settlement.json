@@ -59,7 +59,7 @@
     {"name": "Oberhof", "type": "field", "center": [1465,906], "size": [106,72]},
     {"name": "Wagnerhof", "type": "field", "center": [1458,1128], "size": [122,83]},
     {"name": "Bachlerhof", "type": "field", "center": [1692,1134], "size": [110,76]},
-    {"name": "Obstgarten", "type": "field", "center": [1710,940], "size": [75,52]}
+    {"name": "Obstgarten", "type": "orchard", "center": [1723,918], "size": [62,39]}
   ],
   "props": [
     ["logs", 1506, 1656, 28], ["logs", 1502, 1651, 28], ["logs", 1498, 1646, 28],
