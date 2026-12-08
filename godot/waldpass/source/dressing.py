@@ -71,6 +71,8 @@ def assemble(world, elevation):
 
 
 def export_dressing(directory, world):
+    from mpx.scene import Scene, SceneObject
+
     from assets import export
     from civil_vehicles import vehicle
     from dressing_assets import civil, incident
@@ -83,5 +85,7 @@ def export_dressing(directory, world):
         else:
             mesh = civil(kind)
         filename = f"{kind}.glb"
-        export(mesh, directory / filename, patterns=False)
+        model = Scene()
+        model.add(SceneObject(kind, mesh.merged_mesh()))
+        export(model, directory / filename, patterns=False)
         world["assets"][kind] = {"filename": filename}
