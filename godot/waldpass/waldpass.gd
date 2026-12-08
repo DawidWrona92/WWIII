@@ -6,7 +6,7 @@ const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
 const IMPOSTOR := preload("res://tree_impostor.gdshader")
-const TREE_LOD_M := 162.0
+const TREE_LOD_M := 106.0
 const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
@@ -72,7 +72,7 @@ func _ready() -> void:
 	if args.has("--audit"):
 		await preload("res://tests/scene_audit.gd").run(self, _argument(args, "--audit"))
 	elif args.has("--capture"):
-		await _capture_all(_argument(args, "--capture"))
+		await _capture_all(_argument(args, "--capture"), _argument(args, "--views"))
 
 
 func _argument(args: PackedStringArray, key: String) -> String:
@@ -475,7 +475,7 @@ func _preset(index: int) -> void:
 	_update_camera()
 
 
-func _capture_all(output: String) -> void:
+func _capture_all(output: String, selection: String) -> void:
 	if output.is_empty() or DisplayServer.get_name() == "headless":
 		push_error("Capture requires a destination and a display")
 		get_tree().quit(2)
@@ -483,7 +483,15 @@ func _capture_all(output: String) -> void:
 	DirAccess.make_dir_recursive_absolute(output)
 	var reports: Array = []
 	var views := ["overview", "rts", "village", "ridge", "depot", "forest"]
+	var filters := selection.split(",", false)
+	for filter in filters:
+		if not views.has(filter):
+			push_error("Unknown view: " + filter)
+			get_tree().quit(2)
+			return
 	for index in views.size():
+		if not filters.is_empty() and not filters.has(views[index]):
+			continue
 		_preset(index)
 		for frame in 3:
 			await RenderingServer.frame_post_draw

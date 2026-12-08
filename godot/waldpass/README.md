@@ -9,7 +9,7 @@ Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźni
 ```bash
 python3 -m venv /tmp/waldpass-venv
 /tmp/waldpass-venv/bin/python -m pip install -r ../Skills/modern-pixel/tests/requirements.txt
-OPENBLAS_NUM_THREADS=1 /tmp/waldpass-venv/bin/python godot/waldpass/source/bake.py --skills ../Skills
+OPENBLAS_NUM_THREADS=1 /tmp/waldpass-venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --jobs 4
 godot --path godot/waldpass
 ```
 
@@ -21,7 +21,11 @@ W środowisku WWIII z onboardingu można użyć `/workspace/.wwiii-tools/skills-
 - `baked/maps/` zawiera 16-bitowy PNG wysokości, mapy topografii, dróg, budynków, roślinności, kolizji z przechodniością i sektorów. Wysokości w PNG są liniowe od 550 m do 1080 m n.p.m. Zieleń mapy przechodniości odpowiada stokom do 32°, brąz większym spadkom, jasne linie trasom, a ciemne obrysy i punkty przeszkodom.
 - `baked/models/` zawiera wygenerowane GLB z materiałami Kuźni. [Materiały terenu i rejestr licencji](materials/README.md) są w repozytorium.
 - `baked/world.json` zawiera kontrakt AW-17 z całą metryką sektorów, parametrami ruchu i SHA-256 źródła, współrzędne rzeczywistych ścieżek, działki i listę zewnętrznych względem sceny modeli. `baked/heights.f32` to siatka little endian w kolejności wierszy od północy do południa.
-- W Godocie teren ma kafle 200 × 200 m z identyczną geometrią renderu i kolizji. Kafle roślinności wykorzystują MultiMesh, frustum culling i dwa modele drzew o różnych budżetach. Fizyka używa prostych pni i przybliżonych obrysów budynków oraz skał.
+- Opcja `--jobs 4` rozdziela eksport niezależnych budynków na cztery procesy. W Godocie teren ma kafle 200 × 200 m z identyczną geometrią renderu i kolizji. Kafle roślinności wykorzystują MultiMesh, frustum culling i dwa modele drzew o różnych budżetach. Fizyka używa prostych pni i przybliżonych obrysów budynków oraz skał.
+
+## Etapy
+
+[Układ przestrzenny](ITERATION-1.md) · [Środowisko](ITERATION-2.md) · [Audyt końcowy](ITERATION-3.md)
 
 ## Integracja
 
