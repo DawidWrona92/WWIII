@@ -347,6 +347,10 @@ func _build_props(neutral: bool) -> bool:
 					var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
 					obstruction.size = extent * factor
 					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4], "rock")
+				elif key == "wood_bridge":
+					var deck := BoxShape3D.new()
+					deck.size = Vector3(1.48, 0.19, 5.2)
+					_add_shape(obstacles, deck, origin + Vector3.UP * 0.21, row[4], "bridge_deck")
 				elif PROP_COLLISIONS.has(key) or manifest.get("dressingBoxes", {}).has(key):
 					var obstruction := BoxShape3D.new()
 					obstruction.size = PROP_COLLISIONS.get(key, Vector3.ZERO)

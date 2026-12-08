@@ -14,6 +14,10 @@ BOXES = {
     "civil_board": [.10, 2.38, .11], "civil_direction": [.10, 2.38, .11],
     "civil_street": [.10, 2.38, .11], "civil_stop": [.10, 2.38, .11], "civil_speed": [.10, 2.38, .11],
     "crossing_sign": [.10, 2.38, .11],
+    "forest_gate": [3.2, 1.02, .13], "farm_gate": [3.65, .95, .15],
+    "guardrail": [4.1, .61, .15], "forest_shelter": [3.1, 2.25, 1.90],
+    "privy": [1.13, 2.12, 1.17], "feed_rack": [1.85, 1.5, .99],
+    "hay_stack": [1.64, 1.47, 1.64], "trough": [1.89, .54, .62], "timber_trailer": [1.6, 1.35, 3.2],
     "fence_broken": [2.78, .67, .38], "roadworks": [2.22, 1.03, .17],
 }
 VEHICLE_BOXES = {
@@ -75,13 +79,17 @@ def export_dressing(directory, world):
 
     from assets import export
     from civil_vehicles import vehicle
-    from dressing_assets import civil, incident
+    from dressing_assets import civil, incident, rural
     kinds = {row[0] for group in world["dressing"].values() for row in group["props"]}
     for kind in sorted(kinds - EXISTING):
         if kind.startswith("vehicle__"):
             mesh = vehicle(kind)
         elif kind in {"fence_broken", "sign_bent", "bin_fallen", "spill_crate", "service_jack", "car_scraps"}:
             mesh = incident(kind)
+        elif kind in {"forest_gate", "farm_gate", "guardrail", "forest_shelter", "privy",
+                      "feed_rack", "hay_stack", "trough", "timber_trailer", "wood_bridge",
+                      "trail_board", "trail_marker", "sawbench", "branch_pile", "culvert"}:
+            mesh = rural(kind)
         else:
             mesh = civil(kind)
         filename = f"{kind}.glb"

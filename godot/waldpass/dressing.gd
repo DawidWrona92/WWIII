@@ -1,15 +1,16 @@
 extends RefCounted
 ## Physical furnishings use the existing prop pipeline. Surface details and wires are visual.
 
+const SURFACE_SHADER := preload("res://dressing_surface.gdshader")
 const GROUPS := ["civil", "incidents", "forest"]
 const SURFACES := {
-	"walk": [Color("#888377"), 0.065], "asphalt": [Color("#454440"), 0.019],
+	"walk": [Color("#77756d"), 0.065], "asphalt": [Color("#454440"), 0.019],
 	"kerb": [Color("#aaa593"), 0.125], "kerb_lower": [Color("#9a9485"), 0.044],
 	"centre": [Color("#cfad51"), 0.035], "paint": [Color("#b9b6a4"), 0.034], "stripe": [Color("#c6c1ae"), 0.042],
 	"drain": [Color("#3a3831"), 0.044], "cover": [Color("#514d44"), 0.039],
 	"repair": [Color("#333332"), 0.025], "mud": [Color("#624b37"), 0.037],
 	"skid": [Color("#282621"), 0.053], "rut": [Color("#625240"), 0.032],
-	"gravel": [Color("#897862"), 0.024], "ember": [Color("#352a23"), 0.052],
+	"gravel": [Color("#766b55"), 0.024], "ember": [Color("#352a23"), 0.052],
 	"glass": [Color("#839493"), 0.057], "water": [Color("#4c6867"), 0.067],
 	"ditch": [Color("#605e48"), 0.024],
 }
@@ -24,6 +25,7 @@ const SIGN_STYLES := {
 	"post_box": [1.32, 0.189, 0.0037, Color("#463324")],
 	"civil_board": [2.14, 0.040, 0.0034, Color("#ebdec0")],
 	"kiosk": [2.07, 0.965, 0.0047, Color("#ecdcba")],
+	"trail_board": [1.99, 0.06, 0.0037, Color("#f0e2b9")],
 	"letterbox": [1.11, 0.082, 0.0036, Color("#ece3c9")],
 }
 
@@ -63,32 +65,43 @@ static func build(root: Node3D, terrain: RefCounted, selected: Array) -> void:
 			_label(layer, sign)
 		for row: Array in group.surfaces:
 			if not strips.has(row[0]):
-				strips[row[0]] = PackedVector3Array()
-			strips[row[0]] = _ribbon(strips[row[0]], row, terrain)
+				strips[row[0]] = {"vertices": PackedVector3Array(), "uv": PackedVector2Array()}
+			_ribbon(strips[row[0]], row, terrain)
 		if not group.utility.is_empty():
 			_wires(layer, terrain, group.utility)
 	for style: String in strips:
 		var mesh := ArrayMesh.new()
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = strips[style]
+		arrays[Mesh.ARRAY_VERTEX] = strips[style].vertices
+		arrays[Mesh.ARRAY_TEX_UV] = strips[style].uv
 		var normals := PackedVector3Array()
-		normals.resize(strips[style].size())
+		normals.resize(strips[style].vertices.size())
 		normals.fill(Vector3.UP)
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var object := MeshInstance3D.new()
 		object.mesh = mesh
 		object.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var material := StandardMaterial3D.new()
-		material.albedo_color = SURFACES[style][0]
-		material.roughness = 0.94
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var hard: bool = style in ["stripe", "paint", "centre", "cover", "drain", "kerb", "kerb_lower"]
+		var sandstone: bool = style in ["walk", "kerb", "kerb_lower", "gravel"]
+		var soft: bool = style in ["gravel", "rut", "mud", "ditch", "skid", "ember"]
+		var texture_name := "gravel" if sandstone else "earth" if soft else "asphalt"
+		var material := ShaderMaterial.new()
+		material.shader = SURFACE_SHADER
+		material.set_shader_parameter("finish", root.ground_material.get_shader_parameter(texture_name))
+		material.set_shader_parameter("tint", SURFACES[style][0])
+		material.set_shader_parameter("opacity", 0.85 if soft else 1.0)
+		material.set_shader_parameter("texture_weight", 0.19 if hard else 0.89)
+		material.set_shader_parameter("edge_softness", 0.035 if hard else 0.35)
+		material.set_shader_parameter("stipple", not hard)
 		object.material_override = material
 		layer.add_child(object)
 
 
-static func _ribbon(buffer: PackedVector3Array, record: Array, terrain: RefCounted) -> PackedVector3Array:
+static func _ribbon(buffers: Dictionary, record: Array, terrain: RefCounted) -> void:
+	var vertices: PackedVector3Array = buffers.vertices
+	var uv: PackedVector2Array = buffers.uv
 	var path: Array = record[2]
 	var half := float(record[1]) * 0.5
 	var offset: float = SURFACES[record[0]][1]
@@ -110,8 +123,10 @@ static func _ribbon(buffer: PackedVector3Array, record: Array, terrain: RefCount
 				var corners := [start + left, start + right, finish + left, finish + right]
 				for index in [0, 1, 2, 1, 3, 2]:
 					var p: Vector2 = corners[index]
-					buffer.append(Vector3(p.x, terrain.height_at(p.x, p.y) + offset, p.y))
-	return buffer
+					vertices.append(Vector3(p.x, terrain.height_at(p.x, p.y) + offset, p.y))
+					uv.append(Vector2(float(k + index % 2) / across, float(j) / steps))
+	buffers.vertices = vertices
+	buffers.uv = uv
 
 
 static func _label(layer: Node3D, row: Array) -> void:

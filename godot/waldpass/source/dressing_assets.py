@@ -265,3 +265,122 @@ def incident(kind):
     else:
         raise ValueError(f"Unknown incident asset {kind}")
     return k.scene
+
+
+def rural(kind):
+    k = Kit()
+    if kind in ("forest_shelter", "privy", "feed_rack"):
+        w,d,h = {"forest_shelter":(3,1.9,2.25),"privy":(1.11,1.15,2.0),"feed_rack":(1.76,.91,1.73)}[kind]
+        k.roof_shelter(w,d,h)
+        if kind=="forest_shelter":
+            k.seat(2.42)
+            for i in range(11):
+                k.board("back_planks",(w,.16,.075),(0,.2+i*.166,-d/2),WOOD)
+        elif kind=="privy":
+            for j in range(8):
+                x=(j-3.5)*w/8
+                k.board("rear_plank",(.125,1.9,.05),(x,.99,-d/2),WOOD)
+                k.board("door_plank",(.125,1.9,.05),(x,.99,d/2),WOOD)
+                for side in (-1,1):
+                    k.board("side_plank",(.05,1.9,.138),(side*w/2,.99,(j-3.5)*d/8),WOOD)
+            k.board("latch",(.13,.042,.045),(.30,1.04,d/2+.033),IRON)
+            k.board("dark_vent",(.22,.067,.012),(0,1.61,d/2+.027),BLACK)
+        else:
+            for j in range(-4,5):
+                x=j*.18
+                for s in (-1,1):
+                    k.rod("open_rack",(x,.58,s*.11),(x,1.29,s*.40),.030,WOOD)
+            k.board("feed_bed",(w,.12,d*.65),(0,.58,0),"wood_oak_riven")
+    elif kind in ("forest_gate", "farm_gate", "guardrail"):
+        dimensions = {"forest_gate":(3.2,.92),"farm_gate":(3.65,1.08),"guardrail":(4.05,.69)}
+        w,h=dimensions[kind]
+        for x in (-w/2,w/2):
+            k.rod("post",(x,-.18,0),(x,h+.03,0),.09,WOOD if kind!="guardrail" else IRON)
+        if kind=="forest_gate":
+            k.board("red_bar",(w,.13,.11),(0,h-.09,0),"paint_red")
+            for x in (-.88,0,.88):
+                k.board("white_facing",(.34,.13,.018),(x,h-.09,.06),CREAM)
+        else:
+            mat = WOOD if kind=="farm_gate" else "metal"
+            for y in (.39,.71):
+                k.board("rail",(w,.112,.081),(0,h*y,0),mat)
+            if kind=="farm_gate":
+                k.rod("diagonal_brace",(-w/2+.12,.20,0),(w/2-.12,h-.18,0),.047,WOOD,6)
+            else:
+                k.board("reflector",(.12,.12,.038),(-w*.4,h*.82,.053),"paint_red")
+    elif kind=="wood_bridge":
+        for x in (-.64,.64):
+            k.board("bearing_stringer",(.14,.37,5.26),(x,.06,0),WOOD)
+            for z in (-2.32,0,2.32):
+                k.board("handrail_post",(.12,1.07,.12),(x,.70,z),WOOD)
+            k.board("handrail",(.105,.10,5.08),(x,1.23,0),WOOD)
+        for i in range(-12,13):
+            k.board("deck_plank",(1.48,.083,.194),(0,.267,i*.203),WOOD,((-1)**i)*.16)
+        for z in (-2.73,2.73):
+            from mpx.mesh import rotate_x
+            k.scene.add(SceneObject(f"entry_ramp_{z}",box((1.48,.095,.75),WOOD),
+                                    translate(0,.15,z) @ rotate_x(12 if z>0 else -12)))
+    elif kind in ("trail_board", "trail_marker"):
+        h=2.18 if kind=="trail_board" else 1.05
+        k.rod("rough_post",(0,0,0),(0,h+.25,0),.068,WOOD,8)
+        if kind=="trail_board":
+            k.board("routed_board",(1.27,.41,.075),(0,1.99,0),WOOD)
+            k.board("painted_panel",(1.17,.29,.012),(0,1.99,.042),GREEN)
+            k.board("rain_cap",(1.39,.084,.31),(0,2.28,0),WOOD)
+        else:
+            for i, mat in enumerate(("paint_red",CREAM,"paint_red")):
+                k.board("trail_blaze",(.133,.042,.021),(0,.76+i*.043,.073),mat)
+    elif kind=="trough":
+        k.add(frustum((1.63,.43),(1.89,.59),.42,(0,0),WOOD,"carved_basin"),"outside",(0,.14,0))
+        k.board("water",(1.76,.019,.46),(0,.533,0),"water")
+        for x in (-.62,.62):
+            k.board("sleeper",(.29,.16,.65),(x,.08,0),STONE)
+    elif kind=="sawbench":
+        for x in (-.51,.51):
+            for side in (-1,1):
+                k.rod("splayed_leg",(x,0,side*.39),(x,.70,-side*.065),.053,WOOD,7)
+        k.rod("work_log",(-.93,.74,0),(.91,.74,.02),.135,"tree_bark",12)
+        k.board("handsaw",(.46,.018,.12),(.01,.875,.033),IRON,-28)
+        k.board("handle",(.122,.032,.144),(.30,.875,.148),WOOD,-28)
+    elif kind=="branch_pile":
+        for i in range(13):
+            x=(i%5-2)*.22
+            z=(i%4-2)*.20
+            h=.06+(i%3)*.10
+            a=(x-.61,h,z-.14*i/5)
+            b=(x+.72,h+.12,z+.062*i)
+            k.rod("branch",a,b,.036+(i%3)*.008,"tree_bark",7)
+            k.rod("twig",((a[0]+b[0])/2,h+.06,z),(x+.18,h+.25,z-.56),.021,WOOD,6)
+    elif kind=="hay_stack":
+        from mpx.mesh import cone
+        hay = variant("ground",(166,137,68))
+        k.round("tied_stack",.83,.88,(0,0,0),hay,15)
+        k.add(cone(.85,.67,segments=16,material=hay),"crowned_top",(0,.82,0))
+        for y in (.26,.77):
+            k.round("binding",.836,.031,(0,y,0),"rope",16)
+        for i in range(70):
+            a=i*2.39
+            y=.13+(i%13)*.064
+            at=(.82*math.cos(a),y,.82*math.sin(a))
+            k.rod("straw",at,(at[0]+.087,at[1]+.06,at[2]+.051),.014,CREAM,5)
+    elif kind=="timber_trailer":
+        for x in (-.68,.68):
+            k.rod("tyre",(x,.34,0),(x+.16,.34,0),.33,BLACK,18)
+            k.rod("hub",(x+.16,.34,0),(x+.19,.34,0),.14,IRON,14)
+            k.board("stake",(.083,1.26,.092),(x,.91,-1.16),WOOD)
+            k.board("stake",(.083,1.26,.092),(x,.91,1.15),WOOD)
+        for z in (-1.18,0,1.16):
+            k.board("frame_crossmember",(1.52,.092,.13),(0,.55,z),IRON)
+        for x in (-.34,0,.34):
+            k.rod("carried_timber",(x,.73,-1.44),(x,.73,1.47),.14,"tree_bark",13)
+        for x in (-.68,.68):
+            k.rod("drawbar",(x,.42,1.0),(0,.45,2.24),.040,IRON,8)
+    elif kind=="culvert":
+        k.board("dry_stone_cap",(2.22,.16,.39),(0,.56,0),STONE)
+        for x in (-.84,.84):
+            for i in range(3):
+                k.board("cheek_stone",(.51,.21,.38),(x,.05+i*.194,0),STONE,i*4)
+        k.board("dark_mouth",(1.16,.52,.06),(0,.20,-.11),IRON)
+    else:
+        raise ValueError(f"Unknown landscape asset {kind}")
+    return k.scene
