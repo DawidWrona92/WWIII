@@ -25,12 +25,14 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
-func enter(view: Camera3D, landscape: RefCounted, start: Vector2, bearing: float) -> void:
+func enter(view: Camera3D, landscape: RefCounted, start: Vector2, bearing: float, floor_height := NAN) -> void:
 	camera = view
 	terrain = landscape
 	yaw = bearing
 	tilt = -0.07
-	position = Vector3(start.x, terrain.height_at(start.x, start.y) + HALF_HEIGHT + 0.1, start.y)
+	if is_nan(floor_height):
+		floor_height = terrain.height_at(start.x, start.y)
+	position = Vector3(start.x, floor_height + HALF_HEIGHT + 0.1, start.y)
 	velocity = Vector3.ZERO
 	active = true
 	camera.fov = 69
@@ -99,6 +101,17 @@ static func capture_tour(scene: Node3D, output: String, focus_only: bool, select
 			var next: Array = lane.points[mini(lane.points.size() - 1, 2)]
 			checkpoints.append({"file": "ulica-%02d" % (i + 1), "name": lane.name, "x": from[0], "z": from[1],
 				"target": Vector3(next[0], scene.terrain.height_at(next[0], next[1]) + EYE_M, next[1])})
+		for sign: Array in scene.manifest.props:
+			if sign[0] != "road_town":
+				continue
+			var target := Vector3(sign[1], sign[2] + 1.65, sign[3])
+			var heading := deg_to_rad(float(sign[4]))
+			var front := Vector3(sin(heading), 0, cos(heading))
+			var approach := target + front * 22 + front.cross(Vector3.UP) * 5.5
+			checkpoints.append({"file": "wjazd", "name": "Wjazd do Waldpass", "x": approach.x, "z": approach.z,
+				"target": target - front * 8 + front.cross(Vector3.UP) * 2.5})
+			break
+
 	for spot in [
 		["plac", "Plac przy kościele", 1611, 1004, 1617, 971],
 		["las", "Wnętrze lasu", 1470, 1786, 1440, 1790],

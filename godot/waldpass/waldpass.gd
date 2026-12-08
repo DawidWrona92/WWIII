@@ -6,6 +6,7 @@ const TERRAIN_MESH := preload("res://terrain_mesh.gd")
 const ROUTES := preload("res://route_network.gd")
 const MAT := preload("res://terrain.gdshader")
 const FACADE_MATERIALS := preload("res://facade_materials.gd")
+const OBSERVATION := preload("res://observation.gd")
 const INSPECTION := preload("res://inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://environment_query.gd")
 const WATER := preload("res://water.gdshader")
@@ -16,7 +17,9 @@ const PROP_COLLISIONS := {
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
 	"barrels": Vector3(1.05, 0.9, 1.2), "fountain": Vector3(1.8, 0.5, 1.8),
 	"lightpole": Vector3(0.3, 5.9, 0.3), "stonewall": Vector3(4.0, 0.72, 0.52),
-	"cutstump": Vector3(0.50, 0.38, 0.50)
+	"cutstump": Vector3(0.50, 0.38, 0.50),
+	"road_post": Vector3(0.12, 0.95, 0.14), "road_warning": Vector3(0.085, 2.4, 0.085),
+	"road_town": Vector3(0.085, 2.4, 0.085)
 }
 
 var manifest: Dictionary
@@ -27,6 +30,8 @@ var survey_enabled := false
 var route_network: RefCounted
 var camera: Camera3D
 var inspector: CharacterBody3D
+var observation: Node3D
+var observation_index := -1
 var landscape_environment: Environment
 var overlay: Node3D
 var overlay_labels: Dictionary
@@ -74,6 +79,10 @@ func _ready() -> void:
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
 		return
+	observation = OBSERVATION.new()
+	observation.name = "ObservationStructures"
+	add_child(observation)
+	observation.build(terrain, manifest.get("lookouts", []))
 	_build_markers()
 	_build_camera()
 	if not args.has("--capture") and not args.has("--tour"):
@@ -308,6 +317,17 @@ func _build_props(neutral: bool) -> bool:
 			for row: Array in rows:
 				var origin := Vector3(row[1], row[2], row[3])
 				var factor := float(row[5])
+				if key == "road_town" and DisplayServer.get_name() != "headless":
+					var label := Label3D.new()
+					label.text = "WALDPASS"
+					label.font_size = 30
+					label.pixel_size = 0.0075
+					label.outline_size = 0
+					label.modulate = Color("#183662")
+					label.shaded = true
+					label.rotation.y = deg_to_rad(row[4])
+					label.position = origin + Vector3(0, 2.15, 0.050).rotated(Vector3.UP, label.rotation.y)
+					node.add_child(label)
 				if key.begins_with("tree"):
 					var trunk := CylinderShape3D.new()
 					trunk.radius = 0.35 * factor
@@ -505,7 +525,7 @@ func _build_controls() -> void:
 	view_name.add_theme_constant_override("shadow_offset_y", 2)
 	stack.add_child(view_name)
 	var hints := Label.new()
-	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    G: podłoże    F: spacer    1–5: widoki"
+	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    G: podłoże    F: spacer    T: wieże    1–5: widoki"
 	hints.add_theme_color_override("font_shadow_color", Color("#232b27"))
 	hints.add_theme_constant_override("shadow_offset_y", 2)
 	stack.add_child(hints)
@@ -525,6 +545,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if camera == null or view_name == null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_T and not observation.points.is_empty():
+			observation_index = (observation_index + 1) % observation.points.size()
+			var marker: Marker3D = observation.points[observation_index]
+			var p := marker.global_position
+			var target: Vector2 = marker.get_meta("target")
+			var facing := atan2(p.x - target.x, p.z - target.y)
+			inspector.enter(camera, terrain, Vector2(p.x, p.z), facing, p.y - 1.68)
+			return
 		if event.physical_keycode == KEY_F or (inspector.active and event.physical_keycode == KEY_ESCAPE):
 			if inspector.active:
 				focus = Vector3(inspector.position.x, 0, inspector.position.z)
@@ -598,7 +626,8 @@ func _preset(index: int) -> void:
 		[Vector2(1520, 1705), 260.0, 1.21, 0.43],
 		[Vector2(3148, 930), 148.0, 0.77, 0.56],
 		[Vector2(1440, 1790), 86.0, -0.65, 1.33],
-		[Vector2(1615, 987), 24.0, 0.18, 0.64]
+		[Vector2(1615, 987), 24.0, 0.18, 0.64],
+		[Vector2(1682, 337), 37.0, -0.75, 0.41]
 	]
 	var view: Array = views[index]
 	focus = Vector3(view[0].x, terrain.height_at(view[0].x, view[0].y) + 5.0, view[0].y)
@@ -615,7 +644,7 @@ func _capture_all(output: String, selection: String) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(output)
 	var reports: Array = []
-	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts"]
+	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts", "watchtower", "watchpoint"]
 	var filters := selection.split(",", false)
 	for filter in filters:
 		if not views.has(filter):
@@ -625,7 +654,13 @@ func _capture_all(output: String, selection: String) -> void:
 	for index in views.size():
 		if not filters.is_empty() and not filters.has(views[index]):
 			continue
-		_preset(index)
+		if views[index] == "watchpoint" and not observation.points.is_empty():
+			var eye: Marker3D = observation.points[0]
+			var target: Vector2 = eye.get_meta("target")
+			camera.global_position = eye.global_position
+			camera.look_at(Vector3(target.x, terrain.height_at(target.x, target.y), target.y), Vector3.UP)
+		else:
+			_preset(index)
 		for frame in 3:
 			await RenderingServer.frame_post_draw
 		var started := Time.get_ticks_usec()

@@ -81,7 +81,9 @@ void fragment() {
 		vec3 rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
 		ground = mix(ground, rock_col, stone);
 		float repair = texture(paving_repairs, xz / extent).r;
-		vec3 road_col = texture(asphalt, road_uv).rgb * mix(0.78, 1.05, detail) * (1.0 - repair * 0.41);
+		vec3 bitumen = texture(asphalt, road_uv).rgb;
+		float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
+		vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail) * (1.0 - repair * 0.41);
 		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
 		ground = mix(ground, dirt_col, mask.g);
 		ground = mix(ground, road_col, mask.r);

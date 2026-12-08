@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw
 from access import author_access, front_layout
 from character import paving_repairs
 from hydrology import profile, save_masks
+from roadside import roadside_instances, ROAD_FURNITURE
 from surfaces import surface_layers
 from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
                      heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
@@ -82,9 +83,31 @@ def prepare_settlement(heights, contract, layout, routes, settlement):
         placement.append({
             "name": name, "kit": kit, "asset": f"building{index:02}", "at": [x, level - 0.08, z],
             "yaw": yaw, "footprint": foot, "width": width, "depth": depth,
-            "wallHeight": spec.get("ground_h", 2.7) + (spec["storeys"] - 1) * 2.45
+            "wallHeight": spec.get("ground_h", 2.7) + (spec["storeys"] - 1) * spec.get("upper_h", 2.45)
         })
     return placement
+
+
+def grade_local_lanes(heights, contract, layout, routes, lanes):
+    x, z = grid(contract, layout["cellM"])
+    for lane in lanes:
+        points = np.asarray(lane["points"])
+        natural = sample(heights, *points.T, layout["cellM"])
+        profile = natural.copy()
+        for i, step in enumerate(np.linalg.norm(np.diff(points, axis=0), axis=1), start=1):
+            run = step * 0.18
+            profile[i] = np.clip(natural[i], profile[i - 1] - run, profile[i - 1] + run)
+        distance, level = distance_field(x, z, np.column_stack((points[:, 0], profile, points[:, 1])), 64)
+        area = distance < 63
+        shoulder = np.maximum(0, distance[area] - 4.5)
+        ground = heights[area]
+        maximum_offset = 0.27 * shoulder + 0.002 * shoulder ** 2
+        fitted = np.clip(ground, level[area] - maximum_offset, level[area] + maximum_offset)
+        weight = (1 - smoothstep((shoulder - 13) / 45))
+        weight *= smoothstep((min_road_distance(x[area], z[area], routes) - 0.5) / 12)
+        for site in contract["sites"]:
+            weight *= smoothstep((np.hypot(x[area] - site["x"], z[area] - site["y"]) - 27) / 12)
+        heights[area] = ground + (fitted - ground) * weight
 
 
 def grade_aprons(heights, contract, layout, routes, buildings):
@@ -112,7 +135,7 @@ def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
         draw.polygon([tuple(vertex) for vertex in meadow["outline"]], fill=(0, 0, meadow["tone"]))
     for feature in settlement["properties"]:
         if feature["type"] == "lane":
-            draw.line([tuple(p) for p in feature["points"]], fill=(0, 210, 0), width=round(feature["width"]), joint="curve")
+            draw.line([tuple(p) for p in feature["points"]], fill=(235, 0, 0), width=round(feature["width"]), joint="curve")
         elif feature["type"] in ("yard", "field", "orchard"):
             x, z = feature["center"]
             w, l = feature["size"]
@@ -127,9 +150,8 @@ def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
             draw.line(coords, fill=color, width=round(approach["widthM"]), joint="curve")
     for route in reversed(routes):
         coords = [(p[0], p[2]) for p in route["points"]]
-        surface = route["surface"]
         draw.line(coords, fill=(0, 120, 0), width=round(route["widthM"] + 3), joint="curve")
-        color = {"road": (255, 0, 0), "dirt": (0, 255, 0), "mountain_trail": (0, 165, 0)}[surface]
+        color = (255, 0, 0) if route["vehiclePassable"] else (0, 165, 0)
         draw.line(coords, fill=color, width=round(route["widthM"]), joint="curve")
     alpha = Image.fromarray(np.uint8(forests * 255)).resize(size, Image.Resampling.BILINEAR)
     mask.putalpha(alpha)
@@ -295,7 +317,7 @@ def export_models(directory, buildings, settlement, placements, layout, characte
 
 def export_props(directory, library, settlement):
     from assets import export, prop
-    for key in sorted({p[0] for p in settlement["props"]}):
+    for key in sorted({p[0] for p in settlement["props"]} | set(ROAD_FURNITURE)):
         export(prop(key), directory / f"{key}.glb", patterns=True)
         library[key] = {"filename": f"{key}.glb"}
 
@@ -336,6 +358,7 @@ def main():
     settlement = json.loads(SETTLEMENT.read_text())
     watersheds = json.loads(WATERSHEDS.read_text())
     character = json.loads(CHARACTER.read_text())
+    lookouts = json.loads(Path(__file__).with_name("lookouts.json").read_text())
     if args.vegetation_only or args.props_only or args.facades_only:
         world = json.loads(manifest_path.read_text())
         if args.facades_only:
@@ -353,6 +376,8 @@ def main():
     contract, layout = load_inputs()
     routes = list(route_specs(contract, layout))
     heights, roads = grade_terrain(contract, layout, routes)
+    lanes = [lane for lane in settlement["properties"] if lane["type"] == "lane"]
+    grade_local_lanes(heights, contract, layout, routes, lanes)
     buildings = prepare_settlement(heights, contract, layout, routes, settlement)
     grade_aprons(heights, contract, layout, routes, buildings)
     x, z = grid(contract, layout["cellM"])
@@ -380,6 +405,11 @@ def main():
                 building["facadeRGB" if key == "plasterRGB" else key] = profile_data[key]
     map_layers(maps, contract, layout, heights, routes, forest, roads)
     placements = placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground, character)
+    placements = [row for row in placements if all(
+        (row[1] - lookout["site"][0]) ** 2 + (row[3] - lookout["site"][1]) ** 2 > 12 ** 2
+        for lookout in lookouts)]
+    placements.extend(roadside_instances(routes, buildings, contract, settlement,
+        lambda a, b: sample(heights, a, b, layout["cellM"]), lambda a, b: min_road_distance(a, b, routes)))
     overlay_placements(maps / "roads.png", maps, layout["cellM"], buildings, placements)
     if args.terrain_only:
         library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
@@ -387,11 +417,11 @@ def main():
         library = export_models(models, buildings, settlement, placements, layout, character, args.jobs)
     write_json(manifest_path, {
         "schema": 1, "map": contract, "routes": routes, "buildings": buildings,
-        "props": placements, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
+        "props": placements, "lookouts": lookouts, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
         "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
         "heightEncodingM": layout["heightEncodingM"], "water": water, "surfaceCatalog": surface_catalog,
-        "propertyLanes": [lane for lane in settlement["properties"] if lane["type"] == "lane"],
+        "propertyLanes": lanes,
     })
     print(f"Waldpass: {len(buildings)} buildings, {len(placements)} instances, "
           f"{len(routes)} routes, {len(library)} assets. Bake: {time.monotonic() - start:.1f} s")

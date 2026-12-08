@@ -1,5 +1,14 @@
 {
   "facades": {
+    "Volksschule Waldpass": {
+      "plasterRGB": [213, 203, 174], "hip": true, "age": 0.24, "moisture": 0.33, "sign": "VOLKSSCHULE"
+    },
+    "Gemeindeamt und Post": {
+      "plasterRGB": [210, 218, 198], "roof": "roof_oak_shingles", "age": 0.53, "moisture": 0.37, "sign": "GEMEINDEAMT  ·  POST"
+    },
+    "Alpenhotel Passblick": {
+      "plasterRGB": [222, 205, 176], "age": 0.31, "moisture": 0.32, "sign": "ALPENHOTEL  PASSBLICK"
+    },
     "Gasthof zur Passhöhe": {
       "plasterRGB": [218, 198, 155], "pitch_deg": 24, "roof": "roof_oak_shingles",
       "dormers": [{"wing": 0, "side": 1, "at": 0.62, "width": 1.65}],

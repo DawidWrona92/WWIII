@@ -149,6 +149,25 @@ static func run(scene: Node3D, report_path: String) -> void:
 		lane_grades[lane.name] = maximum
 	checks["localLaneMaxChordGrades"] = lane_grades
 
+	# Check the actual deck collision and the intended outlook from eye level.
+	var lookouts := {}
+	for eye: Marker3D in scene.observation.points:
+		var point := eye.global_position
+		var tower := eye.get_parent()
+		var deck := space.intersect_ray(PhysicsRayQueryParameters3D.create(point, point + Vector3.DOWN * 2.2, 2))
+		var target: Vector2 = eye.get_meta("target")
+		var forward := Vector3(target.x - point.x, 0, target.y - point.z).normalized()
+		var clear_views := 0
+		for angle in [-0.38, 0.0, 0.38]:
+			var end := point + forward.rotated(Vector3.UP, angle) * 55.0
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(point, end, 3)).is_empty():
+				clear_views += 1
+		var deck_support: bool = deck.get("collider") == tower and absf(point.y - deck.position.y - 1.68) < 0.05
+		lookouts[tower.name] = {"deckSupport": deck_support, "clearViews": clear_views}
+		if not deck_support or clear_views == 0:
+			checks.errors.append("Observation platform failed at " + tower.name)
+	checks["lookouts"] = lookouts
+
 	checks["world"] = scene.counters
 	checks["passed"] = checks.errors.is_empty()
 	var report := JSON.stringify(checks, "\t")

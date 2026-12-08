@@ -4,7 +4,7 @@ import numpy as np
 
 from mpx.gen.architecture import build_house
 from mpx.gen.buildings import build_bench
-from mpx.gen.solids import loft, frustum
+from mpx.gen.solids import loft, frustum, prism
 from mpx.gen.rocks import build_boulder, build_outcrop
 from mpx.gen.vegetation import build_bush, build_tree, build_tuft
 from mpx.materials import variant
@@ -28,7 +28,7 @@ def building(kit, spec, seed):
     rng = np.random.default_rng(seed)
     color = rng.integers(-12, 12)
     plaster = variant("plaster", tuple(spec.get("plasterRGB", (203 + int(color), 193 + int(color), 172 + int(color)))))
-    residential = kit in ("house", "cottage", "inn", "shop", "farm")
+    residential = kit in ("house", "cottage", "inn", "shop", "farm", "hotel")
     economic = kit in ("warehouse", "garage", "workshop")
     wood = kit in ("shed", "barn")
     params = {
@@ -193,6 +193,25 @@ def prop(kind):
         add(scene, "shingle", box((1.49, 0.09, 0.43), ROOF), (0, 1.87, 0.04))
         for i, (x, y) in enumerate(((-0.41, 1.51), (-0.05, 1.40), (0.34, 1.53))):
             add(scene, f"notice_{i}", box((0.23, 0.30 - 0.031 * i, 0.011), "paper"), (x, y, 0.054))
+    elif kind == "road_post":
+        add(scene, "white_post", frustum((0.115, 0.135), (0.092, 0.115), 1.03, (0.0, 0.0),
+                                         "paint_white", "post"), (0, -0.07, 0))
+        add(scene, "black_panel", box((0.107, 0.24, 0.018), "rubber"), (0, 0.76, 0.065))
+        add(scene, "reflector", box((0.052, 0.16, 0.018), "paint_red"), (0, 0.76, 0.078))
+    elif kind in ("road_town", "road_warning"):
+        add(scene, "galvanized_post", cylinder(0.038, 2.48, 10, "metal"), (0, -0.06, 0))
+        if kind == "road_town":
+            blue = variant("paint_white", (39, 65, 110))
+            add(scene, "blue_edge", box((1.68, 0.62, 0.060), blue), (0, 2.15, 0))
+            add(scene, "white_panel", box((1.58, 0.52, 0.016), "paint_white"), (0, 2.15, 0.038))
+        else:
+            triangle = [(-0.49, 0.0), (0.49, 0.0), (0, 0.84)]
+            body = prism(triangle, 0.054, "paint_red", "warning").transformed(rotate_y(-90))
+            add(scene, "red_triangle", body, (0, 1.82, 0.03))
+            fill = prism([(-0.35, 0), (0.35, 0), (0, 0.60)], 0.013, "paint_white", "inset").transformed(rotate_y(-90))
+            add(scene, "white_inset", fill, (0, 1.90, 0.064))
+            add(scene, "warning_mark", box((0.10, 0.26, 0.013), "rubber"), (0, 2.18, 0.076))
+            add(scene, "warning_dot", box((0.094, 0.087, 0.013), "rubber"), (0, 1.99, 0.076))
     elif kind == "stonewall":
         rng = np.random.default_rng(8149)
         for course in range(3):
