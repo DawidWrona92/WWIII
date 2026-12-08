@@ -1,0 +1,371 @@
+{
+ "_doc": "Wzorcowy \u017co\u0142nierz ZSRR WDW (106. Gwardyjska Dywizja Powietrznodesantowa, wrzesie\u0144 1985): mundur Afghanka khaki, he\u0142m stalowy SSz-68, kamizelka 6B2, szelki RD-54, pas i \u0142adownica 4-komorowa AK-74, buty kirzowe, AKS-74.",
+ "card_id": "vdv_mg_asst",
+ "faction": "USSR",
+ "seed": 198625,
+ "weapon": "aks74",
+ "character": {
+  "budget": "rts",
+  "height": 1.81,
+  "gender": 1.0,
+  "age": 25,
+  "weight": 0.56,
+  "muscle": 0.7,
+  "detail": 2,
+  "skin": [
+   190,
+   148,
+   114
+  ],
+  "hair": [
+   64,
+   50,
+   36
+  ],
+  "hair_style": "buzz",
+  "beard": "none",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.08,
+   "cheek": 1.04,
+   "eye_size": 0.94
+  },
+  "headwear": {
+   "kind": "helmet",
+   "color": [
+    82,
+    96,
+    58
+   ],
+   "material": "steel_painted",
+   "ease": 0.024,
+   "thick": 0.006,
+   "edge": [
+    [
+     0.0,
+     0.036
+    ],
+    [
+     0.55,
+     0.028
+    ],
+    [
+     1.15,
+     -0.022
+    ],
+    [
+     1.65,
+     -0.048
+    ],
+    [
+     2.3,
+     -0.062
+    ],
+    [
+     3.14,
+     -0.066
+    ]
+   ],
+   "form": {
+    "rise": 0.044,
+    "profile": [
+     [
+      0.0,
+      1.15,
+      0.0
+     ],
+     [
+      0.28,
+      1.04,
+      0.42
+     ],
+     [
+      0.58,
+      0.84,
+      0.78
+     ],
+     [
+      0.82,
+      0.5,
+      0.95
+     ],
+     [
+      1.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "sheets": [
+    {
+     "from": 0,
+     "to": 3.2,
+     "length": [
+      [
+       0.0,
+       0.028
+      ],
+      [
+       1.0,
+       0.024
+      ],
+      [
+       2.0,
+       0.026
+      ],
+      [
+       3.14,
+       0.03
+      ]
+     ],
+     "angle": 34,
+     "thick": 0.004,
+     "rows": 5
+    }
+   ],
+   "wisps": null
+  },
+  "footwear": {
+   "kind": "boots",
+   "height": 0.34,
+   "lacing": "laces",
+   "laces": 8,
+   "upper": [
+    28,
+    28,
+    26
+   ]
+  },
+  "garments": [
+   {
+    "preset": "army_shirt",
+    "part": "vdv_afghanka_shirt",
+    "hem": -0.035,
+    "ease": {
+     "shoulder": 0.009,
+     "chest": 0.013,
+     "waist": 0.018,
+     "hem": 0.022,
+     "sleeve": 0.022,
+     "cuff": 0.007
+    },
+    "front": {
+     "kind": "closed",
+     "placket": 0.025,
+     "buttons": 0
+    },
+    "drape": {
+     "loose": 0.02,
+     "flare": 0.09,
+     "span": 0.08
+    },
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
+   },
+   {
+    "preset": "field_trousers",
+    "part": "vdv_afghanka_trousers",
+    "blouse": 0.018,
+    "ease": {
+     "hip": 0.018,
+     "knee": 0.02,
+     "hem": 0.015
+    },
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
+   },
+   {
+    "kind": "torso",
+    "part": "6b2_vest",
+    "slot": "armor",
+    "layer": 3,
+    "color": [
+     92,
+     98,
+     66
+    ],
+    "sleeve": 0,
+    "hem": 0.13,
+    "ease": {
+     "shoulder": 0.015,
+     "chest": 0.028,
+     "waist": 0.031,
+     "hem": 0.028,
+     "sleeve": 0,
+     "cuff": 0
+    },
+    "neck": {
+     "shape": "round",
+     "radius": 0.038,
+     "depth": 0.075,
+     "width": 0.08
+    },
+    "armhole": 0.15
+   },
+   {
+    "preset": "web_belt",
+    "part": "vdv_belt",
+    "color": [
+     86,
+     80,
+     52
+    ],
+    "width": 0.052,
+    "attach": []
+   },
+   {
+    "kind": "band",
+    "slot": "harness_r",
+    "part": "rd54_strap_r",
+    "color": [
+     112,
+     106,
+     72
+    ],
+    "material": "cloth",
+    "width": 0.043,
+    "diagonal": {
+     "from": [
+      -0.08,
+      1.48
+     ],
+     "to": [
+      -0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "band",
+    "slot": "harness_l",
+    "part": "rd54_strap_l",
+    "color": [
+     112,
+     106,
+     72
+    ],
+    "material": "cloth",
+    "width": 0.043,
+    "diagonal": {
+     "from": [
+      0.08,
+      1.48
+     ],
+     "to": [
+      0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "boxes",
+    "slot": "ammo",
+    "color": [
+     108,
+     102,
+     70
+    ],
+    "items": [
+     {
+      "at": {
+       "y": 0.9,
+       "angle": -42
+      },
+      "size": [
+       0.19,
+       0.185
+      ],
+      "depth": 0.06,
+      "bevel": 0.022,
+      "flap": 0.072
+     },
+     {
+      "at": {
+       "y": 0.9,
+       "angle": 68
+      },
+      "size": [
+       0.13,
+       0.165
+      ],
+      "depth": 0.065,
+      "bevel": 0.024,
+      "flap": 0.055
+     },
+     {
+      "at": {
+       "y": 0.96,
+       "angle": 180
+      },
+      "size": [
+       0.24,
+       0.28
+      ],
+      "depth": 0.105,
+      "bevel": 0.026,
+      "flap": 0.085
+     }
+    ]
+   },
+   {
+    "kind": "band",
+    "slot": "ammo_belt_lr",
+    "part": "ammo_belt_lr",
+    "color": [
+     182,
+     150,
+     58
+    ],
+    "material": "metal",
+    "width": 0.062,
+    "diagonal": {
+     "from": [
+      -0.135,
+      1.46
+     ],
+     "to": [
+      0.165,
+      1.0
+     ]
+    }
+   },
+   {
+    "kind": "band",
+    "slot": "ammo_belt_rl",
+    "part": "ammo_belt_rl",
+    "color": [
+     182,
+     150,
+     58
+    ],
+    "material": "metal",
+    "width": 0.062,
+    "diagonal": {
+     "from": [
+      0.135,
+      1.46
+     ],
+     "to": [
+      -0.165,
+      1.0
+     ]
+    }
+   }
+  ]
+ },
+ "props": [
+  "ammo_box_pack"
+ ],
+ "visual_traits": [
+  "skrzy\u017cowane ta\u015bmy 7.62x54R na piersi",
+  "skrzynka amunicyjna PKM na plecach"
+ ]
+}

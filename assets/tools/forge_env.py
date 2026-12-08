@@ -27,7 +27,71 @@ WEAPONS_DIR = ASSETS_ROOT / "recipes" / "weapons"
 CHARACTERS_DIR = ASSETS_ROOT / "recipes" / "characters"
 VEHICLES_DIR = ASSETS_ROOT / "recipes" / "vehicles"
 
+CAMO_TEX_DIR = ASSETS_ROOT / "textures" / "camo"
+
 _BOOTSTRAPPED = False
+
+
+def _make_ramp_from_rgb(rgb: tuple[int, int, int]) -> list[tuple[int, int, int]]:
+    factors = (0.58, 0.78, 1.00, 1.18, 1.34)
+    return [tuple(int(min(255, max(0, round(c * f)))) for c in rgb) for f in factors]
+
+
+def _register_image_camo_materials() -> None:
+    """Register real seamless image-backed triplanar camo textures from assets/textures/camo/."""
+    from mpx.materials import register_material
+
+    # (material_name, filename, palette_centroids_rgb, tile_m)
+    specs = [
+        ("alpen_us_m81_woodland", "us_m81_woodland.png",
+         [(76, 102, 72), (104, 78, 54), (178, 158, 118), (40, 42, 40)], 0.62),
+        ("alpen_vdv_klmk_silver", "vdv_klmk_silver.png",
+         [(96, 134, 86), (206, 212, 206)], 0.50),
+        ("alpen_vdv_kzs_berezka", "vdv_kzs_yellow.png",
+         [(84, 88, 62), (168, 160, 74)], 0.50),
+        ("alpen_vdv_ttsko_butan", "vdv_ttsko_butan.png",
+         [(34, 62, 54), (96, 86, 76), (172, 188, 162)], 0.58),
+    ]
+    for mat_name, fname, centroids, tile_m in specs:
+        tex_path = CAMO_TEX_DIR / fname
+        if not tex_path.is_file():
+            continue
+        im = Image.open(tex_path).convert("RGB").resize((256, 256), Image.Resampling.NEAREST)
+        arr = np.asarray(im, dtype=np.float32)  # (256, 256, 3)
+        pal = np.asarray(centroids, dtype=np.float32)  # (K, 3)
+        # Pre-quantize texture once to exact K camo color indices
+        diff = arr[:, :, None, :] - pal[None, None, :, :]
+        idx_map = np.argmin(np.sum(diff * diff, axis=-1), axis=-1).astype(np.int32)  # (256, 256)
+        ramps = [_make_ramp_from_rgb(c) for c in centroids]
+
+        def _make_sampler(imap: np.ndarray, t_m: float):
+            h, w = imap.shape
+
+            def _fn(xyz, nrm, band, seed, obj):
+                x = xyz[:, 0]
+                y = xyz[:, 1]
+                z = xyz[:, 2]
+                nx = np.abs(nrm[:, 0])
+                nz = np.abs(nrm[:, 2])
+                u = np.where(nx > nz, z, x)
+                v = y
+                ui = np.floor((u / t_m) * w).astype(np.int64) % w
+                vi = np.floor((-v / t_m) * h).astype(np.int64) % h
+                variant = imap[vi, ui]
+                out = np.clip(band, 0, 4)
+                return out, variant
+
+            return _fn
+
+        register_material(
+            mat_name,
+            ramps[0],
+            fn=_make_sampler(idx_map, tile_m),
+            extra_ramps=ramps[1:],
+            cloth=True,
+            family=("textile",),
+            surface={"roughness": 0.90, "metallic": 0.0, "pattern_scale_m": 0.025},
+        )
 
 
 def bootstrap() -> None:
@@ -39,6 +103,7 @@ def bootstrap() -> None:
     for p in sorted(MATERIALS_DIR.glob("*.json")):
         rec = json.loads(p.read_text(encoding="utf-8"))
         material_library.register_recipe(rec)
+    _register_image_camo_materials()
 
     # Prepend Alpenfront weapons dir so item_recipe() resolves our custom weapons first.
     if hasattr(equipment, "RECIPE_DIRS"):
