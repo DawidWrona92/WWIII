@@ -1,0 +1,89 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_sl.glb" id="2_us_sl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_grenadier.glb" id="3_us_grenadier"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_assault.glb" id="4_us_assault"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_rifle.glb" id="5_us_rifle"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v2.glb" id="6_us_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v3.glb" id="7_us_rifle_v3"]
+
+[node name="us_rifle" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "us_rifle"
+faction = "USA"
+squad_label = "US Airborne Rifle Squad (1985)"
+headcount = 9
+squad_abilities = PackedStringArray("salwa_granatnikow_m203", "zaslona_dymna", "ogien_skupiony", "przejmowanie_sektorow")
+
+[node name="Member_0_Squad_Leader" parent="." instance=ExtResource("2_us_sl")]
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, 0.000, 0.000, 0.920)
+metadata/slot_index = 0
+metadata/role_pl = "Dowódca drużyny (SL)"
+metadata/role_en = "Squad Leader"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("dowodzenie_druzyna", "lornetka_rozpoznanie")
+
+[node name="Member_1_Grenadier_A" parent="." instance=ExtResource("3_us_grenadier")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -1.280, 0.000, 0.620)
+metadata/slot_index = 1
+metadata/role_pl = "Grenadier 1 (M203)"
+metadata/role_en = "Grenadier A"
+metadata/weapon = "m16a1_m203"
+metadata/abilities = PackedStringArray("granatnik_40mm_he", "granatnik_40mm_dym")
+
+[node name="Member_2_Grenadier_B" parent="." instance=ExtResource("4_us_assault")]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 1.300, 0.000, 0.560)
+metadata/slot_index = 2
+metadata/role_pl = "Grenadier 2 (M203)"
+metadata/role_en = "Grenadier B"
+metadata/weapon = "m16a1_m203"
+metadata/abilities = PackedStringArray("granatnik_40mm_he", "granatnik_40mm_dym")
+
+[node name="Member_3_Rifleman_1" parent="." instance=ExtResource("5_us_rifle")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -2.420, 0.000, 0.100)
+metadata/slot_index = 3
+metadata/role_pl = "Strzelec 1"
+metadata/role_en = "Rifleman 1"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ogien_karabinowy")
+
+[node name="Member_4_Rifleman_2" parent="." instance=ExtResource("6_us_rifle_v2")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 2.480, 0.000, 0.020)
+metadata/slot_index = 4
+metadata/role_pl = "Strzelec 2 (gogle)"
+metadata/role_en = "Rifleman 2"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ogien_karabinowy")
+
+[node name="Member_5_Rifleman_3" parent="." instance=ExtResource("7_us_rifle_v3")]
+transform = Transform3D(0.98769, 0, 0.15643, 0, 1, 0, -0.15643, 0, 0.98769, -1.650, 0.000, -0.780)
+metadata/slot_index = 5
+metadata/role_pl = "Strzelec 3 (boonie + okulary)"
+metadata/role_en = "Rifleman 3"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ogien_karabinowy")
+
+[node name="Member_6_Rifleman_4" parent="." instance=ExtResource("5_us_rifle")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -0.420, 0.000, -0.880)
+metadata/slot_index = 6
+metadata/role_pl = "Strzelec 4"
+metadata/role_en = "Rifleman 4"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ogien_karabinowy")
+
+[node name="Member_7_Rifleman_5" parent="." instance=ExtResource("6_us_rifle_v2")]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, 0.750, 0.000, -0.820)
+metadata/slot_index = 7
+metadata/role_pl = "Strzelec 5 (gogle)"
+metadata/role_en = "Rifleman 5"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ogien_karabinowy")
+
+[node name="Member_8_Rifleman_6" parent="." instance=ExtResource("7_us_rifle_v3")]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 1.920, 0.000, -0.920)
+metadata/slot_index = 8
+metadata/role_pl = "Strzelec 6 (boonie)"
+metadata/role_en = "Rifleman 6"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ogien_karabinowy")

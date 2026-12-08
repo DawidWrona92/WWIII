@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/vdv_mortar.glb" id="2_vdv_mortar"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_at_loader.glb" id="3_vdv_at_loader"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_rifle_v2.glb" id="4_vdv_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_sl.glb" id="5_vdv_sl"]
+
+[node name="vdv_mortar" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "vdv_mortar"
+faction = "USSR"
+squad_label = "VDV 2B14 Podnos 82 mm Mortar Team"
+headcount = 4
+squad_abilities = PackedStringArray("ogien_posredni_82mm", "salwa_dymna_mozdzierza", "rozstawienie_mozdzierza")
+
+[node name="Member_0_Mortar_Gunner" parent="." instance=ExtResource("2_vdv_mortar")]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -0.420, 0.000, 0.650)
+metadata/slot_index = 0
+metadata/role_pl = "Celowniczy 2B14 Podnos"
+metadata/role_en = "Mortar Gunner"
+metadata/weapon = "podnos_2b14"
+metadata/abilities = PackedStringArray("ogien_posredni_82mm", "rozstawienie_mozdzierza")
+
+[node name="Member_1_Ammo_Bearer_1" parent="." instance=ExtResource("3_vdv_at_loader")]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 0.820, 0.000, 0.300)
+metadata/slot_index = 1
+metadata/role_pl = "Ładowaczy 1 (kepi + tuba)"
+metadata/role_en = "Ammo Bearer 1"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("podawanie_granatow_82mm")
+
+[node name="Member_2_Ammo_Bearer_2" parent="." instance=ExtResource("4_vdv_rifle_v2")]
+transform = Transform3D(0.96126, 0, 0.27564, 0, 1, 0, -0.27564, 0, 0.96126, -1.550, 0.000, -0.350)
+metadata/slot_index = 2
+metadata/role_pl = "Ładowaczy 2 (panamka + adidasy)"
+metadata/role_en = "Ammo Bearer 2"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("podawanie_granatow_82mm")
+
+[node name="Member_3_Squad_Leader" parent="." instance=ExtResource("5_vdv_sl")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 1.850, 0.000, -0.550)
+metadata/slot_index = 3
+metadata/role_pl = "Dowódca działonu"
+metadata/role_en = "Squad Leader"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("korygowanie_ognia")

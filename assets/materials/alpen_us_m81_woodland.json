@@ -1,0 +1,155 @@
+{
+ "id": "alpen_us_m81_woodland",
+ "source": "US Army 1985 M81 Woodland 50/50 NYCO BDU (vivid daylight olive/brown/tan/black + field wear + seams).",
+ "family": "textile",
+ "frame": "wall",
+ "cloth": true,
+ "ramps": [
+  [
+   [
+    58,
+    72,
+    46
+   ],
+   [
+    78,
+    96,
+    62
+   ],
+   [
+    100,
+    120,
+    78
+   ],
+   [
+    120,
+    140,
+    94
+   ],
+   [
+    142,
+    160,
+    114
+   ]
+  ],
+  [
+   [
+    78,
+    62,
+    44
+   ],
+   [
+    102,
+    82,
+    58
+   ],
+   [
+    126,
+    102,
+    74
+   ],
+   [
+    148,
+    122,
+    92
+   ],
+   [
+    168,
+    142,
+    112
+   ]
+  ],
+  [
+   [
+    34,
+    36,
+    34
+   ],
+   [
+    48,
+    52,
+    48
+   ],
+   [
+    64,
+    68,
+    62
+   ],
+   [
+    82,
+    86,
+    80
+   ],
+   [
+    102,
+    106,
+    98
+   ]
+  ],
+  [
+   [
+    124,
+    116,
+    86
+   ],
+   [
+    150,
+    140,
+    104
+   ],
+   [
+    174,
+    164,
+    124
+   ],
+   [
+    194,
+    184,
+    144
+   ],
+   [
+    212,
+    202,
+    164
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "woodland-brown",
+   "primitive": "blotches",
+   "size": 0.22,
+   "coverage": 0.3,
+   "variant": 1,
+   "tone": 2
+  },
+  {
+   "id": "woodland-tan",
+   "primitive": "blotches",
+   "size": 0.18,
+   "coverage": 0.2,
+   "variant": 3,
+   "tone": 2
+  },
+  {
+   "id": "woodland-black",
+   "primitive": "blotches",
+   "size": 0.14,
+   "coverage": 0.15,
+   "variant": 2,
+   "tone": 1
+  },
+  {
+   "id": "bdu-seams",
+   "primitive": "cloth-seams",
+   "size": 0.18,
+   "coverage": 0.28,
+   "tone": 1
+  }
+ ],
+ "surface": {
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "pattern_scale_m": 0.026
+ }
+}

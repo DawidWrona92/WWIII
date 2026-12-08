@@ -1,0 +1,229 @@
+{
+ "_doc": "Wzorcowy \u017co\u0142nierz USA 101st Airborne Division (wrzesie\u0144 1985): M81 Woodland BDU, he\u0142m PASGT z pokrowcem M81, kamizelka PASGT, pas i szelki ALICE LC-2, \u0142adownice M16, buty bojowe, karabin M16A1.",
+ "card_id": "us_rifle_v3",
+ "faction": "USA",
+ "seed": 198603,
+ "weapon": "m16a1",
+ "character": {
+  "budget": "rts",
+  "height": 1.83,
+  "gender": 1.0,
+  "age": 29,
+  "weight": 0.54,
+  "muscle": 0.66,
+  "detail": 2,
+  "skin": [
+   140,
+   98,
+   72
+  ],
+  "hair": [
+   52,
+   40,
+   28
+  ],
+  "hair_style": "buzz",
+  "beard": "none",
+  "face": {
+   "jaw": 1.06,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "headwear": {
+   "kind": "hat",
+   "material": "alpen_us_m81_woodland",
+   "ease": 0.008,
+   "thick": 0.004,
+   "decorations": [
+    {
+     "kind": "band",
+     "height": [
+      0.14,
+      0.24
+     ],
+     "color": [
+      54,
+      62,
+      44
+     ],
+     "material": "cloth"
+    }
+   ]
+  },
+  "footwear": {
+   "kind": "boots",
+   "height": 0.28,
+   "lacing": "laces",
+   "laces": 8,
+   "upper": [
+    24,
+    24,
+    24
+   ]
+  },
+  "garments": [
+   {
+    "preset": "army_shirt",
+    "part": "bdu_blouse",
+    "hem": -0.045,
+    "ease": {
+     "shoulder": 0.01,
+     "chest": 0.014,
+     "waist": 0.018,
+     "hem": 0.022,
+     "sleeve": 0.022,
+     "cuff": 0.008
+    },
+    "front": {
+     "kind": "closed",
+     "placket": 0.025,
+     "buttons": 0
+    },
+    "drape": {
+     "loose": 0.018,
+     "flare": 0.08,
+     "span": 0.08
+    },
+    "material": "alpen_us_m81_woodland"
+   },
+   {
+    "preset": "field_trousers",
+    "part": "bdu_trousers",
+    "blouse": 0.018,
+    "ease": {
+     "hip": 0.018,
+     "knee": 0.02,
+     "hem": 0.015
+    },
+    "material": "alpen_us_m81_woodland"
+   },
+   {
+    "preset": "web_belt",
+    "part": "alice_belt",
+    "color": [
+     64,
+     72,
+     50
+    ],
+    "width": 0.056,
+    "attach": []
+   },
+   {
+    "kind": "band",
+    "slot": "harness_r",
+    "part": "alice_suspender_r",
+    "color": [
+     68,
+     76,
+     52
+    ],
+    "material": "cloth",
+    "width": 0.045,
+    "diagonal": {
+     "from": [
+      -0.085,
+      1.48
+     ],
+     "to": [
+      -0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "band",
+    "slot": "harness_l",
+    "part": "alice_suspender_l",
+    "color": [
+     68,
+     76,
+     52
+    ],
+    "material": "cloth",
+    "width": 0.045,
+    "diagonal": {
+     "from": [
+      0.085,
+      1.48
+     ],
+     "to": [
+      0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "boxes",
+    "slot": "ammo",
+    "color": [
+     64,
+     73,
+     50
+    ],
+    "items": [
+     {
+      "at": {
+       "y": 0.9,
+       "angle": -40
+      },
+      "size": [
+       0.11,
+       0.18
+      ],
+      "depth": 0.065,
+      "bevel": 0.018,
+      "flap": 0.065
+     },
+     {
+      "at": {
+       "y": 0.9,
+       "angle": 40
+      },
+      "size": [
+       0.11,
+       0.18
+      ],
+      "depth": 0.065,
+      "bevel": 0.018,
+      "flap": 0.065
+     },
+     {
+      "at": {
+       "y": 0.9,
+       "angle": 115
+      },
+      "size": [
+       0.11,
+       0.16
+      ],
+      "depth": 0.075,
+      "bevel": 0.024,
+      "flap": 0.05
+     },
+     {
+      "at": {
+       "y": 0.92,
+       "angle": 180
+      },
+      "size": [
+       0.22,
+       0.17
+      ],
+      "depth": 0.095,
+      "bevel": 0.025,
+      "flap": 0.07
+     }
+    ]
+   }
+  ]
+ },
+ "props": [
+  "sunglasses"
+ ],
+ "visual_traits": [
+  "kapelusz boonie M81",
+  "okulary przeciws\u0142oneczne",
+  "lekki oporz\u0105dzenie ALICE"
+ ]
+}

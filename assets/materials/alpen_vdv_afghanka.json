@@ -1,0 +1,57 @@
+{
+ "id": "alpen_vdv_afghanka",
+ "source": "Soviet VDV 1985 M81/Afghanka warm sandy olive-khaki cotton uniform (authentic solid field khaki + subtle seams).",
+ "family": "textile",
+ "frame": "wall",
+ "cloth": true,
+ "ramps": [
+  [
+   [
+    106,
+    98,
+    66
+   ],
+   [
+    134,
+    124,
+    84
+   ],
+   [
+    158,
+    148,
+    102
+   ],
+   [
+    180,
+    170,
+    120
+   ],
+   [
+    202,
+    192,
+    142
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "field-wear",
+   "primitive": "blotches",
+   "size": 0.3,
+   "coverage": 0.16,
+   "tone": 1
+  },
+  {
+   "id": "afghanka-seams",
+   "primitive": "cloth-seams",
+   "size": 0.18,
+   "coverage": 0.26,
+   "tone": 1
+  }
+ ],
+ "surface": {
+  "roughness": 0.91,
+  "metallic": 0.0,
+  "pattern_scale_m": 0.028
+ }
+}

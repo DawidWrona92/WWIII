@@ -1,0 +1,20 @@
+; Engine configuration file.
+; Alpenfront 1985 — Godot 4.3 Project (Direct res:// access to assets/out/)
+
+config_version=5
+
+[application]
+
+config/name="Alpenfront 1985"
+run/main_scene="res://godot/scenes/SquadArmoryViewer.tscn"
+config/features=PackedStringArray("4.3", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096

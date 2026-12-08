@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/vdv_fagot.glb" id="2_vdv_fagot"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_at_loader.glb" id="3_vdv_at_loader"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_sl.glb" id="4_vdv_sl"]
+
+[node name="vdv_fagot" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "vdv_fagot"
+faction = "USSR"
+squad_label = "VDV 9K111 Fagot ATGM Team"
+headcount = 3
+squad_abilities = PackedStringArray("ogien_ppanc_fagot", "rozstawienie_trojnogu", "dalekie_zwalczanie_pancerza")
+
+[node name="Member_0_Fagot_Gunner" parent="." instance=ExtResource("2_vdv_fagot")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 0.000, 0.000, 0.550)
+metadata/slot_index = 0
+metadata/role_pl = "Celowniczy 9K111 Fagot"
+metadata/role_en = "Fagot Gunner"
+metadata/weapon = "fagot_9k111"
+metadata/abilities = PackedStringArray("ogien_ppanc_fagot", "rozstawienie_trojnogu")
+
+[node name="Member_1_Fagot_Loader" parent="." instance=ExtResource("3_vdv_at_loader")]
+transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -1.150, 0.000, -0.100)
+metadata/slot_index = 1
+metadata/role_pl = "Ładowaczy Fagot (kepi + tuba)"
+metadata/role_en = "Fagot Loader"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("przeladowanie_ppk")
+
+[node name="Member_2_Team_Leader" parent="." instance=ExtResource("4_vdv_sl")]
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 1.180, 0.000, -0.350)
+metadata/slot_index = 2
+metadata/role_pl = "Dowódca / obserwator"
+metadata/role_en = "Team Leader"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("korygowanie_ognia")

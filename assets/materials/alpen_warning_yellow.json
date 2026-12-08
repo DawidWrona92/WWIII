@@ -1,0 +1,42 @@
+{
+ "id": "alpen_warning_yellow",
+ "source": "Aviation rotor-tip high-visibility yellow warning stripe (weathered matte paint).",
+ "family": "metal",
+ "frame": "wall",
+ "cloth": false,
+ "ramps": [
+  [
+   [
+    156,
+    130,
+    32
+   ],
+   [
+    188,
+    158,
+    40
+   ],
+   [
+    214,
+    182,
+    50
+   ],
+   [
+    232,
+    202,
+    68
+   ],
+   [
+    244,
+    218,
+    92
+   ]
+  ]
+ ],
+ "layers": [],
+ "surface": {
+  "roughness": 0.65,
+  "metallic": 0.1,
+  "pattern_scale_m": 0.06
+ }
+}

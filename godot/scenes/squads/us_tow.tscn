@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_tow.glb" id="2_us_tow"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_mortar_loader.glb" id="3_us_mortar_loader"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_sl.glb" id="4_us_sl"]
+
+[node name="us_tow" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "us_tow"
+faction = "USA"
+squad_label = "US BGM-71 TOW ATGM Team"
+headcount = 3
+squad_abilities = PackedStringArray("ogien_ppanc_tow", "rozstawienie_trojnogu", "dalekie_zwalczanie_pancerza")
+
+[node name="Member_0_TOW_Gunner" parent="." instance=ExtResource("2_us_tow")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 0.000, 0.000, 0.550)
+metadata/slot_index = 0
+metadata/role_pl = "Celowniczy BGM-71 TOW"
+metadata/role_en = "TOW Gunner"
+metadata/weapon = "bgm71_tow"
+metadata/abilities = PackedStringArray("ogien_ppanc_tow", "rozstawienie_trojnogu")
+
+[node name="Member_1_TOW_Loader" parent="." instance=ExtResource("3_us_mortar_loader")]
+transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -1.150, 0.000, -0.100)
+metadata/slot_index = 1
+metadata/role_pl = "Ładowaczy TOW"
+metadata/role_en = "TOW Loader"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("przeladowanie_ppk")
+
+[node name="Member_2_Team_Leader" parent="." instance=ExtResource("4_us_sl")]
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 1.180, 0.000, -0.350)
+metadata/slot_index = 2
+metadata/role_pl = "Dowódca / obserwator"
+metadata/role_en = "Team Leader"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("korygowanie_ognia")

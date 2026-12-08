@@ -1,0 +1,346 @@
+{
+ "_doc": "Wzorcowy \u017co\u0142nierz ZSRR WDW (106. Gwardyjska Dywizja Powietrznodesantowa, wrzesie\u0144 1985): mundur Afghanka khaki, he\u0142m stalowy SSz-68, kamizelka 6B2, szelki RD-54, pas i \u0142adownica 4-komorowa AK-74, buty kirzowe, AKS-74.",
+ "card_id": "vdv_rifle_v2",
+ "faction": "USSR",
+ "seed": 198622,
+ "weapon": "aks74",
+ "character": {
+  "budget": "rts",
+  "height": 1.77,
+  "gender": 1.0,
+  "age": 25,
+  "weight": 0.46,
+  "muscle": 0.6,
+  "detail": 2,
+  "skin": [
+   188,
+   148,
+   114
+  ],
+  "hair": [
+   64,
+   50,
+   36
+  ],
+  "hair_style": "buzz",
+  "beard": "none",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.08,
+   "cheek": 1.04,
+   "eye_size": 0.94
+  },
+  "headwear": {
+   "kind": "hat",
+   "color": [
+    150,
+    138,
+    94
+   ],
+   "material": "cloth",
+   "ease": 0.01,
+   "thick": 0.004,
+   "smooth": 14,
+   "edge": [
+    [
+     0.0,
+     0.022
+    ],
+    [
+     0.8,
+     0.022
+    ],
+    [
+     1.5,
+     0.02
+    ],
+    [
+     2.4,
+     0.018
+    ],
+    [
+     3.14,
+     0.018
+    ]
+   ],
+   "construction": "form",
+   "form": {
+    "rise": 0.042,
+    "profile": [
+     [
+      0.0,
+      1.02,
+      0.0
+     ],
+     [
+      0.32,
+      0.98,
+      0.38
+     ],
+     [
+      0.64,
+      0.8,
+      0.76
+     ],
+     [
+      0.88,
+      0.44,
+      0.95
+     ],
+     [
+      1.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "sheets": [
+    {
+     "from": 0.0,
+     "to": 3.15,
+     "length": [
+      [
+       0.0,
+       0.056
+      ],
+      [
+       1.2,
+       0.054
+      ],
+      [
+       2.2,
+       0.056
+      ],
+      [
+       3.14,
+       0.058
+      ]
+     ],
+     "angle": 36.0,
+     "thick": 0.004,
+     "rows": 4
+    }
+   ],
+   "decorations": [
+    {
+     "kind": "band",
+     "height": [
+      0.02,
+      0.14
+     ],
+     "color": [
+      22,
+      22,
+      24
+     ],
+     "material": "leather"
+    },
+    {
+     "kind": "points",
+     "azimuth_deg": [
+      0
+     ],
+     "height": 0.48,
+     "size": 0.022,
+     "flat": 0.08,
+     "color": [
+      186,
+      32,
+      28
+     ],
+     "material": "steel_painted",
+     "shape": {
+      "star": 5,
+      "inner": 0.42
+     }
+    }
+   ]
+  },
+  "footwear": {
+   "kind": "sneakers",
+   "height": 0.115,
+   "sole": 0.024,
+   "lacing": "laces",
+   "laces": 5,
+   "upper": [
+    38,
+    72,
+    142
+   ],
+   "sole_color": [
+    234,
+    232,
+    226
+   ],
+   "lace_color": [
+    242,
+    242,
+    238
+   ],
+   "toe_cap": 0.036,
+   "material": "cloth",
+   "sole_material": "rubber"
+  },
+  "garments": [
+   {
+    "preset": "army_shirt",
+    "part": "vdv_afghanka_shirt",
+    "hem": -0.035,
+    "ease": {
+     "shoulder": 0.009,
+     "chest": 0.013,
+     "waist": 0.018,
+     "hem": 0.022,
+     "sleeve": 0.022,
+     "cuff": 0.007
+    },
+    "front": {
+     "kind": "closed",
+     "placket": 0.025,
+     "buttons": 0
+    },
+    "drape": {
+     "loose": 0.02,
+     "flare": 0.09,
+     "span": 0.08
+    },
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
+   },
+   {
+    "preset": "field_trousers",
+    "part": "vdv_afghanka_trousers",
+    "blouse": 0.018,
+    "ease": {
+     "hip": 0.018,
+     "knee": 0.02,
+     "hem": 0.015
+    },
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
+   },
+   {
+    "preset": "web_belt",
+    "part": "vdv_belt",
+    "color": [
+     86,
+     80,
+     52
+    ],
+    "width": 0.052,
+    "attach": []
+   },
+   {
+    "kind": "band",
+    "slot": "harness_r",
+    "part": "rd54_strap_r",
+    "color": [
+     112,
+     106,
+     72
+    ],
+    "material": "cloth",
+    "width": 0.043,
+    "diagonal": {
+     "from": [
+      -0.08,
+      1.48
+     ],
+     "to": [
+      -0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "band",
+    "slot": "harness_l",
+    "part": "rd54_strap_l",
+    "color": [
+     112,
+     106,
+     72
+    ],
+    "material": "cloth",
+    "width": 0.043,
+    "diagonal": {
+     "from": [
+      0.08,
+      1.48
+     ],
+     "to": [
+      0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "boxes",
+    "slot": "ammo",
+    "color": [
+     108,
+     102,
+     70
+    ],
+    "items": [
+     {
+      "at": {
+       "y": 0.9,
+       "angle": -42
+      },
+      "size": [
+       0.19,
+       0.185
+      ],
+      "depth": 0.06,
+      "bevel": 0.022,
+      "flap": 0.072
+     },
+     {
+      "at": {
+       "y": 0.9,
+       "angle": 68
+      },
+      "size": [
+       0.13,
+       0.165
+      ],
+      "depth": 0.065,
+      "bevel": 0.024,
+      "flap": 0.055
+     },
+     {
+      "at": {
+       "y": 0.96,
+       "angle": 180
+      },
+      "size": [
+       0.24,
+       0.28
+      ],
+      "depth": 0.105,
+      "bevel": 0.026,
+      "flap": 0.085
+     }
+    ]
+   }
+  ]
+ },
+ "props": [
+  "sunglasses"
+ ],
+ "visual_traits": [
+  "afga\u0144ska panamka",
+  "okulary przeciws\u0142oneczne",
+  "kultowe adidasy 'Moskwa' (niebiesko-bia\u0142e)",
+  "lekka kamizelka"
+ ]
+}

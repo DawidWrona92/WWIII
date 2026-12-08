@@ -1,0 +1,16 @@
+{
+  "id": "alpen_clay",
+  "source": "Neutral matte studio gray clay material for untextured geometry inspection (Iteration I Section 8).",
+  "family": "stone",
+  "frame": "wall",
+  "cloth": false,
+  "ramps": [
+    [[84, 86, 90], [116, 118, 122], [150, 152, 156], [182, 184, 188], [212, 214, 218]]
+  ],
+  "layers": [],
+  "surface": {
+    "roughness": 0.72,
+    "metallic": 0.0,
+    "pattern_scale_m": 1.0
+  }
+}

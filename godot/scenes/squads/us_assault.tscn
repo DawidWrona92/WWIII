@@ -1,0 +1,83 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_sl.glb" id="2_us_sl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_mg.glb" id="3_us_mg"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_mg_asst.glb" id="4_us_mg_asst"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_grenadier.glb" id="5_us_grenadier"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_assault.glb" id="6_us_assault"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v2.glb" id="7_us_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v3.glb" id="8_us_rifle_v3"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_rifle.glb" id="9_us_rifle"]
+
+[node name="us_assault" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "us_assault"
+faction = "USA"
+squad_label = "US Reinforced Assault Detachment"
+headcount = 8
+squad_abilities = PackedStringArray("ogien_zaporowy_m60", "salwa_granatnikow_m203", "szturm_bliski", "zaslona_dymna")
+
+[node name="Member_0_Assault_Leader" parent="." instance=ExtResource("2_us_sl")]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, -0.420, 0.000, 0.880)
+metadata/slot_index = 0
+metadata/role_pl = "Dowódca grupy szturmowej"
+metadata/role_en = "Assault Leader"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("dowodzenie_druzyna", "szturm_bliski")
+
+[node name="Member_1_M60_Gunner" parent="." instance=ExtResource("3_us_mg")]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 0.880, 0.000, 0.650)
+metadata/slot_index = 1
+metadata/role_pl = "Strzelec KM M60"
+metadata/role_en = "M60 Gunner"
+metadata/weapon = "m60"
+metadata/abilities = PackedStringArray("ogien_zaporowy_m60")
+
+[node name="Member_2_M60_Assistant" parent="." instance=ExtResource("4_us_mg_asst")]
+transform = Transform3D(0.97437, 0, 0.22495, 0, 1, 0, -0.22495, 0, 0.97437, -1.680, 0.000, 0.320)
+metadata/slot_index = 2
+metadata/role_pl = "Amunicyjny M60 (pasy 7.62 mm)"
+metadata/role_en = "M60 Assistant"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("podawanie_tasm_762")
+
+[node name="Member_3_Grenadier_1" parent="." instance=ExtResource("5_us_grenadier")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 2.050, 0.000, 0.180)
+metadata/slot_index = 3
+metadata/role_pl = "Grenadier 1 (M203)"
+metadata/role_en = "Grenadier 1"
+metadata/weapon = "m16a1_m203"
+metadata/abilities = PackedStringArray("granatnik_40mm_he")
+
+[node name="Member_4_Grenadier_2" parent="." instance=ExtResource("6_us_assault")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -2.650, 0.000, -0.380)
+metadata/slot_index = 4
+metadata/role_pl = "Grenadier 2 (M203)"
+metadata/role_en = "Grenadier 2"
+metadata/weapon = "m16a1_m203"
+metadata/abilities = PackedStringArray("granatnik_40mm_he")
+
+[node name="Member_5_Assaultman_1" parent="." instance=ExtResource("7_us_rifle_v2")]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, -0.850, 0.000, -0.650)
+metadata/slot_index = 5
+metadata/role_pl = "Szturmowiec 1 (gogle)"
+metadata/role_en = "Assaultman 1"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("szturm_bliski")
+
+[node name="Member_6_Assaultman_2" parent="." instance=ExtResource("8_us_rifle_v3")]
+transform = Transform3D(0.99255, 0, -0.12187, 0, 1, 0, 0.12187, 0, 0.99255, 0.620, 0.000, -0.780)
+metadata/slot_index = 6
+metadata/role_pl = "Szturmowiec 2 (boonie + okulary)"
+metadata/role_en = "Assaultman 2"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("szturm_bliski")
+
+[node name="Member_7_Assaultman_3" parent="." instance=ExtResource("9_us_rifle")]
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 2.450, 0.000, -0.720)
+metadata/slot_index = 7
+metadata/role_pl = "Szturmowiec 3"
+metadata/role_en = "Assaultman 3"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("szturm_bliski")

@@ -1,0 +1,382 @@
+[
+  {
+    "id": "us_uh60",
+    "status": "ok",
+    "seconds": 3.7,
+    "kib": 1211,
+    "nodes": 16,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -8.18,
+        -0.006,
+        -10.33
+      ],
+      "bounds_max_m": [
+        8.18,
+        5.933,
+        9.53
+      ],
+      "width_x_m": 16.36,
+      "height_y_m": 5.939,
+      "length_z_m": 19.86,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/us_uh60_qc_views.png"
+    }
+  },
+  {
+    "id": "us_uh60_c2",
+    "status": "ok",
+    "seconds": 3.9,
+    "kib": 1272,
+    "nodes": 17,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -8.18,
+        -0.006,
+        -10.33
+      ],
+      "bounds_max_m": [
+        8.18,
+        5.933,
+        9.53
+      ],
+      "width_x_m": 16.36,
+      "height_y_m": 5.939,
+      "length_z_m": 19.86,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/us_uh60_c2_qc_views.png"
+    }
+  },
+  {
+    "id": "us_uh60_med",
+    "status": "ok",
+    "seconds": 3.7,
+    "kib": 1245,
+    "nodes": 17,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -8.18,
+        -0.006,
+        -10.33
+      ],
+      "bounds_max_m": [
+        8.18,
+        5.933,
+        9.53
+      ],
+      "width_x_m": 16.36,
+      "height_y_m": 5.939,
+      "length_z_m": 19.86,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/us_uh60_med_qc_views.png"
+    }
+  },
+  {
+    "id": "us_ch47c",
+    "status": "ok",
+    "seconds": 3.2,
+    "kib": 1097,
+    "nodes": 16,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -4.937,
+        -0.006,
+        -14.536
+      ],
+      "bounds_max_m": [
+        9.14,
+        5.7,
+        13.077
+      ],
+      "width_x_m": 14.077,
+      "height_y_m": 5.706,
+      "length_z_m": 27.614,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/us_ch47c_qc_views.png"
+    }
+  },
+  {
+    "id": "us_ah1s",
+    "status": "ok",
+    "seconds": 4.1,
+    "kib": 1094,
+    "nodes": 24,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "fire_atgm",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -6.7,
+        -0.019,
+        -8.653
+      ],
+      "bounds_max_m": [
+        6.7,
+        4.85,
+        6.69
+      ],
+      "width_x_m": 13.4,
+      "height_y_m": 4.869,
+      "length_z_m": 15.343,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/us_ah1s_qc_views.png"
+    }
+  },
+  {
+    "id": "us_oh58a",
+    "status": "ok",
+    "seconds": 4.5,
+    "kib": 871,
+    "nodes": 16,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -5.38,
+        -0.01,
+        -6.508
+      ],
+      "bounds_max_m": [
+        5.38,
+        3.04,
+        4.15
+      ],
+      "width_x_m": 10.76,
+      "height_y_m": 3.05,
+      "length_z_m": 10.658,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/us_oh58a_qc_views.png"
+    }
+  },
+  {
+    "id": "su_mi8",
+    "status": "ok",
+    "seconds": 3.9,
+    "kib": 1251,
+    "nodes": 20,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -8.81,
+        -0.006,
+        -12.366
+      ],
+      "bounds_max_m": [
+        10.64,
+        6.85,
+        12.355
+      ],
+      "width_x_m": 19.45,
+      "height_y_m": 6.856,
+      "length_z_m": 24.721,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/su_mi8_qc_views.png"
+    }
+  },
+  {
+    "id": "su_mi8_med",
+    "status": "ok",
+    "seconds": 3.7,
+    "kib": 1285,
+    "nodes": 21,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -8.81,
+        -0.006,
+        -12.366
+      ],
+      "bounds_max_m": [
+        10.64,
+        6.85,
+        12.355
+      ],
+      "width_x_m": 19.45,
+      "height_y_m": 6.856,
+      "length_z_m": 24.721,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/su_mi8_med_qc_views.png"
+    }
+  },
+  {
+    "id": "su_mi24",
+    "status": "ok",
+    "seconds": 4.0,
+    "kib": 1460,
+    "nodes": 24,
+    "clips": [
+      "takeoff",
+      "landing",
+      "fly_forward",
+      "fly_sideways",
+      "fly_backward",
+      "climb",
+      "descend",
+      "turn",
+      "turret_track",
+      "fire_cannon",
+      "fire_rocket",
+      "fire_atgm",
+      "hit",
+      "damage",
+      "damaged_flight",
+      "falling",
+      "destroy",
+      "crash"
+    ],
+    "qc": {
+      "bounds_min_m": [
+        -7.208,
+        -0.006,
+        -11.949
+      ],
+      "bounds_max_m": [
+        8.65,
+        6.77,
+        9.813
+      ],
+      "width_x_m": 15.858,
+      "height_y_m": 6.776,
+      "length_z_m": 21.762,
+      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/air/su_mi24_qc_views.png"
+    }
+  }
+]

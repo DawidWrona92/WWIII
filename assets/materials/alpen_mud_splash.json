@@ -1,0 +1,50 @@
+{
+ "id": "alpen_mud_splash",
+ "source": "Alpine mud & road grime splatter for lower hulls, mudflaps, and track guards.",
+ "family": "stone",
+ "frame": "wall",
+ "cloth": false,
+ "ramps": [
+  [
+   [
+    56,
+    48,
+    36
+   ],
+   [
+    74,
+    64,
+    48
+   ],
+   [
+    94,
+    82,
+    62
+   ],
+   [
+    114,
+    100,
+    76
+   ],
+   [
+    134,
+    118,
+    92
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "dried-mud",
+   "primitive": "blotches",
+   "size": 0.22,
+   "coverage": 0.42,
+   "tone": 3
+  }
+ ],
+ "surface": {
+  "roughness": 0.93,
+  "metallic": 0.0,
+  "pattern_scale_m": 0.05
+ }
+}

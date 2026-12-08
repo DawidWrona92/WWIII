@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/vdv_aa.glb" id="2_vdv_aa"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_spotter.glb" id="3_vdv_spotter"]
+
+[node name="vdv_aa" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "vdv_aa"
+faction = "USSR"
+squad_label = "VDV 9K34 Strela-3 MANPADS Team"
+headcount = 2
+squad_abilities = PackedStringArray("obrona_plot_strela3", "wczesne_ostrzeganie_lotnicze")
+
+[node name="Member_0_Strela_Gunner" parent="." instance=ExtResource("2_vdv_aa")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -0.620, 0.000, 0.350)
+metadata/slot_index = 0
+metadata/role_pl = "Operator 9K34 Strieła-3"
+metadata/role_en = "Strela Gunner"
+metadata/weapon = "strela3_9k34"
+metadata/abilities = PackedStringArray("obrona_plot_strela3")
+
+[node name="Member_1_Air_Spotter" parent="." instance=ExtResource("3_vdv_spotter")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 0.680, 0.000, -0.250)
+metadata/slot_index = 1
+metadata/role_pl = "Obserwator OPL (adidasy)"
+metadata/role_en = "Air Spotter"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("wczesne_ostrzeganie_lotnicze", "przeladowanie_plot")

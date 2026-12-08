@@ -1,0 +1,515 @@
+{
+ "id": "m60",
+ "description": "M60 7.62x51 mm GPMG (1105 mm, skladany dwojn\u00f3g, skrzynka amunicyjna, US Army 1985).",
+ "item_scale": 1.0,
+ "armed": true,
+ "hand_kind": {
+  "primary": {
+   "kind": "pistol",
+   "index": "trigger"
+  },
+  "support": {
+   "kind": "support_under",
+   "socket": "handguard"
+  }
+ },
+ "parts": [
+  {
+   "id": "body",
+   "part": {
+    "description": "M60 receiver, feed cover, contoured stock, fluted barrel, carry handle, bipod, 100-rd belt box",
+    "sockets": {
+     "grip": {
+      "at": [
+       0,
+       -0.095,
+       0.04
+      ],
+      "rotation_deg": [
+       68,
+       180,
+       0
+      ]
+     },
+     "fore": {
+      "at": [
+       0,
+       -0.028,
+       0.34
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "handguard": {
+      "at": [
+       0,
+       -0.025,
+       0.38
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "butt": {
+      "at": [
+       0,
+       -0.035,
+       -0.26
+      ]
+     },
+     "cheek": {
+      "at": [
+       0,
+       0.035,
+       -0.1
+      ]
+     },
+     "eye": {
+      "at": [
+       0,
+       0.068,
+       0.08
+      ]
+     },
+     "muzzle": {
+      "at": [
+       0,
+       0.014,
+       0.85
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "rcv",
+      "shape": "profile",
+      "polygon": [
+       [
+        0,
+        -0.032
+       ],
+       [
+        0.4,
+        -0.032
+       ],
+       [
+        0.4,
+        0.046
+       ],
+       [
+        0.06,
+        0.046
+       ],
+       [
+        0,
+        0.038
+       ]
+      ],
+      "thickness": 0.056,
+      "material": "steel_dark:2c302f",
+      "bevel": 0.006
+     },
+     {
+      "id": "feed_cover",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.1,
+        0.042
+       ],
+       [
+        0.34,
+        0.042
+       ],
+       [
+        0.33,
+        0.058
+       ],
+       [
+        0.11,
+        0.058
+       ]
+      ],
+      "thickness": 0.06,
+      "material": "steel_dark:252928",
+      "bevel": 0.005
+     },
+     {
+      "id": "stock",
+      "shape": "profile",
+      "polygon": [
+       [
+        -0.26,
+        -0.09
+       ],
+       [
+        0,
+        -0.028
+       ],
+       [
+        0,
+        0.038
+       ],
+       [
+        -0.26,
+        0.04
+       ]
+      ],
+      "thickness": 0.048,
+      "material": "rubber:222524",
+      "bevel": 0.008
+     },
+     {
+      "id": "grip",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.02,
+        -0.03
+       ],
+       [
+        0.078,
+        -0.03
+       ],
+       [
+        0.056,
+        -0.138
+       ],
+       [
+        0.015,
+        -0.138
+       ]
+      ],
+      "thickness": 0.034,
+      "material": "rubber:222524",
+      "bevel": 0.006
+     },
+     {
+      "id": "hg",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.32,
+        -0.028
+       ],
+       [
+        0.56,
+        -0.028
+       ],
+       [
+        0.56,
+        0.032
+       ],
+       [
+        0.32,
+        0.032
+       ]
+      ],
+      "thickness": 0.058,
+      "material": "rubber:262a28",
+      "bevel": 0.008
+     },
+     {
+      "id": "barrel",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        0.38
+       ],
+       [
+        0.015,
+        0.38
+       ],
+       [
+        0.013,
+        0.77
+       ],
+       [
+        0.017,
+        0.8
+       ],
+       [
+        0.017,
+        0.85
+       ],
+       [
+        0.011,
+        0.855
+       ],
+       [
+        0,
+        0.855
+       ]
+      ],
+      "material": "steel_dark:252828",
+      "segments": 18,
+      "center": [
+       0,
+       0.014,
+       0
+      ]
+     },
+     {
+      "id": "gas_cyl",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        0.42
+       ],
+       [
+        0.013,
+        0.42
+       ],
+       [
+        0.013,
+        0.73
+       ],
+       [
+        0,
+        0.73
+       ]
+      ],
+      "material": "steel_dark:303433",
+      "segments": 16,
+      "center": [
+       0,
+       -0.018,
+       0
+      ]
+     },
+     {
+      "id": "front_sight",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.73,
+        0.014
+       ],
+       [
+        0.76,
+        0.014
+       ],
+       [
+        0.75,
+        0.068
+       ],
+       [
+        0.735,
+        0.068
+       ]
+      ],
+      "thickness": 0.016,
+      "material": "steel_dark:26292a",
+      "bevel": 0.002
+     },
+     {
+      "id": "ammo_box",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.18,
+        -0.12
+       ],
+       [
+        0.3,
+        -0.12
+       ],
+       [
+        0.3,
+        0.02
+       ],
+       [
+        0.18,
+        0.02
+       ]
+      ],
+      "thickness": 0.088,
+      "material": "car_paint:46523b",
+      "bevel": 0.006,
+      "center": [
+       -0.076,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "bipod_l",
+      "shape": "rod",
+      "from": [
+       -0.022,
+       -0.02,
+       0.73
+      ],
+      "to": [
+       -0.034,
+       -0.042,
+       0.44
+      ],
+      "radius": 0.007,
+      "material": "steel_dark:2a2d2d",
+      "segments": 10
+     },
+     {
+      "id": "bipod_r",
+      "shape": "rod",
+      "from": [
+       0.022,
+       -0.02,
+       0.73
+      ],
+      "to": [
+       0.034,
+       -0.042,
+       0.44
+      ],
+      "radius": 0.007,
+      "material": "steel_dark:2a2d2d",
+      "segments": 10
+     }
+    ]
+   }
+  }
+ ],
+ "sockets": {
+  "grip": "body.grip",
+  "fore": "body.fore",
+  "handguard": "body.handguard",
+  "muzzle": "body.muzzle",
+  "butt": "body.butt",
+  "cheek": "body.cheek",
+  "eye": "body.eye"
+ },
+ "mount": {
+  "butt": "butt",
+  "cheek": "cheek",
+  "eye": "eye",
+  "muzzle": "muzzle"
+ },
+ "primary": {
+  "socket": "grip"
+ },
+ "support": {
+  "socket": "fore"
+ },
+ "pose": {
+  "mount": "low_ready",
+  "r": {
+   "pole": [
+    -0.25,
+    -1,
+    -0.1
+   ],
+   "support_pole": [
+    0.2,
+    -1,
+    0.05
+   ]
+  }
+ },
+ "profiles": {
+  "run": {
+   "keys": [
+    {
+     "mount": "low_ready",
+     "pitch_deg": -10,
+     "twist_deg": 28,
+     "stagger_m": 0,
+     "width_m": 0,
+     "time": 0.0
+    }
+   ]
+  }
+ },
+ "clips": {
+  "low_ready": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "low_ready",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "aim": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "shoot": {
+   "base": "idle",
+   "loop": false,
+   "events": [
+    {
+     "time": 0.08333333333333333,
+     "name": "shoot"
+    },
+    {
+     "time": 0.08333333333333333,
+     "name": "recoil"
+    }
+   ],
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "pitch_deg": 3,
+     "lean_deg": -2,
+     "twist_deg": 36,
+     "time": 0.08333333333333333
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.35
+    }
+   ],
+   "duration": 0.45,
+   "motion_end": 0.35,
+   "default_frames": 5
+  }
+ },
+ "carry": {
+  "slot": "back",
+  "socket": "grip",
+  "layer": "over_cloak",
+  "alternatives": [
+   "back_outer"
+  ]
+ },
+ "rest": {
+  "ground": "butt",
+  "top": "muzzle",
+  "front": [
+   0,
+   -1,
+   0
+  ]
+ }
+}

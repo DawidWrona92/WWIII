@@ -1,0 +1,363 @@
+{
+ "_doc": "Wzorcowy \u017co\u0142nierz USA 101st Airborne Division (wrzesie\u0144 1985): M81 Woodland BDU, he\u0142m PASGT z pokrowcem M81, kamizelka PASGT, pas i szelki ALICE LC-2, \u0142adownice M16, buty bojowe, karabin M16A1.",
+ "card_id": "us_assault_mg",
+ "faction": "USA",
+ "seed": 198609,
+ "weapon": "m60",
+ "character": {
+  "budget": "rts",
+  "height": 1.86,
+  "gender": 1.0,
+  "age": 29,
+  "weight": 0.64,
+  "muscle": 0.8,
+  "detail": 2,
+  "skin": [
+   190,
+   148,
+   116
+  ],
+  "hair": [
+   52,
+   40,
+   28
+  ],
+  "hair_style": "buzz",
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.06,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "headwear": {
+   "kind": "helmet",
+   "material": "alpen_us_m81_woodland",
+   "ease": 0.026,
+   "thick": 0.009,
+   "edge": [
+    [
+     0.0,
+     0.028
+    ],
+    [
+     0.5,
+     0.02
+    ],
+    [
+     1.1,
+     -0.032
+    ],
+    [
+     1.65,
+     -0.064
+    ],
+    [
+     2.35,
+     -0.068
+    ],
+    [
+     3.14,
+     -0.062
+    ]
+   ],
+   "form": {
+    "rise": 0.036,
+    "profile": [
+     [
+      0.0,
+      1.16,
+      0.0
+     ],
+     [
+      0.25,
+      1.12,
+      0.38
+     ],
+     [
+      0.55,
+      0.94,
+      0.76
+     ],
+     [
+      0.8,
+      0.58,
+      0.94
+     ],
+     [
+      1.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "sheets": [
+    {
+     "from": 0,
+     "to": 3.2,
+     "length": [
+      [
+       0.0,
+       0.034
+      ],
+      [
+       0.65,
+       0.018
+      ],
+      [
+       1.35,
+       0.022
+      ],
+      [
+       2.25,
+       0.026
+      ],
+      [
+       3.14,
+       0.024
+      ]
+     ],
+     "angle": 26,
+     "thick": 0.005,
+     "rows": 5
+    }
+   ],
+   "decorations": [
+    {
+     "kind": "band",
+     "height": [
+      0.16,
+      0.26
+     ],
+     "color": [
+      58,
+      66,
+      46
+     ],
+     "material": "cloth"
+    }
+   ],
+   "wisps": null
+  },
+  "footwear": {
+   "kind": "boots",
+   "height": 0.28,
+   "lacing": "laces",
+   "laces": 8,
+   "upper": [
+    24,
+    24,
+    24
+   ]
+  },
+  "garments": [
+   {
+    "preset": "army_shirt",
+    "part": "bdu_blouse",
+    "hem": -0.045,
+    "ease": {
+     "shoulder": 0.01,
+     "chest": 0.014,
+     "waist": 0.018,
+     "hem": 0.022,
+     "sleeve": 0.022,
+     "cuff": 0.008
+    },
+    "front": {
+     "kind": "closed",
+     "placket": 0.025,
+     "buttons": 0
+    },
+    "drape": {
+     "loose": 0.018,
+     "flare": 0.08,
+     "span": 0.08
+    },
+    "material": "alpen_us_m81_woodland"
+   },
+   {
+    "preset": "field_trousers",
+    "part": "bdu_trousers",
+    "blouse": 0.018,
+    "ease": {
+     "hip": 0.018,
+     "knee": 0.02,
+     "hem": 0.015
+    },
+    "material": "alpen_us_m81_woodland"
+   },
+   {
+    "kind": "torso",
+    "part": "pasgt_vest",
+    "slot": "armor",
+    "layer": 3,
+    "material": "alpen_us_m81_woodland",
+    "sleeve": 0,
+    "hem": 0.12,
+    "ease": {
+     "shoulder": 0.016,
+     "chest": 0.028,
+     "waist": 0.03,
+     "hem": 0.028,
+     "sleeve": 0,
+     "cuff": 0
+    },
+    "neck": {
+     "shape": "round",
+     "radius": 0.038,
+     "depth": 0.07,
+     "width": 0.082
+    },
+    "armhole": 0.15
+   },
+   {
+    "preset": "web_belt",
+    "part": "alice_belt",
+    "color": [
+     64,
+     72,
+     50
+    ],
+    "width": 0.056,
+    "attach": []
+   },
+   {
+    "kind": "band",
+    "slot": "harness_r",
+    "part": "alice_suspender_r",
+    "color": [
+     68,
+     76,
+     52
+    ],
+    "material": "cloth",
+    "width": 0.045,
+    "diagonal": {
+     "from": [
+      -0.085,
+      1.48
+     ],
+     "to": [
+      -0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "band",
+    "slot": "harness_l",
+    "part": "alice_suspender_l",
+    "color": [
+     68,
+     76,
+     52
+    ],
+    "material": "cloth",
+    "width": 0.045,
+    "diagonal": {
+     "from": [
+      0.085,
+      1.48
+     ],
+     "to": [
+      0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "boxes",
+    "slot": "ammo",
+    "color": [
+     64,
+     73,
+     50
+    ],
+    "items": [
+     {
+      "at": {
+       "y": 0.9,
+       "angle": -40
+      },
+      "size": [
+       0.11,
+       0.18
+      ],
+      "depth": 0.065,
+      "bevel": 0.018,
+      "flap": 0.065
+     },
+     {
+      "at": {
+       "y": 0.9,
+       "angle": 40
+      },
+      "size": [
+       0.11,
+       0.18
+      ],
+      "depth": 0.065,
+      "bevel": 0.018,
+      "flap": 0.065
+     },
+     {
+      "at": {
+       "y": 0.9,
+       "angle": 115
+      },
+      "size": [
+       0.11,
+       0.16
+      ],
+      "depth": 0.075,
+      "bevel": 0.024,
+      "flap": 0.05
+     },
+     {
+      "at": {
+       "y": 0.92,
+       "angle": 180
+      },
+      "size": [
+       0.22,
+       0.17
+      ],
+      "depth": 0.095,
+      "bevel": 0.025,
+      "flap": 0.07
+     }
+    ]
+   },
+   {
+    "kind": "band",
+    "slot": "ammo_belt_lr",
+    "part": "ammo_belt_lr",
+    "color": [
+     182,
+     150,
+     58
+    ],
+    "material": "metal",
+    "width": 0.062,
+    "diagonal": {
+     "from": [
+      -0.135,
+      1.46
+     ],
+     "to": [
+      0.165,
+      1.0
+     ]
+    }
+   }
+  ]
+ },
+ "props": [
+  "helmet_goggles"
+ ],
+ "visual_traits": [
+  "karabin maszynowy M60",
+  "mosi\u0119\u017cna ta\u015bma amunicyjna przez rami\u0119",
+  "gogle na he\u0142mie"
+ ]
+}

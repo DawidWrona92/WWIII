@@ -1,0 +1,85 @@
+{
+ "id": "alpen_us_carc_green",
+ "source": "US Army 1985 CARC 383 Forest Green matte chemical-resistant paint with alpine road dust and edge wear.",
+ "family": "metal",
+ "frame": "wall",
+ "cloth": false,
+ "ramps": [
+  [
+   [
+    48,
+    58,
+    42
+   ],
+   [
+    64,
+    77,
+    56
+   ],
+   [
+    80,
+    95,
+    70
+   ],
+   [
+    98,
+    114,
+    86
+   ],
+   [
+    116,
+    132,
+    102
+   ]
+  ],
+  [
+   [
+    92,
+    86,
+    68
+   ],
+   [
+    114,
+    106,
+    84
+   ],
+   [
+    136,
+    126,
+    102
+   ],
+   [
+    156,
+    146,
+    120
+   ],
+   [
+    174,
+    164,
+    138
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "road-dust",
+   "primitive": "blotches",
+   "size": 0.55,
+   "coverage": 0.22,
+   "variant": 1,
+   "tone": 1
+  },
+  {
+   "id": "panel-seams",
+   "primitive": "cloth-seams",
+   "size": 0.45,
+   "coverage": 0.2,
+   "tone": 0
+  }
+ ],
+ "surface": {
+  "roughness": 0.82,
+  "metallic": 0.12,
+  "pattern_scale_m": 0.08
+ }
+}

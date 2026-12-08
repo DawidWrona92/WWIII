@@ -1,0 +1,1250 @@
+{
+  "schema": "alpenfront.squad_compositions.v1",
+  "squad_count": 23,
+  "total_soldiers": 93,
+  "variant_models_count": 13,
+  "squads": {
+    "us_rifle": {
+      "faction": "USA",
+      "label": "US Airborne Rifle Squad (1985)",
+      "headcount": 9,
+      "squad_abilities": [
+        "salwa_granatnikow_m203",
+        "zaslona_dymna",
+        "ogien_skupiony",
+        "przejmowanie_sektorow"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca drużyny (SL)",
+          "role_en": "Squad Leader",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna",
+            "lornetka_rozpoznanie"
+          ]
+        },
+        {
+          "role_pl": "Grenadier 1 (M203)",
+          "role_en": "Grenadier A",
+          "weapon": "m16a1_m203",
+          "model_id": "us_grenadier",
+          "model_glb": "assets/out/characters/variants/us_grenadier.glb",
+          "abilities": [
+            "granatnik_40mm_he",
+            "granatnik_40mm_dym"
+          ]
+        },
+        {
+          "role_pl": "Grenadier 2 (M203)",
+          "role_en": "Grenadier B",
+          "weapon": "m16a1_m203",
+          "model_id": "us_assault",
+          "model_glb": "assets/out/characters/us_assault.glb",
+          "abilities": [
+            "granatnik_40mm_he",
+            "granatnik_40mm_dym"
+          ]
+        },
+        {
+          "role_pl": "Strzelec 1",
+          "role_en": "Rifleman 1",
+          "weapon": "m16a1",
+          "model_id": "us_rifle",
+          "model_glb": "assets/out/characters/us_rifle.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Strzelec 2 (gogle)",
+          "role_en": "Rifleman 2",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Strzelec 3 (boonie + okulary)",
+          "role_en": "Rifleman 3",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v3",
+          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Strzelec 4",
+          "role_en": "Rifleman 4",
+          "weapon": "m16a1",
+          "model_id": "us_rifle",
+          "model_glb": "assets/out/characters/us_rifle.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Strzelec 5 (gogle)",
+          "role_en": "Rifleman 5",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Strzelec 6 (boonie)",
+          "role_en": "Rifleman 6",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v3",
+          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        }
+      ]
+    },
+    "us_scout": {
+      "faction": "USA",
+      "label": "US Airborne Scout Team",
+      "headcount": 4,
+      "squad_abilities": [
+        "zwiad_optyczny_daleki",
+        "oznaczanie_celow_artylerii",
+        "skryty_marsz",
+        "zaslona_dymna"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca zwiadu",
+          "role_en": "Recon Leader",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna",
+            "lornetka_rozpoznanie"
+          ]
+        },
+        {
+          "role_pl": "Zwiadowca-obserwator (adidasy)",
+          "role_en": "Spotter",
+          "weapon": "m16a1",
+          "model_id": "us_spotter",
+          "model_glb": "assets/out/characters/variants/us_spotter.glb",
+          "abilities": [
+            "oznaczanie_celow",
+            "skryty_marsz"
+          ]
+        },
+        {
+          "role_pl": "Zwiadowca 1",
+          "role_en": "Scout 1",
+          "weapon": "m16a1",
+          "model_id": "us_scout",
+          "model_glb": "assets/out/characters/us_scout.glb",
+          "abilities": [
+            "skryty_marsz"
+          ]
+        },
+        {
+          "role_pl": "Zwiadowca 2 (boonie + okulary)",
+          "role_en": "Scout 2",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v3",
+          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "abilities": [
+            "skryty_marsz"
+          ]
+        }
+      ]
+    },
+    "us_assault": {
+      "faction": "USA",
+      "label": "US Reinforced Assault Detachment",
+      "headcount": 8,
+      "squad_abilities": [
+        "ogien_zaporowy_m60",
+        "salwa_granatnikow_m203",
+        "szturm_bliski",
+        "zaslona_dymna"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca grupy szturmowej",
+          "role_en": "Assault Leader",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna",
+            "szturm_bliski"
+          ]
+        },
+        {
+          "role_pl": "Strzelec KM M60",
+          "role_en": "M60 Gunner",
+          "weapon": "m60",
+          "model_id": "us_mg",
+          "model_glb": "assets/out/characters/us_mg.glb",
+          "abilities": [
+            "ogien_zaporowy_m60"
+          ]
+        },
+        {
+          "role_pl": "Amunicyjny M60 (pasy 7.62 mm)",
+          "role_en": "M60 Assistant",
+          "weapon": "m16a1",
+          "model_id": "us_mg_asst",
+          "model_glb": "assets/out/characters/variants/us_mg_asst.glb",
+          "abilities": [
+            "podawanie_tasm_762"
+          ]
+        },
+        {
+          "role_pl": "Grenadier 1 (M203)",
+          "role_en": "Grenadier 1",
+          "weapon": "m16a1_m203",
+          "model_id": "us_grenadier",
+          "model_glb": "assets/out/characters/variants/us_grenadier.glb",
+          "abilities": [
+            "granatnik_40mm_he"
+          ]
+        },
+        {
+          "role_pl": "Grenadier 2 (M203)",
+          "role_en": "Grenadier 2",
+          "weapon": "m16a1_m203",
+          "model_id": "us_assault",
+          "model_glb": "assets/out/characters/us_assault.glb",
+          "abilities": [
+            "granatnik_40mm_he"
+          ]
+        },
+        {
+          "role_pl": "Szturmowiec 1 (gogle)",
+          "role_en": "Assaultman 1",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "szturm_bliski"
+          ]
+        },
+        {
+          "role_pl": "Szturmowiec 2 (boonie + okulary)",
+          "role_en": "Assaultman 2",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v3",
+          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "abilities": [
+            "szturm_bliski"
+          ]
+        },
+        {
+          "role_pl": "Szturmowiec 3",
+          "role_en": "Assaultman 3",
+          "weapon": "m16a1",
+          "model_id": "us_rifle",
+          "model_glb": "assets/out/characters/us_rifle.glb",
+          "abilities": [
+            "szturm_bliski"
+          ]
+        }
+      ]
+    },
+    "us_mg": {
+      "faction": "USA",
+      "label": "US M60 Machine Gun Team",
+      "headcount": 3,
+      "squad_abilities": [
+        "ogien_zaporowy_m60",
+        "rozstawienie_dwonogu",
+        "przygwozdzenie_piechoty"
+      ],
+      "members": [
+        {
+          "role_pl": "Celowniczy M60",
+          "role_en": "M60 Gunner",
+          "weapon": "m60",
+          "model_id": "us_mg",
+          "model_glb": "assets/out/characters/us_mg.glb",
+          "abilities": [
+            "ogien_zaporowy_m60",
+            "rozstawienie_dwonogu"
+          ]
+        },
+        {
+          "role_pl": "Amunicyjny M60 (pasy 7.62 mm)",
+          "role_en": "Assistant Gunner",
+          "weapon": "m16a1",
+          "model_id": "us_mg_asst",
+          "model_glb": "assets/out/characters/variants/us_mg_asst.glb",
+          "abilities": [
+            "podawanie_tasm_762",
+            "wymiana_lufy"
+          ]
+        },
+        {
+          "role_pl": "Dowódca / obserwator",
+          "role_en": "Team Leader",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "korygowanie_ognia"
+          ]
+        }
+      ]
+    },
+    "us_sniper": {
+      "faction": "USA",
+      "label": "US M21 Sniper Team",
+      "headcount": 2,
+      "squad_abilities": [
+        "strzal_precyzyjny",
+        "zwiad_optyczny_daleki",
+        "maskowanie_terenowe"
+      ],
+      "members": [
+        {
+          "role_pl": "Strzelec wyborowy M21",
+          "role_en": "Sniper",
+          "weapon": "m21",
+          "model_id": "us_sniper",
+          "model_glb": "assets/out/characters/us_sniper.glb",
+          "abilities": [
+            "strzal_precyzyjny",
+            "maskowanie_terenowe"
+          ]
+        },
+        {
+          "role_pl": "Obserwator (boonie + adidasy)",
+          "role_en": "Spotter",
+          "weapon": "m16a1",
+          "model_id": "us_spotter",
+          "model_glb": "assets/out/characters/variants/us_spotter.glb",
+          "abilities": [
+            "lornetka_rozpoznanie",
+            "oznaczanie_celow"
+          ]
+        }
+      ]
+    },
+    "us_dragon": {
+      "faction": "USA",
+      "label": "US M47 Dragon ATGM Team",
+      "headcount": 3,
+      "squad_abilities": [
+        "ogien_ppanc_dragon",
+        "zasadzka_ppanc"
+      ],
+      "members": [
+        {
+          "role_pl": "Operator M47 Dragon",
+          "role_en": "Dragon Gunner",
+          "weapon": "m47_dragon",
+          "model_id": "us_dragon",
+          "model_glb": "assets/out/characters/us_dragon.glb",
+          "abilities": [
+            "ogien_ppanc_dragon"
+          ]
+        },
+        {
+          "role_pl": "Amunicyjny PPK",
+          "role_en": "Missile Bearer",
+          "weapon": "m16a1",
+          "model_id": "us_mortar_loader",
+          "model_glb": "assets/out/characters/variants/us_mortar_loader.glb",
+          "abilities": [
+            "przeladowanie_ppk"
+          ]
+        },
+        {
+          "role_pl": "Osłona / obserwator",
+          "role_en": "Security / Spotter",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "ochrona_zespolu"
+          ]
+        }
+      ]
+    },
+    "us_tow": {
+      "faction": "USA",
+      "label": "US BGM-71 TOW ATGM Team",
+      "headcount": 3,
+      "squad_abilities": [
+        "ogien_ppanc_tow",
+        "rozstawienie_trojnogu",
+        "dalekie_zwalczanie_pancerza"
+      ],
+      "members": [
+        {
+          "role_pl": "Celowniczy BGM-71 TOW",
+          "role_en": "TOW Gunner",
+          "weapon": "bgm71_tow",
+          "model_id": "us_tow",
+          "model_glb": "assets/out/characters/us_tow.glb",
+          "abilities": [
+            "ogien_ppanc_tow",
+            "rozstawienie_trojnogu"
+          ]
+        },
+        {
+          "role_pl": "Ładowaczy TOW",
+          "role_en": "TOW Loader",
+          "weapon": "m16a1",
+          "model_id": "us_mortar_loader",
+          "model_glb": "assets/out/characters/variants/us_mortar_loader.glb",
+          "abilities": [
+            "przeladowanie_ppk"
+          ]
+        },
+        {
+          "role_pl": "Dowódca / obserwator",
+          "role_en": "Team Leader",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "korygowanie_ognia"
+          ]
+        }
+      ]
+    },
+    "us_aa": {
+      "faction": "USA",
+      "label": "US FIM-92A Stinger Team",
+      "headcount": 2,
+      "squad_abilities": [
+        "obrona_plot_stinger",
+        "wczesne_ostrzeganie_lotnicze"
+      ],
+      "members": [
+        {
+          "role_pl": "Operator FIM-92 Stinger",
+          "role_en": "Stinger Gunner",
+          "weapon": "fim92_stinger",
+          "model_id": "us_aa",
+          "model_glb": "assets/out/characters/us_aa.glb",
+          "abilities": [
+            "obrona_plot_stinger"
+          ]
+        },
+        {
+          "role_pl": "Obserwator OPL / amunicyjny",
+          "role_en": "Air Spotter",
+          "weapon": "m16a1",
+          "model_id": "us_spotter",
+          "model_glb": "assets/out/characters/variants/us_spotter.glb",
+          "abilities": [
+            "wczesne_ostrzeganie_lotnicze",
+            "przeladowanie_plot"
+          ]
+        }
+      ]
+    },
+    "us_mortar": {
+      "faction": "USA",
+      "label": "US M224 60 mm Mortar Team",
+      "headcount": 4,
+      "squad_abilities": [
+        "ogien_posredni_60mm",
+        "salwa_dymna_mozdzierza",
+        "rozstawienie_mozdzierza"
+      ],
+      "members": [
+        {
+          "role_pl": "Celowniczy moździerza M224",
+          "role_en": "Mortar Gunner",
+          "weapon": "m224_mortar",
+          "model_id": "us_mortar",
+          "model_glb": "assets/out/characters/us_mortar.glb",
+          "abilities": [
+            "ogien_posredni_60mm",
+            "rozstawienie_mozdzierza"
+          ]
+        },
+        {
+          "role_pl": "Ładowaczy 1 (zasobnik)",
+          "role_en": "Ammo Bearer 1",
+          "weapon": "m16a1",
+          "model_id": "us_mortar_loader",
+          "model_glb": "assets/out/characters/variants/us_mortar_loader.glb",
+          "abilities": [
+            "podawanie_granatow_60mm"
+          ]
+        },
+        {
+          "role_pl": "Ładowaczy 2 (gogle)",
+          "role_en": "Ammo Bearer 2",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "podawanie_granatow_60mm"
+          ]
+        },
+        {
+          "role_pl": "Dowódca działonu",
+          "role_en": "Squad Leader",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "korygowanie_ognia"
+          ]
+        }
+      ]
+    },
+    "us_engineer": {
+      "faction": "USA",
+      "label": "US Airborne Engineer Detachment",
+      "headcount": 5,
+      "squad_abilities": [
+        "naprawa_polowa",
+        "rozminowanie_i_torowanie",
+        "ladunki_wyburzeniowe",
+        "budowa_umocnien"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca saperów",
+          "role_en": "Engineer Leader",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna"
+          ]
+        },
+        {
+          "role_pl": "Saper 1",
+          "role_en": "Sapper 1",
+          "weapon": "m16a1",
+          "model_id": "us_engineer",
+          "model_glb": "assets/out/characters/us_engineer.glb",
+          "abilities": [
+            "naprawa_polowa",
+            "ladunki_wyburzeniowe"
+          ]
+        },
+        {
+          "role_pl": "Saper 2 (gogle)",
+          "role_en": "Sapper 2",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "naprawa_polowa",
+            "rozminowanie_i_torowanie"
+          ]
+        },
+        {
+          "role_pl": "Saper 3",
+          "role_en": "Sapper 3",
+          "weapon": "m16a1",
+          "model_id": "us_engineer",
+          "model_glb": "assets/out/characters/us_engineer.glb",
+          "abilities": [
+            "budowa_umocnien"
+          ]
+        },
+        {
+          "role_pl": "Saper 4 (boonie)",
+          "role_en": "Sapper 4",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v3",
+          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "abilities": [
+            "rozminowanie_i_torowanie"
+          ]
+        }
+      ]
+    },
+    "us_medic": {
+      "faction": "USA",
+      "label": "US Airborne Aid Team",
+      "headcount": 3,
+      "squad_abilities": [
+        "opatrywanie_polowe",
+        "ewakuacja_rannych",
+        "zaslona_dymna"
+      ],
+      "members": [
+        {
+          "role_pl": "Starszy ratownik",
+          "role_en": "Senior Medic",
+          "weapon": "m16a1",
+          "model_id": "us_medic",
+          "model_glb": "assets/out/characters/us_medic.glb",
+          "abilities": [
+            "opatrywanie_polowe"
+          ]
+        },
+        {
+          "role_pl": "Ratownik 2 (boonie + okulary)",
+          "role_en": "Medic 2",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v3",
+          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "abilities": [
+            "opatrywanie_polowe",
+            "ewakuacja_rannych"
+          ]
+        },
+        {
+          "role_pl": "Osłona sanitarna",
+          "role_en": "Aid Security",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "ewakuacja_rannych"
+          ]
+        }
+      ]
+    },
+    "us_cmd": {
+      "faction": "USA",
+      "label": "US Airborne Command Group",
+      "headcount": 4,
+      "squad_abilities": [
+        "aura_dowodzenia_c2",
+        "wezwanie_wsparcia_artylerii",
+        "wezwanie_zrzutu_zaopatrzenia"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca kompanii / plutonu",
+          "role_en": "Officer",
+          "weapon": "m16a1",
+          "model_id": "us_cmd",
+          "model_glb": "assets/out/characters/us_cmd.glb",
+          "abilities": [
+            "aura_dowodzenia_c2",
+            "wezwanie_wsparcia_artylerii"
+          ]
+        },
+        {
+          "role_pl": "Radiotelegrafista (RTO)",
+          "role_en": "Radio Operator",
+          "weapon": "m16a1",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "abilities": [
+            "wezwanie_zrzutu_zaopatrzenia"
+          ]
+        },
+        {
+          "role_pl": "Ochrona sztabu 1",
+          "role_en": "HQ Security 1",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v2",
+          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "abilities": [
+            "ochrona_zespolu"
+          ]
+        },
+        {
+          "role_pl": "Ochrona sztabu 2",
+          "role_en": "HQ Security 2",
+          "weapon": "m16a1",
+          "model_id": "us_rifle_v3",
+          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "abilities": [
+            "ochrona_zespolu"
+          ]
+        }
+      ]
+    },
+    "vdv_rifle": {
+      "faction": "USSR",
+      "label": "VDV Desantniki Rifle Squad (1985)",
+      "headcount": 6,
+      "squad_abilities": [
+        "ogien_zaporowy_rpk74",
+        "zaslona_dymna",
+        "desant_szturmowy",
+        "przejmowanie_sektorow"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca drużyny (beret + radio)",
+          "role_en": "Squad Leader",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna",
+            "lornetka_rozpoznanie"
+          ]
+        },
+        {
+          "role_pl": "Celowniczy RPKS-74",
+          "role_en": "RPK-74 Gunner",
+          "weapon": "rpk74",
+          "model_id": "vdv_assault",
+          "model_glb": "assets/out/characters/vdv_assault.glb",
+          "abilities": [
+            "ogien_zaporowy_rpk74"
+          ]
+        },
+        {
+          "role_pl": "Desantnik 1 (SSh-68)",
+          "role_en": "Rifleman 1",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle",
+          "model_glb": "assets/out/characters/vdv_rifle.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Desantnik 2 (panamka + adidasy)",
+          "role_en": "Rifleman 2",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v2",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Desantnik 3 (KZS + adidasy)",
+          "role_en": "Rifleman 3",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v3",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        },
+        {
+          "role_pl": "Desantnik 4 (SSh-68)",
+          "role_en": "Rifleman 4",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle",
+          "model_glb": "assets/out/characters/vdv_rifle.glb",
+          "abilities": [
+            "ogien_karabinowy"
+          ]
+        }
+      ]
+    },
+    "vdv_scout": {
+      "faction": "USSR",
+      "label": "VDV Razvedka Scout Team",
+      "headcount": 4,
+      "squad_abilities": [
+        "zwiad_optyczny_daleki",
+        "oznaczanie_celow_artylerii",
+        "skryty_marsz",
+        "zaslona_dymna"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca zwiadu WDW",
+          "role_en": "Razvedka Leader",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna",
+            "lornetka_rozpoznanie"
+          ]
+        },
+        {
+          "role_pl": "Zwiadowca-obserwator (adidasy)",
+          "role_en": "Spotter",
+          "weapon": "aks74",
+          "model_id": "vdv_spotter",
+          "model_glb": "assets/out/characters/variants/vdv_spotter.glb",
+          "abilities": [
+            "oznaczanie_celow",
+            "skryty_marsz"
+          ]
+        },
+        {
+          "role_pl": "Zwiadowca 1 (KZS)",
+          "role_en": "Scout 1",
+          "weapon": "aks74",
+          "model_id": "vdv_scout",
+          "model_glb": "assets/out/characters/vdv_scout.glb",
+          "abilities": [
+            "skryty_marsz"
+          ]
+        },
+        {
+          "role_pl": "Zwiadowca 2 (panamka + okulary)",
+          "role_en": "Scout 2",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v2",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "abilities": [
+            "skryty_marsz"
+          ]
+        }
+      ]
+    },
+    "vdv_assault": {
+      "faction": "USSR",
+      "label": "VDV Reinforced Assault Detachment",
+      "headcount": 7,
+      "squad_abilities": [
+        "ogien_zaporowy_rpk74",
+        "szturm_bliski",
+        "desant_szturmowy",
+        "zaslona_dymna"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca grupy szturmowej",
+          "role_en": "Assault Leader",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna",
+            "szturm_bliski"
+          ]
+        },
+        {
+          "role_pl": "Celowniczy RPKS-74 1",
+          "role_en": "RPK-74 Gunner 1",
+          "weapon": "rpk74",
+          "model_id": "vdv_assault",
+          "model_glb": "assets/out/characters/vdv_assault.glb",
+          "abilities": [
+            "ogien_zaporowy_rpk74"
+          ]
+        },
+        {
+          "role_pl": "Celowniczy RPKS-74 2",
+          "role_en": "RPK-74 Gunner 2",
+          "weapon": "rpk74",
+          "model_id": "vdv_assault",
+          "model_glb": "assets/out/characters/vdv_assault.glb",
+          "abilities": [
+            "ogien_zaporowy_rpk74"
+          ]
+        },
+        {
+          "role_pl": "Szturmowiec 1 (panamka + okulary + adidasy)",
+          "role_en": "Assaultman 1",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v2",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "abilities": [
+            "szturm_bliski"
+          ]
+        },
+        {
+          "role_pl": "Szturmowiec 2 (KZS + adidasy)",
+          "role_en": "Assaultman 2",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v3",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
+          "abilities": [
+            "szturm_bliski"
+          ]
+        },
+        {
+          "role_pl": "Szturmowiec 3 (taśmy amunicyjne)",
+          "role_en": "Assaultman 3",
+          "weapon": "aks74",
+          "model_id": "vdv_mg_asst",
+          "model_glb": "assets/out/characters/variants/vdv_mg_asst.glb",
+          "abilities": [
+            "szturm_bliski"
+          ]
+        },
+        {
+          "role_pl": "Szturmowiec 4",
+          "role_en": "Assaultman 4",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle",
+          "model_glb": "assets/out/characters/vdv_rifle.glb",
+          "abilities": [
+            "szturm_bliski"
+          ]
+        }
+      ]
+    },
+    "vdv_mg": {
+      "faction": "USSR",
+      "label": "VDV PKM Machine Gun Team",
+      "headcount": 3,
+      "squad_abilities": [
+        "ogien_zaporowy_pkm",
+        "rozstawienie_dwonogu",
+        "przygwozdzenie_piechoty"
+      ],
+      "members": [
+        {
+          "role_pl": "Celowniczy PKM",
+          "role_en": "PKM Gunner",
+          "weapon": "pkm",
+          "model_id": "vdv_mg",
+          "model_glb": "assets/out/characters/vdv_mg.glb",
+          "abilities": [
+            "ogien_zaporowy_pkm",
+            "rozstawienie_dwonogu"
+          ]
+        },
+        {
+          "role_pl": "Amunicyjny PKM (taśmy)",
+          "role_en": "Assistant Gunner",
+          "weapon": "aks74",
+          "model_id": "vdv_mg_asst",
+          "model_glb": "assets/out/characters/variants/vdv_mg_asst.glb",
+          "abilities": [
+            "podawanie_tasm_762"
+          ]
+        },
+        {
+          "role_pl": "Dowódca / obserwator",
+          "role_en": "Team Leader",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "korygowanie_ognia"
+          ]
+        }
+      ]
+    },
+    "vdv_sniper": {
+      "faction": "USSR",
+      "label": "VDV SVD Sniper Team",
+      "headcount": 2,
+      "squad_abilities": [
+        "strzal_precyzyjny",
+        "zwiad_optyczny_daleki",
+        "maskowanie_terenowe"
+      ],
+      "members": [
+        {
+          "role_pl": "Strzelec wyborowy SWD",
+          "role_en": "Sniper",
+          "weapon": "svd",
+          "model_id": "vdv_sniper",
+          "model_glb": "assets/out/characters/vdv_sniper.glb",
+          "abilities": [
+            "strzal_precyzyjny",
+            "maskowanie_terenowe"
+          ]
+        },
+        {
+          "role_pl": "Obserwator (KZS + adidasy)",
+          "role_en": "Spotter",
+          "weapon": "aks74",
+          "model_id": "vdv_spotter",
+          "model_glb": "assets/out/characters/variants/vdv_spotter.glb",
+          "abilities": [
+            "lornetka_rozpoznanie",
+            "oznaczanie_celow"
+          ]
+        }
+      ]
+    },
+    "vdv_fagot": {
+      "faction": "USSR",
+      "label": "VDV 9K111 Fagot ATGM Team",
+      "headcount": 3,
+      "squad_abilities": [
+        "ogien_ppanc_fagot",
+        "rozstawienie_trojnogu",
+        "dalekie_zwalczanie_pancerza"
+      ],
+      "members": [
+        {
+          "role_pl": "Celowniczy 9K111 Fagot",
+          "role_en": "Fagot Gunner",
+          "weapon": "fagot_9k111",
+          "model_id": "vdv_fagot",
+          "model_glb": "assets/out/characters/vdv_fagot.glb",
+          "abilities": [
+            "ogien_ppanc_fagot",
+            "rozstawienie_trojnogu"
+          ]
+        },
+        {
+          "role_pl": "Ładowaczy Fagot (kepi + tuba)",
+          "role_en": "Fagot Loader",
+          "weapon": "aks74",
+          "model_id": "vdv_at_loader",
+          "model_glb": "assets/out/characters/variants/vdv_at_loader.glb",
+          "abilities": [
+            "przeladowanie_ppk"
+          ]
+        },
+        {
+          "role_pl": "Dowódca / obserwator",
+          "role_en": "Team Leader",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "korygowanie_ognia"
+          ]
+        }
+      ]
+    },
+    "vdv_aa": {
+      "faction": "USSR",
+      "label": "VDV 9K34 Strela-3 MANPADS Team",
+      "headcount": 2,
+      "squad_abilities": [
+        "obrona_plot_strela3",
+        "wczesne_ostrzeganie_lotnicze"
+      ],
+      "members": [
+        {
+          "role_pl": "Operator 9K34 Strieła-3",
+          "role_en": "Strela Gunner",
+          "weapon": "strela3_9k34",
+          "model_id": "vdv_aa",
+          "model_glb": "assets/out/characters/vdv_aa.glb",
+          "abilities": [
+            "obrona_plot_strela3"
+          ]
+        },
+        {
+          "role_pl": "Obserwator OPL (adidasy)",
+          "role_en": "Air Spotter",
+          "weapon": "aks74",
+          "model_id": "vdv_spotter",
+          "model_glb": "assets/out/characters/variants/vdv_spotter.glb",
+          "abilities": [
+            "wczesne_ostrzeganie_lotnicze",
+            "przeladowanie_plot"
+          ]
+        }
+      ]
+    },
+    "vdv_mortar": {
+      "faction": "USSR",
+      "label": "VDV 2B14 Podnos 82 mm Mortar Team",
+      "headcount": 4,
+      "squad_abilities": [
+        "ogien_posredni_82mm",
+        "salwa_dymna_mozdzierza",
+        "rozstawienie_mozdzierza"
+      ],
+      "members": [
+        {
+          "role_pl": "Celowniczy 2B14 Podnos",
+          "role_en": "Mortar Gunner",
+          "weapon": "podnos_2b14",
+          "model_id": "vdv_mortar",
+          "model_glb": "assets/out/characters/vdv_mortar.glb",
+          "abilities": [
+            "ogien_posredni_82mm",
+            "rozstawienie_mozdzierza"
+          ]
+        },
+        {
+          "role_pl": "Ładowaczy 1 (kepi + tuba)",
+          "role_en": "Ammo Bearer 1",
+          "weapon": "aks74",
+          "model_id": "vdv_at_loader",
+          "model_glb": "assets/out/characters/variants/vdv_at_loader.glb",
+          "abilities": [
+            "podawanie_granatow_82mm"
+          ]
+        },
+        {
+          "role_pl": "Ładowaczy 2 (panamka + adidasy)",
+          "role_en": "Ammo Bearer 2",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v2",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "abilities": [
+            "podawanie_granatow_82mm"
+          ]
+        },
+        {
+          "role_pl": "Dowódca działonu",
+          "role_en": "Squad Leader",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "korygowanie_ognia"
+          ]
+        }
+      ]
+    },
+    "vdv_engineer": {
+      "faction": "USSR",
+      "label": "VDV Sapper Detachment",
+      "headcount": 5,
+      "squad_abilities": [
+        "naprawa_polowa",
+        "rozminowanie_i_torowanie",
+        "ladunki_wyburzeniowe",
+        "budowa_umocnien"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca saperów WDW",
+          "role_en": "Sapper Leader",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "dowodzenie_druzyna"
+          ]
+        },
+        {
+          "role_pl": "Saper 1",
+          "role_en": "Sapper 1",
+          "weapon": "aks74",
+          "model_id": "vdv_engineer",
+          "model_glb": "assets/out/characters/vdv_engineer.glb",
+          "abilities": [
+            "naprawa_polowa",
+            "ladunki_wyburzeniowe"
+          ]
+        },
+        {
+          "role_pl": "Saper 2 (panamka + adidasy)",
+          "role_en": "Sapper 2",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v2",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "abilities": [
+            "naprawa_polowa",
+            "rozminowanie_i_torowanie"
+          ]
+        },
+        {
+          "role_pl": "Saper 3",
+          "role_en": "Sapper 3",
+          "weapon": "aks74",
+          "model_id": "vdv_engineer",
+          "model_glb": "assets/out/characters/vdv_engineer.glb",
+          "abilities": [
+            "budowa_umocnien"
+          ]
+        },
+        {
+          "role_pl": "Saper 4 (KZS + adidasy)",
+          "role_en": "Sapper 4",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v3",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
+          "abilities": [
+            "rozminowanie_i_torowanie"
+          ]
+        }
+      ]
+    },
+    "vdv_medic": {
+      "faction": "USSR",
+      "label": "VDV Medical Team",
+      "headcount": 3,
+      "squad_abilities": [
+        "opatrywanie_polowe",
+        "ewakuacja_rannych",
+        "zaslona_dymna"
+      ],
+      "members": [
+        {
+          "role_pl": "Starszy sanitariusz",
+          "role_en": "Senior Medic",
+          "weapon": "aks74",
+          "model_id": "vdv_medic",
+          "model_glb": "assets/out/characters/vdv_medic.glb",
+          "abilities": [
+            "opatrywanie_polowe"
+          ]
+        },
+        {
+          "role_pl": "Sanitariusz 2 (panamka + adidasy)",
+          "role_en": "Medic 2",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v2",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "abilities": [
+            "opatrywanie_polowe",
+            "ewakuacja_rannych"
+          ]
+        },
+        {
+          "role_pl": "Osłona sanitarna (KZS)",
+          "role_en": "Aid Security",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v3",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
+          "abilities": [
+            "ewakuacja_rannych"
+          ]
+        }
+      ]
+    },
+    "vdv_cmd": {
+      "faction": "USSR",
+      "label": "VDV Command Group",
+      "headcount": 4,
+      "squad_abilities": [
+        "aura_dowodzenia_c2",
+        "wezwanie_wsparcia_artylerii",
+        "wezwanie_zrzutu_zaopatrzenia"
+      ],
+      "members": [
+        {
+          "role_pl": "Dowódca kompanii WDW",
+          "role_en": "Officer",
+          "weapon": "aks74",
+          "model_id": "vdv_cmd",
+          "model_glb": "assets/out/characters/vdv_cmd.glb",
+          "abilities": [
+            "aura_dowodzenia_c2",
+            "wezwanie_wsparcia_artylerii"
+          ]
+        },
+        {
+          "role_pl": "Radiotelegrafista WDW",
+          "role_en": "Radio Operator",
+          "weapon": "aks74",
+          "model_id": "vdv_sl",
+          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "abilities": [
+            "wezwanie_zrzutu_zaopatrzenia"
+          ]
+        },
+        {
+          "role_pl": "Ochrona sztabu 1 (KZS)",
+          "role_en": "HQ Security 1",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v3",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
+          "abilities": [
+            "ochrona_zespolu"
+          ]
+        },
+        {
+          "role_pl": "Ochrona sztabu 2 (panamka)",
+          "role_en": "HQ Security 2",
+          "weapon": "aks74",
+          "model_id": "vdv_rifle_v2",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "abilities": [
+            "ochrona_zespolu"
+          ]
+        }
+      ]
+    }
+  }
+}

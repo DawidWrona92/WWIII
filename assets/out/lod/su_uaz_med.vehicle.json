@@ -1,0 +1,304 @@
+{
+ "schema": "kuznia-pojazdow.vehicle.v1",
+ "root": "hull",
+ "godot": {
+  "mass": 1950.0,
+  "com": [
+   0.0,
+   0.8,
+   0.0
+  ],
+  "inertia": [
+   3798.8762500000003,
+   3700.6450000000004,
+   1321.4012499999997
+  ],
+  "wheel_load_n": {
+   "wheel_f_l": 4782.375,
+   "wheel_f_r": 4782.375,
+   "wheel_r_l": 4782.375,
+   "wheel_r_r": 4782.375
+  },
+  "wheel_friction_slip": 0.85,
+  "suspension_stiffness_by_wheel": {
+   "wheel_f_l": 28.77976643357657,
+   "wheel_f_r": 28.77976643357657,
+   "wheel_r_l": 28.77976643357657,
+   "wheel_r_r": 28.77976643357657
+  },
+  "suspension_damping_by_wheel": {
+   "wheel_f_l": 1.611637031291564,
+   "wheel_f_r": 1.611637031291564,
+   "wheel_r_l": 1.611637031291564,
+   "wheel_r_r": 1.611637031291564
+  },
+  "suspension_stiffness": 28.77976643357657,
+  "suspension_travel": 0.24,
+  "suspension_max_force": 28694.25,
+  "wheel_rest_length": 0.2563457903335163,
+  "static_sag_m": 0.1363457903335163,
+  "connection_height_above_hub": 0.12,
+  "damping_relaxation": 1.611637031291564,
+  "damping_compression": 1.3698914765978294,
+  "max_steer_rad": 0.5585053606381855,
+  "collision_box": {
+   "size": [
+    1.8623999999999998,
+    1.7137999999999998,
+    4.1856
+   ],
+   "center": [
+    0,
+    1.05,
+    0
+   ]
+  },
+  "lean": null
+ },
+ "id": "su_uaz_med",
+ "kind": "wheeled",
+ "title": "su_uaz_med",
+ "physics": {
+  "mass_kg": 1950,
+  "size": [
+   1.94,
+   2.09,
+   4.36
+  ],
+  "drag_cda": 3.4,
+  "rolling_resistance": 0.025,
+  "engine": {
+   "torque_curve": [
+    [
+     700,
+     260
+    ],
+    [
+     1600,
+     440
+    ],
+    [
+     2600,
+     410
+    ],
+    [
+     3400,
+     280
+    ],
+    [
+     3800,
+     0
+    ]
+   ],
+   "idle_rpm": 700,
+   "inertia": 0.45,
+   "gears": [
+    5.5,
+    3.3,
+    2.0,
+    1.3,
+    1.0
+   ],
+   "reverse": 5.0,
+   "final_drive": 5.1,
+   "efficiency": 0.84
+  },
+  "tire": {
+   "mu": 0.85,
+   "cornering_per_load": 8.0,
+   "long_per_load": 16.0,
+   "relaxation_m": 0.3,
+   "inertia": 1.6
+  },
+  "suspension": {
+   "frequency_hz": 1.35,
+   "damping_ratio": 0.38,
+   "travel_m": 0.24,
+   "rest_length_m": 0.12,
+   "godot_k_scale": 1.6
+  },
+  "steering": {
+   "max_angle_deg": 32,
+   "rate_deg_s": 110
+  },
+  "brakes": {
+   "torque_nm": 12000,
+   "bias_front": 0.55
+  },
+  "nominal": {
+   "top_speed_kmh": 95,
+   "mass_note": "UAZ-452A ambulance 4.36x1.94x2.09m"
+  },
+  "sources_note": "UAZ-452A ambulance 4.36x1.94x2.09m",
+  "collision_box": {
+   "size": [
+    1.8623999999999998,
+    1.7137999999999998,
+    4.1856
+   ],
+   "center": [
+    0,
+    1.05,
+    0
+   ]
+  }
+ },
+ "params": {
+  "wheel_radius": 0.41,
+  "wheel_width": 0.22,
+  "track": 1.5
+ },
+ "datasheet": {
+  "sources": {
+   "wiki": "UAZ-452 Bukhanka"
+  },
+  "values": {
+   "length_m": {
+    "value": 4.36,
+    "tol": 0.22,
+    "src": "UAZ-452"
+   },
+   "width_m": {
+    "value": 1.94,
+    "tol": 0.14,
+    "src": "UAZ-452"
+   },
+   "height_m": {
+    "value": 2.09,
+    "tol": 0.18,
+    "src": "UAZ-452"
+   },
+   "wheels": {
+    "value": 4,
+    "src": "4x4"
+   }
+  }
+ },
+ "sockets": [],
+ "wheels": [
+  {
+   "name": "wheel_f_l",
+   "hub": "hub_f_l",
+   "pos": [
+    0.75,
+    0.41,
+    1.15
+   ],
+   "radius": 0.41,
+   "width": 0.22,
+   "steer": 1.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_f_r",
+   "hub": "hub_f_r",
+   "pos": [
+    -0.75,
+    0.41,
+    1.15
+   ],
+   "radius": 0.41,
+   "width": 0.22,
+   "steer": 1.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  },
+  {
+   "name": "wheel_r_l",
+   "hub": "hub_r_l",
+   "pos": [
+    0.75,
+    0.41,
+    -1.15
+   ],
+   "radius": 0.41,
+   "width": 0.22,
+   "steer": 0.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "l",
+   "track": null
+  },
+  {
+   "name": "wheel_r_r",
+   "hub": "hub_r_r",
+   "pos": [
+    -0.75,
+    0.41,
+    -1.15
+   ],
+   "radius": 0.41,
+   "width": 0.22,
+   "steer": 0.0,
+   "drive": 1.0,
+   "brake": 1.0,
+   "side": "r",
+   "track": null
+  }
+ ],
+ "tracks": [],
+ "clips": {},
+ "fx": {},
+ "nodes": [
+  {
+   "name": "hub_f_l",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_f_l",
+   "parent": "hub_f_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "hub_f_r",
+   "parent": null,
+   "joint": {
+    "kind": "steer",
+    "axis": "y"
+   },
+   "semantic": ""
+  },
+  {
+   "name": "wheel_f_r",
+   "parent": "hub_f_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_r_l",
+   "parent": "hub_r_l",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  },
+  {
+   "name": "wheel_r_r",
+   "parent": "hub_r_r",
+   "joint": {
+    "kind": "spin",
+    "axis": "x"
+   },
+   "semantic": "wheel"
+  }
+ ],
+ "glb": "su_uaz_med_lod2.glb"
+}

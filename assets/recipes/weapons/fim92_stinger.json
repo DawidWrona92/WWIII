@@ -1,0 +1,401 @@
+{
+ "id": "fim92_stinger",
+ "description": "FIM-92A Stinger Basic MANPADS (1520 mm, antena IFF, akumulator BCU, US Army 1985).",
+ "item_scale": 1.0,
+ "armed": true,
+ "hand_kind": {
+  "primary": {
+   "kind": "pistol",
+   "index": "trigger"
+  },
+  "support": {
+   "kind": "support_under",
+   "socket": "handguard"
+  }
+ },
+ "parts": [
+  {
+   "id": "body",
+   "part": {
+    "description": "FIM-92A Stinger Basic MANPADS (1520 mm, antena IFF, akumulator BCU, US Army 1985).",
+    "sockets": {
+     "grip": {
+      "at": [
+       0,
+       -0.09,
+       0.14
+      ],
+      "rotation_deg": [
+       70,
+       180,
+       0
+      ]
+     },
+     "fore": {
+      "at": [
+       0,
+       -0.05,
+       0.42
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "handguard": {
+      "at": [
+       0,
+       -0.05,
+       0.42
+      ],
+      "rotation_deg": [
+       0,
+       0,
+       180
+      ]
+     },
+     "butt": {
+      "at": [
+       0,
+       -0.04,
+       -0.22
+      ]
+     },
+     "cheek": {
+      "at": [
+       0,
+       0.03,
+       0.04
+      ]
+     },
+     "eye": {
+      "at": [
+       -0.04,
+       0.05,
+       0.06
+      ]
+     },
+     "muzzle": {
+      "at": [
+       0,
+       0,
+       0.88
+      ]
+     }
+    },
+    "model": [
+     {
+      "id": "tube",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        -0.64
+       ],
+       [
+        0.04752,
+        -0.64
+       ],
+       [
+        0.04752,
+        -0.605
+       ],
+       [
+        0.044,
+        -0.585
+       ],
+       [
+        0.044,
+        0.825
+       ],
+       [
+        0.04752,
+        0.845
+       ],
+       [
+        0.04752,
+        0.88
+       ],
+       [
+        0,
+        0.88
+       ]
+      ],
+      "material": "car_paint:4a583e",
+      "segments": 20
+     },
+     {
+      "id": "grip",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.1,
+        -0.025
+       ],
+       [
+        0.165,
+        -0.025
+       ],
+       [
+        0.148,
+        -0.135
+       ],
+       [
+        0.105,
+        -0.135
+       ]
+      ],
+      "thickness": 0.032,
+      "material": "steel_dark:2b2e2d",
+      "bevel": 0.006
+     },
+     {
+      "id": "trigger_guard",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.16,
+        -0.03
+       ],
+       [
+        0.22,
+        -0.03
+       ],
+       [
+        0.21,
+        -0.07
+       ],
+       [
+        0.155,
+        -0.07
+       ]
+      ],
+      "thickness": 0.014,
+      "material": "steel_dark:252828",
+      "bevel": 0.003
+     },
+     {
+      "id": "iff_ant",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.69,
+        0.03
+       ],
+       [
+        0.75,
+        0.03
+       ],
+       [
+        0.74,
+        0.13
+       ],
+       [
+        0.7,
+        0.13
+       ]
+      ],
+      "thickness": 0.16,
+      "material": "car_paint:4a583e",
+      "bevel": 0.006
+     },
+     {
+      "id": "bcu",
+      "shape": "lathe",
+      "profile": [
+       [
+        0,
+        0.28
+       ],
+       [
+        0.032,
+        0.29
+       ],
+       [
+        0.032,
+        0.41
+       ],
+       [
+        0,
+        0.42
+       ]
+      ],
+      "material": "steel_dark:363a38",
+      "segments": 16,
+      "center": [
+       0,
+       -0.072,
+       0
+      ]
+     },
+     {
+      "id": "sight",
+      "shape": "profile",
+      "polygon": [
+       [
+        0.18,
+        0.01
+       ],
+       [
+        0.34,
+        0.01
+       ],
+       [
+        0.33,
+        0.068
+       ],
+       [
+        0.19,
+        0.068
+       ]
+      ],
+      "thickness": 0.048,
+      "material": "steel_dark:2c302f",
+      "bevel": 0.005,
+      "center": [
+       -0.052,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "sockets": {
+  "grip": "body.grip",
+  "fore": "body.fore",
+  "handguard": "body.handguard",
+  "muzzle": "body.muzzle",
+  "butt": "body.butt",
+  "cheek": "body.cheek",
+  "eye": "body.eye"
+ },
+ "mount": {
+  "butt": "butt",
+  "cheek": "cheek",
+  "eye": "eye",
+  "muzzle": "muzzle"
+ },
+ "primary": {
+  "socket": "grip"
+ },
+ "support": {
+  "socket": "fore"
+ },
+ "pose": {
+  "mount": "low_ready",
+  "r": {
+   "pole": [
+    -0.25,
+    -1,
+    -0.1
+   ],
+   "support_pole": [
+    0.2,
+    -1,
+    0.05
+   ]
+  }
+ },
+ "profiles": {
+  "run": {
+   "keys": [
+    {
+     "mount": "low_ready",
+     "pitch_deg": -10,
+     "twist_deg": 28,
+     "stagger_m": 0,
+     "width_m": 0,
+     "time": 0.0
+    }
+   ]
+  }
+ },
+ "clips": {
+  "low_ready": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "low_ready",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "aim": {
+   "base": "idle",
+   "loop": true,
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    }
+   ],
+   "duration": 0.6666666666666666,
+   "motion_end": 0.6666666666666666,
+   "default_frames": 8,
+   "events": []
+  },
+  "shoot": {
+   "base": "idle",
+   "loop": false,
+   "events": [
+    {
+     "time": 0.08333333333333333,
+     "name": "shoot"
+    },
+    {
+     "time": 0.08333333333333333,
+     "name": "recoil"
+    }
+   ],
+   "keys": [
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.0
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "pitch_deg": 3,
+     "lean_deg": -2,
+     "twist_deg": 36,
+     "time": 0.08333333333333333
+    },
+    {
+     "mount": "shoulder",
+     "head": "eye",
+     "time": 0.35
+    }
+   ],
+   "duration": 0.45,
+   "motion_end": 0.35,
+   "default_frames": 5
+  }
+ },
+ "carry": {
+  "slot": "back",
+  "socket": "grip",
+  "layer": "over_cloak",
+  "alternatives": [
+   "back_outer"
+  ]
+ },
+ "rest": {
+  "ground": "butt",
+  "top": "muzzle",
+  "front": [
+   0,
+   -1,
+   0
+  ]
+ }
+}

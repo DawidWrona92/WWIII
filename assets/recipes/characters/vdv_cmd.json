@@ -1,0 +1,257 @@
+{
+ "_doc": "VDV Command Group (Officer in blue VDV beret + R-107 radio pack, AKS-74)",
+ "card_id": "vdv_cmd",
+ "faction": "USSR",
+ "seed": 198535,
+ "weapon": "aks74",
+ "character": {
+  "budget": "rts",
+  "height": 1.8,
+  "gender": 1.0,
+  "age": 36,
+  "weight": 0.55,
+  "muscle": 0.62,
+  "detail": 2,
+  "skin": [
+   192,
+   150,
+   116
+  ],
+  "hair": [
+   64,
+   50,
+   36
+  ],
+  "hair_style": "buzz",
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.08,
+   "cheek": 1.04,
+   "eye_size": 0.94
+  },
+  "headwear": {
+   "kind": "beret",
+   "color": [
+    74,
+    152,
+    214
+   ],
+   "material": "cloth",
+   "ease": 0.008,
+   "thick": 0.004,
+   "decorations": [
+    {
+     "kind": "points",
+     "azimuth_deg": [
+      0
+     ],
+     "height": 0.45,
+     "size": 0.02,
+     "flat": 0.08,
+     "color": [
+      182,
+      34,
+      30
+     ],
+     "material": "steel_painted",
+     "shape": {
+      "star": 5,
+      "inner": 0.42
+     }
+    }
+   ]
+  },
+  "footwear": {
+   "kind": "boots",
+   "height": 0.34,
+   "lacing": "laces",
+   "laces": 8,
+   "upper": [
+    28,
+    28,
+    26
+   ]
+  },
+  "garments": [
+   {
+    "preset": "army_shirt",
+    "part": "vdv_afghanka_shirt",
+    "hem": -0.035,
+    "ease": {
+     "shoulder": 0.009,
+     "chest": 0.013,
+     "waist": 0.018,
+     "hem": 0.022,
+     "sleeve": 0.022,
+     "cuff": 0.007
+    },
+    "front": {
+     "kind": "closed",
+     "placket": 0.025,
+     "buttons": 0
+    },
+    "drape": {
+     "loose": 0.02,
+     "flare": 0.09,
+     "span": 0.08
+    },
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
+   },
+   {
+    "preset": "field_trousers",
+    "part": "vdv_afghanka_trousers",
+    "blouse": 0.018,
+    "ease": {
+     "hip": 0.018,
+     "knee": 0.02,
+     "hem": 0.015
+    },
+    "material": "cloth",
+    "color": [
+     146,
+     134,
+     90
+    ]
+   },
+   {
+    "kind": "torso",
+    "part": "6b2_vest",
+    "slot": "armor",
+    "layer": 3,
+    "color": [
+     92,
+     98,
+     66
+    ],
+    "sleeve": 0,
+    "hem": 0.13,
+    "ease": {
+     "shoulder": 0.015,
+     "chest": 0.028,
+     "waist": 0.031,
+     "hem": 0.028,
+     "sleeve": 0,
+     "cuff": 0
+    },
+    "neck": {
+     "shape": "round",
+     "radius": 0.038,
+     "depth": 0.075,
+     "width": 0.08
+    },
+    "armhole": 0.15
+   },
+   {
+    "preset": "web_belt",
+    "part": "vdv_belt",
+    "color": [
+     86,
+     80,
+     52
+    ],
+    "width": 0.052,
+    "attach": []
+   },
+   {
+    "kind": "band",
+    "slot": "harness_r",
+    "part": "rd54_strap_r",
+    "color": [
+     112,
+     106,
+     72
+    ],
+    "material": "cloth",
+    "width": 0.043,
+    "diagonal": {
+     "from": [
+      -0.08,
+      1.48
+     ],
+     "to": [
+      -0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "band",
+    "slot": "harness_l",
+    "part": "rd54_strap_l",
+    "color": [
+     112,
+     106,
+     72
+    ],
+    "material": "cloth",
+    "width": 0.043,
+    "diagonal": {
+     "from": [
+      0.08,
+      1.48
+     ],
+     "to": [
+      0.155,
+      1.18
+     ]
+    }
+   },
+   {
+    "kind": "boxes",
+    "slot": "ammo",
+    "color": [
+     108,
+     102,
+     70
+    ],
+    "items": [
+     {
+      "at": {
+       "y": 0.9,
+       "angle": -42
+      },
+      "size": [
+       0.19,
+       0.185
+      ],
+      "depth": 0.06,
+      "bevel": 0.022,
+      "flap": 0.072
+     },
+     {
+      "at": {
+       "y": 0.9,
+       "angle": 68
+      },
+      "size": [
+       0.13,
+       0.165
+      ],
+      "depth": 0.065,
+      "bevel": 0.024,
+      "flap": 0.055
+     },
+     {
+      "at": {
+       "y": 0.96,
+       "angle": 180
+      },
+      "size": [
+       0.25,
+       0.34
+      ],
+      "depth": 0.13,
+      "bevel": 0.026,
+      "flap": 0.085
+     }
+    ]
+   }
+  ]
+ }
+}

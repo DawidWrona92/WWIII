@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/vdv_mg.glb" id="2_vdv_mg"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_mg_asst.glb" id="3_vdv_mg_asst"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_sl.glb" id="4_vdv_sl"]
+
+[node name="vdv_mg" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "vdv_mg"
+faction = "USSR"
+squad_label = "VDV PKM Machine Gun Team"
+headcount = 3
+squad_abilities = PackedStringArray("ogien_zaporowy_pkm", "rozstawienie_dwonogu", "przygwozdzenie_piechoty")
+
+[node name="Member_0_PKM_Gunner" parent="." instance=ExtResource("2_vdv_mg")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 0.000, 0.000, 0.550)
+metadata/slot_index = 0
+metadata/role_pl = "Celowniczy PKM"
+metadata/role_en = "PKM Gunner"
+metadata/weapon = "pkm"
+metadata/abilities = PackedStringArray("ogien_zaporowy_pkm", "rozstawienie_dwonogu")
+
+[node name="Member_1_Assistant_Gunner" parent="." instance=ExtResource("3_vdv_mg_asst")]
+transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -1.150, 0.000, -0.100)
+metadata/slot_index = 1
+metadata/role_pl = "Amunicyjny PKM (taśmy)"
+metadata/role_en = "Assistant Gunner"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("podawanie_tasm_762")
+
+[node name="Member_2_Team_Leader" parent="." instance=ExtResource("4_vdv_sl")]
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 1.180, 0.000, -0.350)
+metadata/slot_index = 2
+metadata/role_pl = "Dowódca / obserwator"
+metadata/role_en = "Team Leader"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("korygowanie_ognia")

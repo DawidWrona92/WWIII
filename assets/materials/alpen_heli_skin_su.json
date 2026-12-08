@@ -1,0 +1,85 @@
+{
+ "id": "alpen_heli_skin_su",
+ "source": "Soviet VVS/VDV 1985 Mi-8/Mi-24 riveted aluminum skin with olive-khaki weathering and exhaust streaks.",
+ "family": "metal",
+ "frame": "wall",
+ "cloth": false,
+ "ramps": [
+  [
+   [
+    52,
+    60,
+    40
+   ],
+   [
+    68,
+    78,
+    52
+   ],
+   [
+    86,
+    98,
+    66
+   ],
+   [
+    104,
+    118,
+    82
+   ],
+   [
+    122,
+    136,
+    98
+   ]
+  ],
+  [
+   [
+    34,
+    36,
+    30
+   ],
+   [
+    48,
+    50,
+    42
+   ],
+   [
+    64,
+    66,
+    56
+   ],
+   [
+    80,
+    82,
+    70
+   ],
+   [
+    96,
+    98,
+    86
+   ]
+  ]
+ ],
+ "layers": [
+  {
+   "id": "turbine-streaks",
+   "primitive": "blotches",
+   "size": 0.65,
+   "coverage": 0.2,
+   "variant": 1,
+   "tone": 1
+  },
+  {
+   "id": "rivet-panels",
+   "primitive": "cloth-seams",
+   "size": 0.5,
+   "coverage": 0.24,
+   "tone": 0
+  }
+ ],
+ "surface": {
+  "roughness": 0.72,
+  "metallic": 0.28,
+  "pattern_scale_m": 0.1
+ }
+}

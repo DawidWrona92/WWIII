@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_sl.glb" id="2_vdv_sl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_spotter.glb" id="3_vdv_spotter"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/vdv_scout.glb" id="4_vdv_scout"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_rifle_v2.glb" id="5_vdv_rifle_v2"]
+
+[node name="vdv_scout" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "vdv_scout"
+faction = "USSR"
+squad_label = "VDV Razvedka Scout Team"
+headcount = 4
+squad_abilities = PackedStringArray("zwiad_optyczny_daleki", "oznaczanie_celow_artylerii", "skryty_marsz", "zaslona_dymna")
+
+[node name="Member_0_Razvedka_Leader" parent="." instance=ExtResource("2_vdv_sl")]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -0.420, 0.000, 0.650)
+metadata/slot_index = 0
+metadata/role_pl = "Dowódca zwiadu WDW"
+metadata/role_en = "Razvedka Leader"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("dowodzenie_druzyna", "lornetka_rozpoznanie")
+
+[node name="Member_1_Spotter" parent="." instance=ExtResource("3_vdv_spotter")]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 0.820, 0.000, 0.300)
+metadata/slot_index = 1
+metadata/role_pl = "Zwiadowca-obserwator (adidasy)"
+metadata/role_en = "Spotter"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("oznaczanie_celow", "skryty_marsz")
+
+[node name="Member_2_Scout_1" parent="." instance=ExtResource("4_vdv_scout")]
+transform = Transform3D(0.96126, 0, 0.27564, 0, 1, 0, -0.27564, 0, 0.96126, -1.550, 0.000, -0.350)
+metadata/slot_index = 2
+metadata/role_pl = "Zwiadowca 1 (KZS)"
+metadata/role_en = "Scout 1"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("skryty_marsz")
+
+[node name="Member_3_Scout_2" parent="." instance=ExtResource("5_vdv_rifle_v2")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 1.850, 0.000, -0.550)
+metadata/slot_index = 3
+metadata/role_pl = "Zwiadowca 2 (panamka + okulary)"
+metadata/role_en = "Scout 2"
+metadata/weapon = "aks74"
+metadata/abilities = PackedStringArray("skryty_marsz")

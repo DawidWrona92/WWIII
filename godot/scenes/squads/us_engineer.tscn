@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_sl.glb" id="2_us_sl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_engineer.glb" id="3_us_engineer"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v2.glb" id="4_us_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v3.glb" id="5_us_rifle_v3"]
+
+[node name="us_engineer" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "us_engineer"
+faction = "USA"
+squad_label = "US Airborne Engineer Detachment"
+headcount = 5
+squad_abilities = PackedStringArray("naprawa_polowa", "rozminowanie_i_torowanie", "ladunki_wyburzeniowe", "budowa_umocnien")
+
+[node name="Member_0_Engineer_Leader" parent="." instance=ExtResource("2_us_sl")]
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, 0.000, 0.000, 0.720)
+metadata/slot_index = 0
+metadata/role_pl = "Dowódca saperów"
+metadata/role_en = "Engineer Leader"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("dowodzenie_druzyna")
+
+[node name="Member_1_Sapper_1" parent="." instance=ExtResource("3_us_engineer")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -1.220, 0.000, 0.280)
+metadata/slot_index = 1
+metadata/role_pl = "Saper 1"
+metadata/role_en = "Sapper 1"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("naprawa_polowa", "ladunki_wyburzeniowe")
+
+[node name="Member_2_Sapper_2" parent="." instance=ExtResource("4_us_rifle_v2")]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 1.250, 0.000, 0.180)
+metadata/slot_index = 2
+metadata/role_pl = "Saper 2 (gogle)"
+metadata/role_en = "Sapper 2"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("naprawa_polowa", "rozminowanie_i_torowanie")
+
+[node name="Member_3_Sapper_3" parent="." instance=ExtResource("3_us_engineer")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -2.150, 0.000, -0.550)
+metadata/slot_index = 3
+metadata/role_pl = "Saper 3"
+metadata/role_en = "Sapper 3"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("budowa_umocnien")
+
+[node name="Member_4_Sapper_4" parent="." instance=ExtResource("5_us_rifle_v3")]
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 2.050, 0.000, -0.680)
+metadata/slot_index = 4
+metadata/role_pl = "Saper 4 (boonie)"
+metadata/role_en = "Sapper 4"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("rozminowanie_i_torowanie")

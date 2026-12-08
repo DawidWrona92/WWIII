@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_cmd.glb" id="2_us_cmd"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_sl.glb" id="3_us_sl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v2.glb" id="4_us_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v3.glb" id="5_us_rifle_v3"]
+
+[node name="us_cmd" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "us_cmd"
+faction = "USA"
+squad_label = "US Airborne Command Group"
+headcount = 4
+squad_abilities = PackedStringArray("aura_dowodzenia_c2", "wezwanie_wsparcia_artylerii", "wezwanie_zrzutu_zaopatrzenia")
+
+[node name="Member_0_Officer" parent="." instance=ExtResource("2_us_cmd")]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -0.420, 0.000, 0.650)
+metadata/slot_index = 0
+metadata/role_pl = "Dowódca kompanii / plutonu"
+metadata/role_en = "Officer"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("aura_dowodzenia_c2", "wezwanie_wsparcia_artylerii")
+
+[node name="Member_1_Radio_Operator" parent="." instance=ExtResource("3_us_sl")]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 0.820, 0.000, 0.300)
+metadata/slot_index = 1
+metadata/role_pl = "Radiotelegrafista (RTO)"
+metadata/role_en = "Radio Operator"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("wezwanie_zrzutu_zaopatrzenia")
+
+[node name="Member_2_HQ_Security_1" parent="." instance=ExtResource("4_us_rifle_v2")]
+transform = Transform3D(0.96126, 0, 0.27564, 0, 1, 0, -0.27564, 0, 0.96126, -1.550, 0.000, -0.350)
+metadata/slot_index = 2
+metadata/role_pl = "Ochrona sztabu 1"
+metadata/role_en = "HQ Security 1"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ochrona_zespolu")
+
+[node name="Member_3_HQ_Security_2" parent="." instance=ExtResource("5_us_rifle_v3")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 1.850, 0.000, -0.550)
+metadata/slot_index = 3
+metadata/role_pl = "Ochrona sztabu 2"
+metadata/role_en = "HQ Security 2"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("ochrona_zespolu")

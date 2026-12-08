@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_aa.glb" id="2_us_aa"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_spotter.glb" id="3_us_spotter"]
+
+[node name="us_aa" type="Node3D"]
+script = ExtResource("1_ctrl")
+squad_id = "us_aa"
+faction = "USA"
+squad_label = "US FIM-92A Stinger Team"
+headcount = 2
+squad_abilities = PackedStringArray("obrona_plot_stinger", "wczesne_ostrzeganie_lotnicze")
+
+[node name="Member_0_Stinger_Gunner" parent="." instance=ExtResource("2_us_aa")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -0.620, 0.000, 0.350)
+metadata/slot_index = 0
+metadata/role_pl = "Operator FIM-92 Stinger"
+metadata/role_en = "Stinger Gunner"
+metadata/weapon = "fim92_stinger"
+metadata/abilities = PackedStringArray("obrona_plot_stinger")
+
+[node name="Member_1_Air_Spotter" parent="." instance=ExtResource("3_us_spotter")]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 0.680, 0.000, -0.250)
+metadata/slot_index = 1
+metadata/role_pl = "Obserwator OPL / amunicyjny"
+metadata/role_en = "Air Spotter"
+metadata/weapon = "m16a1"
+metadata/abilities = PackedStringArray("wczesne_ostrzeganie_lotnicze", "przeladowanie_plot")
