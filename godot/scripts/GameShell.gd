@@ -8,9 +8,14 @@ const MAP_MODES := ["conquer", "extraction"]
 
 ## kind: "single" (player commands `side`, AI the other side) or "ai_vs_ai" (both sides AI, player watches).
 var session := {"kind": "single", "side": "US", "map": "waldpass", "mode": "conquer", "seed": 1985}
+## Graphics presets and the performance readout (menu "Grafika", F9).
+var graphics: Node
 
 
 func _ready() -> void:
+	graphics = preload("res://godot/scripts/Graphics.gd").new()
+	graphics.name = "Graphics"
+	add_child(graphics)
 	# `-- --shot PATH [--shot-frames N]`: save one frame of whatever scene runs, then quit (review sheets).
 	var args := OS.get_cmdline_user_args()
 	var index := args.find("--shot")
