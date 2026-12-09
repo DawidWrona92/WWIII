@@ -76,6 +76,9 @@ def build_layers(world, heights, surfaces):
             disk(blocked,x,z,.36*scale,255)
     for _,x,_,z,_,_ in tactical["props"]:
         disk(authored,x,z,1.8,255)
+    # Roadside ditches: partial cover for prone infantry, cut into the terrain itself.
+    for line in world.get("ditches", []):
+        ImageDraw.Draw(hard).line([(x/CELL_M,z/CELL_M) for x,z in line],fill=128,width=1)
 
     roads = Image.new("L",shape)
     transport = Image.new("L",shape)
@@ -291,7 +294,7 @@ def render_report(bake, out, baseline):
     approach, marks = approach_cover_audit(world, h)
     draw_sheet(approach_sheet(topo, marks), "Osłona na podejściach",
                f"WALDPASS   /   próbka co 10 m   /   osłona w zasięgu {APPROACH_REACH_M:.0f} m od osi trasy",
-               "Zieleń • mur, drewno, pojazd, skała, budynek lub las w zasięgu skoku   |   czerwień • odsłonięty odcinek"
+               "Zieleń • mur, rów, drewno, pojazd, skała, budynek lub las w zasięgu skoku   |   czerwień • odsłonięty odcinek"
                ).save(out/"15-podejscia.png")
     cells = -(-dims["widthM"] // GRID_M) * -(-dims["heightM"] // GRID_M)
     return {"areas":cells,"routes":len(world["routes"]),"new_routes":sum("via" in route for route in world["routes"]),

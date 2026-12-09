@@ -328,7 +328,16 @@ class MatchEngine {
       }
 
       const vehicleOnly = u.kind === 'vehicle';
-      const path = shortestPathSites(this.map, tr.site, destSite.id, { vehicleOnly });
+      let path = shortestPathSites(this.map, tr.site, destSite.id, { vehicleOnly });
+      if (o.viaSite !== undefined) {
+        // Optional waypoint: the unit takes the shortest route to viaSite, then on to the target
+        // (a flank or a covered approach instead of the shortest line).
+        const via = this.sitesById.get(o.viaSite);
+        if (!via || via.id === tr.site || via.id === destSite.id) return this.#recordOrder(side, { ok: false, reason: 'INVALID_VIA_SITE' });
+        const first = shortestPathSites(this.map, tr.site, via.id, { vehicleOnly });
+        const second = shortestPathSites(this.map, via.id, destSite.id, { vehicleOnly });
+        path = first && second ? first.concat(second.slice(1)) : null;
+      }
       if (!path || path.length < 2) return this.#recordOrder(side, { ok: false, reason: 'NO_PASSABLE_ROUTE' });
       const res = this.ledger.transportEvent(side, u.id, tr.revision, 'moveStart', {
         confirmed: true,

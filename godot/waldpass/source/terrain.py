@@ -248,6 +248,65 @@ def distance_field(x, z, points, reach):
     return np.sqrt(distances), elevations
 
 
+DITCH = {"depthM": 0.55, "offsetM": 3.2, "halfWidthM": 4.0, "bottomHalfWidthM": 2.0, "junctionClearM": 12.0, "cellM": 4.0}
+
+
+def ditch_centre(route):
+    # Bilinear sampling reaches grid nodes up to one cell diagonal from the axis; the ditch
+    # starts beyond that so the carriageway keeps its graded profile.
+    return max(route["widthM"] / 2 + DITCH["offsetM"], DITCH["cellM"] * 2 ** 0.5 + DITCH["halfWidthM"])
+
+
+def roadside_ditches(x, z, routes, cell=4.0):
+    """Drainage ditches on both verges of vehicle roads: a shallow V at offsetM beyond the
+    carriageway edge. Contract routes share carriageways, so the ditch follows the edge of
+    their union; it reaches no carriageway, and trails and field paths cross it on a level
+    culvert."""
+    vehicle = [r for r in routes if r["vehiclePassable"] and r["surface"] in ("road", "dirt")]
+    beyond = np.full(x.shape, np.inf)
+    for route in vehicle:
+        beyond = np.minimum(beyond, distance_field(x, z, route["points"], 30.0)[0] - ditch_centre(route))
+    # A flat bottom one cell wide: a 4 m grid cannot carry a narrower V without aliasing it away.
+    bank = DITCH["halfWidthM"] - DITCH["bottomHalfWidthM"]
+    profile = np.clip((DITCH["halfWidthM"] - np.abs(beyond)) / bank, 0, 1)
+    for other in routes:
+        if other not in vehicle:
+            od = distance_field(x, z, other["points"], 30.0)[0]
+            profile *= smoothstep((od - other["widthM"] / 2 - DITCH["junctionClearM"]) / 6)
+    return DITCH["depthM"] * profile
+
+
+def ditch_lines(routes, depth_at, minimum=0.3, spacing=3.0):
+    """Ditch centrelines kept where the graded ditch is still at least `minimum` deep; a verge
+    already traced along a shared carriageway is not traced twice."""
+    lines, traced = [], np.empty((0, 2))
+    for route in routes:
+        if not (route["vehiclePassable"] and route["surface"] in ("road", "dirt")):
+            continue
+        pts = np.asarray(route["points"], dtype=float)[:, [0, 2]]
+        tangent = np.gradient(pts, axis=0)
+        tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-6)
+        normal = tangent[:, ::-1] * [-1, 1]
+        for side in (-1, 1):
+            line = pts + normal * side * ditch_centre(route)
+            keep = depth_at(line[:, 0], line[:, 1]) >= minimum
+            if len(traced):
+                near = np.min(np.linalg.norm(line[:, None] - traced[None], axis=2), axis=1)
+                keep &= near > spacing
+            run = []
+            for point, ok in zip(line, keep):
+                if ok:
+                    run.append([round(float(point[0]), 2), round(float(point[1]), 2)])
+                elif len(run) > 2:
+                    lines.append(run); run = []
+                else:
+                    run = []
+            if len(run) > 2:
+                lines.append(run)
+            traced = np.vstack([traced, line[keep]])
+    return lines
+
+
 def grade_terrain(contract, layout, routes):
     x, z = grid(contract, layout["cellM"])
     heights = base_ground(x, z, contract)
@@ -284,6 +343,7 @@ def grade_terrain(contract, layout, routes):
         core_height += elevation * cm
         core_weight = np.maximum(core_weight, cw)
         road_mask = np.maximum(road_mask, 1 - smoothstep((distance - width / 2) / 13))
+    ditch = roadside_ditches(x, z, routes)
     protection = np.ones(x.shape)
     for site in contract["sites"]:
         if site.get("local"):
@@ -294,12 +354,14 @@ def grade_terrain(contract, layout, routes):
     heights += verge_delta / np.maximum(verge_mass, 1e-8) * verge_weight * protection
     blended_core = core_height / np.maximum(core_mass, 1e-8)
     heights += core_weight * (blended_core - heights) * protection
+    ditch *= protection
+    heights -= ditch
     # Re-anchor exact site elevation on the immediate 2x2 cell so contract heights stay exact.
     for site in contract["sites"]:
         d = np.hypot(x - site["x"], z - site["y"])
         pin = 1 - smoothstep((d - 6.0) / 8.0)
         heights += (site["elevationM"] - heights) * pin
-    return heights, road_mask
+    return heights, road_mask, ditch
 
 
 def forest_cover(x, z, layout):

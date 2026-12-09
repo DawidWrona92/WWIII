@@ -43,6 +43,14 @@ class BakeAudit(unittest.TestCase):
             x, z = np.floor([site["x"] / scale, site["y"] / scale]).astype(int)
             np.testing.assert_allclose(self.heights[z:z+2, x:x+2], site["elevationM"], atol=0.009)
 
+    def test_measured_contract(self):
+        """Cover, concealment and route lengths in the simulation contract come from this bake."""
+        import sys
+        sys.path.insert(0, str(PROJECT / "source"))
+        from contract_sync import apply, measure
+        _, changes = apply(self.contract, *measure(self.world))
+        self.assertEqual(changes, [], "run source/contract_sync.py --write after the bake")
+
     def test_heightmap_round_trip(self):
         with Image.open(self.bake / "maps/height.png") as image:
             samples = np.asarray(image)

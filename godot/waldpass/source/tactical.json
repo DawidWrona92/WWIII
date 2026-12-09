@@ -885,6 +885,14 @@
       896.0,
       1510.0,
       889.0
+    ],
+    [
+      "row-przydrozny",
+      "Rów przy szosie zachodniej",
+      518.4,
+      743.8,
+      563.0,
+      737.8
     ]
   ],
   "chains": [
@@ -897,7 +905,7 @@
       "from_m": 90,
       "to_m": -80,
       "every": 32,
-      "offset": 6.8,
+      "offset": 14.2,
       "pattern": [
         [
           "stonewall",
@@ -939,7 +947,7 @@
       "from_m": 90,
       "to_m": -80,
       "every": 32,
-      "offset": 6.8,
+      "offset": 14.2,
       "pattern": [
         [
           "stonewall",
@@ -981,7 +989,7 @@
       "from_m": 90,
       "to_m": -45,
       "every": 32,
-      "offset": 6.8,
+      "offset": 14.2,
       "pattern": [
         [
           "stonewall",
@@ -1023,7 +1031,7 @@
       "from_m": 90,
       "to_m": -45,
       "every": 32,
-      "offset": 6.8,
+      "offset": 14.2,
       "pattern": [
         [
           "stonewall",
@@ -1065,7 +1073,7 @@
       "from_m": 90,
       "to_m": -45,
       "every": 32,
-      "offset": 6.8,
+      "offset": 14.2,
       "pattern": [
         [
           "stonewall",
@@ -1107,7 +1115,7 @@
       "from_m": 40,
       "to_m": -45,
       "every": 32,
-      "offset": 6.8,
+      "offset": 14.2,
       "pattern": [
         [
           "stonewall",
@@ -1149,7 +1157,7 @@
       "from_m": 90,
       "to_m": -45,
       "every": 32,
-      "offset": 5.4,
+      "offset": 14.2,
       "pattern": [
         [
           "logs",
@@ -1191,7 +1199,7 @@
       "from_m": 45,
       "to_m": -80,
       "every": 32,
-      "offset": 5.4,
+      "offset": 14.2,
       "pattern": [
         [
           "logs",
@@ -1233,7 +1241,7 @@
       "from_m": 45,
       "to_m": -80,
       "every": 32,
-      "offset": 5.4,
+      "offset": 14.2,
       "pattern": [
         [
           "logs",
@@ -1275,7 +1283,7 @@
       "from_m": 40,
       "to_m": -80,
       "every": 32,
-      "offset": 5.4,
+      "offset": 14.2,
       "pattern": [
         [
           "logs",
@@ -1317,7 +1325,7 @@
       "from_m": 45,
       "to_m": -40,
       "every": 32,
-      "offset": 5.4,
+      "offset": 14.2,
       "pattern": [
         [
           "logs",
@@ -1359,7 +1367,7 @@
       "from_m": 40,
       "to_m": -20,
       "every": 32,
-      "offset": 5.4,
+      "offset": 14.2,
       "pattern": [
         [
           "logs",
@@ -1401,7 +1409,7 @@
       "from_m": 20,
       "to_m": -45,
       "every": 32,
-      "offset": 5.4,
+      "offset": 14.2,
       "pattern": [
         [
           "logs",
@@ -1781,6 +1789,84 @@
           2
         ]
       ]
+    },
+    {
+      "name": "Obrzeże US:HOME",
+      "site": "US:HOME",
+      "radius": 41,
+      "kind": "stonewall",
+      "pattern": [
+        "stonewall",
+        "stonewall",
+        null,
+        null,
+        "pallets",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże VDV:HOME",
+      "site": "VDV:HOME",
+      "radius": 41,
+      "kind": "stonewall",
+      "pattern": [
+        "stonewall",
+        "stonewall",
+        null,
+        null,
+        "pallets",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże wp-west-lz",
+      "site": "wp-west-lz",
+      "radius": 41,
+      "kind": "logs",
+      "pattern": [
+        "logs",
+        null,
+        "woodpile",
+        null,
+        null,
+        "stonewall",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże wp-west-staging",
+      "site": "wp-west-staging",
+      "radius": 41,
+      "kind": "logs",
+      "pattern": [
+        "logs",
+        null,
+        "woodpile",
+        null,
+        null,
+        "stonewall",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże wp-east-staging",
+      "site": "wp-east-staging",
+      "radius": 41,
+      "kind": "logs",
+      "pattern": [
+        "logs",
+        null,
+        "woodpile",
+        null,
+        null,
+        "stonewall",
+        null
+      ],
+      "stores": []
     }
   ],
   "scenes": [

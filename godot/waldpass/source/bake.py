@@ -16,8 +16,9 @@ from dressing import assemble, export_dressing
 from hydrology import profile, save_masks
 from roadside import roadside_instances, ROAD_FURNITURE
 from surfaces import surface_layers
+from contract_sync import apply as apply_measurements, measure
 from tactical import bake_tactical, export_tactical, settle, settle_rules
-from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
+from terrain import (CONTRACT, DITCH, ROOT, distance_field, ditch_lines, forest_cover, grade_terrain, grid,
                      heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
 
 SETTLEMENT = Path(__file__).with_name("settlement.json")
@@ -372,16 +373,23 @@ UNPATTERNED_PROPS = {"stonewall"}
 def export_props(directory, library, settlement, rebuild=False):
     from mpx.scene import Scene, SceneObject
     from assets import export, prop
+    # A prop is rebuilt when the code that models it changes, not only when its file is missing.
+    source = hashlib.sha256((ROOT / "source/assets.py").read_bytes()).hexdigest()
+    cache_path = directory / ".prop-cache.json"
+    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     for key in sorted({p[0] for p in settlement["props"]} | set(ROAD_FURNITURE)):
         target = directory / f"{key}.glb"
-        if not rebuild and target.exists() and target.stat().st_size > 12:
+        digest = f"{source}:{key not in UNPATTERNED_PROPS}"
+        if not rebuild and target.exists() and target.stat().st_size > 12 and cache.get(key) == digest:
             library[key] = {"filename": f"{key}.glb"}
             continue
+        cache[key] = digest
         merged = Scene()
         merged.add(SceneObject(key, prop(key).merged_mesh()))
         # Stone carries its colour in vertex colours; the procedural pattern texture renders it white in Godot.
         export(merged, target, patterns=key not in UNPATTERNED_PROPS)
         library[key] = {"filename": f"{key}.glb"}
+    cache_path.write_text(json.dumps(cache, indent=1, sort_keys=True) + "\n")
 
 
 def export_vegetation(directory, library, used_assets, rebuild=False):
@@ -407,6 +415,20 @@ def refresh_tactical(world, out, heights, export_models=True):
                   (size["widthM"], size["heightM"]))
     if export_models:
         export_tactical(out / "models", world)
+    sync_contract(world)
+
+
+def sync_contract(world):
+    """Measured cover, concealment and route lengths go back into the simulation contract."""
+    contract = json.loads(CONTRACT.read_text())
+    updated, changes = apply_measurements(contract, *measure(world))
+    if changes:
+        CONTRACT.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n")
+        print(f"Contract: {len(changes)} measured fields updated")
+    world["map"] = updated
+    for canon, route in zip(updated["routes"], world["routes"], strict=True):
+        route["distanceM"] = canon["distanceM"]
+    world["contractSha256"] = hashlib.sha256(CONTRACT.read_bytes()).hexdigest()
 
 
 def main():
@@ -465,11 +487,15 @@ def main():
     maps.mkdir(parents=True, exist_ok=True)
     contract, layout = load_inputs()
     routes = list(route_specs(contract, layout))
-    heights, roads = grade_terrain(contract, layout, routes)
+    heights, roads, ditch_depth = grade_terrain(contract, layout, routes)
+    graded = heights.copy()
     lanes = [lane for lane in settlement["properties"] if lane["type"] == "lane"]
     grade_local_lanes(heights, contract, layout, routes, lanes)
     buildings = prepare_settlement(heights, contract, layout, routes, settlement)
     grade_aprons(heights, contract, layout, routes, buildings)
+    # Lanes and aprons that cross a ditch fill it: keep only the depth that survived as a culvert gap.
+    ditch_depth = np.clip(ditch_depth - np.maximum(0, heights - graded), 0, None)
+    ditches = ditch_lines(routes, lambda a, b: sample(ditch_depth, a, b, layout["cellM"]))
     x, z = grid(contract, layout["cellM"])
     clearance = 1 - roads.copy()
     for site in contract["sites"]:
@@ -477,7 +503,10 @@ def main():
     original_ground = heights.copy()
     water, wetness, water_depth = profile(
         watersheds, heights, x, z, lambda a, b: sample(heights, a, b, layout["cellM"]), clearance)
-    save_masks(out / "hydrology.png", wetness, water_depth)
+    # Road runoff collects in the ditches: their floors read as damp, darker ground. Only the
+    # rendered moisture takes it; vegetation keeps following the stream hydrology.
+    damp = np.maximum(wetness, 0.72 * np.clip(ditch_depth / DITCH["depthM"], 0, 1))
+    save_masks(out / "hydrology.png", damp, water_depth)
     heightmap_png(heights, layout["heightEncodingM"], maps / "height.png")
     # Use the Kuźnia 16-bit decoder so the review image and the scene reproduce the same heights.
     heights = read_heightmap(maps / "height.png", *layout["heightEncodingM"])
@@ -486,7 +515,7 @@ def main():
     forest = forest_cover(x, z, layout)
     author_access(buildings, routes, settlement, lambda x, z: sample(heights, x, z, layout["cellM"]))
     terrain_mask(out, contract, layout, routes, forest, settlement, buildings)
-    surface_catalog = surface_layers(out, heights, layout["cellM"])
+    surface_catalog = surface_layers(out, heights, layout["cellM"], ditch_depth)
     paving_repairs(out, contract, routes, character)
     for building in buildings:
         profile_data = character["facades"].get(building["name"], {})
@@ -511,7 +540,7 @@ def main():
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
         "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
         "heightEncodingM": layout["heightEncodingM"], "water": water, "surfaceCatalog": surface_catalog,
-        "propertyLanes": lanes,
+        "propertyLanes": lanes, "ditches": ditches,
     }
     world["dressing"], world["dressingBoxes"] = assemble(world, lambda x, z: sample(heights, x, z, world["cell"]))
     if not args.terrain_only:

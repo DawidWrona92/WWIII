@@ -10,7 +10,7 @@ SURFACES = (
 )
 
 
-def surface_layers(out, heights, cell):
+def surface_layers(out, heights, cell, ditch=None):
     with Image.open(out / "terrain-mask.png") as land, Image.open(out / "hydrology.png") as hydro:
         ground = np.asarray(land)
         water = np.asarray(hydro.resize(land.size, Image.Resampling.BILINEAR))
@@ -28,6 +28,11 @@ def surface_layers(out, heights, cell):
     ids[water[:, :, 1] > 14] = 7
     ids[water[:, :, 1] > 87] = 8
     ids[ground[:, :, 0] > 127] = 4
+    if ditch is not None:
+        # Ditch floors hold water: wet meadow where they cut through grass or fields.
+        floor = np.asarray(Image.fromarray(ditch.astype(np.float32)).resize(
+            (ground.shape[1], ground.shape[0]), Image.Resampling.BILINEAR))
+        ids[(floor > 0.32) & np.isin(ids, [0, 9])] = 5
     Image.fromarray(ids).save(out / "surface-index.png")
     palette = np.asarray([tuple(bytes.fromhex(color[1:])) for _, color in SURFACES], dtype=np.uint8)
     Image.fromarray(palette[ids]).save(out / "maps/surfaces.png")

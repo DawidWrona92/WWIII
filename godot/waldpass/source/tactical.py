@@ -189,7 +189,8 @@ def seat_gap(kind, x, z, yaw, sampled_height):
 
 def settle(rows, sampled_height, allowed=None, limit=0.07):
     """Nudge seated props (<= 6 m, <= 12 deg) to where the ground under them is planar and level
-    enough for every wheel or wall end to touch it. Returns props that could not be settled."""
+    enough for every wheel or wall end to touch it. Props that still cannot rest there are removed
+    from `rows` (a gap in a fence, a car that was never parked on that slope) and returned."""
     offsets = [(0, 0, 0)] + [(r * np.cos(t), r * np.sin(t), dy) for r in (0.8, 1.6, 2.5, 4.0, 6.0)
                              for t in np.linspace(0, 2 * np.pi, 12, endpoint=False) for dy in (0, -6, 6, -12, 12)]
     unsettled = []
@@ -197,13 +198,17 @@ def settle(rows, sampled_height, allowed=None, limit=0.07):
         kind, x, _, z, yaw = row[:5]
         if seat_gap(kind, x, z, yaw, sampled_height) <= limit:
             continue
-        options = [o for o in offsets if allowed is None or allowed(x + o[0], z + o[1])] or [(0, 0, 0)]
+        reach = offsets + ([(r * np.cos(t), r * np.sin(t), dy) for r in (8.0, 11.0, 15.0)
+                            for t in np.linspace(0, 2 * np.pi, 16, endpoint=False) for dy in (0, -20, 20)]
+                           if kind.startswith("vehicle__") else [])
+        options = [o for o in reach if allowed is None or allowed(x + o[0], z + o[1])] or [(0, 0, 0)]
         best = min(options, key=lambda o: seat_gap(kind, x + o[0], z + o[1], yaw + o[2], sampled_height)
                    + 0.01 * np.hypot(o[0], o[1]))
         nx, nz, nyaw = x + best[0], z + best[1], yaw + best[2]
         row[1], row[2], row[3], row[4] = round(nx, 2), round(float(sampled_height(nx, nz)), 3), round(nz, 2), round(nyaw, 1)
         if seat_gap(kind, nx, nz, nyaw, sampled_height) > limit:
             unsettled.append(row[:5])
+    rows[:] = [row for row in rows if row[:5] not in unsettled]
     return unsettled
 
 
@@ -302,24 +307,39 @@ def _yards(config, world, clear, sampled_height):
     """Enclose each farmstead or depot yard; gaps open where lanes, roads or doors cross the line."""
     entries, report = [], []
     for yard in config.get("yards", []):
-        cx, cz = yard["center"]
-        members = [b for b in world["buildings"]
-                   if (b["at"][0] - cx) ** 2 + (b["at"][2] - cz) ** 2 < yard["radius"] ** 2]
-        if not members:
-            raise ValueError(f"Yard {yard['name']} encloses no building")
-        margin = yard.get("margin", 7.0)
-        ring = [np.asarray(corner) + margin * np.array([np.cos(a), np.sin(a)])
-                for b in members for corner in b["footprint"] for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)]
-        hull = _hull(ring)
+        if "site" in yard:
+            # Perimeter of a landing or staging area: a broken ring just outside the clear landing disc.
+            site = next(s for s in world["map"]["sites"] if s["id"] == yard["site"])
+            cx, cz = site["x"], site["y"]
+            members = []
+            longest = max(PIECES[k][0] for k in yard.get("pattern", [yard["kind"]]) if k)
+            angles = np.linspace(0, 2 * np.pi, max(12, int(2 * np.pi * yard["radius"] / (longest * 1.08))), endpoint=False)
+            hull = np.c_[cx + yard["radius"] * np.cos(angles), cz + yard["radius"] * np.sin(angles)]
+        else:
+            cx, cz = yard["center"]
+            members = [b for b in world["buildings"]
+                       if (b["at"][0] - cx) ** 2 + (b["at"][2] - cz) ** 2 < yard["radius"] ** 2]
+            if not members:
+                raise ValueError(f"Yard {yard['name']} encloses no building")
+            margin = yard.get("margin", 7.0)
+            ring = [np.asarray(corner) + margin * np.array([np.cos(a), np.sin(a)])
+                    for b in members for corner in b["footprint"] for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)]
+            hull = _hull(ring)
         loop = np.vstack([hull, hull[:1]])
         kind = yard.get("kind", "fence")
-        size = PIECES[kind][0]
+        size = max(PIECES[k][0] for k in yard.get("pattern", [kind]) if k)
         pieces = 0
         gaps = 0
+        pattern = yard.get("pattern", [kind])
+        slot = 0
         for a, b in zip(loop, loop[1:]):
             span = np.linalg.norm(b - a)
             tangent = (b - a) / span
             for i in range(int(span // size)):
+                slot += 1
+                kind = pattern[slot % len(pattern)]
+                if kind is None:
+                    continue
                 center = a + tangent * (i + 0.5) * span / int(span // size)
                 if _place_run(entries, clear, kind, center, tangent, sampled_height, road=2.2, building=1.0, keep=1.2):
                     pieces += 1
@@ -344,7 +364,8 @@ def _yards(config, world, clear, sampled_height):
                     if _place_run(entries, clear, kind, spot, tangent, sampled_height, road=2.2, building=0.6, keep=1.2):
                         done += 1
             stores += done
-        middle = np.mean([np.asarray(b["footprint"]).mean(axis=0) for b in members], axis=0)
+        middle = (np.mean([np.asarray(b["footprint"]).mean(axis=0) for b in members], axis=0)
+                  if members else np.array([cx, cz]))
         report.append({"view": _oblique(f"obejscie-{len(report) + 1}", yard["name"], middle, np.array([0.6, 0.8]),
                                         back=70, side=25, lift=34),
                        "name": yard["name"], "buildings": len(members), "fence_pieces": pieces,
@@ -471,7 +492,11 @@ def bake_tactical(world, out, sampled_height, road_distance, dimensions):
     for kind in scene_kinds():
         if kind.startswith("vehicle__"):
             boxes[kind] = VEHICLE_BOXES[kind.split("__")[1]]
-    report["unsettled"] = unsettled
+    report["removed_unseatable"] = unsettled
+    used = {row[0] for row in world["props"]} | {b["asset"] for b in world["buildings"]}
+    used |= {row[0] for group in world.get("dressing", {}).values() for row in group["props"]}
+    used |= {row[0] for row in entries + built}
+    world["assets"] = {k: v for k, v in world["assets"].items() if k in used or k in FOLIAGE or k in BOXES}
     world["tactical"] = {"props": entries + built, "visualConcealment": FOLIAGE, "coverClasses": PHYSICAL,
                          "collisionBoxes": boxes, "patches": patches,
                          "views": config["views"] + [row["view"] for part in ("scenes", "yards", "chains")
