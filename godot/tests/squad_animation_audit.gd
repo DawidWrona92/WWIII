@@ -13,7 +13,8 @@ const SHOT_STATES := ["idle", "walk", "run", "crouch_shoot", "reload", "death"]
 const HOLD_S := {"crouch_shoot": 1.0, "reload": 1.4, "death": 2.9}
 
 
-func _init() -> void:
+func _initialize() -> void:
+	await process_frame  # the root joins the tree only after the first frame; squads must run their _ready
 	var args := OS.get_cmdline_user_args()
 	var report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REPORT)).models
 	if args.has("--shots"):

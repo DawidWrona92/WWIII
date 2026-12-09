@@ -1,0 +1,4106 @@
+{
+ "models": {
+  "us_aa": {
+   "model": "us_aa",
+   "weapon": "fim92_stinger",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.068,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_r~trunk_skin",
+       "value": 0.014329573942527854,
+       "limit": 0.012
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.671,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.0281313387280168,
+       "limit": 0.015
+      },
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.09738378702460593,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right"
+   ],
+   "glb": "assets/out/characters/us_aa.glb",
+   "corrections": 0,
+   "triangles": 15276,
+   "kib": 2038,
+   "seconds": 320.6
+  },
+  "us_assault": {
+   "model": "us_assault",
+   "weapon": "m16a1_m203",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.092,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.686,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.018333450168268477,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.07559330005637639,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_assault.glb",
+   "corrections": 0,
+   "triangles": 16230,
+   "kib": 2395,
+   "seconds": 418.3
+  },
+  "us_cmd": {
+   "model": "us_cmd",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.086,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.683,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_cmd.glb",
+   "corrections": 0,
+   "triangles": 16332,
+   "kib": 2560,
+   "seconds": 461.2
+  },
+  "us_dragon": {
+   "model": "us_dragon",
+   "weapon": "m47_dragon",
+   "clips": {
+    "idle": {
+     "ok": false,
+     "duration_s": 3.2,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.04914227508348177,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.074,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.04935983464571561,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.675,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.04073162731403702,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.05385761888377855,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "turn_right": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.05385761888368941,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": false,
+     "duration_s": 0.7,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.054220955619723406,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.07140457315457485,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.07339546576255027,
+       "limit": 0.015
+      },
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.05753067507471751,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": false,
+     "duration_s": 1.25,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.084569646776687,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": false,
+     "duration_s": 1.0,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.053806532023967284,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_r~trunk_skin",
+       "value": 0.017565506037366122,
+       "limit": 0.015
+      },
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.09236702080181673,
+       "limit": 0.015
+      },
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.11502401806354057,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [],
+   "glb": "assets/out/characters/us_dragon.glb",
+   "seconds": 405.7
+  },
+  "us_engineer": {
+   "model": "us_engineer",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.08,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.679,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_engineer.glb",
+   "corrections": 0,
+   "triangles": 16312,
+   "kib": 2563,
+   "seconds": 426.4
+  },
+  "us_grenadier": {
+   "model": "us_grenadier",
+   "weapon": "m16a1_m203",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.08,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.679,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.015463486966348111,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.015460929174135468,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.08084275806758845,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/us_grenadier.glb",
+   "corrections": 0,
+   "triangles": 16376,
+   "kib": 2241,
+   "seconds": 430.5
+  },
+  "us_medic": {
+   "model": "us_medic",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.044,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.656,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "elbow_step",
+       "what": "elbow_l",
+       "value": 0.041430095360590884,
+       "limit": 0.04
+      }
+     ],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_medic.glb",
+   "corrections": 0,
+   "triangles": 14502,
+   "kib": 2226,
+   "seconds": 393.7
+  },
+  "us_mg": {
+   "model": "us_mg",
+   "weapon": "m60",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.11,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.698,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.026856015371625616,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_mg.glb",
+   "corrections": 0,
+   "triangles": 15976,
+   "kib": 2272,
+   "seconds": 322.6
+  },
+  "us_mg_asst": {
+   "model": "us_mg_asst",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.092,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.686,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": false,
+     "duration_s": 0.7,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.018440504573436628,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.02029101941633818,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.020282101396211533,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.08113704613892048,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/us_mg_asst.glb",
+   "corrections": 0,
+   "triangles": 16606,
+   "kib": 2209,
+   "seconds": 469.5
+  },
+  "us_mortar": {
+   "model": "us_mortar",
+   "weapon": "m224_mortar",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.092,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.686,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.056444879551770244,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.06627422979844723,
+       "limit": 0.015
+      },
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.1522052173188566,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_to_prone",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_mortar.glb",
+   "corrections": 0,
+   "triangles": 15758,
+   "kib": 2083,
+   "seconds": 272.1
+  },
+  "us_mortar_loader": {
+   "model": "us_mortar_loader",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.086,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.683,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.017722638451671175,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.07814688511628348,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/us_mortar_loader.glb",
+   "corrections": 0,
+   "triangles": 16138,
+   "kib": 2396,
+   "seconds": 499.2
+  },
+  "us_rifle": {
+   "model": "us_rifle",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.074,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.675,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_rifle.glb",
+   "corrections": 0,
+   "triangles": 15738,
+   "kib": 2523,
+   "seconds": 448.7
+  },
+  "us_rifle_v2": {
+   "model": "us_rifle_v2",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.056,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.664,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/us_rifle_v2.glb",
+   "corrections": 0,
+   "triangles": 15512,
+   "kib": 2507,
+   "seconds": 544.6
+  },
+  "us_rifle_v3": {
+   "model": "us_rifle_v3",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.098,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.69,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": false,
+     "duration_s": 0.7,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.04069824244723855,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.04306991578841746,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.07853657169763513,
+       "limit": 0.07
+      },
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.04305644114033644,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/us_rifle_v3.glb",
+   "corrections": 0,
+   "triangles": 17088,
+   "kib": 2407,
+   "seconds": 685.5
+  },
+  "us_scout": {
+   "model": "us_scout",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.05,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.66,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.07153089013473042,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_scout.glb",
+   "corrections": 0,
+   "triangles": 15964,
+   "kib": 2471,
+   "seconds": 530.5
+  },
+  "us_sl": {
+   "model": "us_sl",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.086,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.683,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/us_sl.glb",
+   "corrections": 0,
+   "triangles": 17680,
+   "kib": 2685,
+   "seconds": 739.3
+  },
+  "us_sniper": {
+   "model": "us_sniper",
+   "weapon": "m21",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.062,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.668,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_skin",
+       "value": 0.023830173900684516,
+       "limit": 0.012
+      },
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_clothes",
+       "value": 0.023830173900684513,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/us_sniper.glb",
+   "corrections": 0,
+   "triangles": 15786,
+   "kib": 2270,
+   "seconds": 455.8
+  },
+  "us_spotter": {
+   "model": "us_spotter",
+   "weapon": "m16a1",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.05,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.66,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/us_spotter.glb",
+   "corrections": 0,
+   "triangles": 16822,
+   "kib": 2609,
+   "seconds": 510.8
+  },
+  "us_tow": {
+   "model": "us_tow",
+   "weapon": "bgm71_tow",
+   "clips": {
+    "idle": {
+     "ok": false,
+     "duration_s": 3.2,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.057616884193764414,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.086,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.05678750204490716,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.683,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.0406148963416316,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.06088255959403143,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "turn_right": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.06088255959397547,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": false,
+     "duration_s": 0.7,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.062002138152415114,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.05763627914334066,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.059811202953344904,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": false,
+     "duration_s": 1.25,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.08046592770710409,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": false,
+     "duration_s": 1.0,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.060883328744635985,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.09566961779322242,
+       "limit": 0.015
+      },
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.12334098338204358,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [],
+   "glb": "assets/out/characters/us_tow.glb",
+   "seconds": 330.3
+  },
+  "vdv_aa": {
+   "model": "vdv_aa",
+   "weapon": "strela3_9k34",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.074,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.675,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.03746075143839891,
+       "limit": 0.015
+      },
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.15152850720836808,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/vdv_aa.glb",
+   "corrections": 0,
+   "triangles": 15268,
+   "kib": 2076,
+   "seconds": 268.4
+  },
+  "vdv_assault": {
+   "model": "vdv_assault",
+   "weapon": "rpk74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.092,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.686,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.08267261870316983,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/vdv_assault.glb",
+   "corrections": 0,
+   "triangles": 17028,
+   "kib": 2387,
+   "seconds": 439.4
+  },
+  "vdv_at_loader": {
+   "model": "vdv_at_loader",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.068,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.671,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/vdv_at_loader.glb",
+   "corrections": 0,
+   "triangles": 18886,
+   "kib": 2708,
+   "seconds": 450.7
+  },
+  "vdv_cmd": {
+   "model": "vdv_cmd",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.08,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.679,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "jump",
+       "what": "clavicle_l",
+       "value": 726.983154624235,
+       "limit": 700
+      },
+      {
+       "check": "speed",
+       "what": "upper_arm_l",
+       "value": 1342.2174116379888,
+       "limit": 1000
+      },
+      {
+       "check": "jump",
+       "what": "upper_arm_l",
+       "value": 1152.9871660986266,
+       "limit": 700
+      },
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_skin",
+       "value": 0.02065103225919666,
+       "limit": 0.015
+      },
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_clothes",
+       "value": 0.020651032259196664,
+       "limit": 0.02
+      },
+      {
+       "check": "elbow_step",
+       "what": "elbow_l",
+       "value": 0.04538575788219429,
+       "limit": 0.04
+      }
+     ],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/vdv_cmd.glb",
+   "corrections": 0,
+   "triangles": 18643,
+   "kib": 2481,
+   "seconds": 416.6
+  },
+  "vdv_engineer": {
+   "model": "vdv_engineer",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.074,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.675,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.0738931947759672,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/vdv_engineer.glb",
+   "corrections": 0,
+   "triangles": 17454,
+   "kib": 2463,
+   "seconds": 410.6
+  },
+  "vdv_fagot": {
+   "model": "vdv_fagot",
+   "weapon": "fagot_9k111",
+   "clips": {
+    "idle": {
+     "ok": false,
+     "duration_s": 3.2,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.030354354819465426,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.068,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.03132468150047751,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.671,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.029605436297013135,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.03341633859780296,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "turn_right": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.033416338597886175,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": false,
+     "duration_s": 0.7,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.03266282573413341,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.04487602196048491,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.06885607982153553,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": false,
+     "duration_s": 1.25,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.06350382431790867,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": false,
+     "duration_s": 1.0,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.03341734361578939,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.07514193697695332,
+       "limit": 0.015
+      },
+      {
+       "check": "ergonomics",
+       "what": "elbow_r",
+       "value": 0.1613597227301805,
+       "limit": 0.08
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [],
+   "glb": "assets/out/characters/vdv_fagot.glb",
+   "seconds": 366.1
+  },
+  "vdv_medic": {
+   "model": "vdv_medic",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.044,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.014680098698905984,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.656,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "elbow_step",
+       "what": "elbow_l",
+       "value": 0.04029501363927743,
+       "limit": 0.04
+      }
+     ],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "jump",
+       "what": "upper_arm_l",
+       "value": 804.9280315604376,
+       "limit": 700
+      },
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.09684770109768373,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right"
+   ],
+   "glb": "assets/out/characters/vdv_medic.glb",
+   "corrections": 0,
+   "triangles": 15248,
+   "kib": 1967,
+   "seconds": 436.1
+  },
+  "vdv_mg": {
+   "model": "vdv_mg",
+   "weapon": "pkm",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.104,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.694,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_skin",
+       "value": 0.01591822090933738,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/vdv_mg.glb",
+   "corrections": 0,
+   "triangles": 16850,
+   "kib": 2330,
+   "seconds": 418.5
+  },
+  "vdv_mg_asst": {
+   "model": "vdv_mg_asst",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.086,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.683,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.08137213795280178,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_skin",
+       "value": 0.016208515559176725,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/vdv_mg_asst.glb",
+   "corrections": 0,
+   "triangles": 17356,
+   "kib": 2297,
+   "seconds": 505.2
+  },
+  "vdv_mortar": {
+   "model": "vdv_mortar",
+   "weapon": "podnos_2b14",
+   "clips": {
+    "idle": {
+     "ok": false,
+     "duration_s": 3.2,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.021398847696867528,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.086,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.022092446094338025,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": false,
+     "duration_s": 0.683,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.024429886729808017,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "turn_left": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.026515793090776882,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "turn_right": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.02651579309081924,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": false,
+     "duration_s": 0.7,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.02591040021254077,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.037444181137733325,
+       "limit": 0.015
+      },
+      {
+       "check": "penetration",
+       "what": "item_head~head",
+       "value": 0.019241459969544267,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.0715090862500757,
+       "limit": 0.07
+      },
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.06400810664231063,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": false,
+     "duration_s": 1.25,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.07937942951672294,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "reason": "broń bez rekwizytów przeładowania"
+    },
+    "hit_react": {
+     "ok": false,
+     "duration_s": 1.0,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.026514100417783144,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_r~trunk_skin",
+       "value": 0.022373561786667787,
+       "limit": 0.015
+      },
+      {
+       "check": "penetration",
+       "what": "arm_r~trunk_clothes",
+       "value": 0.02237356178666779,
+       "limit": 0.02
+      },
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.09295371836846146,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [],
+   "glb": "assets/out/characters/vdv_mortar.glb",
+   "seconds": 299.6
+  },
+  "vdv_rifle": {
+   "model": "vdv_rifle",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.068,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.671,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/vdv_rifle.glb",
+   "corrections": 0,
+   "triangles": 17124,
+   "kib": 2527,
+   "seconds": 473.7
+  },
+  "vdv_rifle_v2": {
+   "model": "vdv_rifle_v2",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.062,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.668,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "jump",
+       "what": "clavicle_l",
+       "value": 736.392513361525,
+       "limit": 700
+      },
+      {
+       "check": "speed",
+       "what": "upper_arm_l",
+       "value": 1266.6167627513198,
+       "limit": 1000
+      },
+      {
+       "check": "jump",
+       "what": "upper_arm_l",
+       "value": 1082.6763932253784,
+       "limit": 700
+      },
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_skin",
+       "value": 0.016254346580161286,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+   "corrections": 0,
+   "triangles": 17692,
+   "kib": 2428,
+   "seconds": 481.6
+  },
+  "vdv_rifle_v3": {
+   "model": "vdv_rifle_v3",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.092,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.686,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": false,
+     "duration_s": 1.1,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.07761982925182706,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_l~trunk_skin",
+       "value": 0.0163070431695546,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
+   "corrections": 0,
+   "triangles": 16928,
+   "kib": 2257,
+   "seconds": 484.8
+  },
+  "vdv_scout": {
+   "model": "vdv_scout",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.056,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.013025121848016151,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.664,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.08813601924288406,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right"
+   ],
+   "glb": "assets/out/characters/vdv_scout.glb",
+   "corrections": 0,
+   "triangles": 17692,
+   "kib": 2362,
+   "seconds": 454.6
+  },
+  "vdv_sl": {
+   "model": "vdv_sl",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.08,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.679,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/variants/vdv_sl.glb",
+   "corrections": 0,
+   "triangles": 19147,
+   "kib": 2700,
+   "seconds": 521.7
+  },
+  "vdv_sniper": {
+   "model": "vdv_sniper",
+   "weapon": "svd",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": true,
+     "duration_s": 1.062,
+     "failures": [],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.668,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "death",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right",
+    "walk"
+   ],
+   "glb": "assets/out/characters/vdv_sniper.glb",
+   "corrections": 0,
+   "triangles": 17401,
+   "kib": 2621,
+   "seconds": 564.0
+  },
+  "vdv_spotter": {
+   "model": "vdv_spotter",
+   "weapon": "aks74",
+   "clips": {
+    "idle": {
+     "ok": true,
+     "duration_s": 3.2,
+     "failures": [],
+     "events": []
+    },
+    "walk": {
+     "ok": false,
+     "duration_s": 1.056,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.011502547888382337,
+       "limit": 0.01
+      }
+     ],
+     "events": []
+    },
+    "run": {
+     "ok": true,
+     "duration_s": 0.664,
+     "failures": [],
+     "events": []
+    },
+    "turn_left": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "turn_right": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "stand_to_crouch": {
+     "ok": true,
+     "duration_s": 0.7,
+     "failures": [],
+     "events": []
+    },
+    "crouch_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
+    "crouch_to_prone": {
+     "ok": true,
+     "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_to_stand": {
+     "ok": true,
+     "duration_s": 1.25,
+     "failures": [],
+     "events": []
+    },
+    "reload": {
+     "ok": true,
+     "duration_s": 2.6,
+     "failures": [],
+     "events": []
+    },
+    "hit_react": {
+     "ok": true,
+     "duration_s": 1.0,
+     "failures": [],
+     "events": []
+    },
+    "death": {
+     "ok": false,
+     "duration_s": 2.6,
+     "failures": [
+      {
+       "check": "hand_step",
+       "what": "hand_l",
+       "value": 0.07508938145237565,
+       "limit": 0.07
+      }
+     ],
+     "events": []
+    }
+   },
+   "kept": [
+    "crouch_shoot",
+    "crouch_to_prone",
+    "hit_react",
+    "idle",
+    "prone_to_stand",
+    "reload",
+    "run",
+    "stand_to_crouch",
+    "turn_left",
+    "turn_right"
+   ],
+   "glb": "assets/out/characters/variants/vdv_spotter.glb",
+   "corrections": 0,
+   "triangles": 17818,
+   "kib": 2359,
+   "seconds": 598.9
+  }
+ },
+ "schema": "alpenfront.infantry_animations.v1",
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "turn_left",
+  "turn_right",
+  "stand_to_crouch",
+  "crouch_shoot",
+  "crouch_to_prone",
+  "prone_to_stand",
+  "reload",
+  "hit_react",
+  "death"
+ ],
+ "rate_hz": 30.0,
+ "corrections": 0
+}
