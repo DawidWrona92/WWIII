@@ -183,8 +183,10 @@ def placement_points(contract, layout, heights, routes, settlement, buildings, w
     for site in contract["sites"]:
         radius = 30 if site["landingEligible"] else 13
         allowed &= np.hypot(x - site["x"], z - site["y"]) > radius
-    allowed &= np.hypot(x - 1600, z - 1000) > 176
-    allowed &= np.hypot(x - 2350, z - 1470) > 81
+    village_site = next(s for s in contract["sites"] if s["id"] == "wp-pass-village")
+    depot_site = next(s for s in contract["sites"] if s["id"] == "wp-east-depot")
+    allowed &= np.hypot(x - village_site["x"], z - village_site["y"]) > 160
+    allowed &= np.hypot(x - depot_site["x"], z - depot_site["y"]) > 78
     for building in buildings:
         allowed &= np.hypot(x - building["at"][0], z - building["at"][2]) > max(building["width"], building["depth"]) * 0.7 + 4
     for feature in settlement["properties"]:

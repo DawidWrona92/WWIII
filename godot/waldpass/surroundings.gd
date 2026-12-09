@@ -4,16 +4,16 @@ extends Node3D
 const INNER_REACH := 940.0
 const FRINGE_STEPS := [0.0, 4.0, 12.0, 24.0, 43.0, 68.0, 100.0, 144.0, 195.0,
 	252.0, 315.0, 392.0, 480.0, 578.0, 687.0, 808.0, INNER_REACH]
-const WEST_ROAD := [[200,1000],[63,1003],[0,1003],[-108,1001],[-231,1006],[-357,1031],
-	[-540,1091],[-689,1156],[-856,1224],[-1010,1255],[-1180,1240],[-1320,1192],[-1480,1145]]
-const EAST_ROAD := [[3000,1000],[3138,1001],[3200,1003],[3330,1015],[3470,1045],[3615,1104],
-	[3748,1159],[3898,1191],[4060,1196],[4212,1167],[4360,1133],[4540,1139],[4690,1191]]
-const WEST_STREAM := [[0,848],[-137,861],[-282,871],[-424,902],[-561,970],[-709,1003],[-855,1036],
-	[-1030,1049],[-1180,1079],[-1440,1120],[-1610,1117]]
-const EAST_STREAM := [[3200,984],[3303,984],[3439,989],[3550,1015],[3680,1058],[3804,1083],[3990,1085],
-	[4146,1072],[4300,1046],[4500,1036],[4670,1034]]
-const FARM_GROUPS := [[-654,1245,-10],[-684,1242,5],[-649,1291,-15],[-871,1271,32],
-	[3880,1261,6],[3935,1266,8],[3910,1240,14],[4160,1234,-12]]
+const WEST_ROAD := [[120,650],[45,652],[0,652],[-110,654],[-235,668],[-375,698],
+	[-540,745],[-695,795],[-860,842],[-1020,865],[-1190,850],[-1340,805],[-1500,765]]
+const EAST_ROAD := [[1880,650],[1955,651],[2000,652],[2130,664],[2270,695],[2415,745],
+	[2550,792],[2700,820],[2860,824],[3010,796],[3160,764],[3340,770],[3490,818]]
+const WEST_STREAM := [[0,586],[-135,598],[-280,612],[-420,640],[-560,692],[-710,722],[-855,750],
+	[-1030,765],[-1180,790],[-1440,825],[-1610,822]]
+const EAST_STREAM := [[2000,632],[2105,634],[2240,640],[2350,664],[2480,702],[2605,724],[2790,728],
+	[2945,716],[3100,694],[3300,685],[3470,682]]
+const FARM_GROUPS := [[-560,855,-10],[-590,852,5],[-555,895,-15],[-780,880,32],
+	[2680,870,6],[2735,875,8],[2710,848,14],[2960,842,-12]]
 const TREELINE_M := 1550.0
 var terrain: RefCounted
 var half: Vector2
@@ -81,7 +81,7 @@ func elevation(p: Vector2) -> float:
 		var river := _distance(p, river_path)
 		var highway := _distance(p, road_path)
 		var road_edge := 0.0 if west else float(terrain.width)
-		var valley_y: float = terrain.height_at(road_edge, 1003.0) - radial * 0.020 + 9.5 * sin(radial / 525.0)
+		var valley_y: float = terrain.height_at(road_edge, 652.0) - radial * 0.020 + 9.5 * sin(radial / 525.0)
 		var even := smoothstep(0.0, 95.0, radial)
 		var channel := minf(river, highway)
 		var floodplain := (1.0 - smoothstep(34.0, 360.0, channel)) * (1.0 - smoothstep(1170.0, 1740.0, radial))
@@ -92,18 +92,20 @@ func elevation(p: Vector2) -> float:
 
 func _alpine(p: Vector2) -> float:
 	var a := p - half
-	var ripple := 43.0 * sin(a.x / 582.0 + 0.57 * sin(a.y / 635.0)) * cos(a.y / 306.0)
-	ripple += 35.0 * sin(-a.x / 282.0 + a.y / 443.0) + 19.0 * sin(a.x / 92.0 + a.y / 131.0)
-	var floor_y := 615.0 + ripple + 90.0 * sin(a.x / 1880.0 - a.y / 2010.0)
-	var belt := Vector2(a.x, a.y + 3350.0 - 480.0 * sin(a.x / 1670.0))
-	var north := exp(-pow(belt.y / (915 + 210.0 * cos(a.x / 2700.0)), 2))
-	var ridge := 530.0 + 460.0 * pow(absf(sin(a.x / 917.0 + 0.48 * sin(a.x / 338.0))), 1.61)
-	var rear := 400.0 * exp(-pow((a.y + 5550.0 + 710.0 * cos(a.x / 2160.0)) / 1620.0, 2))
-	var south_axis := a.y - 2850.0 - 720.0 * sin(a.x / 1430.0 + 0.50)
-	var south := exp(-pow(south_axis / (1260.0 + 215.0 * sin(a.x / 2350.0)), 2))
-	var crest := 410.0 + 325.0 * pow(absf(sin(a.x / 1030.0 + a.y / 1300.0)), 1.8)
-	var needles := 140.0 * pow(absf(sin(a.x / 166.0 + a.y / 340.0)), 1.72)
-	return floor_y + north * (ridge + needles) + rear + south * crest
+	var ripple := 40.0 * sin(a.x / 582.0 + 0.57 * sin(a.y / 635.0)) * cos(a.y / 306.0)
+	ripple += 30.0 * sin(-a.x / 282.0 + a.y / 443.0) + 18.0 * sin(a.x / 92.0 + a.y / 131.0)
+	var floor_y := 615.0 + ripple + 85.0 * sin(a.x / 1880.0 - a.y / 2010.0)
+	# Sharp ridged limestone crests (1 - |sin|) instead of smooth rounded dunes.
+	var r1 := 1.0 - absf(sin(a.x / 680.0 + 0.42 * sin(a.y / 490.0)))
+	var r2 := 1.0 - absf(sin(a.x / 290.0 - a.y / 370.0))
+	var r3 := 1.0 - absf(sin(a.x / 145.0 + a.y / 210.0))
+	var sharp := pow(r1, 1.9) * 560.0 + pow(r2, 2.2) * 230.0 + pow(r3, 2.0) * 95.0
+	var belt := Vector2(a.x, a.y + 2850.0 - 420.0 * sin(a.x / 1470.0))
+	var north := exp(-pow(belt.y / (880.0 + 190.0 * cos(a.x / 2400.0)), 2))
+	var rear := 390.0 * exp(-pow((a.y + 4950.0 + 640.0 * cos(a.x / 1960.0)) / 1520.0, 2))
+	var south_axis := a.y - 2550.0 - 620.0 * sin(a.x / 1330.0 + 0.50)
+	var south := exp(-pow(south_axis / (1160.0 + 195.0 * sin(a.x / 2150.0)), 2))
+	return floor_y + north * (380.0 + sharp) + rear + south * (320.0 + sharp * 0.65)
 
 
 func _distance(p: Vector2, path: Array) -> float:

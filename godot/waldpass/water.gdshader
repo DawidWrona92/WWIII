@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
-uniform vec2 extent = vec2(3200.0, 2000.0);
+uniform vec2 extent = vec2(2000.0, 1300.0);
 varying vec3 world;
 
 void vertex() {

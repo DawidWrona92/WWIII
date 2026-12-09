@@ -1,123 +1,1471 @@
 {
   "buildings": [
-    ["Gasthof zur Passhöhe", "inn", 1572, 964, 4],
-    ["Dorfkirche St. Leonhard", "church", 1618, 970, -10],
-    ["Pfarrhaus", "house", 1639, 961, 3],
-    ["Kaufhaus Gruber", "shop", 1593, 1028, 179],
-    ["Alte Schmiede", "workshop", 1568, 1026, 181],
-    ["Haus an der Linde", "house", 1540, 983, 5],
-    ["Passmeisterhaus", "house", 1517, 980, 6],
-    ["Feuerwehrdepot", "workshop", 1653, 1019, 184],
-    ["Sattlerhaus", "cottage", 1681, 983, -5],
-    ["Haus Winkler", "house", 1710, 976, -8],
-    ["Haus Moser", "cottage", 1694, 1022, 185],
-    ["Oberhof", "farm", 1545, 930, 15],
-    ["Oberhof Scheune", "barn", 1516, 925, 105],
-    ["Oberhof Remise", "shed", 1544, 910, 12],
-    ["Wagnerhof", "farm", 1518, 1068, 174],
-    ["Wagnerhof Stall", "barn", 1490, 1072, 87],
-    ["Wagnerhof Schuppen", "shed", 1516, 1091, 0],
-    ["Kirchwirt Gartenhaus", "shed", 1593, 944, 99],
-    ["Bachlerhof", "farm", 1670, 1064, 192],
-    ["Bachlerhof Scheune", "barn", 1702, 1072, 275],
-    ["Bachlerhof Remise", "shed", 1676, 1084, 10],
-    ["Unterstand", "shelter", 1646, 989, 0],
-    ["Forsthaus", "cottage", 1491, 1671, 62],
-    ["Holzschuppen", "shed", 1476, 1689, 157],
-    ["Forstlager", "shed", 1526, 1658, 72],
-    ["Passlager Halle 1", "warehouse", 2325, 1435, 7],
-    ["Passlager Halle 2", "warehouse", 2370, 1428, -4],
-    ["Passlager Werkstatt", "garage", 2397, 1473, -95],
-    ["Passlager Verwaltung", "office", 2386, 1507, -105],
-    ["Passlager Pförtner", "shelter", 2369, 1510, 24],
-    ["Westliches Wirtschaftsgebäude", "barn", 873, 621, -75],
-    ["Östlicher Waldschuppen", "shed", 2273, 563, 15],
-    ["Volksschule Waldpass", "school", 1631, 1044, 176],
-    ["Gemeindeamt und Post", "hall", 1553, 1049, 172],
-    ["Alpenhotel Passblick", "hotel", 1732, 1035, 163]
+    [
+      "Gasthof zur Passhöhe",
+      "inn",
+      972.0,
+      614.0,
+      4
+    ],
+    [
+      "Dorfkirche St. Leonhard",
+      "church",
+      1018.0,
+      620.0,
+      -10
+    ],
+    [
+      "Pfarrhaus",
+      "house",
+      1039.0,
+      611.0,
+      3
+    ],
+    [
+      "Kaufhaus Gruber",
+      "shop",
+      993.0,
+      678.0,
+      179
+    ],
+    [
+      "Alte Schmiede",
+      "workshop",
+      968.0,
+      676.0,
+      181
+    ],
+    [
+      "Haus an der Linde",
+      "house",
+      940.0,
+      633.0,
+      5
+    ],
+    [
+      "Passmeisterhaus",
+      "house",
+      917.0,
+      630.0,
+      6
+    ],
+    [
+      "Feuerwehrdepot",
+      "workshop",
+      1053.0,
+      669.0,
+      184
+    ],
+    [
+      "Sattlerhaus",
+      "cottage",
+      1081.0,
+      633.0,
+      -5
+    ],
+    [
+      "Haus Winkler",
+      "house",
+      1110.0,
+      626.0,
+      -8
+    ],
+    [
+      "Haus Moser",
+      "cottage",
+      1094.0,
+      672.0,
+      185
+    ],
+    [
+      "Oberhof",
+      "farm",
+      945.0,
+      580.0,
+      15
+    ],
+    [
+      "Oberhof Scheune",
+      "barn",
+      916.0,
+      575.0,
+      105
+    ],
+    [
+      "Oberhof Remise",
+      "shed",
+      944.0,
+      560.0,
+      12
+    ],
+    [
+      "Wagnerhof",
+      "farm",
+      918.0,
+      718.0,
+      174
+    ],
+    [
+      "Wagnerhof Stall",
+      "barn",
+      890.0,
+      722.0,
+      87
+    ],
+    [
+      "Wagnerhof Schuppen",
+      "shed",
+      916.0,
+      741.0,
+      0
+    ],
+    [
+      "Kirchwirt Gartenhaus",
+      "shed",
+      993.0,
+      594.0,
+      99
+    ],
+    [
+      "Bachlerhof",
+      "farm",
+      1070.0,
+      714.0,
+      192
+    ],
+    [
+      "Bachlerhof Scheune",
+      "barn",
+      1102.0,
+      722.0,
+      275
+    ],
+    [
+      "Bachlerhof Remise",
+      "shed",
+      1076.0,
+      734.0,
+      10
+    ],
+    [
+      "Unterstand",
+      "shelter",
+      1046.0,
+      639.0,
+      0
+    ],
+    [
+      "Forsthaus",
+      "cottage",
+      891.0,
+      1081.0,
+      62
+    ],
+    [
+      "Holzschuppen",
+      "shed",
+      876.0,
+      1099.0,
+      157
+    ],
+    [
+      "Forstlager",
+      "shed",
+      926.0,
+      1068.0,
+      72
+    ],
+    [
+      "Passlager Halle 1",
+      "warehouse",
+      1455.0,
+      915.0,
+      7
+    ],
+    [
+      "Passlager Halle 2",
+      "warehouse",
+      1500.0,
+      908.0,
+      -4
+    ],
+    [
+      "Passlager Werkstatt",
+      "garage",
+      1527.0,
+      953.0,
+      -95
+    ],
+    [
+      "Passlager Verwaltung",
+      "office",
+      1516.0,
+      987.0,
+      -105
+    ],
+    [
+      "Passlager Pförtner",
+      "shelter",
+      1499.0,
+      990.0,
+      24
+    ],
+    [
+      "Westliches Wirtschaftsgebäude",
+      "barn",
+      563.0,
+      441.0,
+      -75
+    ],
+    [
+      "Östlicher Waldschuppen",
+      "shed",
+      1433.0,
+      383.0,
+      15
+    ],
+    [
+      "Volksschule Waldpass",
+      "school",
+      1031.0,
+      694.0,
+      176
+    ],
+    [
+      "Gemeindeamt und Post",
+      "hall",
+      953.0,
+      699.0,
+      172
+    ],
+    [
+      "Alpenhotel Passblick",
+      "hotel",
+      1132.0,
+      685.0,
+      163
+    ]
   ],
   "buildingKits": {
-    "school": {"width": 23, "depth": 14, "storeys": 2, "ground_h": 3.3, "upper_h": 3, "pitch_deg": 31},
-    "hall": {"width": 21, "depth": 13, "storeys": 2, "ground_h": 3.1, "upper_h": 2.85, "pitch_deg": 33},
-    "hotel": {"width": 28, "depth": 16, "storeys": 3, "ground_h": 3.1, "upper_h": 2.8, "pitch_deg": 28},
-    "house": {"width": 9.0, "depth": 10.1, "storeys": 2, "pitch_deg": 29},
-    "cottage": {"width": 7.2, "depth": 9.3, "storeys": 2, "pitch_deg": 32},
-    "inn": {"width": 17, "depth": 12.5, "storeys": 3, "pitch_deg": 27},
-    "church": {"width": 9.5, "depth": 16.5, "storeys": 1, "ground_h": 5.3, "pitch_deg": 45},
-    "shop": {"width": 10.0, "depth": 11.6, "storeys": 2, "pitch_deg": 34},
-    "farm": {"width": 12.8, "depth": 15, "storeys": 2, "pitch_deg": 25},
-    "barn": {"width": 11, "depth": 17, "storeys": 1, "ground_h": 4.0, "pitch_deg": 29},
-    "shed": {"width": 4.8, "depth": 7.6, "storeys": 1, "ground_h": 2.45, "pitch_deg": 20},
-    "workshop": {"width": 8.6, "depth": 10.6, "storeys": 1, "ground_h": 3.25, "pitch_deg": 28},
-    "warehouse": {"width": 37, "depth": 19, "storeys": 1, "ground_h": 6.3, "pitch_deg": 13},
-    "garage": {"width": 15, "depth": 10, "storeys": 1, "ground_h": 4.2, "pitch_deg": 16},
-    "office": {"width": 12, "depth": 8.6, "storeys": 2, "pitch_deg": 18},
-    "shelter": {"width": 3.1, "depth": 2.3, "storeys": 1, "ground_h": 2.35, "pitch_deg": 11}
+    "school": {
+      "width": 23,
+      "depth": 14,
+      "storeys": 2,
+      "ground_h": 3.3,
+      "upper_h": 3,
+      "pitch_deg": 31
+    },
+    "hall": {
+      "width": 21,
+      "depth": 13,
+      "storeys": 2,
+      "ground_h": 3.1,
+      "upper_h": 2.85,
+      "pitch_deg": 33
+    },
+    "hotel": {
+      "width": 28,
+      "depth": 16,
+      "storeys": 3,
+      "ground_h": 3.1,
+      "upper_h": 2.8,
+      "pitch_deg": 28
+    },
+    "house": {
+      "width": 9.0,
+      "depth": 10.1,
+      "storeys": 2,
+      "pitch_deg": 29
+    },
+    "cottage": {
+      "width": 7.2,
+      "depth": 9.3,
+      "storeys": 2,
+      "pitch_deg": 32
+    },
+    "inn": {
+      "width": 17,
+      "depth": 12.5,
+      "storeys": 3,
+      "pitch_deg": 27
+    },
+    "church": {
+      "width": 9.5,
+      "depth": 16.5,
+      "storeys": 1,
+      "ground_h": 5.3,
+      "pitch_deg": 45
+    },
+    "shop": {
+      "width": 10.0,
+      "depth": 11.6,
+      "storeys": 2,
+      "pitch_deg": 34
+    },
+    "farm": {
+      "width": 12.8,
+      "depth": 15,
+      "storeys": 2,
+      "pitch_deg": 25
+    },
+    "barn": {
+      "width": 11,
+      "depth": 17,
+      "storeys": 1,
+      "ground_h": 4.0,
+      "pitch_deg": 29
+    },
+    "shed": {
+      "width": 4.8,
+      "depth": 7.6,
+      "storeys": 1,
+      "ground_h": 2.45,
+      "pitch_deg": 20
+    },
+    "workshop": {
+      "width": 8.6,
+      "depth": 10.6,
+      "storeys": 1,
+      "ground_h": 3.25,
+      "pitch_deg": 28
+    },
+    "warehouse": {
+      "width": 37,
+      "depth": 19,
+      "storeys": 1,
+      "ground_h": 6.3,
+      "pitch_deg": 13
+    },
+    "garage": {
+      "width": 15,
+      "depth": 10,
+      "storeys": 1,
+      "ground_h": 4.2,
+      "pitch_deg": 16
+    },
+    "office": {
+      "width": 12,
+      "depth": 8.6,
+      "storeys": 2,
+      "pitch_deg": 18
+    },
+    "shelter": {
+      "width": 3.1,
+      "depth": 2.3,
+      "storeys": 1,
+      "ground_h": 2.35,
+      "pitch_deg": 11
+    }
   },
   "properties": [
-    {"name": "Kirchgasse", "type": "lane", "width": 3.4, "points": [[1629,1000],[1629,985],[1632,964],[1621,950],[1581,948],[1568,969]]},
-    {"name": "Oberhofzufahrt", "type": "lane", "width": 3.1, "points": [[1527.38,994.82],[1527,1001],[1527,972],[1533,949],[1536,932],[1534,915]]},
-    {"name": "Wagnerhofzufahrt", "type": "lane", "width": 3.4, "points": [[1528.44,994.89],[1528,1002],[1529,1031],[1532,1058],[1533,1084]]},
-    {"name": "Bachlerhofzufahrt", "type": "lane", "width": 3.5, "points": [[1657,1003],[1659,1035],[1662,1056],[1663,1084]]},
-    {"name": "Lagerzufahrt", "type": "lane", "width": 7.2, "points": [[2350,1480],[2350,1469],[2349,1454],[2322,1452],[2311,1453]]},
-    {"name": "Forstzufahrt", "surface": "dirt", "type": "lane", "width": 3.2, "points": [[1500.2,1638.2],[1498,1650],[1508,1665],[1503,1680],[1486,1695],[1479,1701]]},
-    {"name": "Riedweg", "surface": "dirt", "type": "lane", "width": 3.3, "points": [[791.15,560.94],[801,576],[823,587],[848,595],[856,613],[856,636]]},
-    {"name": "Schulvorplatz", "type": "yard", "center": [1632,1031], "size": [23,11]},
-    {"name": "Gemeindehof", "type": "yard", "center": [1555,1036], "size": [20,10]},
-    {"name": "Hotelvorfahrt", "type": "yard", "center": [1735,1018], "size": [21,14]},
-    {"name": "Verladeplatz", "type": "yard", "center": [2352,1468], "size": [74,28]},
-    {"name": "Kirchplatz", "type": "yard", "center": [1617,987], "size": [22,13]},
-    {"name": "Oberhof", "type": "field", "center": [1465,906], "size": [106,72]},
-    {"name": "Wagnerhof", "type": "field", "center": [1458,1128], "size": [122,83]},
-    {"name": "Bachlerhof", "type": "field", "center": [1692,1134], "size": [110,76]},
-    {"name": "Obstgarten", "type": "orchard", "center": [1723,918], "size": [62,39]}
+    {
+      "name": "Kirchgasse",
+      "type": "lane",
+      "width": 3.4,
+      "points": [
+        [
+          1029.0,
+          650.0
+        ],
+        [
+          1029.0,
+          635.0
+        ],
+        [
+          1032.0,
+          614.0
+        ],
+        [
+          1021.0,
+          600.0
+        ],
+        [
+          981.0,
+          598.0
+        ],
+        [
+          968.0,
+          619.0
+        ]
+      ]
+    },
+    {
+      "name": "Oberhofzufahrt",
+      "type": "lane",
+      "width": 3.1,
+      "points": [
+        [
+          927.38,
+          644.82
+        ],
+        [
+          927.0,
+          651.0
+        ],
+        [
+          927.0,
+          622.0
+        ],
+        [
+          933.0,
+          599.0
+        ],
+        [
+          936.0,
+          582.0
+        ],
+        [
+          934.0,
+          565.0
+        ]
+      ]
+    },
+    {
+      "name": "Wagnerhofzufahrt",
+      "type": "lane",
+      "width": 3.4,
+      "points": [
+        [
+          928.44,
+          644.89
+        ],
+        [
+          928.0,
+          652.0
+        ],
+        [
+          929.0,
+          681.0
+        ],
+        [
+          932.0,
+          708.0
+        ],
+        [
+          933.0,
+          734.0
+        ]
+      ]
+    },
+    {
+      "name": "Bachlerhofzufahrt",
+      "type": "lane",
+      "width": 3.5,
+      "points": [
+        [
+          1057.0,
+          653.0
+        ],
+        [
+          1059.0,
+          685.0
+        ],
+        [
+          1062.0,
+          706.0
+        ],
+        [
+          1063.0,
+          734.0
+        ]
+      ]
+    },
+    {
+      "name": "Lagerzufahrt",
+      "type": "lane",
+      "width": 7.2,
+      "points": [
+        [
+          1480.0,
+          960.0
+        ],
+        [
+          1480.0,
+          949.0
+        ],
+        [
+          1479.0,
+          934.0
+        ],
+        [
+          1452.0,
+          932.0
+        ],
+        [
+          1441.0,
+          933.0
+        ]
+      ]
+    },
+    {
+      "name": "Forstzufahrt",
+      "surface": "dirt",
+      "type": "lane",
+      "width": 3.2,
+      "points": [
+        [
+          900.2,
+          1048.2
+        ],
+        [
+          898.0,
+          1060.0
+        ],
+        [
+          908.0,
+          1075.0
+        ],
+        [
+          903.0,
+          1090.0
+        ],
+        [
+          886.0,
+          1105.0
+        ],
+        [
+          879.0,
+          1111.0
+        ]
+      ]
+    },
+    {
+      "name": "Riedweg",
+      "surface": "dirt",
+      "type": "lane",
+      "width": 3.3,
+      "points": [
+        [
+          481.15,
+          380.94
+        ],
+        [
+          491.0,
+          396.0
+        ],
+        [
+          513.0,
+          407.0
+        ],
+        [
+          538.0,
+          415.0
+        ],
+        [
+          546.0,
+          433.0
+        ],
+        [
+          546.0,
+          456.0
+        ]
+      ]
+    },
+    {
+      "name": "Schulvorplatz",
+      "type": "yard",
+      "center": [
+        1032.0,
+        681.0
+      ],
+      "size": [
+        23,
+        11
+      ]
+    },
+    {
+      "name": "Gemeindehof",
+      "type": "yard",
+      "center": [
+        955.0,
+        686.0
+      ],
+      "size": [
+        20,
+        10
+      ]
+    },
+    {
+      "name": "Hotelvorfahrt",
+      "type": "yard",
+      "center": [
+        1135.0,
+        668.0
+      ],
+      "size": [
+        21,
+        14
+      ]
+    },
+    {
+      "name": "Verladeplatz",
+      "type": "yard",
+      "center": [
+        1482.0,
+        948.0
+      ],
+      "size": [
+        74,
+        28
+      ]
+    },
+    {
+      "name": "Kirchplatz",
+      "type": "yard",
+      "center": [
+        1017.0,
+        637.0
+      ],
+      "size": [
+        22,
+        13
+      ]
+    },
+    {
+      "name": "Oberhof",
+      "type": "field",
+      "center": [
+        865.0,
+        556.0
+      ],
+      "size": [
+        106,
+        72
+      ]
+    },
+    {
+      "name": "Wagnerhof",
+      "type": "field",
+      "center": [
+        858.0,
+        778.0
+      ],
+      "size": [
+        122,
+        83
+      ]
+    },
+    {
+      "name": "Bachlerhof",
+      "type": "field",
+      "center": [
+        1092.0,
+        784.0
+      ],
+      "size": [
+        110,
+        76
+      ]
+    },
+    {
+      "name": "Obstgarten",
+      "type": "orchard",
+      "center": [
+        1123.0,
+        568.0
+      ],
+      "size": [
+        62,
+        39
+      ]
+    }
   ],
   "meadows": [
-    {"tone": 37, "outline": [[1020,1028],[1200,1013],[1250,1064],[1087,1105],[1038,1088]]},
-    {"tone": 103, "outline": [[1096,1121],[1258,1082],[1295,1137],[1155,1168]]},
-    {"tone": 72, "outline": [[1168,1185],[1310,1148],[1356,1207],[1238,1241]]},
-    {"tone": 45, "outline": [[1260,1045],[1377,1019],[1400,1073],[1294,1096]]},
-    {"tone": 105, "outline": [[1322,1110],[1397,1089],[1447,1113],[1436,1174],[1354,1189]]},
-    {"tone": 57, "outline": [[1393,1178],[1469,1167],[1483,1235],[1410,1263]]},
-    {"tone": 77, "outline": [[1488,1159],[1520,1151],[1548,1222],[1503,1231]]},
-    {"tone": 113, "outline": [[1506,1247],[1555,1232],[1565,1325],[1523,1363]]},
-    {"tone": 76, "outline": [[1381,976],[1418,890],[1461,901],[1450,962]]},
-    {"tone": 38, "outline": [[1391,886],[1430,818],[1470,847],[1459,892]]},
-    {"tone": 88, "outline": [[1445,818],[1482,784],[1511,816],[1488,864]]},
-    {"tone": 52, "outline": [[1480,901],[1510,854],[1541,864],[1532,899]]},
-    {"tone": 64, "outline": [[1639,1129],[1673,1124],[1683,1206],[1656,1229]]},
-    {"tone": 102, "outline": [[1695,1175],[1778,1170],[1786,1244],[1717,1269]]},
-    {"tone": 39, "outline": [[1788,1168],[1854,1151],[1873,1225],[1800,1243]]},
-    {"tone": 75, "outline": [[1830,1042],[1926,1072],[1890,1133],[1810,1106]]},
-    {"tone": 112, "outline": [[1935,1081],[2032,1107],[1997,1169],[1907,1140]]},
-    {"tone": 68, "outline": [[2003,1179],[2042,1114],[2123,1138],[2095,1208]]},
-    {"tone": 55, "outline": [[2010,1249],[2116,1219],[2160,1270],[2062,1310]]},
-    {"tone": 94, "outline": [[2162,1274],[2232,1253],[2265,1310],[2192,1364]]}
+    {
+      "tone": 37,
+      "outline": [
+        [
+          637.5,
+          668.2
+        ],
+        [
+          750.0,
+          658.45
+        ],
+        [
+          781.25,
+          691.6
+        ],
+        [
+          679.38,
+          718.25
+        ],
+        [
+          648.75,
+          707.2
+        ]
+      ]
+    },
+    {
+      "tone": 103,
+      "outline": [
+        [
+          685.0,
+          728.65
+        ],
+        [
+          786.25,
+          703.3
+        ],
+        [
+          809.38,
+          739.05
+        ],
+        [
+          721.88,
+          759.2
+        ]
+      ]
+    },
+    {
+      "tone": 72,
+      "outline": [
+        [
+          730.0,
+          770.25
+        ],
+        [
+          818.75,
+          746.2
+        ],
+        [
+          756.0,
+          857.0
+        ],
+        [
+          773.75,
+          806.65
+        ]
+      ]
+    },
+    {
+      "tone": 45,
+      "outline": [
+        [
+          787.5,
+          679.25
+        ],
+        [
+          777.0,
+          669.0
+        ],
+        [
+          800.0,
+          723.0
+        ],
+        [
+          808.75,
+          712.4
+        ]
+      ]
+    },
+    {
+      "tone": 105,
+      "outline": [
+        [
+          826.25,
+          721.5
+        ],
+        [
+          797.0,
+          739.0
+        ],
+        [
+          847.0,
+          763.0
+        ],
+        [
+          836.0,
+          824.0
+        ],
+        [
+          754.0,
+          839.0
+        ]
+      ]
+    },
+    {
+      "tone": 57,
+      "outline": [
+        [
+          793.0,
+          828.0
+        ],
+        [
+          869.0,
+          817.0
+        ],
+        [
+          883.0,
+          885.0
+        ],
+        [
+          810.0,
+          913.0
+        ]
+      ]
+    },
+    {
+      "tone": 77,
+      "outline": [
+        [
+          888.0,
+          809.0
+        ],
+        [
+          920.0,
+          801.0
+        ],
+        [
+          948.0,
+          872.0
+        ],
+        [
+          903.0,
+          881.0
+        ]
+      ]
+    },
+    {
+      "tone": 113,
+      "outline": [
+        [
+          906.0,
+          897.0
+        ],
+        [
+          955.0,
+          882.0
+        ],
+        [
+          978.12,
+          861.25
+        ],
+        [
+          951.88,
+          885.95
+        ]
+      ]
+    },
+    {
+      "tone": 76,
+      "outline": [
+        [
+          781.0,
+          626.0
+        ],
+        [
+          818.0,
+          540.0
+        ],
+        [
+          861.0,
+          551.0
+        ],
+        [
+          850.0,
+          612.0
+        ]
+      ]
+    },
+    {
+      "tone": 38,
+      "outline": [
+        [
+          791.0,
+          536.0
+        ],
+        [
+          830.0,
+          468.0
+        ],
+        [
+          870.0,
+          497.0
+        ],
+        [
+          859.0,
+          542.0
+        ]
+      ]
+    },
+    {
+      "tone": 88,
+      "outline": [
+        [
+          845.0,
+          468.0
+        ],
+        [
+          882.0,
+          434.0
+        ],
+        [
+          911.0,
+          466.0
+        ],
+        [
+          888.0,
+          514.0
+        ]
+      ]
+    },
+    {
+      "tone": 52,
+      "outline": [
+        [
+          880.0,
+          551.0
+        ],
+        [
+          910.0,
+          504.0
+        ],
+        [
+          941.0,
+          514.0
+        ],
+        [
+          932.0,
+          549.0
+        ]
+      ]
+    },
+    {
+      "tone": 64,
+      "outline": [
+        [
+          1039.0,
+          779.0
+        ],
+        [
+          1073.0,
+          774.0
+        ],
+        [
+          1083.0,
+          856.0
+        ],
+        [
+          1056.0,
+          879.0
+        ]
+      ]
+    },
+    {
+      "tone": 102,
+      "outline": [
+        [
+          1095.0,
+          825.0
+        ],
+        [
+          1178.0,
+          820.0
+        ],
+        [
+          1186.0,
+          894.0
+        ],
+        [
+          1117.0,
+          919.0
+        ]
+      ]
+    },
+    {
+      "tone": 39,
+      "outline": [
+        [
+          1188.0,
+          818.0
+        ],
+        [
+          1254.0,
+          801.0
+        ],
+        [
+          1273.0,
+          875.0
+        ],
+        [
+          1200.0,
+          893.0
+        ]
+      ]
+    },
+    {
+      "tone": 75,
+      "outline": [
+        [
+          1230.0,
+          692.0
+        ],
+        [
+          1203.75,
+          696.8
+        ],
+        [
+          1290.0,
+          783.0
+        ],
+        [
+          1210.0,
+          756.0
+        ]
+      ]
+    },
+    {
+      "tone": 112,
+      "outline": [
+        [
+          1209.38,
+          702.65
+        ],
+        [
+          1270.0,
+          719.55
+        ],
+        [
+          1248.12,
+          759.85
+        ],
+        [
+          1191.88,
+          741.0
+        ]
+      ]
+    },
+    {
+      "tone": 68,
+      "outline": [
+        [
+          1251.88,
+          766.35
+        ],
+        [
+          1276.25,
+          724.1
+        ],
+        [
+          1326.88,
+          739.7
+        ],
+        [
+          1309.38,
+          785.2
+        ]
+      ]
+    },
+    {
+      "tone": 55,
+      "outline": [
+        [
+          1256.25,
+          811.85
+        ],
+        [
+          1322.5,
+          792.35
+        ],
+        [
+          1350.0,
+          825.5
+        ],
+        [
+          1288.75,
+          851.5
+        ]
+      ]
+    },
+    {
+      "tone": 94,
+      "outline": [
+        [
+          1351.25,
+          828.1
+        ],
+        [
+          1395.0,
+          814.45
+        ],
+        [
+          1415.62,
+          851.5
+        ],
+        [
+          1322.0,
+          844.0
+        ]
+      ]
+    }
   ],
   "props": [
-    ["logs", 1506, 1656, 28], ["logs", 1502, 1651, 28], ["logs", 1498, 1646, 28],
-    ["logs", 2336, 1459, 7], ["logs", 2342, 1459, 7], ["logs", 2348, 1459, 7],
-    ["pallets", 2373, 1451, 90], ["pallets", 2377, 1450, 90],
-    ["pallets", 2407, 1473, -95], ["pallets", 2408, 1478, -95],
-    ["bench", 1604, 984, 0], ["bench", 1625, 985, 0], ["bench", 1566, 988, 0],
-    ["woodpile", 1547, 917, 15], ["woodpile", 1513, 1081, 174], ["woodpile", 1670, 1080, 192],
-    ["fountain", 1615, 986, 0],
-    ["hatchback", 1579, 971, 92], ["hatchback", 1603, 1031, 21], ["hatchback", 2399, 1510, 172],
-    ["ladder", 1515, 1086, -8], ["ladder", 1541, 919, 15],
-    ["lightpole", 2322, 1459, 0], ["lightpole", 2353, 1454, 0], ["lightpole", 2393, 1483, 0],
-    ["fence", 1561, 955, -9], ["fence", 1557, 956, -9], ["fence", 1553, 957, -9],
-    ["fence", 1620, 957, -10], ["fence", 1624, 956, -10], ["fence", 1628, 955, -10],
-    ["fence", 1502, 1101, 2], ["fence", 1498, 1101, 2], ["fence", 1494, 1101, 2],
-    ["fence", 1656, 1096, 8], ["fence", 1652, 1096, 8], ["fence", 1648, 1097, 8],
-    ["rainbarrel", 1581, 960, 4], ["rainbarrel", 1490, 1664, 62], ["rainbarrel", 1699, 1079, 5],
-    ["planter", 1568, 968, 4], ["planter", 1580, 968, 4], ["planter", 1637, 956, 5],
-    ["gardenbed", 1550, 914, 15], ["gardenbed", 1553, 915, 15], ["gardenbed", 1499, 1082, -8],
-    ["washline", 1698, 1031, -6], ["washline", 1648, 954, 77],
-    ["noticeboard", 1648, 993, -5], ["noticeboard", 2388, 1517, -15],
-    ["stonewall", 1609, 965, -6], ["stonewall", 1613, 964, -8],
-    ["stonewall", 1535, 920, 88], ["stonewall", 1534, 916, 96],
-    ["cutstump", 1482, 1705, 33], ["cutstump", 1490, 1709, 9], ["cutstump", 1468, 1696, 103],
-    ["cutstump", 1453, 1788, 80], ["cutstump", 1475, 1797, 14],
-    ["barrels", 2378, 1456, 24], ["barrels", 2405, 1487, -8]
+    [
+      "logs",
+      906.0,
+      1066.0,
+      28
+    ],
+    [
+      "logs",
+      902.0,
+      1061.0,
+      28
+    ],
+    [
+      "logs",
+      898.0,
+      1056.0,
+      28
+    ],
+    [
+      "logs",
+      1466.0,
+      939.0,
+      7
+    ],
+    [
+      "logs",
+      1472.0,
+      939.0,
+      7
+    ],
+    [
+      "logs",
+      1478.0,
+      939.0,
+      7
+    ],
+    [
+      "pallets",
+      1503.0,
+      931.0,
+      90
+    ],
+    [
+      "pallets",
+      1507.0,
+      930.0,
+      90
+    ],
+    [
+      "pallets",
+      1537.0,
+      953.0,
+      -95
+    ],
+    [
+      "pallets",
+      1538.0,
+      958.0,
+      -95
+    ],
+    [
+      "bench",
+      1004.0,
+      634.0,
+      0
+    ],
+    [
+      "bench",
+      1025.0,
+      635.0,
+      0
+    ],
+    [
+      "bench",
+      966.0,
+      638.0,
+      0
+    ],
+    [
+      "woodpile",
+      947.0,
+      567.0,
+      15
+    ],
+    [
+      "woodpile",
+      913.0,
+      731.0,
+      174
+    ],
+    [
+      "woodpile",
+      1070.0,
+      730.0,
+      192
+    ],
+    [
+      "fountain",
+      1015.0,
+      636.0,
+      0
+    ],
+    [
+      "hatchback",
+      979.0,
+      621.0,
+      92
+    ],
+    [
+      "hatchback",
+      1003.0,
+      681.0,
+      21
+    ],
+    [
+      "hatchback",
+      1529.0,
+      990.0,
+      172
+    ],
+    [
+      "ladder",
+      915.0,
+      736.0,
+      -8
+    ],
+    [
+      "ladder",
+      941.0,
+      569.0,
+      15
+    ],
+    [
+      "lightpole",
+      1452.0,
+      939.0,
+      0
+    ],
+    [
+      "lightpole",
+      1483.0,
+      934.0,
+      0
+    ],
+    [
+      "lightpole",
+      1523.0,
+      963.0,
+      0
+    ],
+    [
+      "fence",
+      961.0,
+      605.0,
+      -9
+    ],
+    [
+      "fence",
+      957.0,
+      606.0,
+      -9
+    ],
+    [
+      "fence",
+      953.0,
+      607.0,
+      -9
+    ],
+    [
+      "fence",
+      1020.0,
+      607.0,
+      -10
+    ],
+    [
+      "fence",
+      1024.0,
+      606.0,
+      -10
+    ],
+    [
+      "fence",
+      1028.0,
+      605.0,
+      -10
+    ],
+    [
+      "fence",
+      902.0,
+      751.0,
+      2
+    ],
+    [
+      "fence",
+      898.0,
+      751.0,
+      2
+    ],
+    [
+      "fence",
+      894.0,
+      751.0,
+      2
+    ],
+    [
+      "fence",
+      1056.0,
+      746.0,
+      8
+    ],
+    [
+      "fence",
+      1052.0,
+      746.0,
+      8
+    ],
+    [
+      "fence",
+      1048.0,
+      747.0,
+      8
+    ],
+    [
+      "rainbarrel",
+      981.0,
+      610.0,
+      4
+    ],
+    [
+      "rainbarrel",
+      890.0,
+      1074.0,
+      62
+    ],
+    [
+      "rainbarrel",
+      1099.0,
+      729.0,
+      5
+    ],
+    [
+      "planter",
+      968.0,
+      618.0,
+      4
+    ],
+    [
+      "planter",
+      980.0,
+      618.0,
+      4
+    ],
+    [
+      "planter",
+      1037.0,
+      606.0,
+      5
+    ],
+    [
+      "gardenbed",
+      950.0,
+      564.0,
+      15
+    ],
+    [
+      "gardenbed",
+      953.0,
+      565.0,
+      15
+    ],
+    [
+      "gardenbed",
+      899.0,
+      732.0,
+      -8
+    ],
+    [
+      "washline",
+      1098.0,
+      681.0,
+      -6
+    ],
+    [
+      "washline",
+      1048.0,
+      604.0,
+      77
+    ],
+    [
+      "noticeboard",
+      1048.0,
+      643.0,
+      -5
+    ],
+    [
+      "noticeboard",
+      1518.0,
+      997.0,
+      -15
+    ],
+    [
+      "stonewall",
+      1009.0,
+      615.0,
+      -6
+    ],
+    [
+      "stonewall",
+      1013.0,
+      614.0,
+      -8
+    ],
+    [
+      "stonewall",
+      935.0,
+      570.0,
+      88
+    ],
+    [
+      "stonewall",
+      934.0,
+      566.0,
+      96
+    ],
+    [
+      "cutstump",
+      882.0,
+      1115.0,
+      33
+    ],
+    [
+      "cutstump",
+      890.0,
+      1119.0,
+      9
+    ],
+    [
+      "cutstump",
+      868.0,
+      1106.0,
+      103
+    ],
+    [
+      "cutstump",
+      853.0,
+      1198.0,
+      80
+    ],
+    [
+      "cutstump",
+      875.0,
+      1207.0,
+      14
+    ],
+    [
+      "barrels",
+      1508.0,
+      936.0,
+      24
+    ],
+    [
+      "barrels",
+      1535.0,
+      967.0,
+      -8
+    ]
   ]
 }

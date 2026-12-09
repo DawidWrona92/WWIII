@@ -226,8 +226,9 @@ def render_report(bake, out, baseline):
             old_and_new.paste(compare,(i*topo.width,0))
         draw_sheet(old_and_new, "Sieć dróg przed i po", "Poprzednia sieć po lewej. Obecna po prawej.",
                    "Złoto • lokalne łączniki").save(out/"14-siec-przed-i-po.png")
+    dims = world["map"]["dimensions"]
     for key,(title,note,image) in diagram.items():
-        draw_sheet(image,title,"WALDPASS   /   obszar gry 3200 × 2000 m   /   próbka 8 m",note).save(out/(key+".png"))
+        draw_sheet(image,title,f"WALDPASS   /   obszar gry {dims['widthM']} × {dims['heightM']} m   /   próbka {CELL_M} m",note).save(out/(key+".png"))
     return {"areas":160,"routes":len(world["routes"]),"new_routes":sum("via" in route for route in world["routes"]),
             "site_count":len(world["map"]["sites"]),"tactical_props":len(world["tactical"]["props"]),
             "surfaces":len(world["surfaceCatalog"])}

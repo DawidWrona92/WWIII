@@ -16,7 +16,7 @@ uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic
 uniform sampler2D gravel_normal : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D meadow_roughness : filter_linear_mipmap_anisotropic;
 uniform sampler2D asphalt_roughness : filter_linear_mipmap_anisotropic;
-uniform vec2 extent = vec2(3200.0, 2000.0);
+uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform bool neutral = false;
 uniform bool surroundings_enabled = false;
 uniform vec4 outer_segments[64];
@@ -68,7 +68,7 @@ void fragment() {
 	float road_out = 0.0;
 	float road_shoulder = 0.0;
 	float river_out = 0.0;
-	if (surroundings_enabled && (xz.x < 201.0 || xz.x > extent.x - 201.0) && xz.y > 795.0 && xz.y < 1290.0 && exterior < 1600.0) {
+	if (surroundings_enabled && (xz.x < 140.0 || xz.x > extent.x - 140.0) && xz.y > 460.0 && xz.y < 920.0 && exterior < 1600.0) {
 		bool east = xz.x > extent.x * 0.5;
 		float road_gap = outer_path(xz, east ? 16 : 0);
 		float connect = 1.0;

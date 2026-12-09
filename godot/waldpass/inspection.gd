@@ -122,10 +122,10 @@ static func capture_tour(scene: Node3D, output: String, focus_only: bool, select
 				"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + EYE_M * 0.67, spot[5])})
 
 	for spot in [
-		["plac", "Plac przy kościele", 1611, 1004, 1617, 971],
-		["las", "Wnętrze lasu", 1470, 1786, 1440, 1790],
-		["grzbiet", "Przejście na grani", 1597, 296, 1460, 511],
-		["wschod", "Dojazd do magazynu", 2337, 1476, 2374, 1438]
+		["plac", "Plac przy kościele", 1011, 654, 1017, 621],
+		["las", "Wnętrze lasu", 870, 1196, 840, 1200],
+		["grzbiet", "Przejście na grani", 997, 196, 860, 411],
+		["wschod", "Dojazd do magazynu", 1467, 956, 1504, 918]
 	]:
 		checkpoints.append({"file": spot[0], "name": spot[1], "x": spot[2], "z": spot[3],
 			"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + EYE_M, spot[5])})

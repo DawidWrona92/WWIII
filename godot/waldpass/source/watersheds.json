@@ -1,16 +1,187 @@
 {
   "streams": [
-    {"name": "Riedbach", "widthM": 4.8, "points": [[640,419],[621,470],[595,526],[538,583],[507,627],[476,680],[436,736],[398,773],[349,793],[298,808],[240,818],[162,830],[103,836],[48,843],[0,848]]},
-    {"name": "Kalter Graben", "widthM": 3.8, "points": [[3145,682],[3130,756],[3154,822],[3135,878],[3120,915],[3138,946],[3167,969],[3200,984]]},
-    {"name": "Forstrinne", "widthM": 2.8, "into": "Waldweiher", "points": [[1320,1826],[1345,1818],[1360,1802],[1382,1805],[1415,1798],[1440,1790]]}
+    {
+      "name": "Riedbach",
+      "widthM": 4.8,
+      "points": [
+        [
+          395,
+          250
+        ],
+        [
+          378,
+          305
+        ],
+        [
+          352,
+          360
+        ],
+        [
+          318,
+          415
+        ],
+        [
+          282,
+          465
+        ],
+        [
+          238,
+          505
+        ],
+        [
+          186,
+          535
+        ],
+        [
+          125,
+          558
+        ],
+        [
+          62,
+          574
+        ],
+        [
+          0,
+          586
+        ]
+      ]
+    },
+    {
+      "name": "Kalter Graben",
+      "widthM": 3.8,
+      "points": [
+        [
+          1948,
+          420
+        ],
+        [
+          1938,
+          475
+        ],
+        [
+          1952,
+          520
+        ],
+        [
+          1938,
+          560
+        ],
+        [
+          1954,
+          592
+        ],
+        [
+          1978,
+          616
+        ],
+        [
+          2000,
+          632
+        ]
+      ]
+    },
+    {
+      "name": "Forstrinne",
+      "widthM": 2.8,
+      "into": "Waldweiher",
+      "points": [
+        [
+          720,
+          1236
+        ],
+        [
+          745,
+          1228
+        ],
+        [
+          760,
+          1212
+        ],
+        [
+          782,
+          1215
+        ],
+        [
+          815,
+          1208
+        ],
+        [
+          840,
+          1200
+        ]
+      ]
+    }
   ],
   "pools": [
-    {"name": "Waldweiher", "center": [1440,1790], "radius": [16,9], "rotation": 32, "depthM": 0.62, "phase": 0.7},
-    {"name": "Regenmulde", "center": [3073,1284], "radius": [23,12], "rotation": -20, "depthM": 0.42, "phase": 2.1},
-    {"name": "Feuchte Wiese", "center": [1480,1144], "radius": [10,6], "rotation": 18, "depthM": 0.13, "phase": 3.1}
+    {
+      "name": "Waldweiher",
+      "center": [
+        840,
+        1200
+      ],
+      "radius": [
+        16,
+        9
+      ],
+      "rotation": 32,
+      "depthM": 0.62,
+      "phase": 0.7
+    },
+    {
+      "name": "Regenmulde",
+      "center": [
+        1890,
+        845
+      ],
+      "radius": [
+        20,
+        11
+      ],
+      "rotation": -20,
+      "depthM": 0.42,
+      "phase": 2.1
+    },
+    {
+      "name": "Feuchte Wiese",
+      "center": [
+        880,
+        794
+      ],
+      "radius": [
+        10,
+        6
+      ],
+      "rotation": 18,
+      "depthM": 0.13,
+      "phase": 3.1
+    }
   ],
   "rockBands": [
-    {"name": "Kalkrippe unter der Scharte", "from": [1455,412], "to": [1516,371], "axes": 7, "yaw": 53},
-    {"name": "Falkenleiten Schuttfuß", "from": [2068,332], "to": [2140,367], "axes": 9, "yaw": -71}
+    {
+      "name": "Kalkrippe unter der Scharte",
+      "from": [
+        855,
+        312
+      ],
+      "to": [
+        916,
+        271
+      ],
+      "axes": 7,
+      "yaw": 53
+    },
+    {
+      "name": "Falkenleiten Schuttfuß",
+      "from": [
+        1320,
+        220
+      ],
+      "to": [
+        1392,
+        255
+      ],
+      "axes": 9,
+      "yaw": -71
+    }
   ]
 }

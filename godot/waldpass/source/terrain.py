@@ -25,52 +25,83 @@ def grid(contract, cell):
                        np.arange(0, size["heightM"] + cell, cell))
 
 
+def _hash2(ix, iz):
+    h = (ix.astype(np.int64) * 374761393 + iz.astype(np.int64) * 668265263) ^ 198509
+    h = (h ^ (h >> 13)) * 1274126177
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+
+
+def _value_noise(x, z):
+    ix = np.floor(x).astype(np.int64)
+    iz = np.floor(z).astype(np.int64)
+    fx = x - ix
+    fz = z - iz
+    ux = fx * fx * (3.0 - 2.0 * fx)
+    uz = fz * fz * (3.0 - 2.0 * fz)
+    a = _hash2(ix, iz)
+    b = _hash2(ix + 1, iz)
+    c = _hash2(ix, iz + 1)
+    d = _hash2(ix + 1, iz + 1)
+    return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz
+
+
+def _fbm(x, z, octaves=4):
+    total = np.zeros_like(x, dtype=float)
+    amp = 0.5
+    freq = 1.0
+    norm = 0.0
+    for _ in range(octaves):
+        total += amp * (_value_noise(x * freq, z * freq) * 2.0 - 1.0)
+        norm += amp
+        amp *= 0.5
+        freq *= 2.03
+    return total / norm
+
+
 def relief(x, z):
-    # The east–west saddle drains to both borders. The north is a connected limestone
-    # massif, with angled ribs and erosion gullies running down towards the road.
-    saddle = 612 + 154 * np.exp(-((x - 1540) / 850) ** 2)
-    spine = 230 + 48 * np.sin(x / 430) - 30 * np.cos(x / 210)
-    north = (243 + 52 * np.sin(x / 720)) * np.exp(-((z - spine) / 396) ** 2)
-    south = 47 * np.exp(-((z - 1820 - 85 * np.sin(x / 370)) / 333) ** 2)
-    shoulder = 46 * np.exp(-((x - 710) / 400) ** 2 - ((z - 1660) / 365) ** 2)
-    apron = -66 * np.exp(-((x - 1690) / 580) ** 2 - ((z - 1500) / 440) ** 2)
-    # Asymmetric catchments. Each headcut bends and tapers independently as its
-    # drainage disperses at the foot of the scarp. Two gullies branch upstream.
+    # East-west alpine pass (2000 x 1300 m) draining to both borders, framed by a
+    # limestone massif to the north and forested foothills to the south.
+    saddle = 612.0 + 150.0 * np.exp(-((x - 980.0) / 560.0) ** 2)
+    spine = 148.0 + 30.0 * np.sin(x / 280.0) - 18.0 * np.cos(x / 145.0)
+    north = (232.0 + 44.0 * np.sin(x / 460.0)) * np.exp(-((z - spine) / 265.0) ** 2)
+    south = 46.0 * np.exp(-((z - 1185.0 - 52.0 * np.sin(x / 255.0)) / 245.0) ** 2)
+    shoulder = 32.0 * np.exp(-((x - 440.0) / 280.0) ** 2 - ((z - 1060.0) / 260.0) ** 2)
+    apron = -42.0 * np.exp(-((x - 1060.0) / 380.0) ** 2 - ((z - 980.0) / 300.0) ** 2)
+    # Asymmetric karst gullies running down from the northern scarp into the valley.
     gullies = np.zeros(x.shape)
     for begin, end, head, mouth, width, deep, bend in (
-        (320, 715, 285, 425, 49, 25, -31),
-        (189, 698, 710, 836, 35, 41, 58),
-        (370, 695, 1130, 1000, 62, 33, -29),
-        (235, 795, 1320, 1510, 47, 48, 82),
-        (390, 769, 1740, 1519, 29, 22, 38),
-        (150, 742, 1960, 2034, 55, 39, -113),
-        (280, 620, 2330, 2390, 72, 26, 44),
-        (304, 845, 2720, 2570, 47, 42, -55),
-        (195, 608, 2948, 3085, 58, 24, 21),
+        (190, 460, 210, 290, 38, 22, -22),
+        (125, 450, 455, 535, 30, 32, 36),
+        (220, 455, 710, 640, 44, 26, -20),
+        (150, 505, 830, 945, 38, 36, 48),
+        (235, 495, 1110, 975, 26, 18, 24),
+        (110, 480, 1255, 1295, 42, 31, -64),
+        (185, 440, 1660, 1590, 40, 28, -32),
     ):
         t = np.clip((z - begin) / (end - begin), 0, 1)
         channel = head + (mouth - head) * t + bend * np.sin(np.pi * t)
         envelope = smoothstep(t / 0.30) * (1 - smoothstep((t - 0.44) / 0.56))
-        reach = width * (0.53 + 0.78 * t)
+        reach = width * (0.55 + 0.78 * t)
         gullies -= deep * envelope * np.exp(-((x - channel) / reach) ** 2)
-    bedding = 9 * np.sin((z + 0.18 * x + 24 * np.sin(x / 198)) / 22) * np.exp(-((z - spine) / 149) ** 2)
-    gravel_fans = 13 * np.exp(-((z - 703 - 48 * np.cos(x / 198)) / 128) ** 2) * np.sin(x / 128 + z / 193) ** 2
-    grain = 3.2 * np.sin(x / 39 + z / 48) * np.sin(z / 25 - x / 98)
-    return saddle + north + south + shoulder + apron + gullies + bedding + grain + gravel_fans
-
+    # Multi-octave fBM natural relief + ridged karst strata (no regular sin*sin waffle).
+    karst = 11.0 * (1.0 - np.abs(_fbm(x / 115.0 + 0.14 * z / 115.0, z / 85.0, 3))) * np.exp(-((z - spine) / 170.0) ** 2)
+    undulation = 16.0 * _fbm(x / 210.0, z / 210.0, 4) + 3.2 * _fbm(x / 52.0, z / 52.0, 3)
+    return saddle + north + south + shoulder + apron + gullies + karst + undulation
 
 
 def base_ground(x, z, contract):
     heights = relief(x, z)
     village = next(site for site in contract["sites"] if site["id"] == "wp-pass-village")
-    bench = np.hypot((x - village["x"]) / 218, (z - village["y"]) / 174)
-    terrace = village["elevationM"] + np.clip((x - village["x"]) * 0.006, -2.0, 2.0)
-    # A valley bench with enough space for parcels on both sides of the street.
-    heights += (terrace - heights) * (1 - smoothstep((bench - 0.78) / 1.15))
+    bench = np.hypot((x - village["x"]) / 195, (z - village["y"]) / 145)
+    terrace = village["elevationM"] + np.clip((x - village["x"]) * 0.005, -1.8, 1.8)
+    # Gentle valley bench with room for parcels on both sides of Passstraße.
+    heights += (terrace - heights) * (1 - smoothstep((bench - 0.76) / 1.05))
     for site in contract["sites"]:
         d = np.hypot(x - site["x"], z - site["y"])
-        level_radius = 6 if site.get("local") else (25 if site["id"] == "wp-north-ridge" else (42 if site["landingEligible"] else 23))
-        influence = 1 - smoothstep((d - level_radius) / (site["radiusM"] * 0.82))
+        # Flat 28 m pad covers +/-18 m helicopter LZ corners (25.46 m diagonal); 12 m minimum ensures 2x2 grid exactness.
+        level_radius = 12 if site.get("local") else (28 if site["landingEligible"] else 14)
+        blend_span = max(site["radiusM"] * 1.45, 95.0) if not site.get("local") else 42.0
+        influence = 1 - smoothstep((d - level_radius) / blend_span)
         heights += (site["elevationM"] - heights) * influence
     return heights
 
@@ -80,19 +111,19 @@ def align_profile(points, chainage, a, b, edge, contract):
     target = np.convolve(np.pad(natural, 5, mode="edge"), np.hanning(11) / 5, mode="valid")
     # Keep a nearly level forecourt at the village and level runouts at the
     # other gameplay anchors. Fit the intervening profile to the terrain.
-    run_a = 17 if a.get("local") else 133 if a["id"] == "wp-pass-village" else 26
-    run_b = 17 if b.get("local") else 133 if b["id"] == "wp-pass-village" else 26
+    run_a = 12 if a.get("local") else 88 if a["id"] == "wp-pass-village" else 22
+    run_b = 12 if b.get("local") else 88 if b["id"] == "wp-pass-village" else 22
     # Short field connections still need a variable grade between the flat ends.
-    if run_a + run_b > chainage[-1] * 0.75:
-        factor = chainage[-1] * 0.75 / (run_a + run_b)
+    if run_a + run_b > chainage[-1] * 0.60:
+        factor = chainage[-1] * 0.60 / (run_a + run_b)
         run_a *= factor
         run_b *= factor
     start, finish = a["elevationM"], b["elevationM"]
     length = chainage[-1]
     travel = np.clip(chainage - run_a, 0, length - run_a - run_b)
     remaining = length - run_a - run_b - travel
-    grade = 0.21 if edge["vehiclePassable"] else 0.52
-    grade = max(grade, abs(start - finish) / (length - run_a - run_b) * 1.08)
+    grade = 0.19 if edge["vehiclePassable"] else 0.45
+    grade = max(grade, abs(start - finish) / max(1.0, length - run_a - run_b) * 1.08)
     lower = np.maximum(start - travel * grade, finish - remaining * grade)
     upper = np.minimum(start + travel * grade, finish + remaining * grade)
     axis = np.clip(target, lower, upper)
@@ -112,7 +143,7 @@ def approach_junction(points, reverse):
     """Blend a side road into a transverse approach to the through street."""
     path = points[::-1].copy() if reverse else points.copy()
     chainage = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
-    join = int(np.searchsorted(chainage, 121))
+    join = int(np.searchsorted(chainage, 95))
     start, end = path[0], path[join]
     separation = chainage[join]
     bearing = np.sign(end[1] - start[1])
@@ -184,58 +215,67 @@ def grade_terrain(contract, layout, routes):
     x, z = grid(contract, layout["cellM"])
     heights = base_ground(x, z, contract)
 
-    nearest = np.full(x.shape, np.inf)
     road_mask = np.zeros(x.shape)
-    route_height = np.zeros(x.shape)
     verge_weight = np.zeros(x.shape)
     verge_mass = np.zeros(x.shape)
     verge_delta = np.zeros(x.shape)
+    core_mass = np.zeros(x.shape)
+    core_height = np.zeros(x.shape)
+    core_weight = np.zeros(x.shape)
     for route in routes:
         width, shoulder = route["widthM"], route["gradeShoulderM"]
-        reach = 265.0 if route["vehiclePassable"] else 215.0
-        if "via" in route:
-            reach *= 0.58
+        # Footpaths (offroad) follow natural relief instead of carving competing cuts next to roads.
+        if route["surface"] == "offroad":
+            distance, _ = distance_field(x, z, route["points"], 30.0)
+            road_mask = np.maximum(road_mask, 1 - smoothstep((distance - width / 2) / 10))
+            continue
+        reach = 240.0 if route["vehiclePassable"] else 180.0
         distance, elevation = distance_field(x, z, route["points"], reach)
         available = np.maximum(0, distance - width * 0.6 - layout["cellM"])
-        cross_grade = 0.26 if route["vehiclePassable"] else 0.43
-        tolerance = cross_grade * available + 0.0015 * available ** 2
-        # Apply the same envelope to cuts and fills. A road hugging a hillside
-        # can have an upslope cut and downslope fill at the same chainage.
+        cross_grade = 0.16 if route["vehiclePassable"] else 0.36
+        tolerance = cross_grade * available + 0.0008 * available ** 2
         target = np.clip(heights, elevation - tolerance, elevation + tolerance)
-        weight = 1 - smoothstep((distance - reach * 0.32) / (reach * 0.68))
-        mass = weight / (1 + (distance / 24) ** 4)
+        weight = 1 - smoothstep((distance - reach * 0.35) / (reach * 0.65))
+        mass = weight / (1 + (distance / 22) ** 4)
         verge_mass += mass
         verge_delta += (target - heights) * mass
         verge_weight = np.maximum(verge_weight, weight)
-        normalized = available / shoulder
-        closer = normalized < nearest
-        nearest[closer] = normalized[closer]
-        route_height[closer] = elevation[closer]
+        # Smooth weighted blend for road cores prevents discontinuous cliffs where routes converge.
+        cw = 1 - smoothstep((available / shoulder) * 4.0)
+        cm = cw / (1 + (distance / 6.0) ** 4)
+        core_mass += cm
+        core_height += elevation * cm
+        core_weight = np.maximum(core_weight, cw)
         road_mask = np.maximum(road_mask, 1 - smoothstep((distance - width / 2) / 13))
     protection = np.ones(x.shape)
     for site in contract["sites"]:
-        radius = 30 if site["landingEligible"] else 9
+        radius = 28 if site["landingEligible"] else 10
         distance = np.hypot(x - site["x"], z - site["y"])
-        protection *= smoothstep((distance - radius) / 18)
+        protection *= smoothstep((distance - radius) / 14)
     heights += verge_delta / np.maximum(verge_mass, 1e-8) * verge_weight * protection
-    # Keep the running surface distinct from the gradual side grading.
-    core = 1 - smoothstep(nearest * 4.0)
-    heights += core * (route_height - heights)
+    blended_core = core_height / np.maximum(core_mass, 1e-8)
+    heights += core_weight * (blended_core - heights) * protection
+    # Re-anchor exact site elevation on the immediate 2x2 cell so contract heights stay exact.
+    for site in contract["sites"]:
+        d = np.hypot(x - site["x"], z - site["y"])
+        pin = 1 - smoothstep((d - 6.0) / 8.0)
+        heights += (site["elevationM"] - heights) * pin
     return heights, road_mask
 
 
 def forest_cover(x, z, layout):
     cover = np.zeros(np.shape(x))
+    warp = 0.24 * _fbm(x / 72.0, z / 72.0, 3) + 0.08 * _fbm(x / 24.0, z / 24.0, 2)
     for stand in layout["forestStands"]:
         angle = np.radians(stand["rotation"])
         u, v = x - stand["center"][0], z - stand["center"][1]
         a = (u * np.cos(angle) - v * np.sin(angle)) / stand["radius"][0]
         b = (u * np.sin(angle) + v * np.cos(angle)) / stand["radius"][1]
-        edge = np.hypot(a, b) + 0.10 * np.sin(x / 45 + z / 68) * np.cos(z / 51)
-        cover = np.maximum(cover, stand["density"] * (1 - smoothstep((edge - 0.67) / 0.42)))
-    for clearing in layout["clearings"]:
-        d = np.hypot(x - clearing["center"][0], z - clearing["center"][1])
-        cover *= smoothstep((d - clearing["radius"]) / 22)
+        edge = np.hypot(a, b) + warp
+        cover = np.maximum(cover, stand["density"] * (1 - smoothstep((edge - 0.64) / 0.40)))
+    for clearing in layout.get("clearings", []):
+        d = np.hypot(x - clearing["center"][0], z - clearing["center"][1]) / max(clearing["radius"], 1.0)
+        cover *= smoothstep((d + warp * 0.6 - 0.85) / 0.45)
     return cover
 
 

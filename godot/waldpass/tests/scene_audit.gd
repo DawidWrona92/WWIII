@@ -82,7 +82,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 				if not _vertical_ray(space, access_point, 2).is_empty():
 					checks.errors.append("Approach blocked at " + building.name)
 
-	var area := Vector3(1616, scene.terrain.height_at(1616, 972) + 2.0, 970)
+	var area := Vector3(1016, scene.terrain.height_at(1016, 622) + 2.0, 620)
 	var obstacle_ray := space.intersect_ray(PhysicsRayQueryParameters3D.create(
 		area + Vector3(-23, 0, 0), area + Vector3(24, 0, 0), 2))
 	checks["villageBuildingBlocksRay"] = not obstacle_ray.is_empty()
@@ -98,7 +98,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 		var mesh_route: Dictionary = scene.manifest.routes[0]
 		var mid: Array = mesh_route.points[mesh_route.points.size() / 2]
 		var road_sample: Dictionary = land.ground_at(mid[0], mid[2])
-		var pond: Dictionary = land.ground_at(1440.0, 1790.0)
+		var pond: Dictionary = land.ground_at(840.0, 1200.0)
 		var physical: Dictionary = land.obstruction(space, area + Vector3(-23, 0, 0), area + Vector3(24, 0, 0))
 		var soft := false
 		for row: Array in scene.manifest.props:
@@ -183,7 +183,9 @@ static func run(scene: Node3D, report_path: String) -> void:
 	if is_instance_valid(scene.surroundings):
 		var surroundings: Node3D = scene.surroundings
 		var exterior_colliders := 0
-		for point in [Vector2(-12,1003), Vector2(3212,1004), Vector2(1600,-12), Vector2(1600,2012)]:
+		var w: float = scene.terrain.width
+		var l: float = scene.terrain.length
+		for point in [Vector2(-12, l * 0.5), Vector2(w + 12, l * 0.5), Vector2(w * 0.5, -12), Vector2(w * 0.5, l + 12)]:
 			var hit := _vertical_ray(space, Vector3(point.x,surroundings.elevation(point),point.y), 3)
 			if not hit.is_empty():
 				exterior_colliders += 1

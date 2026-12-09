@@ -47,7 +47,7 @@ var overlay: Node3D
 var overlay_labels: Dictionary
 var assets: Dictionary
 var chunks: Dictionary
-var focus := Vector3(1600, 780, 1000)
+var focus := Vector3(1000, 780, 650)
 var distance := 770.0
 var heading := 0.21
 var pitch := 0.92
@@ -734,7 +734,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				var entry: Vector3 = focus
 				var ray := PhysicsRayQueryParameters3D.create(entry + Vector3.UP * 30, entry - Vector3.UP * 30, 2)
 				if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-					entry = Vector3(1611, terrain.height_at(1611, 1004), 1004)
+					entry = Vector3(1011, terrain.height_at(1011, 654), 654)
 				inspector.enter(camera, terrain, Vector2(entry.x, entry.z), heading)
 				if ground_material != null:
 					ground_material.set_shader_parameter("survey", false)
@@ -791,24 +791,24 @@ func _update_camera() -> void:
 
 func _preset(index: int) -> void:
 	var views := [
-		[Vector2(1600, 1000), 3330.0, 0.0, 1.558],
-		[Vector2(1585, 995), 495.0, -0.41, 0.83],
-		[Vector2(1594, 985), 110.0, 0.27, 0.30],
-		[Vector2(1610, 332), 540.0, 0.68, 0.52],
-		[Vector2(2353, 1463), 166.0, 0.24, 0.47],
-		[Vector2(1520, 1705), 260.0, 1.21, 0.43],
-		[Vector2(3148, 930), 148.0, 0.77, 0.56],
-		[Vector2(1440, 1790), 86.0, -0.65, 1.33],
-		[Vector2(1615, 987), 24.0, 0.18, 0.64],
-		[Vector2(1682, 337), 37.0, -0.75, 0.41],
+		[Vector2(1000, 650), 2250.0, 0.0, 1.558],
+		[Vector2(985, 645), 420.0, -0.41, 0.83],
+		[Vector2(994, 635), 110.0, 0.27, 0.30],
+		[Vector2(1010, 220), 420.0, 0.68, 0.52],
+		[Vector2(1483, 943), 166.0, 0.24, 0.47],
+		[Vector2(920, 1115), 240.0, 1.21, 0.43],
+		[Vector2(280, 465), 148.0, 0.77, 0.56],
+		[Vector2(840, 1200), 86.0, -0.65, 1.33],
+		[Vector2(1015, 637), 24.0, 0.18, 0.64],
+		[Vector2(1082, 237), 37.0, -0.75, 0.41],
 		[],
-		[Vector2(122, 986), 620.0, 1.50, 0.41],
-		[Vector2(3074, 978), 550.0, -1.60, 0.39],
-		[Vector2(1620, 1050), CAMERA_MAX_DISTANCE_M, -0.34, 1.18],
-		[Vector2(3138, 982), 28.0, -1.74, 0.17],
-		[Vector2(1100, 1868), 510.0, 3.09, 0.37],
-		[Vector2(252, 1002), 265.0, -0.49, 1.24],
-		[Vector2(2964, 998), 265.0, 0.55, 1.24]
+		[Vector2(90, 645), 480.0, 1.50, 0.41],
+		[Vector2(1910, 645), 450.0, -1.60, 0.39],
+		[Vector2(1010, 680), CAMERA_MAX_DISTANCE_M, -0.34, 1.18],
+		[Vector2(1930, 645), 28.0, -1.74, 0.17],
+		[Vector2(700, 1210), 420.0, 3.09, 0.37],
+		[Vector2(160, 652), 210.0, -0.49, 1.24],
+		[Vector2(1840, 648), 210.0, 0.55, 1.24]
 	]
 	var view: Array = views[index]
 	if view.is_empty():

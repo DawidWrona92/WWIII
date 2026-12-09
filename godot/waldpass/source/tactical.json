@@ -1,49 +1,726 @@
 {
   "habitats": [
-    {"name":"Skarpa nad placem drewna","kind":"scrub","line":[[1949,1645],[1982,1632],[2010,1626],[2062,1601]],"width":29},
-    {"name":"Granica wschodniej polany","kind":"rough","line":[[2497,789],[2558,831],[2615,854],[2696,868]],"width":22},
-    {"name":"Kępy pod rumowiskiem","kind":"rough","line":[[1839,552],[1892,530],[1928,566],[1981,564]],"width":17},
-    {"name":"Podmokłe obrzeże zachodniej drogi","kind":"bank","line":[[403,1293],[474,1267],[526,1251],[590,1232]],"width":18},
-    {"name":"Miedze Buchenrainu","kind":"rough","line":[[363,912],[450,888],[539,874],[611,882]],"width":22},
-    {"name":"Zarastający brzeg Riedbachu","kind":"bank","line":[[81,827],[177,838],[298,825],[404,799]],"width":21},
-    {"name":"Obrzeże zachodnich pastwisk","kind":"hedge","line":[[648,1050],[705,1074],[776,1095],[867,1092]],"width":16},
-    {"name":"Północne skarpy Riedweg","kind":"scrub","line":[[795,647],[866,650],[923,665],[987,700]],"width":24},
-    {"name":"Zarośla nad Oberhofem","kind":"hedge","line":[[1421,877],[1497,886],[1546,902],[1590,892]],"width":12},
-    {"name":"Zdziczały skraj sadu","kind":"rough","line":[[1697,904],[1730,895],[1778,912],[1802,924]],"width":16},
-    {"name":"Miedza Bachlerhofu","kind":"hedge","line":[[1632,1107],[1655,1123],[1695,1134],[1766,1121]],"width":13},
-    {"name":"Łąki pod Wagnerhofem","kind":"rough","line":[[1415,1080],[1433,1118],[1475,1151],[1497,1186]],"width":17},
-    {"name":"Krawędź leśna Sattelwald","kind":"scrub","line":[[1869,841],[1936,898],[1999,916],[2079,897],[2140,884]],"width":34},
-    {"name":"Łęg Kalter Graben","kind":"bank","line":[[3104,809],[3122,863],[3121,912],[3170,982]],"width":16},
-    {"name":"Północna krawędź składu","kind":"rough","line":[[2192,1380],[2278,1395],[2359,1392],[2440,1406]],"width":18},
-    {"name":"Zachodni dojazd leśny","kind":"scrub","line":[[990,1527],[1090,1541],[1178,1556],[1273,1578]],"width":27},
-    {"name":"Podszyt przy Forsthaus","kind":"scrub","line":[[1450,1661],[1480,1695],[1523,1710],[1572,1714],[1651,1738]],"width":21},
-    {"name":"Wysokie trawy Forstrinne","kind":"bank","line":[[1335,1818],[1376,1793],[1420,1794],[1453,1789],[1490,1810]],"width":17},
-    {"name":"Łąki nad południową drogą","kind":"hedge","line":[[1730,1554],[1801,1521],[1857,1505],[1926,1494]],"width":20},
-    {"name":"Suchy brzeg Scheibenbachwaldu","kind":"scrub","line":[[2460,1622],[2539,1629],[2610,1669],[2720,1680],[2825,1674]],"width":31},
-    {"name":"Polany pod Falkenleiten","kind":"scrub","line":[[2110,425],[2161,403],[2215,405],[2280,428],[2315,447]],"width":23},
-    {"name":"Ziołorośla wapienne","kind":"rough","line":[[1293,456],[1350,428],[1405,402],[1470,388]],"width":15}
+    {
+      "name": "Skarpa nad placem drewna",
+      "kind": "scrub",
+      "line": [
+        [
+          1218.12,
+          1069.25
+        ],
+        [
+          1238.75,
+          1060.8
+        ],
+        [
+          1256.25,
+          1056.9
+        ],
+        [
+          1288.75,
+          1040.65
+        ]
+      ],
+      "width": 23
+    },
+    {
+      "name": "Granica wschodniej polany",
+      "kind": "rough",
+      "line": [
+        [
+          1560.62,
+          512.85
+        ],
+        [
+          1598.75,
+          540.15
+        ],
+        [
+          1634.38,
+          555.1
+        ],
+        [
+          1685.0,
+          564.2
+        ]
+      ],
+      "width": 17
+    },
+    {
+      "name": "Kępy pod rumowiskiem",
+      "kind": "rough",
+      "line": [
+        [
+          1149.38,
+          358.8
+        ],
+        [
+          1182.5,
+          344.5
+        ],
+        [
+          1205.0,
+          367.9
+        ],
+        [
+          1238.12,
+          366.6
+        ]
+      ],
+      "width": 13
+    },
+    {
+      "name": "Podmokłe obrzeże zachodniej drogi",
+      "kind": "bank",
+      "line": [
+        [
+          251.88,
+          840.45
+        ],
+        [
+          296.25,
+          823.55
+        ],
+        [
+          328.75,
+          813.15
+        ],
+        [
+          368.75,
+          800.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "name": "Miedze Buchenrainu",
+      "kind": "rough",
+      "line": [
+        [
+          226.88,
+          592.8
+        ],
+        [
+          281.25,
+          577.2
+        ],
+        [
+          336.88,
+          568.1
+        ],
+        [
+          381.88,
+          573.3
+        ]
+      ],
+      "width": 17
+    },
+    {
+      "name": "Zarastający brzeg Riedbachu",
+      "kind": "bank",
+      "line": [
+        [
+          50.62,
+          537.55
+        ],
+        [
+          110.62,
+          544.7
+        ],
+        [
+          186.25,
+          536.25
+        ],
+        [
+          252.5,
+          519.35
+        ]
+      ],
+      "width": 16
+    },
+    {
+      "name": "Obrzeże zachodnich pastwisk",
+      "kind": "hedge",
+      "line": [
+        [
+          405.0,
+          682.5
+        ],
+        [
+          440.62,
+          698.1
+        ],
+        [
+          485.0,
+          711.75
+        ],
+        [
+          541.88,
+          709.8
+        ]
+      ],
+      "width": 12
+    },
+    {
+      "name": "Północne skarpy Riedweg",
+      "kind": "scrub",
+      "line": [
+        [
+          485.0,
+          467.0
+        ],
+        [
+          556.0,
+          470.0
+        ],
+        [
+          613.0,
+          485.0
+        ],
+        [
+          677.0,
+          520.0
+        ]
+      ],
+      "width": 19
+    },
+    {
+      "name": "Zarośla nad Oberhofem",
+      "kind": "hedge",
+      "line": [
+        [
+          821.0,
+          527.0
+        ],
+        [
+          897.0,
+          536.0
+        ],
+        [
+          946.0,
+          552.0
+        ],
+        [
+          990.0,
+          542.0
+        ]
+      ],
+      "width": 10
+    },
+    {
+      "name": "Zdziczały skraj sadu",
+      "kind": "rough",
+      "line": [
+        [
+          1097.0,
+          554.0
+        ],
+        [
+          1130.0,
+          545.0
+        ],
+        [
+          1178.0,
+          562.0
+        ],
+        [
+          1202.0,
+          574.0
+        ]
+      ],
+      "width": 12
+    },
+    {
+      "name": "Miedza Bachlerhofu",
+      "kind": "hedge",
+      "line": [
+        [
+          1032.0,
+          757.0
+        ],
+        [
+          1055.0,
+          773.0
+        ],
+        [
+          1095.0,
+          784.0
+        ],
+        [
+          1166.0,
+          771.0
+        ]
+      ],
+      "width": 10
+    },
+    {
+      "name": "Łąki pod Wagnerhofem",
+      "kind": "rough",
+      "line": [
+        [
+          815.0,
+          730.0
+        ],
+        [
+          833.0,
+          768.0
+        ],
+        [
+          875.0,
+          801.0
+        ],
+        [
+          897.0,
+          836.0
+        ]
+      ],
+      "width": 13
+    },
+    {
+      "name": "Krawędź leśna Sattelwald",
+      "kind": "scrub",
+      "line": [
+        [
+          1269.0,
+          491.0
+        ],
+        [
+          1210.0,
+          583.7
+        ],
+        [
+          1249.38,
+          595.4
+        ],
+        [
+          1299.38,
+          583.05
+        ],
+        [
+          1337.5,
+          574.6
+        ]
+      ],
+      "width": 27
+    },
+    {
+      "name": "Łęg Kalter Graben",
+      "kind": "bank",
+      "line": [
+        [
+          1940.0,
+          525.85
+        ],
+        [
+          1951.25,
+          560.95
+        ],
+        [
+          1950.62,
+          592.8
+        ],
+        [
+          1981.25,
+          638.3
+        ]
+      ],
+      "width": 12
+    },
+    {
+      "name": "Północna krawędź składu",
+      "kind": "rough",
+      "line": [
+        [
+          1322.0,
+          860.0
+        ],
+        [
+          1408.0,
+          875.0
+        ],
+        [
+          1489.0,
+          872.0
+        ],
+        [
+          1570.0,
+          886.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "name": "Zachodni dojazd leśny",
+      "kind": "scrub",
+      "line": [
+        [
+          618.75,
+          992.55
+        ],
+        [
+          681.25,
+          1001.65
+        ],
+        [
+          736.25,
+          1011.4
+        ],
+        [
+          795.62,
+          1025.7
+        ]
+      ],
+      "width": 21
+    },
+    {
+      "name": "Podszyt przy Forsthaus",
+      "kind": "scrub",
+      "line": [
+        [
+          850.0,
+          1071.0
+        ],
+        [
+          880.0,
+          1105.0
+        ],
+        [
+          923.0,
+          1120.0
+        ],
+        [
+          972.0,
+          1124.0
+        ],
+        [
+          1051.0,
+          1148.0
+        ]
+      ],
+      "width": 16
+    },
+    {
+      "name": "Wysokie trawy Forstrinne",
+      "kind": "bank",
+      "line": [
+        [
+          735.0,
+          1228.0
+        ],
+        [
+          776.0,
+          1203.0
+        ],
+        [
+          820.0,
+          1204.0
+        ],
+        [
+          853.0,
+          1199.0
+        ],
+        [
+          890.0,
+          1220.0
+        ]
+      ],
+      "width": 13
+    },
+    {
+      "name": "Łąki nad południową drogą",
+      "kind": "hedge",
+      "line": [
+        [
+          1081.25,
+          1010.1
+        ],
+        [
+          1125.62,
+          988.65
+        ],
+        [
+          1160.62,
+          978.25
+        ],
+        [
+          1203.75,
+          971.1
+        ]
+      ],
+      "width": 16
+    },
+    {
+      "name": "Suchy brzeg Scheibenbachwaldu",
+      "kind": "scrub",
+      "line": [
+        [
+          1537.5,
+          1054.3
+        ],
+        [
+          1586.88,
+          1058.85
+        ],
+        [
+          1631.25,
+          1084.85
+        ],
+        [
+          1700.0,
+          1092.0
+        ],
+        [
+          1765.62,
+          1088.1
+        ]
+      ],
+      "width": 24
+    },
+    {
+      "name": "Polany pod Falkenleiten",
+      "kind": "scrub",
+      "line": [
+        [
+          1318.75,
+          276.25
+        ],
+        [
+          1350.62,
+          261.95
+        ],
+        [
+          1384.38,
+          263.25
+        ],
+        [
+          1425.0,
+          278.2
+        ],
+        [
+          1446.88,
+          290.55
+        ]
+      ],
+      "width": 18
+    },
+    {
+      "name": "Ziołorośla wapienne",
+      "kind": "rough",
+      "line": [
+        [
+          808.12,
+          296.4
+        ],
+        [
+          843.75,
+          278.2
+        ],
+        [
+          805.0,
+          302.0
+        ],
+        [
+          870.0,
+          288.0
+        ]
+      ],
+      "width": 12
+    }
   ],
   "covers": [
-    ["stonewall", 1547, 1010, 3], ["stonewall", 1551, 1010.4, 5],
-    ["stonewall", 1712, 1026, -8], ["logs", 1555, 1707, 28],
-    ["scree1", 1472, 401, 26], ["scree1", 2222, 436, 11],
-    ["outcrop", 1651, 525, 48], ["outcrop", 2488, 1664, 19],
-    ["fallenwood", 1933, 909, 72], ["fallenwood", 1191, 1575, 116],
-    ["fallenwood", 1490, 1810, -31], ["pallets", 2322, 1408, 11],
-    ["concrete_kerb", 2378, 1410, -8], ["concrete_kerb", 2381.2, 1409.8, -8],
-    ["stonewall", 857, 663, 84], ["stonewall", 857.4, 667, 84],
-    ["stonewall", 1443, 1151, -22], ["stonewall", 1439.2, 1149.5, -22],
-    ["fallenwood", 2665, 1689, 47], ["scree1", 562, 892, -14]
+    [
+      "stonewall",
+      947.0,
+      660.0,
+      3
+    ],
+    [
+      "stonewall",
+      951.0,
+      660.4,
+      5
+    ],
+    [
+      "stonewall",
+      1112.0,
+      676.0,
+      -8
+    ],
+    [
+      "logs",
+      955.0,
+      1117.0,
+      28
+    ],
+    [
+      "scree1",
+      872.0,
+      301.0,
+      26
+    ],
+    [
+      "scree1",
+      1388.75,
+      283.4,
+      11
+    ],
+    [
+      "outcrop",
+      1031.88,
+      341.25,
+      48
+    ],
+    [
+      "outcrop",
+      1555.0,
+      1081.6,
+      19
+    ],
+    [
+      "fallenwood",
+      1208.12,
+      590.85,
+      72
+    ],
+    [
+      "fallenwood",
+      744.38,
+      1023.75,
+      116
+    ],
+    [
+      "fallenwood",
+      890.0,
+      1220.0,
+      -31
+    ],
+    [
+      "pallets",
+      1452.0,
+      888.0,
+      11
+    ],
+    [
+      "concrete_kerb",
+      1508.0,
+      890.0,
+      -8
+    ],
+    [
+      "concrete_kerb",
+      1511.2,
+      889.8,
+      -8
+    ],
+    [
+      "stonewall",
+      547.0,
+      483.0,
+      84
+    ],
+    [
+      "stonewall",
+      547.4,
+      487.0,
+      84
+    ],
+    [
+      "stonewall",
+      843.0,
+      801.0,
+      -22
+    ],
+    [
+      "stonewall",
+      839.2,
+      799.5,
+      -22
+    ],
+    [
+      "fallenwood",
+      1665.62,
+      1097.85,
+      47
+    ],
+    [
+      "scree1",
+      351.25,
+      579.8,
+      -14
+    ]
   ],
   "views": [
-    ["polana-taktyka","Otwarte przejście pod Sattelwald",2539,823,2558,831],
-    ["zagajnik-taktyka","Młody las przy placu drewna",1992,1642,2010,1626],
-    ["riedweg-siec","Riedweg i dojście od zachodniej polany",901,597,908,611],
-    ["holzlager-siec","Boczna droga do placu drewna",2006,1659,1959,1685],
-    ["sattel-siec","Od miedzy Sattelwald ku przełęczy",1938,933,1908,939],
-    ["riedbach-taktyka","Zarośla nad Riedbachem",405,811,397,799],
-    ["miedza-taktyka","Miedza Bachlerhofu",1670,1117,1684,1128],
-    ["las-taktyka","Podszyt przy Forsthaus",1511,1707,1523,1715],
-    ["sklad-taktyka","Zaplecze składu",2375,1416,2380,1409]
+    [
+      "polana-taktyka",
+      "Otwarte przejście pod Sattelwald",
+      1586.88,
+      534.95,
+      1598.75,
+      540.15
+    ],
+    [
+      "zagajnik-taktyka",
+      "Młody las przy placu drewna",
+      1245.0,
+      1067.3,
+      1256.25,
+      1056.9
+    ],
+    [
+      "riedweg-siec",
+      "Riedweg i dojście od zachodniej polany",
+      591.0,
+      417.0,
+      598.0,
+      431.0
+    ],
+    [
+      "holzlager-siec",
+      "Boczna droga do placu drewna",
+      1253.75,
+      1078.35,
+      1224.38,
+      1095.25
+    ],
+    [
+      "sattel-siec",
+      "Od miedzy Sattelwald ku przełęczy",
+      1211.25,
+      606.45,
+      1192.5,
+      610.35
+    ],
+    [
+      "riedbach-taktyka",
+      "Zarośla nad Riedbachem",
+      253.12,
+      527.15,
+      248.12,
+      519.35
+    ],
+    [
+      "miedza-taktyka",
+      "Miedza Bachlerhofu",
+      1070.0,
+      767.0,
+      1084.0,
+      778.0
+    ],
+    [
+      "las-taktyka",
+      "Podszyt przy Forsthaus",
+      911.0,
+      1117.0,
+      923.0,
+      1125.0
+    ],
+    [
+      "sklad-taktyka",
+      "Zaplecze składu",
+      1505.0,
+      896.0,
+      1510.0,
+      889.0
+    ]
   ]
 }
