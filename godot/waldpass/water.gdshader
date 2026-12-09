@@ -1,0 +1,25 @@
+shader_type spatial;
+render_mode cull_disabled, depth_prepass_alpha;
+
+uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform vec2 extent = vec2(2000.0, 1300.0);
+varying vec3 world;
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float depth = texture(hydrology, world.xz / extent).g;
+	if (depth < 0.016) {
+		discard;
+	}
+	float ripples = sin(world.x * 6.7 + world.z * 3.8 - TIME * 1.9)
+		+ 0.45 * sin(world.x * 4.1 - world.z * 9.1 + TIME * 2.2);
+	vec3 clear_bank = vec3(0.13, 0.16, 0.089);
+	vec3 silty_water = vec3(0.038, 0.086, 0.077);
+	ALBEDO = mix(clear_bank, silty_water, smoothstep(0.028, 0.48, depth)) * (0.95 + 0.047 * ripples);
+	SPECULAR = 0.28;
+	ROUGHNESS = 0.42 + 0.045 * ripples;
+	ALPHA = mix(0.74, 0.96, smoothstep(0.035, 0.38, depth));
+}

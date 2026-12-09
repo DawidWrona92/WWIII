@@ -3,38 +3,729 @@
   "id": "waldpass",
   "name": "Waldpass (Alpine Mountain Pass)",
   "stage": "AW-17",
-  "modes": ["conquer", "extraction"],
+  "modes": [
+    "conquer",
+    "extraction"
+  ],
   "symmetricControl": false,
-  "dimensions": { "widthM": 3200, "heightM": 2000 },
+  "dimensions": {
+    "widthM": 2000,
+    "heightM": 1300
+  },
   "spawns": {
-    "US": { "homeSite": "US:HOME", "dropZone": "US:HOME" },
-    "VDV": { "homeSite": "VDV:HOME", "dropZone": "VDV:HOME" }
+    "US": {
+      "homeSite": "US:HOME",
+      "dropZone": "US:HOME"
+    },
+    "VDV": {
+      "homeSite": "VDV:HOME",
+      "dropZone": "VDV:HOME"
+    }
   },
   "sites": [
-    { "id": "US:HOME", "x": 200, "y": 1000, "elevationM": 620, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
-    { "id": "VDV:HOME", "x": 3000, "y": 1000, "elevationM": 610, "radiusM": 160, "terrain": "base", "cover": 40, "concealment": 20, "vehiclePassable": true, "landingEligible": true, "fobEligible": false, "blocksLos": false, "role": "home" },
-    { "id": "wp-west-lz", "x": 850, "y": 500, "elevationM": 710, "radiusM": 120, "terrain": "open", "cover": 15, "concealment": 10, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": false, "role": "sector", "sector": { "id": "sec:wp_west_lz", "sectorFunction": "air_infra", "vpRate": 2 }, "extractionObjectiveId": "obj:wp01" },
-    { "id": "wp-north-ridge", "x": 1600, "y": 280, "elevationM": 960, "radiusM": 130, "terrain": "alpine_ridge", "cover": 55, "concealment": 45, "vehiclePassable": false, "landingEligible": true, "fobEligible": false, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_ridge", "sectorFunction": "recon", "vpRate": 2 } },
-    { "id": "wp-pass-village", "x": 1600, "y": 1000, "elevationM": 780, "radiusM": 150, "terrain": "urban", "cover": 75, "concealment": 60, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_village", "sectorFunction": "vp", "vpRate": 4 }, "extractionObjectiveId": "obj:wp02" },
-    { "id": "wp-south-forest", "x": 1600, "y": 1680, "elevationM": 700, "radiusM": 140, "terrain": "forest", "cover": 65, "concealment": 80, "vehiclePassable": true, "landingEligible": false, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_forest", "sectorFunction": "supply", "vpRate": 2 }, "extractionObjectiveId": "obj:wp03" },
-    { "id": "wp-east-depot", "x": 2350, "y": 1480, "elevationM": 660, "radiusM": 130, "terrain": "industrial", "cover": 60, "concealment": 35, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": true, "role": "sector", "sector": { "id": "sec:wp_depot", "sectorFunction": "service", "vpRate": 2 }, "extractionObjectiveId": "obj:wp04" },
-    { "id": "wp-west-staging", "x": 900, "y": 1450, "elevationM": 650, "radiusM": 110, "terrain": "road", "cover": 25, "concealment": 25, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": false, "role": "staging", "extractionObjectiveId": "obj:wp05" },
-    { "id": "wp-east-staging", "x": 2300, "y": 520, "elevationM": 690, "radiusM": 110, "terrain": "road", "cover": 25, "concealment": 25, "vehiclePassable": true, "landingEligible": true, "fobEligible": true, "blocksLos": false, "role": "staging" }
+    {
+      "id": "US:HOME",
+      "x": 80,
+      "y": 650,
+      "elevationM": 620,
+      "radiusM": 115,
+      "terrain": "base",
+      "cover": 31,
+      "concealment": 13,
+      "vehiclePassable": true,
+      "landingEligible": true,
+      "fobEligible": false,
+      "blocksLos": false,
+      "role": "home"
+    },
+    {
+      "id": "VDV:HOME",
+      "x": 1920,
+      "y": 650,
+      "elevationM": 610,
+      "radiusM": 115,
+      "terrain": "base",
+      "cover": 31,
+      "concealment": 11,
+      "vehiclePassable": true,
+      "landingEligible": true,
+      "fobEligible": false,
+      "blocksLos": false,
+      "role": "home"
+    },
+    {
+      "id": "wp-west-lz",
+      "x": 540,
+      "y": 320,
+      "elevationM": 710,
+      "radiusM": 86,
+      "terrain": "open",
+      "cover": 34,
+      "concealment": 12,
+      "vehiclePassable": true,
+      "landingEligible": true,
+      "fobEligible": true,
+      "blocksLos": false,
+      "role": "sector",
+      "sector": {
+        "id": "sec:wp_west_lz",
+        "sectorFunction": "air_infra",
+        "vpRate": 2
+      },
+      "extractionObjectiveId": "obj:wp01"
+    },
+    {
+      "id": "wp-north-ridge",
+      "x": 1000,
+      "y": 180,
+      "elevationM": 960,
+      "radiusM": 94,
+      "terrain": "alpine_ridge",
+      "cover": 47,
+      "concealment": 25,
+      "vehiclePassable": false,
+      "landingEligible": true,
+      "fobEligible": false,
+      "blocksLos": true,
+      "role": "sector",
+      "sector": {
+        "id": "sec:wp_ridge",
+        "sectorFunction": "recon",
+        "vpRate": 2
+      }
+    },
+    {
+      "id": "wp-pass-village",
+      "x": 1000,
+      "y": 650,
+      "elevationM": 780,
+      "radiusM": 108,
+      "terrain": "urban",
+      "cover": 66,
+      "concealment": 52,
+      "vehiclePassable": true,
+      "landingEligible": false,
+      "fobEligible": true,
+      "blocksLos": true,
+      "role": "sector",
+      "sector": {
+        "id": "sec:wp_village",
+        "sectorFunction": "vp",
+        "vpRate": 4
+      },
+      "extractionObjectiveId": "obj:wp02"
+    },
+    {
+      "id": "wp-south-forest",
+      "x": 1000,
+      "y": 1090,
+      "elevationM": 700,
+      "radiusM": 101,
+      "terrain": "forest",
+      "cover": 69,
+      "concealment": 80,
+      "vehiclePassable": true,
+      "landingEligible": false,
+      "fobEligible": true,
+      "blocksLos": true,
+      "role": "sector",
+      "sector": {
+        "id": "sec:wp_forest",
+        "sectorFunction": "supply",
+        "vpRate": 2
+      },
+      "extractionObjectiveId": "obj:wp03"
+    },
+    {
+      "id": "wp-east-depot",
+      "x": 1480,
+      "y": 960,
+      "elevationM": 660,
+      "radiusM": 94,
+      "terrain": "industrial",
+      "cover": 61,
+      "concealment": 35,
+      "vehiclePassable": true,
+      "landingEligible": true,
+      "fobEligible": true,
+      "blocksLos": true,
+      "role": "sector",
+      "sector": {
+        "id": "sec:wp_depot",
+        "sectorFunction": "service",
+        "vpRate": 2
+      },
+      "extractionObjectiveId": "obj:wp04"
+    },
+    {
+      "id": "wp-west-staging",
+      "x": 560,
+      "y": 940,
+      "elevationM": 650,
+      "radiusM": 79,
+      "terrain": "road",
+      "cover": 40,
+      "concealment": 14,
+      "vehiclePassable": true,
+      "landingEligible": true,
+      "fobEligible": true,
+      "blocksLos": false,
+      "role": "staging",
+      "extractionObjectiveId": "obj:wp05"
+    },
+    {
+      "id": "wp-east-staging",
+      "x": 1460,
+      "y": 340,
+      "elevationM": 690,
+      "radiusM": 79,
+      "terrain": "road",
+      "cover": 42,
+      "concealment": 18,
+      "vehiclePassable": true,
+      "landingEligible": true,
+      "fobEligible": true,
+      "blocksLos": false,
+      "role": "staging",
+      "extractionObjectiveId": "obj:wp06"
+    },
+    {
+      "id": "wp-riedweg-edge",
+      "x": 608,
+      "y": 495,
+      "elevationM": 772,
+      "radiusM": 28,
+      "terrain": "open",
+      "cover": 32,
+      "concealment": 21,
+      "vehiclePassable": false,
+      "landingEligible": false,
+      "fobEligible": false,
+      "blocksLos": false,
+      "role": "chokepoint",
+      "local": true
+    },
+    {
+      "id": "wp-oberhof-orchard",
+      "x": 895,
+      "y": 543,
+      "elevationM": 779,
+      "radiusM": 28,
+      "terrain": "forest",
+      "cover": 41,
+      "concealment": 30,
+      "vehiclePassable": false,
+      "landingEligible": false,
+      "fobEligible": false,
+      "blocksLos": true,
+      "role": "chokepoint",
+      "local": true
+    },
+    {
+      "id": "wp-sattel-hedge",
+      "x": 1260,
+      "y": 595,
+      "elevationM": 756,
+      "radiusM": 28,
+      "terrain": "forest",
+      "cover": 72,
+      "concealment": 56,
+      "vehiclePassable": false,
+      "landingEligible": false,
+      "fobEligible": false,
+      "blocksLos": true,
+      "role": "chokepoint",
+      "local": true
+    },
+    {
+      "id": "wp-holzplatz",
+      "x": 1250,
+      "y": 1075,
+      "elevationM": 691,
+      "radiusM": 28,
+      "terrain": "industrial",
+      "cover": 75,
+      "concealment": 75,
+      "vehiclePassable": true,
+      "landingEligible": false,
+      "fobEligible": false,
+      "blocksLos": true,
+      "role": "chokepoint",
+      "local": true
+    }
   ],
   "routes": [
-    { "from": "US:HOME", "to": "wp-west-lz", "distanceM": 860, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "US:HOME", "to": "wp-pass-village", "distanceM": 1460, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "US:HOME", "to": "wp-west-staging", "distanceM": 880, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-west-lz", "to": "wp-north-ridge", "distanceM": 860, "surface": "mountain_trail", "vehiclePassable": false, "infantryPassable": true },
-    { "from": "wp-west-lz", "to": "wp-pass-village", "distanceM": 940, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-north-ridge", "to": "wp-pass-village", "distanceM": 760, "surface": "mountain_trail", "vehiclePassable": false, "infantryPassable": true },
-    { "from": "wp-north-ridge", "to": "wp-east-staging", "distanceM": 820, "surface": "mountain_trail", "vehiclePassable": false, "infantryPassable": true },
-    { "from": "wp-pass-village", "to": "wp-east-staging", "distanceM": 880, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-pass-village", "to": "wp-south-forest", "distanceM": 740, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-west-staging", "to": "wp-south-forest", "distanceM": 780, "surface": "dirt", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-south-forest", "to": "wp-east-depot", "distanceM": 820, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-pass-village", "to": "VDV:HOME", "distanceM": 1480, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-east-staging", "to": "VDV:HOME", "distanceM": 880, "surface": "road", "vehiclePassable": true, "infantryPassable": true },
-    { "from": "wp-east-depot", "to": "VDV:HOME", "distanceM": 860, "surface": "road", "vehiclePassable": true, "infantryPassable": true }
+    {
+      "from": "US:HOME",
+      "to": "wp-west-lz",
+      "distanceM": 597,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "US:HOME",
+      "to": "wp-pass-village",
+      "distanceM": 962,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "US:HOME",
+      "to": "wp-west-staging",
+      "distanceM": 616,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-west-lz",
+      "to": "wp-north-ridge",
+      "distanceM": 560,
+      "surface": "mountain_trail",
+      "vehiclePassable": false,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-west-lz",
+      "to": "wp-pass-village",
+      "distanceM": 684,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-north-ridge",
+      "to": "wp-pass-village",
+      "distanceM": 707,
+      "surface": "mountain_trail",
+      "vehiclePassable": false,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-north-ridge",
+      "to": "wp-east-staging",
+      "distanceM": 603,
+      "surface": "mountain_trail",
+      "vehiclePassable": false,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-pass-village",
+      "to": "wp-east-staging",
+      "distanceM": 609,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-pass-village",
+      "to": "wp-south-forest",
+      "distanceM": 480,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-west-staging",
+      "to": "wp-south-forest",
+      "distanceM": 483,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-south-forest",
+      "to": "wp-east-depot",
+      "distanceM": 506,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-pass-village",
+      "to": "VDV:HOME",
+      "distanceM": 958,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-east-staging",
+      "to": "VDV:HOME",
+      "distanceM": 578,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-east-depot",
+      "to": "VDV:HOME",
+      "distanceM": 646,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-west-lz",
+      "to": "wp-riedweg-edge",
+      "distanceM": 209,
+      "surface": "mountain_trail",
+      "vehiclePassable": false,
+      "infantryPassable": true,
+      "via": [
+        [
+          541,
+          344,
+          873
+        ],
+        [
+          547,
+          365,
+          858
+        ],
+        [
+          559,
+          380,
+          849
+        ],
+        [
+          574,
+          398,
+          838
+        ],
+        [
+          590,
+          417,
+          826
+        ],
+        [
+          600,
+          436,
+          814
+        ],
+        [
+          607,
+          453,
+          804
+        ],
+        [
+          611,
+          469,
+          792
+        ],
+        [
+          610,
+          486,
+          779
+        ]
+      ]
+    },
+    {
+      "from": "wp-riedweg-edge",
+      "to": "wp-oberhof-orchard",
+      "distanceM": 458,
+      "surface": "offroad",
+      "vehiclePassable": false,
+      "infantryPassable": true,
+      "via": [
+        [
+          652,
+          522,
+          763
+        ],
+        [
+          628,
+          477,
+          787
+        ],
+        [
+          670,
+          488,
+          782
+        ],
+        [
+          731,
+          506,
+          776
+        ],
+        [
+          792,
+          534,
+          772
+        ],
+        [
+          766,
+          501,
+          781
+        ],
+        [
+          830,
+          522,
+          779
+        ],
+        [
+          884,
+          539,
+          776
+        ]
+      ]
+    },
+    {
+      "from": "wp-oberhof-orchard",
+      "to": "wp-pass-village",
+      "distanceM": 191,
+      "surface": "offroad",
+      "vehiclePassable": false,
+      "infantryPassable": true,
+      "via": [
+        [
+          912,
+          546,
+          778
+        ],
+        [
+          935,
+          546,
+          780
+        ],
+        [
+          958,
+          547,
+          781
+        ],
+        [
+          980,
+          561,
+          778
+        ],
+        [
+          1000,
+          576,
+          774
+        ],
+        [
+          1008,
+          592,
+          770
+        ],
+        [
+          1003,
+          608,
+          768
+        ],
+        [
+          1000,
+          628,
+          766
+        ],
+        [
+          1000,
+          643,
+          763
+        ]
+      ]
+    },
+    {
+      "from": "wp-pass-village",
+      "to": "wp-sattel-hedge",
+      "distanceM": 409,
+      "surface": "offroad",
+      "vehiclePassable": false,
+      "infantryPassable": true,
+      "via": [
+        [
+          1056,
+          655,
+          758
+        ],
+        [
+          1118,
+          652,
+          750
+        ],
+        [
+          1167,
+          634,
+          741
+        ],
+        [
+          1216,
+          608,
+          731
+        ],
+        [
+          1275,
+          590,
+          729
+        ],
+        [
+          1211,
+          606,
+          732
+        ],
+        [
+          1241,
+          598,
+          728
+        ]
+      ]
+    },
+    {
+      "from": "wp-sattel-hedge",
+      "to": "VDV:HOME",
+      "distanceM": 737,
+      "surface": "offroad",
+      "vehiclePassable": false,
+      "infantryPassable": true,
+      "via": [
+        [
+          1293,
+          548,
+          740
+        ],
+        [
+          1376,
+          504,
+          735
+        ],
+        [
+          1454,
+          516,
+          705
+        ],
+        [
+          1541,
+          554,
+          683
+        ],
+        [
+          1658,
+          585,
+          660
+        ],
+        [
+          1768,
+          611,
+          645
+        ],
+        [
+          1834,
+          626,
+          637
+        ],
+        [
+          1871,
+          647,
+          631
+        ]
+      ]
+    },
+    {
+      "from": "wp-south-forest",
+      "to": "wp-holzplatz",
+      "distanceM": 277,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true,
+      "via": [
+        [
+          1018,
+          1099,
+          771
+        ],
+        [
+          1038,
+          1110,
+          770
+        ],
+        [
+          1062,
+          1121,
+          768
+        ],
+        [
+          1091,
+          1129,
+          767
+        ],
+        [
+          1120,
+          1132,
+          768
+        ],
+        [
+          1150,
+          1128,
+          763
+        ],
+        [
+          1181,
+          1115,
+          760
+        ],
+        [
+          1211,
+          1101,
+          757
+        ],
+        [
+          1240,
+          1086,
+          751
+        ]
+      ]
+    },
+    {
+      "from": "wp-holzplatz",
+      "to": "wp-east-depot",
+      "distanceM": 270,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true,
+      "via": [
+        [
+          1281,
+          1069,
+          738
+        ],
+        [
+          1319,
+          1060,
+          730
+        ],
+        [
+          1354,
+          1043,
+          719
+        ],
+        [
+          1386,
+          1023,
+          708
+        ],
+        [
+          1407,
+          1005,
+          703
+        ],
+        [
+          1439,
+          993,
+          697
+        ],
+        [
+          1464,
+          983,
+          690
+        ],
+        [
+          1469,
+          966,
+          686
+        ]
+      ]
+    }
   ]
 }

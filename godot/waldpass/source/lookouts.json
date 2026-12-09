@@ -1,0 +1,44 @@
+[
+  {
+    "id": "feuerwacht",
+    "title": "Feuerwacht am Grat",
+    "site": [
+      1082.0,
+      237.0
+    ],
+    "height": 13.6,
+    "width": 4.4,
+    "view": [
+      982.0,
+      650.0
+    ]
+  },
+  {
+    "id": "forstwarte",
+    "title": "Forstwarte Waldpass",
+    "site": [
+      920.0,
+      1144.0
+    ],
+    "height": 9.2,
+    "width": 3.4,
+    "view": [
+      1070.0,
+      650.0
+    ]
+  },
+  {
+    "id": "lagerwache",
+    "title": "Lagerwache",
+    "site": [
+      1399.0,
+      945.0
+    ],
+    "height": 7.5,
+    "width": 3.1,
+    "view": [
+      1499.0,
+      921.0
+    ]
+  }
+]

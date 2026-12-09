@@ -15,8 +15,11 @@ const {
   hasLos,
   detectionRangeM,
   terrainSpeedMps,
+  terrainCoverPct,
   shortestPathSites,
-  routeBetween
+  routeBetween,
+  routeCourse,
+  routePosition
 } = require('./terrain_los');
 
 const SIDES = ['US', 'VDV'];
@@ -41,6 +44,14 @@ class MatchEngine {
     validateMap(this.baseMap);
     this.map = this.baseMap;
     this.sitesById = new Map(this.map.sites.map(s => [s.id, s]));
+    this.localCourses = new Map();
+    for (const route of this.map.routes) {
+      if (!route.via) continue;
+      const a = this.sitesById.get(route.from);
+      const b = this.sitesById.get(route.to);
+      this.localCourses.set(a.id + '|' + b.id, routeCourse(route, a, b));
+      this.localCourses.set(b.id + '|' + a.id, routeCourse(route, b, a));
+    }
     this.mode = mode;
     this.scale = scale;
     this.seed = seed >>> 0;
@@ -317,7 +328,16 @@ class MatchEngine {
       }
 
       const vehicleOnly = u.kind === 'vehicle';
-      const path = shortestPathSites(this.map, tr.site, destSite.id, { vehicleOnly });
+      let path = shortestPathSites(this.map, tr.site, destSite.id, { vehicleOnly });
+      if (o.viaSite !== undefined) {
+        // Optional waypoint: the unit takes the shortest route to viaSite, then on to the target
+        // (a flank or a covered approach instead of the shortest line).
+        const via = this.sitesById.get(o.viaSite);
+        if (!via || via.id === tr.site || via.id === destSite.id) return this.#recordOrder(side, { ok: false, reason: 'INVALID_VIA_SITE' });
+        const first = shortestPathSites(this.map, tr.site, via.id, { vehicleOnly });
+        const second = shortestPathSites(this.map, via.id, destSite.id, { vehicleOnly });
+        path = first && second ? first.concat(second.slice(1)) : null;
+      }
       if (!path || path.length < 2) return this.#recordOrder(side, { ok: false, reason: 'NO_PASSABLE_ROUTE' });
       const res = this.ledger.transportEvent(side, u.id, tr.revision, 'moveStart', {
         confirmed: true,
@@ -625,9 +645,14 @@ class MatchEngine {
             const a = this.sitesById.get(ph.path[ph.pathIdx]);
             const b = this.sitesById.get(ph.path[ph.pathIdx + 1]);
             const frac = ph.edgeProgressM / Math.max(1, ph.edgeDistM);
-            ph.x = Math.round(a.x + (b.x - a.x) * frac);
-            ph.y = Math.round(a.y + (b.y - a.y) * frac);
-            ph.elevationM = Math.round(a.elevationM + (b.elevationM - a.elevationM) * frac);
+            const course = this.localCourses.get(a.id + '|' + b.id);
+            if (course) {
+              [ph.x, ph.y, ph.elevationM] = routePosition(course, frac);
+            } else {
+              ph.x = Math.round(a.x + (b.x - a.x) * frac);
+              ph.y = Math.round(a.y + (b.y - a.y) * frac);
+              ph.elevationM = Math.round(a.elevationM + (b.elevationM - a.elevationM) * frac);
+            }
           }
         }
         if (ph.pathIdx >= ph.path.length - 1) {
@@ -819,7 +844,7 @@ class MatchEngine {
             ? 75 + Math.floor((25 * Math.min(expEntry?.assigned || 1, 10)) / 6)
             : 100;
         const effPower = Math.max(1, Math.floor((best.power * headcountPct) / 100));
-        const coverFactor = Math.max(30, 100 - Math.floor(cover * 0.6));
+        const coverFactor = terrainCoverPct(cover);
         const hitBps = Math.max(800, Math.min(8500, Math.floor((effPower * coverFactor * (100 + elevBonus + tierBonus)) / 100)));
 
         if (!this.prng.chanceBps(hitBps)) continue;

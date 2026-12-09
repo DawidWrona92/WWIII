@@ -1,0 +1,472 @@
+{
+  "seed": 198509,
+  "cellM": 4,
+  "chunkCells": 50,
+  "heightEncodingM": [
+    550,
+    1080
+  ],
+  "routeBendsM": [
+    [
+      -21,
+      35
+    ],
+    [
+      12,
+      -25
+    ],
+    [
+      14,
+      -6
+    ],
+    [
+      49,
+      53
+    ],
+    [
+      27,
+      12
+    ],
+    [
+      21,
+      60
+    ],
+    [
+      -46,
+      -60
+    ],
+    [
+      10,
+      38
+    ],
+    [
+      -31,
+      27
+    ],
+    [
+      20,
+      -21
+    ],
+    [
+      -29,
+      18
+    ],
+    [
+      0,
+      -25
+    ],
+    [
+      18,
+      44
+    ],
+    [
+      -10,
+      23
+    ]
+  ],
+  "surfaces": {
+    "road": {
+      "widthM": 6.4,
+      "gradeShoulderM": 35,
+      "mapColor": "#474b49"
+    },
+    "dirt": {
+      "widthM": 4.2,
+      "gradeShoulderM": 29,
+      "mapColor": "#9c8363"
+    },
+    "offroad": {
+      "widthM": 2.4,
+      "gradeShoulderM": 17,
+      "mapColor": "#9d8a65"
+    },
+    "mountain_trail": {
+      "widthM": 1.65,
+      "gradeShoulderM": 16,
+      "mapColor": "#b2a183"
+    }
+  },
+  "forestStands": [
+    {
+      "name": "Waldpasser Forst",
+      "center": [
+        944,
+        1079
+      ],
+      "radius": [
+        389,
+        224
+      ],
+      "density": 0.87,
+      "rotation": -12
+    },
+    {
+      "name": "Riedhang",
+      "center": [
+        662,
+        1176
+      ],
+      "radius": [
+        409,
+        170
+      ],
+      "density": 0.81,
+      "rotation": 10
+    },
+    {
+      "name": "Oberer Kalkwald",
+      "center": [
+        806,
+        286
+      ],
+      "radius": [
+        323,
+        116
+      ],
+      "density": 0.82,
+      "rotation": -28
+    },
+    {
+      "name": "Falkenleiten",
+      "center": [
+        1375,
+        156
+      ],
+      "radius": [
+        422,
+        143
+      ],
+      "density": 0.8,
+      "rotation": 8
+    },
+    {
+      "name": "Scheibenbachwald",
+      "center": [
+        1712,
+        1222
+      ],
+      "radius": [
+        323,
+        204
+      ],
+      "density": 0.91,
+      "rotation": -20
+    },
+    {
+      "name": "Buchenrain",
+      "center": [
+        275,
+        416
+      ],
+      "radius": [
+        231,
+        163
+      ],
+      "density": 0.82,
+      "rotation": 20
+    },
+    {
+      "name": "Sattelwald",
+      "center": [
+        1256,
+        494
+      ],
+      "radius": [
+        178,
+        112
+      ],
+      "density": 0.8,
+      "rotation": -22
+    },
+    {
+      "name": "Westried",
+      "center": [
+        290,
+        865
+      ],
+      "radius": [
+        185,
+        115
+      ],
+      "density": 0.8,
+      "rotation": -16
+    },
+    {
+      "name": "Ostleiten",
+      "center": [
+        1685,
+        445
+      ],
+      "radius": [
+        195,
+        115
+      ],
+      "density": 0.8,
+      "rotation": 18
+    },
+    {
+      "name": "Mittelwald",
+      "center": [
+        1255,
+        920
+      ],
+      "radius": [
+        145,
+        95
+      ],
+      "density": 0.78,
+      "rotation": -10
+    }
+  ],
+  "clearings": [],
+  "routeCurves": {
+    "US:HOME->wp-pass-village": [
+      [
+        180,
+        654
+      ],
+      [
+        320,
+        705
+      ],
+      [
+        500,
+        735
+      ],
+      [
+        675,
+        700
+      ],
+      [
+        825,
+        652
+      ],
+      [
+        890,
+        650
+      ]
+    ],
+    "wp-pass-village->VDV:HOME": [
+      [
+        1160,
+        648
+      ],
+      [
+        1260,
+        645
+      ],
+      [
+        1430,
+        585
+      ],
+      [
+        1640,
+        610
+      ],
+      [
+        1760,
+        642
+      ]
+    ],
+    "wp-west-lz->wp-pass-village": [
+      [
+        525,
+        460
+      ],
+      [
+        640,
+        555
+      ],
+      [
+        755,
+        625
+      ],
+      [
+        845,
+        650
+      ],
+      [
+        925,
+        650
+      ]
+    ],
+    "wp-pass-village->wp-east-staging": [
+      [
+        1170,
+        648
+      ],
+      [
+        1225,
+        565
+      ],
+      [
+        1305,
+        480
+      ],
+      [
+        1390,
+        405
+      ]
+    ],
+    "wp-pass-village->wp-south-forest": [
+      [
+        1011,
+        682
+      ],
+      [
+        1014,
+        745
+      ],
+      [
+        1058,
+        865
+      ],
+      [
+        1065,
+        980
+      ],
+      [
+        1030,
+        1055
+      ]
+    ],
+    "wp-north-ridge->wp-pass-village": [
+      [
+        945,
+        255
+      ],
+      [
+        1065,
+        340
+      ],
+      [
+        940,
+        445
+      ],
+      [
+        1030,
+        540
+      ],
+      [
+        1008,
+        615
+      ]
+    ],
+    "US:HOME->wp-west-lz": [
+      [
+        185,
+        495
+      ],
+      [
+        315,
+        405
+      ],
+      [
+        445,
+        355
+      ]
+    ],
+    "US:HOME->wp-west-staging": [
+      [
+        210,
+        825
+      ],
+      [
+        355,
+        925
+      ],
+      [
+        465,
+        955
+      ]
+    ],
+    "wp-west-lz->wp-north-ridge": [
+      [
+        645,
+        260
+      ],
+      [
+        790,
+        245
+      ],
+      [
+        905,
+        195
+      ]
+    ],
+    "wp-north-ridge->wp-east-staging": [
+      [
+        1125,
+        185
+      ],
+      [
+        1255,
+        280
+      ],
+      [
+        1395,
+        270
+      ]
+    ],
+    "wp-west-staging->wp-south-forest": [
+      [
+        695,
+        1020
+      ],
+      [
+        845,
+        1085
+      ]
+    ],
+    "wp-south-forest->wp-east-depot": [
+      [
+        1145,
+        1055
+      ],
+      [
+        1310,
+        995
+      ],
+      [
+        1415,
+        975
+      ]
+    ],
+    "wp-east-staging->VDV:HOME": [
+      [
+        1595,
+        375
+      ],
+      [
+        1735,
+        470
+      ],
+      [
+        1825,
+        555
+      ]
+    ],
+    "wp-east-depot->VDV:HOME": [
+      [
+        1480,
+        1012
+      ],
+      [
+        1560,
+        992
+      ],
+      [
+        1645,
+        915
+      ],
+      [
+        1765,
+        825
+      ],
+      [
+        1860,
+        745
+      ]
+    ]
+  }
+}

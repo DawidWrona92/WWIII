@@ -1,0 +1,2192 @@
+{
+  "habitats": [
+    {
+      "name": "Skarpa nad placem drewna",
+      "kind": "scrub",
+      "line": [
+        [
+          1218.12,
+          1069.25
+        ],
+        [
+          1238.75,
+          1060.8
+        ],
+        [
+          1256.25,
+          1056.9
+        ],
+        [
+          1288.75,
+          1040.65
+        ]
+      ],
+      "width": 23
+    },
+    {
+      "name": "Granica wschodniej polany",
+      "kind": "rough",
+      "line": [
+        [
+          1560.62,
+          512.85
+        ],
+        [
+          1598.75,
+          540.15
+        ],
+        [
+          1634.38,
+          555.1
+        ],
+        [
+          1685.0,
+          564.2
+        ]
+      ],
+      "width": 17
+    },
+    {
+      "name": "Kępy pod rumowiskiem",
+      "kind": "rough",
+      "line": [
+        [
+          1149.38,
+          358.8
+        ],
+        [
+          1182.5,
+          344.5
+        ],
+        [
+          1205.0,
+          367.9
+        ],
+        [
+          1238.12,
+          366.6
+        ]
+      ],
+      "width": 13
+    },
+    {
+      "name": "Podmokłe obrzeże zachodniej drogi",
+      "kind": "bank",
+      "line": [
+        [
+          251.88,
+          840.45
+        ],
+        [
+          296.25,
+          823.55
+        ],
+        [
+          328.75,
+          813.15
+        ],
+        [
+          368.75,
+          800.8
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "name": "Miedze Buchenrainu",
+      "kind": "rough",
+      "line": [
+        [
+          226.88,
+          592.8
+        ],
+        [
+          281.25,
+          577.2
+        ],
+        [
+          336.88,
+          568.1
+        ],
+        [
+          381.88,
+          573.3
+        ]
+      ],
+      "width": 17
+    },
+    {
+      "name": "Zarastający brzeg Riedbachu",
+      "kind": "bank",
+      "line": [
+        [
+          50.62,
+          537.55
+        ],
+        [
+          110.62,
+          544.7
+        ],
+        [
+          186.25,
+          536.25
+        ],
+        [
+          252.5,
+          519.35
+        ]
+      ],
+      "width": 16
+    },
+    {
+      "name": "Obrzeże zachodnich pastwisk",
+      "kind": "hedge",
+      "line": [
+        [
+          405.0,
+          682.5
+        ],
+        [
+          440.62,
+          698.1
+        ],
+        [
+          485.0,
+          711.75
+        ],
+        [
+          541.88,
+          709.8
+        ]
+      ],
+      "width": 12
+    },
+    {
+      "name": "Północne skarpy Riedweg",
+      "kind": "scrub",
+      "line": [
+        [
+          485.0,
+          467.0
+        ],
+        [
+          556.0,
+          470.0
+        ],
+        [
+          613.0,
+          485.0
+        ],
+        [
+          677.0,
+          520.0
+        ]
+      ],
+      "width": 19
+    },
+    {
+      "name": "Zarośla nad Oberhofem",
+      "kind": "hedge",
+      "line": [
+        [
+          821.0,
+          527.0
+        ],
+        [
+          897.0,
+          536.0
+        ],
+        [
+          946.0,
+          552.0
+        ],
+        [
+          990.0,
+          542.0
+        ]
+      ],
+      "width": 10
+    },
+    {
+      "name": "Zdziczały skraj sadu",
+      "kind": "rough",
+      "line": [
+        [
+          1097.0,
+          554.0
+        ],
+        [
+          1130.0,
+          545.0
+        ],
+        [
+          1178.0,
+          562.0
+        ],
+        [
+          1202.0,
+          574.0
+        ]
+      ],
+      "width": 12
+    },
+    {
+      "name": "Miedza Bachlerhofu",
+      "kind": "hedge",
+      "line": [
+        [
+          1032.0,
+          757.0
+        ],
+        [
+          1055.0,
+          773.0
+        ],
+        [
+          1095.0,
+          784.0
+        ],
+        [
+          1166.0,
+          771.0
+        ]
+      ],
+      "width": 10
+    },
+    {
+      "name": "Łąki pod Wagnerhofem",
+      "kind": "rough",
+      "line": [
+        [
+          815.0,
+          730.0
+        ],
+        [
+          833.0,
+          768.0
+        ],
+        [
+          875.0,
+          801.0
+        ],
+        [
+          897.0,
+          836.0
+        ]
+      ],
+      "width": 13
+    },
+    {
+      "name": "Krawędź leśna Sattelwald",
+      "kind": "scrub",
+      "line": [
+        [
+          1269.0,
+          491.0
+        ],
+        [
+          1210.0,
+          583.7
+        ],
+        [
+          1249.38,
+          595.4
+        ],
+        [
+          1299.38,
+          583.05
+        ],
+        [
+          1337.5,
+          574.6
+        ]
+      ],
+      "width": 27
+    },
+    {
+      "name": "Łęg Kalter Graben",
+      "kind": "bank",
+      "line": [
+        [
+          1940.0,
+          525.85
+        ],
+        [
+          1951.25,
+          560.95
+        ],
+        [
+          1950.62,
+          592.8
+        ],
+        [
+          1981.25,
+          638.3
+        ]
+      ],
+      "width": 12
+    },
+    {
+      "name": "Północna krawędź składu",
+      "kind": "rough",
+      "line": [
+        [
+          1322.0,
+          860.0
+        ],
+        [
+          1408.0,
+          875.0
+        ],
+        [
+          1489.0,
+          872.0
+        ],
+        [
+          1570.0,
+          886.0
+        ]
+      ],
+      "width": 14
+    },
+    {
+      "name": "Zachodni dojazd leśny",
+      "kind": "scrub",
+      "line": [
+        [
+          618.75,
+          992.55
+        ],
+        [
+          681.25,
+          1001.65
+        ],
+        [
+          736.25,
+          1011.4
+        ],
+        [
+          795.62,
+          1025.7
+        ]
+      ],
+      "width": 21
+    },
+    {
+      "name": "Podszyt przy Forsthaus",
+      "kind": "scrub",
+      "line": [
+        [
+          850.0,
+          1071.0
+        ],
+        [
+          880.0,
+          1105.0
+        ],
+        [
+          923.0,
+          1120.0
+        ],
+        [
+          972.0,
+          1124.0
+        ],
+        [
+          1051.0,
+          1148.0
+        ]
+      ],
+      "width": 16
+    },
+    {
+      "name": "Wysokie trawy Forstrinne",
+      "kind": "bank",
+      "line": [
+        [
+          735.0,
+          1228.0
+        ],
+        [
+          776.0,
+          1203.0
+        ],
+        [
+          820.0,
+          1204.0
+        ],
+        [
+          853.0,
+          1199.0
+        ],
+        [
+          890.0,
+          1220.0
+        ]
+      ],
+      "width": 13
+    },
+    {
+      "name": "Łąki nad południową drogą",
+      "kind": "hedge",
+      "line": [
+        [
+          1081.25,
+          1010.1
+        ],
+        [
+          1125.62,
+          988.65
+        ],
+        [
+          1160.62,
+          978.25
+        ],
+        [
+          1203.75,
+          971.1
+        ]
+      ],
+      "width": 16
+    },
+    {
+      "name": "Suchy brzeg Scheibenbachwaldu",
+      "kind": "scrub",
+      "line": [
+        [
+          1537.5,
+          1054.3
+        ],
+        [
+          1586.88,
+          1058.85
+        ],
+        [
+          1631.25,
+          1084.85
+        ],
+        [
+          1700.0,
+          1092.0
+        ],
+        [
+          1765.62,
+          1088.1
+        ]
+      ],
+      "width": 24
+    },
+    {
+      "name": "Polany pod Falkenleiten",
+      "kind": "scrub",
+      "line": [
+        [
+          1318.75,
+          276.25
+        ],
+        [
+          1350.62,
+          261.95
+        ],
+        [
+          1384.38,
+          263.25
+        ],
+        [
+          1425.0,
+          278.2
+        ],
+        [
+          1446.88,
+          290.55
+        ]
+      ],
+      "width": 18
+    },
+    {
+      "name": "Ziołorośla wapienne",
+      "kind": "rough",
+      "line": [
+        [
+          808.12,
+          296.4
+        ],
+        [
+          843.75,
+          278.2
+        ],
+        [
+          805.0,
+          302.0
+        ],
+        [
+          870.0,
+          288.0
+        ]
+      ],
+      "width": 12
+    },
+    {
+      "name": "Żywopłot zachodni Wagnerhofu",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          794.0,
+          738.0
+        ],
+        [
+          794.0,
+          822.0
+        ],
+        [
+          918.0,
+          824.0
+        ]
+      ]
+    },
+    {
+      "name": "Miedza południowa Bachlerhofu",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          1042.0,
+          824.0
+        ],
+        [
+          1148.0,
+          824.0
+        ],
+        [
+          1152.0,
+          748.0
+        ]
+      ]
+    },
+    {
+      "name": "Żywopłot północny Oberhofu",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          810.0,
+          520.0
+        ],
+        [
+          870.0,
+          518.0
+        ],
+        [
+          920.0,
+          524.0
+        ]
+      ]
+    },
+    {
+      "name": "Miedze pól wschodnich",
+      "kind": "hedge",
+      "width": 8,
+      "line": [
+        [
+          1192.0,
+          744.0
+        ],
+        [
+          1252.0,
+          764.0
+        ],
+        [
+          1312.0,
+          788.0
+        ],
+        [
+          1352.0,
+          826.0
+        ]
+      ]
+    },
+    {
+      "name": "Żywopłot pastwiska Riedhof",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          412.0,
+          816.0
+        ],
+        [
+          412.0,
+          874.0
+        ],
+        [
+          498.0,
+          874.0
+        ],
+        [
+          500.0,
+          826.0
+        ]
+      ]
+    },
+    {
+      "name": "Żywopłot pola Sattelhof",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          1652.0,
+          706.0
+        ],
+        [
+          1740.0,
+          706.0
+        ],
+        [
+          1742.0,
+          764.0
+        ],
+        [
+          1650.0,
+          764.0
+        ]
+      ]
+    },
+    {
+      "name": "Pas krzewów wzdłuż zachodniej Passstraße",
+      "kind": "hedge",
+      "width": 8,
+      "line": [
+        [
+          330.0,
+          725.0
+        ],
+        [
+          415.0,
+          748.0
+        ],
+        [
+          485.0,
+          756.0
+        ]
+      ]
+    },
+    {
+      "name": "Pas krzewów wzdłuż wschodniej Passstraße",
+      "kind": "hedge",
+      "width": 8,
+      "line": [
+        [
+          1465.0,
+          608.0
+        ],
+        [
+          1545.0,
+          622.0
+        ],
+        [
+          1610.0,
+          632.0
+        ]
+      ]
+    }
+  ],
+  "covers": [
+    [
+      "stonewall",
+      947.0,
+      660.0,
+      3
+    ],
+    [
+      "stonewall",
+      951.0,
+      660.4,
+      5
+    ],
+    [
+      "stonewall",
+      1112.0,
+      676.0,
+      -8
+    ],
+    [
+      "logs",
+      955.0,
+      1117.0,
+      28
+    ],
+    [
+      "scree1",
+      872.0,
+      301.0,
+      26
+    ],
+    [
+      "scree1",
+      1388.75,
+      283.4,
+      11
+    ],
+    [
+      "outcrop",
+      1031.88,
+      341.25,
+      48
+    ],
+    [
+      "outcrop",
+      1555.0,
+      1081.6,
+      19
+    ],
+    [
+      "fallenwood",
+      1208.12,
+      590.85,
+      72
+    ],
+    [
+      "fallenwood",
+      744.38,
+      1023.75,
+      116
+    ],
+    [
+      "fallenwood",
+      890.0,
+      1220.0,
+      -31
+    ],
+    [
+      "pallets",
+      1452.0,
+      888.0,
+      11
+    ],
+    [
+      "concrete_kerb",
+      1508.0,
+      890.0,
+      -8
+    ],
+    [
+      "concrete_kerb",
+      1511.2,
+      889.8,
+      -8
+    ],
+    [
+      "stonewall",
+      547.0,
+      483.0,
+      84
+    ],
+    [
+      "stonewall",
+      547.4,
+      487.0,
+      84
+    ],
+    [
+      "stonewall",
+      843.0,
+      801.0,
+      -22
+    ],
+    [
+      "stonewall",
+      839.2,
+      799.5,
+      -22
+    ],
+    [
+      "fallenwood",
+      1665.62,
+      1097.85,
+      47
+    ],
+    [
+      "scree1",
+      351.25,
+      579.8,
+      -14
+    ]
+  ],
+  "views": [
+    [
+      "polana-taktyka",
+      "Otwarte przejście pod Sattelwald",
+      1586.88,
+      534.95,
+      1598.75,
+      540.15
+    ],
+    [
+      "zagajnik-taktyka",
+      "Młody las przy placu drewna",
+      1245.0,
+      1067.3,
+      1256.25,
+      1056.9
+    ],
+    [
+      "riedweg-siec",
+      "Riedweg i dojście od zachodniej polany",
+      591.0,
+      417.0,
+      598.0,
+      431.0
+    ],
+    [
+      "holzlager-siec",
+      "Boczna droga do placu drewna",
+      1253.75,
+      1078.35,
+      1224.38,
+      1095.25
+    ],
+    [
+      "sattel-siec",
+      "Od miedzy Sattelwald ku przełęczy",
+      1211.25,
+      606.45,
+      1192.5,
+      610.35
+    ],
+    [
+      "riedbach-taktyka",
+      "Zarośla nad Riedbachem",
+      253.12,
+      527.15,
+      248.12,
+      519.35
+    ],
+    [
+      "miedza-taktyka",
+      "Miedza Bachlerhofu",
+      1070.0,
+      767.0,
+      1084.0,
+      778.0
+    ],
+    [
+      "las-taktyka",
+      "Podszyt przy Forsthaus",
+      911.0,
+      1117.0,
+      923.0,
+      1125.0
+    ],
+    [
+      "sklad-taktyka",
+      "Zaplecze składu",
+      1505.0,
+      896.0,
+      1510.0,
+      889.0
+    ],
+    [
+      "row-przydrozny",
+      "Rów przy szosie zachodniej",
+      518.4,
+      743.8,
+      563.0,
+      737.8
+    ]
+  ],
+  "chains": [
+    {
+      "name": "Szosa zachodnia do wsi",
+      "route": [
+        "US:HOME",
+        "wp-pass-village"
+      ],
+      "from_m": 90,
+      "to_m": -80,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa wschodnia do wsi",
+      "route": [
+        "VDV:HOME",
+        "wp-pass-village"
+      ],
+      "from_m": 90,
+      "to_m": -80,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do lądowiska zachodniego",
+      "route": [
+        "US:HOME",
+        "wp-west-lz"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do przełęczy wschodniej",
+      "route": [
+        "VDV:HOME",
+        "wp-east-staging"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do składu od wschodu",
+      "route": [
+        "VDV:HOME",
+        "wp-east-depot"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do składu od lasu",
+      "route": [
+        "wp-south-forest",
+        "wp-east-depot"
+      ],
+      "from_m": 40,
+      "to_m": -45,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga do zachodniego rejonu wyjściowego",
+      "route": [
+        "US:HOME",
+        "wp-west-staging"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z lądowiska do wsi",
+      "route": [
+        "wp-west-lz",
+        "wp-pass-village"
+      ],
+      "from_m": 45,
+      "to_m": -80,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z przełęczy do wsi",
+      "route": [
+        "wp-east-staging",
+        "wp-pass-village"
+      ],
+      "from_m": 45,
+      "to_m": -80,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z lasu do wsi",
+      "route": [
+        "wp-south-forest",
+        "wp-pass-village"
+      ],
+      "from_m": 40,
+      "to_m": -80,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga leśna zachodnia",
+      "route": [
+        "wp-west-staging",
+        "wp-south-forest"
+      ],
+      "from_m": 45,
+      "to_m": -40,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga do placu drewna",
+      "route": [
+        "wp-south-forest",
+        "wp-holzplatz"
+      ],
+      "from_m": 40,
+      "to_m": -20,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z placu drewna do składu",
+      "route": [
+        "wp-holzplatz",
+        "wp-east-depot"
+      ],
+      "from_m": 20,
+      "to_m": -45,
+      "every": 32,
+      "offset": 14.2,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szlak z grani do wsi",
+      "route": [
+        "wp-north-ridge",
+        "wp-pass-village"
+      ],
+      "from_m": 60,
+      "to_m": -80,
+      "every": 30,
+      "offset": 3.6,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szlak z grani na przełęcz",
+      "route": [
+        "wp-north-ridge",
+        "wp-east-staging"
+      ],
+      "from_m": 60,
+      "to_m": -60,
+      "every": 30,
+      "offset": 3.6,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szlak z lądowiska na grań",
+      "route": [
+        "wp-west-lz",
+        "wp-north-ridge"
+      ],
+      "from_m": 45,
+      "to_m": -60,
+      "every": 30,
+      "offset": 3.6,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Ścieżka Riedweg",
+      "route": [
+        "wp-west-lz",
+        "wp-riedweg-edge"
+      ],
+      "from_m": 45,
+      "to_m": -10,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Miedza od Riedweg do sadu",
+      "route": [
+        "wp-riedweg-edge",
+        "wp-oberhof-orchard"
+      ],
+      "from_m": 10,
+      "to_m": -10,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Miedza do żywopłotu Sattel",
+      "route": [
+        "wp-pass-village",
+        "wp-sattel-hedge"
+      ],
+      "from_m": 70,
+      "to_m": -10,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Miedza od Sattel do bazy",
+      "route": [
+        "wp-sattel-hedge",
+        "VDV:HOME"
+      ],
+      "from_m": 10,
+      "to_m": -45,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    }
+  ],
+  "yards": [
+    {
+      "name": "Riedhof",
+      "center": [
+        525,
+        790
+      ],
+      "radius": 45,
+      "margin": 7,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          4
+        ],
+        [
+          "pallets",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Sattelhof",
+      "center": [
+        1622,
+        680
+      ],
+      "radius": 45,
+      "margin": 7,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          4
+        ],
+        [
+          "pallets",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Skład wschodni",
+      "center": [
+        1495,
+        950
+      ],
+      "radius": 60,
+      "margin": 9,
+      "kind": "stonewall",
+      "stores": [
+        [
+          "pallets",
+          6
+        ],
+        [
+          "woodpile",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Gospodarstwo leśne",
+      "center": [
+        895,
+        1085
+      ],
+      "radius": 40,
+      "margin": 7,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Leśniczówka zachodnia",
+      "center": [
+        563,
+        441
+      ],
+      "radius": 20,
+      "margin": 6,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Leśniczówka wschodnia",
+      "center": [
+        1433,
+        383
+      ],
+      "radius": 20,
+      "margin": 6,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Obrzeże US:HOME",
+      "site": "US:HOME",
+      "radius": 41,
+      "kind": "stonewall",
+      "pattern": [
+        "stonewall",
+        "stonewall",
+        null,
+        null,
+        "pallets",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże VDV:HOME",
+      "site": "VDV:HOME",
+      "radius": 41,
+      "kind": "stonewall",
+      "pattern": [
+        "stonewall",
+        "stonewall",
+        null,
+        null,
+        "pallets",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże wp-west-lz",
+      "site": "wp-west-lz",
+      "radius": 41,
+      "kind": "logs",
+      "pattern": [
+        "logs",
+        null,
+        "woodpile",
+        null,
+        null,
+        "stonewall",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże wp-west-staging",
+      "site": "wp-west-staging",
+      "radius": 41,
+      "kind": "logs",
+      "pattern": [
+        "logs",
+        null,
+        "woodpile",
+        null,
+        null,
+        "stonewall",
+        null
+      ],
+      "stores": []
+    },
+    {
+      "name": "Obrzeże wp-east-staging",
+      "site": "wp-east-staging",
+      "radius": 41,
+      "kind": "logs",
+      "pattern": [
+        "logs",
+        null,
+        "woodpile",
+        null,
+        null,
+        "stonewall",
+        null
+      ],
+      "stores": []
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Porzucona kolumna ewakuacyjna przy zachodnim wjeździe do wsi",
+      "route": [
+        "US:HOME",
+        "wp-pass-village"
+      ],
+      "at_m": -260,
+      "road": 0.2,
+      "surfaces": false,
+      "items": [
+        [
+          "vehicle__w123__evacuation",
+          0,
+          4.6,
+          0
+        ],
+        [
+          "vehicle__golf2",
+          9,
+          4.8,
+          4
+        ],
+        [
+          "vehicle__t3",
+          19,
+          4.9,
+          -3
+        ],
+        [
+          "vehicle__postbus__open",
+          33,
+          5.4,
+          0
+        ],
+        [
+          "vehicle__golf1__ditch",
+          48,
+          8.5,
+          28
+        ],
+        [
+          "vehicle__golf2__beige",
+          -11,
+          -4.8,
+          180
+        ],
+        [
+          "luggage",
+          2,
+          7.6,
+          40
+        ],
+        [
+          "luggage",
+          21,
+          7.8,
+          -20
+        ],
+        [
+          "spill_crate",
+          12,
+          7.4,
+          15
+        ],
+        [
+          "spill_crate",
+          36,
+          8.8,
+          -30
+        ],
+        [
+          "fence_broken",
+          50,
+          11.5,
+          10
+        ],
+        [
+          "bike_fallen",
+          26,
+          8.2,
+          60
+        ]
+      ]
+    },
+    {
+      "name": "Zapora z kłód na południowym wjeździe",
+      "route": [
+        "wp-pass-village",
+        "wp-south-forest"
+      ],
+      "at_m": 150,
+      "road": 0.3,
+      "surfaces": false,
+      "items": [
+        [
+          "logs",
+          0,
+          4.9,
+          90
+        ],
+        [
+          "logs",
+          2.7,
+          4.9,
+          90
+        ],
+        [
+          "logs",
+          8,
+          -4.9,
+          90
+        ],
+        [
+          "logs",
+          10.7,
+          -4.9,
+          90
+        ],
+        [
+          "fallenwood",
+          4,
+          7.6,
+          80
+        ],
+        [
+          "fallenwood",
+          14,
+          -7.4,
+          100
+        ],
+        [
+          "branch_pile",
+          -5,
+          6.6,
+          0
+        ],
+        [
+          "branch_pile",
+          19,
+          -6.4,
+          0
+        ],
+        [
+          "branch_pile",
+          23,
+          6.8,
+          10
+        ],
+        [
+          "timber_trailer",
+          -14,
+          -6.2,
+          0
+        ],
+        [
+          "roadworks",
+          -3,
+          -3.5,
+          0
+        ],
+        [
+          "roadworks",
+          13,
+          3.5,
+          0
+        ],
+        [
+          "road_warning",
+          -24,
+          3.8,
+          0
+        ],
+        [
+          "road_warning",
+          30,
+          -3.8,
+          180
+        ],
+        [
+          "logs",
+          -9,
+          9.8,
+          10
+        ]
+      ]
+    },
+    {
+      "name": "Opuszczony punkt przeładunkowy przed składem",
+      "route": [
+        "wp-south-forest",
+        "wp-east-depot"
+      ],
+      "at_m": -70,
+      "road": 0.4,
+      "surfaces": false,
+      "items": [
+        [
+          "vehicle__t3__service",
+          0,
+          6.2,
+          0
+        ],
+        [
+          "timber_trailer",
+          11,
+          6.4,
+          0
+        ],
+        [
+          "pallets",
+          -6,
+          7.4,
+          90
+        ],
+        [
+          "pallets",
+          -8,
+          8.4,
+          80
+        ],
+        [
+          "pallets",
+          -6,
+          9.6,
+          95
+        ],
+        [
+          "barrels",
+          4,
+          10.6,
+          0
+        ],
+        [
+          "barrels",
+          6,
+          10.8,
+          20
+        ],
+        [
+          "spill_crate",
+          -3,
+          10.4,
+          10
+        ],
+        [
+          "logs",
+          17,
+          10.5,
+          0
+        ],
+        [
+          "logs",
+          17,
+          -7.5,
+          0
+        ],
+        [
+          "woodpile",
+          -12,
+          -6.2,
+          0
+        ],
+        [
+          "pallets",
+          -15,
+          -6.6,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Postbus na przystanku pod Sattelhofem",
+      "route": [
+        "wp-pass-village",
+        "VDV:HOME"
+      ],
+      "at_m": -330,
+      "road": 0.2,
+      "surfaces": false,
+      "items": [
+        [
+          "vehicle__postbus__open",
+          0,
+          5.0,
+          0
+        ],
+        [
+          "luggage",
+          -3,
+          7.6,
+          30
+        ],
+        [
+          "bike_fallen",
+          6,
+          8.0,
+          70
+        ],
+        [
+          "bin_fallen",
+          -8,
+          7.2,
+          0
+        ],
+        [
+          "vehicle__golf2__burnt",
+          18,
+          -7.5,
+          -25
+        ],
+        [
+          "spill_crate",
+          20,
+          -10.0,
+          0
+        ]
+      ]
+    }
+  ]
+}

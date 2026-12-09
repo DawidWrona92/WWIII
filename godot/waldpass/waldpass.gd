@@ -1,0 +1,908 @@
+extends Node3D
+## Standalone visual scene. The simulation remains authoritative for rules and orders.
+
+const BAKE := "res://baked/"
+const TERRAIN_MESH := preload("res://terrain_mesh.gd")
+const ROUTES := preload("res://route_network.gd")
+const MAT := preload("res://terrain.gdshader")
+const FACADE_MATERIALS := preload("res://facade_materials.gd")
+const SURROUNDINGS := preload("res://surroundings.gd")
+const CAMERA_FAR_M := 7800.0
+const CAMERA_MAX_DISTANCE_M := 4350.0
+const DRESSING := preload("res://dressing.gd")
+const OBSERVATION := preload("res://observation.gd")
+const INSPECTION := preload("res://inspection.gd")
+const ENVIRONMENT_QUERY := preload("res://environment_query.gd")
+const WATER := preload("res://water.gdshader")
+const IMPOSTOR := preload("res://tree_impostor.gdshader")
+const TREE_LOD_M := 106.0
+const VEHICLE_LOD_M := 156.0
+const PROP_COLLISIONS := {
+	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
+	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
+	"barrels": Vector3(1.05, 0.9, 1.2), "fountain": Vector3(1.8, 0.5, 1.8),
+	"lightpole": Vector3(0.3, 5.9, 0.3), "stonewall": Vector3(4.0, 0.72, 0.52),
+	"cutstump": Vector3(0.50, 0.38, 0.50),
+	"road_post": Vector3(0.12, 0.95, 0.14), "road_warning": Vector3(0.085, 2.4, 0.085),
+	"road_town": Vector3(0.085, 2.4, 0.085)
+}
+
+var manifest: Dictionary
+var dressing_groups: Array
+var local_collision_boxes: Dictionary
+var tactical_readout: Label
+var surroundings: Node3D
+var boundary_hint: Label
+var terrain: RefCounted
+var environment_query: RefCounted
+var ground_material: ShaderMaterial
+var survey_enabled := false
+var route_network: RefCounted
+var camera: Camera3D
+var inspector: CharacterBody3D
+var observation: Node3D
+var observation_index := -1
+var landscape_environment: Environment
+var overlay: Node3D
+var overlay_labels: Dictionary
+var assets: Dictionary
+var chunks: Dictionary
+var focus := Vector3(1000, 780, 650)
+var distance := 770.0
+var heading := 0.21
+var pitch := 0.92
+var drag_rotate := false
+var drag_pan := false
+var current_mode := "conquer"
+var view_name: Label
+var counters := {"terrainChunks": 0, "buildingBodies": 0, "obstacleShapes": 0,
+	"instances": 0, "multiMeshes": 0, "models": 0, "loadMs": 0}
+
+
+func _ready() -> void:
+	var started := Time.get_ticks_msec()
+	if not FileAccess.file_exists(BAKE + "world.json"):
+		push_error("Missing Waldpass bake. Run godot/waldpass/source/bake.py.")
+		get_tree().quit(2)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BAKE + "world.json"))
+	if not parsed is Dictionary or parsed.get("schema") != 1:
+		push_error("Invalid Waldpass bake")
+		get_tree().quit(2)
+		return
+	manifest = parsed
+	var heights := FileAccess.get_file_as_bytes(BAKE + "heights.f32").to_float32_array()
+	if heights.size() != int(manifest.rows) * int(manifest.columns):
+		push_error("Waldpass heightfield size differs from manifest")
+		get_tree().quit(2)
+		return
+
+	var args := OS.get_cmdline_user_args()
+	var dressing_limit := 3
+	if args.has("--dressing-through"):
+		dressing_limit = clampi(int(_argument(args, "--dressing-through")), 0, 3)
+	dressing_groups = DRESSING.select(manifest, dressing_limit)
+	manifest.props = DRESSING.props(manifest.props, dressing_groups)
+	local_collision_boxes = manifest.get("dressingBoxes", {}).duplicate()
+	if not args.has("--no-tactical"):
+		manifest.props.append_array(manifest.get("tactical", {}).get("props", []))
+		local_collision_boxes.merge(manifest.get("tactical", {}).get("collisionBoxes", {}))
+	terrain = TERRAIN_MESH.new(manifest, heights)
+	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, BAKE)
+	survey_enabled = args.has("--survey")
+	route_network = ROUTES.new(manifest)
+	_build_lighting(args.has("--neutral"))
+	_build_ground(args.has("--neutral"))
+	if not args.has("--no-surroundings"):
+		surroundings = SURROUNDINGS.new()
+		surroundings.name = "VisibleCountryside"
+		add_child(surroundings)
+		surroundings.build(terrain, ground_material, CAMERA_FAR_M, CAMERA_MAX_DISTANCE_M)
+	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
+		_build_water()
+	if not _build_props(args.has("--neutral")):
+		get_tree().quit(2)
+		return
+	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
+		DRESSING.build(self, terrain, dressing_groups)
+	observation = OBSERVATION.new()
+	observation.name = "ObservationStructures"
+	add_child(observation)
+	observation.build(terrain, manifest.get("lookouts", []))
+	_build_markers()
+	_build_camera()
+	if not args.has("--capture") and not args.has("--tour"):
+		_build_controls()
+		set_mode("conquer")
+	overlay.visible = not args.has("--capture") and not args.has("--tour")
+	counters.loadMs = Time.get_ticks_msec() - started
+	print("Waldpass loaded ", JSON.stringify(counters))
+	if args.has("--audit"):
+		await preload("res://tests/scene_audit.gd").run(self, _argument(args, "--audit"))
+	elif args.has("--tour"):
+		await INSPECTION.capture_tour(self, _argument(args, "--tour"), args.has("--tour-focus"), _argument(args, "--tour-views"))
+	elif args.has("--capture"):
+		await _capture_all(_argument(args, "--capture"), _argument(args, "--views"))
+
+
+func _argument(args: PackedStringArray, key: String) -> String:
+	var index := args.find(key)
+	return args[index + 1] if index >= 0 and index + 1 < args.size() else ""
+
+
+func _build_lighting(neutral: bool) -> void:
+	var world := WorldEnvironment.new()
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("#405e79")
+	sky_material.sky_horizon_color = Color("#bac8ca")
+	sky_material.ground_horizon_color = Color("#bac8ca")
+	sky_material.ground_bottom_color = Color("#626966")
+	sky.sky_material = sky_material
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#cedce8")
+	env.ambient_light_energy = 0.42
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = not neutral
+	env.fog_light_color = Color("#bbc9cf")
+	env.fog_density = 0.00014
+	env.fog_sky_affect = 0.48
+	world.environment = env
+	landscape_environment = env
+	add_child(world)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, -126, 0)
+	sun.light_color = Color("#f8eddf")
+	sun.light_energy = 0.98
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 480.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	add_child(sun)
+
+
+func _texture(path: String) -> ImageTexture:
+	var image := Image.load_from_file(path)
+	if image == null or image.is_empty():
+		push_error("Missing texture: " + path)
+		return null
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+func _ground_material(neutral: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = MAT
+	mat.set_shader_parameter("neutral", neutral)
+	if FileAccess.file_exists(BAKE + "maps/surfaces.png"):
+		mat.set_shader_parameter("surface_colors", _texture(BAKE + "maps/surfaces.png"))
+		mat.set_shader_parameter("survey", survey_enabled)
+	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
+	mat.set_shader_parameter("land_use", _texture(BAKE + "terrain-mask.png"))
+	if FileAccess.file_exists(BAKE + "paving-repairs.png"):
+		mat.set_shader_parameter("paving_repairs", _texture(BAKE + "paving-repairs.png"))
+	if FileAccess.file_exists(BAKE + "hydrology.png"):
+		mat.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
+	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
+		mat.set_shader_parameter(name, _texture("res://materials/" + name + "-color.jpg"))
+	for name in ["meadow", "rock", "asphalt", "gravel"]:
+		mat.set_shader_parameter(name + "_normal", _texture("res://materials/" + name + "-normal.jpg"))
+	for name in ["meadow", "asphalt"]:
+		mat.set_shader_parameter(name + "_roughness", _texture("res://materials/" + name + "-roughness.jpg"))
+	return mat
+
+
+func _build_ground(neutral: bool) -> void:
+	var ground := Node3D.new()
+	ground.name = "Terrain"
+	add_child(ground)
+	if DisplayServer.get_name() != "headless":
+		ground_material = _ground_material(neutral)
+	var step := int(manifest.chunkCells)
+	for z in range(0, terrain.rows - 1, step):
+		for x in range(0, terrain.columns - 1, step):
+			var id := Vector2i(x / step, z / step)
+			var chunk := Node3D.new()
+			chunk.name = "Tile_%d_%d" % [id.x, id.y]
+			chunks[id] = chunk
+			ground.add_child(chunk)
+			var instance := MeshInstance3D.new()
+			instance.mesh = terrain.chunk(x, z, mini(x + step, terrain.columns - 1), mini(z + step, terrain.rows - 1))
+			instance.material_override = ground_material
+			chunk.add_child(instance)
+			instance.create_trimesh_collision()
+			counters.terrainChunks += 1
+
+
+func _build_water() -> void:
+	var features: Array = manifest.get("water", [])
+	if features.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = "Watercourses"
+	add_child(root)
+	var material := ShaderMaterial.new()
+	material.shader = WATER
+	material.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
+	material.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
+	for feature: Dictionary in features:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_material(material)
+		for point: Array in feature.mesh:
+			surface.set_normal(Vector3.UP)
+			surface.add_vertex(_as_vector(point))
+		var water := MeshInstance3D.new()
+		water.name = feature.name
+		water.mesh = surface.commit()
+		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(water)
+
+
+func _import_asset(file: String) -> Node3D:
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var error := document.append_from_file(ProjectSettings.globalize_path(BAKE + "models/" + file), state)
+	if error != OK:
+		push_error("Cannot import " + file + ": " + error_string(error))
+		return null
+	return document.generate_scene(state)
+
+
+func _fix_vertex_colors(mesh: Mesh) -> void:
+	for s in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(s)
+		if arr.size() <= Mesh.ARRAY_COLOR or arr[Mesh.ARRAY_COLOR] == null:
+			continue
+		var mat := mesh.surface_get_material(s)
+		if mat is BaseMaterial3D and mat.albedo_texture == null:
+			mat.vertex_color_use_as_albedo = true
+
+
+func _mesh_parts(node: Node3D, transform: Transform3D, result: Array) -> void:
+	var local := transform * node.transform
+	if node is MeshInstance3D and node.mesh != null:
+		_fix_vertex_colors(node.mesh)
+		var part := {"mesh": node.mesh, "transform": local}
+		var extras: Variant = node.get_meta("extras", {})
+		if extras is Dictionary and extras.has("mpx_impostor"):
+			var info: Dictionary = extras.mpx_impostor
+			var material := ShaderMaterial.new()
+			material.shader = IMPOSTOR
+			var source: BaseMaterial3D = node.mesh.surface_get_material(0)
+			material.set_shader_parameter("atlas", source.albedo_texture)
+			material.set_shader_parameter("directions", int(info.directions))
+			var elevations := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+			for i in info.elevations_deg.size():
+				elevations[i] = info.elevations_deg[i]
+			material.set_shader_parameter("rows", info.elevations_deg.size())
+			material.set_shader_parameter("elevations", elevations)
+			part["material"] = material
+		result.append(part)
+	for child in node.get_children():
+		if child is Node3D:
+			_mesh_parts(child, local, result)
+
+
+func _combine_parts(raw_parts: Array) -> Array:
+	var combined := []
+	var by_mat: Dictionary = {}
+	var order: Array = []
+	for part: Dictionary in raw_parts:
+		if part.has("material"):
+			combined.append(part)
+			continue
+		var m: Mesh = part.mesh
+		var xf: Transform3D = part.transform
+		for s in m.get_surface_count():
+			var mat := m.surface_get_material(s)
+			var key: int = mat.get_instance_id() if mat != null else 0
+			if not by_mat.has(key):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				if mat != null:
+					st.set_material(mat)
+				by_mat[key] = st
+				order.append(key)
+			by_mat[key].append_from(m, s, xf)
+	if not order.is_empty():
+		var merged := ArrayMesh.new()
+		for key in order:
+			by_mat[key].commit(merged)
+		combined.append({"mesh": merged, "transform": Transform3D.IDENTITY})
+	return combined
+
+
+func _merge_building_meshes(root: Node3D) -> void:
+	var by_mat: Dictionary = {}
+	var order: Array = []
+	var to_free: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh == null:
+			continue
+		_fix_vertex_colors(part.mesh)
+		var has_custom_shader := false
+		for s in part.mesh.get_surface_count():
+			var ov := part.get_surface_override_material(s)
+			if ov is ShaderMaterial:
+				has_custom_shader = true
+				break
+		if has_custom_shader:
+			continue
+		var xf: Transform3D = root.global_transform.affine_inverse() * part.global_transform
+		for s in part.mesh.get_surface_count():
+			var mat := part.get_active_material(s)
+			var key: int = mat.get_instance_id() if mat != null else 0
+			if not by_mat.has(key):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				if mat != null:
+					st.set_material(mat)
+				by_mat[key] = st
+				order.append(key)
+			by_mat[key].append_from(part.mesh, s, xf)
+		to_free.append(part)
+	if order.is_empty():
+		return
+	var merged := ArrayMesh.new()
+	for key in order:
+		by_mat[key].commit(merged)
+	var holder := MeshInstance3D.new()
+	holder.name = "MergedBuilding"
+	holder.mesh = merged
+	root.add_child(holder)
+	for part in to_free:
+		part.queue_free()
+
+
+func _build_props(neutral: bool) -> bool:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#c4c5bd")
+	mat.roughness = 0.89
+	var finishes: RefCounted
+	if not neutral and DisplayServer.get_name() != "headless":
+		finishes = FACADE_MATERIALS.new()
+	var building_root := Node3D.new()
+	building_root.name = "Settlement"
+	add_child(building_root)
+	for building: Dictionary in manifest.buildings:
+		if not manifest.assets.has(building.asset):
+			push_error("Cannot find building asset " + building.asset)
+			return false
+		var node := _import_asset(manifest.assets[building.asset].filename)
+		if node == null:
+			return false
+		node.name = building.asset
+		node.position = _as_vector(building.at)
+		node.rotation.y = deg_to_rad(building.yaw)
+		node.set_meta("place_name", building.name)
+		if neutral:
+			for part in node.find_children("*", "MeshInstance3D", true, false):
+				part.material_override = mat
+		building_root.add_child(node)
+		if finishes != null:
+			finishes.dress(node, building, dressing_groups.size() >= 1, dressing_groups.size() >= 2)
+		if not neutral and DisplayServer.get_name() != "headless":
+			_merge_building_meshes(node)
+		if building.has("access"):
+			_add_threshold(node, building)
+		var body := StaticBody3D.new()
+		body.collision_layer = 2
+		node.add_child(body)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(building.width, building.wallHeight + 0.4, building.depth)
+		_add_shape(body, shape, Vector3(0, shape.size.y / 2.0 - 0.28, 0), 0.0, "building")
+		counters.buildingBodies += 1
+		counters.models += 1
+	if neutral:
+		return true
+
+	# Coarse spatial zones (800 x 1000 m) keep frustum culling effective while
+	# avoiding thousands of tiny MultiMeshes across 160 terrain chunks.
+	var zone_w: float = maxf(terrain.width / 4.0, 400.0)
+	var zone_l: float = maxf(terrain.length / 2.0, 400.0)
+	var prop_root := Node3D.new()
+	prop_root.name = "PropZones"
+	add_child(prop_root)
+	var batches: Dictionary = {}
+	for row: Array in manifest.props:
+		var id := Vector2i(clampi(floori(row[1] / zone_w), 0, 3), clampi(floori(row[3] / zone_l), 0, 1))
+		if not batches.has(id):
+			batches[id] = {}
+		if not batches[id].has(row[0]):
+			batches[id][row[0]] = []
+		batches[id][row[0]].append(row)
+	for id: Vector2i in batches:
+		var node := Node3D.new()
+		node.name = "Zone_%d_%d" % [id.x, id.y]
+		prop_root.add_child(node)
+		var obstacles := StaticBody3D.new()
+		obstacles.name = "Obstacles"
+		obstacles.collision_layer = 2
+		node.add_child(obstacles)
+		for key: String in batches[id]:
+			var rows: Array = batches[id][key]
+			if not assets.has(key):
+				if not _prepare_batch(key):
+					return false
+			var lod_near := VEHICLE_LOD_M if key.begins_with("vehicle__") else TREE_LOD_M
+			var far: float = _far_distance(key)
+			var distant: Array = assets[key].lod
+			_add_batch(node, assets[key].near, rows, 0, lod_near if not distant.is_empty() else far)
+			if not distant.is_empty():
+				_add_batch(node, distant, rows, lod_near, far)
+			counters.instances += rows.size()
+			for row: Array in rows:
+				var origin := Vector3(row[1], row[2], row[3])
+				var factor := float(row[5])
+				if key == "road_town" and DisplayServer.get_name() != "headless":
+					var label := Label3D.new()
+					label.text = "WALDPASS"
+					label.font_size = 30
+					label.pixel_size = 0.0075
+					label.outline_size = 0
+					label.modulate = Color("#183662")
+					label.shaded = true
+					label.rotation.y = deg_to_rad(row[4])
+					label.position = origin + Vector3(0, 2.15, 0.050).rotated(Vector3.UP, label.rotation.y)
+					node.add_child(label)
+				if key.begins_with("tree"):
+					var trunk := CylinderShape3D.new()
+					trunk.radius = 0.35 * factor
+					trunk.height = 3.8 * factor
+					_add_shape(obstacles, trunk, origin + Vector3.UP * trunk.height * 0.43, 0.0, "trunk")
+				elif key.begins_with("scree") or key == "outcrop":
+					var obstruction := BoxShape3D.new()
+					var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
+					obstruction.size = extent * factor
+					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4], "rock")
+				elif key == "wood_bridge":
+					var deck := BoxShape3D.new()
+					deck.size = Vector3(1.48, 0.19, 5.2)
+					_add_shape(obstacles, deck, origin + Vector3.UP * 0.21, row[4], "bridge_deck")
+				elif PROP_COLLISIONS.has(key) or local_collision_boxes.has(key):
+					var obstruction := BoxShape3D.new()
+					obstruction.size = PROP_COLLISIONS.get(key, Vector3.ZERO)
+					if obstruction.size.is_zero_approx():
+						obstruction.size = _as_vector(local_collision_boxes[key])
+					var shape_node := _add_shape(obstacles, obstruction,
+						origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
+					if _follows_slope(key):
+						var seat := _ground_fit(key, origin, row[4])
+						shape_node.basis = seat.basis
+						shape_node.position = seat.origin + seat.basis.y * obstruction.size.y * 0.45
+	return true
+
+
+func _add_threshold(node: Node3D, building: Dictionary) -> void:
+	var access: Dictionary = building.access
+	if building.kit == "shelter":
+		return
+	var edge := float(building.depth) / 2.0
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color("#79786c") if access.kind == "vehicle" else Color("#9c9b8c")
+	stone.roughness = 0.90
+	for index in 3:
+		var step_z := edge + 0.18 + index * 0.34
+		var point := node.to_global(Vector3(0, 0, step_z))
+		var grade: float = terrain.height_at(point.x, point.z)
+		var upper: float = access.thresholdY - index * 0.105
+		if upper < grade + 0.022:
+			continue
+		var size := Vector3(access.widthM, upper - grade + 0.20, 0.36)
+		var block := BoxMesh.new()
+		block.size = size
+		var step := MeshInstance3D.new()
+		step.mesh = block
+		step.material_override = stone
+		step.position = Vector3(0, upper - node.position.y - size.y / 2, step_z)
+		node.add_child(step)
+		var body := StaticBody3D.new()
+		step.add_child(body)
+		var shape := BoxShape3D.new()
+		shape.size = size
+		_add_shape(body, shape, Vector3.ZERO)
+
+
+func _far_distance(key: String) -> float:
+	if manifest.get("tactical", {}).get("visualConcealment", {}).has(key):
+		return 540.0 if key in ["bramble", "sapling"] else 310.0
+	if key.begins_with("vehicle__"):
+		return 1050.0
+	if not PROP_COLLISIONS.has(key) and manifest.get("dressingBoxes", {}).has(key):
+		return 440.0
+	if key == "tuft":
+		return 135.0
+	if key.begins_with("understory"):
+		return 560.0
+	if key.begins_with("scree"):
+		return 740.0
+	return 0.0
+
+
+func _prepare_batch(key: String) -> bool:
+	if not manifest.assets.has(key):
+		push_error("Unknown Waldpass asset " + key)
+		return false
+	var record: Dictionary = manifest.assets[key]
+	var parts := {"near": [], "lod": []}
+	for type: String in parts:
+		var file: String = record.get("filename" if type == "near" else "lod", "")
+		if file.is_empty():
+			continue
+		var model := _import_asset(file)
+		if model == null:
+			return false
+		var raw := []
+		_mesh_parts(model, Transform3D.IDENTITY, raw)
+		parts[type] = _combine_parts(raw)
+		model.free()
+		counters.models += 1
+	assets[key] = parts
+	return true
+
+
+func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: float) -> void:
+	for part: Dictionary in parts:
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = part.mesh
+		multi.instance_count = rows.size()
+		for i in rows.size():
+			var row: Array = rows[i]
+			var origin := Vector3(row[1], row[2], row[3])
+			var basis := Basis(Vector3.UP, deg_to_rad(row[4]))
+			if _follows_slope(row[0]):
+				var seat := _ground_fit(row[0], origin, row[4])
+				basis = seat.basis
+				origin = seat.origin
+			if row[0] == "ladder":
+				basis = basis * Basis(Vector3.RIGHT, -deg_to_rad(71.3))
+				origin += Vector3.UP * 0.14
+			basis = basis.scaled(Vector3.ONE * row[5])
+			var placement := Transform3D(basis, origin)
+			multi.set_instance_transform(i, placement * part.transform)
+		var batch := MultiMeshInstance3D.new()
+		batch.multimesh = multi
+		if part.has("material"):
+			batch.material_override = part.material
+			batch.extra_cull_margin = 24.0
+		batch.visibility_range_begin = begin
+		batch.visibility_range_end = end
+		batch.visibility_range_begin_margin = 18.0 if begin > 0 else 0.0
+		batch.visibility_range_end_margin = 18.0 if end > 0 else 0.0
+		if begin > 0:
+			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(batch)
+		counters.multiMeshes += 1
+
+
+func _follows_slope(key: String) -> bool:
+	return key.begins_with("vehicle__") or key in [
+		"logs", "ladder", "fallenwood", "timber_trailer", "hatchback",
+		"concrete_kerb", "stonewall", "fence", "fence_broken", "pallets", "woodpile",
+	]
+
+
+func _footprint(key: String) -> Vector2:
+	var size := PROP_COLLISIONS.get(key, Vector3.ZERO) as Vector3
+	if size.is_zero_approx() and local_collision_boxes.has(key):
+		size = _as_vector(local_collision_boxes[key])
+	if size.is_zero_approx():
+		return Vector2(1.0, 1.0)
+	return Vector2(maxf(size.x, 0.2), maxf(size.z, 0.2)) * 0.5
+
+
+## Seats a prop on the plane through the terrain under the four corners of its footprint,
+## so wheels, wall ends and log butts touch the ground instead of following one point's normal.
+func _ground_fit(key: String, origin: Vector3, yaw: float) -> Transform3D:
+	var half := _footprint(key)
+	var turn := Basis(Vector3.UP, deg_to_rad(yaw))
+	var h := {}
+	for su in [-1, 1]:
+		for sv in [-1, 1]:
+			var corner: Vector3 = origin + turn * Vector3(su * half.x, 0, sv * half.y)
+			h[Vector2i(su, sv)] = terrain.height_at(corner.x, corner.z)
+	var along_x: float = ((h[Vector2i(1, -1)] + h[Vector2i(1, 1)]) - (h[Vector2i(-1, -1)] + h[Vector2i(-1, 1)])) / (4.0 * half.x)
+	var along_z: float = ((h[Vector2i(-1, 1)] + h[Vector2i(1, 1)]) - (h[Vector2i(-1, -1)] + h[Vector2i(1, -1)])) / (4.0 * half.y)
+	var up := (turn * Vector3(-along_x, 1.0, -along_z)).normalized()
+	var forward := (turn * Vector3.BACK).slide(up).normalized()
+	var mean: float = (h[Vector2i(-1, -1)] + h[Vector2i(1, -1)] + h[Vector2i(-1, 1)] + h[Vector2i(1, 1)]) / 4.0
+	return Transform3D(Basis(up.cross(forward), up, forward), Vector3(origin.x, mean, origin.z))
+
+
+## Largest gap between a seated footprint corner and the terrain below it (metres).
+func seat_clearance(key: String, origin: Vector3, yaw: float) -> float:
+	var seat := _ground_fit(key, origin, yaw)
+	var half := _footprint(key)
+	var worst := 0.0
+	for su in [-1, 1]:
+		for sv in [-1, 1]:
+			var corner := seat * Vector3(su * half.x, 0, sv * half.y)
+			worst = maxf(worst, corner.y - terrain.height_at(corner.x, corner.z))
+	return worst
+
+
+func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 0.0, category := "obstacle") -> CollisionShape3D:
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.set_meta("environment_class", category)
+	collision.position = position_m
+	collision.rotation.y = deg_to_rad(yaw)
+	body.add_child(collision)
+	counters.obstacleShapes += 1
+	return collision
+
+
+func _as_vector(point: Array) -> Vector3:
+	return Vector3(point[0], point[1], point[2])
+
+
+func _build_markers() -> void:
+	overlay = Node3D.new()
+	overlay.name = "Gameplay"
+	add_child(overlay)
+	for site: Dictionary in manifest.map.sites:
+		var node := Marker3D.new()
+		node.name = site.id.replace(":", "_")
+		node.position = Vector3(site.x, site.elevationM, site.y)
+		node.set_meta("contract", site.duplicate(true))
+		overlay.add_child(node)
+		var label := Label3D.new()
+		label.position.y = 12.0
+		label.font_size = 34
+		label.pixel_size = 0.19
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.modulate = Color("#fff0cf")
+		label.outline_size = 10
+		node.add_child(label)
+		overlay_labels[site.id] = label
+
+
+func set_mode(mode: String) -> void:
+	current_mode = mode
+	for site: Dictionary in manifest.map.sites:
+		var label: Label3D = overlay_labels[site.id]
+		var details := ""
+		if mode == "conquer" and site.has("sector"):
+			details = "  ·  +%d VP" % site.sector.vpRate
+		if mode == "extraction" and site.has("extractionObjectiveId"):
+			details = "  ·  " + site.extractionObjectiveId
+		label.text = site.id.trim_prefix("wp-").replace("-", " ").capitalize() + details
+		label.visible = not details.is_empty() or site.role == "home"
+
+
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.fov = 49.0
+	camera.near = 0.45
+	camera.far = CAMERA_FAR_M
+	add_child(camera)
+	inspector = INSPECTION.new()
+	add_child(inspector)
+	_update_camera()
+
+
+func _build_controls() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var margin := MarginContainer.new()
+	margin.position = Vector2(24, 21)
+	layer.add_child(margin)
+	var stack := VBoxContainer.new()
+	margin.add_child(stack)
+	view_name = Label.new()
+	view_name.text = "WALDPASS   /   ALPENFRONT: 1985"
+	view_name.add_theme_font_size_override("font_size", 22)
+	view_name.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	view_name.add_theme_constant_override("shadow_offset_x", 1)
+	view_name.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(view_name)
+	var hints := Label.new()
+	hints.text = "WASD: ruch    PPM: obrót    Rolka: zoom    M: tryb    O: sektory    G: podłoże    F: spacer    T: wieże    1–5: widoki"
+	hints.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	hints.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(hints)
+	boundary_hint = Label.new()
+	boundary_hint.text = "Granica obszaru działań"
+	boundary_hint.modulate = Color("#eed6a6")
+	boundary_hint.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	boundary_hint.add_theme_constant_override("shadow_offset_y", 2)
+	boundary_hint.hide()
+	stack.add_child(boundary_hint)
+	tactical_readout = Label.new()
+	tactical_readout.add_theme_color_override("font_shadow_color", Color("#232b27"))
+	tactical_readout.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(tactical_readout)
+
+
+func _process(delta: float) -> void:
+	if camera == null or view_name == null:
+		return
+	var current: Vector3 = inspector.position if inspector.active else focus
+	var boundary := minf(minf(current.x, terrain.width - current.x), minf(current.z, terrain.length - current.z))
+	boundary_hint.visible = boundary < 78.0
+	tactical_readout.visible = inspector.active and survey_enabled
+	if tactical_readout.visible:
+		var ground: Dictionary = environment_query.ground_at(current.x, current.z)
+		var sample_point := Vector3(current.x, ground.get("heightM", current.y) + 1.0, current.z)
+		var screened: bool = not environment_query.vegetation_at(sample_point).is_empty()
+		var probe: Dictionary = environment_query.obstruction(get_world_3d().direct_space_state,
+			camera.global_position, camera.global_position - camera.global_basis.z * 36.0)
+		var protection: String = probe.get("cover", "none")
+		var description := {"physical":"osłona fizyczna","partial":"osłona częściowa","none":"brak osłony"}
+		tactical_readout.text = "%s   ·   %s   ·   %s" % [ground.get("surface", ""),
+			"ukrycie roślinne" if screened else "otwarta przestrzeń", description[protection]]
+	if inspector.active:
+		return
+	var movement := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	movement += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	if not movement.is_zero_approx():
+		_pan(movement.normalized() * delta * distance * 0.75)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if camera == null or view_name == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_G:
+			survey_enabled = not survey_enabled
+			if ground_material != null:
+				ground_material.set_shader_parameter("survey", survey_enabled and not inspector.active)
+			return
+		if event.physical_keycode == KEY_T and not observation.points.is_empty():
+			observation_index = (observation_index + 1) % observation.points.size()
+			var marker: Marker3D = observation.points[observation_index]
+			var p := marker.global_position
+			var target: Vector2 = marker.get_meta("target")
+			var facing := atan2(p.x - target.x, p.z - target.y)
+			inspector.enter(camera, terrain, Vector2(p.x, p.z), facing, p.y - 1.68)
+			if ground_material != null:
+				ground_material.set_shader_parameter("survey", false)
+			return
+		if event.physical_keycode == KEY_F or (inspector.active and event.physical_keycode == KEY_ESCAPE):
+			if inspector.active:
+				focus = Vector3(inspector.position.x, 0, inspector.position.z)
+				focus.y = terrain.height_at(focus.x, focus.z)
+				inspector.leave()
+				if ground_material != null:
+					ground_material.set_shader_parameter("survey", survey_enabled)
+				_update_camera()
+			else:
+				var entry: Vector3 = focus
+				var ray := PhysicsRayQueryParameters3D.create(entry + Vector3.UP * 30, entry - Vector3.UP * 30, 2)
+				if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+					entry = Vector3(1011, terrain.height_at(1011, 654), 654)
+				inspector.enter(camera, terrain, Vector2(entry.x, entry.z), heading)
+				if ground_material != null:
+					ground_material.set_shader_parameter("survey", false)
+			return
+	if inspector.active:
+		if event is InputEventMouseMotion:
+			inspector.turn(event)
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			drag_rotate = event.pressed
+		elif event.button_index == MOUSE_BUTTON_MIDDLE:
+			drag_pan = event.pressed
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance = maxf(distance * 0.85, 24.0)
+			_update_camera()
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance = minf(distance / 0.85, CAMERA_MAX_DISTANCE_M)
+			_update_camera()
+	elif event is InputEventMouseMotion:
+		if drag_rotate:
+			heading -= event.relative.x * 0.004
+			pitch = clampf(pitch + event.relative.y * 0.004, 0.12, 1.52)
+			_update_camera()
+		elif drag_pan:
+			_pan(-event.relative * distance * 0.0014)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_M:
+			set_mode("extraction" if current_mode == "conquer" else "conquer")
+		elif event.physical_keycode == KEY_O:
+			overlay.visible = not overlay.visible
+		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
+			_preset(event.physical_keycode - KEY_1)
+
+
+func _pan(move: Vector2) -> void:
+	focus += Vector3(move.x, 0, move.y).rotated(Vector3.UP, heading)
+	focus.x = clampf(focus.x, 0, terrain.width)
+	focus.z = clampf(focus.z, 0, terrain.length)
+	focus.y = terrain.height_at(focus.x, focus.z)
+	_update_camera()
+
+
+func _update_camera() -> void:
+	var offset := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, heading)
+	camera.position = focus + offset * distance
+	landscape_environment.fog_density = lerpf(0.00014, 0.000045, smoothstep(1200.0, 3000.0, distance))
+	var camera_ground: float = terrain.height_at(camera.position.x, camera.position.z)
+	if is_instance_valid(surroundings):
+		camera_ground = surroundings.elevation(Vector2(camera.position.x, camera.position.z))
+	camera.position.y = maxf(camera.position.y, camera_ground + 2.6)
+	camera.look_at(focus, Vector3.UP)
+
+
+func _preset(index: int) -> void:
+	var views := [
+		[Vector2(1000, 650), 2250.0, 0.0, 1.558],
+		[Vector2(985, 645), 420.0, -0.41, 0.83],
+		[Vector2(994, 635), 110.0, 0.27, 0.30],
+		[Vector2(1010, 220), 420.0, 0.68, 0.52],
+		[Vector2(1483, 943), 166.0, 0.24, 0.47],
+		[Vector2(920, 1115), 240.0, 1.21, 0.43],
+		[Vector2(280, 465), 148.0, 0.77, 0.56],
+		[Vector2(840, 1200), 86.0, -0.65, 1.33],
+		[Vector2(1015, 637), 24.0, 0.18, 0.64],
+		[Vector2(1082, 237), 37.0, -0.75, 0.41],
+		[],
+		[Vector2(90, 645), 480.0, 1.50, 0.41],
+		[Vector2(1910, 645), 450.0, -1.60, 0.39],
+		[Vector2(1010, 680), CAMERA_MAX_DISTANCE_M, -0.34, 1.18],
+		[Vector2(1930, 645), 28.0, -1.74, 0.17],
+		[Vector2(700, 1210), 420.0, 3.09, 0.37],
+		[Vector2(160, 652), 210.0, -0.49, 1.24],
+		[Vector2(1840, 648), 210.0, 0.55, 1.24]
+	]
+	var view: Array = views[index]
+	if view.is_empty():
+		return
+	focus = Vector3(view[0].x, terrain.height_at(view[0].x, view[0].y) + 5.0, view[0].y)
+	distance = view[1]
+	heading = view[2]
+	pitch = view[3]
+	_update_camera()
+
+
+func _capture_all(output: String, selection: String) -> void:
+	if output.is_empty() or DisplayServer.get_name() == "headless":
+		push_error("Capture requires a destination and a display")
+		get_tree().quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(output)
+	var reports: Array = []
+	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts", "watchtower", "watchpoint", "west_edge", "east_edge", "max_zoom", "east_close", "south_edge", "west_junction", "east_junction"]
+	var filters := selection.split(",", false)
+	for filter in filters:
+		if not views.has(filter):
+			push_error("Unknown view: " + filter)
+			get_tree().quit(2)
+			return
+	for index in views.size():
+		if not filters.is_empty() and not filters.has(views[index]):
+			continue
+		if views[index] == "watchpoint" and not observation.points.is_empty():
+			var eye: Marker3D = observation.points[0]
+			var target: Vector2 = eye.get_meta("target")
+			camera.global_position = eye.global_position
+			camera.look_at(Vector3(target.x, terrain.height_at(target.x, target.y), target.y), Vector3.UP)
+		else:
+			_preset(index)
+		for frame in 3:
+			await RenderingServer.frame_post_draw
+		var started := Time.get_ticks_usec()
+		var frame_count := 6
+		for frame in frame_count:
+			await RenderingServer.frame_post_draw
+		var ms := (Time.get_ticks_usec() - started) / (1000.0 * frame_count)
+		var report := {"view": views[index], "meanFrameMs": ms,
+			"drawCalls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
+		reports.append(report)
+		var image := get_viewport().get_texture().get_image()
+		if image == null or image.is_empty() or image.save_png(output.path_join(views[index] + ".png")) != OK:
+			push_error("Capture failed for " + views[index])
+			get_tree().quit(1)
+			return
+	var report_file := FileAccess.open(output.path_join("performance.json"), FileAccess.WRITE)
+	report_file.store_string(JSON.stringify({"resolution": str(get_viewport().size), "world": counters,
+		"adapter": RenderingServer.get_video_adapter_name(), "views": reports}, "\t"))
+	get_tree().quit()

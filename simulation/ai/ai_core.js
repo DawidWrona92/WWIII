@@ -2,7 +2,14 @@
 // AW-20: Shared AI core consuming ONLY Fog-of-War observe(side) and emitting
 // standard MatchEngine orders within a fixed decision budget. Zero cheats.
 const { PRNG } = require('../engine/prng');
-const { distanceM } = require('../engine/terrain_los');
+const { distanceM, shortestPathSites } = require('../engine/terrain_los');
+const { shortestDistances } = require('../design/map_contract');
+
+// Infantry flanking: a detour through a covered local position is accepted up to this factor
+// of the direct route and only while enemies are seen near the target or the squad has losses.
+const FLANK_MAX_DETOUR = 1.5;
+const FLANK_THREAT_M = 650;
+const FLANK_CHANCE_BPS = 6000;
 
 class SharedAI {
   constructor({ side, profile, personality, competence, seed = 1985 }) {
@@ -14,7 +21,7 @@ class SharedAI {
     this.competence = competence || { id: 'standard', maxOrdersPerTick: 4, decisionCadenceS: 5, useSupport: true, useRepairs: true };
     this.prng = new PRNG((seed ^ (side === 'US' ? 0x101 : 0x106)) >>> 0);
     this.lastDecisionAt = -999;
-    this.stats = { ticks: 0, ordersEmitted: 0, buys: 0, moves: 0, captures: 0, extractions: 0, supports: 0 };
+    this.stats = { ticks: 0, ordersEmitted: 0, buys: 0, moves: 0, flanks: 0, captures: 0, extractions: 0, supports: 0 };
   }
 
   decide(obs) {
@@ -189,14 +196,43 @@ class SharedAI {
       if (orders.length >= budget) break;
       const targetSite = this.#chooseDestination(obs, u, sitesById, homeSite, dropZone, assignedCounts);
       if (targetSite && targetSite !== u.site) {
-        if (push({ type: 'move', unitId: u.id, targetSite })) {
+        const viaSite = this.#chooseFlank(obs, u, targetSite, sitesById);
+        const order = viaSite ? { type: 'move', unitId: u.id, targetSite, viaSite } : { type: 'move', unitId: u.id, targetSite };
+        if (push(order)) {
           assignedCounts.set(targetSite, (assignedCounts.get(targetSite) || 0) + 1);
           this.stats.moves++;
+          if (viaSite) this.stats.flanks++;
         }
       }
     }
 
     return orders;
+  }
+
+  // Picks a covered waypoint for an infantry advance when the direct approach is watched.
+  // Uses only the static map and what the side itself can see (observe), never hidden units.
+  #chooseFlank(obs, u, targetSite, sitesById) {
+    if (!['infantry', 'team'].includes(u.kind) || !u.site) return null;
+    const target = sitesById.get(targetSite);
+    const threats = obs.visibleEnemies.filter(e => distanceM(e, target) <= FLANK_THREAT_M);
+    const losses = u.billets > 0 && u.assigned < u.billets;
+    if (!threats.length && !losses) return null;
+    if (!this.prng.chanceBps(FLANK_CHANCE_BPS)) return null;
+    const from = shortestDistances(obs.map, u.site);
+    const to = shortestDistances(obs.map, targetSite);
+    const direct = from.get(targetSite);
+    if (!direct) return null;
+    const onDirect = new Set(shortestPathSites(obs.map, u.site, targetSite) || []);
+    let best = null;
+    for (const site of obs.map.sites) {
+      if (onDirect.has(site.id) || site.role === 'home' || !from.has(site.id) || !to.has(site.id)) continue;
+      const detour = from.get(site.id) + to.get(site.id);
+      if (detour > direct * FLANK_MAX_DETOUR) continue;
+      const exposure = threats.length ? Math.min(...threats.map(e => distanceM(e, site))) : FLANK_THREAT_M;
+      const score = site.concealment * 2 + site.cover + Math.floor(exposure / 20) - Math.floor((detour - direct) / 15);
+      if (!best || score > best.score) best = { id: site.id, score };
+    }
+    return best ? best.id : null;
   }
 
   #chooseDestination(obs, u, sitesById, homeSite, dropZone, assignedCounts) {

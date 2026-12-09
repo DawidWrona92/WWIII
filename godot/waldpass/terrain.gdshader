@@ -1,0 +1,161 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
+uniform sampler2D paving_repairs : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D meadow_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D gravel_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D meadow_roughness : filter_linear_mipmap_anisotropic;
+uniform sampler2D asphalt_roughness : filter_linear_mipmap_anisotropic;
+uniform vec2 extent = vec2(2000.0, 1300.0);
+uniform bool neutral = false;
+uniform bool surroundings_enabled = false;
+uniform vec4 outer_segments[64];
+uniform bool survey = false;
+uniform sampler2D surface_colors : source_color, filter_nearest, repeat_disable;
+
+varying vec3 ground_position;
+varying vec3 ground_normal;
+
+void vertex() {
+	ground_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ground_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+
+float terrain_hash(vec2 p) {
+	vec3 d = fract(vec3(p.xyx) * 0.1031);
+	d += dot(d, d.yzx + 33.33);
+	return fract((d.x + d.y) * d.z);
+}
+
+float variation(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 local = fract(p);
+	vec2 fade = local * local * (3.0 - 2.0 * local);
+	return mix(mix(terrain_hash(cell), terrain_hash(cell + vec2(1.0, 0.0)), fade.x),
+		mix(terrain_hash(cell + vec2(0.0, 1.0)), terrain_hash(cell + vec2(1.0)), fade.x), fade.y);
+}
+
+float outer_path(vec2 p, int start) {
+	float best = 1.0e12;
+	for (int i = 0; i < 16; i++) {
+		vec4 segment = outer_segments[start + i];
+		vec2 delta = segment.zw - segment.xy;
+		float ll = dot(delta, delta);
+		if (ll > 0.1) {
+			float t = clamp(dot(p - segment.xy, delta) / ll, 0.0, 1.0);
+			vec2 local = p - segment.xy - t * delta;
+			best = min(best, dot(local, local));
+		}
+	}
+	return sqrt(best);
+}
+
+void fragment() {
+	vec2 xz = ground_position.xz;
+	vec4 mask = texture(land_use, xz / extent);
+	vec2 limit = max(-xz, xz - extent);
+	float exterior = max(0.0, max(limit.x, limit.y));
+	float road_out = 0.0;
+	float road_shoulder = 0.0;
+	float river_out = 0.0;
+	if (surroundings_enabled && (xz.x < 140.0 || xz.x > extent.x - 140.0) && xz.y > 460.0 && xz.y < 920.0 && exterior < 1600.0) {
+		bool east = xz.x > extent.x * 0.5;
+		float road_gap = outer_path(xz, east ? 16 : 0);
+		float connect = 1.0;
+		float taper = 1.0 - smoothstep(1390.0, 1530.0, exterior);
+		road_out = (1.0 - smoothstep(2.85, 3.35, road_gap)) * connect * taper;
+		road_shoulder = (1.0 - smoothstep(3.35, 4.8, road_gap)) * taper;
+		if (exterior > 0.0) {
+			float bed = outer_path(xz, east ? 48 : 32);
+			river_out = (1.0 - smoothstep(1.7, 2.45, bed)) * (1.0 - smoothstep(1440.0, 1595.0, exterior));
+		}
+	}
+	if (exterior > 0.0) {
+		float match_edge = 1.0 - smoothstep(0.0, 200.0, exterior);
+		float forest_patches = smoothstep(0.32, 0.67, variation(xz / 165.0));
+		float altitude = 1.0 - smoothstep(1320.0, 1650.0, ground_position.y);
+		float wooded = forest_patches * altitude;
+		float fields = 0.33 * smoothstep(0.47, 0.81, variation(floor(xz / vec2(98.0, 140.0))))
+			* (1.0 - wooded) * (1.0 - smoothstep(1150.0, 1500.0, exterior));
+		mask = mix(vec4(0.0, 0.0, fields, wooded), mask, match_edge);
+	}
+	mask.r = max(mask.r, road_out);
+	mask.g = max(mask.g, road_shoulder * 0.36 * (1.0 - road_out));
+	if (survey) {
+		vec3 key = texture(surface_colors, xz / extent).rgb;
+		ALBEDO = key * 0.27;
+		EMISSION = key * 0.56;
+		ROUGHNESS = 0.91;
+	} else if (neutral) {
+		ALBEDO = mix(vec3(0.36, 0.39, 0.37), vec3(0.21, 0.24, 0.22), mask.r + mask.g * 0.45);
+		ROUGHNESS = 0.87;
+	} else {
+		float slope = 1.0 - clamp(ground_normal.y, 0.0, 1.0);
+		float detail = variation(xz / 31.0);
+		float dry = smoothstep(0.61, 0.93, detail) * (1.0 - mask.a);
+		float exposed = smoothstep(0.17, 0.49, slope + 0.11 * detail);
+		float stone = exposed * (0.63 + 0.37 * smoothstep(755.0, 935.0, ground_position.y));
+		vec2 grass_uv = (xz + vec2(0.35, 0.81) * detail) / 15.0;
+		vec2 rock_uv = vec2(xz.x + 0.08 * xz.y, ground_position.y * 0.72 + xz.y * 0.68) / 2.7;
+		vec2 road_uv = xz / 2.1;
+		float pixel_span = max(length(dFdx(xz)), length(dFdy(xz)));
+		float distinct = 1.0 - smoothstep(0.12, 1.4, pixel_span);
+		vec2 diagonal = vec2(xz.x * 0.79 - xz.y * 0.61, xz.x * 0.61 + xz.y * 0.79);
+		vec3 turf = mix(texture(meadow, grass_uv).rgb, texture(meadow, diagonal / 9.7 + 0.37).rgb, detail * 0.73);
+		vec3 distant_turf = mix(vec3(0.094, 0.134, 0.052), vec3(0.169, 0.185, 0.076), detail);
+		vec3 grass_col = mix(distant_turf, turf * vec3(0.49, 0.64, 0.53), distinct * 0.68);
+		vec3 forest_col = mix(vec3(0.036, 0.054, 0.030),
+			texture(forest, xz / 3.15).rgb * vec3(0.38, 0.44, 0.28), distinct);
+		vec3 soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
+		vec3 ground = mix(grass_col, forest_col, mask.a * 0.90);
+		ground = mix(ground, soil_col, dry * 0.24);
+		float meadow_mask = smoothstep(0.04, 0.18, mask.b) * (1.0 - smoothstep(0.16, 0.32, slope));
+		float mowing = 0.016 * cos(diagonal.x * 2.15 + 0.48 * sin(diagonal.y * 0.17)) * distinct;
+		vec3 cultivated = mix(vec3(0.095, 0.128, 0.050), vec3(0.172, 0.176, 0.078), mask.b * 1.65);
+		ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.62);
+		vec3 rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
+		ground = mix(ground, rock_col, stone);
+		float repair = texture(paving_repairs, xz / extent).r;
+		vec3 bitumen = texture(asphalt, road_uv).rgb;
+		float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
+		vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail) * (1.0 - repair * 0.41);
+		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
+		float track = smoothstep(0.75, 0.85, mask.g);
+		vec3 wheel_track = texture(earth, xz / 2.40).rgb * vec3(0.58, 0.57, 0.50);
+		wheel_track *= mix(0.69, 1.14, variation(xz / 3.8));
+		ground = mix(ground, mix(dirt_col, wheel_track, track), mask.g);
+		ground = mix(ground, road_col, mask.r);
+		float wet = texture(hydrology, xz / extent).r * (1.0 - smoothstep(0.0, 34.0, exterior));
+		float mud = wet * smoothstep(0.22, 0.92, wet) * (1.0 - mask.r);
+		ground = mix(ground, soil_col * vec3(0.57, 0.60, 0.49), mud * 0.75);
+		ground *= mix(0.82, 1.15, variation(xz / 84.0)) * (1.0 - wet * 0.23);
+		if (exterior > 0.0) {
+			float scree = smoothstep(1250.0, 1790.0, ground_position.y) * smoothstep(0.02, 0.44, slope + 0.14);
+			ground = mix(ground, rock_col * vec3(0.88, 0.92, 0.98), scree * 0.86);
+			float snow = smoothstep(1830.0, 2010.0, ground_position.y + 110.0 * detail)
+				* (1.0 - smoothstep(0.15, 0.52, slope)) * smoothstep(1250.0, 3300.0, exterior);
+			ground = mix(ground, vec3(0.56, 0.64, 0.68), snow);
+			ground = mix(ground, mix(vec3(0.060, 0.101, 0.098), vec3(0.091, 0.142, 0.140),
+				variation(xz / 4.0)), river_out * 0.94);
+		}
+		ALBEDO = ground;
+		float roughness = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
+		ROUGHNESS = mix(max(roughness, 0.86 - mask.r * 0.17), 0.64, wet * 0.61);
+		SPECULAR = mix(0.12 + mask.r * 0.07, 0.24, wet * 0.58);
+		vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
+		detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
+		detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);
+		NORMAL_MAP = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, mask.r);
+		NORMAL_MAP_DEPTH = 0.47 * distinct;
+	}
+}
