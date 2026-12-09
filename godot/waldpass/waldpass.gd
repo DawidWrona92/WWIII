@@ -252,9 +252,20 @@ func _import_asset(file: String) -> Node3D:
 	return document.generate_scene(state)
 
 
+func _fix_vertex_colors(mesh: Mesh) -> void:
+	for s in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(s)
+		if arr.size() <= Mesh.ARRAY_COLOR or arr[Mesh.ARRAY_COLOR] == null:
+			continue
+		var mat := mesh.surface_get_material(s)
+		if mat is BaseMaterial3D and mat.albedo_texture == null:
+			mat.vertex_color_use_as_albedo = true
+
+
 func _mesh_parts(node: Node3D, transform: Transform3D, result: Array) -> void:
 	var local := transform * node.transform
 	if node is MeshInstance3D and node.mesh != null:
+		_fix_vertex_colors(node.mesh)
 		var part := {"mesh": node.mesh, "transform": local}
 		var extras: Variant = node.get_meta("extras", {})
 		if extras is Dictionary and extras.has("mpx_impostor"):
@@ -274,6 +285,77 @@ func _mesh_parts(node: Node3D, transform: Transform3D, result: Array) -> void:
 	for child in node.get_children():
 		if child is Node3D:
 			_mesh_parts(child, local, result)
+
+
+func _combine_parts(raw_parts: Array) -> Array:
+	var combined := []
+	var by_mat: Dictionary = {}
+	var order: Array = []
+	for part: Dictionary in raw_parts:
+		if part.has("material"):
+			combined.append(part)
+			continue
+		var m: Mesh = part.mesh
+		var xf: Transform3D = part.transform
+		for s in m.get_surface_count():
+			var mat := m.surface_get_material(s)
+			var key: int = mat.get_instance_id() if mat != null else 0
+			if not by_mat.has(key):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				if mat != null:
+					st.set_material(mat)
+				by_mat[key] = st
+				order.append(key)
+			by_mat[key].append_from(m, s, xf)
+	if not order.is_empty():
+		var merged := ArrayMesh.new()
+		for key in order:
+			by_mat[key].commit(merged)
+		combined.append({"mesh": merged, "transform": Transform3D.IDENTITY})
+	return combined
+
+
+func _merge_building_meshes(root: Node3D) -> void:
+	var by_mat: Dictionary = {}
+	var order: Array = []
+	var to_free: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh == null:
+			continue
+		_fix_vertex_colors(part.mesh)
+		var has_custom_shader := false
+		for s in part.mesh.get_surface_count():
+			var ov := part.get_surface_override_material(s)
+			if ov is ShaderMaterial:
+				has_custom_shader = true
+				break
+		if has_custom_shader:
+			continue
+		var xf: Transform3D = root.global_transform.affine_inverse() * part.global_transform
+		for s in part.mesh.get_surface_count():
+			var mat := part.get_active_material(s)
+			var key: int = mat.get_instance_id() if mat != null else 0
+			if not by_mat.has(key):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				if mat != null:
+					st.set_material(mat)
+				by_mat[key] = st
+				order.append(key)
+			by_mat[key].append_from(part.mesh, s, xf)
+		to_free.append(part)
+	if order.is_empty():
+		return
+	var merged := ArrayMesh.new()
+	for key in order:
+		by_mat[key].commit(merged)
+	var holder := MeshInstance3D.new()
+	holder.name = "MergedBuilding"
+	holder.mesh = merged
+	root.add_child(holder)
+	for part in to_free:
+		part.queue_free()
 
 
 func _build_props(neutral: bool) -> bool:
@@ -303,6 +385,8 @@ func _build_props(neutral: bool) -> bool:
 		building_root.add_child(node)
 		if finishes != null:
 			finishes.dress(node, building, dressing_groups.size() >= 1, dressing_groups.size() >= 2)
+		if not neutral and DisplayServer.get_name() != "headless":
+			_merge_building_meshes(node)
 		if building.has("access"):
 			_add_threshold(node, building)
 		var body := StaticBody3D.new()
@@ -316,17 +400,25 @@ func _build_props(neutral: bool) -> bool:
 	if neutral:
 		return true
 
-	var tile_size: float = float(manifest.chunkCells) * terrain.cell
+	# Coarse spatial zones (800 x 1000 m) keep frustum culling effective while
+	# avoiding thousands of tiny MultiMeshes across 160 terrain chunks.
+	var zone_w: float = maxf(terrain.width / 4.0, 400.0)
+	var zone_l: float = maxf(terrain.length / 2.0, 400.0)
+	var prop_root := Node3D.new()
+	prop_root.name = "PropZones"
+	add_child(prop_root)
 	var batches: Dictionary = {}
 	for row: Array in manifest.props:
-		var id := Vector2i(floori(row[1] / tile_size), floori(row[3] / tile_size))
+		var id := Vector2i(clampi(floori(row[1] / zone_w), 0, 3), clampi(floori(row[3] / zone_l), 0, 1))
 		if not batches.has(id):
 			batches[id] = {}
 		if not batches[id].has(row[0]):
 			batches[id][row[0]] = []
 		batches[id][row[0]].append(row)
 	for id: Vector2i in batches:
-		var node: Node3D = chunks[id]
+		var node := Node3D.new()
+		node.name = "Zone_%d_%d" % [id.x, id.y]
+		prop_root.add_child(node)
 		var obstacles := StaticBody3D.new()
 		obstacles.name = "Obstacles"
 		obstacles.collision_layer = 2
@@ -442,7 +534,9 @@ func _prepare_batch(key: String) -> bool:
 		var model := _import_asset(file)
 		if model == null:
 			return false
-		_mesh_parts(model, Transform3D.IDENTITY, parts[type])
+		var raw := []
+		_mesh_parts(model, Transform3D.IDENTITY, raw)
+		parts[type] = _combine_parts(raw)
 		model.free()
 		counters.models += 1
 	assets[key] = parts

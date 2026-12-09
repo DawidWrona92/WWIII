@@ -281,6 +281,11 @@ def overlay_placements(overview, out, cell, buildings, placements):
     image.save(out / "collision-navigation.png")
 
 
+def _building_hash(item, spec, seed):
+    payload = json.dumps({"kit": item["kit"], "spec": spec, "seed": seed}, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
 def export_building(job):
     directory, item, spec, seed = job
     from assets import building, export
@@ -304,27 +309,53 @@ def building_tasks(directory, buildings, settlement, profiles, seed, changed_onl
     return tasks
 
 
-def export_buildings(tasks, jobs):
-    if jobs == 1:
-        library = dict(map(export_building, tasks))
-    else:
-        with ProcessPoolExecutor(max_workers=jobs) as pool:
-            library = dict(pool.map(export_building, tasks))
+def export_buildings(tasks, jobs, rebuild=False):
+    if not tasks:
+        return {}
+    directory = tasks[0][0]
+    cache_path = directory / ".building-cache.json"
+    cache = json.loads(cache_path.read_text()) if (not rebuild and cache_path.exists()) else {}
+    library = {}
+    pending = []
+    for job in tasks:
+        _, item, spec, seed = job
+        key = item["asset"]
+        name = f"{key}.glb"
+        digest = _building_hash(item, spec, seed)
+        target = directory / name
+        if not rebuild and cache.get(key) == digest and target.exists() and target.stat().st_size > 12:
+            library[key] = {"filename": name}
+        else:
+            pending.append((job, digest))
+    if pending:
+        pending_jobs = [job for job, _ in pending]
+        if jobs == 1:
+            built = dict(map(export_building, pending_jobs))
+        else:
+            with ProcessPoolExecutor(max_workers=jobs) as pool:
+                built = dict(pool.map(export_building, pending_jobs))
+        library.update(built)
+        for (_, item, _, _), digest in pending:
+            cache[item["asset"]] = digest
+        write_json(cache_path, cache)
     return library
 
 
-def export_models(directory, buildings, settlement, placements, layout, character, jobs):
+def export_models(directory, buildings, settlement, placements, layout, character, jobs, rebuild=False):
     tasks = building_tasks(directory, buildings, settlement, character["facades"], layout["seed"])
-    library = export_buildings(tasks, jobs)
+    library = export_buildings(tasks, jobs, rebuild=rebuild)
     export_vegetation(directory, library, {p[0] for p in placements})
     export_props(directory, library, settlement)
     return library
 
 
 def export_props(directory, library, settlement):
+    from mpx.scene import Scene, SceneObject
     from assets import export, prop
     for key in sorted({p[0] for p in settlement["props"]} | set(ROAD_FURNITURE)):
-        export(prop(key), directory / f"{key}.glb", patterns=True)
+        merged = Scene()
+        merged.add(SceneObject(key, prop(key).merged_mesh()))
+        export(merged, directory / f"{key}.glb", patterns=True)
         library[key] = {"filename": f"{key}.glb"}
 
 
@@ -354,6 +385,7 @@ def main():
     parser.add_argument("--skills", type=Path, default=ROOT.parents[2] / "Skills")
     parser.add_argument("--out", type=Path, default=ROOT / "baked")
     parser.add_argument("--jobs", type=int, default=1, help="Parallel workers for independent building exports")
+    parser.add_argument("--rebuild-models", action="store_true", help="Ignore cached building GLBs and re-export all")
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--terrain-only", action="store_true", help="Regenerate terrain, placements and diagrams without exporting GLB")
     scope.add_argument("--vegetation-only", action="store_true", help="Refresh vegetation models in an existing bake")
@@ -439,7 +471,7 @@ def main():
     if args.terrain_only:
         library = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else {}
     else:
-        library = export_models(models, buildings, settlement, placements, layout, character, args.jobs)
+        library = export_models(models, buildings, settlement, placements, layout, character, args.jobs, rebuild=args.rebuild_models)
     world = {
         "schema": 1, "map": contract, "routes": routes, "buildings": buildings,
         "props": placements, "lookouts": lookouts, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],

@@ -198,6 +198,24 @@ static func run(scene: Node3D, report_path: String) -> void:
 	if scene.manifest.has("tactical") and not OS.get_cmdline_user_args().has("--no-tactical"):
 		checks["tacticalEnvironment"] = _check_tactical(scene, space, checks.errors)
 
+	var uncolored_materials := 0
+	for key: String in scene.assets:
+		for lod_kind in ["near", "lod"]:
+			for part: Dictionary in scene.assets[key][lod_kind]:
+				if part.has("material"):
+					continue
+				var m: Mesh = part.mesh
+				for s in m.get_surface_count():
+					var arr := m.surface_get_arrays(s)
+					var mat := m.surface_get_material(s)
+					if arr.size() > Mesh.ARRAY_COLOR and arr[Mesh.ARRAY_COLOR] != null and mat is BaseMaterial3D and mat.albedo_texture == null and not mat.vertex_color_use_as_albedo:
+						uncolored_materials += 1
+	checks["uncoloredVertexColorMaterials"] = uncolored_materials
+	if uncolored_materials > 0:
+		checks.errors.append("Vertex-color GLTF materials missing vertex_color_use_as_albedo: %d" % uncolored_materials)
+	if scene.counters.multiMeshes > 800:
+		checks.errors.append("MultiMesh fragmentation exceeded budget: %d > 800" % scene.counters.multiMeshes)
+
 	checks["world"] = scene.counters
 	checks["passed"] = checks.errors.is_empty()
 	var report := JSON.stringify(checks, "\t")
