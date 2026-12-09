@@ -72,4 +72,24 @@ test('Orders are refused in AI kontra AI, unknown commands are reported, not fat
   assert.ok(replies[4].ok);
 });
 
+test('Move order: route "fastest" follows roads, default is the shortest way, both drawn from observe.route', () => {
+  const { MatchEngine } = require('../engine/match_engine');
+  const { shortestPathSites } = require('../engine/terrain_los');
+  const map = MAPS.waldpass;
+  const shortest = shortestPathSites(map, 'wp-east-staging', 'wp-holzplatz', { vehicleOnly: true });
+  const fastest = shortestPathSites(map, 'wp-east-staging', 'wp-holzplatz', { vehicleOnly: true, metric: 'time' });
+  assert.notDeepEqual(shortest, fastest);
+  const length = path => path.slice(1).reduce((sum, id, i) => sum + map.routes.find(r =>
+    (r.from === path[i] && r.to === id) || (r.to === path[i] && r.from === id)).distanceM, 0);
+  assert.ok(length(shortest) < length(fastest));
+  const engine = new MatchEngine({ map, mode: 'conquer', seed: 5, recordReplay: false });
+  const unit = engine.observe('US').ownUnits.find(u => u.kind === 'infantry' && u.phase === 'stationary');
+  assert.ok(unit, 'a stationary US squad');
+  assert.equal(engine.submitOrders('US', [{ type: 'move', unitId: unit.id, targetSite: 'wp-pass-village', route: 'sideways' }])[0].reason, 'BAD_ROUTE_CHOICE');
+  assert.ok(engine.submitOrders('US', [{ type: 'move', unitId: unit.id, targetSite: 'wp-pass-village', route: 'fastest' }])[0].ok);
+  const moving = engine.observe('US').ownUnits.find(u => u.id === unit.id);
+  assert.equal(moving.route[0], unit.site);
+  assert.equal(moving.route[moving.route.length - 1], 'wp-pass-village');
+});
+
 console.log(`i2_bridge: ${n} tests passed`);

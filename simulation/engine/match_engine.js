@@ -237,6 +237,8 @@ class MatchEngine {
         tier: ex.tier,
         meanXp: ex.meanXp,
         movingTo: ph.path.length ? ph.path[ph.path.length - 1] : ph.flightTarget,
+        // Sites still ahead, the current edge's start first (drawn as the unit's planned route).
+        route: ph.path.length ? ph.path.slice(ph.pathIdx) : [],
         profile: prof
       };
     };
@@ -328,14 +330,17 @@ class MatchEngine {
       }
 
       const vehicleOnly = u.kind === 'vehicle';
-      let path = shortestPathSites(this.map, tr.site, destSite.id, { vehicleOnly });
+      // route 'fastest': by surface speed (roads); default 'shortest': by distance.
+      if (o.route !== undefined && o.route !== 'fastest' && o.route !== 'shortest') return this.#recordOrder(side, { ok: false, reason: 'BAD_ROUTE_CHOICE' });
+      const metric = o.route === 'fastest' ? 'time' : 'distance';
+      let path = shortestPathSites(this.map, tr.site, destSite.id, { vehicleOnly, metric });
       if (o.viaSite !== undefined) {
         // Optional waypoint: the unit takes the shortest route to viaSite, then on to the target
         // (a flank or a covered approach instead of the shortest line).
         const via = this.sitesById.get(o.viaSite);
         if (!via || via.id === tr.site || via.id === destSite.id) return this.#recordOrder(side, { ok: false, reason: 'INVALID_VIA_SITE' });
-        const first = shortestPathSites(this.map, tr.site, via.id, { vehicleOnly });
-        const second = shortestPathSites(this.map, via.id, destSite.id, { vehicleOnly });
+        const first = shortestPathSites(this.map, tr.site, via.id, { vehicleOnly, metric });
+        const second = shortestPathSites(this.map, via.id, destSite.id, { vehicleOnly, metric });
         path = first && second ? first.concat(second.slice(1)) : null;
       }
       if (!path || path.length < 2) return this.#recordOrder(side, { ok: false, reason: 'NO_PASSABLE_ROUTE' });

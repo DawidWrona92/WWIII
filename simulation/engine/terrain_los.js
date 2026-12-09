@@ -73,7 +73,9 @@ function terrainSpeedMps(baseSpeedMps, surface, unitKind) {
   return Math.max(1, Math.floor((baseSpeedMps * pct) / 100));
 }
 
-function shortestPathSites(map, fromSiteId, toSiteId, { vehicleOnly = false } = {}) {
+// metric 'distance' (default): the shortest way, cross-country stretches included;
+// metric 'time': the fastest way, each route weighted by its surface speed (roads win).
+function shortestPathSites(map, fromSiteId, toSiteId, { vehicleOnly = false, metric = 'distance' } = {}) {
   if (fromSiteId === toSiteId) return [fromSiteId];
   const byId = new Map(map.sites.map(s => [s.id, s]));
   const adj = new Map(map.sites.map(s => [s.id, []]));
@@ -82,8 +84,9 @@ function shortestPathSites(map, fromSiteId, toSiteId, { vehicleOnly = false } = 
       continue;
     }
     if (!vehicleOnly && !e.infantryPassable) continue;
-    adj.get(e.from).push({ to: e.to, d: e.distanceM, surface: e.surface });
-    adj.get(e.to).push({ to: e.from, d: e.distanceM, surface: e.surface });
+    const d = metric === 'time' ? (e.distanceM * 100) / (SURFACE_SPEED_PCT[e.surface] ?? 70) : e.distanceM;
+    adj.get(e.from).push({ to: e.to, d, surface: e.surface });
+    adj.get(e.to).push({ to: e.from, d, surface: e.surface });
   }
   const dist = new Map([[fromSiteId, 0]]);
   const prev = new Map();
