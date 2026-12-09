@@ -85,3 +85,38 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 - Odbiór:
   - `node tests/i2_bridge.test.js` (w `npm test`): AI kontra AI przez proces pomostu ma hash Simulation Lab w Conquer i Extraction; gracz widzi tylko swoje i wykryte jednostki; rozkazy przechodzą przez `submitOrders`.
   - `godot --headless --path . -s res://godot/tests/bridge_replay_test.gd`: mecz rozegrany z Godota krok po kroku (420 żądań `step`) ma hash `verify-replay`.
+
+## I3: wynik
+
+- **Silnik:** rozkaz ruchu ma `route: 'shortest' | 'fastest'`:
+  - `shortest` to najkrótsza droga, także po bezdrożach;
+  - `fastest` to najmniejszy czas według `SURFACE_SPEED_PCT` nawierzchni, czyli głównie drogi.
+  - `observe` podaje dla własnych jednostek resztę trasy (`route`). Hash replayu bez zmian.
+- **Obraz (`godot/scripts/match/`):**
+  - `RouteGeometry.gd`: osie dróg z wypieku (`world.routes[].points`), odczyt pozycji symulacji jako (krawędź, ułamek) i próbkowanie punktu na osi.
+  - `UnitView.gd`:
+    - drużyny z animacją marszu lub biegu (próg 2,4 m/s) i ustawieniem w kolumnie;
+    - pojazdy pochylone według terenu;
+    - śmigłowce 45 m nad ziemią;
+    - pierścień zaznaczenia; nazwa tylko pod kursorem albo przy jednej zaznaczonej jednostce.
+  - Między krokami symulacji jednostka jedzie po osi drogi. Po minięciu węzła najpierw kończy starą krawędź. Jednostki na tym samym odcinku idą jedna za drugą (16 m dla drużyny, 22 m dla pojazdu).
+  - `CoverPoints.gd`: osłony z rekwizytów mapy (`tactical.coverClasses`) i budynków, do 70 m od miejsca. Zatrzymana drużyna stoi w linii za osłoną, przodem do wroga: tam, gdzie wskazał gracz, albo przy najlepszej wolnej. Pojazdy stoją w pierścieniu przy miejscu.
+- **Sterowanie (gra pojedyncza):**
+  - LPM zaznacza jednostkę, z Shiftem dodaje. Przeciągnięcie LPM zaznacza ramką.
+  - PPM: ruch do miejsca pod kursorem najkrótszą drogą. F + PPM: najszybciej, drogami.
+  - Przeciągnięcie PPM nadal obraca kamerę.
+  - Przy zaznaczonej piechocie kursor nad osłoną pokazuje punkty, w których staną żołnierze: zielone dla pełnej osłony, żółte dla częściowej. PPM zapisuje tę pozycję.
+  - Planowana trasa zaznaczonych jednostek to cienka przerywana linia po osi drogi z kółkiem u celu.
+  - B: posiłki. Spacja: pauza. Esc: odznacz.
+- **Interfejs (`MatchHud.gd`):**
+  - górny pasek: tryb, czas, wynik, RP, posiłki, prędkość;
+  - dolny pasek: karty jednostek (portret, kolor strony, zdrowie, strzałka ruchu). Klik zaznacza, dwuklik pokazuje jednostkę;
+  - panel zaznaczenia z akcjami;
+  - okno posiłków: karty z portretem, kosztem i czasem odblokowania.
+  - Portrety z modeli: `godot --path . -s res://godot/tools/bake_unit_icons.gd` zapisuje je do `assets/out/icons/`.
+- **Parametry przeglądu po `--`:**
+  - `--follow`, `--distance M`: kamera za pierwszą zaznaczoną jednostką;
+  - `--hover-cover SITE`: kursor nad osłoną przy miejscu;
+  - `--reserve`: otwarte okno posiłków;
+  - `--dump-units`: pozycje jednostek w logu.
+- **Odbiór:** `npm test` przechodzi (292 PASS). `bridge_replay_test.gd` daje hash `a531e39f…`, równy Lab.

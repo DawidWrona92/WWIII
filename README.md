@@ -40,7 +40,13 @@ godot --path .
 
 Menu główne: gra pojedyncza z wyborem strony (US lub VDV), mecz AI kontra AI, poligon ze wszystkimi jednostkami na Waldpass, podgląd mapy i zbrojownia drużyn. Klawisz F10 wraca do menu z każdej sceny.
 
-Mecze rozstrzyga `MatchEngine` w procesie Node 22 (`simulation/tools/godot_bridge.js`), uruchamianym przez Godota: `node` musi być w PATH albo w zmiennej `ALPENFRONT_NODE`. W meczu: LPM na swojej jednostce wybiera ją, LPM na miejscu wydaje rozkaz ruchu, panel po prawej wzywa rezerwy i daje akcje na miejscu; spacja pauzuje.
+Mecze rozstrzyga `MatchEngine` w procesie Node 22 (`simulation/tools/godot_bridge.js`), uruchamianym przez Godota: `node` musi być w PATH albo w zmiennej `ALPENFRONT_NODE`. W meczu:
+
+- LPM zaznacza jednostkę (Shift dodaje), a przeciągnięcie LPM zaznacza ramką.
+- PPM wysyła zaznaczone jednostki najkrótszą drogą do miejsca pod kursorem. F + PPM wysyła je najszybciej, drogami.
+- Przy zaznaczonej piechocie kursor nad osłoną pokazuje, gdzie staną żołnierze.
+- Na dole są karty jednostek, a B otwiera posiłki z kosztami.
+- Spacja pauzuje, Esc odznacza, F10 wraca do menu.
 
 ```bash
 # Audyt osadzenia 50 jednostek na terenie (szczelina pod stopami, kołami i płozami):

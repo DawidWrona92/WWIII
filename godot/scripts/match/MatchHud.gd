@@ -190,7 +190,7 @@ func _reserve_window() -> void:
 	column.add_child(reserve_title)
 	column.add_child(_label("Kliknij kartę, by wezwać. Jednostka przybywa do bazy.", 13, DIM))
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(596, 430)
+	scroll.custom_minimum_size = Vector2(596, 484)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	reserve_grid = GridContainer.new()

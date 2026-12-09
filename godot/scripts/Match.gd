@@ -56,6 +56,7 @@ var hover := {}
 var press_left := Vector2.INF
 var press_right := Vector2.INF
 var follow := false
+var cursor_override := Vector2.INF
 
 
 func _ready() -> void:
@@ -109,6 +110,21 @@ func _ready() -> void:
 			var e: Dictionary = units[id]
 			print("UNIT ", id, " ", e.data.type, " ", e.data.phase, " sim=", Vector2(e.data.x, e.data.y), " next=", e.next, " at=", e.view.global_position, " squad=", e.view.squad != null, " route=", e.data.get("route", []))
 		print("SELECTED ", selected, " FOCUS ", map.focus)
+	if args.has("--hover-cover"):
+		var site_id := _argument(args, "--hover-cover", "")
+		var squads: Array = units.keys().filter(func(id): return units[id].data.side == session.side and units[id].view.squad != null and units[id].data.get("site") == site_id)
+		_select(squads.slice(0, 1))
+		var objects: Array = cover.by_site.get(site_id, [])
+		if not objects.is_empty():
+			var target: Dictionary = objects[mini(3, objects.size() - 1)]
+			var p: Vector2 = target.point
+			map.focus = _ground(p.x, p.y, 0.0)
+			map.distance = float(_argument(args, "--distance", "70"))
+			map.pitch = 0.85
+			map._update_camera()
+			cursor_override = map.camera.unproject_position(_ground(p.x, p.y, 0.5))
+	if args.has("--reserve"):
+		hud.toggle_reserve()
 	if args.has("--match-shot"):
 		await _shot(_argument(args, "--match-shot", ""))
 
@@ -549,12 +565,16 @@ func _set_speed(index: int) -> void:
 
 
 func _update_captions() -> void:
-	var under: Dictionary = _unit_under(get_viewport().get_mouse_position())
+	var under: Dictionary = _unit_under(_mouse())
 	for id: String in units:
 		units[id].view.set_caption(id == under.get("id", "") or (selected.size() == 1 and selected[0] == id))
 
 
 # --- hover: cover preview and route preview --------------------------------------------------------------------------
+
+func _mouse() -> Vector2:
+	return cursor_override if cursor_override != Vector2.INF else get_viewport().get_mouse_position()
+
 
 func _build_ghost() -> void:
 	ghost = Node3D.new()
@@ -569,7 +589,7 @@ func _update_hover() -> void:
 	if session.kind != "single" or selected.is_empty():
 		hud.set_hint("")
 		return
-	var screen := get_viewport().get_mouse_position()
+	var screen := _mouse()
 	if hud.over_interface(screen):
 		return
 	var ground := _ground_under(screen)
