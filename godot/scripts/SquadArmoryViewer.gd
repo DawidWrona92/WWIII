@@ -25,7 +25,14 @@ const TRANSPORT_BACKDROP := {
 @onready var roles_label: Label = $HUD/Panel/VBox/RolesLabel
 @onready var abilities_label: Label = $HUD/Panel/VBox/AbilitiesLabel
 
+const ANIMATION_KEYS := {
+	KEY_1: "idle", KEY_2: "walk", KEY_3: "run", KEY_4: "stand_to_crouch", KEY_5: "crouch_shoot",
+	KEY_6: "crouch_to_prone", KEY_7: "prone_to_stand", KEY_8: "reload", KEY_9: "hit_react", KEY_0: "turn_left",
+}
+
 var current_idx: int = 0
+var current_animation: String = "idle"
+var squad: Node3D = null
 var yaw_deg: float = 18.0
 var pitch_deg: float = -14.0
 var cam_dist: float = 6.2
@@ -57,9 +64,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			_load_squad((current_idx + 1) % SQUAD_IDS.size())
 		elif event.keycode == KEY_LEFT or event.keycode == KEY_A:
 			_load_squad((current_idx - 1 + SQUAD_IDS.size()) % SQUAD_IDS.size())
+		elif ANIMATION_KEYS.has(event.keycode):
+			current_animation = ANIMATION_KEYS[event.keycode]
+			if squad != null:
+				squad.call("play_state", current_animation)
+			_update_title()
+		elif event.keycode == KEY_K and squad != null:
+			var alive: Array = squad.get("alive_mask")
+			var slot := alive.rfind(true)
+			if slot >= 0:
+				squad.call("kill_member", slot)
+		elif event.keycode == KEY_R and squad != null:
+			squad.call("revive_all")
+			squad.call("play_state", current_animation)
 		elif event.keycode == KEY_T:
 			show_transport = not show_transport
 			vehicle_mount.visible = show_transport
+
+
+var title_text: String = ""
+
+
+func _update_title() -> void:
+	title_label.text = "%s  animacja: %s\n[←/→ drużyna | 1–0 animacja | K trafiony | R reset | T pojazd | LPM obrót]" % [title_text, current_animation]
 
 
 func _update_camera() -> void:
@@ -86,11 +113,14 @@ func _load_squad(idx: int) -> void:
 
 	var sq := packed.instantiate()
 	squad_mount.add_child(sq)
+	squad = sq
+	sq.call("play_state", current_animation)
 
 	var label_txt: String = str(sq.get("squad_label")) if sq.get("squad_label") else sid
 	var fac: String = str(sq.get("faction")) if sq.get("faction") else ""
 	var hc: int = int(sq.get("headcount")) if sq.get("headcount") else 0
-	title_label.text = "[%d/%d] %s — %s (%d os.)  [←/→ zmień | T pojazd | LPM obrót]" % [idx + 1, SQUAD_IDS.size(), fac, label_txt, hc]
+	title_text = "[%d/%d] %s — %s (%d os.)" % [idx + 1, SQUAD_IDS.size(), fac, label_txt, hc]
+	_update_title()
 
 	var role_lines: PackedStringArray = PackedStringArray()
 	for child in sq.get_children():

@@ -1,0 +1,409 @@
+{
+ "format": "keyframe motion, 1.0",
+ "name": "rifle_death",
+ "provenance": "derived_from:library/death_back.json",
+ "description": "Śmierć z upadkiem na plecy; lewa dłoń puszcza broń przy siadaniu.",
+ "profile": "tactical_posture",
+ "loop": false,
+ "duration_s": 2.6,
+ "hip_x_m": 0.1,
+ "tension": 0.4,
+ "events": [
+  {
+   "phase": 0.04,
+   "name": "hit"
+  },
+  {
+   "phase": 0.5,
+   "name": "seat_impact"
+  },
+  {
+   "phase": 0.74,
+   "name": "back_impact"
+  }
+ ],
+ "impulses": [
+  {
+   "event": "hit",
+   "rise_s": 0.03,
+   "decay_s": 0.25,
+   "chest_rot": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    -16.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "event": "back_impact",
+   "rise_s": 0.02,
+   "decay_s": 0.15,
+   "head_rot": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "pelvis": [
+    0.0,
+    0.02,
+    0.0
+   ]
+  }
+ ],
+ "cascade_s": {
+  "spine": 0.02,
+  "chest": 0.04,
+  "neck": 0.07,
+  "head": 0.1
+ },
+ "secondary": {
+  "head_rot": {
+   "freq_hz": 2.5,
+   "damping": 0.35
+  }
+ },
+ "keys": [
+  {
+   "phase": 0.0,
+   "name": "stand",
+   "pelvis": [
+    0.0,
+    -0.02,
+    0.0
+   ],
+   "pelvis_rot": [
+    2.0,
+    0.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.0,
+     0.0,
+     0.04
+    ],
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.0,
+     0.0,
+     -0.04
+    ],
+    "yaw": -8.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.22,
+   "name": "buckle",
+   "pelvis": [
+    0.0,
+    -0.2,
+    -0.04
+   ],
+   "pelvis_rot": [
+    -2.0,
+    4.0,
+    3.0
+   ],
+   "spine_rot": [
+    10.0,
+    2.0,
+    0.0
+   ],
+   "chest_rot": [
+    8.0,
+    2.0,
+    0.0
+   ],
+   "neck_rot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    10.0,
+    4.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.0,
+     0.0,
+     0.04
+    ],
+    "pitch": 6.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.0,
+     0.0,
+     -0.04
+    ],
+    "pitch": 10.0,
+    "yaw": -8.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.5,
+   "name": "sit",
+   "pelvis": [
+    0.0,
+    -0.74,
+    -0.22
+   ],
+   "pelvis_rot": [
+    -8.0,
+    4.0,
+    2.0
+   ],
+   "spine_rot": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "chest_rot": [
+    -4.0,
+    0.0,
+    0.0
+   ],
+   "neck_rot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.04,
+     0.0,
+     0.2
+    ],
+    "pitch": -20.0,
+    "yaw": 12.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.04,
+     0.0,
+     0.14
+    ],
+    "pitch": -22.0,
+    "yaw": -14.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "hand_contact_l": {
+    "pos": [
+     0.32,
+     0.03,
+     -0.05
+    ],
+    "weight": 1.0
+   }
+  },
+  {
+   "phase": 0.74,
+   "name": "fall_back",
+   "pelvis": [
+    0.0,
+    -0.8,
+    -0.34
+   ],
+   "pelvis_rot": [
+    -62.0,
+    4.0,
+    2.0
+   ],
+   "spine_rot": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "chest_rot": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "neck_rot": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    -4.0,
+    10.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.08,
+     0.03,
+     0.28
+    ],
+    "pitch": -40.0,
+    "yaw": 20.0,
+    "ground": false
+   },
+   "foot_r": {
+    "offset": [
+     -0.06,
+     0.03,
+     0.24
+    ],
+    "pitch": -45.0,
+    "yaw": -20.0,
+    "ground": false
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     -0.15,
+     0.0,
+     0.05
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "hand_contact_l": {
+    "pos": [
+     0.42,
+     0.04,
+     -0.55
+    ],
+    "weight": 1.0
+   }
+  },
+  {
+   "phase": 1.0,
+   "name": "lie",
+   "pelvis": [
+    0.0,
+    -0.8,
+    -0.36
+   ],
+   "pelvis_rot": [
+    -84.0,
+    4.0,
+    2.0
+   ],
+   "spine_rot": [
+    -4.0,
+    0.0,
+    0.0
+   ],
+   "chest_rot": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "neck_rot": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    -4.0,
+    24.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.12,
+     0.0,
+     0.36
+    ],
+    "pitch": -60.0,
+    "yaw": 30.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.1,
+     0.0,
+     0.32
+    ],
+    "pitch": -60.0,
+    "yaw": -30.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     -0.15,
+     0.0,
+     0.05
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "hand_contact_l": {
+    "pos": [
+     0.48,
+     0.04,
+     -0.75
+    ],
+    "weight": 1.0
+   }
+  }
+ ],
+ "weapon_base": "clip:run"
+}

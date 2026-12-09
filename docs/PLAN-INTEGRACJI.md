@@ -1,0 +1,57 @@
+# Plan integracji: symulacja + mapa 3D + prawdziwe modele
+
+Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej mapie Waldpass, z rozstrzyganiem przez ten sam rdzeń symulacji, który dziś testuje `npm test` i Simulation Lab.
+
+## Stan wyjściowy
+
+### Symulacja (`simulation/`, autorytatywna)
+
+- **Takt i skala:** 5 s na krok. Jednostką jest drużyna, pojazd lub śmigłowiec. Piechota ma indywidualnych żołnierzy w `PersonnelDomain`; pojazdy mają punkty kadłuba (`hullHp`).
+- **Ruch:** po grafie miejsc i tras. Prędkość zależy od nawierzchni (`road` 100%, `dirt` 75%, `offroad` 55%, `mountain_trail` 50%). Śmigłowiec leci prosto na lądowisko. Rozkaz `move` przyjmuje `viaSite`; AI używa go do flankowania (etap 6).
+- **Osłona i ukrycie:** jedna wartość na miejsce, mierzona z wypieku (`contract_sync.py`).
+  - Szansa trafienia: `moc × (100 − 0,6·osłona)% × premia wysokości i doświadczenia`, w granicach 8–85%.
+  - Między miejscami osłona wynosi stałe 20. Strzelać może tylko jednostka stojąca.
+- **Wykrycie:** zasięg wzroku profilu skrócony przez ukrycie celu (do 55%), z premią wysokości i rozpoznania. Linię wzroku przecinają miejsca `blocksLos` i dym.
+- **Obrażenia:**
+  - Piechota: trafienie wybiera żołnierza; z szansą 35% ginie, w pozostałych przypadkach jest ranny.
+  - Pojazd: traci kadłub; z szansą 25% ulega usterce `mobility`, `operation` albo `communication`; przy zerze kadłuba jest stracony, a los załogi i pasażerów rozstrzyga się osobno.
+- **Styk z frontendem:** `observe(side)` (mgła wojny) i `submitOrders(side, orders)`. Serwer `simulation/tools/viewer-server.js` wystawia już piaskownicę po HTTP: `start`, `order`, `step`, `unit`, `export`.
+
+### Mapa 3D (`godot/waldpass/`, osobny projekt Godot 4.6)
+
+- Teren, drogi z osiami 3D (`world.routes[].points`), osłony taktyczne z klasami i kolizjami, rowy oraz zapytania o podłoże (`environment_query.gd`).
+
+### Modele (`assets/`, projekt w katalogu głównym)
+
+- 23 drużyny w 36 modelach żołnierzy, 27 pojazdów i śmigłowców z klipami (`gen_vehicle_animations.py`, `gen_heli_animations.py`).
+- Od teraz piechota ma klipy z Kuźni Animacji (`bake_infantry_animations.py`).
+
+### Luki
+
+- Mapa i modele żyją w dwóch projektach Godota.
+- Nic w Godocie nie uruchamia `MatchEngine`.
+- Pozycje jednostek w symulacji to punkty na prostej między miejscami. Wypieczone drogi mają kształt, ale symulacja go nie zna.
+- Żołnierz w Godocie nie wie, w jakiej jest fazie (ruch, postój, ogień, trafienie).
+
+## Etapy
+
+| Etap | Zakres | Test na prawdziwych modelach |
+|---|---|---|
+| **I1. Jeden projekt** | Waldpass i assety w jednym projekcie Godota 4.6. Drużyny i pojazdy ładowane po `res://` na mapie. | Scena Waldpass z każdą z 23 drużyn i 27 pojazdów postawionych na terenie; audyt osadzenia (szczelina pod stopami i kołami). |
+| **I2. Pomost symulacji** | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
+| **I3. Obraz z symulacji** | Jednostki z `observe` jako prawdziwe drużyny i pojazdy. Ruch między krokami po osi wypieczonej drogi (`world.routes[].points`), nie po prostej. Wysokość z terenu. | Każda jednostka z obserwacji ma model; odchyłka od osi trasy poniżej szerokości jezdni; brak zawieszonych modeli. |
+| **I4. Stany i animacje** | Faza symulacji przechodzi w klip: `moving` → `walk` albo `run`, `stationary` → `idle`, strzał (`fireEvents`) → `crouch_shoot` ze smugą, rana → `hit_react`, śmierć żołnierza → `death`. Pojazdy dostają ruch kół i wieży z ich klipów; usterka i zniszczenie są widoczne. | Zapis meczu: każde zdarzenie symulacji ma swój klip u właściwego żołnierza; liczba poległych w scenie równa liczbie w `PersonnelDomain`. |
+| **I5. Osłona i ukrycie w terenie** | Drużyna na miejscu rozstawia żołnierzy za osłonami z wypieku (klasy `coverClasses`, rowy) i przyjmuje postawę: klęk albo leżenie zależnie od osłony. Wartości osłony i ukrycia miejsca pozostają zmierzone (`contract_sync.py`), więc obraz i rachunek mówią to samo. | Audyt: żołnierze na miejscu stoją w zasięgu 12 m od twardej osłony w proporcji zgodnej z osłoną miejsca w kontrakcie. |
+| **I6. Pętla testowa** | Jedno polecenie uruchamia Lab, mecz w Godocie headless i arkusz zrzutów z kluczowych chwil (kontakt, strzał, strata). | Arkusz PRZED/PO dla każdego etapu balansu. |
+
+## Zasady
+
+- Symulacja JS pozostaje jedynym źródłem rozstrzygnięć (GDD §6.3). Godot niczego nie losuje i nie liczy trafień.
+- Zgodność sprawdzają 29 zestawów `npm test` i hash replayu.
+- Ruch po kształcie drogi jest wyłącznie wizualny. Gdyby czas przejazdu miał wynikać z kształtu, długości tras w kontrakcie już są mierzone z tych samych osi.
+
+## Decyzja do potwierdzenia (I2)
+
+**Rekomendacja:** proces Node uruchamiany przez Godota. Rdzeń zostaje jeden, testy zgodności działają od razu, a port do GDScript lub C# można zrobić później, z tym samym hashem replayu jako odbiorem.
+
+**Koszt:** do uruchomienia gry potrzebny jest Node 22. Dla prac rozwojowych i testów nie jest to przeszkodą.

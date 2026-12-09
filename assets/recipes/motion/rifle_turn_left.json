@@ -1,0 +1,457 @@
+{
+ "format": "keyframe motion, 1.0",
+ "name": "rifle_turn_left",
+ "provenance": "derived_from:library/turn_left.json",
+ "description": "Zwrot w lewo z bronią w niskiej gotowości.",
+ "profile": "tactical_posture",
+ "loop": false,
+ "duration_s": 0.9,
+ "hip_x_m": 0.1,
+ "tension": 0.5,
+ "events": [
+  {
+   "phase": 0.45,
+   "name": "foot_l_plant"
+  },
+  {
+   "phase": 0.8,
+   "name": "foot_r_plant"
+  }
+ ],
+ "cascade_s": {
+  "spine": 0.02,
+  "chest": 0.01,
+  "neck": 0.0,
+  "head": 0.0
+ },
+ "keys": [
+  {
+   "phase": 0.0,
+   "name": "start",
+   "pelvis": [
+    0.0,
+    -0.01,
+    0.0
+   ],
+   "pelvis_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 3.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": -5.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.15,
+   "name": "look",
+   "pelvis": [
+    -0.035,
+    -0.02,
+    0.0
+   ],
+   "pelvis_rot": [
+    0.0,
+    10.0,
+    -2.0
+   ],
+   "spine_rot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "chest_rot": [
+    0.0,
+    8.0,
+    0.0
+   ],
+   "neck_rot": [
+    0.0,
+    15.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    25.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 3.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": -5.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.3,
+   "name": "pivot_l",
+   "pelvis": [
+    -0.05,
+    -0.03,
+    0.0
+   ],
+   "pelvis_rot": [
+    0.0,
+    40.0,
+    -3.0
+   ],
+   "spine_rot": [
+    0.0,
+    8.0,
+    0.0
+   ],
+   "chest_rot": [
+    0.0,
+    8.0,
+    0.0
+   ],
+   "neck_rot": [
+    0.0,
+    12.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    18.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     -0.03,
+     0.05,
+     -0.04
+    ],
+    "pitch": 8.0,
+    "yaw": 45.0,
+    "ground": false
+   },
+   "foot_r": {
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": -5.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.45,
+   "name": "plant_l",
+   "pelvis": [
+    -0.02,
+    -0.035,
+    -0.02
+   ],
+   "pelvis_rot": [
+    0.0,
+    62.0,
+    0.0
+   ],
+   "spine_rot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "chest_rot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "neck_rot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    8.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     -0.1,
+     0.0,
+     -0.08
+    ],
+    "yaw": 90.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": -5.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.62,
+   "name": "step_r",
+   "pelvis": [
+    0.01,
+    -0.02,
+    0.02
+   ],
+   "pelvis_rot": [
+    0.0,
+    80.0,
+    2.0
+   ],
+   "spine_rot": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "chest_rot": [
+    0.0,
+    3.0,
+    0.0
+   ],
+   "neck_rot": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    3.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     -0.1,
+     0.0,
+     -0.08
+    ],
+    "yaw": 90.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.06,
+     0.07,
+     0.06
+    ],
+    "pitch": 15.0,
+    "yaw": 50.0,
+    "ground": false
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.8,
+   "name": "plant_r",
+   "pelvis": [
+    0.0,
+    -0.015,
+    0.0
+   ],
+   "pelvis_rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "spine_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "chest_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "neck_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     -0.1,
+     0.0,
+     -0.08
+    ],
+    "yaw": 90.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.08,
+     0.0,
+     0.1
+    ],
+    "yaw": 85.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 1.0,
+   "name": "settle",
+   "pelvis": [
+    0.0,
+    -0.01,
+    0.0
+   ],
+   "pelvis_rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "head_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     -0.1,
+     0.0,
+     -0.08
+    ],
+    "yaw": 93.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     0.08,
+     0.0,
+     0.1
+    ],
+    "yaw": 85.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ],
+ "weapon_base": "clip:run"
+}

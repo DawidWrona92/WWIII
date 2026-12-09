@@ -1,0 +1,242 @@
+{
+ "format": "keyframe motion, 1.0",
+ "name": "rifle_walk",
+ "provenance": "derived_from:library/walk.json",
+ "description": "Chód 1,4 m/s z bronią w niskiej gotowości.",
+ "profile": "locomotion_run",
+ "loop": true,
+ "duration_s": 1.05,
+ "speed_mps": 1.4,
+ "hip_x_m": 0.09,
+ "strike_pitch_deg": -12.0,
+ "pushoff_pitch_deg": 30.0,
+ "tension": 0.5,
+ "contacts": {
+  "l": [
+   0.0,
+   0.62
+  ],
+  "r": [
+   0.5,
+   0.12
+  ]
+ },
+ "cascade_s": {
+  "chest": 0.01,
+  "neck": 0.02,
+  "head": 0.03
+ },
+ "secondary": {
+  "head_rot": {
+   "freq_hz": 2.5,
+   "damping": 0.7
+  }
+ },
+ "keys": [
+  {
+   "phase": 0.0,
+   "name": "L_contact",
+   "pelvis": [
+    0.0,
+    -0.03,
+    0.0
+   ],
+   "pelvis_rot": [
+    1.0,
+    5.0,
+    2.0
+   ],
+   "spine_rot": [
+    0.0,
+    -3.0,
+    -1.0
+   ],
+   "chest_rot": [
+    -1.0,
+    -4.0,
+    -1.0
+   ],
+   "neck_rot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    1.0,
+    0.0
+   ],
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.25,
+   "name": "L_mid",
+   "pelvis": [
+    0.012,
+    -0.004,
+    0.0
+   ],
+   "pelvis_rot": [
+    0.0,
+    0.0,
+    -3.0
+   ],
+   "spine_rot": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "chest_rot": [
+    -1.0,
+    0.0,
+    1.0
+   ],
+   "neck_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "foot_r": {
+    "offset": [
+     0.0,
+     0.07,
+     0.02
+    ],
+    "pitch": 12.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.5,
+   "name": "R_contact",
+   "pelvis": [
+    0.0,
+    -0.03,
+    0.0
+   ],
+   "pelvis_rot": [
+    1.0,
+    -5.0,
+    -2.0
+   ],
+   "spine_rot": [
+    0.0,
+    3.0,
+    1.0
+   ],
+   "chest_rot": [
+    -1.0,
+    4.0,
+    1.0
+   ],
+   "neck_rot": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    -1.0,
+    0.0
+   ],
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.75,
+   "name": "R_mid",
+   "pelvis": [
+    -0.012,
+    -0.004,
+    0.0
+   ],
+   "pelvis_rot": [
+    0.0,
+    0.0,
+    3.0
+   ],
+   "spine_rot": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "chest_rot": [
+    -1.0,
+    0.0,
+    -1.0
+   ],
+   "neck_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.0,
+     0.07,
+     0.02
+    ],
+    "pitch": 12.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.03,
+     -0.02
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ],
+ "weapon_base": "clip:run"
+}

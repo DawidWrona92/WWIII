@@ -11,21 +11,64 @@ enum Formation { ARMORY_SHOWCASE, WEDGE, LINE, COLUMN }
 @export var squad_abilities: PackedStringArray = PackedStringArray()
 @export var active_formation: Formation = Formation.ARMORY_SHOWCASE
 
+## Clips baked by assets/tools/bake_infantry_animations.py (Kuźnia Animacji). Looping states repeat; the rest play once.
+const LOOPING_CLIPS: PackedStringArray = ["idle", "walk", "run"]
+const BLEND_S := 0.2
+
+@export var start_animation: String = "idle"
+
 var alive_mask: Array[bool] = []
 var member_nodes: Array[Node3D] = []
 var armory_transforms: Array[Transform3D] = []
+var players: Array[AnimationPlayer] = []
+var current_animation: String = ""
 
 
 func _ready() -> void:
 	member_nodes.clear()
 	armory_transforms.clear()
 	alive_mask.clear()
+	players.clear()
 	for child in get_children():
 		if child is Node3D and child.name.begins_with("Member_"):
 			member_nodes.append(child)
 			armory_transforms.append(child.transform)
 			alive_mask.append(true)
+			players.append(child.find_child("AnimationPlayer", true, false) as AnimationPlayer)
 	headcount = member_nodes.size()
+	for player in players:
+		if player == null:
+			continue
+		for clip in LOOPING_CLIPS:
+			if player.has_animation(clip):
+				player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	play_state(start_animation)
+
+
+## Every living member plays `clip`; members start out of step so the squad never moves in unison.
+func play_state(clip: String) -> void:
+	current_animation = clip
+	for i in range(member_nodes.size()):
+		if alive_mask[i]:
+			_play(i, clip, true)
+
+
+func has_animation(clip: String) -> bool:
+	for player in players:
+		if player != null and player.has_animation(clip):
+			return true
+	return false
+
+
+func _play(i: int, clip: String, stagger: bool) -> bool:
+	var player := players[i]
+	if player == null or not player.has_animation(clip):
+		return false
+	player.play(clip, BLEND_S)
+	if stagger and clip in LOOPING_CLIPS:
+		var length := player.get_animation(clip).length
+		player.seek(fmod(float(i) * 0.37 * length, length), true)
+	return true
 
 
 func get_alive_count() -> int:
@@ -40,10 +83,19 @@ func kill_member(slot_index: int) -> void:
 	if slot_index < 0 or slot_index >= member_nodes.size():
 		return
 	alive_mask[slot_index] = false
+	if _play(slot_index, "death", false):
+		return
+	# Model without a baked death clip: lay the casualty flat.
 	var m := member_nodes[slot_index]
-	# Drop casualty flat on ground until dedicated infantry death animation is plugged in
 	m.rotation_degrees.x = 88.0
 	m.position.y = 0.14
+
+
+func revive_all() -> void:
+	for i in range(member_nodes.size()):
+		alive_mask[i] = true
+		member_nodes[i].transform = armory_transforms[i]
+	play_state(start_animation)
 
 
 func set_formation(form: Formation, spacing_m: float = 1.35) -> void:

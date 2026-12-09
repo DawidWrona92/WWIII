@@ -1,0 +1,17 @@
+{
+ "format": "keyframe motion, 1.0",
+ "mirror_of": "rifle_turn_left.json",
+ "name": "rifle_turn_right",
+ "description": "Zwrot w miejscu o 90° w prawo: lustro przepisu turn_left (głowa prowadzi, lewa noga podpiera, prawa obraca się, lewa dostawia).",
+ "events": [
+  {
+   "phase": 0.45,
+   "name": "foot_r_plant"
+  },
+  {
+   "phase": 0.8,
+   "name": "foot_l_plant"
+  }
+ ],
+ "provenance": "derived_from:library/turn_right.json"
+}

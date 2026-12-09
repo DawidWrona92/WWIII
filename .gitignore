@@ -17,3 +17,11 @@ Thumbs.db
 /godot/waldpass/**/__pycache__/
 /godot/waldpass/**/*.uid
 /godot/waldpass/**/*.import
+
+# Root Godot project (assets + squads) import cache
+/.godot/
+/assets/**/*.import
+/godot/scenes/**/*.uid
+/godot/scripts/**/*.uid
+/godot/tests/**/*.uid
+/assets/tools/__pycache__/
