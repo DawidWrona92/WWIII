@@ -1,0 +1,75 @@
+'use strict';
+// Integration stage I2: the Godot bridge plays the same matches as Simulation Lab.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { MAPS } = require('../engine/cli');
+const { verifyReplayDeterminism } = require('../lab/runner');
+
+const BRIDGE = path.join(__dirname, '../tools/godot_bridge.js');
+let n = 0;
+function test(label, fn) {
+  fn();
+  n++;
+  console.log('PASS ' + label);
+}
+
+// Runs a whole conversation through a real bridge process, as Godot does: one JSON line per request.
+function converse(requests) {
+  const input = requests.map((r, i) => JSON.stringify({ id: i + 1, ...r })).join('\n') + '\n';
+  const out = spawnSync(process.execPath, [BRIDGE], { input, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
+  assert.equal(out.status, 0, out.stderr);
+  const replies = out.stdout.trim().split('\n').map(line => JSON.parse(line));
+  replies.forEach((r, i) => assert.equal(r.id, i + 1));
+  return replies;
+}
+
+for (const mode of ['conquer', 'extraction']) {
+  test(`AI kontra AI (${mode}, seed 1985) through the bridge has the Simulation Lab replay hash`, () => {
+    const lab = verifyReplayDeterminism({ map: MAPS.waldpass, mode, seed: 1985 });
+    const steps = Array.from({ length: 6 }, () => ({ cmd: 'step', count: 100 }));
+    const replies = converse([{ cmd: 'start', kind: 'ai_vs_ai', map: 'waldpass', mode, seed: 1985 }, ...steps, { cmd: 'hash' }]);
+    replies.forEach(r => assert.ok(r.ok, r.error));
+    const last = replies[replies.length - 1];
+    assert.ok(replies[replies.length - 2].view.finished, 'match must be over after 600 steps');
+    assert.equal(last.frames, lab.frames);
+    assert.equal(last.replaySha256, lab.replaySha256);
+    assert.equal(last.telemetrySha256, lab.telemetrySha256);
+  });
+}
+
+test('Gra pojedyncza: the player sees own units and only spotted enemies, and orders go through MatchEngine', () => {
+  const [hello, started] = converse([{ cmd: 'hello' }, { cmd: 'start', kind: 'single', side: 'VDV', map: 'waldpass', mode: 'conquer', seed: 7 }]);
+  assert.equal(hello.protocol, 1);
+  const obs = started.view.observe;
+  assert.equal(obs.side, 'VDV');
+  assert.ok(obs.ownUnits.every(u => u.side === 'VDV'));
+  assert.ok(obs.visibleEnemies.every(u => u.side === 'US'));
+  const reserve = obs.ownReserve.find(u => u.cost <= obs.rp && u.unlock <= obs.second);
+  assert.ok(reserve, 'a reserve unit the player can afford');
+  const replies = converse([
+    { cmd: 'start', kind: 'single', side: 'VDV', map: 'waldpass', mode: 'conquer', seed: 7 },
+    { cmd: 'orders', orders: [{ type: 'call', unitId: reserve.id }] },
+    { cmd: 'step', count: 3 },
+    { cmd: 'orders', orders: [{ type: 'move', unitId: 'no-such-unit', targetSite: 'wp-pass-village' }] }
+  ]);
+  assert.ok(replies[1].results[0].ok, JSON.stringify(replies[1].results[0]));
+  assert.equal(replies[2].frames.length, 3);
+  assert.equal(replies[3].results[0].ok, false);
+});
+
+test('Orders are refused in AI kontra AI, unknown commands are reported, not fatal', () => {
+  const replies = converse([
+    { cmd: 'view' },
+    { cmd: 'start', kind: 'ai_vs_ai', map: 'waldpass', mode: 'conquer', seed: 3 },
+    { cmd: 'orders', orders: [] },
+    { cmd: 'teleport' },
+    { cmd: 'step', count: 1 }
+  ]);
+  assert.equal(replies[0].ok, false);
+  assert.equal(replies[2].ok, false);
+  assert.equal(replies[3].ok, false);
+  assert.ok(replies[4].ok);
+});
+
+console.log(`i2_bridge: ${n} tests passed`);

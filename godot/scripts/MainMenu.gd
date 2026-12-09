@@ -7,8 +7,9 @@ const SCENES := {
 	"waldpass": "res://godot/waldpass/waldpass.tscn",
 	"armory": "res://godot/scenes/SquadArmoryViewer.tscn",
 }
-## Game modes need the simulation bridge (stage I2); until then their start buttons stay disabled.
-const BRIDGE_READY := false
+const MATCH_SCENE := "res://godot/scenes/Match.tscn"
+## Game modes run MatchEngine through the Node 22 bridge (stage I2).
+const BRIDGE_READY := true
 
 var side_choice: OptionButton
 var single_mode: OptionButton
@@ -46,8 +47,7 @@ func _ready() -> void:
 	ai_seed = _seed(watch)
 	_start_button(watch, "Obserwuj mecz", _start_ai)
 
-	if not BRIDGE_READY:
-		column.add_child(_label("Mecze ruszą po etapie I2 (pomost symulacji przez Node 22).", 14, Color("#d9a75f")))
+	column.add_child(_label("Mecze rozgrywa symulacja w Node 22 (node w PATH albo zmienna ALPENFRONT_NODE).", 14, Color("#a9b3a3")))
 
 	var tools := _section(column, "Poligon i podglądy")
 	var row := HBoxContainer.new()
@@ -123,10 +123,12 @@ func _start_button(parent: Control, text: String, action: Callable) -> void:
 func _start_single() -> void:
 	GameShell.start_session("single", GameShell.SIDES[side_choice.selected],
 		GameShell.MAP_MODES[single_mode.selected], int(single_seed.value))
+	get_tree().change_scene_to_file(MATCH_SCENE)
 
 
 func _start_ai() -> void:
 	GameShell.start_session("ai_vs_ai", "", GameShell.MAP_MODES[ai_mode.selected], int(ai_seed.value))
+	get_tree().change_scene_to_file(MATCH_SCENE)
 
 
 func _open(key: String) -> void:

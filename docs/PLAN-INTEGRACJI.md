@@ -29,7 +29,7 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 ### Luki
 
 - ~~Mapa i modele żyją w dwóch projektach Godota.~~ Jeden projekt od I1.
-- Nic w Godocie nie uruchamia `MatchEngine`.
+- ~~Nic w Godocie nie uruchamia `MatchEngine`.~~ Od I2 mecze idą przez pomost Node.
 - Pozycje jednostek w symulacji to punkty na prostej między miejscami. Wypieczone drogi mają kształt, ale symulacja go nie zna.
 - Żołnierz w Godocie nie wie, w jakiej jest fazie (ruch, postój, ogień, trafienie).
 
@@ -45,7 +45,7 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 | Etap | Zakres | Test na prawdziwych modelach |
 |---|---|---|
 | **I1. Jeden projekt** ✅ | Waldpass i assety w jednym projekcie Godota 4.6. Drużyny i pojazdy ładowane po `res://` na mapie. Menu główne z trybami gry i poligonem. | Scena Waldpass z każdą z 23 drużyn i 27 pojazdów postawionych na terenie; audyt osadzenia (szczelina pod stopami i kołami). |
-| **I2. Pomost symulacji** | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. Gra pojedyncza (rozkazy ruchu do miejsc) i AI kontra AI działają na znacznikach miejsc. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
+| **I2. Pomost symulacji** ✅ | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. Gra pojedyncza (rozkazy ruchu do miejsc) i AI kontra AI działają na znacznikach miejsc. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
 | **I3. Obraz z symulacji** | Jednostki z `observe` jako prawdziwe drużyny i pojazdy. Ruch między krokami po osi wypieczonej drogi (`world.routes[].points`), nie po prostej. Wysokość z terenu. | Każda jednostka z obserwacji ma model; odchyłka od osi trasy poniżej szerokości jezdni; brak zawieszonych modeli. |
 | **I4. Stany i animacje** | Faza symulacji przechodzi w klip: `moving` → `walk` albo `run`, `stationary` → `idle`, strzał (`fireEvents`) → `crouch_shoot` ze smugą, rana → `hit_react`, śmierć żołnierza → `death`. Pojazdy dostają ruch kół i wieży z ich klipów; usterka i zniszczenie są widoczne. | Zapis meczu: każde zdarzenie symulacji ma swój klip u właściwego żołnierza; liczba poległych w scenie równa liczbie w `PersonnelDomain`. |
 | **I5. Osłona i ukrycie w terenie** | Drużyna na miejscu rozstawia żołnierzy za osłonami z wypieku (klasy `coverClasses`, rowy) i przyjmuje postawę: klęk albo leżenie zależnie od osłony. Wartości osłony i ukrycia miejsca pozostają zmierzone (`contract_sync.py`), więc obraz i rachunek mówią to samo. | Audyt: żołnierze na miejscu stoją w zasięgu 12 m od twardej osłony w proporcji zgodnej z osłoną miejsca w kontrakcie. |
@@ -73,3 +73,15 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
   - Próg: 0,10 m dla żołnierza; dla pojazdu skok zawieszenia z jego `vehicle.json`.
 - Audyt mapy (`--audit`) przechodzi w nowym projekcie bez zmian w wynikach.
 - Uwaga do modeli: kadłub UH-60 sięga ziemi na wysokości kół, a podwozie śmigłowców pochodzi z jednego szablonu w `vehicle.json`. Na nierównym terenie UH-60 opiera się na kadłubie, kołach i ogonie, więc koła potrafią wisieć ponad 0,2 m.
+
+## I2: wynik
+
+- `simulation/tools/godot_bridge.js`: jeden mecz na proces, jedna linia JSON na żądanie (`hello`, `start`, `orders`, `step`, `view`, `hash`, `quit`). Bez sieci.
+- `MatchEngine.tick(aiUS, aiVDV)`: jeden krok z decyzjami AI. `runMatch` i pomost używają tej samej ścieżki; hash replayu przed wydzieleniem i po nim jest ten sam (`a531e39f…` dla Waldpass Conquer, ziarno 1985).
+- Gra pojedyncza: strona gracza bez AI, widok `observe(strona)` z mgłą wojny. AI kontra AI: obie strony AI, zbudowane jak w `verify-replay`, widok całego pola z klatki replayu.
+- `godot/scripts/SimBridge.gd` uruchamia Node (`node` w PATH albo `ALPENFRONT_NODE`); `godot/scenes/Match.tscn` pokazuje mecz.
+  - Znaczniki jednostek (ikona i nazwa o stałej wielkości na ekranie), smugi strzałów, wynik, czas, RP, prędkość: pauza, 1×, 4×, 16×.
+  - Rozkazy gracza: wybór jednostki LPM, ruch LPM na miejscu, wezwanie z rezerwy, zajęcie sektora, podjęcie i dostarczenie celu, wsiadanie i wysadzanie.
+- Odbiór:
+  - `node tests/i2_bridge.test.js` (w `npm test`): AI kontra AI przez proces pomostu ma hash Simulation Lab w Conquer i Extraction; gracz widzi tylko swoje i wykryte jednostki; rozkazy przechodzą przez `submitOrders`.
+  - `godot --headless --path . -s res://godot/tests/bridge_replay_test.gd`: mecz rozegrany z Godota krok po kroku (420 żądań `step`) ma hash `verify-replay`.

@@ -1052,22 +1052,27 @@ class MatchEngine {
     });
   }
 
-  runMatch(aiUS, aiVDV) {
-    while (!this.isFinished()) {
-      const now = this.ledger.view().second;
-      const order = this.prng.chanceBps(5000) ? ['US', 'VDV'] : ['VDV', 'US'];
-      for (const side of order) {
-        const ai = side === 'US' ? aiUS : aiVDV;
-        if (ai) {
-          const cadence = ai.competence?.decisionCadenceS || 1;
-          if (now % cadence !== 0) continue;
-          const obs = this.observe(side);
-          const cmds = ai.decide(obs);
-          if (Array.isArray(cmds) && cmds.length) this.submitOrders(side, cmds);
-        }
+  // One simulation step with the AI decisions that precede it. A side without AI (null) is a human player whose orders
+  // were submitted before the call. runMatch and the Godot bridge (tools/godot_bridge.js) share this path, so a match
+  // played step by step has the same replay hash as one run to the end.
+  tick(aiUS, aiVDV) {
+    const now = this.ledger.view().second;
+    const order = this.prng.chanceBps(5000) ? ['US', 'VDV'] : ['VDV', 'US'];
+    for (const side of order) {
+      const ai = side === 'US' ? aiUS : aiVDV;
+      if (ai) {
+        const cadence = ai.competence?.decisionCadenceS || 1;
+        if (now % cadence !== 0) continue;
+        const obs = this.observe(side);
+        const cmds = ai.decide(obs);
+        if (Array.isArray(cmds) && cmds.length) this.submitOrders(side, cmds);
       }
-      this.step();
     }
+    this.step();
+  }
+
+  runMatch(aiUS, aiVDV) {
+    while (!this.isFinished()) this.tick(aiUS, aiVDV);
     return {
       ...this.result(),
       replay: this.recordReplay ? { map: this.map, mode: this.mode, scale: this.scale, seed: this.seed, frames: this.replay } : null
