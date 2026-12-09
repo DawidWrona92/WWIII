@@ -40,13 +40,16 @@ godot --path .
 
 Menu główne: gra pojedyncza z wyborem strony (US lub VDV), mecz AI kontra AI, poligon ze wszystkimi jednostkami na Waldpass, podgląd mapy i zbrojownia drużyn. Klawisz F10 wraca do menu z każdej sceny.
 
-Mecze rozstrzyga `MatchEngine` w procesie Node 22 (`simulation/tools/godot_bridge.js`), uruchamianym przez Godota: `node` musi być w PATH albo w zmiennej `ALPENFRONT_NODE`. W meczu:
+Mecze rozstrzyga `MatchEngine` w procesie Node 22 (`simulation/tools/godot_bridge.js`), uruchamianym przez Godota: `node` musi być w PATH albo w zmiennej `ALPENFRONT_NODE`. W meczu (sterowanie wzorowane na Company of Heroes i WARNO, opis w `docs/PLAN-INTEGRACJI.md`, I3e):
 
-- LPM zaznacza jednostkę (Shift dodaje), a przeciągnięcie LPM zaznacza ramką.
-- PPM wysyła zaznaczone jednostki najkrótszą drogą do miejsca pod kursorem. F + PPM wysyła je najszybciej, drogami.
-- Przy zaznaczonej piechocie kursor nad osłoną pokazuje, gdzie staną żołnierze.
-- Na dole są karty jednostek, a B otwiera posiłki z kosztami.
-- Spacja pauzuje, Esc odznacza, F10 wraca do menu.
+- LPM zaznacza jednostkę, przeciągnięcie LPM zaznacza ramką, Shift dodaje do zaznaczenia, a dwuklik zaznacza wszystkie jednostki tego typu.
+- PPM wysyła jednostki za osłonę pod kursorem (gra pokazuje to przed kliknięciem). Przeciągnięcie PPM ustawia front.
+- Shift + PPM dodaje odcinek do kolejki, a F + PPM wybiera najszybszą drogę.
+- PPM piechotą na transporcie: wsiadanie. U: wysadzenie. R: odwrót. C, potem LPM: dym.
+- Wciśnięte V pokazuje linię wzroku.
+- Ctrl + 1–9 zapisuje grupę, a 1–9 ją zaznacza.
+- Kamerę przesuwają WASD i krawędzie ekranu, obracają Q/E i ŚPM, przybliża kółko.
+- B: posiłki. Spacja: pauza. F9: wydajność. F10: menu.
 
 ```bash
 # Audyt osadzenia 50 jednostek na terenie (szczelina pod stopami, kołami i płozami):

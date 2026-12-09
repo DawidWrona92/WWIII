@@ -92,4 +92,34 @@ test('Move order: route "fastest" follows roads, default is the shortest way, bo
   assert.equal(moving.route[moving.route.length - 1], 'wp-pass-village');
 });
 
+test('Player orders on the road (I3e): redirect turns back or carries on from where the unit is; retreat goes home', () => {
+  const { MatchEngine } = require('../engine/match_engine');
+  const engine = new MatchEngine({ map: MAPS.waldpass, mode: 'conquer', seed: 5, recordReplay: false });
+  const unit = engine.observe('US').ownUnits.find(u => u.kind === 'infantry' && u.phase === 'stationary');
+  const home = unit.site;
+  assert.equal(engine.submitOrders('US', [{ type: 'retreat', unitId: unit.id }])[0].reason, 'ALREADY_HOME');
+  assert.ok(engine.submitOrders('US', [{ type: 'move', unitId: unit.id, targetSite: 'wp-pass-village' }])[0].ok);
+  for (let i = 0; i < 6; i++) engine.tick(null, null);
+  const before = engine.observe('US').ownUnits.find(u => u.id === unit.id);
+  assert.equal(before.phase, 'moving');
+  // Without redirect (the AI's way) a moving unit still refuses a new move.
+  assert.equal(engine.submitOrders('US', [{ type: 'move', unitId: unit.id, targetSite: home }])[0].reason, 'BUSY_MOVING');
+  const turned = engine.submitOrders('US', [{ type: 'move', unitId: unit.id, targetSite: home, redirect: true }])[0];
+  assert.ok(turned.ok, JSON.stringify(turned));
+  const after = engine.observe('US').ownUnits.find(u => u.id === unit.id);
+  assert.deepEqual([after.x, after.y], [before.x, before.y], 'the unit does not jump');
+  assert.equal(after.route[after.route.length - 1], home);
+  assert.equal(after.route[0], before.route[1], 'turned back: the edge is walked the other way');
+  // Back on the way out, then retreat from the middle of the road.
+  for (let i = 0; i < 40; i++) engine.tick(null, null);
+  assert.ok(engine.submitOrders('US', [{ type: 'move', unitId: unit.id, targetSite: 'wp-pass-village' }])[0].ok);
+  for (let i = 0; i < 6; i++) engine.tick(null, null);
+  const retreat = engine.submitOrders('US', [{ type: 'retreat', unitId: unit.id }])[0];
+  assert.ok(retreat.ok, JSON.stringify(retreat));
+  for (let i = 0; i < 60; i++) engine.tick(null, null);
+  const back = engine.observe('US').ownUnits.find(u => u.id === unit.id);
+  assert.equal(back.phase, 'stationary');
+  assert.equal(back.site, home);
+});
+
 console.log(`i2_bridge: ${n} tests passed`);

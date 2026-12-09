@@ -20,6 +20,7 @@ const { SharedAI } = require('../ai/ai_core');
 const { USA_PROFILES } = require('../ai/profiles_usa');
 const { VDV_PROFILES } = require('../ai/profiles_vdv');
 const { hashCanonical } = require('../lab/stats');
+const { hasLos, distanceM } = require('../engine/terrain_los');
 
 const PROTOCOL = 1;
 const MAX_STEPS_PER_REQUEST = 2000;
@@ -71,6 +72,22 @@ function step(req) {
   return { frames: engine.replay.slice(first), view: view() };
 }
 
+// Line-of-sight probe for the player's cursor (I3e): the same hasLos the fire and spotting rules use, with the
+// smoke now on the field. `to` without an elevation takes the nearest site's (the contract's ground model).
+function los(req) {
+  const { engine } = match;
+  const from = req.from || {};
+  const to = req.to || {};
+  const nearest = point => engine.map.sites.reduce((best, s) =>
+    (!best || distanceM(point, s) < distanceM(point, best) ? s : best), null);
+  const fromPos = { x: from.x, y: from.y, elevationM: from.elevationM ?? nearest(from).elevationM };
+  const toPos = { x: to.x, y: to.y, elevationM: to.elevationM ?? nearest(to).elevationM };
+  return {
+    visible: hasLos(engine.map, fromPos, toPos, engine.smokeClouds, { observerAir: from.air === true, targetAir: false }),
+    distanceM: Math.round(distanceM(fromPos, toPos))
+  };
+}
+
 function handle(req) {
   switch (req.cmd) {
     case 'hello':
@@ -93,6 +110,8 @@ function handle(req) {
       return step(req);
     case 'view':
       return { view: view() };
+    case 'los':
+      return los(req);
     case 'hash':
       return {
         frames: match.engine.replay.length,

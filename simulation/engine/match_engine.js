@@ -11,6 +11,7 @@ const { validateMap, swapMapPositions, bindMapToManifest } = require('../design/
 const { getCombatProfile } = require('./combat_profiles');
 const { PRNG } = require('./prng');
 const {
+  SURFACE_SPEED_PCT,
   distanceM,
   hasLos,
   detectionRangeM,
@@ -306,8 +307,15 @@ class MatchEngine {
       const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
       const tr = this.#tUnit(u.id);
-      if (tr.phase !== 'stationary') return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
       const destSite = this.sitesById.get(o.targetSite);
+      if (tr.phase === 'moving' && o.redirect === true && u.kind !== 'air') {
+        // A player's new order to a unit on the road (redirect: true; the doctrinal AI never sends it): the unit
+        // turns back or carries on along its current route, whichever reaches the new target sooner.
+        if (!destSite) return this.#recordOrder(side, { ok: false, reason: 'INVALID_SITE' });
+        if (o.route !== undefined && o.route !== 'fastest' && o.route !== 'shortest') return this.#recordOrder(side, { ok: false, reason: 'BAD_ROUTE_CHOICE' });
+        return this.#recordOrder(side, this.#reroute(u, destSite.id, o.route === 'fastest' ? 'time' : 'distance'));
+      }
+      if (tr.phase !== 'stationary') return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
       if (!destSite || tr.site === destSite.id) return this.#recordOrder(side, { ok: false, reason: 'INVALID_SITE' });
 
       if (u.kind === 'air') {
@@ -360,6 +368,18 @@ class MatchEngine {
         ph.edgeSurface = firstEdge.surface;
       }
       return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'retreat') {
+      // Retreat: back to the home site by the fastest way, at once, also from the middle of a road.
+      // A unit on the move does not fire (only stationary units do), so a retreating unit breaks contact.
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const home = this.map.spawns[side].homeSite;
+      if (this.#tUnit(u.id).site === home && this.#tUnit(u.id).phase === 'stationary') {
+        return this.#recordOrder(side, { ok: false, reason: 'ALREADY_HOME' });
+      }
+      return this.#executeOrder(side, { type: 'move', unitId: u.id, targetSite: home, route: 'fastest', redirect: true });
     }
 
     if (o.type === 'board' || o.type === 'leave') {
@@ -589,6 +609,38 @@ class MatchEngine {
         }
       }
     }
+  }
+
+  // New target for a unit between two sites: carry on to the edge's far end or turn back to its near end,
+  // whichever makes the whole way (the part of the edge plus the onward path) cheaper in the given metric.
+  #reroute(u, destId, metric) {
+    const ph = this.phys.get(u.id);
+    const vehicleOnly = u.kind === 'vehicle';
+    const a = ph.path[ph.pathIdx];
+    const b = ph.path[ph.pathIdx + 1];
+    const weight = surface => (metric === 'time' ? 100 / (SURFACE_SPEED_PCT[surface] ?? 70) : 1);
+    const cost = path => {
+      let total = 0;
+      for (let i = 0; i + 1 < path.length; i++) {
+        const e = routeBetween(this.map, path[i], path[i + 1]);
+        total += e.distanceM * weight(e.surface);
+      }
+      return total;
+    };
+    const ahead = shortestPathSites(this.map, b, destId, { vehicleOnly, metric });
+    const behind = shortestPathSites(this.map, a, destId, { vehicleOnly, metric });
+    const edgeWeight = weight(ph.edgeSurface);
+    const aheadCost = ahead ? (ph.edgeDistM - ph.edgeProgressM) * edgeWeight + cost(ahead) : Infinity;
+    const behindCost = behind ? ph.edgeProgressM * edgeWeight + cost(behind) : Infinity;
+    if (!Number.isFinite(aheadCost) && !Number.isFinite(behindCost)) return { ok: false, reason: 'NO_PASSABLE_ROUTE' };
+    if (aheadCost <= behindCost) {
+      ph.path = [a].concat(ahead);
+    } else {
+      ph.path = [b].concat(behind);
+      ph.edgeProgressM = ph.edgeDistM - ph.edgeProgressM;
+    }
+    ph.pathIdx = 0;
+    return { ok: true, rerouted: true, path: ph.path.slice() };
   }
 
   #stepMovement(dt) {

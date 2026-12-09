@@ -42,9 +42,10 @@ func _init(manifest: Dictionary, land: RefCounted) -> void:
 
 
 ## Where a squad of `members` from `side` stands behind `object`: a line across the direction of the enemy.
-func formation(object: Dictionary, side: String, members: int) -> Dictionary:
+## `facing` (optional, the player's drag) replaces the default direction towards the enemy home.
+func formation(object: Dictionary, side: String, members: int, facing := Vector2.ZERO) -> Dictionary:
 	var enemy: Vector2 = homes["VDV" if side == "US" else "US"]
-	var toward := (enemy - (object.point as Vector2)).normalized()
+	var toward := facing.normalized() if facing.length() > 0.01 else (enemy - (object.point as Vector2)).normalized()
 	var across := Vector2(-toward.y, toward.x)
 	var standoff: float = object.get("radius", 0.0) + STANDOFF_M
 	var centre: Vector2 = object.point - toward * standoff
@@ -58,6 +59,17 @@ func formation(object: Dictionary, side: String, members: int) -> Dictionary:
 
 
 ## The cover object nearest to `point` (within `reach_m`) among those around `site`; {} if none.
+## Cover objects around `site` within `reach_m` of `point`, nearest first.
+func around(site: String, point: Vector2, reach_m: float) -> Array:
+	var out: Array = by_site.get(site, []).filter(func(o): return (o.point as Vector2).distance_to(point) <= reach_m)
+	out.sort_custom(func(a, b): return (a.point as Vector2).distance_to(point) < (b.point as Vector2).distance_to(point))
+	return out
+
+
+func enemy_direction(side: String, from: Vector2) -> Vector2:
+	return ((homes["VDV" if side == "US" else "US"] as Vector2) - from).normalized()
+
+
 func nearest(site: String, point: Vector2, reach_m := 22.0) -> Dictionary:
 	var best := {}
 	var best_d := reach_m

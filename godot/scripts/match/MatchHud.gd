@@ -349,7 +349,7 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 		return
 	if chosen.size() > 1:
 		selection_box.add_child(_label("Wybrane: %d jednostek" % chosen.size(), 18, INK))
-		selection_box.add_child(_label("PPM: ruch wszystkich · F + PPM: najszybciej drogami", 13, DIM))
+		selection_box.add_child(_label("PPM: ruch · przeciągnij PPM: front · Shift: kolejka · F: drogami\nR: odwrót · Ctrl + 1–9: zapisz grupę · V: linia wzroku · C: dym", 13, DIM))
 		return
 	var unit: Dictionary = chosen[0]
 	var head := HBoxContainer.new()
@@ -376,8 +376,8 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 	text.add_child(_label(stats, 14, DIM))
 	if session.kind != "single" or unit.side != session.side:
 		return
-	var help := "PPM: ruch najkrótszą drogą · F + PPM: najszybciej drogami" if unit.kind == "vehicle" else \
-		"PPM: ruch · najedź na osłonę, by wskazać pozycję"
+	var help := "PPM: ruch · F + PPM: drogami · przeciągnij PPM: front · U: wysadź · R: odwrót" if unit.kind == "vehicle" else \
+		"PPM: ruch za osłonę pod kursorem · przeciągnij PPM: front · Shift: kolejka\nPPM na transporcie: wsiądź · R: odwrót · V: linia wzroku"
 	selection_box.add_child(_label(help, 13, DIM))
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 6)
@@ -395,6 +395,8 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 ## What the selected unit can do where it stands (the simulation still decides if it is legal).
 func _actions(obs: Dictionary, unit: Dictionary) -> Array:
 	var out: Array = []
+	if unit.phase in ["moving", "stationary"] and not (unit.phase == "stationary" and unit.site == session.side + ":HOME"):
+		out.append({"caption": "Odwrót (R)", "type": "retreat", "unitId": unit.id})
 	if unit.phase != "stationary" or unit.site == null:
 		return out
 	if session.mode == "conquer":

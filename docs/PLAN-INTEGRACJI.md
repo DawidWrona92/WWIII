@@ -120,3 +120,26 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
   - `--reserve`: otwarte okno posiłków;
   - `--dump-units`: pozycje jednostek w logu.
 - **Odbiór:** `npm test` przechodzi (292 PASS). `bridge_replay_test.gd` daje hash `a531e39f…`, równy Lab.
+
+## I3e: sterowanie (lista A po przeglądzie CoH 1–3 i WARNO)
+
+| Co | Jak | Gdzie w kodzie |
+|---|---|---|
+| Pozycja i front | PPM: oddziały zajmują osłony najbliższe kursora, po jednej na oddział. Gdy osłon brakuje, stają w linii w otwartym terenie, a pojazdy za punktem. Przeciągnięcie PPM obraca front według strzałki. PPM w miejscu, gdzie oddział już stoi, zmienia tylko jego pozycję przy tym miejscu. | `Match._plan_slots`, `CoverPoints.formation(…, facing)` |
+| Podgląd | Przed kliknięciem punkty żołnierzy w kolorze osłony: zielone dla pełnej, żółte dla częściowej, białe dla otwartego terenu. Pojazd ma krążek. | `Match._update_hover` |
+| Kolejka | Shift + PPM dodaje odcinek. Następny odcinek rusza, gdy jednostka stanie. Kolejne odcinki to bledsza przerywana linia. | `Match._run_queues`, `_plan_path` |
+| Zmiana rozkazu w drodze | PPM na jednostce w ruchu: symulacja zawraca albo jedzie dalej, zależnie od tego, co szybciej prowadzi do nowego celu. Rozkaz ma `redirect: true`, AI go nie wysyła, więc hash Lab bez zmian. | `MatchEngine.#reroute` |
+| Odwrót | R albo przycisk w panelu: najszybciej do bazy, także ze środka drogi. Jednostka w ruchu nie strzela. | rozkaz `retreat` w `match_engine.js` |
+| Grupy | Ctrl + 1–9 zapisuje grupę, 1–9 ją zaznacza, dwa szybkie wciśnięcia centrują kamerę. | `Match._group` |
+| Ten sam typ | Dwuklik na jednostce zaznacza wszystkie jednostki tego typu na ekranie. | `Match._select_type` |
+| Desant | PPM piechotą na własnym transporcie: wsiadanie. Jeśli transport stoi gdzie indziej, oddział najpierw tam idzie. U: wysadzenie. | `Match._command_board`, `_unload` |
+| Dym | C, potem LPM na miejscu. Wzywającego wybiera gra: najpierw zaznaczonych, potem dowództwo i zwiad. | `Match._smoke_at` |
+| Zasięg i linia wzroku | Zaznaczone jednostki mają pierścień zasięgu broni po terenie. Wciśnięte V pokazuje linię od pierwszej zaznaczonej jednostki do kursora: zielona, gdy widać, czerwona, gdy zasłonięte, z odległością i informacją o zasięgu. Liczy to reguła symulacji (`hasLos`, z dymem) przez polecenie pomostu `los`. | `Match._update_sight`, `godot_bridge.js` |
+| Kamera w meczu | WASD i krawędzie ekranu przesuwają, Q/E i przeciągnięcie ŚPM obracają, kółko przybliża. PPM jest zarezerwowany dla rozkazów. | `Match._camera_keys` |
+
+Odbiór:
+- `npm test`: 293 PASS, w tym test zmiany rozkazu w drodze i odwrotu w `i2_bridge.test.js`.
+- `bridge_replay_test.gd`: hash `a531e39f…`, równy Lab.
+- `godot --headless --path . res://godot/scenes/Match.tscn -- --selftest` przechodzi 12 kontroli przez te same funkcje, które wywołują mysz i klawisze: grupy, kolejka, front, zmiana rozkazu w drodze, odwrót, wsiadanie, wysadzanie, dym, dwuklik.
+
+Poza zakresem (lista B): postawa ogniowa, stop w pół drogi, wsteczny, atak w ruchu, mapa taktyczna.

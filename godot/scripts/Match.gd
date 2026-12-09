@@ -6,13 +6,16 @@ extends Node3D
 ## Stage I3: units are their real models; between simulation steps they travel along the baked road axes; a squad at a
 ## site stands behind cover (the chosen position or the best free one); the planned route is a dashed line.
 ##
-## Controls (single player):
-##   LPM unit / drag a box: select (Shift adds) · LPM on a bottom-bar card: select, double-click: show it
-##   PPM: move to the site under the cursor (shortest way, cross-country stretches included)
-##   F + PPM: the fastest way, along roads · with infantry selected, the cursor over cover shows where the squad will stand
-##   B: reinforcements · Space: pause · Esc: deselect · F10: menu · camera as on the map (WASD, PPM drag, wheel)
+## Controls (single player), after Company of Heroes and WARNO (docs/PLAN-INTEGRACJI.md, I3e):
+##   LPM unit / drag a box: select (Shift adds) · double click: every unit of that type on screen
+##   PPM: move to the site under the cursor; squads take the cover nearest the cursor (shown before the click)
+##   drag PPM: the same, facing the drag (the front) · Shift + PPM: add the leg to the queue · F + PPM: along roads
+##   PPM on an own transport with infantry selected: board it · U: unload · R: retreat to base
+##   C then LPM: smoke · V held: line of sight from the first selected unit · Ctrl + 1–9 / 1–9: groups
+##   Camera: WASD or screen edges, Q/E or ŚPM drag turn, wheel zoom · B: reinforcements · Space: pause
+##   Esc: cancel / deselect · F9: performance · F10: menu
 ## Review arguments after `--`: --kind --side --mode --seed --steps N --demo-orders SITE --match-shot FILE
-## --focus SITE --distance M
+## --focus SITE --distance M --follow --hover-cover SITE --reserve --front-drag --sight --dump-units
 
 const WALDPASS := preload("res://godot/waldpass/waldpass.tscn")
 const ROUTES := preload("res://godot/scripts/match/RouteGeometry.gd")
@@ -31,6 +34,14 @@ const DASH_M := 4.0
 const VEHICLE_RING_M := 22.0
 const COLUMN_GAP_SQUAD_M := 16.0
 const COLUMN_GAP_VEHICLE_M := 22.0
+const SLOT_REACH_M := 70.0       # slots stay this close to the site centre (the simulation has the unit at the site)
+const COVER_PICK_M := 40.0       # cover objects this close to the cursor are offered to the selected squads
+const OPEN_SPACING_M := 12.0
+const VEHICLE_SPACING_M := 14.0
+const DRAG_PX := 14.0
+const EDGE_PX := 6.0
+const GHOST_COLOR := {"physical": Color("#7fd16a"), "partial": Color("#e8c34a"), "none": Color(0.95, 0.95, 0.9, 0.85)}
+const SURFACE_SPEED_PCT := {"road": 100, "bridge": 90, "dirt": 75, "offroad": 55, "mountain_trail": 50}
 
 var map: Node3D
 var bridge := SimBridge.new()
@@ -44,7 +55,19 @@ var cover: RefCounted
 var hud: CanvasLayer
 var view: Dictionary
 var units: Dictionary          # id -> {"view": UnitView, "prev": Dictionary, "next": Dictionary, "data": Dictionary, "speed": float}
-var chosen_cover: Dictionary   # unit id -> {"site": id, "object": Dictionary}
+var slots: Dictionary          # unit id -> {"site", "object" (cover or open ground), "facing": Vector2, "point": Vector2}
+var queues: Dictionary         # unit id -> legs still to do: {"kind": "move", "site", "fastest", "slot"} or {"kind": "board", "carrier"}
+var groups: Dictionary         # 1–9 -> unit ids
+var last_group := -1
+var last_group_at := 0
+var tool := ""                 # "smoke" while C waits for the target
+var rotating := false
+var press_ground := Vector3.INF
+var dragging_front := false
+var sight: Dictionary = {}
+var sight_cache: Dictionary = {}
+var sight_wait := 0.0
+var sight_forced := false
 var selected: Array = []
 var speed_index := 2
 var since_step := 0.0
@@ -84,7 +107,7 @@ func _ready() -> void:
 	hud.unit_pressed.connect(_on_card)
 	hud.unit_focus.connect(_focus_unit)
 	hud.reserve_called.connect(func(id): _order({"type": "call", "unitId": id}))
-	hud.order_requested.connect(_order)
+	hud.order_requested.connect(_on_hud_order)
 	if not bridge.open():
 		hud.show_error(bridge.last_error)
 		return
@@ -100,6 +123,9 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("--demo-orders") and session.kind == "single":
 		_demo_orders(_argument(args, "--demo-orders", "wp-pass-village"))
+		if args.has("--demo-queue") and sites.has(_argument(args, "--demo-queue", "")):
+			var leg: Dictionary = sites[_argument(args, "--demo-queue", "")]
+			_command_move(_ground(leg.x, leg.y, 0.0), Vector2.ZERO, true)
 	var warm := int(_argument(args, "--steps", "0"))
 	if warm > 0:
 		_advance(warm)
@@ -114,17 +140,29 @@ func _ready() -> void:
 		var site_id := _argument(args, "--hover-cover", "")
 		var squads: Array = units.keys().filter(func(id): return units[id].data.side == session.side and units[id].view.squad != null and units[id].data.get("site") == site_id)
 		_select(squads.slice(0, 1))
-		var objects: Array = cover.by_site.get(site_id, [])
+		var used: Array = slots.values().map(func(slot): return slot.object)
+		var objects: Array = cover.by_site.get(site_id, []).filter(func(o): return not used.has(o))
 		if not objects.is_empty():
-			var target: Dictionary = objects[mini(3, objects.size() - 1)]
+			var target: Dictionary = objects[mini(1, objects.size() - 1)]
 			var p: Vector2 = target.point
 			map.focus = _ground(p.x, p.y, 0.0)
 			map.distance = float(_argument(args, "--distance", "70"))
 			map.pitch = 0.85
 			map._update_camera()
 			cursor_override = map.camera.unproject_position(_ground(p.x, p.y, 0.5))
+			if args.has("--front-drag"):
+				# A PPM drag from the cover towards the north-west, as a player turning the squad's front.
+				press_ground = _ground(p.x, p.y, 0.0)
+				dragging_front = true
+				cursor_override = map.camera.unproject_position(_ground(p.x - 18.0, p.y - 18.0, 0.0))
+			if args.has("--sight"):
+				sight_forced = true
+				cursor_override = map.camera.unproject_position(_ground(p.x + 60.0, p.y - 90.0, 0.0))
 	if args.has("--reserve"):
 		hud.toggle_reserve()
+	if args.has("--selftest"):
+		_selftest()
+		return
 	if args.has("--match-shot"):
 		await _shot(_argument(args, "--match-shot", ""))
 
@@ -161,7 +199,10 @@ func _process(delta: float) -> void:
 	var blend := clampf(since_step / STEP_S, 0.0, 1.0) if speed > 0.0 else 1.0
 	_place_units(blend)
 	_update_captions()
+	if session.kind == "single":
+		_camera_keys(delta)
 	_update_hover()
+	_update_sight(delta)
 	_draw_lines(delta)
 
 
@@ -175,6 +216,8 @@ func _advance(count: int) -> void:
 	for frame: Dictionary in reply.frames:
 		fire.append_array(frame.get("fire", []))
 	_apply_view(reply.view, fire)
+	if session.kind == "single":
+		_run_queues()
 
 
 func _apply_view(next: Dictionary, fire: Array) -> void:
@@ -257,13 +300,14 @@ func _ground(x: float, y: float, lift: float) -> Vector3:
 
 # --- placing ---------------------------------------------------------------------------------------------------------
 
-## Halted squads take a cover position at their site (the player's choice, else the best free one); vehicles and
-## helicopters park around the site facing the enemy.
+## Halted units take their slot at the site: the player's (click or drag), else the best free cover for a squad and a
+## place in the ring around the site for a vehicle. The simulation only knows the site; the slot is the picture.
 func _assign_positions() -> void:
 	var taken := {}
-	for id: String in chosen_cover:
-		var choice: Dictionary = chosen_cover[id]
-		taken[choice.site] = taken.get(choice.site, []) + [choice.object]
+	for id: String in slots:
+		var slot: Dictionary = slots[id]
+		if not slot.object.is_empty():
+			taken[slot.site] = taken.get(slot.site, []) + [slot.object]
 	var parked := {}
 	var ids: Array = units.keys()
 	ids.sort()
@@ -275,27 +319,32 @@ func _assign_positions() -> void:
 			continue
 		var site: String = entry.next.site
 		var side: String = unit.side
+		var slot: Dictionary = slots.get(id, {})
+		if slot.get("site") != site:
+			slot = {}
 		if entry.view.squad != null:
-			var choice: Dictionary = chosen_cover.get(id, {})
-			if choice.get("site") != site:
+			if slot.is_empty():
 				var object: Dictionary = cover.best_free(site, taken.get(site, []))
-				choice = {"site": site, "object": object} if not object.is_empty() else {}
-				if not choice.is_empty():
+				if not object.is_empty():
+					slot = {"site": site, "object": object, "facing": Vector2.ZERO, "point": object.point}
 					taken[site] = taken.get(site, []) + [object]
-					if side == session.side or session.kind != "single":
-						chosen_cover[id] = choice
-			if not choice.is_empty():
-				var formation: Dictionary = cover.formation(choice.object, side, entry.view.squad.member_nodes.size())
+					slots[id] = slot
+			if not slot.is_empty():
+				var formation: Dictionary = cover.formation(slot.object, side, entry.view.squad.member_nodes.size(), slot.facing)
 				entry.halt = {"point": formation.centre, "facing": formation.facing, "members": formation.points}
 				continue
+		if not slot.is_empty():
+			var p: Vector2 = slot.point
+			var f: Vector2 = slot.facing if slot.facing.length() > 0.01 else cover.enemy_direction(side, p)
+			entry.halt = {"point": _ground(p.x, p.y, 0.0), "facing": Vector3(f.x, 0, f.y), "members": _ring(p, entry.view)}
+			continue
 		var index: int = parked.get(site, 0)
 		parked[site] = index + 1
 		var centre: Vector2 = Vector2(sites[site].x, sites[site].y)
 		var angle := index * 2.399 + (0.0 if side == "US" else PI)
 		var spot := centre + Vector2(cos(angle), sin(angle)) * (VEHICLE_RING_M + 6.0 * (index / 6))
-		var enemy: Dictionary = sites.get(("VDV" if side == "US" else "US") + ":HOME", {})
-		var facing := Vector3(enemy.get("x", 1000.0) - spot.x, 0, enemy.get("y", 650.0) - spot.y).normalized()
-		entry.halt = {"point": _ground(spot.x, spot.y, 0.0), "facing": facing, "members": _ring(spot, entry.view)}
+		var toward: Vector2 = cover.enemy_direction(side, spot)
+		entry.halt = {"point": _ground(spot.x, spot.y, 0.0), "facing": Vector3(toward.x, 0, toward.y), "members": _ring(spot, entry.view)}
 
 
 func _ring(spot: Vector2, unit_view: Node3D) -> Array:
@@ -308,8 +357,39 @@ func _ring(spot: Vector2, unit_view: Node3D) -> Array:
 	return out
 
 
+## Where the given units will stand at `site` when sent to `point` facing `facing` (zero: towards the enemy). Squads
+## take the cover nearest the point, one object each, then open ground in a line; vehicles line up behind the point.
+func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> Dictionary:
+	var centre := Vector2(sites[site].x, sites[site].y)
+	if point.distance_to(centre) > SLOT_REACH_M:
+		point = centre + (point - centre).normalized() * SLOT_REACH_M
+	var toward: Vector2 = facing.normalized() if facing.length() > 0.01 else cover.enemy_direction(session.side, point)
+	var across := Vector2(-toward.y, toward.x)
+	var taken: Array = []
+	for id: String in slots:
+		if not ids.has(id) and slots[id].site == site and not slots[id].object.is_empty():
+			taken.append(slots[id].object)
+	var candidates: Array = cover.around(site, point, COVER_PICK_M).filter(func(o): return not taken.has(o))
+	var out := {}
+	var squads: Array = ids.filter(func(id): return units.has(id) and units[id].view.squad != null)
+	var vehicles: Array = ids.filter(func(id): return units.has(id) and units[id].view.squad == null and units[id].data.kind != "air")
+	for i in squads.size():
+		var object: Dictionary
+		if i < candidates.size():
+			object = candidates[i]
+		else:
+			var offset := (float(i - candidates.size()) - (squads.size() - candidates.size() - 1) * 0.5) * OPEN_SPACING_M
+			object = {"point": point + across * offset, "class": "none", "kind": "open", "radius": 0.0}
+		out[squads[i]] = {"site": site, "object": object, "facing": facing, "point": object.point}
+	for i in vehicles.size():
+		var offset := (float(i) - (vehicles.size() - 1) * 0.5) * VEHICLE_SPACING_M
+		var spot := point - toward * 10.0 + across * offset
+		out[vehicles[i]] = {"site": site, "object": {}, "facing": facing, "point": spot}
+	return out
+
+
 func _place_units(blend: float) -> void:
-	var queue := {}   # units sharing a stretch of road walk one behind another instead of stacking
+	var column := {}   # units sharing a stretch of road walk one behind another instead of stacking
 	var ids: Array = units.keys()
 	ids.sort()
 	for id: String in ids:
@@ -323,8 +403,8 @@ func _place_units(blend: float) -> void:
 		var pose := _blend_pose(from, to, blend, entry.data.get("route", []))
 		if pose.has("edge"):
 			var key := "%s|%s|%d" % [pose.edge[0], pose.edge[1], int(pose.f * 40.0)]
-			var back: float = queue.get(key, 0.0)
-			queue[key] = back + (COLUMN_GAP_SQUAD_M if unit_view.squad != null else COLUMN_GAP_VEHICLE_M)
+			var back: float = column.get(key, 0.0)
+			column[key] = back + (COLUMN_GAP_SQUAD_M if unit_view.squad != null else COLUMN_GAP_VEHICLE_M)
 			pose = _on_edge(pose.edge[0], pose.edge[1], pose.f, pose.sign, back)
 			entry.shown = pose
 			entry.back = back
@@ -379,13 +459,13 @@ func _blend_pose(from: Dictionary, to: Dictionary, t: float, route: Array) -> Di
 
 # --- orders ----------------------------------------------------------------------------------------------------------
 
-func _order(order: Dictionary) -> Dictionary:
+func _order(order: Dictionary, quiet := false) -> Dictionary:
 	var reply := bridge.request({"cmd": "orders", "orders": [order]})
 	if not reply.ok:
 		hud.say(reply.error)
 		return {}
 	var result: Dictionary = reply.results[0]
-	if not result.ok:
+	if not result.ok and not quiet:
 		hud.say("Rozkaz odrzucony: " + _reason(str(result.get("reason", "?"))))
 	_apply_view(reply.view, [])
 	return result
@@ -394,35 +474,178 @@ func _order(order: Dictionary) -> Dictionary:
 func _reason(code: String) -> String:
 	return {"NO_PASSABLE_ROUTE": "brak przejezdnej drogi", "BUSY_MOVING": "jednostka jest w ruchu",
 		"INVALID_SITE": "już tam jest", "NOT_LANDING_ELIGIBLE": "tu nie można lądować",
-		"INSUFFICIENT_RP": "za mało RP", "NOT_ACTIVE": "jednostka niedostępna"}.get(code, code)
+		"INSUFFICIENT_RP": "za mało RP", "NOT_ACTIVE": "jednostka niedostępna", "ALREADY_HOME": "już jest w bazie",
+		"NO_SMOKE_AVAILABLE": "brak dostępnej zasłony dymnej", "CALLER_UNAVAILABLE": "nikt nie może wezwać wsparcia"}.get(code, code)
 
 
-## PPM: every selected own unit goes to the site nearest the cursor; F picks the fastest way along roads.
-func _move_selected(ground: Vector3) -> void:
+func _on_hud_order(order: Dictionary) -> void:
+	if order.type == "retreat":
+		queues.erase(order.unitId)
+		slots.erase(order.unitId)
+	_order(order)
+
+
+func _own_selected() -> Array:
+	return selected.filter(func(id): return units.has(id) and units[id].data.side == session.side)
+
+
+## PPM (click or drag): selected units go to the site nearest `ground` and take slots around that point, facing
+## `facing` (from a drag) or the enemy. Shift appends the leg to each unit's queue; F picks the fastest way.
+func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 	var site := _site_near(ground)
 	if site.is_empty():
 		hud.say("Tu nie ma pozycji: wskaż miejsce bliżej osady, skrzyżowania lub wzgórza")
 		return
+	var ids := _own_selected()
+	if ids.is_empty():
+		return
 	var fastest := Input.is_physical_key_pressed(KEY_F)
+	var planned := _plan_slots(site, Vector2(ground.x, ground.z), facing, ids)
 	var moved := 0
-	for id: String in selected:
-		if not units.has(id) or units[id].data.side != session.side:
-			continue
-		var order := {"type": "move", "unitId": id, "targetSite": site}
-		if fastest:
-			order.route = "fastest"
-		var result := _order(order)
-		if result.get("ok", false):
+	var shifted := 0
+	for id: String in ids:
+		var unit: Dictionary = units[id].data
+		var leg := {"kind": "move", "site": site, "fastest": fastest}
+		if planned.has(id):
+			leg.slot = planned[id]
+		if queued and (unit.phase == "moving" or not queues.get(id, []).is_empty()):
+			queues[id] = queues.get(id, []) + [leg]
 			moved += 1
-			if units.has(id) and units[id].view.squad != null:
-				var object: Dictionary = hover.get("object", {}) if hover.get("site") == site else {}
-				if not object.is_empty() and moved == 1:
-					chosen_cover[id] = {"site": site, "object": object}
-				else:
-					chosen_cover.erase(id)
+			continue
+		queues.erase(id)
+		if unit.phase == "stationary" and unit.get("site") == site:
+			# Already there: only a new place at the site (another cover, another facing).
+			if leg.has("slot"):
+				slots[id] = leg.slot
+				shifted += 1
+			continue
+		if _issue_leg(id, leg):
+			moved += 1
+	_assign_positions()
+	var where: String = _site_name(site)
 	if moved > 0:
-		var where: String = site.trim_prefix("wp-").replace("-", " ")
-		hud.say("Ruch: %s · %s" % [where, "najszybciej drogami" if fastest else "najkrótszą drogą"])
+		hud.say("%s: %s · %s%s" % ["Do kolejki" if queued else "Ruch", where, "najszybciej drogami" if fastest else "najkrótszą drogą",
+			" · front ustawiony" if facing.length() > 0.01 else ""])
+	elif shifted > 0:
+		hud.say("Nowa pozycja przy: " + where)
+
+
+## Sends one leg of a unit's orders; a unit on the road is redirected (it turns back or carries on, the simulation
+## picks the quicker). The slot applies once the unit stands at the leg's site.
+func _issue_leg(id: String, leg: Dictionary) -> bool:
+	if not units.has(id):
+		return false
+	var unit: Dictionary = units[id].data
+	if leg.kind == "board":
+		if not units.has(leg.carrier):
+			hud.say("Transport już niedostępny")
+			return false
+		return _order({"type": "board", "carrierId": leg.carrier, "passengerId": id}).get("ok", false)
+	var order := {"type": "move", "unitId": id, "targetSite": leg.site}
+	if leg.fastest:
+		order.route = "fastest"
+	if unit.phase == "moving":
+		order.redirect = true
+	var result := _order(order)
+	if result.get("ok", false):
+		if leg.has("slot"):
+			slots[id] = leg.slot
+		else:
+			slots.erase(id)
+		return true
+	return false
+
+
+## After each simulation step: a unit that has come to a halt takes the next leg of its queue.
+func _run_queues() -> void:
+	for id: String in queues.keys():
+		if not units.has(id):
+			queues.erase(id)
+			continue
+		var unit: Dictionary = units[id].data
+		if unit.phase != "stationary":
+			continue
+		var queue: Array = queues[id]
+		var leg: Dictionary = queue.pop_front()
+		if queue.is_empty():
+			queues.erase(id)
+		if not _issue_leg(id, leg):
+			queues.erase(id)
+
+
+## R: back to base at once, by the fastest way, also from the middle of a road.
+func _retreat() -> void:
+	var count := 0
+	for id: String in _own_selected():
+		queues.erase(id)
+		slots.erase(id)
+		if _order({"type": "retreat", "unitId": id}).get("ok", false):
+			count += 1
+	if count > 0:
+		hud.say("Odwrót do bazy: %d %s" % [count, "jednostka" if count == 1 else "jednostki"])
+
+
+## PPM on an own transport with infantry selected: board it (walking to its site first when needed).
+func _command_board(carrier: Dictionary) -> bool:
+	var riders := _own_selected().filter(func(id): return units[id].data.kind in ["infantry", "team"])
+	if riders.is_empty() or int(carrier.get("profile", {}).get("passengerCap", 0)) <= 0:
+		return false
+	if carrier.phase != "stationary" or carrier.get("site") == null:
+		hud.say("Transport jest w drodze: wskaż go, gdy stanie")
+		return true
+	for id: String in riders:
+		var unit: Dictionary = units[id].data
+		queues.erase(id)
+		if unit.phase == "stationary" and unit.get("site") == carrier.site:
+			_issue_leg(id, {"kind": "board", "carrier": carrier.id})
+		elif _issue_leg(id, {"kind": "move", "site": carrier.site, "fastest": false}):
+			queues[id] = [{"kind": "board", "carrier": carrier.id}]
+	hud.say("Do transportu: " + labels.get(carrier.type, carrier.type))
+	return true
+
+
+## U: selected transports set down every passenger at the site where they stand.
+func _unload() -> void:
+	var count := 0
+	for id: String in _own_selected():
+		for passenger: String in units[id].data.get("passengers", []):
+			if _order({"type": "leave", "carrierId": id, "passengerId": passenger}).get("ok", false):
+				count += 1
+	hud.say("Wysadzono: %d" % count if count > 0 else "Zaznacz transport z desantem, który stoi na miejscu")
+
+
+## C, then LPM: a smoke screen on the site nearest the point (the simulation's support mission, limited per side).
+func _smoke_at(ground: Vector3) -> void:
+	tool = ""
+	var site := _site_near(ground)
+	if site.is_empty():
+		hud.say("Dym kładzie się na miejsce: wskaż bliżej osady, skrzyżowania lub wzgórza")
+		return
+	# The simulation decides who may call the mission: try the selection first, then command and scout units, then the rest.
+	var candidates: Array = _own_selected()
+	var others: Array = view.observe.ownUnits.filter(func(u): return u.phase == "stationary")
+	others.sort_custom(func(a, b): return int(a.profile.canCommand or a.profile.canObserve) > int(b.profile.canCommand or b.profile.canObserve))
+	for unit: Dictionary in others:
+		if not candidates.has(unit.id):
+			candidates.append(unit.id)
+	var reason := "CALLER_UNAVAILABLE"
+	for caller: String in candidates:
+		var result := _order({"type": "smoke", "targetSite": site, "callerId": caller}, true)
+		if result.get("ok", false):
+			hud.say("Zasłona dymna: %s (wzywa %s)" % [_site_name(site), labels.get(units[caller].data.type, caller) if units.has(caller) else caller])
+			return
+		reason = str(result.get("reason", reason))
+		if reason != "CALLER_UNAVAILABLE":
+			break
+	hud.say("Dym odrzucony: " + _reason(reason))
+
+
+func _smoke_available() -> int:
+	return view.observe.supportMissions.filter(func(m): return m.category == "externalIndirect" and m.status == "available").size()
+
+
+func _site_name(site: String) -> String:
+	return site.trim_prefix("wp-").replace("-", " ")
 
 
 func _site_near(ground: Vector3) -> String:
@@ -436,51 +659,196 @@ func _site_near(ground: Vector3) -> String:
 	return best
 
 
+## The way a unit would take between two sites (the simulation's rule: distance, or time by surface for F), for the
+## dashed line of queued legs.
+func _plan_path(from: String, to: String, vehicle: bool, fastest: bool) -> Array:
+	if from == to:
+		return [from]
+	var adjacency := {}
+	for route: Dictionary in contract.routes:
+		if vehicle and not (route.vehiclePassable and sites[route.from].vehiclePassable and sites[route.to].vehiclePassable):
+			continue
+		if not vehicle and not route.infantryPassable:
+			continue
+		var weight: float = route.distanceM * (100.0 / SURFACE_SPEED_PCT.get(route.surface, 70) if fastest else 1.0)
+		adjacency[route.from] = adjacency.get(route.from, []) + [[route.to, weight]]
+		adjacency[route.to] = adjacency.get(route.to, []) + [[route.from, weight]]
+	var distance := {from: 0.0}
+	var previous := {}
+	var open: Array = [from]
+	while not open.is_empty():
+		open.sort_custom(func(a, b): return distance[a] < distance[b])
+		var current: String = open.pop_front()
+		if current == to:
+			break
+		for link: Array in adjacency.get(current, []):
+			var d: float = distance[current] + link[1]
+			if not distance.has(link[0]) or d < distance[link[0]]:
+				distance[link[0]] = d
+				previous[link[0]] = current
+				open.append(link[0])
+	if not distance.has(to):
+		return []
+	var path: Array = [to]
+	while path[0] != from:
+		path.push_front(previous[path[0]])
+	return path
+
+
 # --- input -----------------------------------------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
 	if contract.is_empty():
 		return
-	if event is InputEventKey and event.physical_keycode == KEY_F:
-		get_viewport().set_input_as_handled()  # F modifies the move order; the map's walk mode stays off in a match
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_SPACE:
-				_set_speed(0 if speed_index != 0 else 2)
-			KEY_ESCAPE:
-				_select([])
-			KEY_B:
-				hud.toggle_reserve()
+	if event is InputEventKey:
+		_key(event)
 	if session.kind != "single":
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed and not hud.over_interface(event.position):
-			press_left = event.position
-		elif not event.pressed and press_left != Vector2.INF:
-			var rect := Rect2(press_left, event.position - press_left).abs()
-			if rect.size.length() < CLICK_PX:
-				var unit := _unit_under(event.position)
-				if unit.is_empty():
-					if not event.shift_pressed:
-						_select([])
-				elif unit.side == session.side:
-					_select(_toggle(unit.id) if event.shift_pressed else [unit.id])
+	if event is InputEventMouseButton:
+		match event.button_index:
+			MOUSE_BUTTON_LEFT:
+				_left_button(event)
+			MOUSE_BUTTON_RIGHT:
+				_right_button(event)
+				get_viewport().set_input_as_handled()   # PPM gives orders in a match; the camera turns on ŚPM
+			MOUSE_BUTTON_MIDDLE:
+				rotating = event.pressed
+				get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion:
+		if rotating:
+			map.heading -= event.relative.x * 0.004
+			map.pitch = clampf(map.pitch + event.relative.y * 0.004, 0.12, 1.52)
+			map._update_camera()
+			get_viewport().set_input_as_handled()
+		if press_left != Vector2.INF:
+			hud.show_box(Rect2(press_left, event.position - press_left).abs())
+		if press_right != Vector2.INF and event.position.distance_to(press_right) > DRAG_PX:
+			dragging_front = true
+
+
+func _key(event: InputEventKey) -> void:
+	var code := event.physical_keycode
+	# Keys the map uses for its own review (walk mode F, observation points T, mode M, view presets 1–5) are orders here.
+	if code in [KEY_F, KEY_T, KEY_M, KEY_V, KEY_Q, KEY_E] or (code >= KEY_0 and code <= KEY_9):
+		get_viewport().set_input_as_handled()
+	if not event.pressed or event.echo:
+		return
+	match code:
+		KEY_SPACE:
+			_set_speed(0 if speed_index != 0 else 2)
+		KEY_ESCAPE:
+			if not tool.is_empty():
+				tool = ""
 			else:
-				_select_box(rect, event.shift_pressed)
+				_select([])
+		KEY_B:
+			hud.toggle_reserve()
+	if session.kind != "single":
+		return
+	if code >= KEY_1 and code <= KEY_9:
+		_group(code - KEY_0, event.ctrl_pressed)
+		return
+	match code:
+		KEY_R:
+			_retreat()
+		KEY_U:
+			_unload()
+		KEY_C:
+			if _smoke_available() <= 0:
+				hud.say("Brak dostępnej zasłony dymnej")
+			else:
+				tool = "smoke"
+
+
+func _left_button(event: InputEventMouseButton) -> void:
+	if event.pressed and hud.over_interface(event.position):
+		return
+	if tool == "smoke":
+		if event.pressed:
+			var ground := _ground_under(event.position)
+			if ground != Vector3.INF:
+				_smoke_at(ground)
+		get_viewport().set_input_as_handled()
+		return
+	if event.pressed and event.double_click:
+		var unit := _unit_under(event.position)
+		if not unit.is_empty() and unit.side == session.side:
+			_select_type(unit.type)
 			press_left = Vector2.INF
-			hud.show_box(Rect2())
-	elif event is InputEventMouseMotion and press_left != Vector2.INF:
-		hud.show_box(Rect2(press_left, event.position - press_left).abs())
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		if event.pressed and not hud.over_interface(event.position):
-			press_right = event.position
-		elif not event.pressed and press_right != Vector2.INF:
-			if event.position.distance_to(press_right) < CLICK_PX and not selected.is_empty():
-				var ground := _ground_under(event.position)
-				if ground != Vector3.INF:
-					_move_selected(ground)
-			press_right = Vector2.INF
+			return
+	if event.pressed:
+		press_left = event.position
+	elif press_left != Vector2.INF:
+		var rect := Rect2(press_left, event.position - press_left).abs()
+		if rect.size.length() < CLICK_PX:
+			var unit := _unit_under(event.position)
+			if unit.is_empty():
+				if not event.shift_pressed:
+					_select([])
+			elif unit.side == session.side:
+				_select(_toggle(unit.id) if event.shift_pressed else [unit.id])
+		else:
+			_select_box(rect, event.shift_pressed)
+		press_left = Vector2.INF
+		hud.show_box(Rect2())
+
+
+func _right_button(event: InputEventMouseButton) -> void:
+	if event.pressed:
+		if hud.over_interface(event.position) or selected.is_empty():
+			return
+		press_right = event.position
+		press_ground = _ground_under(event.position)
+		dragging_front = false
+		return
+	if press_right == Vector2.INF:
+		return
+	var start := press_ground
+	var dragged := dragging_front
+	press_right = Vector2.INF
+	dragging_front = false
+	if start == Vector3.INF:
+		return
+	if dragged:
+		var end := _ground_under(event.position)
+		var facing := Vector2(end.x - start.x, end.z - start.z) if end != Vector3.INF else Vector2.ZERO
+		_command_move(start, facing, event.shift_pressed)
+		return
+	var target := _unit_under(event.position)
+	if not target.is_empty() and target.side == session.side and _command_board(target):
+		return
+	_command_move(start, Vector2.ZERO, event.shift_pressed)
+
+
+## Ctrl + 1–9 stores the selection as a group; 1–9 selects it; pressed twice quickly, the camera goes to it.
+func _group(number: int, store: bool) -> void:
+	if store:
+		groups[number] = _own_selected()
+		hud.say("Grupa %d: %d %s" % [number, groups[number].size(), "jednostka" if groups[number].size() == 1 else "jednostki"])
+		return
+	var members: Array = groups.get(number, []).filter(func(id): return units.has(id))
+	if members.is_empty():
+		return
+	var now := Time.get_ticks_msec()
+	if last_group == number and now - last_group_at < 400:
+		_focus_unit(members[0])
+	_select(members)
+	last_group = number
+	last_group_at = now
+
+
+## Double click on an own unit: every own unit of that type on screen.
+func _select_type(type: String) -> void:
+	var size := get_viewport().get_visible_rect().size
+	var out: Array = []
+	for id: String in units:
+		var entry: Dictionary = units[id]
+		if entry.data.side != session.side or entry.data.type != type or map.camera.is_position_behind(entry.view.global_position):
+			continue
+		var at: Vector2 = map.camera.unproject_position(entry.view.global_position)
+		if Rect2(Vector2.ZERO, size).has_point(at):
+			out.append(id)
+	_select(out)
 
 
 func _toggle(id: String) -> Array:
@@ -570,7 +938,23 @@ func _update_captions() -> void:
 		units[id].view.set_caption(id == under.get("id", "") or (selected.size() == 1 and selected[0] == id))
 
 
-# --- hover: cover preview and route preview --------------------------------------------------------------------------
+## Camera in a single-player match: WASD and the screen edges move it, Q/E and ŚPM drag turn it, the wheel zooms.
+func _camera_keys(delta: float) -> void:
+	var turn := float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
+	if turn != 0.0:
+		map.heading -= turn * delta * 1.6
+		map._update_camera()
+	if cursor_override != Vector2.INF or not DisplayServer.window_is_focused():
+		return
+	var mouse := get_viewport().get_mouse_position()
+	var size := get_viewport().get_visible_rect().size
+	var push := Vector2(float(mouse.x >= size.x - EDGE_PX) - float(mouse.x <= EDGE_PX),
+		float(mouse.y >= size.y - EDGE_PX) - float(mouse.y <= EDGE_PX))
+	if push != Vector2.ZERO and Rect2(Vector2.ZERO, size).has_point(mouse):
+		map._pan(push.normalized() * delta * map.distance * 0.75)
+
+
+# --- hover: where the units will stand, line of sight ----------------------------------------------------------------
 
 func _mouse() -> Vector2:
 	return cursor_override if cursor_override != Vector2.INF else get_viewport().get_mouse_position()
@@ -582,42 +966,58 @@ func _build_ghost() -> void:
 	add_child(ghost)
 
 
-## With own infantry selected, the cursor over cover near a site shows where the squad will stand (like a snap point).
+## With own units selected, the cursor shows where they will stand: for a squad the soldiers' points behind the cover
+## nearest the cursor (green full cover, yellow partial, white open ground), for a vehicle its place; during a PPM drag
+## the same, turned to face the drag.
 func _update_hover() -> void:
 	hover = {}
 	ghost.visible = false
-	if session.kind != "single" or selected.is_empty():
+	if session.kind != "single" or selected.is_empty() and tool.is_empty():
 		hud.set_hint("")
 		return
 	var screen := _mouse()
 	if hud.over_interface(screen):
 		return
-	var ground := _ground_under(screen)
-	if ground == Vector3.INF:
+	if tool == "smoke":
+		hud.set_hint("Dym: LPM wskaż miejsce · zostało %d · Esc anuluje" % _smoke_available())
 		return
-	var site := _site_near(ground)
-	hover = {"site": site, "ground": ground}
+	var ids := _own_selected()
+	if ids.is_empty():
+		hud.set_hint("")
+		return
+	var anchor := press_ground if dragging_front and press_ground != Vector3.INF else _ground_under(screen)
+	if anchor == Vector3.INF:
+		return
+	var facing := Vector2.ZERO
+	if dragging_front:
+		var end := _ground_under(screen)
+		if end != Vector3.INF:
+			facing = Vector2(end.x - anchor.x, end.z - anchor.z)
+	var target := _unit_under(screen)
+	if not dragging_front and not target.is_empty() and target.side == session.side \
+			and int(target.get("profile", {}).get("passengerCap", 0)) > 0 and target.id not in ids:
+		hud.set_hint("PPM: wsiądź do %s" % labels.get(target.type, target.type))
+		return
+	var site := _site_near(anchor)
+	hover = {"site": site, "ground": anchor, "facing": facing}
 	if site.is_empty():
 		hud.set_hint("Poza pozycjami: PPM tu nie wyda rozkazu")
 		return
-	var squad := ""
-	for id: String in selected:
-		if units.has(id) and units[id].view.squad != null and units[id].data.side == session.side:
-			squad = id
+	var planned := _plan_slots(site, Vector2(anchor.x, anchor.z), facing, ids)
+	_show_ghost(planned)
+	var where: String = _site_name(site)
+	var first: Dictionary = {}
+	for id: String in ids:
+		if planned.has(id) and units[id].view.squad != null:
+			first = planned[id]
 			break
-	var where: String = site.trim_prefix("wp-").replace("-", " ")
-	if squad.is_empty():
-		hud.set_hint("PPM: %s · F + PPM: najszybciej drogami" % where)
-		return
-	var object: Dictionary = cover.nearest(site, Vector2(ground.x, ground.z))
-	if object.is_empty():
-		hud.set_hint("PPM: %s (pozycja dobrana przy miejscu)" % where)
-		return
-	hover.object = object
-	var formation: Dictionary = cover.formation(object, session.side, units[squad].view.squad.member_nodes.size())
-	_show_ghost(formation)
-	var quality := "pełna osłona" if object.class == "physical" else "częściowa osłona"
-	hud.set_hint("PPM: %s · %s (%s)" % [where, quality, _cover_name(object.kind)])
+	var detail := ""
+	if not first.is_empty():
+		detail = " · " + ({"physical": "pełna osłona", "partial": "częściowa osłona"}.get(first.object.class, "otwarty teren"))
+		if first.object.class != "none":
+			detail += " (%s)" % _cover_name(first.object.kind)
+	var verb := "Shift: do kolejki" if Input.is_physical_key_pressed(KEY_SHIFT) else "PPM"
+	hud.set_hint("%s: %s%s · przeciągnij PPM: front · F: drogami" % [verb, where, detail])
 
 
 func _cover_name(kind: String) -> String:
@@ -627,28 +1027,75 @@ func _cover_name(kind: String) -> String:
 		"timber_trailer": "przyczepa z drewnem", "spill_crate": "skrzynie", "hay_stack": "stóg"}.get(kind, kind)
 
 
-func _show_ghost(formation: Dictionary) -> void:
+func _show_ghost(planned: Dictionary) -> void:
 	for child in ghost.get_children():
 		child.queue_free()
-	var color := Color("#7fd16a") if formation.class == "physical" else Color("#e8c34a")
-	for point: Vector3 in formation.points:
-		var marker := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		disc.top_radius = 0.45
-		disc.bottom_radius = 0.45
-		disc.height = 0.08
-		marker.mesh = disc
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = color
-		material.no_depth_test = true
-		marker.material_override = material
-		marker.position = point + Vector3.UP * 0.1
-		ghost.add_child(marker)
+	for id: String in planned:
+		var slot: Dictionary = planned[id]
+		if units[id].view.squad != null:
+			var formation: Dictionary = cover.formation(slot.object, session.side, units[id].view.squad.member_nodes.size(), slot.facing)
+			for point: Vector3 in formation.points:
+				ghost.add_child(_marker(point, 0.45, GHOST_COLOR[slot.object.class]))
+		else:
+			var p: Vector2 = slot.point
+			ghost.add_child(_marker(_ground(p.x, p.y, 0.0), 2.2, GHOST_COLOR.none))
 	ghost.visible = true
 
 
-# --- lines: planned routes and tracers -------------------------------------------------------------------------------
+func _marker(point: Vector3, radius: float, color: Color) -> MeshInstance3D:
+	var marker := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius
+	disc.bottom_radius = radius
+	disc.height = 0.08
+	marker.mesh = disc
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.no_depth_test = true
+	marker.material_override = material
+	marker.position = point + Vector3.UP * 0.1
+	return marker
+
+
+## V held: does the first selected unit see the point under the cursor (the simulation's own line-of-sight rule)?
+func _update_sight(delta: float) -> void:
+	sight = {}
+	if session.kind != "single" or not Input.is_physical_key_pressed(KEY_V) and not sight_forced:
+		return
+	var ids := _own_selected()
+	if ids.is_empty():
+		hud.set_hint("V: zaznacz jednostkę, by sprawdzić linię wzroku")
+		return
+	var ground := _ground_under(_mouse())
+	if ground == Vector3.INF:
+		return
+	var unit: Dictionary = units[ids[0]].data
+	sight_wait -= delta
+	if sight_wait <= 0.0 or sight_cache.get("ground", Vector3.INF).distance_to(ground) > 6.0:
+		sight_wait = 0.15
+		var reply := bridge.request({"cmd": "los", "from": {"x": unit.x, "y": unit.y, "elevationM": unit.elevationM,
+			"air": unit.phase == "flying"}, "to": {"x": ground.x, "y": ground.z}})
+		if reply.ok:
+			sight_cache = {"ground": ground, "visible": reply.visible, "distance": reply.distanceM}
+	if sight_cache.is_empty():
+		return
+	sight = {"from": units[ids[0]].view.global_position + Vector3.UP * 1.7, "to": ground + Vector3.UP * 1.0,
+		"visible": sight_cache.visible}
+	var reach := _weapon_reach(unit)
+	var range_text := "w zasięgu broni" if reach > 0.0 and sight_cache.distance <= reach else ("poza zasięgiem broni" if reach > 0.0 else "bez broni")
+	hud.set_hint("Linia wzroku: %s · %d m · %s" % ["widać" if sight_cache.visible else "zasłonięte", sight_cache.distance, range_text])
+
+
+func _weapon_reach(unit: Dictionary) -> float:
+	var reach := 0.0
+	for weapon: Dictionary in unit.get("profile", {}).get("weapons", []):
+		reach = maxf(reach, float(weapon.rangeM))
+	return reach
+
+
+# --- lines: planned routes, front, weapon reach, line of sight, tracers ----------------------------------------------
 
 func _build_lines() -> void:
 	var instance := MeshInstance3D.new()
@@ -678,12 +1125,27 @@ func _draw_lines(delta: float) -> void:
 		segments.append([tracer.from, tracer.to, color])
 	if session.kind == "single":
 		var drawn := {}
-		for id: String in selected:
-			if units.has(id):
-				var key := ",".join(PackedStringArray(units[id].data.get("route", [])))
-				if units[id].get("back", 0.0) == 0.0 and not drawn.has(key):
-					drawn[key] = true
-					_dash_route(id, segments)
+		var own := _own_selected()
+		for id: String in own:
+			var key := ",".join(PackedStringArray(units[id].data.get("route", [])))
+			if units[id].get("back", 0.0) == 0.0 and not drawn.has(key):
+				drawn[key] = true
+				_dash_route(id, segments)
+			_dash_queue(id, segments)
+		var rings := {}   # one ring per group of units standing together with the same reach
+		for id: String in own:
+			var reach := _weapon_reach(units[id].data)
+			var at: Vector3 = units[id].view.global_position
+			var key := "%d|%d|%d" % [int(at.x / 60.0), int(at.z / 60.0), int(reach)]
+			if reach > 0.0 and not rings.has(key) and rings.size() < 4:
+				rings[key] = true
+				_circle(at, reach, Color(SIDE_COLOR[session.side], 0.5), segments, 160, true)
+		if dragging_front and press_ground != Vector3.INF:
+			var end := _ground_under(_mouse())
+			if end != Vector3.INF:
+				_arrow(press_ground, end, Color("#f6f1e0"), segments)
+		if not sight.is_empty():
+			segments.append([sight.from, sight.to, Color("#7fd16a") if sight.visible else Color("#e0533d")])
 	if segments.is_empty():
 		return
 	lines.surface_begin(Mesh.PRIMITIVE_LINES)
@@ -695,10 +1157,58 @@ func _draw_lines(delta: float) -> void:
 	lines.surface_end()
 
 
+func _circle(centre: Vector3, radius: float, color: Color, segments: Array, count := 12, on_ground := false) -> void:
+	for k in count:
+		var a0 := TAU * k / count
+		var a1 := TAU * (k + 1) / count
+		var p0 := centre + Vector3(cos(a0), 0, sin(a0)) * radius
+		var p1 := centre + Vector3(cos(a1), 0, sin(a1)) * radius
+		if on_ground:
+			p0.y = map.terrain.height_at(p0.x, p0.z) + 1.0
+			p1.y = map.terrain.height_at(p1.x, p1.z) + 1.0
+		segments.append([p0, p1, color])
+
+
+func _arrow(from: Vector3, to: Vector3, color: Color, segments: Array) -> void:
+	var lift := Vector3.UP * 0.8
+	var flat := Vector3(to.x - from.x, 0, to.z - from.z)
+	if flat.length() < 1.0:
+		return
+	var tip := from + flat.normalized() * clampf(flat.length(), 8.0, 40.0)
+	tip.y = map.terrain.height_at(tip.x, tip.z)
+	segments.append([from + lift, tip + lift, color])
+	var back := -flat.normalized() * 4.0
+	var side := Vector3(-flat.normalized().z, 0, flat.normalized().x) * 2.5
+	segments.append([tip + lift, tip + back + side + lift, color])
+	segments.append([tip + lift, tip + back - side + lift, color])
+
+
+func _dashes(points: PackedVector3Array, color: Color, segments: Array) -> void:
+	var lift := Vector3.UP * 0.6
+	var carry := 0.0
+	var drawing := true
+	for i in range(1, points.size()):
+		var a := points[i - 1]
+		var b := points[i]
+		var length := a.distance_to(b)
+		if length < 0.001:
+			continue
+		var at := 0.0
+		while at < length:
+			var step := minf(DASH_M - carry, length - at)
+			if drawing:
+				segments.append([a.lerp(b, at / length) + lift, a.lerp(b, (at + step) / length) + lift, color])
+			at += step
+			carry += step
+			if carry >= DASH_M - 0.001:
+				carry = 0.0
+				drawing = not drawing
+	if not points.is_empty():
+		_circle(points[points.size() - 1] + lift, 3.0, color, segments)
+
+
 ## The selected unit's planned route as a thin dashed line along the road axes, ending at its destination.
 func _dash_route(id: String, segments: Array) -> void:
-	if not units.has(id):
-		return
 	var entry: Dictionary = units[id]
 	var route: Array = entry.data.get("route", [])
 	if route.size() < 2:
@@ -713,28 +1223,26 @@ func _dash_route(id: String, segments: Array) -> void:
 	points[0] = entry.view.global_position
 	var color := Color("#ffe08a") if entry.view.squad != null else Color("#f6f1e0")
 	color.a = 0.9
-	var lift := Vector3.UP * 0.6
-	var carry := 0.0
-	var drawing := true
-	for i in range(1, points.size()):
-		var a := points[i - 1]
-		var b := points[i]
-		var length := a.distance_to(b)
-		var at := 0.0
-		while at < length:
-			var step := minf(DASH_M - carry, length - at)
-			if drawing:
-				segments.append([a.lerp(b, at / length) + lift, a.lerp(b, (at + step) / length) + lift, color])
-			at += step
-			carry += step
-			if carry >= DASH_M - 0.001:
-				carry = 0.0
-				drawing = not drawing
-	var end := points[points.size() - 1] + lift
-	for k in 12:
-		var a0 := TAU * k / 12.0
-		var a1 := TAU * (k + 1) / 12.0
-		segments.append([end + Vector3(cos(a0), 0, sin(a0)) * 3.0, end + Vector3(cos(a1), 0, sin(a1)) * 3.0, color])
+	_dashes(points, color, segments)
+
+
+## Queued legs after the current one, dimmer, each from where the previous ends.
+func _dash_queue(id: String, segments: Array) -> void:
+	var queue: Array = queues.get(id, [])
+	if queue.is_empty():
+		return
+	var entry: Dictionary = units[id]
+	var route: Array = entry.data.get("route", [])
+	var at: String = route[route.size() - 1] if not route.is_empty() else str(entry.data.get("site", ""))
+	var vehicle: bool = entry.data.kind == "vehicle"
+	var color := Color("#ffe08a", 0.5) if entry.view.squad != null else Color("#f6f1e0", 0.5)
+	for leg: Dictionary in queue:
+		if leg.kind != "move" or at.is_empty():
+			continue
+		var path := _plan_path(at, leg.site, vehicle, leg.fastest)
+		if path.size() >= 2:
+			_dashes(routes.path_points(path, 0.0), color, segments)
+		at = leg.site
 
 
 # --- review ----------------------------------------------------------------------------------------------------------
@@ -759,6 +1267,78 @@ func _demo_orders(target: String) -> void:
 	_select(ids)
 	if OS.get_cmdline_user_args().has("--follow"):
 		follow = true
+
+
+## `--selftest`: the I3e orders through the same functions the mouse and keys call; prints CHECK lines, then quits.
+func _selftest() -> void:
+	var failures: Array = []   # lambdas capture by value: count through a shared array
+	var check := func(label: String, ok: bool) -> void:
+		print(("CHECK ok   " if ok else "CHECK FAIL ") + label)
+		if not ok:
+			failures.append(label)
+	var squads: Array = view.observe.ownUnits.filter(func(u): return u.kind == "infantry" and u.phase == "stationary")
+	var truck: Array = view.observe.ownUnits.filter(func(u): return int(u.profile.passengerCap) > 0 and u.kind == "vehicle" and u.phase == "stationary")
+	check.call("start: a squad and a truck at home", not squads.is_empty() and not truck.is_empty())
+	var a: String = squads[0].id
+	var b: String = squads[1].id
+	# Groups.
+	_select([a, b])
+	_group(1, true)
+	_select([])
+	_group(1, false)
+	check.call("Ctrl+1 / 1: group restored", selected == [a, b])
+	# Queue: PPM to one site, Shift+PPM to a second; the second leg waits, then runs.
+	var first: Dictionary = sites["wp-west-lz"]
+	var second: Dictionary = sites["wp-pass-village"]
+	_select([a])
+	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
+	_command_move(_ground(second.x, second.y, 0.0), Vector2.ZERO, true)
+	check.call("Shift+PPM: second leg queued", queues.get(a, []).size() == 1)
+	var reached_first := false
+	for i in 200:
+		var waiting: bool = queues.has(a)
+		_advance(1)
+		if waiting and not queues.has(a) and units.has(a):
+			# The queue moved on in this step: the unit stood at the first site and set out from there.
+			reached_first = units[a].data.get("route", []).front() == "wp-west-lz"
+		if units.has(a) and units[a].data.get("site") == "wp-pass-village" and units[a].data.phase == "stationary":
+			break
+	check.call("queue: first leg reached", reached_first)
+	check.call("queue: second leg reached", units.has(a) and units[a].data.get("site") == "wp-pass-village")
+	# Front: a drag at the site turns the squad's slot.
+	_command_move(_ground(second.x + 10.0, second.y, 0.0), Vector2(0, -1), false)
+	check.call("drag PPM at the site: slot faces the drag", slots.has(a) and slots[a].facing == Vector2(0, -1))
+	# Redirect on the road, then retreat from the middle of the road.
+	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
+	_advance(3)
+	var moving: bool = units.has(a) and units[a].data.phase == "moving"
+	_command_move(_ground(sites["wp-holzplatz"].x, sites["wp-holzplatz"].y, 0.0), Vector2.ZERO, false)
+	check.call("PPM while moving: redirected", moving and units.has(a) and units[a].data.get("route", []).back() == "wp-holzplatz")
+	_retreat()
+	check.call("R: route ends at home", units.has(a) and units[a].data.get("route", []).back() == session.side + ":HOME")
+	# Board: PPM with a squad on a truck at home, then U.
+	_select([b])
+	var carrier: Dictionary = units[truck[0].id].data
+	_command_board(carrier)
+	_advance(1)
+	var aboard: bool = not units.has(b) or units[b].data.phase == "aboard"
+	var passengers: Array = view.observe.ownUnits.filter(func(u): return u.id == carrier.id)[0].get("passengers", [])
+	check.call("PPM on transport: boarded", aboard and passengers.has(b))
+	_select([carrier.id])
+	_unload()
+	check.call("U: unloaded", view.observe.ownUnits.filter(func(u): return u.id == b)[0].phase == "stationary")
+	# Smoke: C then LPM on a site.
+	var before := _smoke_available()
+	_select([carrier.id])
+	tool = "smoke"
+	_smoke_at(_ground(first.x, first.y, 0.0))
+	check.call("C + LPM: smoke requested (%d -> %d available)" % [before, _smoke_available()], before > 0 and _smoke_available() == before - 1 and tool.is_empty())
+	# Double click: every own unit of the type on screen.
+	_frame_camera()
+	_select_type(units[b].data.type)
+	check.call("double click: same type selected (%d)" % selected.size(), not selected.is_empty() and selected.all(func(id): return units[id].data.type == units[b].data.type))
+	print("SELFTEST %s (%d failures)" % ["PASS" if failures.is_empty() else "FAIL", failures.size()])
+	get_tree().quit(0 if failures.is_empty() else 1)
 
 
 ## AI match: the whole pass. Single player: the player's home, close enough to see the models.
@@ -794,5 +1374,8 @@ func _shot(path: String) -> void:
 			var e: Dictionary = units[id]
 			print("SHOT ", id, " at=", e.view.global_position, " visible=", e.view.is_visible_in_tree(), " prev=", e.prev, " next=", e.next, " since=", since_step)
 		print("CAM ", map.camera.global_position, " focus ", map.focus)
+		print("GHOST visible=", ghost.visible, " children=", ghost.get_child_count(), " hover=", hover)
+		for child in ghost.get_children():
+			print("  marker ", child.global_position)
 	get_viewport().get_texture().get_image().save_png(path)
 	get_tree().quit()
