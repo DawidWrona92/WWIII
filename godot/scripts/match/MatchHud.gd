@@ -114,7 +114,7 @@ func _top_bar() -> void:
 	row.add_theme_constant_override("separation", 22)
 	panel.add_child(row)
 	var mode := "Conquer" if session.mode == "conquer" else "Extraction"
-	var who := "AI kontra AI" if session.kind == "ai_vs_ai" else "Dowodzisz: " + session.side
+	var who: String = "AI kontra AI" if session.kind == "ai_vs_ai" else "Dowodzisz: " + session.side
 	row.add_child(_label("%s · %s" % [mode, who], 17, INK))
 	time_label = _label("00:00", 20, INK)
 	row.add_child(time_label)

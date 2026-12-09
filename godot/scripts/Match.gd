@@ -29,6 +29,8 @@ const CLICK_PX := 6.0
 const TRACER_S := 0.9
 const DASH_M := 4.0
 const VEHICLE_RING_M := 22.0
+const COLUMN_GAP_SQUAD_M := 16.0
+const COLUMN_GAP_VEHICLE_M := 22.0
 
 var map: Node3D
 var bridge := SimBridge.new()
@@ -53,6 +55,7 @@ var ghost: Node3D
 var hover := {}
 var press_left := Vector2.INF
 var press_right := Vector2.INF
+var follow := false
 
 
 func _ready() -> void:
@@ -101,6 +104,11 @@ func _ready() -> void:
 		_advance(warm)
 	since_step = STEP_S * 0.5 if warm > 0 else 0.0
 	_frame_camera()
+	if args.has("--dump-units"):
+		for id: String in units:
+			var e: Dictionary = units[id]
+			print("UNIT ", id, " ", e.data.type, " ", e.data.phase, " sim=", Vector2(e.data.x, e.data.y), " next=", e.next, " at=", e.view.global_position, " squad=", e.view.squad != null, " route=", e.data.get("route", []))
+		print("SELECTED ", selected, " FOCUS ", map.focus)
 	if args.has("--match-shot"):
 		await _shot(_argument(args, "--match-shot", ""))
 
@@ -136,6 +144,7 @@ func _process(delta: float) -> void:
 			_advance(1)
 	var blend := clampf(since_step / STEP_S, 0.0, 1.0) if speed > 0.0 else 1.0
 	_place_units(blend)
+	_update_captions()
 	_update_hover()
 	_draw_lines(delta)
 
@@ -284,34 +293,68 @@ func _ring(spot: Vector2, unit_view: Node3D) -> Array:
 
 
 func _place_units(blend: float) -> void:
-	for entry: Dictionary in units.values():
+	var queue := {}   # units sharing a stretch of road walk one behind another instead of stacking
+	var ids: Array = units.keys()
+	ids.sort()
+	for id: String in ids:
+		var entry: Dictionary = units[id]
 		var unit_view: Node3D = entry.view
 		var from: Dictionary = entry.prev
 		var to: Dictionary = entry.next
 		if to.kind == "site" and entry.has("halt") and (from.kind == "site" or blend >= 0.999):
 			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members)
 			continue
-		var pose := _blend_pose(from, to, blend)
+		var pose := _blend_pose(from, to, blend, entry.data.get("route", []))
+		if pose.has("edge"):
+			var key := "%s|%s|%d" % [pose.edge[0], pose.edge[1], int(pose.f * 40.0)]
+			var back: float = queue.get(key, 0.0)
+			queue[key] = back + (COLUMN_GAP_SQUAD_M if unit_view.squad != null else COLUMN_GAP_VEHICLE_M)
+			pose = _on_edge(pose.edge[0], pose.edge[1], pose.f, pose.sign, back)
+			entry.shown = pose
+			entry.back = back
+		else:
+			entry.erase("shown")
+		if follow and not selected.is_empty() and id == selected[0]:
+			map.focus = pose.point
+			map._update_camera()
 		unit_view.pose_moving(pose.point, pose.direction, entry.speed, to.kind == "air")
 
 
-## A pose between two simulation samples, along the road axis when both are on routes.
-func _blend_pose(from: Dictionary, to: Dictionary, t: float) -> Dictionary:
+## A point on a road axis, `back_m` metres behind `fraction` against the direction of travel (`sign` +1 towards `to`).
+func _on_edge(from: String, to: String, fraction: float, sign: float, back_m := 0.0) -> Dictionary:
+	var length: float = maxf(routes.length(from, to), 1.0)
+	var at := clampf(fraction - sign * back_m / length, 0.0, 1.0)
+	var sample: Dictionary = routes.sample(from, to, at)
+	return {"point": sample.point, "direction": sample.direction * sign, "edge": [from, to], "f": at, "sign": sign}
+
+
+## A pose between two simulation samples, along the road axis when both are on routes. The pose keeps its edge,
+## fraction and travel sign so the caller can space a column along the road.
+func _blend_pose(from: Dictionary, to: Dictionary, t: float, route: Array) -> Dictionary:
 	if to.kind == "edge":
-		var start := 0.0
-		if from.kind == "edge" and from.from == to.from and from.to == to.to:
-			start = from.fraction
-		elif from.kind == "edge" and t < 0.5:
-			# Passed through a site between the steps: finish the old route first.
-			var end := 1.0 if from.to == to.from or from.to == to.to else 0.0
-			return routes.sample(from.from, from.to, lerpf(from.fraction, end, t * 2.0))
-		elif from.kind == "site" and from.site == to.to:
-			start = 1.0
-		var at: float = lerpf(start, to.fraction, t) if from.kind != "edge" or (from.from == to.from and from.to == to.to) else lerpf(start, to.fraction, (t - 0.5) * 2.0)
-		return routes.sample(to.from, to.to, at)
+		var same: bool = from.kind == "edge" and from.from == to.from and from.to == to.to
+		var sign := 1.0
+		if same and to.fraction < from.fraction - 0.0001:
+			sign = -1.0
+		elif route.size() >= 2 and route[0] == to.to:
+			sign = -1.0
+		if same:
+			return _on_edge(to.from, to.to, lerpf(from.fraction, to.fraction, t), sign)
+		if from.kind == "edge":
+			# Passed through a site between the steps: finish the old route, then start the new one.
+			var junction: String = to.from if to.from in [from.from, from.to] else to.to
+			if t < 0.5:
+				var old_end := 1.0 if from.to == junction else 0.0
+				return _on_edge(from.from, from.to, lerpf(from.fraction, old_end, t * 2.0), 1.0 if old_end > 0.5 else -1.0)
+			var new_start := 0.0 if to.from == junction else 1.0
+			return _on_edge(to.from, to.to, lerpf(new_start, to.fraction, (t - 0.5) * 2.0), 1.0 if new_start < 0.5 else -1.0)
+		if from.kind == "site":
+			var start := 0.0 if from.site == to.from else 1.0
+			return _on_edge(to.from, to.to, lerpf(start, to.fraction, t), 1.0 if start < 0.5 else -1.0)
+		return _on_edge(to.from, to.to, to.fraction, sign)
 	if to.kind == "site" and from.kind == "edge":
 		var end := 1.0 if from.to == to.site else 0.0
-		return routes.sample(from.from, from.to, lerpf(from.fraction, end, t))
+		return _on_edge(from.from, from.to, lerpf(from.fraction, end, t), 1.0 if end > 0.5 else -1.0)
 	var a := _sample_point(from)
 	var b := _sample_point(to)
 	var direction := b - a
@@ -505,6 +548,12 @@ func _set_speed(index: int) -> void:
 		entry.view.set_game_speed(SPEEDS[index])
 
 
+func _update_captions() -> void:
+	var under: Dictionary = _unit_under(get_viewport().get_mouse_position())
+	for id: String in units:
+		units[id].view.set_caption(id == under.get("id", "") or (selected.size() == 1 and selected[0] == id))
+
+
 # --- hover: cover preview and route preview --------------------------------------------------------------------------
 
 func _build_ghost() -> void:
@@ -608,8 +657,13 @@ func _draw_lines(delta: float) -> void:
 		color.a = 1.0 - tracer.age / TRACER_S
 		segments.append([tracer.from, tracer.to, color])
 	if session.kind == "single":
+		var drawn := {}
 		for id: String in selected:
-			_dash_route(id, segments)
+			if units.has(id):
+				var key := ",".join(PackedStringArray(units[id].data.get("route", [])))
+				if units[id].get("back", 0.0) == 0.0 and not drawn.has(key):
+					drawn[key] = true
+					_dash_route(id, segments)
 	if segments.is_empty():
 		return
 	lines.surface_begin(Mesh.PRIMITIVE_LINES)
@@ -629,9 +683,10 @@ func _dash_route(id: String, segments: Array) -> void:
 	var route: Array = entry.data.get("route", [])
 	if route.size() < 2:
 		return
-	var first: float = entry.next.fraction if entry.next.kind == "edge" else 0.0
-	if entry.next.kind == "edge" and entry.next.from != route[0]:
-		first = 1.0 - first
+	var shown: Dictionary = entry.get("shown", {})
+	var first := 0.0
+	if not shown.is_empty():
+		first = shown.f if shown.edge[0] == route[0] else 1.0 - shown.f
 	var points: PackedVector3Array = routes.path_points(route, first)
 	if points.is_empty():
 		return
@@ -682,6 +737,8 @@ func _demo_orders(target: String) -> void:
 			_order(order)
 			ids.append(unit.id)
 	_select(ids)
+	if OS.get_cmdline_user_args().has("--follow"):
+		follow = true
 
 
 ## AI match: the whole pass. Single player: the player's home, close enough to see the models.
@@ -704,10 +761,18 @@ func _frame_camera() -> void:
 	map.focus = Vector3(at.x, map.terrain.height_at(at.x, at.y), at.y)
 	map.heading = 0.0
 	map._update_camera()
+	if follow:
+		map.distance = float(_argument(args, "--distance", "90"))
+		map.pitch = 0.6
 
 
 func _shot(path: String) -> void:
 	for frame in 12:
 		await RenderingServer.frame_post_draw
+	if OS.get_cmdline_user_args().has("--dump-units"):
+		for id: String in selected:
+			var e: Dictionary = units[id]
+			print("SHOT ", id, " at=", e.view.global_position, " visible=", e.view.is_visible_in_tree(), " prev=", e.prev, " next=", e.next, " since=", since_step)
+		print("CAM ", map.camera.global_position, " focus ", map.focus)
 	get_viewport().get_texture().get_image().save_png(path)
 	get_tree().quit()

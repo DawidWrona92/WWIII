@@ -39,11 +39,11 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted) -> void:
 		if squad == null:
 			var box := _bounds(model)
 			footprint = Vector2(box.size.x, box.size.z)
-	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 5.0
+	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 3.4
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = radius
-	torus.outer_radius = radius + 0.5
+	torus.outer_radius = radius + 0.25
 	torus.rings = 48
 	ring.mesh = torus
 	ring.visible = false
@@ -59,6 +59,7 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted) -> void:
 	caption.offset = Vector2(0, 34)
 	caption.visibility_range_end = NAME_RANGE_M
 	caption.modulate = SIDE_COLOR.get(data.side, Color.WHITE).lightened(0.6)
+	caption.visible = false
 
 
 func _label(text: String, size: int, pixel: float) -> Label3D:
@@ -77,6 +78,11 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 
 func set_selected(on: bool) -> void:
 	ring.visible = on
+
+
+## The name shows only for the unit under the cursor or a single selected unit, so columns do not stack text.
+func set_caption(on: bool) -> void:
+	caption.visible = on
 
 
 ## On the move: the unit's point on the road axis and its travel direction; `speed_mps` from the simulation.
