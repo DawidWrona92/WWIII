@@ -15,3 +15,5 @@ Thumbs.db
 /godot/waldpass/.godot/
 /godot/waldpass/baked/
 /godot/waldpass/**/__pycache__/
+/godot/waldpass/**/*.uid
+/godot/waldpass/**/*.import
