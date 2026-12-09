@@ -25,3 +25,5 @@ Thumbs.db
 /godot/scripts/**/*.uid
 /godot/tests/**/*.uid
 /assets/tools/__pycache__/
+# Textures Godot extracts from GLBs on import
+/assets/out/**/*_[0-9].png

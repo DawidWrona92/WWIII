@@ -47,6 +47,10 @@ CLIPS = {
 }
 MANIFEST = ASSETS_ROOT / "squad-compositions.json"
 REPORT = ASSETS_ROOT / "reports" / "infantry-animations.json"
+## Clothing corrective morphs per clip (forge `correction_samples`). The `rts` budget default (12) makes 12 clips about 15 MB
+## per model, over the budget's own 12 MB; at RTS distance 0, 4 and 12 look the same (comparison of 9 December 2026), so 0 as
+## in the forge's `crowd` budget: 2.6 MB per model.
+CORRECTIONS = 0
 RATE_HZ = 30.0
 
 
@@ -86,7 +90,8 @@ def _soldier(entry: dict, wanted_props: dict):
     return equip(parts, main=weapon), props, rec["weapon"]
 
 
-def bake_one(mid: str, entry: dict, clip_names: list[str], check_only: bool) -> dict:
+def bake_one(mid: str, entry: dict, clip_names: list[str], check_only: bool, corrections: int | None = None,
+             out_dir: Path | None = None) -> dict:
     bootstrap()
     from mpx.motion.clip_validator import validate_clip
     from mpx.motion.export import export_motion_glb
@@ -117,9 +122,11 @@ def bake_one(mid: str, entry: dict, clip_names: list[str], check_only: bool) -> 
             kept[name] = (clip, meta)
     out = {"model": mid, "weapon": weapon, "clips": results, "kept": sorted(kept), "glb": entry["glb"]}
     if not check_only and kept:
-        path = WWIII_ROOT / entry["glb"]
+        path = (out_dir / Path(entry["glb"]).name) if out_dir else WWIII_ROOT / entry["glb"]
         used = {p for _c, meta in kept.values() for p in meta.get("props", {})}
-        rep = export_motion_glb(parts, kept, path, props=[p for p in (props or []) if p[0] in used])
+        extra = {} if corrections is None else {"correction_samples": corrections}
+        rep = export_motion_glb(parts, kept, path, props=[p for p in (props or []) if p[0] in used], **extra)
+        out["corrections"] = corrections
         out["triangles"] = rep.get("triangles")
         out["kib"] = path.stat().st_size // 1024
     out["seconds"] = round(time.time() - t0, 1)
@@ -145,6 +152,9 @@ def main() -> int:
     ap.add_argument("--clips", default="", help="klipy po przecinku (domyślnie wszystkie)")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--check", action="store_true", help="tylko bramka, bez zapisu GLB i raportu")
+    ap.add_argument("--corrections", type=int, default=CORRECTIONS,
+                    help="klatki korekcyjne odzieży na klip (0: samo LBS; domyślnie %(default)s)")
+    ap.add_argument("--out-dir", default="", help="zapis GLB do katalogu próbnego zamiast assets/out (bez raportu)")
     args = ap.parse_args()
     catalog = models()
     ids = [x for x in args.ids.split(",") if x] or list(catalog)
@@ -156,16 +166,20 @@ def main() -> int:
     from mpx.motion.keyframe_clip import load_keyframe_recipe
     for name in clips:                         # błędy formy przepisu przed uruchomieniem procesów
         load_keyframe_recipe(CLIPS[name])
-    jobs = [(mid, catalog[mid], clips, args.check) for mid in ids]
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    if out_dir:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    jobs = [(mid, catalog[mid], clips, args.check, args.corrections, out_dir) for mid in ids]
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as ex:
         results = list(ex.map(_safe, jobs))
     errors = [r for r in results if "error" in r]
     for r in errors:
         print(f"[BŁĄD] {r['model']}\n{r['error']}", flush=True)
-    if not args.check:
+    if not args.check and not out_dir:
         old = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {"models": {}}
         old["models"].update({r["model"]: r for r in results if "error" not in r})
-        old.update(schema="alpenfront.infantry_animations.v1", clips=list(CLIPS), rate_hz=RATE_HZ)
+        old.update(schema="alpenfront.infantry_animations.v1", clips=list(CLIPS), rate_hz=RATE_HZ,
+                   corrections=args.corrections)
         REPORT.parent.mkdir(parents=True, exist_ok=True)
         REPORT.write_text(json.dumps(old, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return 1 if errors else 0
