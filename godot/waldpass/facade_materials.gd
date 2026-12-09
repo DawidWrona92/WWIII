@@ -1,7 +1,7 @@
 extends RefCounted
 ## A metre-based PBR surface replaces the legacy painted atlas on selected facade parts.
-const MATERIAL_DIR := "res://materials/"
-const WINDOWS := preload("res://window_life.gdshader")
+const MATERIAL_DIR := "res://godot/waldpass/materials/"
+const WINDOWS := preload("res://godot/waldpass/window_life.gdshader")
 const HOUSE_NUMBERS := {
 	"Gasthof zur Passhöhe": "9", "Pfarrhaus": "2", "Kaufhaus Gruber": "14",
 	"Alte Schmiede": "10", "Haus an der Linde": "7", "Passmeisterhaus": "5",

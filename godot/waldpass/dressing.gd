@@ -1,7 +1,7 @@
 extends RefCounted
 ## Physical furnishings use the existing prop pipeline. Surface details and wires are visual.
 
-const SURFACE_SHADER := preload("res://dressing_surface.gdshader")
+const SURFACE_SHADER := preload("res://godot/waldpass/dressing_surface.gdshader")
 const GROUPS := ["civil", "incidents", "forest"]
 const SURFACES := {
 	"walk": [Color("#77756d"), 0.065], "asphalt": [Color("#454440"), 0.019],

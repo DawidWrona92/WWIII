@@ -28,17 +28,24 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 
 ### Luki
 
-- Mapa i modele żyją w dwóch projektach Godota.
+- ~~Mapa i modele żyją w dwóch projektach Godota.~~ Jeden projekt od I1.
 - Nic w Godocie nie uruchamia `MatchEngine`.
 - Pozycje jednostek w symulacji to punkty na prostej między miejscami. Wypieczone drogi mają kształt, ale symulacja go nie zna.
 - Żołnierz w Godocie nie wie, w jakiej jest fazie (ruch, postój, ogień, trafienie).
+
+## Tryby gry (decyzja z 9 grudnia 2026)
+
+- **Gra pojedyncza:** gracz wybiera stronę (US albo VDV), tryb (Conquer albo Extraction) i ziarno. Drugą stronę prowadzi AI doktrynalne z `simulation/ai/`.
+- **AI kontra AI:** gotowy zestaw, obie strony prowadzi AI, gracz obserwuje mecz. Ten sam przebieg co `lab/runner.js` dla tego samego ziarna.
+- **Ręczne testy w Godocie:** menu główne, poligon ze wszystkimi jednostkami, podgląd mapy i zbrojownia. F10 wraca do menu.
+- Pomost do symulacji: proces Node 22 uruchamiany przez Godota (I2).
 
 ## Etapy
 
 | Etap | Zakres | Test na prawdziwych modelach |
 |---|---|---|
-| **I1. Jeden projekt** | Waldpass i assety w jednym projekcie Godota 4.6. Drużyny i pojazdy ładowane po `res://` na mapie. | Scena Waldpass z każdą z 23 drużyn i 27 pojazdów postawionych na terenie; audyt osadzenia (szczelina pod stopami i kołami). |
-| **I2. Pomost symulacji** | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
+| **I1. Jeden projekt** ✅ | Waldpass i assety w jednym projekcie Godota 4.6. Drużyny i pojazdy ładowane po `res://` na mapie. Menu główne z trybami gry i poligonem. | Scena Waldpass z każdą z 23 drużyn i 27 pojazdów postawionych na terenie; audyt osadzenia (szczelina pod stopami i kołami). |
+| **I2. Pomost symulacji** | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. Gra pojedyncza (rozkazy ruchu do miejsc) i AI kontra AI działają na znacznikach miejsc. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
 | **I3. Obraz z symulacji** | Jednostki z `observe` jako prawdziwe drużyny i pojazdy. Ruch między krokami po osi wypieczonej drogi (`world.routes[].points`), nie po prostej. Wysokość z terenu. | Każda jednostka z obserwacji ma model; odchyłka od osi trasy poniżej szerokości jezdni; brak zawieszonych modeli. |
 | **I4. Stany i animacje** | Faza symulacji przechodzi w klip: `moving` → `walk` albo `run`, `stationary` → `idle`, strzał (`fireEvents`) → `crouch_shoot` ze smugą, rana → `hit_react`, śmierć żołnierza → `death`. Pojazdy dostają ruch kół i wieży z ich klipów; usterka i zniszczenie są widoczne. | Zapis meczu: każde zdarzenie symulacji ma swój klip u właściwego żołnierza; liczba poległych w scenie równa liczbie w `PersonnelDomain`. |
 | **I5. Osłona i ukrycie w terenie** | Drużyna na miejscu rozstawia żołnierzy za osłonami z wypieku (klasy `coverClasses`, rowy) i przyjmuje postawę: klęk albo leżenie zależnie od osłony. Wartości osłony i ukrycia miejsca pozostają zmierzone (`contract_sync.py`), więc obraz i rachunek mówią to samo. | Audyt: żołnierze na miejscu stoją w zasięgu 12 m od twardej osłony w proporcji zgodnej z osłoną miejsca w kontrakcie. |
@@ -55,3 +62,14 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 **Rekomendacja:** proces Node uruchamiany przez Godota. Rdzeń zostaje jeden, testy zgodności działają od razu, a port do GDScript lub C# można zrobić później, z tym samym hashem replayu jako odbiorem.
 
 **Koszt:** do uruchomienia gry potrzebny jest Node 22. Dla prac rozwojowych i testów nie jest to przeszkodą.
+
+## I1: wynik
+
+- `project.godot` w katalogu głównym obejmuje mapę (`res://godot/waldpass/`), modele (`res://assets/out/`) i powłokę gry. Renderer: GL Compatibility, ten sam, na którym mierzono mapę.
+- Scena startowa: `godot/scenes/MainMenu.tscn`. Autoload `GameShell` przechowuje wybraną sesję (rodzaj, strona, tryb, ziarno) i obsługuje F10.
+- `godot/scenes/Poligon.tscn`: 23 drużyny, 18 pojazdów naziemnych i 9 śmigłowców z `assets/asset-catalog.json` na łące na wschód od wsi.
+  - Żołnierz stoi pionowo, na wysokości terenu pod własnymi stopami.
+  - Pojazd i śmigłowiec opiera się na swoich najniższych wierzchołkach (koła, gąsienice, płozy, podwozie, zderzak ogonowy). Pochylenie i przechył dobiera się tak, by największa szczelina pod podporami była najmniejsza.
+  - Próg: 0,10 m dla żołnierza; dla pojazdu skok zawieszenia z jego `vehicle.json`.
+- Audyt mapy (`--audit`) przechodzi w nowym projekcie bez zmian w wynikach.
+- Uwaga do modeli: kadłub UH-60 sięga ziemi na wysokości kół, a podwozie śmigłowców pochodzi z jednego szablonu w `vehicle.json`. Na nierównym terenie UH-60 opiera się na kadłubie, kołach i ogonie, więc koła potrafią wisieć ponad 0,2 m.

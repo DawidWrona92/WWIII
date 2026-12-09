@@ -33,7 +33,7 @@ Wynik „przed” dotyczy stanu z ręcznie wpisanymi kłodami (`88e2e0c`). Poprz
 ```bash
 OPENBLAS_NUM_THREADS=1 python godot/waldpass/source/bake.py --skills ../Skills --tactical-only
 python godot/waldpass/tests/audit_tactical.py --out /tmp/waldpass-taktyka --check
-godot --path godot/waldpass -- --tour /tmp/waldpass-etap5 --tour-views scena-1,scena-2,scena-3,scena-4,obejscie-1,lancuch-1
+godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/waldpass-etap5 --tour-views scena-1,scena-2,scena-3,scena-4,obejscie-1,lancuch-1
 ```
 
 Widoki `scena-*`, `obejscie-*` i `lancuch-*` liczy wypiek z kamerą uniesioną na wysokość RTS (17–34 m).

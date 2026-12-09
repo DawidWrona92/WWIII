@@ -1,20 +1,20 @@
 extends Node3D
 ## Standalone visual scene. The simulation remains authoritative for rules and orders.
 
-const BAKE := "res://baked/"
-const TERRAIN_MESH := preload("res://terrain_mesh.gd")
-const ROUTES := preload("res://route_network.gd")
-const MAT := preload("res://terrain.gdshader")
-const FACADE_MATERIALS := preload("res://facade_materials.gd")
-const SURROUNDINGS := preload("res://surroundings.gd")
+const BAKE := "res://godot/waldpass/baked/"
+const TERRAIN_MESH := preload("res://godot/waldpass/terrain_mesh.gd")
+const ROUTES := preload("res://godot/waldpass/route_network.gd")
+const MAT := preload("res://godot/waldpass/terrain.gdshader")
+const FACADE_MATERIALS := preload("res://godot/waldpass/facade_materials.gd")
+const SURROUNDINGS := preload("res://godot/waldpass/surroundings.gd")
 const CAMERA_FAR_M := 7800.0
 const CAMERA_MAX_DISTANCE_M := 4350.0
-const DRESSING := preload("res://dressing.gd")
-const OBSERVATION := preload("res://observation.gd")
-const INSPECTION := preload("res://inspection.gd")
-const ENVIRONMENT_QUERY := preload("res://environment_query.gd")
-const WATER := preload("res://water.gdshader")
-const IMPOSTOR := preload("res://tree_impostor.gdshader")
+const DRESSING := preload("res://godot/waldpass/dressing.gd")
+const OBSERVATION := preload("res://godot/waldpass/observation.gd")
+const INSPECTION := preload("res://godot/waldpass/inspection.gd")
+const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
+const WATER := preload("res://godot/waldpass/water.gdshader")
+const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const TREE_LOD_M := 106.0
 const VEHICLE_LOD_M := 156.0
 const PROP_COLLISIONS := {
@@ -118,7 +118,7 @@ func _ready() -> void:
 	counters.loadMs = Time.get_ticks_msec() - started
 	print("Waldpass loaded ", JSON.stringify(counters))
 	if args.has("--audit"):
-		await preload("res://tests/scene_audit.gd").run(self, _argument(args, "--audit"))
+		await preload("res://godot/waldpass/tests/scene_audit.gd").run(self, _argument(args, "--audit"))
 	elif args.has("--tour"):
 		await INSPECTION.capture_tour(self, _argument(args, "--tour"), args.has("--tour-focus"), _argument(args, "--tour-views"))
 	elif args.has("--capture"):
@@ -187,11 +187,11 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 	if FileAccess.file_exists(BAKE + "hydrology.png"):
 		mat.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
-		mat.set_shader_parameter(name, _texture("res://materials/" + name + "-color.jpg"))
+		mat.set_shader_parameter(name, _texture("res://godot/waldpass/materials/" + name + "-color.jpg"))
 	for name in ["meadow", "rock", "asphalt", "gravel"]:
-		mat.set_shader_parameter(name + "_normal", _texture("res://materials/" + name + "-normal.jpg"))
+		mat.set_shader_parameter(name + "_normal", _texture("res://godot/waldpass/materials/" + name + "-normal.jpg"))
 	for name in ["meadow", "asphalt"]:
-		mat.set_shader_parameter(name + "_roughness", _texture("res://materials/" + name + "-roughness.jpg"))
+		mat.set_shader_parameter(name + "_roughness", _texture("res://godot/waldpass/materials/" + name + "-roughness.jpg"))
 	return mat
 
 

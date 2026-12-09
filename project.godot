@@ -1,20 +1,28 @@
 ; Engine configuration file.
-; Alpenfront 1985 — Godot 4.3 Project (Direct res:// access to assets/out/)
+; Alpenfront 1985: one Godot 4.6 project for the Waldpass map, every unit model (assets/out/) and the game shell.
 
 config_version=5
 
 [application]
 
 config/name="Alpenfront 1985"
-run/main_scene="res://godot/scenes/SquadArmoryViewer.tscn"
-config/features=PackedStringArray("4.3", "Forward Plus")
+run/main_scene="res://godot/scenes/MainMenu.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[autoload]
+
+GameShell="*res://godot/scripts/GameShell.gd"
 
 [display]
 
-window/size/viewport_width=1600
+window/size/viewport_width=1440
 window/size/viewport_height=900
+window/stretch/mode="canvas_items"
 
 [rendering]
 
-anti_aliasing/quality/msaa_3d=2
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
+textures/default_filters/use_nearest_mipmap_filter=false
 lights_and_shadows/directional_shadow/size=4096

@@ -32,6 +32,21 @@ npm run sim:lab -- --cmd matrix --map waldpass --mode conquer --scale company --
 
 ---
 
+## Gra w Godocie (Godot 4.6, jeden projekt w katalogu głównym)
+
+```bash
+godot --path .
+```
+
+Menu główne: gra pojedyncza z wyborem strony (US lub VDV), mecz AI kontra AI, poligon ze wszystkimi jednostkami na Waldpass, podgląd mapy i zbrojownia drużyn. Mecze ruszają po etapie I2 planu integracji (`docs/PLAN-INTEGRACJI.md`). Klawisz F10 wraca do menu z każdej sceny.
+
+```bash
+# Audyt osadzenia 50 jednostek na terenie (szczelina pod stopami, kołami i płozami):
+godot --headless --path . res://godot/scenes/Poligon.tscn -- --poligon-audit /tmp/poligon.json
+```
+
+---
+
 ## Struktura repozytorium
 
 - `docs/` — GDD v0.9, raporty audytowe (`audits/`), protokół playtestów (`playtests/`), status roadmapy (`ROADMAP_STATUS.md`).

@@ -10,7 +10,7 @@ Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźni
 python3 -m venv /tmp/waldpass-venv
 /tmp/waldpass-venv/bin/python -m pip install -r ../Skills/modern-pixel/tests/requirements.txt
 OPENBLAS_NUM_THREADS=1 /tmp/waldpass-venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --jobs 4
-godot --path godot/waldpass
+godot --path . res://godot/waldpass/waldpass.tscn
 ```
 
 W środowisku WWIII z onboardingu można użyć `/workspace/.wwiii-tools/skills-venv/bin/python` i `/workspace/.wwiii-tools/godot/godot`. Interfejs podglądu obsługuje przesuwanie WASD lub środkowym przyciskiem, obrót prawym przyciskiem, zbliżenie rolką, zmianę nakładki trybu klawiszem M i widoki klawiszami 1–5.
@@ -26,8 +26,8 @@ W środowisku WWIII z onboardingu można użyć `/workspace/.wwiii-tools/skills-
 Klawisz **F** przełącza między spacerem na wysokości oczu a kamerą RTS. W trybie spaceru działają WASD i rozglądanie myszą, a Escape przywraca kamerę RTS. **G** pokazuje klasy podłoża w trybie RTS. **T** przenosi na kolejną platformę obserwacyjną. Na wieży obowiązuje sterowanie ze spaceru. Escape wraca do kamery RTS.
 
 ```bash
-godot --path godot/waldpass -- --tour /tmp/waldpass-spacer
-godot --path godot/waldpass -- --survey --capture /tmp/waldpass-diagnoza --views overview,rts
+godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/waldpass-spacer
+godot --path . res://godot/waldpass/waldpass.tscn -- --survey --capture /tmp/waldpass-diagnoza --views overview,rts
 ```
 
 Trasa inspekcji zapisuje kadry posesji, lokalnych ulic i punktów krajobrazowych. Zapytania do sceny opisuje [raport funkcjonalności](reviews/03-funkcjonalnosc.md).
@@ -44,8 +44,8 @@ Wypiek dodaje zestawy rekwizytów z `source/dressing-*.json`. Opcja `--dressing-
 Scena obsługuje `--dressing-through 0…3` do porównań kolejnych iteracji i `--no-surroundings` do kontroli warstw zewnętrznych. Klawisz **O** przełącza nakładkę sektorów. Przy krawędzi wyświetla się komunikat o granicy obszaru działań.
 
 ```bash
-godot --path godot/waldpass -- --tour /tmp/ulica --tour-views przystanek,ulica,dostawa,mostek
-godot --path godot/waldpass -- --capture /tmp/granice --views east_edge,east_close,west_edge,south_edge,max_zoom
+godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/ulica --tour-views przystanek,ulica,dostawa,mostek
+godot --path . res://godot/waldpass/waldpass.tscn -- --capture /tmp/granice --views east_edge,east_close,west_edge,south_edge,max_zoom
 ```
 
 ### Taktyczne dopracowanie Waldpass
@@ -87,9 +87,9 @@ Docelowy frontend może rysować jednostki i cele z `observe(side)`, a rozkazy k
 ```bash
 node simulation/tests/aw17.test.js
 python godot/waldpass/tests/audit_bake.py
-godot --headless --path godot/waldpass -- --audit /tmp/waldpass-audit.json
-godot --path godot/waldpass -- --neutral --capture /tmp/waldpass-neutral
-godot --path godot/waldpass -- --capture /tmp/waldpass-render
+godot --headless --path . res://godot/waldpass/waldpass.tscn -- --audit /tmp/waldpass-audit.json
+godot --path . res://godot/waldpass/waldpass.tscn -- --neutral --capture /tmp/waldpass-neutral
+godot --path . res://godot/waldpass/waldpass.tscn -- --capture /tmp/waldpass-render
 ```
 
 Rejestr jakości i pomiary wydajności dotyczą wyrenderowanej sceny i sprzętu testowego. Uruchomienie na docelowym sprzęcie z jednostkami i AI jest osobnym kryterium odbioru.
