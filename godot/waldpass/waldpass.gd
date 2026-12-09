@@ -470,7 +470,7 @@ func _build_props(neutral: bool) -> bool:
 						obstruction.size = _as_vector(local_collision_boxes[key])
 					var shape_node := _add_shape(obstacles, obstruction,
 						origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
-					if key in ["logs", "fallenwood"]:
+					if _follows_slope(key):
 						shape_node.basis = _ground_basis(origin, row[4])
 	return true
 
@@ -553,7 +553,7 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 			var row: Array = rows[i]
 			var origin := Vector3(row[1], row[2], row[3])
 			var basis := Basis(Vector3.UP, deg_to_rad(row[4]))
-			if row[0] in ["logs", "ladder", "fallenwood"]:
+			if _follows_slope(row[0]):
 				basis = _ground_basis(origin, row[4])
 			if row[0] == "ladder":
 				basis = basis * Basis(Vector3.RIGHT, -deg_to_rad(71.3))
@@ -574,6 +574,13 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(batch)
 		counters.multiMeshes += 1
+
+
+func _follows_slope(key: String) -> bool:
+	return key.begins_with("vehicle__") or key in [
+		"logs", "ladder", "fallenwood", "timber_trailer", "hatchback",
+		"concrete_kerb", "stonewall", "fence", "fence_broken", "pallets", "woodpile",
+	]
 
 
 func _ground_basis(origin: Vector3, yaw: float) -> Basis:

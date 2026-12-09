@@ -165,8 +165,8 @@ def grid_audit(out, layers):
             sub = np.s_[z:z+grid_step,x:x+grid_step]
             cover = (layers["hard"][sub]>0).mean()
             concealment = (layers["soft"][sub]>0).mean()
-            status = "Przegląd osłon przy drodze" if near[sub].mean() > .2 and cover + concealment < .035 else "Teren zróżnicowany"
-            if near[sub].mean() < .08 and cover + concealment < .04:
+            status = "Przegląd osłon przy drodze" if near[sub].mean() > .2 and cover < .025 else "Teren zróżnicowany"
+            if near[sub].mean() < .08 and cover + concealment < .08:
                 status = "Otwarta przestrzeń"
             rows.append({"x_m":x*CELL_M,"z_m":z*CELL_M,"sąsiadujące_pola":sum((
                 x>0,z>0,x+grid_step<marked.width-1,z+grid_step<marked.height-1)),
@@ -179,6 +179,44 @@ def grid_audit(out, layers):
     with (out/"siatka-200m.csv").open("w",encoding="utf-8",newline="") as file:
         writer=csv.DictWriter(file,fieldnames=rows[0].keys()); writer.writeheader(); writer.writerows(rows)
     return marked
+
+
+def approach_cover_audit(world, layers):
+    hard_cells = np.argwhere(layers["hard"] > 0) * CELL_M
+    if len(hard_cells) == 0:
+        return {"covered_corridor_pct": 0.0, "max_gap_m": 9999.0, "routes_audited": 0}
+    hard_xz = hard_cells[:, ::-1].astype(float)
+    total_samples = 0
+    covered_samples = 0
+    max_gap = 0.0
+    routes_audited = 0
+    for route in world["routes"]:
+        if not route["vehiclePassable"] or route.get("via"):
+            continue
+        routes_audited += 1
+        pts = np.asarray(route["points"], dtype=float)[:, [0, 2]]
+        # Resample every 10 m
+        seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+        chain = np.r_[0.0, np.cumsum(seg)]
+        u = np.arange(0.0, chain[-1], 10.0)
+        xs = np.interp(u, chain, pts[:, 0])
+        zs = np.interp(u, chain, pts[:, 1])
+        run_gap = 0.0
+        for px, pz in zip(xs, zs):
+            d = np.sqrt(((hard_xz[:, 0] - px) ** 2 + (hard_xz[:, 1] - pz) ** 2).min())
+            total_samples += 1
+            if d <= 38.0:
+                covered_samples += 1
+                run_gap = 0.0
+            else:
+                run_gap += 10.0
+                if run_gap > max_gap:
+                    max_gap = run_gap
+    return {
+        "routes_audited": routes_audited,
+        "covered_corridor_pct": round(100.0 * covered_samples / max(1, total_samples), 1),
+        "max_gap_m": round(max_gap, 1),
+    }
 
 
 def render_report(bake, out, baseline):
@@ -229,9 +267,10 @@ def render_report(bake, out, baseline):
     dims = world["map"]["dimensions"]
     for key,(title,note,image) in diagram.items():
         draw_sheet(image,title,f"WALDPASS   /   obszar gry {dims['widthM']} × {dims['heightM']} m   /   próbka {CELL_M} m",note).save(out/(key+".png"))
+    approach = approach_cover_audit(world, h)
     return {"areas":160,"routes":len(world["routes"]),"new_routes":sum("via" in route for route in world["routes"]),
             "site_count":len(world["map"]["sites"]),"tactical_props":len(world["tactical"]["props"]),
-            "surfaces":len(world["surfaceCatalog"])}
+            "surfaces":len(world["surfaceCatalog"]), "approach_cover": approach}
 
 
 if __name__ == "__main__":
