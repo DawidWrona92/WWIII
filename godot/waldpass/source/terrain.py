@@ -111,19 +111,25 @@ def align_profile(points, chainage, a, b, edge, contract):
     target = np.convolve(np.pad(natural, 5, mode="edge"), np.hanning(11) / 5, mode="valid")
     # Keep a nearly level forecourt at the village and level runouts at the
     # other gameplay anchors. Fit the intervening profile to the terrain.
-    run_a = 12 if a.get("local") else 88 if a["id"] == "wp-pass-village" else 22
-    run_b = 12 if b.get("local") else 88 if b["id"] == "wp-pass-village" else 22
+    length = chainage[-1]
+    def _runout(site):
+        if site.get("local"):
+            return 12
+        if site["id"] == "wp-pass-village":
+            return 165 if length > 520 else 105
+        return 36 if site["landingEligible"] else 22
+    run_a, run_b = _runout(a), _runout(b)
     # Short field connections still need a variable grade between the flat ends.
-    if run_a + run_b > chainage[-1] * 0.60:
-        factor = chainage[-1] * 0.60 / (run_a + run_b)
+    if run_a + run_b > length * 0.60:
+        factor = length * 0.60 / (run_a + run_b)
         run_a *= factor
         run_b *= factor
     start, finish = a["elevationM"], b["elevationM"]
-    length = chainage[-1]
     travel = np.clip(chainage - run_a, 0, length - run_a - run_b)
     remaining = length - run_a - run_b - travel
     grade = 0.19 if edge["vehiclePassable"] else 0.45
-    grade = max(grade, abs(start - finish) / max(1.0, length - run_a - run_b) * 1.08)
+    margin = 1.08 if edge["vehiclePassable"] else 1.03
+    grade = max(grade, abs(start - finish) / max(1.0, length - run_a - run_b) * margin)
     lower = np.maximum(start - travel * grade, finish - remaining * grade)
     upper = np.minimum(start + travel * grade, finish + remaining * grade)
     axis = np.clip(target, lower, upper)
@@ -156,19 +162,45 @@ def approach_junction(points, reverse):
     return path[::-1] if reverse else path
 
 
+def _catmull_rom(anchors, spacing=6.0):
+    anchors = np.asarray(anchors, dtype=float)
+    raw = []
+    for i, (a, b) in enumerate(zip(anchors, anchors[1:])):
+        p = anchors[max(0, i - 1)]
+        q = anchors[min(len(anchors) - 1, i + 2)]
+        steps = max(4, int(np.ceil(np.linalg.norm(b - a) / 2.0)))
+        t = np.linspace(0.0, 1.0, steps, endpoint=False)[:, None]
+        raw.extend(0.5 * (2 * a + (b - p) * t + (2 * p - 5 * a + 4 * b - q) * t * t + (-p + 3 * a - 3 * b + q) * t * t * t))
+    raw.append(anchors[-1])
+    raw = np.asarray(raw)
+    s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(raw, axis=0), axis=1))]
+    n = max(2, int(round(s[-1] / spacing)))
+    u = np.linspace(0.0, s[-1], n + 1)
+    return np.column_stack((np.interp(u, s, raw[:, 0]), np.interp(u, s, raw[:, 1])))
+
+
 def route_specs(contract, layout):
     sites = {s["id"]: s for s in contract["sites"]}
+    curves = layout.get("routeCurves", {})
     for i, edge in enumerate(contract["routes"]):
         a, b = [sites[edge[key]] for key in ("from", "to")]
         start = np.array([a["x"], a["y"]], dtype=float)
         finish = np.array([b["x"], b["y"]], dtype=float)
         delta = finish - start
         length = np.linalg.norm(delta)
+        key = f"{edge['from']}->{edge['to']}"
         if "via" in edge:
             knots = np.array([start, *(k[:2] for k in edge["via"]), finish])
             points = np.concatenate([
                 np.linspace(u, v, max(1, int(np.ceil(np.linalg.norm(v-u) / 5))), endpoint=False)
                 for u, v in zip(knots, knots[1:])] + [knots[-1:]])
+        elif key in curves:
+            anchors = [start, *[np.array(p, dtype=float) for p in curves[key]], finish]
+            points = _catmull_rom(anchors, spacing=5.5)
+            if a["id"] == "US:HOME" and b["id"] != "wp-pass-village":
+                points = approach_junction(points, reverse=False)
+            if b["id"] == "VDV:HOME" and a["id"] != "wp-pass-village":
+                points = approach_junction(points, reverse=True)
         else:
             bends = layout["routeBendsM"][i]
             normal = np.array([-delta[1], delta[0]]) / length
@@ -241,7 +273,7 @@ def grade_terrain(contract, layout, routes):
         verge_delta += (target - heights) * mass
         verge_weight = np.maximum(verge_weight, weight)
         # Smooth weighted blend for road cores prevents discontinuous cliffs where routes converge.
-        cw = 1 - smoothstep((available / shoulder) * 4.0)
+        cw = 1 - smoothstep((available / shoulder) * 1.8)
         cm = cw / (1 + (distance / 6.0) ** 4)
         core_mass += cm
         core_height += elevation * cm
@@ -249,6 +281,8 @@ def grade_terrain(contract, layout, routes):
         road_mask = np.maximum(road_mask, 1 - smoothstep((distance - width / 2) / 13))
     protection = np.ones(x.shape)
     for site in contract["sites"]:
+        if site.get("local"):
+            continue
         radius = 28 if site["landingEligible"] else 10
         distance = np.hypot(x - site["x"], z - site["y"])
         protection *= smoothstep((distance - radius) / 14)

@@ -129,38 +129,47 @@ def grade_aprons(heights, contract, layout, routes, buildings):
 
 
 def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
+    from PIL import ImageFilter
     width, length = (contract["dimensions"][key] for key in ("widthM", "heightM"))
     size = width + 1, length + 1
-    mask = Image.new("RGB", size)
-    draw = ImageDraw.Draw(mask)
+    ss = 2
+    hi_size = size[0] * ss, size[1] * ss
+    mask_hi = Image.new("RGB", hi_size)
+    draw = ImageDraw.Draw(mask_hi)
+    def S(pts):
+        return [(p[0] * ss, p[1] * ss) for p in pts]
     for meadow in settlement["meadows"]:
-        draw.polygon([tuple(vertex) for vertex in meadow["outline"]], fill=(0, 0, meadow["tone"]))
+        draw.polygon(S(meadow["outline"]), fill=(0, 0, meadow["tone"]))
     for feature in settlement["properties"]:
         if feature["type"] == "lane":
             surface = feature.get("surface", "road")
             lane_color = (235, 0, 0) if surface == "road" else (0, 177 if surface == "dirt" else 123, 0)
-            draw.line([tuple(p) for p in feature["points"]], fill=lane_color, width=round(feature["width"]), joint="curve")
+            draw.line(S(feature["points"]), fill=lane_color, width=round(feature["width"] * ss), joint="curve")
         elif feature["type"] in ("yard", "field", "orchard"):
             x, z = feature["center"]
             w, l = feature["size"]
             color = (0, 145, 0) if feature["type"] == "yard" else (0, 0, 92)
-            draw.rectangle((x - w / 2, z - l / 2, x + w / 2, z + l / 2), fill=color)
+            draw.rectangle(((x - w / 2) * ss, (z - l / 2) * ss, (x + w / 2) * ss, (z + l / 2) * ss), fill=color)
     for building in buildings:
         approach = building["access"]
         points = approach["points"]
         if len(points) > 1:
             coords = [(p[0], p[2]) for p in [approach["door"], *points]]
             color = (0, 172, 0) if approach["kind"] == "vehicle" else (0, 110, 0)
-            draw.line(coords, fill=color, width=round(approach["widthM"]), joint="curve")
+            draw.line(S(coords), fill=color, width=round(approach["widthM"] * ss), joint="curve")
     for route in sorted(routes, key=lambda route: route["surface"] == "road"):
         coords = [(p[0], p[2]) for p in route["points"]]
-        draw.line(coords, fill=(0, 120, 0), width=round(route["widthM"] + 3), joint="curve")
+        draw.line(S(coords), fill=(0, 120, 0), width=round((route["widthM"] + 3.4) * ss), joint="curve")
         shade = {"road": (255, 0, 0), "dirt": (0, 220, 0),
                  "offroad": (0, 105, 0), "mountain_trail": (0, 152, 0)}
         color = shade[route["surface"]]
-        draw.line(coords, fill=color, width=round(route["widthM"]), joint="curve")
+        draw.line(S(coords), fill=color, width=round(route["widthM"] * ss), joint="curve")
+    r_ch, g_ch, b_ch = mask_hi.split()
+    r_ch = r_ch.filter(ImageFilter.GaussianBlur(1.1)).resize(size, Image.Resampling.LANCZOS)
+    g_ch = g_ch.filter(ImageFilter.GaussianBlur(1.4)).resize(size, Image.Resampling.LANCZOS)
+    b_ch = b_ch.resize(size, Image.Resampling.BILINEAR)
     alpha = Image.fromarray(np.uint8(forests * 255)).resize(size, Image.Resampling.BILINEAR)
-    mask.putalpha(alpha)
+    mask = Image.merge("RGBA", (r_ch, g_ch, b_ch, alpha))
     mask.save(out / "terrain-mask.png")
 
 
