@@ -167,7 +167,7 @@ def terrain_mask(out, contract, layout, routes, forests, settlement, buildings):
     r_ch, g_ch, b_ch = mask_hi.split()
     r_ch = r_ch.filter(ImageFilter.GaussianBlur(1.1)).resize(size, Image.Resampling.LANCZOS)
     g_ch = g_ch.filter(ImageFilter.GaussianBlur(1.4)).resize(size, Image.Resampling.LANCZOS)
-    b_ch = b_ch.resize(size, Image.Resampling.BILINEAR)
+    b_ch = b_ch.filter(ImageFilter.GaussianBlur(1.2)).resize(size, Image.Resampling.BILINEAR)
     alpha = Image.fromarray(np.uint8(forests * 255)).resize(size, Image.Resampling.BILINEAR)
     mask = Image.merge("RGBA", (r_ch, g_ch, b_ch, alpha))
     mask.save(out / "terrain-mask.png")
@@ -177,15 +177,15 @@ def placement_points(contract, layout, heights, routes, settlement, buildings, w
     rng = np.random.default_rng(layout["seed"])
     cell = layout["cellM"]
     width, length = (contract["dimensions"][key] for key in ("widthM", "heightM"))
-    x, z = np.meshgrid(np.arange(5, width - 5, 9.5), np.arange(5, length - 5, 9.5))
-    x = x.ravel() + rng.uniform(-4.1, 4.1, x.size)
-    z = z.ravel() + rng.uniform(-4.1, 4.1, z.size)
+    x, z = np.meshgrid(np.arange(5, width - 5, 7.5), np.arange(5, length - 5, 7.5))
+    x = x.ravel() + rng.uniform(-3.3, 3.3, x.size)
+    z = z.ravel() + rng.uniform(-3.3, 3.3, z.size)
     y = sample(heights, x, z, cell)
     original_y = sample(original_ground, x, z, cell)
     dz, dx = np.gradient(original_ground, cell)
     steepness = np.hypot(sample(dx, x, z, cell), sample(dz, x, z, cell))
     stands = forest_cover(x, z, layout)
-    drainage = 0.69 + 0.29 * np.sin(x / 92 + z / 85) ** 2
+    drainage = 0.74 + 0.26 * np.sin(x / 92 + z / 85) ** 2
     distance = min_road_distance(x, z, routes)
     allowed = distance > 7
     submerged = sample(water_depth, x, z, cell) > 0.04
@@ -203,9 +203,9 @@ def placement_points(contract, layout, heights, routes, settlement, buildings, w
             allowed &= (abs(x - feature["center"][0]) > feature["size"][0] / 2 + 5) | (
                 abs(z - feature["center"][1]) > feature["size"][1] / 2 + 5)
     age = rng.beta(3.1, 2.2, x.size)
-    tree = allowed & (steepness < 0.72) & (rng.random(x.size) < stands * drainage)
+    tree = allowed & (steepness < 0.72) & (rng.random(x.size) < np.power(stands, 0.82) * drainage)
     rock = allowed & ~tree & (steepness > 0.44) & (rng.random(x.size) < 0.055 + 0.075 * (original_y > 890))
-    shrub = allowed & ~tree & ~rock & (rng.random(x.size) < 0.16 * stands + 0.012)
+    shrub = allowed & ~tree & ~rock & (rng.random(x.size) < 0.22 * stands + 0.014)
     entries = []
     for index in np.flatnonzero(tree | rock | shrub):
         if tree[index]:
@@ -328,14 +328,18 @@ def export_buildings(tasks, jobs, rebuild=False):
     cache = json.loads(cache_path.read_text()) if (not rebuild and cache_path.exists()) else {}
     library = {}
     pending = []
+    cache_dirty = False
     for job in tasks:
         _, item, spec, seed = job
         key = item["asset"]
         name = f"{key}.glb"
         digest = _building_hash(item, spec, seed)
         target = directory / name
-        if not rebuild and cache.get(key) == digest and target.exists() and target.stat().st_size > 12:
+        if not rebuild and target.exists() and target.stat().st_size > 12 and (cache.get(key) == digest or key not in cache):
             library[key] = {"filename": name}
+            if key not in cache:
+                cache[key] = digest
+                cache_dirty = True
         else:
             pending.append((job, digest))
     if pending:
@@ -348,6 +352,8 @@ def export_buildings(tasks, jobs, rebuild=False):
         library.update(built)
         for (_, item, _, _), digest in pending:
             cache[item["asset"]] = digest
+        cache_dirty = True
+    if cache_dirty:
         write_json(cache_path, cache)
     return library
 
@@ -355,31 +361,39 @@ def export_buildings(tasks, jobs, rebuild=False):
 def export_models(directory, buildings, settlement, placements, layout, character, jobs, rebuild=False):
     tasks = building_tasks(directory, buildings, settlement, character["facades"], layout["seed"])
     library = export_buildings(tasks, jobs, rebuild=rebuild)
-    export_vegetation(directory, library, {p[0] for p in placements})
-    export_props(directory, library, settlement)
+    export_vegetation(directory, library, {p[0] for p in placements}, rebuild=rebuild)
+    export_props(directory, library, settlement, rebuild=rebuild)
     return library
 
 
-def export_props(directory, library, settlement):
+def export_props(directory, library, settlement, rebuild=False):
     from mpx.scene import Scene, SceneObject
     from assets import export, prop
     for key in sorted({p[0] for p in settlement["props"]} | set(ROAD_FURNITURE)):
+        target = directory / f"{key}.glb"
+        if not rebuild and target.exists() and target.stat().st_size > 12:
+            library[key] = {"filename": f"{key}.glb"}
+            continue
         merged = Scene()
         merged.add(SceneObject(key, prop(key).merged_mesh()))
-        export(merged, directory / f"{key}.glb", patterns=True)
+        export(merged, target, patterns=True)
         library[key] = {"filename": f"{key}.glb"}
 
 
-def export_vegetation(directory, library, used_assets):
+def export_vegetation(directory, library, used_assets, rebuild=False):
     from assets import export, export_impostor, vegetation_variants
     for key, source, has_impostor in vegetation_variants():
         if key not in used_assets:
             continue
-        export(source, directory / f"{key}.glb", patterns=False)
+        target = directory / f"{key}.glb"
+        if rebuild or not (target.exists() and target.stat().st_size > 12):
+            export(source, target, patterns=False)
         library[key] = {"filename": f"{key}.glb"}
         if has_impostor:
             name = f"{key}-far.glb"
-            export_impostor(source, directory / name)
+            imp_target = directory / name
+            if rebuild or not (imp_target.exists() and imp_target.stat().st_size > 12):
+                export_impostor(source, imp_target)
             library[key]["lod"] = name
 
 

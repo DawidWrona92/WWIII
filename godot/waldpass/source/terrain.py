@@ -96,6 +96,11 @@ def base_ground(x, z, contract):
     terrace = village["elevationM"] + np.clip((x - village["x"]) * 0.005, -1.8, 1.8)
     # Gentle valley bench with room for parcels on both sides of Passstraße.
     heights += (terrace - heights) * (1 - smoothstep((bench - 0.76) / 1.05))
+    # Soft natural farmstead benches for flank hamlets (Riedhof west, Sattelhof east).
+    for hx, hz, rx, rz in ((520.0, 792.0, 62.0, 48.0), (1625.0, 678.0, 62.0, 48.0)):
+        h_ref = float(relief(np.array([hx]), np.array([hz]))[0])
+        hb = np.hypot((x - hx) / rx, (z - hz) / rz)
+        heights += (h_ref - heights) * (1 - smoothstep((hb - 0.65) / 0.85)) * 0.88
     for site in contract["sites"]:
         d = np.hypot(x - site["x"], z - site["y"])
         # Flat 28 m pad covers +/-18 m helicopter LZ corners (25.46 m diagonal); 12 m minimum ensures 2x2 grid exactness.

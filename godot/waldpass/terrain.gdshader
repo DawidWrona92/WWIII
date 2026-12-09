@@ -114,15 +114,15 @@ void fragment() {
 		vec3 turf = mix(texture(meadow, grass_uv).rgb, texture(meadow, diagonal / 9.7 + 0.37).rgb, detail * 0.73);
 		vec3 distant_turf = mix(vec3(0.094, 0.134, 0.052), vec3(0.169, 0.185, 0.076), detail);
 		vec3 grass_col = mix(distant_turf, turf * vec3(0.49, 0.64, 0.53), distinct * 0.68);
-		vec3 forest_col = mix(vec3(0.056, 0.075, 0.045),
-			texture(forest, xz / 3.15).rgb * vec3(0.49, 0.53, 0.36), distinct);
+		vec3 forest_col = mix(vec3(0.036, 0.054, 0.030),
+			texture(forest, xz / 3.15).rgb * vec3(0.38, 0.44, 0.28), distinct);
 		vec3 soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
-		vec3 ground = mix(grass_col, forest_col, mask.a * 0.78);
+		vec3 ground = mix(grass_col, forest_col, mask.a * 0.90);
 		ground = mix(ground, soil_col, dry * 0.24);
-		float meadow_mask = smoothstep(0.0, 0.12, mask.b);
-		float mowing = 0.019 * cos(diagonal.x * 2.15 + 0.48 * sin(diagonal.y * 0.17)) * distinct;
-		vec3 cultivated = mix(vec3(0.087, 0.121, 0.046), vec3(0.168, 0.172, 0.074), mask.b * 1.75);
-		ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.70);
+		float meadow_mask = smoothstep(0.04, 0.18, mask.b) * (1.0 - smoothstep(0.16, 0.32, slope));
+		float mowing = 0.016 * cos(diagonal.x * 2.15 + 0.48 * sin(diagonal.y * 0.17)) * distinct;
+		vec3 cultivated = mix(vec3(0.095, 0.128, 0.050), vec3(0.172, 0.176, 0.078), mask.b * 1.65);
+		ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.62);
 		vec3 rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
 		ground = mix(ground, rock_col, stone);
 		float repair = texture(paving_repairs, xz / extent).r;

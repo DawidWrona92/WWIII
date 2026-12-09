@@ -162,7 +162,7 @@
         231,
         163
       ],
-      "density": 0.73,
+      "density": 0.82,
       "rotation": 20
     },
     {
@@ -175,8 +175,47 @@
         178,
         112
       ],
-      "density": 0.67,
+      "density": 0.8,
       "rotation": -22
+    },
+    {
+      "name": "Westried",
+      "center": [
+        290,
+        865
+      ],
+      "radius": [
+        185,
+        115
+      ],
+      "density": 0.8,
+      "rotation": -16
+    },
+    {
+      "name": "Ostleiten",
+      "center": [
+        1685,
+        445
+      ],
+      "radius": [
+        195,
+        115
+      ],
+      "density": 0.8,
+      "rotation": 18
+    },
+    {
+      "name": "Mittelwald",
+      "center": [
+        1255,
+        920
+      ],
+      "radius": [
+        145,
+        95
+      ],
+      "density": 0.78,
+      "rotation": -10
     }
   ],
   "clearings": [],

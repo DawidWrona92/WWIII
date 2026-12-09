@@ -28,8 +28,9 @@ void vertex() {
 
 void fragment() {
 	vec4 color = texture(atlas, UV);
-	if (color.a < 0.48) {
+	if (color.a < 0.56) {
 		discard;
 	}
-	ALBEDO = color.rgb * vec3(0.94, 0.98, 0.91);
+	vec3 clean = min(color.rgb / max(color.a, 0.62), vec3(1.0));
+	ALBEDO = clean * vec3(0.95, 1.00, 0.92);
 }

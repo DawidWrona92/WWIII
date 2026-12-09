@@ -525,6 +525,170 @@
         ]
       ],
       "width": 12
+    },
+    {
+      "name": "Żywopłot zachodni Wagnerhofu",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          794.0,
+          738.0
+        ],
+        [
+          794.0,
+          822.0
+        ],
+        [
+          918.0,
+          824.0
+        ]
+      ]
+    },
+    {
+      "name": "Miedza południowa Bachlerhofu",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          1042.0,
+          824.0
+        ],
+        [
+          1148.0,
+          824.0
+        ],
+        [
+          1152.0,
+          748.0
+        ]
+      ]
+    },
+    {
+      "name": "Żywopłot północny Oberhofu",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          810.0,
+          520.0
+        ],
+        [
+          870.0,
+          518.0
+        ],
+        [
+          920.0,
+          524.0
+        ]
+      ]
+    },
+    {
+      "name": "Miedze pól wschodnich",
+      "kind": "hedge",
+      "width": 8,
+      "line": [
+        [
+          1192.0,
+          744.0
+        ],
+        [
+          1252.0,
+          764.0
+        ],
+        [
+          1312.0,
+          788.0
+        ],
+        [
+          1352.0,
+          826.0
+        ]
+      ]
+    },
+    {
+      "name": "Żywopłot pastwiska Riedhof",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          412.0,
+          816.0
+        ],
+        [
+          412.0,
+          874.0
+        ],
+        [
+          498.0,
+          874.0
+        ],
+        [
+          500.0,
+          826.0
+        ]
+      ]
+    },
+    {
+      "name": "Żywopłot pola Sattelhof",
+      "kind": "hedge",
+      "width": 7,
+      "line": [
+        [
+          1652.0,
+          706.0
+        ],
+        [
+          1740.0,
+          706.0
+        ],
+        [
+          1742.0,
+          764.0
+        ],
+        [
+          1650.0,
+          764.0
+        ]
+      ]
+    },
+    {
+      "name": "Pas krzewów wzdłuż zachodniej Passstraße",
+      "kind": "hedge",
+      "width": 8,
+      "line": [
+        [
+          330.0,
+          725.0
+        ],
+        [
+          415.0,
+          748.0
+        ],
+        [
+          485.0,
+          756.0
+        ]
+      ]
+    },
+    {
+      "name": "Pas krzewów wzdłuż wschodniej Passstraße",
+      "kind": "hedge",
+      "width": 8,
+      "line": [
+        [
+          1465.0,
+          608.0
+        ],
+        [
+          1545.0,
+          622.0
+        ],
+        [
+          1610.0,
+          632.0
+        ]
+      ]
     }
   ],
   "covers": [
