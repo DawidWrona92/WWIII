@@ -1,0 +1,494 @@
+extends CanvasLayer
+## Match interface (stage I3): top bar (time, score, RP, speed), bottom bar with the units on the field, the panel of
+## the selected units with their actions, and the reinforcements window (B) with costs and unlock times.
+## It only shows and asks: every order goes to Match, which sends it to the simulation.
+
+signal unit_pressed(id: String, additive: bool)
+signal unit_focus(id: String)
+signal reserve_called(id: String)
+signal order_requested(order: Dictionary)
+signal speed_chosen(index: int)
+
+const ICONS := "res://assets/out/icons/"
+const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
+const INK := Color("#f1e6c8")
+const DIM := Color("#a9b3a3")
+const ACCENT := Color("#d9a75f")
+const PANEL := Color(0.09, 0.11, 0.10, 0.88)
+const PHASES := {"stationary": "na pozycji", "moving": "w marszu", "flying": "w locie", "aboard": "na pokładzie"}
+const TIERS := {"green": "zieloni", "regular": "regularni", "veteran": "weterani", "elite": "elita"}
+
+var labels: Dictionary
+var icons: Dictionary
+var session: Dictionary
+var speeds: Array
+
+var time_label: Label
+var score_label: RichTextLabel
+var rp_label: Label
+var speed_buttons: Array = []
+var reinforce_button: Button
+var bar: HBoxContainer
+var selection_panel: PanelContainer
+var selection_box: VBoxContainer
+var reserve_window: PanelContainer
+var reserve_grid: GridContainer
+var reserve_title: Label
+var toast: Label
+var toast_left := 0.0
+var hint: Label
+var box_rect: ReferenceRect
+var result_panel: PanelContainer
+var bar_cache := ""
+
+
+func setup(catalog_labels: Dictionary, match_session: Dictionary, speed_steps: Array) -> void:
+	labels = catalog_labels
+	session = match_session
+	speeds = speed_steps
+	_top_bar()
+	_bottom_bar()
+	_selection_panel()
+	_reserve_window()
+	toast = _label("", 17, Color("#ffe08a"))
+	toast.position = Vector2(24, 64)
+	add_child(toast)
+	hint = _label("", 14, DIM)
+	hint.position = Vector2(24, 90)
+	add_child(hint)
+	box_rect = ReferenceRect.new()
+	box_rect.border_color = Color("#ffe08a")
+	box_rect.border_width = 1.5
+	box_rect.editor_only = false
+	box_rect.visible = false
+	add_child(box_rect)
+	result_panel = _panel()
+	result_panel.visible = false
+	result_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	add_child(result_panel)
+
+
+func icon(type: String) -> Texture2D:
+	if icons.has(type):
+		return icons[type]
+	var texture: Texture2D = null
+	var path := ICONS + type + ".png"
+	if ResourceLoader.exists(path):
+		texture = load(path)
+	elif FileAccess.file_exists(path):
+		texture = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(path)))
+	icons[type] = texture
+	return texture
+
+
+# --- building ------------------------------------------------------------------------------------------------------
+
+func _label(text: String, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	return label
+
+
+func _panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL
+	style.border_color = Color(0.85, 0.65, 0.37, 0.35)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(10)
+	style.set_corner_radius_all(3)
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+func _top_bar() -> void:
+	var panel := _panel()
+	panel.anchor_right = 1.0
+	panel.offset_bottom = 48
+	add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	panel.add_child(row)
+	var mode := "Conquer" if session.mode == "conquer" else "Extraction"
+	var who := "AI kontra AI" if session.kind == "ai_vs_ai" else "Dowodzisz: " + session.side
+	row.add_child(_label("%s · %s" % [mode, who], 17, INK))
+	time_label = _label("00:00", 20, INK)
+	row.add_child(time_label)
+	score_label = RichTextLabel.new()
+	score_label.bbcode_enabled = true
+	score_label.fit_content = true
+	score_label.scroll_active = false
+	score_label.custom_minimum_size = Vector2(260, 26)
+	score_label.add_theme_font_size_override("normal_font_size", 19)
+	row.add_child(score_label)
+	rp_label = _label("", 17, ACCENT)
+	rp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(rp_label)
+	if session.kind == "single":
+		reinforce_button = Button.new()
+		reinforce_button.text = "Posiłki (B)"
+		reinforce_button.focus_mode = Control.FOCUS_NONE
+		reinforce_button.pressed.connect(toggle_reserve)
+		row.add_child(reinforce_button)
+	for i in speeds.size():
+		var button := Button.new()
+		button.text = "II" if speeds[i] == 0.0 else "%d×" % int(speeds[i])
+		button.toggle_mode = true
+		button.focus_mode = Control.FOCUS_NONE
+		button.custom_minimum_size = Vector2(40, 0)
+		button.pressed.connect(func(): speed_chosen.emit(i))
+		row.add_child(button)
+		speed_buttons.append(button)
+
+
+func _bottom_bar() -> void:
+	var panel := _panel()
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_top = -96
+	add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	bar = HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 6)
+	scroll.add_child(bar)
+
+
+func _selection_panel() -> void:
+	selection_panel = _panel()
+	selection_panel.anchor_top = 1.0
+	selection_panel.anchor_bottom = 1.0
+	selection_panel.offset_left = 12
+	selection_panel.offset_right = 392
+	selection_panel.offset_bottom = -104
+	selection_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	selection_panel.visible = false
+	add_child(selection_panel)
+	selection_box = VBoxContainer.new()
+	selection_box.add_theme_constant_override("separation", 6)
+	selection_panel.add_child(selection_box)
+
+
+func _reserve_window() -> void:
+	reserve_window = _panel()
+	reserve_window.anchor_left = 1.0
+	reserve_window.anchor_right = 1.0
+	reserve_window.offset_left = -620
+	reserve_window.offset_right = -12
+	reserve_window.offset_top = 58
+	reserve_window.visible = false
+	add_child(reserve_window)
+	var column := VBoxContainer.new()
+	reserve_window.add_child(column)
+	reserve_title = _label("Posiłki", 19, INK)
+	column.add_child(reserve_title)
+	column.add_child(_label("Kliknij kartę, by wezwać. Jednostka przybywa do bazy.", 13, DIM))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(596, 430)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	reserve_grid = GridContainer.new()
+	reserve_grid.columns = 4
+	reserve_grid.add_theme_constant_override("h_separation", 6)
+	reserve_grid.add_theme_constant_override("v_separation", 6)
+	scroll.add_child(reserve_grid)
+
+
+func toggle_reserve() -> void:
+	if session.kind == "single":
+		reserve_window.visible = not reserve_window.visible
+
+
+# --- refreshing ----------------------------------------------------------------------------------------------------
+
+func show_speed(index: int) -> void:
+	for i in speed_buttons.size():
+		speed_buttons[i].button_pressed = i == index
+
+
+func say(text: String) -> void:
+	toast.text = text
+	toast_left = 4.0
+
+
+func set_hint(text: String) -> void:
+	hint.text = text
+
+
+func _process(delta: float) -> void:
+	if toast_left > 0.0:
+		toast_left -= delta
+		if toast_left <= 0.0:
+			toast.text = ""
+
+
+func show_box(rect: Rect2) -> void:
+	box_rect.visible = rect.size.length() > 4.0
+	box_rect.position = rect.position
+	box_rect.size = rect.size
+
+
+func over_interface(point: Vector2) -> bool:
+	for control: Control in [selection_panel, reserve_window, result_panel]:
+		if control.visible and control.get_global_rect().has_point(point):
+			return true
+	return point.y < 50 or point.y > get_viewport().get_visible_rect().size.y - 98
+
+
+func refresh(view: Dictionary, units: Array, selected: Array) -> void:
+	var frame: Dictionary = view.frame if view.frame != null else {}
+	var second := int(frame.get("second", 0))
+	time_label.text = "%02d:%02d" % [second / 60, second % 60]
+	var score: Dictionary = frame.get("score", {"US": 0, "VDV": 0})
+	score_label.text = "[color=#%s]US %d[/color]  :  [color=#%s]%d VDV[/color]" % [SIDE_COLOR.US.to_html(false),
+		int(score.get("US", 0)), SIDE_COLOR.VDV.to_html(false), int(score.get("VDV", 0))]
+	if session.kind == "single":
+		rp_label.text = "RP %d / %d" % [int(view.observe.rp), int(view.observe.rpCap)]
+	else:
+		rp_label.text = "RP  US %d · VDV %d" % [int(frame.get("rp", {}).get("US", 0)), int(frame.get("rp", {}).get("VDV", 0))]
+	_fill_bar(units, selected)
+	_fill_selection(view, units, selected)
+	if reserve_window.visible:
+		_fill_reserve(view)
+	if view.finished and view.result != null:
+		_show_result(view.result)
+
+
+func _fill_bar(units: Array, selected: Array) -> void:
+	var key := ""
+	for unit: Dictionary in units:
+		key += "%s|%s|%d|%d|%s;" % [unit.id, unit.phase, int(unit.get("assigned", 0)), int(unit.get("hullHp", 0)), selected.has(unit.id)]
+	if key == bar_cache:
+		return
+	bar_cache = key
+	for child in bar.get_children():
+		bar.remove_child(child)
+		child.queue_free()
+	for unit: Dictionary in units:
+		bar.add_child(_card(unit, selected.has(unit.id)))
+
+
+func _card(unit: Dictionary, chosen: bool) -> Control:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(76, 76)
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	button.button_pressed = chosen
+	button.tooltip_text = "%s\n%s" % [labels.get(unit.type, unit.type), PHASES.get(unit.phase, unit.phase)]
+	var texture := icon(unit.type)
+	if texture != null:
+		var picture := TextureRect.new()
+		picture.texture = texture
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		picture.offset_bottom = -8
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(picture)
+	var strip := ColorRect.new()
+	strip.color = SIDE_COLOR.get(unit.side, Color.GRAY)
+	strip.anchor_right = 1.0
+	strip.offset_bottom = 3
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(strip)
+	var health := _health(unit)
+	var bar_back := ColorRect.new()
+	bar_back.color = Color(0, 0, 0, 0.6)
+	bar_back.anchor_top = 1.0
+	bar_back.anchor_bottom = 1.0
+	bar_back.anchor_right = 1.0
+	bar_back.offset_top = -7
+	bar_back.offset_left = 4
+	bar_back.offset_right = -4
+	bar_back.offset_bottom = -3
+	bar_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(bar_back)
+	var bar_fill := ColorRect.new()
+	bar_fill.color = Color("#7fbf5a").lerp(Color("#d24a3c"), 1.0 - health)
+	bar_fill.anchor_bottom = 1.0
+	bar_fill.anchor_right = health
+	bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar_back.add_child(bar_fill)
+	if unit.phase == "moving" or unit.phase == "flying":
+		var moving := _label("➜", 14, INK)
+		moving.position = Vector2(4, 2)
+		moving.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(moving)
+	var id: String = unit.id
+	button.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.double_click:
+				unit_focus.emit(id)
+			else:
+				unit_pressed.emit(id, event.shift_pressed)
+			button.accept_event())
+	return button
+
+
+func _health(unit: Dictionary) -> float:
+	if int(unit.get("maxHullHp", 0)) > 0:
+		return clampf(float(unit.hullHp) / float(unit.maxHullHp), 0.0, 1.0)
+	if int(unit.get("billets", 0)) > 0:
+		return clampf(float(unit.assigned) / float(unit.billets), 0.0, 1.0)
+	return 1.0
+
+
+func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
+	for child in selection_box.get_children():
+		selection_box.remove_child(child)
+		child.queue_free()
+	var chosen: Array = units.filter(func(u): return selected.has(u.id))
+	selection_panel.visible = not chosen.is_empty()
+	if chosen.is_empty():
+		return
+	if chosen.size() > 1:
+		selection_box.add_child(_label("Wybrane: %d jednostek" % chosen.size(), 18, INK))
+		selection_box.add_child(_label("PPM: ruch wszystkich · F + PPM: najszybciej drogami", 13, DIM))
+		return
+	var unit: Dictionary = chosen[0]
+	var head := HBoxContainer.new()
+	selection_box.add_child(head)
+	var texture := icon(unit.type)
+	if texture != null:
+		var picture := TextureRect.new()
+		picture.texture = texture
+		picture.custom_minimum_size = Vector2(72, 72)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		head.add_child(picture)
+	var text := VBoxContainer.new()
+	head.add_child(text)
+	var name_label := _label(labels.get(unit.type, unit.type), 18, INK)
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.custom_minimum_size = Vector2(270, 0)
+	text.add_child(name_label)
+	var place: String = String(unit.site).trim_prefix("wp-").replace("-", " ") if unit.site != null else "w drodze"
+	text.add_child(_label("%s · %s" % [PHASES.get(unit.phase, unit.phase), place], 14, DIM))
+	var stats := "ludzie %d/%d · %s" % [int(unit.get("assigned", 0)), int(unit.get("billets", 0)), TIERS.get(unit.get("tier", ""), unit.get("tier", ""))]
+	if int(unit.get("maxHullHp", 0)) > 0:
+		stats += " · kadłub %d/%d" % [int(unit.hullHp), int(unit.maxHullHp)]
+	text.add_child(_label(stats, 14, DIM))
+	if session.kind != "single" or unit.side != session.side:
+		return
+	var help := "PPM: ruch najkrótszą drogą · F + PPM: najszybciej drogami" if unit.kind == "vehicle" else \
+		"PPM: ruch · najedź na osłonę, by wskazać pozycję"
+	selection_box.add_child(_label(help, 13, DIM))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 6)
+	selection_box.add_child(actions)
+	for order: Dictionary in _actions(view.observe, unit):
+		var button := Button.new()
+		button.text = order.caption
+		button.focus_mode = Control.FOCUS_NONE
+		var payload: Dictionary = order.duplicate()
+		payload.erase("caption")
+		button.pressed.connect(func(): order_requested.emit(payload))
+		actions.add_child(button)
+
+
+## What the selected unit can do where it stands (the simulation still decides if it is legal).
+func _actions(obs: Dictionary, unit: Dictionary) -> Array:
+	var out: Array = []
+	if unit.phase != "stationary" or unit.site == null:
+		return out
+	if session.mode == "conquer":
+		for sector: Dictionary in obs.conquer.sectors:
+			if sector.site == unit.site and sector.owner != session.side:
+				out.append({"caption": "Zajmij sektor", "type": "capture", "unitId": unit.id, "sectorId": sector.id})
+	else:
+		for objective: Dictionary in obs.extraction.objectives:
+			if objective.get("carrier") == unit.id:
+				out.append({"caption": "Dostarcz cel", "type": "extract_deliver", "carrierId": unit.id, "objectiveId": objective.id})
+			elif objective.site == unit.site and objective.get("carrier") == null:
+				out.append({"caption": "Podejmij cel", "type": "extract_pickup", "carrierId": unit.id, "objectiveId": objective.id})
+	for other: Dictionary in obs.ownUnits:
+		if other.id != unit.id and other.site == unit.site and other.phase == "stationary" \
+				and unit.kind in ["infantry", "team"] and other.kind in ["vehicle", "air"]:
+			out.append({"caption": "Wsiądź: " + labels.get(other.type, other.type), "type": "board", "carrierId": other.id, "passengerId": unit.id})
+	for passenger: String in unit.get("passengers", []):
+		out.append({"caption": "Wysadź desant", "type": "leave", "carrierId": unit.id, "passengerId": passenger})
+	return out
+
+
+func _fill_reserve(view: Dictionary) -> void:
+	var obs: Dictionary = view.observe
+	reserve_title.text = "Posiłki · RP %d / %d" % [int(obs.rp), int(obs.rpCap)]
+	for child in reserve_grid.get_children():
+		reserve_grid.remove_child(child)
+		child.queue_free()
+	for unit: Dictionary in obs.ownReserve:
+		var locked := int(unit.unlock) > int(obs.second)
+		var affordable := int(unit.cost) <= int(obs.rp)
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(142, 150)
+		card.focus_mode = Control.FOCUS_NONE
+		card.disabled = locked or not affordable
+		card.tooltip_text = labels.get(unit.type, unit.type)
+		var column := VBoxContainer.new()
+		column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(column)
+		var picture := TextureRect.new()
+		picture.texture = icon(unit.type)
+		picture.custom_minimum_size = Vector2(0, 86)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.modulate = Color(1, 1, 1, 0.45 if card.disabled else 1.0)
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(picture)
+		var title := _label(labels.get(unit.type, unit.type), 12, INK)
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(title)
+		var price := "%d RP" % int(unit.cost)
+		if locked:
+			var wait := int(unit.unlock) - int(obs.second)
+			price += " · za %d:%02d" % [wait / 60, wait % 60]
+		var cost := _label(price, 13, ACCENT if affordable and not locked else DIM)
+		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(cost)
+		var id: String = unit.id
+		card.pressed.connect(func(): reserve_called.emit(id))
+		reserve_grid.add_child(card)
+
+
+func _show_result(result: Dictionary) -> void:
+	for child in result_panel.get_children():
+		child.queue_free()
+	var box := VBoxContainer.new()
+	result_panel.add_child(box)
+	var outcome := "Remis" if result.winner == "DRAW" else "Zwycięża " + str(result.winner)
+	box.add_child(_label("Koniec meczu: " + outcome, 24, INK))
+	var score: Dictionary = result.score
+	box.add_child(_label("US %d : %d VDV · %d:%02d" % [int(score.get("US", 0)), int(score.get("VDV", 0)),
+		int(result.durationS) / 60, int(result.durationS) % 60], 17, DIM))
+	var back := Button.new()
+	back.text = "Menu (F10)"
+	back.pressed.connect(func(): get_tree().change_scene_to_file(GameShell.MENU_SCENE))
+	box.add_child(back)
+	result_panel.visible = true
+
+
+func show_error(text: String) -> void:
+	for child in result_panel.get_children():
+		child.queue_free()
+	var box := VBoxContainer.new()
+	result_panel.add_child(box)
+	box.add_child(_label("Symulacja nie działa", 22, INK))
+	var label := _label(text, 15, DIM)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	label.custom_minimum_size = Vector2(520, 0)
+	box.add_child(label)
+	var back := Button.new()
+	back.text = "Menu (F10)"
+	back.pressed.connect(func(): get_tree().change_scene_to_file(GameShell.MENU_SCENE))
+	box.add_child(back)
+	result_panel.visible = true
