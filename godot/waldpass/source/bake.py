@@ -16,7 +16,7 @@ from dressing import assemble, export_dressing
 from hydrology import profile, save_masks
 from roadside import roadside_instances, ROAD_FURNITURE
 from surfaces import surface_layers
-from tactical import bake_tactical, export_tactical
+from tactical import bake_tactical, export_tactical, settle, settle_rules
 from terrain import (CONTRACT, ROOT, distance_field, forest_cover, grade_terrain, grid,
                      heightmap_png, load_inputs, map_layers, route_specs, smoothstep)
 
@@ -366,6 +366,9 @@ def export_models(directory, buildings, settlement, placements, layout, characte
     return library
 
 
+UNPATTERNED_PROPS = {"stonewall"}
+
+
 def export_props(directory, library, settlement, rebuild=False):
     from mpx.scene import Scene, SceneObject
     from assets import export, prop
@@ -376,7 +379,8 @@ def export_props(directory, library, settlement, rebuild=False):
             continue
         merged = Scene()
         merged.add(SceneObject(key, prop(key).merged_mesh()))
-        export(merged, target, patterns=True)
+        # Stone carries its colour in vertex colours; the procedural pattern texture renders it white in Godot.
+        export(merged, target, patterns=key not in UNPATTERNED_PROPS)
         library[key] = {"filename": f"{key}.glb"}
 
 
@@ -440,6 +444,10 @@ def main():
         elif args.dressing_only:
             heights = np.fromfile(out / "heights.f32", "<f4").reshape(world["rows"], world["columns"])
             world["dressing"], world["dressingBoxes"] = assemble(world, lambda x, z: sample(heights, x, z, world["cell"]))
+            size = world["map"]["dimensions"]
+            allowed = settle_rules(world, out, min_road_distance, (size["widthM"], size["heightM"]))
+            for group in world["dressing"].values():
+                settle(group["props"], lambda x, z: sample(heights, x, z, world["cell"]), allowed)
             export_dressing(models, world)
             if "tactical" in world:
                 export_tactical(models, world)

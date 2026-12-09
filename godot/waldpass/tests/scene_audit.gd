@@ -253,6 +253,21 @@ static func _check_tactical(scene: Node3D, space: PhysicsDirectSpaceState3D, err
 				cover_found[key] = expected
 	if concealment_clear < 20 or cover_found.size() != 2:
 		errors.append("Tactical foliage, solid cover or partial cover did not match scene affordances")
+	# Seating: every slope-following prop (vehicles, trailers, walls, logs) must touch the ground
+	# at all four footprint corners; a corner more than 12 cm above terrain is a floating wheel.
+	var seated := 0
+	var worst_seat := 0.0
+	var worst_key := ""
+	for row: Array in scene.manifest.props:
+		if not scene._follows_slope(row[0]):
+			continue
+		var gap: float = scene.seat_clearance(row[0], Vector3(row[1], row[2], row[3]), row[4])
+		seated += 1
+		if gap > worst_seat:
+			worst_seat = gap
+			worst_key = "%s at %.0f, %.0f" % [row[0], row[1], row[3]]
+	if worst_seat > 0.12:
+		errors.append("Floating prop corner %.2f m: %s" % [worst_seat, worst_key])
 	var junction_angles := {}
 	for home in ["US:HOME", "VDV:HOME"]:
 		var tangents: Array[Vector2] = []
@@ -273,4 +288,5 @@ static func _check_tactical(scene: Node3D, space: PhysicsDirectSpaceState3D, err
 		junction_angles[home] = angles
 		if angles.size() != 2 or angles.any(func(angle): return angle < 75.0):
 			errors.append("Expected transverse branches at " + home)
-	return {"walkableConcealmentSamples":concealment_clear, "cover":cover_found, "junctionAnglesDeg":junction_angles}
+	return {"walkableConcealmentSamples":concealment_clear, "cover":cover_found, "junctionAnglesDeg":junction_angles,
+		"seatedProps": seated, "maxSeatGapM": snappedf(worst_seat, 0.001), "worstSeat": worst_key}

@@ -54,6 +54,7 @@ godot --path godot/waldpass -- --capture /tmp/granice --views east_edge,east_clo
 - [Iteracja II — sieć i podłoże](reviews/12-siec-i-podloze.md)
 - [Iteracja III — skrzyżowania i tereny przejściowe](reviews/13-spojnosc-srodowiska.md)
 - [Iteracja IV — walidacja taktyczna](reviews/14-walidacja-taktyczna.md)
+- [Etap 5 — osłony dla piechoty i storytelling w skali RTS](reviews/15-oslony-i-storytelling-rts.md)
 
 `--tactical-only` odświeża osłony, roślinność i modele na gotowym wypieku. Do porównań sceny służy `--no-tactical`. **G** w spacerze przełącza odczyt podłoża, roślinności i osłony wskazywanej wzrokiem.
 

@@ -181,42 +181,63 @@ def grid_audit(out, layers):
     return marked
 
 
+APPROACH_REACH_M = 25.0      # one bound sideways from the route axis to the cover
+APPROACH_MAX_GAP_M = 80.0    # longest stretch an infantry squad may cross without cover
+APPROACH_MIN_COVERED = 85.0  # share of approach samples with cover within reach
+FOREST_TRUNKS = 3            # trunks within 12 m make a sample count as forest cover
+
+
 def approach_cover_audit(world, layers):
-    hard_cells = np.argwhere(layers["hard"] > 0) * CELL_M
-    if len(hard_cells) == 0:
-        return {"covered_corridor_pct": 0.0, "max_gap_m": 9999.0, "routes_audited": 0}
-    hard_xz = hard_cells[:, ::-1].astype(float)
-    total_samples = 0
-    covered_samples = 0
-    max_gap = 0.0
-    routes_audited = 0
+    """Bounding cover along every infantry route. Only built cover, vehicles, rocks and forest
+    trunks count; grass and shrubs conceal but do not stop fire, so they are reported apart."""
+    hard = np.argwhere(layers["hard"] > 0)[:, ::-1] * CELL_M
+    soft = np.argwhere(layers["soft"] > 0)[:, ::-1] * CELL_M
+    trunks = np.asarray([(x, z) for key, x, _, z, *_ in effective_props(world) if key.startswith("tree")])
+    routes, marks = [], []
     for route in world["routes"]:
-        if not route["vehiclePassable"] or route.get("via"):
+        if not route.get("infantryPassable", True):
             continue
-        routes_audited += 1
         pts = np.asarray(route["points"], dtype=float)[:, [0, 2]]
-        # Resample every 10 m
-        seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
-        chain = np.r_[0.0, np.cumsum(seg)]
-        u = np.arange(0.0, chain[-1], 10.0)
-        xs = np.interp(u, chain, pts[:, 0])
-        zs = np.interp(u, chain, pts[:, 1])
-        run_gap = 0.0
-        for px, pz in zip(xs, zs):
-            d = np.sqrt(((hard_xz[:, 0] - px) ** 2 + (hard_xz[:, 1] - pz) ** 2).min())
-            total_samples += 1
-            if d <= 38.0:
-                covered_samples += 1
-                run_gap = 0.0
-            else:
-                run_gap += 10.0
-                if run_gap > max_gap:
-                    max_gap = run_gap
-    return {
-        "routes_audited": routes_audited,
-        "covered_corridor_pct": round(100.0 * covered_samples / max(1, total_samples), 1),
-        "max_gap_m": round(max_gap, 1),
-    }
+        chain = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        u = np.arange(5.0, chain[-1], 10.0)
+        samples = np.c_[np.interp(u, chain, pts[:, 0]), np.interp(u, chain, pts[:, 1])]
+        def within(cloud, reach):
+            if not len(cloud):
+                return np.zeros(len(samples), dtype=bool)
+            return np.array([(((cloud - p) ** 2).sum(axis=1) <= reach ** 2).any() for p in samples])
+        built = within(hard, APPROACH_REACH_M)
+        forest = np.array([(((trunks - p) ** 2).sum(axis=1) <= 144).sum() >= FOREST_TRUNKS for p in samples]) \
+            if len(trunks) else np.zeros(len(samples), dtype=bool)
+        covered = built | forest
+        concealed = within(soft, APPROACH_REACH_M) & ~covered
+        gap = longest = 0.0
+        for ok in covered:
+            gap = 0.0 if ok else gap + 10.0
+            longest = max(longest, gap)
+        routes.append({"route": f"{route['from']} → {route['to']}", "surface": route["surface"],
+                       "length_m": round(float(chain[-1])), "covered_pct": round(100 * covered.mean(), 1),
+                       "forest_only_pct": round(100 * (forest & ~built).mean(), 1),
+                       "concealment_only_pct": round(100 * concealed.mean(), 1), "max_gap_m": longest,
+                       "passes": bool(longest <= APPROACH_MAX_GAP_M)})
+        marks.extend((x, z, ok) for (x, z), ok in zip(samples, covered))
+    total = sum(r["length_m"] for r in routes)
+    overall = sum(r["covered_pct"] * r["length_m"] for r in routes) / max(1, total)
+    summary = {"routes_audited": len(routes), "covered_corridor_pct": round(overall, 1),
+               "max_gap_m": max(r["max_gap_m"] for r in routes),
+               "limits": {"reach_m": APPROACH_REACH_M, "max_gap_m": APPROACH_MAX_GAP_M,
+                          "min_covered_pct": APPROACH_MIN_COVERED},
+               "passes": bool(overall >= APPROACH_MIN_COVERED and all(r["passes"] for r in routes)),
+               "routes": routes}
+    return summary, marks
+
+
+def approach_sheet(backdrop, marks):
+    image = backdrop.copy()
+    pen = ImageDraw.Draw(image)
+    for x, z, ok in marks:
+        a, b = x / CELL_M, z / CELL_M
+        pen.rectangle((a - .6, b - .6, a + .6, b + .6), fill="#9fdc7c" if ok else "#e0543f")
+    return image
 
 
 def render_report(bake, out, baseline):
@@ -267,8 +288,13 @@ def render_report(bake, out, baseline):
     dims = world["map"]["dimensions"]
     for key,(title,note,image) in diagram.items():
         draw_sheet(image,title,f"WALDPASS   /   obszar gry {dims['widthM']} × {dims['heightM']} m   /   próbka {CELL_M} m",note).save(out/(key+".png"))
-    approach = approach_cover_audit(world, h)
-    return {"areas":160,"routes":len(world["routes"]),"new_routes":sum("via" in route for route in world["routes"]),
+    approach, marks = approach_cover_audit(world, h)
+    draw_sheet(approach_sheet(topo, marks), "Osłona na podejściach",
+               f"WALDPASS   /   próbka co 10 m   /   osłona w zasięgu {APPROACH_REACH_M:.0f} m od osi trasy",
+               "Zieleń • mur, drewno, pojazd, skała, budynek lub las w zasięgu skoku   |   czerwień • odsłonięty odcinek"
+               ).save(out/"15-podejscia.png")
+    cells = -(-dims["widthM"] // GRID_M) * -(-dims["heightM"] // GRID_M)
+    return {"areas":cells,"routes":len(world["routes"]),"new_routes":sum("via" in route for route in world["routes"]),
             "site_count":len(world["map"]["sites"]),"tactical_props":len(world["tactical"]["props"]),
             "surfaces":len(world["surfaceCatalog"]), "approach_cover": approach}
 
@@ -278,7 +304,13 @@ if __name__ == "__main__":
     parser.add_argument("--bake",type=Path,default=PROJECT/"baked")
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--before",type=Path)
+    parser.add_argument("--check",action="store_true",help="Fail when approach cover misses the limits")
     args = parser.parse_args()
     summary = render_report(args.bake,args.out,args.before)
-    (args.out/"podsumowanie.json").write_text(json.dumps(summary,indent=2)+"\n")
-    print(summary)
+    (args.out/"podsumowanie.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n")
+    approach = summary["approach_cover"]
+    for row in approach["routes"]:
+        print(f"{'OK ' if row['passes'] else 'ŹLE'} {row['route']:<40} {row['covered_pct']:5.1f}%  luka {row['max_gap_m']:4.0f} m")
+    print(f"Podejścia: {approach['covered_corridor_pct']}% osłoniętych, najdłuższa luka {approach['max_gap_m']:.0f} m")
+    if args.check and not approach["passes"]:
+        raise SystemExit("Audyt osłon na podejściach nie przeszedł")

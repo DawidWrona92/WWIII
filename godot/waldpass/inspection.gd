@@ -118,8 +118,11 @@ static func capture_tour(scene: Node3D, output: String, focus_only: bool, select
 					"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + EYE_M * 0.72, spot[5])})
 
 		for spot: Array in scene.manifest.get("tactical", {}).get("views", []):
-			checkpoints.append({"file": spot[0], "name": spot[1], "x": spot[2], "z": spot[3],
-				"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + EYE_M * 0.67, spot[5])})
+			# An optional seventh value lifts the camera for an RTS-height reading of the scene.
+			var lift: float = spot[6] if spot.size() > 6 else EYE_M
+			var aim_lift: float = 0.0 if spot.size() > 6 else EYE_M * 0.67
+			checkpoints.append({"file": spot[0], "name": spot[1], "x": spot[2], "z": spot[3], "lift": lift,
+				"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + aim_lift, spot[5])})
 
 	for spot in [
 		["plac", "Plac przy kościele", 1011, 654, 1017, 621],
@@ -140,7 +143,7 @@ static func capture_tour(scene: Node3D, output: String, focus_only: bool, select
 		if not filters.is_empty() and not filters.has(checkpoint.file):
 			continue
 		var y: float = scene.terrain.height_at(checkpoint.x, checkpoint.z)
-		var eye := Vector3(checkpoint.x, y + EYE_M, checkpoint.z)
+		var eye := Vector3(checkpoint.x, y + checkpoint.get("lift", EYE_M), checkpoint.z)
 		scene.camera.global_position = eye
 		var aim: Vector3 = checkpoint.target
 		if eye.distance_to(aim) < 0.25:

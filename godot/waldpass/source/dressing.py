@@ -75,34 +75,39 @@ def assemble(world, elevation):
 
 
 def export_dressing(directory, world):
+    kinds = {row[0] for group in world["dressing"].values() for row in group["props"]}
+    base = {row[0] for row in world["props"]} | {b["asset"] for b in world["buildings"]}
+    world["assets"] = {name: asset for name, asset in world["assets"].items() if name in base | kinds}
+    for kind in sorted(kinds - EXISTING):
+        export_kind(directory, world, kind)
+
+
+def export_kind(directory, world, kind):
     from mpx.scene import Scene, SceneObject
 
     from assets import export
     from civil_vehicles import vehicle
     from dressing_assets import civil, incident, rural
-    kinds = {row[0] for group in world["dressing"].values() for row in group["props"]}
-    base = {row[0] for row in world["props"]} | {b["asset"] for b in world["buildings"]}
-    world["assets"] = {name: asset for name, asset in world["assets"].items() if name in base | kinds}
+
     def export_merged(scene, name, filename):
         model = Scene()
         model.add(SceneObject(name, scene.merged_mesh()))
         export(model, directory / filename, patterns=False)
 
-    for kind in sorted(kinds - EXISTING):
-        if kind.startswith("vehicle__"):
-            mesh = vehicle(kind)
-        elif kind in {"fence_broken", "sign_bent", "bin_fallen", "spill_crate", "service_jack", "car_scraps"}:
-            mesh = incident(kind)
-        elif kind in {"forest_gate", "farm_gate", "guardrail", "forest_shelter", "privy",
-                      "feed_rack", "hay_stack", "trough", "timber_trailer", "wood_bridge",
-                      "trail_board", "trail_marker", "sawbench", "branch_pile", "culvert"}:
-            mesh = rural(kind)
-        else:
-            mesh = civil(kind)
-        filename = f"{kind}.glb"
-        export_merged(mesh, kind, filename)
-        world["assets"][kind] = {"filename": filename}
-        if kind.startswith("vehicle__"):
-            far = f"{kind}-far.glb"
-            export_merged(vehicle(kind, detailed=False), kind, far)
-            world["assets"][kind]["lod"] = far
+    if kind.startswith("vehicle__"):
+        mesh = vehicle(kind)
+    elif kind in {"fence_broken", "sign_bent", "bin_fallen", "spill_crate", "service_jack", "car_scraps"}:
+        mesh = incident(kind)
+    elif kind in {"forest_gate", "farm_gate", "guardrail", "forest_shelter", "privy",
+                  "feed_rack", "hay_stack", "trough", "timber_trailer", "wood_bridge",
+                  "trail_board", "trail_marker", "sawbench", "branch_pile", "culvert"}:
+        mesh = rural(kind)
+    else:
+        mesh = civil(kind)
+    filename = f"{kind}.glb"
+    export_merged(mesh, kind, filename)
+    world["assets"][kind] = {"filename": filename}
+    if kind.startswith("vehicle__"):
+        far = f"{kind}-far.glb"
+        export_merged(vehicle(kind, detailed=False), kind, far)
+        world["assets"][kind]["lod"] = far

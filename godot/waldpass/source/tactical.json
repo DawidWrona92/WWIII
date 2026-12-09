@@ -811,1152 +811,6 @@
       351.25,
       579.8,
       -14
-    ],
-    [
-      "stonewall",
-      107.1,
-      616.0,
-      -53.7
-    ],
-    [
-      "stonewall",
-      109.4,
-      613.0,
-      -53.7
-    ],
-    [
-      "concrete_kerb",
-      139.1,
-      574.5,
-      -56.1
-    ],
-    [
-      "concrete_kerb",
-      141.2,
-      571.3,
-      -56.1
-    ],
-    [
-      "logs",
-      168.2,
-      531.9,
-      -53.8
-    ],
-    [
-      "logs",
-      186.4,
-      478.8,
-      -43.8
-    ],
-    [
-      "logs",
-      239.9,
-      461.9,
-      -35.6
-    ],
-    [
-      "logs",
-      272.5,
-      416.5,
-      -29.9
-    ],
-    [
-      "logs",
-      328.1,
-      410.0,
-      -26.9
-    ],
-    [
-      "logs",
-      367.6,
-      370.6,
-      -20.0
-    ],
-    [
-      "logs",
-      423.8,
-      373.6,
-      -18.6
-    ],
-    [
-      "logs",
-      465.6,
-      336.1,
-      -20.3
-    ],
-    [
-      "stonewall",
-      125.0,
-      659.3,
-      0.0
-    ],
-    [
-      "stonewall",
-      128.8,
-      659.3,
-      0.0
-    ],
-    [
-      "concrete_kerb",
-      178.8,
-      643.0,
-      11.5
-    ],
-    [
-      "concrete_kerb",
-      182.5,
-      643.8,
-      11.5
-    ],
-    [
-      "stonewall",
-      221.9,
-      679.5,
-      22.6
-    ],
-    [
-      "stonewall",
-      225.4,
-      681.0,
-      22.6
-    ],
-    [
-      "concrete_kerb",
-      277.8,
-      680.0,
-      21.4
-    ],
-    [
-      "concrete_kerb",
-      281.3,
-      681.4,
-      21.4
-    ],
-    [
-      "stonewall",
-      320.8,
-      716.0,
-      14.2
-    ],
-    [
-      "stonewall",
-      324.4,
-      717.0,
-      14.2
-    ],
-    [
-      "concrete_kerb",
-      376.2,
-      708.0,
-      12.9
-    ],
-    [
-      "concrete_kerb",
-      379.9,
-      708.8,
-      12.9
-    ],
-    [
-      "stonewall",
-      423.1,
-      738.8,
-      9.2
-    ],
-    [
-      "stonewall",
-      426.9,
-      739.4,
-      9.2
-    ],
-    [
-      "concrete_kerb",
-      477.1,
-      724.0,
-      3.3
-    ],
-    [
-      "concrete_kerb",
-      480.8,
-      724.2,
-      3.3
-    ],
-    [
-      "stonewall",
-      529.4,
-      743.7,
-      -5.7
-    ],
-    [
-      "stonewall",
-      533.2,
-      743.3,
-      -5.7
-    ],
-    [
-      "concrete_kerb",
-      577.4,
-      714.3,
-      -12.4
-    ],
-    [
-      "concrete_kerb",
-      581.1,
-      713.5,
-      -12.4
-    ],
-    [
-      "stonewall",
-      632.8,
-      722.2,
-      -15.0
-    ],
-    [
-      "stonewall",
-      636.5,
-      721.2,
-      -15.0
-    ],
-    [
-      "concrete_kerb",
-      677.6,
-      688.5,
-      -15.1
-    ],
-    [
-      "concrete_kerb",
-      681.3,
-      687.5,
-      -15.1
-    ],
-    [
-      "stonewall",
-      733.3,
-      693.2,
-      -18.7
-    ],
-    [
-      "stonewall",
-      736.9,
-      692.0,
-      -18.7
-    ],
-    [
-      "concrete_kerb",
-      775.7,
-      656.2,
-      -19.1
-    ],
-    [
-      "concrete_kerb",
-      779.3,
-      655.0,
-      -19.1
-    ],
-    [
-      "stonewall",
-      831.1,
-      661.4,
-      -12.6
-    ],
-    [
-      "stonewall",
-      834.8,
-      660.6,
-      -12.6
-    ],
-    [
-      "concrete_kerb",
-      880.9,
-      639.3,
-      2.1
-    ],
-    [
-      "concrete_kerb",
-      884.7,
-      639.5,
-      2.1
-    ],
-    [
-      "stonewall",
-      932.5,
-      660.4,
-      0.0
-    ],
-    [
-      "stonewall",
-      936.3,
-      660.4,
-      0.0
-    ],
-    [
-      "logs",
-      106.5,
-      684.1,
-      50.5
-    ],
-    [
-      "stonewall",
-      127.5,
-      733.6,
-      53.8
-    ],
-    [
-      "stonewall",
-      129.7,
-      736.6,
-      53.8
-    ],
-    [
-      "logs",
-      171.1,
-      765.9,
-      53.1
-    ],
-    [
-      "logs",
-      191.1,
-      816.8,
-      48.2
-    ],
-    [
-      "logs",
-      239.8,
-      841.2,
-      40.3
-    ],
-    [
-      "logs",
-      271.4,
-      885.6,
-      34.0
-    ],
-    [
-      "logs",
-      324.2,
-      899.1,
-      29.6
-    ],
-    [
-      "logs",
-      362.7,
-      937.8,
-      25.2
-    ],
-    [
-      "logs",
-      417.0,
-      939.7,
-      13.4
-    ],
-    [
-      "stonewall",
-      466.0,
-      963.3,
-      3.8
-    ],
-    [
-      "stonewall",
-      469.8,
-      963.5,
-      3.8
-    ],
-    [
-      "logs",
-      516.4,
-      941.6,
-      -12.1
-    ],
-    [
-      "logs",
-      521.9,
-      361.9,
-      103.5
-    ],
-    [
-      "stonewall",
-      528.8,
-      415.7,
-      95.3
-    ],
-    [
-      "stonewall",
-      528.4,
-      419.5,
-      95.3
-    ],
-    [
-      "logs",
-      520.7,
-      469.8,
-      59.5
-    ],
-    [
-      "stonewall",
-      568.0,
-      497.0,
-      37.8
-    ],
-    [
-      "stonewall",
-      571.0,
-      499.3,
-      37.8
-    ],
-    [
-      "logs",
-      601.6,
-      539.6,
-      32.4
-    ],
-    [
-      "stonewall",
-      653.9,
-      554.8,
-      35.0
-    ],
-    [
-      "stonewall",
-      657.0,
-      557.0,
-      35.0
-    ],
-    [
-      "logs",
-      688.1,
-      597.2,
-      32.2
-    ],
-    [
-      "stonewall",
-      741.3,
-      609.1,
-      27.5
-    ],
-    [
-      "stonewall",
-      744.6,
-      610.8,
-      27.5
-    ],
-    [
-      "logs",
-      782.6,
-      644.7,
-      18.4
-    ],
-    [
-      "stonewall",
-      837.4,
-      638.2,
-      8.8
-    ],
-    [
-      "stonewall",
-      841.2,
-      638.8,
-      8.8
-    ],
-    [
-      "logs",
-      887.9,
-      659.7,
-      -2.4
-    ],
-    [
-      "stonewall",
-      939.6,
-      660.5,
-      0.0
-    ],
-    [
-      "stonewall",
-      943.4,
-      660.5,
-      0.0
-    ],
-    [
-      "logs",
-      1150.0,
-      660.9,
-      -8.1
-    ],
-    [
-      "stonewall",
-      1200.2,
-      634.6,
-      -54.2
-    ],
-    [
-      "stonewall",
-      1202.5,
-      631.6,
-      -54.2
-    ],
-    [
-      "logs",
-      1221.9,
-      586.0,
-      -64.0
-    ],
-    [
-      "logs",
-      1239.5,
-      535.5,
-      -48.0
-    ],
-    [
-      "logs",
-      1287.2,
-      509.0,
-      -45.2
-    ],
-    [
-      "logs",
-      1313.2,
-      461.0,
-      -42.4
-    ],
-    [
-      "logs",
-      1363.2,
-      439.1,
-      -40.5
-    ],
-    [
-      "stonewall",
-      1391.5,
-      392.6,
-      -42.4
-    ],
-    [
-      "stonewall",
-      1394.3,
-      390.0,
-      -42.4
-    ],
-    [
-      "logs",
-      1003.2,
-      692.6,
-      93.0
-    ],
-    [
-      "stonewall",
-      1021.9,
-      742.7,
-      76.3
-    ],
-    [
-      "stonewall",
-      1022.8,
-      746.4,
-      76.3
-    ],
-    [
-      "logs",
-      1024.6,
-      796.5,
-      67.1
-    ],
-    [
-      "stonewall",
-      1059.1,
-      839.0,
-      71.0
-    ],
-    [
-      "stonewall",
-      1060.3,
-      842.6,
-      71.0
-    ],
-    [
-      "logs",
-      1054.8,
-      893.4,
-      81.9
-    ],
-    [
-      "logs",
-      1075.3,
-      943.9,
-      89.2
-    ],
-    [
-      "logs",
-      1053.6,
-      993.0,
-      107.8
-    ],
-    [
-      "logs",
-      1045.1,
-      1046.2,
-      122.3
-    ],
-    [
-      "logs",
-      593.9,
-      970.6,
-      31.8
-    ],
-    [
-      "logs",
-      646.9,
-      983.7,
-      30.7
-    ],
-    [
-      "logs",
-      684.1,
-      1023.6,
-      27.6
-    ],
-    [
-      "logs",
-      737.9,
-      1032.9,
-      27.1
-    ],
-    [
-      "logs",
-      777.7,
-      1070.3,
-      23.7
-    ],
-    [
-      "logs",
-      832.0,
-      1073.1,
-      16.6
-    ],
-    [
-      "logs",
-      932.6,
-      1083.4,
-      -0.6
-    ],
-    [
-      "logs",
-      1046.2,
-      1090.6,
-      -12.4
-    ],
-    [
-      "logs",
-      1092.1,
-      1058.4,
-      -13.7
-    ],
-    [
-      "logs",
-      1147.9,
-      1065.1,
-      -17.2
-    ],
-    [
-      "logs",
-      1190.2,
-      1028.1,
-      -20.6
-    ],
-    [
-      "stonewall",
-      1246.2,
-      1029.0,
-      -21.2
-    ],
-    [
-      "stonewall",
-      1249.8,
-      1027.7,
-      -21.2
-    ],
-    [
-      "logs",
-      1287.7,
-      991.2,
-      -19.1
-    ],
-    [
-      "stonewall",
-      1343.3,
-      997.4,
-      -11.6
-    ],
-    [
-      "stonewall",
-      1347.0,
-      996.6,
-      -11.6
-    ],
-    [
-      "concrete_kerb",
-      1391.0,
-      968.4,
-      -8.2
-    ],
-    [
-      "concrete_kerb",
-      1394.8,
-      967.8,
-      -8.2
-    ],
-    [
-      "stonewall",
-      1445.9,
-      979.0,
-      -13.1
-    ],
-    [
-      "stonewall",
-      1449.6,
-      978.1,
-      -13.1
-    ],
-    [
-      "concrete_kerb",
-      1096.9,
-      638.4,
-      -0.7
-    ],
-    [
-      "concrete_kerb",
-      1100.7,
-      638.4,
-      -0.7
-    ],
-    [
-      "stonewall",
-      1149.2,
-      661.2,
-      -1.0
-    ],
-    [
-      "stonewall",
-      1153.0,
-      661.1,
-      -1.0
-    ],
-    [
-      "concrete_kerb",
-      1200.2,
-      660.1,
-      4.1
-    ],
-    [
-      "concrete_kerb",
-      1204.0,
-      660.3,
-      4.1
-    ],
-    [
-      "stonewall",
-      1250.5,
-      636.3,
-      -12.0
-    ],
-    [
-      "stonewall",
-      1254.2,
-      635.5,
-      -12.0
-    ],
-    [
-      "concrete_kerb",
-      1306.0,
-      639.4,
-      -23.8
-    ],
-    [
-      "concrete_kerb",
-      1309.5,
-      637.8,
-      -23.8
-    ],
-    [
-      "stonewall",
-      1345.0,
-      598.8,
-      -23.0
-    ],
-    [
-      "stonewall",
-      1348.5,
-      597.3,
-      -23.0
-    ],
-    [
-      "concrete_kerb",
-      1400.8,
-      601.0,
-      -15.0
-    ],
-    [
-      "concrete_kerb",
-      1404.4,
-      600.1,
-      -15.0
-    ],
-    [
-      "stonewall",
-      1449.4,
-      573.5,
-      -0.2
-    ],
-    [
-      "stonewall",
-      1453.2,
-      573.5,
-      -0.2
-    ],
-    [
-      "concrete_kerb",
-      1500.2,
-      597.3,
-      6.1
-    ],
-    [
-      "concrete_kerb",
-      1504.0,
-      597.7,
-      6.1
-    ],
-    [
-      "stonewall",
-      1554.5,
-      583.7,
-      9.3
-    ],
-    [
-      "stonewall",
-      1558.3,
-      584.4,
-      9.3
-    ],
-    [
-      "concrete_kerb",
-      1602.0,
-      613.7,
-      10.7
-    ],
-    [
-      "concrete_kerb",
-      1605.8,
-      614.4,
-      10.7
-    ],
-    [
-      "stonewall",
-      1657.3,
-      602.7,
-      11.9
-    ],
-    [
-      "stonewall",
-      1661.0,
-      603.5,
-      11.9
-    ],
-    [
-      "concrete_kerb",
-      1701.5,
-      637.6,
-      19.0
-    ],
-    [
-      "concrete_kerb",
-      1705.1,
-      638.8,
-      19.0
-    ],
-    [
-      "stonewall",
-      1756.8,
-      630.9,
-      9.8
-    ],
-    [
-      "stonewall",
-      1760.6,
-      631.5,
-      9.8
-    ],
-    [
-      "concrete_kerb",
-      1806.2,
-      656.7,
-      3.3
-    ],
-    [
-      "concrete_kerb",
-      1810.0,
-      656.9,
-      3.3
-    ],
-    [
-      "stonewall",
-      1858.4,
-      658.8,
-      1.7
-    ],
-    [
-      "stonewall",
-      1862.2,
-      658.9,
-      1.7
-    ],
-    [
-      "stonewall",
-      1502.1,
-      358.9,
-      11.0
-    ],
-    [
-      "stonewall",
-      1505.9,
-      359.7,
-      11.0
-    ],
-    [
-      "concrete_kerb",
-      1557.7,
-      350.3,
-      15.9
-    ],
-    [
-      "concrete_kerb",
-      1561.3,
-      351.3,
-      15.9
-    ],
-    [
-      "logs",
-      1598.4,
-      388.4,
-      27.7
-    ],
-    [
-      "logs",
-      1653.7,
-      396.9,
-      33.6
-    ],
-    [
-      "logs",
-      1684.1,
-      444.1,
-      36.5
-    ],
-    [
-      "logs",
-      1738.1,
-      459.1,
-      38.0
-    ],
-    [
-      "logs",
-      1763.9,
-      508.8,
-      43.3
-    ],
-    [
-      "concrete_kerb",
-      1815.3,
-      530.5,
-      45.4
-    ],
-    [
-      "concrete_kerb",
-      1818.0,
-      533.2,
-      45.4
-    ],
-    [
-      "stonewall",
-      1837.4,
-      581.9,
-      44.8
-    ],
-    [
-      "stonewall",
-      1840.1,
-      584.6,
-      44.8
-    ],
-    [
-      "concrete_kerb",
-      1891.3,
-      598.9,
-      36.7
-    ],
-    [
-      "concrete_kerb",
-      1894.3,
-      601.2,
-      36.7
-    ],
-    [
-      "stonewall",
-      1464.9,
-      1007.9,
-      70.7
-    ],
-    [
-      "stonewall",
-      1466.1,
-      1011.5,
-      70.7
-    ],
-    [
-      "concrete_kerb",
-      1524.7,
-      1018.2,
-      -16.1
-    ],
-    [
-      "concrete_kerb",
-      1528.4,
-      1017.2,
-      -16.1
-    ],
-    [
-      "stonewall",
-      1575.1,
-      994.6,
-      -37.3
-    ],
-    [
-      "stonewall",
-      1578.1,
-      992.3,
-      -37.3
-    ],
-    [
-      "concrete_kerb",
-      1599.3,
-      943.6,
-      -45.6
-    ],
-    [
-      "concrete_kerb",
-      1602.0,
-      940.9,
-      -45.6
-    ],
-    [
-      "stonewall",
-      1651.3,
-      923.4,
-      -39.7
-    ],
-    [
-      "stonewall",
-      1654.3,
-      921.0,
-      -39.7
-    ],
-    [
-      "concrete_kerb",
-      1679.7,
-      875.2,
-      -36.3
-    ],
-    [
-      "concrete_kerb",
-      1682.8,
-      873.0,
-      -36.3
-    ],
-    [
-      "stonewall",
-      1734.1,
-      861.5,
-      -36.3
-    ],
-    [
-      "stonewall",
-      1737.2,
-      859.2,
-      -36.3
-    ],
-    [
-      "concrete_kerb",
-      1762.9,
-      813.3,
-      -38.0
-    ],
-    [
-      "concrete_kerb",
-      1765.9,
-      811.0,
-      -38.0
-    ],
-    [
-      "stonewall",
-      1817.0,
-      798.1,
-      -38.1
-    ],
-    [
-      "stonewall",
-      1820.0,
-      795.8,
-      -38.1
-    ],
-    [
-      "concrete_kerb",
-      1842.4,
-      748.3,
-      -44.5
-    ],
-    [
-      "concrete_kerb",
-      1845.1,
-      745.7,
-      -44.5
-    ],
-    [
-      "stonewall",
-      1891.5,
-      722.7,
-      -51.2
-    ],
-    [
-      "stonewall",
-      1893.9,
-      719.7,
-      -51.2
-    ],
-    [
-      "logs",
-      1168.0,
-      660.5,
-      4.0
-    ],
-    [
-      "logs",
-      1173.5,
-      660.2,
-      2.0
-    ],
-    [
-      "concrete_kerb",
-      1180.0,
-      659.5,
-      -6.0
-    ],
-    [
-      "concrete_kerb",
-      1184.0,
-      659.0,
-      -6.0
-    ],
-    [
-      "logs",
-      936.0,
-      1084.0,
-      18.0
     ]
   ],
   "views": [
@@ -2032,5 +886,1221 @@
       1510.0,
       889.0
     ]
+  ],
+  "chains": [
+    {
+      "name": "Szosa zachodnia do wsi",
+      "route": [
+        "US:HOME",
+        "wp-pass-village"
+      ],
+      "from_m": 90,
+      "to_m": -80,
+      "every": 32,
+      "offset": 6.8,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa wschodnia do wsi",
+      "route": [
+        "VDV:HOME",
+        "wp-pass-village"
+      ],
+      "from_m": 90,
+      "to_m": -80,
+      "every": 32,
+      "offset": 6.8,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do lądowiska zachodniego",
+      "route": [
+        "US:HOME",
+        "wp-west-lz"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 6.8,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do przełęczy wschodniej",
+      "route": [
+        "VDV:HOME",
+        "wp-east-staging"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 6.8,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do składu od wschodu",
+      "route": [
+        "VDV:HOME",
+        "wp-east-depot"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 6.8,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szosa do składu od lasu",
+      "route": [
+        "wp-south-forest",
+        "wp-east-depot"
+      ],
+      "from_m": 40,
+      "to_m": -45,
+      "every": 32,
+      "offset": 6.8,
+      "pattern": [
+        [
+          "stonewall",
+          3
+        ],
+        [
+          "concrete_kerb",
+          2
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "shrubs",
+          16
+        ],
+        [
+          "logs",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga do zachodniego rejonu wyjściowego",
+      "route": [
+        "US:HOME",
+        "wp-west-staging"
+      ],
+      "from_m": 90,
+      "to_m": -45,
+      "every": 32,
+      "offset": 5.4,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z lądowiska do wsi",
+      "route": [
+        "wp-west-lz",
+        "wp-pass-village"
+      ],
+      "from_m": 45,
+      "to_m": -80,
+      "every": 32,
+      "offset": 5.4,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z przełęczy do wsi",
+      "route": [
+        "wp-east-staging",
+        "wp-pass-village"
+      ],
+      "from_m": 45,
+      "to_m": -80,
+      "every": 32,
+      "offset": 5.4,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z lasu do wsi",
+      "route": [
+        "wp-south-forest",
+        "wp-pass-village"
+      ],
+      "from_m": 40,
+      "to_m": -80,
+      "every": 32,
+      "offset": 5.4,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga leśna zachodnia",
+      "route": [
+        "wp-west-staging",
+        "wp-south-forest"
+      ],
+      "from_m": 45,
+      "to_m": -40,
+      "every": 32,
+      "offset": 5.4,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga do placu drewna",
+      "route": [
+        "wp-south-forest",
+        "wp-holzplatz"
+      ],
+      "from_m": 40,
+      "to_m": -20,
+      "every": 32,
+      "offset": 5.4,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Droga z placu drewna do składu",
+      "route": [
+        "wp-holzplatz",
+        "wp-east-depot"
+      ],
+      "from_m": 20,
+      "to_m": -45,
+      "every": 32,
+      "offset": 5.4,
+      "pattern": [
+        [
+          "logs",
+          1
+        ],
+        [
+          "woodpile",
+          2
+        ],
+        [
+          "fence",
+          3
+        ],
+        [
+          "shrubs",
+          18
+        ],
+        [
+          "logs",
+          2
+        ],
+        [
+          "stonewall",
+          2
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szlak z grani do wsi",
+      "route": [
+        "wp-north-ridge",
+        "wp-pass-village"
+      ],
+      "from_m": 60,
+      "to_m": -80,
+      "every": 30,
+      "offset": 3.6,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szlak z grani na przełęcz",
+      "route": [
+        "wp-north-ridge",
+        "wp-east-staging"
+      ],
+      "from_m": 60,
+      "to_m": -60,
+      "every": 30,
+      "offset": 3.6,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Szlak z lądowiska na grań",
+      "route": [
+        "wp-west-lz",
+        "wp-north-ridge"
+      ],
+      "from_m": 45,
+      "to_m": -60,
+      "every": 30,
+      "offset": 3.6,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Ścieżka Riedweg",
+      "route": [
+        "wp-west-lz",
+        "wp-riedweg-edge"
+      ],
+      "from_m": 45,
+      "to_m": -10,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Miedza od Riedweg do sadu",
+      "route": [
+        "wp-riedweg-edge",
+        "wp-oberhof-orchard"
+      ],
+      "from_m": 10,
+      "to_m": -10,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Miedza do żywopłotu Sattel",
+      "route": [
+        "wp-pass-village",
+        "wp-sattel-hedge"
+      ],
+      "from_m": 70,
+      "to_m": -10,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    },
+    {
+      "name": "Miedza od Sattel do bazy",
+      "route": [
+        "wp-sattel-hedge",
+        "VDV:HOME"
+      ],
+      "from_m": 10,
+      "to_m": -45,
+      "every": 30,
+      "offset": 3.2,
+      "pattern": [
+        [
+          "stonewall",
+          2
+        ],
+        [
+          "fallenwood",
+          1
+        ],
+        [
+          "logs",
+          1
+        ],
+        [
+          "stonewall",
+          1
+        ]
+      ],
+      "sides": [
+        1,
+        -1
+      ],
+      "hedge_behind": true
+    }
+  ],
+  "yards": [
+    {
+      "name": "Riedhof",
+      "center": [
+        525,
+        790
+      ],
+      "radius": 45,
+      "margin": 7,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          4
+        ],
+        [
+          "pallets",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Sattelhof",
+      "center": [
+        1622,
+        680
+      ],
+      "radius": 45,
+      "margin": 7,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          4
+        ],
+        [
+          "pallets",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Skład wschodni",
+      "center": [
+        1495,
+        950
+      ],
+      "radius": 60,
+      "margin": 9,
+      "kind": "stonewall",
+      "stores": [
+        [
+          "pallets",
+          6
+        ],
+        [
+          "woodpile",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Gospodarstwo leśne",
+      "center": [
+        895,
+        1085
+      ],
+      "radius": 40,
+      "margin": 7,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Leśniczówka zachodnia",
+      "center": [
+        563,
+        441
+      ],
+      "radius": 20,
+      "margin": 6,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Leśniczówka wschodnia",
+      "center": [
+        1433,
+        383
+      ],
+      "radius": 20,
+      "margin": 6,
+      "kind": "fence",
+      "stores": [
+        [
+          "woodpile",
+          2
+        ]
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Porzucona kolumna ewakuacyjna przy zachodnim wjeździe do wsi",
+      "route": [
+        "US:HOME",
+        "wp-pass-village"
+      ],
+      "at_m": -260,
+      "road": 0.2,
+      "surfaces": false,
+      "items": [
+        [
+          "vehicle__w123__evacuation",
+          0,
+          4.6,
+          0
+        ],
+        [
+          "vehicle__golf2",
+          9,
+          4.8,
+          4
+        ],
+        [
+          "vehicle__t3",
+          19,
+          4.9,
+          -3
+        ],
+        [
+          "vehicle__postbus__open",
+          33,
+          5.4,
+          0
+        ],
+        [
+          "vehicle__golf1__ditch",
+          48,
+          8.5,
+          28
+        ],
+        [
+          "vehicle__golf2__beige",
+          -11,
+          -4.8,
+          180
+        ],
+        [
+          "luggage",
+          2,
+          7.6,
+          40
+        ],
+        [
+          "luggage",
+          21,
+          7.8,
+          -20
+        ],
+        [
+          "spill_crate",
+          12,
+          7.4,
+          15
+        ],
+        [
+          "spill_crate",
+          36,
+          8.8,
+          -30
+        ],
+        [
+          "fence_broken",
+          50,
+          11.5,
+          10
+        ],
+        [
+          "bike_fallen",
+          26,
+          8.2,
+          60
+        ]
+      ]
+    },
+    {
+      "name": "Zapora z kłód na południowym wjeździe",
+      "route": [
+        "wp-pass-village",
+        "wp-south-forest"
+      ],
+      "at_m": 150,
+      "road": 0.3,
+      "surfaces": false,
+      "items": [
+        [
+          "logs",
+          0,
+          4.9,
+          90
+        ],
+        [
+          "logs",
+          2.7,
+          4.9,
+          90
+        ],
+        [
+          "logs",
+          8,
+          -4.9,
+          90
+        ],
+        [
+          "logs",
+          10.7,
+          -4.9,
+          90
+        ],
+        [
+          "fallenwood",
+          4,
+          7.6,
+          80
+        ],
+        [
+          "fallenwood",
+          14,
+          -7.4,
+          100
+        ],
+        [
+          "branch_pile",
+          -5,
+          6.6,
+          0
+        ],
+        [
+          "branch_pile",
+          19,
+          -6.4,
+          0
+        ],
+        [
+          "branch_pile",
+          23,
+          6.8,
+          10
+        ],
+        [
+          "timber_trailer",
+          -14,
+          -6.2,
+          0
+        ],
+        [
+          "roadworks",
+          -3,
+          -3.5,
+          0
+        ],
+        [
+          "roadworks",
+          13,
+          3.5,
+          0
+        ],
+        [
+          "road_warning",
+          -24,
+          3.8,
+          0
+        ],
+        [
+          "road_warning",
+          30,
+          -3.8,
+          180
+        ],
+        [
+          "logs",
+          -9,
+          9.8,
+          10
+        ]
+      ]
+    },
+    {
+      "name": "Opuszczony punkt przeładunkowy przed składem",
+      "route": [
+        "wp-south-forest",
+        "wp-east-depot"
+      ],
+      "at_m": -70,
+      "road": 0.4,
+      "surfaces": false,
+      "items": [
+        [
+          "vehicle__t3__service",
+          0,
+          6.2,
+          0
+        ],
+        [
+          "timber_trailer",
+          11,
+          6.4,
+          0
+        ],
+        [
+          "pallets",
+          -6,
+          7.4,
+          90
+        ],
+        [
+          "pallets",
+          -8,
+          8.4,
+          80
+        ],
+        [
+          "pallets",
+          -6,
+          9.6,
+          95
+        ],
+        [
+          "barrels",
+          4,
+          10.6,
+          0
+        ],
+        [
+          "barrels",
+          6,
+          10.8,
+          20
+        ],
+        [
+          "spill_crate",
+          -3,
+          10.4,
+          10
+        ],
+        [
+          "logs",
+          17,
+          10.5,
+          0
+        ],
+        [
+          "logs",
+          17,
+          -7.5,
+          0
+        ],
+        [
+          "woodpile",
+          -12,
+          -6.2,
+          0
+        ],
+        [
+          "pallets",
+          -15,
+          -6.6,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Postbus na przystanku pod Sattelhofem",
+      "route": [
+        "wp-pass-village",
+        "VDV:HOME"
+      ],
+      "at_m": -330,
+      "road": 0.2,
+      "surfaces": false,
+      "items": [
+        [
+          "vehicle__postbus__open",
+          0,
+          5.0,
+          0
+        ],
+        [
+          "luggage",
+          -3,
+          7.6,
+          30
+        ],
+        [
+          "bike_fallen",
+          6,
+          8.0,
+          70
+        ],
+        [
+          "bin_fallen",
+          -8,
+          7.2,
+          0
+        ],
+        [
+          "vehicle__golf2__burnt",
+          18,
+          -7.5,
+          -25
+        ],
+        [
+          "spill_crate",
+          20,
+          -10.0,
+          0
+        ]
+      ]
+    }
   ]
 }
