@@ -280,6 +280,7 @@ Rachunek strzału przebudowany. Wzór siedzi w jednym czystym module `simulation
   - Strefy widoczności zostają pod V.
 - **Kuźnia Animacji:**
   - Nowy przepis `modern-pixel/recipes/motion/postures/prone_shoot.json` (seria 3 strzałów w leżeniu). Pasuje na szwach do `crouch_to_prone` i `prone_to_stand` i przechodzi bramkę na dwóch sylwetkach (test `test_motion_postures.py`).
+  - Wypiek 36 modeli: `prone_shoot` przyjęty w 30. Odrzucony w us_dragon, us_tow, vdv_fagot i vdv_mortar: wyrzutnia przebija tułów, tak samo we wszystkich klipach z klękiem, więc to stary błąd. Odrzucony też w vdv_cmd i vdv_mg: prawe ramię wchodzi w tułów o 1,5–2,7 cm (limit 1,5 cm). Te modele strzelają na leżąco w pozie `crouch_to_prone`, a strzał widać po błysku.
   - Wypiek `bake_infantry_animations.py` dodaje klip do wszystkich modeli piechoty.
 - **Powtórka:** hash dla ziarna 1985 (conquer) to teraz `8b9a1f73…`, Godot równy Lab; mecz kończy się szybciej (241 klatek zamiast 421).
 - **Bilans (10 ziaren):**
