@@ -524,6 +524,34 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 	elif pressure >= 10:
 		combat += " · pod ostrzałem %d" % pressure
 	text.add_child(_label(combat, 14, Color("#ff8a6a") if unit.get("pinned", false) else (Color("#f0c070") if pressure >= 30 else DIM)))
+	var tug := _tug_line(view.observe, unit)
+	if not tug.is_empty():
+		text.add_child(_label(tug, 14, Color("#9fd0ff")))
+
+
+## I5b: the tug of war where the unit stands: a sector being taken, or a crate being loaded.
+func _tug_line(obs: Dictionary, shown: Dictionary) -> String:
+	var unit: Dictionary = {}
+	for own: Dictionary in obs.get("ownUnits", []):
+		if own.id == shown.get("id"):
+			unit = own
+	if unit.is_empty() or unit.get("phase") != "stationary" or unit.get("site") == null:
+		return ""
+	if session.mode == "conquer" and unit.get("profile", {}).get("canCapture", false):
+		for sector: Dictionary in obs.conquer.sectors:
+			if sector.site == unit.site and sector.owner != session.side:
+				return "zajmowanie sektora %d%%%s" % [_our_pct(sector), " · spór" if sector.get("contested", false) else ""]
+	elif session.mode == "extraction" and unit.get("profile", {}).get("canExtract", false):
+		for objective: Dictionary in obs.extraction.objectives:
+			if objective.site == unit.site and objective.get("status") == "on_ground":
+				return "załadunek celu %d%%" % _our_pct(objective)
+	return ""
+## How far a sector's or crate's tug-of-war bar is on our side (simulation: +100 US .. -100 VDV), 0..100.
+func _our_pct(item: Dictionary) -> int:
+	var p := int(item.get("progress", 0))
+	return clampi(p if session.side == "US" else -p, 0, 100)
+
+
 ## What the selected unit can do where it stands (the simulation still decides if it is legal).
 func _actions(obs: Dictionary, unit: Dictionary) -> Array:
 	var out: Array = []
@@ -534,13 +562,16 @@ func _actions(obs: Dictionary, unit: Dictionary) -> Array:
 	if session.mode == "conquer":
 		for sector: Dictionary in obs.conquer.sectors:
 			if sector.site == unit.site and sector.owner != session.side:
-				out.append({"caption": "Zajmij sektor", "type": "capture", "unitId": unit.id, "sectorId": sector.id})
+				# I5b: squads standing in the sector pull its bar over time (more men pull faster).
+				out.append({"caption": "Zajmowanie sektora %d%%" % _our_pct(sector), "type": "capture", "unitId": unit.id, "sectorId": sector.id})
 	else:
 		for objective: Dictionary in obs.extraction.objectives:
 			if objective.get("carrier") == unit.id:
 				out.append({"caption": "Dostarcz cel", "type": "extract_deliver", "carrierId": unit.id, "objectiveId": objective.id})
 			elif objective.site == unit.site and objective.get("carrier") == null:
-				out.append({"caption": "Podejmij cel", "type": "extract_pickup", "carrierId": unit.id, "objectiveId": objective.id})
+				var loaded := _our_pct(objective)
+				var caption := "Podejmij cel" if loaded >= 100 else "Załadunek celu %d%%" % loaded
+				out.append({"caption": caption, "type": "extract_pickup", "carrierId": unit.id, "objectiveId": objective.id})
 	for other: Dictionary in obs.ownUnits:
 		if other.id != unit.id and other.site == unit.site and other.phase == "stationary" \
 				and unit.kind in ["infantry", "team"] and other.kind in ["vehicle", "air"]:

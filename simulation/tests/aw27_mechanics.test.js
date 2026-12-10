@@ -161,8 +161,15 @@ test('AW-27.5: Conquer sector capture + VP tick and Extraction pickup + deliver 
     const cur = cEng.observe('US').ownUnits.find(u => u.id === inf.id);
     if (cur.phase === 'stationary' && cur.site === 'wp-west-lz') break;
   }
+  // I5b: capturing is a tug of war: the squad's men pull the sector's bar over time; it is owned at the end.
   const [capRes] = cEng.submitOrders('US', [{ type: 'capture', unitId: inf.id, sectorId: 'sec:wp_west_lz' }]);
   assert.equal(capRes.ok, true);
+  assert.equal(capRes.pulling, true);
+  const sec = () => cEng.observe('US').conquer.sectors.find(x => x.id === 'sec:wp_west_lz');
+  assert.notEqual(sec().owner, 'US', 'a sector is not taken at once');
+  for (let i = 0; i < 40 && sec().owner !== 'US'; i++) cEng.step();
+  assert.equal(sec().owner, 'US');
+  assert.equal(sec().progress, 100);
   for (let i = 0; i < 5; i++) cEng.step();
   assert.ok(cEng.observe('US').conquer.score.US > 0, 'Capturing a Conquer sector must generate VP ticks');
 
@@ -177,6 +184,13 @@ test('AW-27.5: Conquer sector capture + VP tick and Extraction pickup + deliver 
     const cur = eEng.observe('US').ownUnits.find(u => u.id === truck.id);
     if (cur.phase === 'stationary' && cur.site === obj.site) break;
   }
+  // I5b: the crew loads the crate over time; the pickup is refused until the bar is full.
+  const [early] = eEng.submitOrders('US', [{ type: 'extract_pickup', carrierId: truck.id, objectiveId: obj.id }]);
+  assert.equal(early.ok, false);
+  assert.equal(early.reason, 'LOADING');
+  const bar = () => eEng.observe('US').extraction.objectives.find(o => o.id === obj.id).progress;
+  for (let i = 0; i < 40 && bar() < 100; i++) eEng.step();
+  assert.equal(bar(), 100);
   const [pkRes] = eEng.submitOrders('US', [{ type: 'extract_pickup', carrierId: truck.id, objectiveId: obj.id }]);
   assert.equal(pkRes.ok, true);
   eEng.submitOrders('US', [{ type: 'move', unitId: truck.id, targetSite: eisenbruck.spawns.US.dropZone }]);

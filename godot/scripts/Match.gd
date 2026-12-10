@@ -241,6 +241,34 @@ func _ready() -> void:
 				map._update_camera()
 				print("I5DEMO %s halted=%s posture=%s cover=%s suppression=%s" % [hunter, units[hunter].data.get("halted"), units[hunter].data.get("posture"), units[hunter].data.get("coverPct"), units[hunter].data.get("suppression")])
 				await get_tree().create_timer(float(_argument(args, "--wait", "2.0"))).timeout
+	if args.has("--tug-demo") and session.kind == "single":
+		# Review (I5b): a squad standing in a sector pulls its bar over time; stop half way and show the panel.
+		var site := _argument(args, "--tug-demo", "wp-west-lz")
+		var pullers: Array = units.keys().filter(func(id): return units[id].data.side == session.side and units[id].data.type.ends_with("_rifle") and units[id].data.phase == "stationary")
+		if not pullers.is_empty():
+			var puller: String = pullers[0]
+			_order({"type": "move", "unitId": puller, "targetSite": site}, true)
+			var stop_at := int(_argument(args, "--tug-pct", "50"))
+			for i in 400:
+				_place_units(1.0)
+				_advance(1)
+				var sector: Dictionary = {}
+				for s: Dictionary in view.observe.conquer.sectors:
+					if s.site == site:
+						sector = s
+				var pct := int(sector.get("progress", 0)) * (1 if session.side == "US" else -1)
+				if not units.has(puller) or finished or pct >= stop_at:
+					print("TUGDEMO %s at %s progress %d owner %s second %d" % [puller, site, pct, sector.get("owner"), int(view.frame.second)])
+					break
+			for i in 2:
+				_place_units(1.0)
+			if units.has(puller):
+				_select([puller])
+				map.focus = _ground(float(units[puller].data.x), float(units[puller].data.y), 0.0)
+				map.distance = float(_argument(args, "--distance", "60"))
+				map.pitch = float(_argument(args, "--pitch", "0.85"))
+				map._update_camera()
+				await get_tree().create_timer(float(_argument(args, "--wait", "2.0"))).timeout
 	if args.has("--ring-view"):
 		map.distance = float(_argument(args, "--ring-view", "1300"))
 		map.pitch = 1.0

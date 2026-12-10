@@ -294,3 +294,77 @@ Rachunek strzału przebudowany. Wzór siedzi w jednym czystym module `simulation
   - Pierwsza wersja z ogniem piechoty w ruchu na pełny zasięg dawała w Extraction 2 : 8. Piechota marnowała amunicję w marszu, stąd domyślne „staje do strzału” i strzał w marszu tylko z bliska.
 - **Strzał w marszu:** nie ma klipu `walk_shoot`. Strzelających w ruchu widać po błyskach. Klip do dopisania w Kuźni.
 
+
+## I5b — balans US/VDV, przeciąganie liny, zaopatrzenie
+
+Pomiar: Waldpass, pomost (AI ze stałymi ustawieniami), 50 ziaren × zamiana stron = 100 meczów na tryb.
+
+### Przyczyny jednostronnego balansu (Conquer US 33 : VDV 7)
+
+1. **Wybór broni:** drużyna zawsze brała broń o największej sile (M203/RPG, amunicja X). Po zużyciu granatów nie strzelała wcale, choć miała amunicję A.
+2. **Brak zaopatrzenia w polu:** amunicji A wystarczało na 8 salw (80 s). Rozkaz `resupply_home` zaczynał zadanie, którego nic nie kończyło. Ciężarówki stawały też bez paliwa.
+3. **Puste drużyny:** jednostki z 0 ludzi były „aktywne” i w nieskończoność blokowały sektory.
+4. **Spór o sektor:** sektor blokowała każda jednostka (ciężarówki, medycy), więc przez 70–80% czasu był w sporze. Mecz rozstrzygał wyścig o pierwsze przejęcia, który US wygrywał śmigłowcem UH-60 w 45 s.
+5. **AI:**
+   - BMD wiozło drużynę dowodzenia, która nie zajmuje sektorów.
+   - Jednostki, które nie zajmują sektorów, szły do wioski.
+   - VDV kupowało bezużyteczne UAZ i drugi zespół przeciwlotniczy.
+   - Profil VDV odwoływał się do Mi-24, którego nie ma w puli.
+6. **KM:** zespoły KM nigdy nie strzelały, bo postój do strzału trwał krócej niż 10 s rozkładania.
+7. **Długość meczu:** przy 300 VP mecz trwał ~12 min. Wahadło śmigłowców US dawało około +18 pp. Przy dłuższym meczu przewaga znika.
+
+**Czy US jest za mocne?** Lekko:
+- US startuje z 34 ludźmi, VDV z 24.
+- UH-60 szybko przewozi drużyny.
+
+Koszt za żołnierza jest równy. Po poprawkach i przy celu 600 VP strony są wyrównane.
+
+### Zmiany
+
+- **Silnik:**
+  - Broń wybierana po spodziewanym efekcie i dostępnej amunicji.
+  - Paczki salw: jedna amunicja A to 3 salwy `engage` albo 2 salwy `support_fire`.
+  - Dyscyplina ognia: strzał przy szansie ≥ 8%, pod ostrzałem ≥ 5%.
+  - Postój do strzału trwa co najmniej czas rozkładania.
+  - Drużyna bez ludzi jest stracona (`loss`).
+  - Sektor blokuje tylko jednostka bojowa.
+- **Przeciąganie liny (jak w Company of Heroes):**
+  - **Sektor:** pasek od −100 (VDV) do +100 (US). Ciągną ludzie drużyn zdolnych do zajmowania, 0,5/s na żołnierza (maks. 8/s), wynik to różnica stron. Wróg najpierw neutralizuje sektor (nowe zdarzenie `neutralize` w `ConquerDomain`), potem go przejmuje. Rozkaz `capture` tylko sprawdza warunki: drużyna stojąca w sektorze ciągnie sama.
+  - **Skrzynia:** ładuje ją załoga wozu ewakuacyjnego (2/s na człowieka, maks. 10/s). Wrogie jednostki bojowe przy skrzyni wstrzymują załadunek. `extract_pickup` przechodzi dopiero przy pełnym pasku (inaczej odmowa `LOADING`).
+  - `observe` podaje `progress` sektorów i skrzyń.
+- **Zaopatrzenie polowe:**
+  - Nowe rozkazy `supply_load` (z własnego składu) i `supply_unload` (do jednostki obok, także do siebie: paliwo).
+  - Domyka je nowy krok `#stepLogistics`.
+  - AI wozi ciężarówkami amunicję i paliwo do jednostek, którym brakuje.
+- **AI:**
+  - **Zasadzki:** w ukryciu (≥ 30) ogień tylko w odpowiedzi, a wróg bliżej niż 230 m zwalnia ogień.
+  - **Dym:** pod presją przy spornym sektorze.
+  - **Polowanie:** zatrzymane wznawia się, gdy wróg zniknie. Po 30 s przechodzi w szturm marszem.
+  - **Lądowiska:** tylko zimne, a w Extraction najbliższe środkowej skrzyni.
+  - **Eskorta:** idzie do środkowych skrzyń.
+  - **Jednostki bez zdolności zajmowania** nie idą do pustych sektorów.
+  - **Rozkazy taktyczne** mieszczą się w limicie kompetencji (1/3 limitu, nowicjusz nie robi mikro).
+- **Konfiguracja:** cel Conquer 600 / 900 / 1200 VP (kompania / wzmocniona / batalion).
+- **HUD:**
+  - Panel jednostki pokazuje „zajmowanie sektora N%” albo „załadunek celu N%”.
+  - Przycisk akcji pokazuje postęp.
+  - Demo: `--tug-demo <miejsce> --tug-pct N`.
+
+![Przeciąganie liny na sektorze](img/i5b/tug_sektor.png)
+
+### Wyniki (100 meczów na tryb)
+
+| Tryb | Przed | Po |
+|---|---|---|
+| Conquer | US 33 : VDV 7 (40 meczów) | US 45 : VDV 55, strony: zachód 50 / wschód 50 |
+| Extraction | US 44 : VDV 56 | US 42 : VDV 42 : 16 remisów |
+
+**Otwarty problem w Extraction: przewaga strony zachodniej (82 : 2).**
+- Wynik rozstrzyga skrzynia w wiosce. Ciężarówki obu stron docierają tam równocześnie (305 s), więc wygrywa ten, czyja piechota dojdzie pierwsza.
+- Piechota z zachodu (sad Oberhof 149 m od wioski) dochodzi średnio 25 s wcześniej niż ze wschodu (żywopłot Sattel 265 m).
+- Bez walki czasy przejścia są równe (245 s / 240 s), więc o różnicy decyduje teren podejścia.
+- Do poprawy w generatorze mapy: wyrównać podejścia do wioski albo przesunąć skrzynię.
+
+**Powtórka:** hash dla ziarna 1985 (conquer) to teraz `233c78bb…` (269 klatek), Godot równy Lab.
+
+Próba wycofywania ciężarówek przy wrogu przechyliła wynik na VDV (11 : 61), więc ją cofnięto.
