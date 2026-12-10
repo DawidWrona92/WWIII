@@ -47,7 +47,7 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 | **I1. Jeden projekt** ✅ | Waldpass i assety w jednym projekcie Godota 4.6. Drużyny i pojazdy ładowane po `res://` na mapie. Menu główne z trybami gry i poligonem. | Scena Waldpass z każdą z 23 drużyn i 27 pojazdów postawionych na terenie; audyt osadzenia (szczelina pod stopami i kołami). |
 | **I2. Pomost symulacji** ✅ | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. Gra pojedyncza (rozkazy ruchu do miejsc) i AI kontra AI działają na znacznikach miejsc. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
 | **I3. Obraz z symulacji** | Jednostki z `observe` jako prawdziwe drużyny i pojazdy. Ruch między krokami po osi wypieczonej drogi (`world.routes[].points`), nie po prostej. Wysokość z terenu. | Każda jednostka z obserwacji ma model; odchyłka od osi trasy poniżej szerokości jezdni; brak zawieszonych modeli. |
-| **I4. Stany i animacje** | Faza symulacji przechodzi w klip: `moving` → `walk` albo `run`, `stationary` → `idle`, strzał (`fireEvents`) → `crouch_shoot` ze smugą, rana → `hit_react`, śmierć żołnierza → `death`. Pojazdy dostają ruch kół i wieży z ich klipów; usterka i zniszczenie są widoczne. | Zapis meczu: każde zdarzenie symulacji ma swój klip u właściwego żołnierza; liczba poległych w scenie równa liczbie w `PersonnelDomain`. |
+| **I4. Stany i animacje** ✅ | Faza symulacji przechodzi w klip: `moving` → `walk` albo `run`, `stationary` → `idle`, strzał (`fireEvents`) → `crouch_shoot` ze smugą, rana → `hit_react`, śmierć żołnierza → `death`. Pojazdy dostają ruch kół i wieży z ich klipów; usterka i zniszczenie są widoczne. | Zapis meczu: każde zdarzenie symulacji ma swój klip u właściwego żołnierza; liczba poległych w scenie równa liczbie w `PersonnelDomain`. |
 | **I5. Osłona i ukrycie w terenie** | Drużyna na miejscu rozstawia żołnierzy za osłonami z wypieku (klasy `coverClasses`, rowy) i przyjmuje postawę: klęk albo leżenie zależnie od osłony. Wartości osłony i ukrycia miejsca pozostają zmierzone (`contract_sync.py`), więc obraz i rachunek mówią to samo. | Audyt: żołnierze na miejscu stoją w zasięgu 12 m od twardej osłony w proporcji zgodnej z osłoną miejsca w kontrakcie. |
 | **I6. Pętla testowa** | Jedno polecenie uruchamia Lab, mecz w Godocie headless i arkusz zrzutów z kluczowych chwil (kontakt, strzał, strata). | Arkusz PRZED/PO dla każdego etapu balansu. |
 
@@ -179,3 +179,50 @@ Odbiór:
   `Match._ability_slots`, `MatchHud.show_abilities`.
 - **Prawy górny róg:** zakładka „Posiłki (B)”, okno wysuwa się z prawej krawędzi.
 - **Lewa strona:** wszystkie skróty klawiszowe, małe, białe, półprzezroczyste.
+
+## I4: stany i animacje
+
+Każde trafienie liczone w symulacji ma swój obraz na modelu. Liczby i reguły dalej należą tylko do `MatchEngine`.
+
+- **Zdarzenia trafień:**
+  - `MatchEngine.hitEvents` zbiera w każdym kroku:
+    - `wound` / `death` z numerem żołnierza w składzie drużyny (ta sama kolejność co figury);
+    - `hull` (z `hullHp` / `maxHullHp`), `fault` z kanałem usterki;
+    - `destroyed` z miejscem oraz poległymi z załogi i desantu.
+  - Pomost oddaje je w `step` jako `hits`. W `view.fallen` dla każdej pokazanej jednostki są jej polegli i ranni, więc oddział zobaczony pierwszy raz już po stratach nie ma pełnego składu.
+  - Zdarzenia nie wchodzą do powtórki.
+- **Piechota:**
+  - Poległy gra `death` i zostaje tam, gdzie padł (węzeł `Fallen`), także gdy oddział odejdzie.
+  - Ranny gra `hit_react`, kładzie się, a po chwili jest zabierany.
+  - Martwi i ranni wypadają z szyku i z postaw.
+- **Ogień piechoty:**
+  - Strzelający obracają się lufą do celu.
+  - Za osłoną klęczą. W otwartym polu dwóch na trzech kładzie się, reszta klęczy.
+  - Po trzech seriach przychodzi przeładowanie (`reload`); taśma KM starcza na sześć serii.
+  - Każdy strzelec ma własny błysk wylotowy i chwilę światła.
+  - Postawa walki trwa 15 s czasu gry po ostatnim strzale, potem żołnierze wstają.
+- **Rozkładanie KM (reguła silnika):**
+  - M60 i PKM strzelają dopiero po 10 s bezruchu (`setupS` w profilu broni). Przejście w obrębie miejsca liczy się jako ruch.
+  - `observe` podaje `setupReadyAt`.
+  - Na mapie obsługa KM po zatrzymaniu kładzie się za bronią, a za osłoną strzela oparta o nią.
+- **Szyk w marszu:** oddział nie idzie w linii. Co 60 m zmienia szyk między kolumną schodkową a klinem, żołnierze rozchodzą się i zwierają, a każdy dochodzi do swojego miejsca krokiem.
+- **Pojazdy i śmigłowce:**
+  - W ruchu `drive` albo `fly_forward`; uszkodzony śmigłowiec gra `damaged_flight`.
+  - Na zatrzymanie `brake` albo `landing`.
+  - Przy strzale `fire` / `fire_atgm` / `fire_cannon` / `fire_rocket`.
+  - Trafienie w kadłub gra `hit`, usterka `damage`. Poniżej połowy wytrzymałości pojazd dymi.
+  - Zniszczenie gra `destroy` albo `crash`; śmigłowiec spada na ziemię. Wrak jest ciemny, pali się, dymi i zostaje na mapie bez symbolu i rozkazów.
+- **Etykiety miejsc** wygaszają się przy kamerze, tak jak symbole jednostek.
+- **Kontrola:**
+  - `godot --path . res://godot/scenes/Match.tscn -- --kind ai_vs_ai --i4-check` gra do strat i sprawdza:
+    - liczba ciał na mapie = liczba zdarzeń śmierci;
+    - każdy oddział na mapie ma dokładnie tylu brakujących, ilu ma poległych i rannych w symulacji;
+    - wraki zostają.
+  - Testy Node:
+    - każdy poległy w `PersonnelDomain` ma zdarzenie `death` albo jest w załodze lub desancie zniszczonego pojazdu (ziarna 1985 i 7);
+    - KM nie strzela przed rozłożeniem.
+- **Powtórka:** reguła KM zmieniła hash (ziarno 1985, conquer) na `fd45fbc1…`; Godot równy Lab.
+- **Przegląd:** `--i4-demo wreck|body|fight` (z `--i4-off` jak przed I4), zrzuty w `docs/img/i4/`.
+- **Bilans conquer (10 ziaren):** US 9, VDV 1 (przed regułą KM: US 8, VDV 1, remis 1).
+- **Brakuje klipu strzału na leżąco:** żołnierz leżący trzyma postawę, a strzał widać po błysku. Klip `prone_shoot` trzeba dopisać w Kuźni Animacji (`bake_infantry_animations.py`).
+

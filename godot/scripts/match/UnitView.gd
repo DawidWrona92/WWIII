@@ -37,6 +37,21 @@ var damaged := false
 var halted := true
 var smoke: CPUParticles3D
 
+# I4-3: soldiers in a fight. Facing the enemy, kneeling behind cover, in the open two of three go prone; a machine
+# gun is set up lying down (or resting on the cover) whenever the team stands; magazines run dry and are changed.
+var sim_second := 0.0
+var aim := Vector3.INF            # where the squad's last shots went
+var engaged_until := 0.0          # sim second: the squad keeps its fighting posture until then
+var in_cover := false
+var member_pose: Dictionary = {}  # member -> "stand" | "kneel" | "prone"
+var member_rounds: Dictionary = {} # member -> bursts since his last reload
+var travelled := 0.0              # metres walked (the formation changes as the squad goes)
+var last_point := Vector3.INF
+const ENGAGED_S := 15.0
+const MAGAZINE_BURSTS := 3        # rifle: a magazine lasts about three bursts
+const BELT_BURSTS := 6            # machine gun: a belt lasts longer
+const FORMATION_LEG_M := 60.0     # every 60 m the squad changes between a staggered file and a wedge
+
 const LOOPING := ["drive", "fly_forward", "damaged_flight", "track_cycle_l", "track_cycle_r", "idle", "walk", "run"]
 const CASUALTY_LIE_S := 14.0   # a wounded soldier lies this long (seconds of game time) before he is carried off
 
@@ -148,8 +163,11 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 	position = point + (Vector3.UP * FLIGHT_HEIGHT_M if flying else Vector3.ZERO)
 	halted = false
 	if squad != null:
-		_column()
+		if last_point != Vector3.INF:
+			travelled += Vector2(point.x - last_point.x, point.z - last_point.z).length()
+		last_point = point
 		_gait("run" if speed_mps > RUN_SPEED_MPS else "walk")
+		_column()
 	else:
 		_orient(not flying)
 		if flying:
@@ -159,21 +177,30 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 
 
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
-func pose_halted(point: Vector3, facing: Vector3, members: Array) -> void:
+func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false) -> void:
+	in_cover = cover
 	if facing.length() > 0.01:
 		heading = Vector3(facing.x, 0.0, facing.z).normalized()
 	position = point
 	var was_moving := not halted
 	halted = true
 	if squad != null:
+		last_point = Vector3.INF
+		_gait("idle")
+		var engaged := sim_second < engaged_until
 		for i in squad.member_nodes.size():
 			if not squad.alive_mask[i]:
 				continue
 			var member: Node3D = squad.member_nodes[i]
 			var at: Vector3 = members[i] if i < members.size() else point
 			member.global_position = at
-			member.global_basis = Basis.looking_at(heading, Vector3.UP, true)
-		_gait("idle")
+			var look := heading
+			if engaged and aim != Vector3.INF:
+				var to_aim := Vector3(aim.x - at.x, 0.0, aim.z - at.z)
+				if to_aim.length() > 0.5:
+					look = to_aim.normalized()
+			member.global_basis = Basis.looking_at(look, Vector3.UP, true)
+		_posture(engaged)
 	else:
 		var flying: bool = kind == "air" and unit.get("phase") == "flying"
 		_orient(not flying)
@@ -198,18 +225,34 @@ func _gait(next: String) -> void:
 		return
 	gait = next
 	member_busy.clear()
+	member_pose.clear()
 	if squad.has_animation(next):
 		squad.play_state(next)
 
 
-## A moving squad: a staggered column behind its point, every soldier on the ground.
+## A moving squad does not walk a line: it goes as a staggered file or a wedge, changing every 60 m, the men
+## swaying apart and closing up; each one eases towards his place, so a change of formation is a walk, not a jump.
 func _column() -> void:
 	var across := heading.cross(Vector3.UP)
+	var wedge := int(travelled / FORMATION_LEG_M) % 2 == 1
+	var ease := clampf(get_process_delta_time() * 2.5, 0.0, 1.0)
+	var rank_i := 0
 	for i in squad.member_nodes.size():
 		if not squad.alive_mask[i]:
 			continue
 		var member: Node3D = squad.member_nodes[i]
-		var at := global_position - heading * (i * COLUMN_SPACING_M) + across * (0.7 if i % 2 else -0.7)
+		var sway := sin(travelled * 0.045 + i * 1.7) * 0.6
+		var place: Vector3
+		if wedge:
+			var rank := int((rank_i + 1) / 2)
+			var side := -1.0 if rank_i % 2 == 1 else 1.0
+			place = global_position - heading * (rank * 3.0) + across * (side * rank * 2.4 + sway * 0.5)
+		else:
+			place = global_position - heading * (rank_i * (COLUMN_SPACING_M + 0.6) + sway) + across * ((1.1 if rank_i % 2 else -1.1) + sway)
+		rank_i += 1
+		place.y = terrain.height_at(place.x, place.z)
+		var now_at := member.global_position
+		var at := place if now_at.distance_to(place) > 25.0 else now_at.lerp(place, ease)
 		at.y = terrain.height_at(at.x, at.z)
 		member.global_position = at
 		member.global_basis = Basis.looking_at(heading, Vector3.UP, true)
@@ -277,29 +320,87 @@ func _once(next: String) -> void:
 
 ## The unit fired: soldiers in cover kneel and shoot (one in three reloads after), a vehicle plays its gun, an aircraft
 ## its cannon. Moving squads fire on the move without a pose of their own.
-func shoot(salvo: int) -> void:
+func shoot(salvo: int, target := Vector3.INF) -> Array:
+	var muzzles: Array = []
 	if wrecked:
-		return
+		return muzzles
 	if squad != null:
+		aim = target
+		engaged_until = sim_second + ENGAGED_S
 		if not halted:
-			return
+			return muzzles
 		var now := _now()
 		var free: Array = []
 		for i in squad.member_nodes.size():
 			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now:
 				free.append(i)
 		free.shuffle()
-		for k in mini(free.size(), clampi(salvo, 1, 4)):
+		var gunners := 1 if _is_mg() else clampi(salvo, 1, 4)
+		for k in mini(free.size(), gunners):
 			var i: int = free[k]
-			var shot := "reload" if randf() < 0.3 else "crouch_shoot"
-			if squad._play(i, shot, false):
+			var pose: String = member_pose.get(i, "stand")
+			var body: Node3D = squad.member_nodes[i]
+			member_rounds[i] = int(member_rounds.get(i, 0)) + 1
+			var reload: bool = member_rounds[i] > (BELT_BURSTS if _is_mg() else MAGAZINE_BURSTS)
+			if reload:
+				member_rounds[i] = 0
+			var clip_i := "reload" if reload else "crouch_shoot"
+			if pose == "prone":
+				# Lying down the soldier keeps his pose; a reload simply holds his fire for a moment.
+				member_busy[i] = now + (2.5 if reload else 0.6) / maxf(game_speed, 1.0)
+			elif squad._play(i, clip_i, false):
 				var player_i: AnimationPlayer = squad.players[i]
-				member_busy[i] = now + player_i.get_animation(shot).length / maxf(game_speed, 1.0)
-		return
+				member_busy[i] = now + player_i.get_animation(clip_i).length / maxf(game_speed, 1.0)
+				if pose == "stand":
+					member_pose[i] = "kneel"
+			if not reload:
+				var lift := 0.35 if pose == "prone" else 1.1
+				muzzles.append(body.global_position + Vector3.UP * lift + body.global_basis.z * 0.9)
+		return muzzles
 	if kind == "air":
 		_once("fire_rocket" if randf() < 0.25 and player != null and player.has_animation("fire_rocket") else "fire_cannon")
 	else:
 		_once("fire_atgm" if randf() < 0.2 and player != null and player.has_animation("fire_atgm") else "fire")
+	muzzles.append(global_position + Vector3.UP * 2.2 + heading * 3.0)
+	return muzzles
+
+
+func _is_mg() -> bool:
+	return String(unit.get("type", "")).ends_with("_mg")
+
+
+## Where each soldier should be: standing at ease; kneeling in a fight behind cover; in the open two of three lie
+## down. A machine-gun team lies behind its gun whenever it stands (resting it on the cover where there is one).
+func _posture(engaged: bool) -> void:
+	var now := _now()
+	var k := 0
+	for i in squad.member_nodes.size():
+		if not squad.alive_mask[i]:
+			continue
+		k += 1
+		if member_busy.get(i, 0.0) > now:
+			continue
+		var want := "stand"
+		if _is_mg():
+			want = "kneel" if in_cover else "prone"
+		elif engaged:
+			want = "kneel" if in_cover or k % 3 == 1 else "prone"
+		var pose: String = member_pose.get(i, "stand")
+		if want == pose:
+			continue
+		var change := ""
+		match want:
+			"prone":
+				change = "crouch_to_prone"
+			"kneel":
+				change = "prone_to_stand" if pose == "prone" else "stand_to_crouch"
+			"stand":
+				change = "prone_to_stand" if pose == "prone" else "idle"
+		member_pose[i] = want if not (want == "kneel" and pose == "prone") else "stand"
+		if squad._play(i, change, change == "idle"):
+			var player_i: AnimationPlayer = squad.players[i]
+			# A man getting down or up is busy for the length of the move (the MG team: setting up its gun).
+			member_busy[i] = now + player_i.get_animation(change).length / maxf(game_speed, 1.0) + randf() * 0.4
 
 
 func _process(_delta: float) -> void:
@@ -309,7 +410,7 @@ func _process(_delta: float) -> void:
 	for i: int in member_busy.keys():
 		if member_busy[i] <= now:
 			member_busy.erase(i)
-			if squad.alive_mask[i]:
+			if squad.alive_mask[i] and member_pose.get(i, "stand") == "stand" and halted:
 				squad._play(i, gait if gait != "" else "idle", true)
 
 

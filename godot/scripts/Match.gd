@@ -200,7 +200,7 @@ func _ready() -> void:
 	if args.has("--i4-demo"):
 		# Review: play until the first wreck (or the first soldier killed), then look at it from close by.
 		i4_off = args.has("--i4-off")
-		var wanted := "destroyed" if _argument(args, "--i4-demo", "wreck") == "wreck" else "death"
+		var wanted: String = {"wreck": "destroyed", "body": "death", "fight": "fight"}.get(_argument(args, "--i4-demo", "wreck"), "destroyed")
 		for i in 800:
 			if last_hit_at.has(wanted) or finished:
 				break
@@ -315,22 +315,28 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = []) -> void:
 			entry.prev = entry.next
 			entry.next = sample
 		entry.data = unit
+		entry.view.unit = unit
+		entry.view.sim_second = float(view.observe.second if session.kind == "single" else (view.frame.second if view.frame != null else 0))
 	for id: String in units.keys():
 		if not seen.has(id):
 			units[id].view.queue_free()
 			units.erase(id)
 			selected.erase(id)
 	var salvo := {}
+	var aimed := {}
 	for shot: Dictionary in fire:
 		if session.kind == "single" and not (units.has(shot.from) or units.has(shot.to)):
 			continue
 		tracers.append({"from": _ground(shot.fx, shot.fy, 1.6), "to": _ground(shot.tx, shot.ty, 1.2),
 			"color": SIDE_COLOR[shot.side], "age": 0.0})
 		salvo[shot.from] = salvo.get(shot.from, 0) + 1
+		aimed[shot.from] = _ground(shot.tx, shot.ty, 1.0)
 	for id: String in salvo:
 		if units.has(id):
-			units[id].view.shoot(salvo[id])
-			_muzzle_flash(units[id].view)
+			if units[id].view.squad != null and units[id].view.halted and units[id].view.global_position != Vector3.ZERO:
+				last_hit_at["fight"] = units[id].view.global_position
+			for muzzle: Vector3 in units[id].view.shoot(salvo[id], aimed[id]):
+				_muzzle_flash(muzzle, units[id].view.squad != null)
 	_assign_positions()
 	_sync_smoke()
 	hud.refresh(view, _bar_units(), selected)
@@ -368,14 +374,13 @@ func _apply_hits(hits: Array) -> void:
 				selected.erase(hit.to)
 
 
-## A flash and a moment of light at the muzzle (one per unit and step; the tracers show each shot).
-func _muzzle_flash(unit_view: Node3D) -> void:
-	var at: Vector3 = unit_view.global_position + Vector3.UP * (1.3 if unit_view.squad != null else 2.2) + unit_view.heading * (0.8 if unit_view.squad != null else 3.0)
+## A flash and a moment of light at a muzzle (each soldier who fired, or the vehicle's gun).
+func _muzzle_flash(at: Vector3, small: bool) -> void:
 	var flash := Sprite3D.new()
 	flash.texture = _flash_texture()
 	flash.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	flash.shaded = false
-	flash.pixel_size = 0.012 if unit_view.squad != null else 0.03
+	flash.pixel_size = 0.012 if small else 0.03
 	flash.modulate = Color(1.0, 0.85, 0.5)
 	flash.position = at
 	var light := OmniLight3D.new()
@@ -539,7 +544,8 @@ func _assign_positions() -> void:
 			if object.is_empty():
 				object = {"point": at, "class": "none", "kind": "open", "radius": 0.0}
 			var formation: Dictionary = cover.formation(object, side, entry.view.squad.member_nodes.size(), facing)
-			entry.halt = {"point": formation.centre, "facing": formation.facing, "members": formation.points}
+			entry.halt = {"point": formation.centre, "facing": formation.facing, "members": formation.points,
+				"cover": object.get("class", "none") not in ["none", ""] and object.get("kind") != "open"}
 			continue
 		var f: Vector2 = facing if facing.length() > 0.01 else cover.enemy_direction(side, at)
 		entry.halt = {"point": _ground(at.x, at.y, 0.0), "facing": Vector3(f.x, 0, f.y), "members": _ring(at, entry.view)}
@@ -597,7 +603,7 @@ func _place_units(blend: float) -> void:
 		var from: Dictionary = entry.prev
 		var to: Dictionary = entry.next
 		if to.kind == "site" and entry.has("halt") and (from.kind == "site" or blend >= 0.999):
-			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members)
+			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false))
 			continue
 		var pose := _blend_pose(from, to, blend, entry.data.get("route", []))
 		if pose.has("edge"):

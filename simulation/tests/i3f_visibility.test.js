@@ -199,6 +199,32 @@ test('I4: every soldier killed in the match comes with a death event naming his 
   }
 });
 
+test('I4: a machine gun fires only once it has been set up (10 s still after the move)', () => {
+  const { SharedAI } = require('../ai/ai_core');
+  const { USA_PROFILES } = require('../ai/profiles_usa');
+  const { VDV_PROFILES } = require('../ai/profiles_vdv');
+  const { getCombatProfile } = require('../engine/combat_profiles');
+  assert.equal(getCombatProfile('us_mg').weapons.every(w => w.setupS === 10), true);
+  assert.equal(getCombatProfile('us_rifle').weapons.every(w => w.setupS === 0), true);
+  let mgShots = 0;
+  for (const seed of [1985, 7, 3]) {
+    const engine = new MatchEngine({ map: MAPS.waldpass, mode: 'conquer', seed });
+    const a = new SharedAI({ side: 'US', profile: USA_PROFILES.mixed, seed });
+    const b = new SharedAI({ side: 'VDV', profile: VDV_PROFILES.mixed, seed });
+    while (!engine.isFinished()) {
+      engine.tick(a, b);
+      const now = engine.ledger.view().second;
+      for (const f of engine.fireEvents) {
+        if (!/_mg:/.test(f.from)) continue;
+        mgShots++;
+        const ph = engine.phys.get(f.from);
+        assert.ok(ph.stillSince != null && now - ph.stillSince >= 10, `${f.from} fired ${now - ph.stillSince} s after stopping`);
+      }
+    }
+  }
+  assert.ok(mgShots > 0, 'machine guns did fire');
+});
+
 function engine0FireMode() {
   const engine = new MatchEngine({ map: MAPS.waldpass, seed: 1, recordReplay: false });
   return engine.observe('US').ownUnits[0].fireMode;

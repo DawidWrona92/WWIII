@@ -304,6 +304,8 @@ class MatchEngine {
         smokeLeft: prof.smoke ? (prof.smoke.charges === null ? null : (ph.smokeLeft ?? prof.smoke.charges)) : 0,
         smokeReadyAt: ph.smokeReadyAt || 0,
         fireMode: ph.fireMode || 'free',
+        // Crew weapon set up and ready from this second (null: on the move); 0 for units without a setup time.
+        setupReadyAt: prof.weapons.some(w => w.setupS) ? (ph.stillSince == null ? null : ph.stillSince + Math.max(...prof.weapons.map(w => w.setupS))) : 0,
         profile: prof
       };
     };
@@ -1039,8 +1041,11 @@ class MatchEngine {
       for (const s of shooters) {
         const sTr = tMap.get(s.id);
         if (!sTr || sTr.phase === 'unplaced' || sTr.phase === 'aboard') continue;
-        if (s.kind !== 'air' && sTr.phase !== 'stationary') continue;
         const sPh = this.phys.get(s.id);
+        // Still since when (a walk inside the site counts as moving): crew weapons need time to set up.
+        if (sTr.phase !== 'stationary' || sPh.walkTo) sPh.stillSince = null;
+        else if (sPh.stillSince == null) sPh.stillSince = now;
+        if (s.kind !== 'air' && sTr.phase !== 'stationary') continue;
         if (now < sPh.cooldownUntil) continue;
         // Fire discipline (player orders; the AI leaves every unit on free fire):
         // hold = never fires; return = fires only once the enemy has spotted it or shot at it (an ambush
@@ -1064,6 +1069,7 @@ class MatchEngine {
           const dist = distanceM(sPh, fPh);
           for (const w of sProf.weapons) {
             if (dist < w.minRangeM || dist > w.rangeM) continue;
+            if (w.setupS && (sPh.stillSince == null || now - sPh.stillSince < w.setupS)) continue;
             const dmgKey =
               fProf.armorClass === 'infantry'
                 ? 'antiInfantry'

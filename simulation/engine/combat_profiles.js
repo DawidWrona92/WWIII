@@ -24,6 +24,11 @@ const RECON_IDS = new Set([
 
 const ATGM_IDS = new Set(['us_dragon', 'us_tow', 'vdv_fagot']);
 
+// Machine-gun teams (I4): the M60 and the PKM fire from the bipod, lying down or resting on cover, not from the
+// shoulder. After the team stops (or ends a walk inside a site) the gun needs this long to be set up before it fires.
+const MG_IDS = new Set(['us_mg', 'vdv_mg']);
+const MG_SETUP_S = 10;
+
 // Own smoke (I3e): only units that carry it. Hand smoke grenades (M18, RDG-2) screen the squad itself; the BMD-1's
 // 902V dischargers fire one salvo in front of the vehicle; mortars and guns (card action 'smoke', paid in X) fire
 // smoke shells at a distance. Every other unit has none.
@@ -161,7 +166,7 @@ function buildProfile(card) {
     canDeliver: actions.has('deliver') || card.capacity.cargo > 0,
     passengerCap: card.capacity?.passengers || 0,
     smoke: smoke ? Object.freeze(smoke) : null,
-    weapons: Object.freeze(weapons.map(w => Object.freeze({ ...w, label: WEAPON_LABELS[card.id + ':' + w.action] || ACTION_LABELS[w.action] || w.action })))
+    weapons: Object.freeze(weapons.map(w => Object.freeze({ ...w, setupS: MG_IDS.has(card.id) ? MG_SETUP_S : 0, label: WEAPON_LABELS[card.id + ':' + w.action] || ACTION_LABELS[w.action] || w.action })))
   });
 }
 
