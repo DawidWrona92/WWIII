@@ -3,6 +3,8 @@ extends Node3D
 ## icon and name above it, the selection ring. Match feeds it a pose per frame; the simulation decides where it is.
 
 const SQUADS := "res://godot/scenes/squads/"
+const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
+const SYMBOL_PIXEL := 0.00026   # on-screen size of the NATO symbol (fixed size, ~42 px tall)
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
 const NAME_RANGE_M := 650.0
 const FLIGHT_HEIGHT_M := 45.0
@@ -15,7 +17,7 @@ var model: Node3D
 var squad: SquadController
 var footprint := Vector2(2.0, 4.0)
 var ring: MeshInstance3D
-var icon: Label3D
+var icon: Sprite3D
 var caption: Label3D
 var terrain: RefCounted
 var heading := Vector3.FORWARD
@@ -23,7 +25,7 @@ var gait := ""
 var game_speed := 1.0
 
 
-func setup(data: Dictionary, entry: Dictionary, land: RefCounted) -> void:
+func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := false) -> void:
 	unit = data
 	terrain = land
 	kind = data.get("kind", "infantry")
@@ -53,10 +55,20 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted) -> void:
 	ring_material.no_depth_test = true
 	ring.material_override = ring_material
 	add_child(ring)
-	icon = _label({"air": "✈", "vehicle": "■", "towed": "■"}.get(kind, "●"), 34 if kind != "team" else 26, 0.0011)
-	icon.modulate = SIDE_COLOR.get(data.side, Color.WHITE)
+	# NATO symbol above the unit: own side a rectangle, the enemy a diamond (APP-6).
+	icon = Sprite3D.new()
+	icon.texture = SYMBOL.texture(data.type, data.side, hostile)
+	icon.fixed_size = true
+	icon.pixel_size = SYMBOL_PIXEL
+	icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	icon.no_depth_test = true
+	icon.render_priority = 3
+	icon.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon.position.y = 6.0 if kind in ["infantry", "team"] else 9.0
+	icon.offset = Vector2(0, 80)
+	add_child(icon)
 	caption = _label(entry.get("label", data.type), 24, 0.0008)
-	caption.offset = Vector2(0, 34)
+	caption.offset = Vector2(0, 82)
 	caption.visibility_range_end = NAME_RANGE_M
 	caption.modulate = SIDE_COLOR.get(data.side, Color.WHITE).lightened(0.6)
 	caption.visible = false
@@ -78,6 +90,8 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 
 func set_selected(on: bool) -> void:
 	ring.visible = on
+	icon.modulate = Color(1.25, 1.2, 0.85) if on else Color.WHITE
+	icon.pixel_size = SYMBOL_PIXEL * (1.2 if on else 1.0)
 
 
 ## The name shows only for the unit under the cursor or a single selected unit, so columns do not stack text.

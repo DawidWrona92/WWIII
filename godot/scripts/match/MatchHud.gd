@@ -8,6 +8,7 @@ signal unit_focus(id: String)
 signal reserve_called(id: String)
 signal order_requested(order: Dictionary)
 signal speed_chosen(index: int)
+signal ability_pressed(code: String)
 
 const ICONS := "res://assets/out/icons/"
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
@@ -28,6 +29,12 @@ var score_label: RichTextLabel
 var rp_label: Label
 var speed_buttons: Array = []
 var reinforce_button: Button
+var reserve_open := false
+var reserve_tween: Tween
+var ability_panel: PanelContainer
+var ability_grid: GridContainer
+var ability_cache := ""
+var shortcuts: Label
 var bar: HBoxContainer
 var selection_panel: PanelContainer
 var selection_box: VBoxContainer
@@ -50,6 +57,8 @@ func setup(catalog_labels: Dictionary, match_session: Dictionary, speed_steps: A
 	_bottom_bar()
 	_selection_panel()
 	_reserve_window()
+	_ability_panel()
+	_shortcut_list()
 	toast = _label("", 17, Color("#ffe08a"))
 	toast.position = Vector2(24, 64)
 	add_child(toast)
@@ -128,12 +137,6 @@ func _top_bar() -> void:
 	rp_label = _label("", 17, ACCENT)
 	rp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(rp_label)
-	if session.kind == "single":
-		reinforce_button = Button.new()
-		reinforce_button.text = "Posiłki (B)"
-		reinforce_button.focus_mode = Control.FOCUS_NONE
-		reinforce_button.pressed.connect(toggle_reserve)
-		row.add_child(reinforce_button)
 	for i in speeds.size():
 		var button := Button.new()
 		button.text = "II" if speeds[i] == 0.0 else "%d×" % int(speeds[i])
@@ -175,13 +178,14 @@ func _selection_panel() -> void:
 	selection_panel.add_child(selection_box)
 
 
+## Reinforcements: a tab at the top right; the window slides out from the right edge under it.
 func _reserve_window() -> void:
 	reserve_window = _panel()
 	reserve_window.anchor_left = 1.0
 	reserve_window.anchor_right = 1.0
-	reserve_window.offset_left = -620
-	reserve_window.offset_right = -12
-	reserve_window.offset_top = 58
+	reserve_window.offset_left = RESERVE_HIDDEN
+	reserve_window.offset_right = RESERVE_HIDDEN + RESERVE_W
+	reserve_window.offset_top = 96
 	reserve_window.visible = false
 	add_child(reserve_window)
 	var column := VBoxContainer.new()
@@ -190,7 +194,7 @@ func _reserve_window() -> void:
 	column.add_child(reserve_title)
 	column.add_child(_label("Kliknij kartę, by wezwać. Jednostka przybywa do bazy.", 13, DIM))
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(596, 484)
+	scroll.custom_minimum_size = Vector2(596, 452)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	reserve_grid = GridContainer.new()
@@ -198,11 +202,133 @@ func _reserve_window() -> void:
 	reserve_grid.add_theme_constant_override("h_separation", 6)
 	reserve_grid.add_theme_constant_override("v_separation", 6)
 	scroll.add_child(reserve_grid)
+	if session.kind == "single":
+		reinforce_button = Button.new()
+		reinforce_button.text = "◂  Posiłki (B)"
+		reinforce_button.focus_mode = Control.FOCUS_NONE
+		reinforce_button.anchor_left = 1.0
+		reinforce_button.anchor_right = 1.0
+		reinforce_button.offset_left = -170
+		reinforce_button.offset_right = -12
+		reinforce_button.offset_top = 56
+		reinforce_button.offset_bottom = 88
+		reinforce_button.add_theme_font_size_override("font_size", 16)
+		reinforce_button.pressed.connect(toggle_reserve)
+		add_child(reinforce_button)
+
+
+const RESERVE_W := 620.0
+const RESERVE_SHOWN := -632.0
+const RESERVE_HIDDEN := 12.0
 
 
 func toggle_reserve() -> void:
-	if session.kind == "single":
-		reserve_window.visible = not reserve_window.visible
+	if session.kind != "single":
+		return
+	reserve_open = not reserve_open
+	reinforce_button.text = ("▸  Posiłki (B)" if reserve_open else "◂  Posiłki (B)")
+	if reserve_tween != null:
+		reserve_tween.kill()
+	reserve_window.visible = true
+	var target := RESERVE_SHOWN if reserve_open else RESERVE_HIDDEN
+	reserve_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	reserve_tween.tween_property(reserve_window, "offset_left", target, 0.22)
+	reserve_tween.parallel().tween_property(reserve_window, "offset_right", target + RESERVE_W, 0.22)
+	if not reserve_open:
+		reserve_tween.tween_callback(func(): reserve_window.visible = false)
+
+
+## Bottom right: nine squares with what the selected units can do and how they are set (fire discipline, smoke,
+## zones, retreat, the actions of the place they stand). Match fills them; a press goes back as `ability_pressed`.
+func _ability_panel() -> void:
+	ability_panel = _panel()
+	ability_panel.anchor_left = 1.0
+	ability_panel.anchor_right = 1.0
+	ability_panel.anchor_top = 1.0
+	ability_panel.anchor_bottom = 1.0
+	ability_panel.offset_right = -12
+	ability_panel.offset_bottom = -104
+	ability_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ability_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ability_panel.visible = false
+	add_child(ability_panel)
+	ability_grid = GridContainer.new()
+	ability_grid.columns = 3
+	ability_grid.add_theme_constant_override("h_separation", 5)
+	ability_grid.add_theme_constant_override("v_separation", 5)
+	ability_panel.add_child(ability_grid)
+
+
+## slots: up to nine {code, caption, key, enabled, active, tip}; an empty array hides the panel.
+func show_abilities(slots: Array) -> void:
+	var key := str(slots)
+	if key == ability_cache:
+		return
+	ability_cache = key
+	ability_panel.visible = not slots.is_empty()
+	for child in ability_grid.get_children():
+		ability_grid.remove_child(child)
+		child.queue_free()
+	for i in 9:
+		var slot: Dictionary = slots[i] if i < slots.size() else {}
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(96, 62)
+		button.focus_mode = Control.FOCUS_NONE
+		button.toggle_mode = true
+		button.button_pressed = slot.get("active", false)
+		button.disabled = slot.is_empty() or not slot.get("enabled", true)
+		button.tooltip_text = slot.get("tip", "")
+		button.text = slot.get("caption", "")
+		button.add_theme_font_size_override("font_size", 12)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if slot.get("active", false):
+			var lit := StyleBoxFlat.new()
+			lit.bg_color = Color(0.85, 0.65, 0.37, 0.55)
+			lit.border_color = Color("#ffe08a")
+			lit.set_border_width_all(2)
+			lit.set_corner_radius_all(3)
+			button.add_theme_stylebox_override("pressed", lit)
+			button.add_theme_stylebox_override("hover_pressed", lit)
+		if not String(slot.get("key", "")).is_empty():
+			var hotkey := _label(slot.key, 11, Color(1, 1, 1, 0.7))
+			hotkey.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+			hotkey.offset_left = -34
+			hotkey.offset_right = -4
+			hotkey.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			hotkey.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_child(hotkey)
+		var code: String = slot.get("code", "")
+		button.pressed.connect(func(): ability_pressed.emit(code))
+		ability_grid.add_child(button)
+
+
+## Left: every key of the match, small, white and see-through.
+func _shortcut_list() -> void:
+	if session.kind != "single":
+		return
+	shortcuts = _label("\n".join(PackedStringArray([
+		"LPM · ramka · dwuklik — zaznacz, ten sam typ",
+		"PPM — ruch za osłonę pod kursorem",
+		"przeciągnij PPM — front",
+		"Shift + PPM — kolejka",
+		"F + PPM — najszybciej drogami",
+		"PPM na transporcie — wsiądź · U — wysadź",
+		"R — odwrót",
+		"G — tryb ognia",
+		"C — dym własny",
+		"Shift + C — zasłona artylerii",
+		"V — strefy widoczności (przytrzymaj)",
+		"Shift + V — strefy z miejsca kursora",
+		"B — posiłki",
+		"Ctrl + 1–9 — zapisz grupę · 1–9 — wybierz",
+		"Spacja — pauza",
+		"WASD, krawędzie — kamera",
+		"Q / E, ŚPM — obrót · kółko — zoom",
+		"Esc — anuluj · F9 — wydajność · F10 — menu",
+	])), 12, Color(1, 1, 1, 0.5))
+	shortcuts.position = Vector2(14, 150)
+	shortcuts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shortcuts)
 
 
 # --- refreshing ----------------------------------------------------------------------------------------------------
@@ -235,7 +361,9 @@ func show_box(rect: Rect2) -> void:
 
 
 func over_interface(point: Vector2) -> bool:
-	for control: Control in [selection_panel, reserve_window, result_panel]:
+	for control: Control in [selection_panel, reserve_window, result_panel, ability_panel, reinforce_button]:
+		if control == null:
+			continue
 		if control.visible and control.get_global_rect().has_point(point):
 			return true
 	return point.y < 50 or point.y > get_viewport().get_visible_rect().size.y - 98
@@ -254,7 +382,7 @@ func refresh(view: Dictionary, units: Array, selected: Array) -> void:
 		rp_label.text = "RP  US %d · VDV %d" % [int(frame.get("rp", {}).get("US", 0)), int(frame.get("rp", {}).get("VDV", 0))]
 	_fill_bar(units, selected)
 	_fill_selection(view, units, selected)
-	if reserve_window.visible:
+	if reserve_open:
 		_fill_reserve(view)
 	if view.finished and view.result != null:
 		_show_result(view.result)
@@ -357,7 +485,6 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 		return
 	if chosen.size() > 1:
 		selection_box.add_child(_label("Wybrane: %d jednostek" % chosen.size(), 18, INK))
-		selection_box.add_child(_label("PPM: ruch · przeciągnij PPM: front · Shift: kolejka · F: drogami\nR: odwrót · G: tryb ognia · Ctrl + 1–9: grupa · V: strefy widoczności · C: dym", 13, DIM))
 		return
 	var unit: Dictionary = chosen[0]
 	var head := HBoxContainer.new()
@@ -384,40 +511,6 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 	if unit.get("fireMode", "free") != "free":
 		stats += " · ogień: " + String(FIRE_MODES[unit.fireMode]).to_lower()
 	text.add_child(_label(stats, 14, DIM))
-	if session.kind != "single" or unit.side != session.side:
-		return
-	var help := "PPM: ruch · F + PPM: drogami · przeciągnij PPM: front · U: wysadź · R: odwrót" if unit.kind == "vehicle" else \
-		"PPM: ruch za osłonę pod kursorem · przeciągnij PPM: front · Shift: kolejka\nPPM na transporcie: wsiądź · R: odwrót · V: strefy widoczności (Shift+V: z miejsca pod kursorem)"
-	selection_box.add_child(_label(help, 13, DIM))
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 6)
-	selection_box.add_child(actions)
-	if unit.kind != "air":
-		# Fire discipline (I3f): free fire, return fire (an ambush waits until it is found), hold fire.
-		var fire_row := HBoxContainer.new()
-		fire_row.add_theme_constant_override("separation", 6)
-		selection_box.add_child(fire_row)
-		fire_row.add_child(_label("Ogień (G):", 13, DIM))
-		for mode: String in FIRE_MODES:
-			var choice := Button.new()
-			choice.text = FIRE_MODES[mode]
-			choice.toggle_mode = true
-			choice.button_pressed = unit.get("fireMode", "free") == mode
-			choice.focus_mode = Control.FOCUS_NONE
-			choice.tooltip_text = FIRE_HELP[mode]
-			var fire_order := {"type": "fire_mode", "unitId": unit.id, "mode": mode}
-			choice.pressed.connect(func(): order_requested.emit(fire_order))
-			fire_row.add_child(choice)
-	for order: Dictionary in _actions(view.observe, unit):
-		var button := Button.new()
-		button.text = order.caption
-		button.focus_mode = Control.FOCUS_NONE
-		var payload: Dictionary = order.duplicate()
-		payload.erase("caption")
-		button.pressed.connect(func(): order_requested.emit(payload))
-		actions.add_child(button)
-
-
 ## What the selected unit can do where it stands (the simulation still decides if it is legal).
 func _actions(obs: Dictionary, unit: Dictionary) -> Array:
 	var out: Array = []

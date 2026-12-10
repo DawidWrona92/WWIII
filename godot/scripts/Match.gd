@@ -115,6 +115,7 @@ func _ready() -> void:
 	hud.unit_focus.connect(_focus_unit)
 	hud.reserve_called.connect(func(id): _order({"type": "call", "unitId": id}))
 	hud.order_requested.connect(_on_hud_order)
+	hud.ability_pressed.connect(_on_ability)
 	if not bridge.open():
 		hud.show_error(bridge.last_error)
 		return
@@ -242,6 +243,7 @@ func _process(delta: float) -> void:
 	_update_sight(delta)
 	_update_zones(delta)
 	_draw_lines(delta)
+	hud.show_abilities(_ability_slots())
 
 
 func _advance(count: int) -> void:
@@ -271,7 +273,7 @@ func _apply_view(next: Dictionary, fire: Array) -> void:
 		if entry.is_empty():
 			var unit_view: Node3D = UNIT_VIEW.new()
 			add_child(unit_view)
-			unit_view.setup(unit, entries.get(unit.type, {}), map.terrain)
+			unit_view.setup(unit, entries.get(unit.type, {}), map.terrain, unit.side != (session.side if session.kind == "single" else "US"))
 			unit_view.set_game_speed(SPEEDS[speed_index])
 			entry = {"view": unit_view, "prev": sample, "next": sample, "speed": 0.0}
 			units[unit.id] = entry
@@ -668,6 +670,75 @@ func _run_queues() -> void:
 			queues.erase(id)
 		if not _issue_leg(id, leg):
 			queues.erase(id)
+
+
+# --- the nine squares (bottom right) ---------------------------------------------------------------------------------
+
+var context_orders: Array = []
+
+
+## What the selected own units can do, in nine squares: fire discipline (row 1), smoke, artillery smoke and sight
+## zones (row 2), retreat and up to two actions of the place the first unit stands (row 3).
+func _ability_slots() -> Array:
+	if session.kind != "single":
+		return []
+	var ids := _own_selected()
+	if ids.is_empty():
+		return []
+	var first: Dictionary = units[ids[0]].data
+	var ground: Array = ids.filter(func(id): return units[id].data.kind != "air")
+	var mode: String = first.get("fireMode", "free")
+	var squares: Array = []
+	for entry: Array in [["free", "Ogień\nswobodny", "Strzela do każdego widocznego wroga w zasięgu broni"],
+			["return", "Ogień na\nodpowiedź", "Strzela dopiero, gdy wróg ją wykryje albo do niej strzela: zasadzka, oszczędzanie amunicji"],
+			["hold", "Wstrzymaj\nogień", "Nie strzela wcale"]]:
+		squares.append({"code": "fire:" + entry[0], "caption": entry[1], "key": "G", "enabled": not ground.is_empty(),
+			"active": not ground.is_empty() and mode == entry[0], "tip": entry[2]})
+	var smokers := _smokers()
+	var smoke_caption := "Dym"
+	if smokers.size() == 1:
+		var kit: Dictionary = units[smokers[0]].data.profile.smoke
+		var left = units[smokers[0]].data.get("smokeLeft")
+		smoke_caption = "Dym\n%s%s" % [{"grenade": "granaty", "launcher": "wyrzutnie", "shell": "pociski"}.get(kit.kind, ""),
+			" ×%d" % int(left) if left != null else ""]
+	elif smokers.size() > 1:
+		smoke_caption = "Dym\n%d jednostek" % smokers.size()
+	squares.append({"code": "smoke", "caption": smoke_caption, "key": "C", "enabled": not smokers.is_empty(), "active": tool == "smoke",
+		"tip": "Własny dym zaznaczonych: potem LPM w miejscu" if not smokers.is_empty() else "Zaznaczone jednostki nie mają dymu"})
+	var callers := _callers()
+	squares.append({"code": "barrage", "caption": "Zasłona\nartylerii (%d)" % _smoke_available(), "key": "⇧C",
+		"enabled": not callers.is_empty() and _smoke_available() > 0, "active": tool == "barrage",
+		"tip": "Dym artylerii spoza mapy: wzywa dowództwo albo obserwator"})
+	squares.append({"code": "zones", "caption": "Strefy\nwidoczności", "key": "V", "enabled": true, "active": zones_forced == "unit",
+		"tip": "Co jednostka widzi: ciemne nie widzi, kreskowane wróg może się ukryć, czyste wykryje"})
+	var can_retreat := ids.any(func(id): return units[id].data.phase in ["moving", "stationary"] and units[id].data.get("site") != session.side + ":HOME")
+	squares.append({"code": "retreat", "caption": "Odwrót", "key": "R", "enabled": can_retreat, "tip": "Najszybciej do bazy, także ze środka drogi"})
+	context_orders = hud._actions(view.observe, first).filter(func(o): return o.type != "retreat").slice(0, 2)
+	for i in context_orders.size():
+		var order: Dictionary = context_orders[i]
+		squares.append({"code": "order:%d" % i, "caption": String(order.caption).replace(": ", ":\n"),
+			"key": "U" if order.type == "leave" else "", "enabled": true, "tip": order.caption})
+	return squares
+
+
+func _on_ability(code: String) -> void:
+	if code.begins_with("fire:"):
+		for id: String in _own_selected().filter(func(id): return units[id].data.kind != "air"):
+			_order({"type": "fire_mode", "unitId": id, "mode": code.trim_prefix("fire:")}, true)
+	elif code == "smoke":
+		tool = "smoke" if not _smokers().is_empty() else ""
+	elif code == "barrage":
+		tool = "barrage" if not _callers().is_empty() and _smoke_available() > 0 else ""
+	elif code == "zones":
+		zones_forced = "" if zones_forced == "unit" else "unit"
+	elif code == "retreat":
+		_retreat()
+	elif code.begins_with("order:"):
+		var index := int(code.trim_prefix("order:"))
+		if index < context_orders.size():
+			var order: Dictionary = context_orders[index].duplicate()
+			order.erase("caption")
+			_on_hud_order(order)
 
 
 ## G: the selected units' fire discipline goes free -> return -> hold -> free (from the first unit's mode).

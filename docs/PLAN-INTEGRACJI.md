@@ -162,3 +162,20 @@ Odbiór:
 - `bridge_replay_test.gd`: nowy hash `d79158f9…`, równy Lab. Stary hash `a531e39f…` przestał obowiązywać, bo zmieniły się reguły widoczności.
 - Selftest Godota przechodzi 16 kontroli, w tym miejsce oddziału w symulacji, strefy V i tryb ognia G.
 - Wyniki AI kontra AI (conquer, 10 ziaren): US 8, VDV 1, remis 1. Przed zmianą: US 8, VDV 2. Po zamianie stron US 7, VDV 2, remis 1. Przewaga US wynika z profili frakcji, nie z siatki.
+
+## I3g: symbole NATO i układ interfejsu
+
+- **Symbole na mapie:** zamiast kropek każda jednostka ma symbol APP-6. Własna strona ma prostokąt, wróg romb, w kolorze strony. W środku rodzaj wojsk:
+  - piechota X, desant powietrzny „skrzydełka”, aeromobilna „V”;
+  - zwiad ukośna kreska, przeciwpancerni „^”, OPL łuk, moździerz;
+  - saperzy, sanitariusze, transport (koło), zaopatrzenie, gąsienice (owal), koła („ooo”), śmigłowiec (muszka);
+  - dowództwo ma laskę sztabową.
+  Nad ramką jest szczebel: drużyna •, sekcja Ø. Napisy (ASLT, MG, ATGM, MANPADS, ZU-23, APC, C2, U/A/R/C) są rysowane kreskami, bo rasteryzer SVG nie ma czcionek. `godot/scripts/match/MilSymbol.gd`, tablica przeglądowa: `godot/tests/symbol_sheet.gd`.
+- **Prawy dolny róg:** 9 pól z tym, co mogą zaznaczone jednostki.
+  - Rząd 1: tryb ognia (aktywny podświetlony).
+  - Rząd 2: dym własny z zapasem, zasłona artylerii z liczbą wezwań, strefy widoczności.
+  - Rząd 3: odwrót i dwie akcje miejsca (zajmij sektor, wsiądź, wysadź, podejmij lub dostarcz cel).
+  - Postawa (klęk lub leżenie) dojdzie w I5.
+  `Match._ability_slots`, `MatchHud.show_abilities`.
+- **Prawy górny róg:** zakładka „Posiłki (B)”, okno wysuwa się z prawej krawędzi.
+- **Lewa strona:** wszystkie skróty klawiszowe, małe, białe, półprzezroczyste.
