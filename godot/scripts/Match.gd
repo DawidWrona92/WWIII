@@ -216,6 +216,31 @@ func _ready() -> void:
 			for w: Node3D in wrecks:
 				print("  wreck ", w.unit.id, " ", w.global_position, " visible ", w.is_visible_in_tree())
 			await get_tree().create_timer(float(_argument(args, "--wait", "2.5"))).timeout
+	if args.has("--i5-demo") and session.kind == "single":
+		# Review: a rifle squad hunting towards the village stops at the first contact and goes to cover; the panel
+		# shows its cover, posture and the pressure on it.
+		var hunters: Array = units.keys().filter(func(id): return units[id].data.side == session.side and units[id].data.type.ends_with("_rifle") and units[id].data.phase == "stationary")
+		if not hunters.is_empty():
+			var hunter: String = hunters[0]
+			_order({"type": "move_mode", "unitId": hunter, "mode": "hunt"}, true)
+			_order({"type": "move", "unitId": hunter, "targetSite": _argument(args, "--i5-demo", "wp-pass-village")}, true)
+			for i in 300:
+				_place_units(1.0)
+				_advance(1)
+				if not units.has(hunter) or finished or units[hunter].data.get("halted", false):
+					break
+			for i in 4:
+				_place_units(1.0)
+				_advance(1)
+			if units.has(hunter):
+				_select([hunter])
+				var at := _ground(float(units[hunter].data.x), float(units[hunter].data.y), 0.0)
+				map.focus = at
+				map.distance = float(_argument(args, "--distance", "40"))
+				map.pitch = float(_argument(args, "--pitch", "0.85"))
+				map._update_camera()
+				print("I5DEMO %s halted=%s posture=%s cover=%s suppression=%s" % [hunter, units[hunter].data.get("halted"), units[hunter].data.get("posture"), units[hunter].data.get("coverPct"), units[hunter].data.get("suppression")])
+				await get_tree().create_timer(float(_argument(args, "--wait", "2.0"))).timeout
 	if args.has("--ring-view"):
 		map.distance = float(_argument(args, "--ring-view", "1300"))
 		map.pitch = 1.0
@@ -886,8 +911,12 @@ const SETTINGS := {
 func _setting_square(setting: String, first: Dictionary, enabled: bool) -> Dictionary:
 	var spec: Dictionary = SETTINGS[setting]
 	var value: String = first.get(spec.field, spec.values[0])
+	# Lit when the unit is set away from its default (soldiers stop to fire by default, vehicles fire on the move).
+	var default: String = spec.values[0]
+	if setting == "fire_move" and first.get("kind") in ["infantry", "team"]:
+		default = "stop"
 	return {"code": "cycle:" + setting, "caption": "%s:\n%s" % [spec.title, spec.names.get(value, value)], "key": spec.key,
-		"enabled": enabled, "active": value != spec.values[0], "tip": "%s: %s. %s zmienia." % [spec.title, spec.tips.get(value, ""), spec.key]}
+		"enabled": enabled, "active": value != default, "tip": "%s: %s. %s zmienia." % [spec.title, spec.tips.get(value, ""), spec.key]}
 
 
 ## The selection's setting goes to its next value (from the first unit's), for every unit it applies to.

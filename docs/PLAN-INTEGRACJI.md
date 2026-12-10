@@ -281,6 +281,7 @@ Rachunek strzału przebudowany. Wzór siedzi w jednym czystym module `simulation
 - **Kuźnia Animacji:**
   - Nowy przepis `modern-pixel/recipes/motion/postures/prone_shoot.json` (seria 3 strzałów w leżeniu). Pasuje na szwach do `crouch_to_prone` i `prone_to_stand` i przechodzi bramkę na dwóch sylwetkach (test `test_motion_postures.py`).
   - Wypiek `bake_infantry_animations.py` dodaje klip do wszystkich modeli piechoty.
+- **Powtórka:** hash dla ziarna 1985 (conquer) to teraz `8b9a1f73…`, Godot równy Lab; mecz kończy się szybciej (241 klatek zamiast 421).
 - **Bilans (10 ziaren):**
 
   | Tryb | Przed I5 | Po I5 |
