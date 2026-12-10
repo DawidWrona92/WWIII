@@ -1222,15 +1222,16 @@ class MatchEngine {
           onMove = false;
         }
         if (!best) continue;
+        if (fireMode === 'hold') continue;
+        if (fireMode === 'return' && !this.spotted[enemy].has(s.id) && !(sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S)) continue;
+        // Pinned soldiers keep their heads down.
+        if ((s.kind === 'infantry' || s.kind === 'team') && (sPh.suppression || 0) >= SUPPRESSION_PIN) continue;
+        // Stop to fire: only a unit that is going to shoot stops (one holding its fire walks on).
         if (stopToFire) {
           sPh.firePauseUntil = now + best.weapon.cooldownS + this.stepSeconds;
           onMove = false;
           if (best.weapon.setupS && (sPh.stillSince == null || now - sPh.stillSince < best.weapon.setupS)) continue;
         }
-        if (fireMode === 'hold') continue;
-        if (fireMode === 'return' && !this.spotted[enemy].has(s.id) && !(sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S)) continue;
-        // Pinned soldiers keep their heads down.
-        if ((s.kind === 'infantry' || s.kind === 'team') && (sPh.suppression || 0) >= SUPPRESSION_PIN) continue;
 
         // Spend real finite ammo (A or X) via LogisticsDomain / TransportDomain
         let fireOk = false;

@@ -200,7 +200,7 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				if to_aim.length() > 0.5:
 					look = to_aim.normalized()
 			member.global_basis = Basis.looking_at(look, Vector3.UP, true)
-		_posture(engaged)
+		_posture()
 	else:
 		var flying: bool = kind == "air" and unit.get("phase") == "flying"
 		_orient(not flying)
@@ -328,6 +328,15 @@ func shoot(salvo: int, target := Vector3.INF) -> Array:
 		aim = target
 		engaged_until = sim_second + ENGAGED_S
 		if not halted:
+			# Firing on the move (I5): a couple of men shoot as they walk.
+			var walkers: Array = []
+			for i in squad.member_nodes.size():
+				if squad.alive_mask[i]:
+					walkers.append(i)
+			walkers.shuffle()
+			for k in mini(walkers.size(), 2):
+				var walker: Node3D = squad.member_nodes[walkers[k]]
+				muzzles.append(walker.global_position + Vector3.UP * 1.3 + walker.global_basis.z * 0.9)
 			return muzzles
 		var now := _now()
 		var free: Array = []
@@ -335,7 +344,7 @@ func shoot(salvo: int, target := Vector3.INF) -> Array:
 			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now:
 				free.append(i)
 		free.shuffle()
-		var gunners := 1 if _is_mg() else clampi(salvo, 1, 4)
+		var gunners := 1 if _is_mg() else clampi(salvo + 1, 2, 4)
 		for k in mini(free.size(), gunners):
 			var i: int = free[k]
 			var pose: String = member_pose.get(i, "stand")
@@ -344,9 +353,9 @@ func shoot(salvo: int, target := Vector3.INF) -> Array:
 			var reload: bool = member_rounds[i] > (BELT_BURSTS if _is_mg() else MAGAZINE_BURSTS)
 			if reload:
 				member_rounds[i] = 0
-			var clip_i := "reload" if reload else "crouch_shoot"
-			if pose == "prone":
-				# Lying down the soldier keeps his pose; a reload simply holds his fire for a moment.
+			var clip_i := "reload" if reload else ("prone_shoot" if pose == "prone" else "crouch_shoot")
+			if pose == "prone" and (reload or not squad.has_animation("prone_shoot")):
+				# Lying down there is no reload move: the soldier holds his fire for a moment.
 				member_busy[i] = now + (2.5 if reload else 0.6) / maxf(game_speed, 1.0)
 			elif squad._play(i, clip_i, false):
 				var player_i: AnimationPlayer = squad.players[i]
@@ -369,22 +378,17 @@ func _is_mg() -> bool:
 	return String(unit.get("type", "")).ends_with("_mg")
 
 
-## Where each soldier should be: standing at ease; kneeling in a fight behind cover; in the open two of three lie
-## down. A machine-gun team lies behind its gun whenever it stands (resting it on the cover where there is one).
-func _posture(engaged: bool) -> void:
+## Each soldier takes the posture the simulation gives the squad (I5: the same posture its cover and accuracy are
+## counted with): standing, crouching (kneeling) or lying; getting down or up is a move of its own.
+func _posture() -> void:
 	var now := _now()
-	var k := 0
+	var sim: String = unit.get("posture", "stand")
+	var want: String = {"prone": "prone", "crouch": "kneel"}.get(sim, "stand")
 	for i in squad.member_nodes.size():
 		if not squad.alive_mask[i]:
 			continue
-		k += 1
 		if member_busy.get(i, 0.0) > now:
 			continue
-		var want := "stand"
-		if _is_mg():
-			want = "kneel" if in_cover else "prone"
-		elif engaged:
-			want = "kneel" if in_cover or k % 3 == 1 else "prone"
 		var pose: String = member_pose.get(i, "stand")
 		if want == pose:
 			continue

@@ -48,7 +48,7 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 | **I2. Pomost symulacji** ✅ | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. Gra pojedyncza (rozkazy ruchu do miejsc) i AI kontra AI działają na znacznikach miejsc. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
 | **I3. Obraz z symulacji** | Jednostki z `observe` jako prawdziwe drużyny i pojazdy. Ruch między krokami po osi wypieczonej drogi (`world.routes[].points`), nie po prostej. Wysokość z terenu. | Każda jednostka z obserwacji ma model; odchyłka od osi trasy poniżej szerokości jezdni; brak zawieszonych modeli. |
 | **I4. Stany i animacje** ✅ | Faza symulacji przechodzi w klip: `moving` → `walk` albo `run`, `stationary` → `idle`, strzał (`fireEvents`) → `crouch_shoot` ze smugą, rana → `hit_react`, śmierć żołnierza → `death`. Pojazdy dostają ruch kół i wieży z ich klipów; usterka i zniszczenie są widoczne. | Zapis meczu: każde zdarzenie symulacji ma swój klip u właściwego żołnierza; liczba poległych w scenie równa liczbie w `PersonnelDomain`. |
-| **I5. Osłona i ukrycie w terenie** | Drużyna na miejscu rozstawia żołnierzy za osłonami z wypieku (klasy `coverClasses`, rowy) i przyjmuje postawę: klęk albo leżenie zależnie od osłony. Wartości osłony i ukrycia miejsca pozostają zmierzone (`contract_sync.py`), więc obraz i rachunek mówią to samo. | Audyt: żołnierze na miejscu stoją w zasięgu 12 m od twardej osłony w proporcji zgodnej z osłoną miejsca w kontrakcie. |
+| **I5. Osłona i ukrycie w terenie** ✅ | Drużyna na miejscu rozstawia żołnierzy za osłonami z wypieku (klasy `coverClasses`, rowy) i przyjmuje postawę: klęk albo leżenie zależnie od osłony. Wartości osłony i ukrycia miejsca pozostają zmierzone (`contract_sync.py`), więc obraz i rachunek mówią to samo. | Audyt: żołnierze na miejscu stoją w zasięgu 12 m od twardej osłony w proporcji zgodnej z osłoną miejsca w kontrakcie. |
 | **I6. Pętla testowa** | Jedno polecenie uruchamia Lab, mecz w Godocie headless i arkusz zrzutów z kluczowych chwil (kontakt, strzał, strata). | Arkusz PRZED/PO dla każdego etapu balansu. |
 
 ## Zasady
@@ -225,4 +225,70 @@ Każde trafienie liczone w symulacji ma swój obraz na modelu. Liczby i reguły 
 - **Przegląd:** `--i4-demo wreck|body|fight` (z `--i4-off` jak przed I4), zrzuty w `docs/img/i4/`.
 - **Bilans conquer (10 ziaren):** US 9, VDV 1 (przed regułą KM: US 8, VDV 1, remis 1).
 - **Brakuje klipu strzału na leżąco:** żołnierz leżący trzyma postawę, a strzał widać po błysku. Klip `prone_shoot` trzeba dopisać w Kuźni Animacji (`bake_infantry_animations.py`).
+
+## I5: strzał, osłona, postawa, ruch w walce
+
+Rachunek strzału przebudowany. Wzór siedzi w jednym czystym module `simulation/engine/fire_model.js`, a testy są w `tests/i5_fire.test.js`.
+
+- **Szansa trafienia jednego strzału** (seria albo salwa całej jednostki):
+  ```
+  szansa = siła × liczebność × osłona celu × (100 + wysokość + doświadczenie + postawa)
+           × odległość × ruch × własne stłumienie, w przedziale 3% … 85%
+  ```
+  - **Siła i liczebność** bez zmian.
+  - **Postawa strzelca:** klęk +5%, leżenie +10%.
+  - **Odległość:** 100% do ćwierci zasięgu broni, potem spada do `falloffPct` broni na pełnym zasięgu:
+    - karabin 40%, KM 50%, RPG / LAW / M203 35%;
+    - działko BMD 55–60%, snajper 75%, ppk 90%;
+    - ogień pośredni nie traci celności.
+  - **Ruch strzelca:** pojazd 50%, piechota 35%.
+  - **Stłumienie:** −1% za każde 2 punkty.
+- **Osłona celu z miejsca, w którym stoi** (siatka widoczności z I3f), nie z całego miejsca:
+  - Rodzaj terenu: otwarte 10, zarośla 30, las 50, budynek 70, skraj budynku 60.
+  - Na postoju na miejscu liczy się większa z tej wartości i zmierzonej osłony miejsca (mury, rowy, gruz), plus postawa: klęk +10, leżenie +20, najwyżej 90.
+  - W ruchu sam teren.
+  - Pojazdy to duże cele: połowa osłony na postoju, 30% w ruchu.
+  - Śmigłowiec w locie ma osłonę 10.
+- **Postawa (pole w siatce, klawisz X):**
+  - Tryby: samoczynna, leżąca, klęcząca.
+  - Samoczynna: w spokoju stoi; w walce (strzał albo ostrzał w ostatnich 20 s) klęczy za osłoną, a w otwartym polu leży.
+  - Przygwożdżona leży. KM po rozłożeniu leży, przy budynku klęczy oparty o mur.
+  - Leżących wróg wykrywa z 75% odległości.
+  - Godot pokazuje dokładnie postawę z symulacji (`posture` w `observe`).
+- **Stłumienie (przygwożdżenie):**
+  - Każdy strzał w jednostkę, trafiony czy nie, dodaje nacisk broni: karabin 10, KM 18–25, działko BMD 18, granatnik 12, ogień pośredni 30. Trafienie liczy się ×1,5, w pojazd ×0,5.
+  - Nacisk zanika o 1 na sekundę.
+  - Od 65 piechota jest przygwożdżona: nie strzela, kładzie się, w ruchu czołga się (40% prędkości).
+  - Panel jednostki pokazuje osłonę, postawę i nacisk („pod ostrzałem 40”, „PRZYGWOŻDŻONA”).
+- **Siła rażenia:** jedno trafienie broni obszarowej może wyeliminować kilku ludzi. Moździerz i artyleria do 3, granatnik i działko BMD do 2; każdy kolejny z szansą 50%.
+- **Ogień w ruchu (pole w siatce, klawisz J: „W ruchu: strzela / staje do strzału”):**
+  - Pojazdy z bronią pokładową strzelają w ruchu (50% celności).
+  - Piechota może strzelać w marszu (35% celności), ale tylko do celów bliżej niż 40% zasięgu broni.
+  - Ppk, moździerze, działa i KM w ruchu nie strzelają nigdy.
+  - Domyślnie piechota staje do strzału: zatrzymuje się, gdy ma cel, strzela z pełną celnością i idzie dalej. Pojazdy domyślnie strzelają w ruchu.
+  - Jednostka z „wstrzymaj ogień” nie staje.
+  - Rdzeń (`TransportDomain`) pozwala teraz w ruchu zużyć amunicję na strzał (`engage`, `special`, `support_fire`); wszystkie inne zdarzenia logistyki dalej wymagają postoju.
+- **Tryb ruchu (pole w siatce, klawisz H: marsz / polowanie):**
+  - Marsz: idzie do celu.
+  - Polowanie: przy pierwszym kontakcie (cel w zasięgu albo ostrzał) staje na drodze, a piechota przechodzi do najlepszej osłony w promieniu 30 m.
+  - Nowy rozkaz ruchu prowadzi dalej.
+  - Godot pokazuje zatrzymaną jednostkę w szyku, nie w marszu.
+- **Siatka 3×3:**
+  - Rząd 1: ogień (G), postawa (X), ruch (H).
+  - Rząd 2: w ruchu (J), dym (C), zasłona artylerii (⇧C).
+  - Rząd 3: odwrót i dwie akcje miejsca.
+  - Strefy widoczności zostają pod V.
+- **Kuźnia Animacji:**
+  - Nowy przepis `modern-pixel/recipes/motion/postures/prone_shoot.json` (seria 3 strzałów w leżeniu). Pasuje na szwach do `crouch_to_prone` i `prone_to_stand` i przechodzi bramkę na dwóch sylwetkach (test `test_motion_postures.py`).
+  - Wypiek `bake_infantry_animations.py` dodaje klip do wszystkich modeli piechoty.
+- **Bilans (10 ziaren):**
+
+  | Tryb | Przed I5 | Po I5 |
+  |---|---|---|
+  | Conquer | US 9 : VDV 1, celność 18,6% | US 10 : VDV 0, celność 14,4% |
+  | Extraction | 5 : 5 | 4 : 6 |
+
+  Mniej zabitych, tyle samo rannych, więcej utraconych pojazdów (słaba osłona w ruchu).
+  - Pierwsza wersja z ogniem piechoty w ruchu na pełny zasięg dawała w Extraction 2 : 8. Piechota marnowała amunicję w marszu, stąd domyślne „staje do strzału” i strzał w marszu tylko z bliska.
+- **Strzał w marszu:** nie ma klipu `walk_shoot`. Strzelających w ruchu widać po błyskach. Klip do dopisania w Kuźni.
 

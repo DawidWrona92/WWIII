@@ -8,7 +8,8 @@ na tej konkretnej sylwetce i broni; klip, który nie przejdzie, nie trafia do GL
 Zestaw klipów (nazwa w GLB → przepis):
 - `idle`, `walk`, `turn_left`, `turn_right`, `hit_react`, `death` — `assets/recipes/motion/rifle_*.json`
   (wyprowadzone z biblioteki Kuźni przez `derive_infantry_motion.py`);
-- `run`, `stand_to_crouch`, `crouch_shoot`, `crouch_to_prone`, `prone_to_stand`, `reload` — gotowe przepisy Kuźni.
+- `run`, `stand_to_crouch`, `crouch_shoot`, `crouch_to_prone`, `prone_shoot`, `prone_to_stand`, `reload` — gotowe
+  przepisy Kuźni.
 
     python assets/tools/bake_infantry_animations.py --workers 4            # wszystkie modele, GLB + raport
     python assets/tools/bake_infantry_animations.py --ids us_rifle --check  # tylko bramka, bez zapisu GLB
@@ -40,6 +41,7 @@ CLIPS = {
     "stand_to_crouch": FORGE / "postures" / "stand_to_crouch.json",
     "crouch_shoot": FORGE / "postures" / "crouch_shoot.json",
     "crouch_to_prone": FORGE / "postures" / "crouch_to_prone.json",
+    "prone_shoot": FORGE / "postures" / "prone_shoot.json",
     "prone_to_stand": FORGE / "postures" / "prone_to_stand.json",
     "reload": FORGE / "reload" / "aks74u_reload.json",
     "hit_react": LOCAL / "rifle_hit_react.json",

@@ -315,7 +315,8 @@ func _shortcut_list() -> void:
 		"F + PPM — najszybciej drogami",
 		"PPM na transporcie — wsiądź · U — wysadź",
 		"R — odwrót",
-		"G — tryb ognia",
+		"G — tryb ognia · X — postawa",
+		"H — marsz / polowanie · J — w ruchu strzela / staje",
 		"C — dym własny",
 		"Shift + C — zasłona artylerii",
 		"V — strefy widoczności (przytrzymaj)",
@@ -461,6 +462,7 @@ func _card(unit: Dictionary, chosen: bool) -> Control:
 
 
 const FIRE_MODES := {"free": "Swobodny", "return": "Odpowiedź", "hold": "Wstrzymaj"}
+const POSTURES := {"stand": "stoi", "crouch": "klęczy", "prone": "leży", "moving": "w ruchu"}
 const FIRE_HELP := {
 	"free": "Strzela do każdego wroga, którego widzi w zasięgu broni",
 	"return": "Strzela dopiero, gdy wróg ją wykryje albo do niej strzela: zasadzka, oszczędzanie amunicji",
@@ -512,6 +514,16 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 	if unit.get("fireMode", "free") != "free":
 		stats += " · ogień: " + String(FIRE_MODES[unit.fireMode]).to_lower()
 	text.add_child(_label(stats, 14, DIM))
+	# I5: the cover where it is, its posture, and the pressure on it (pinned soldiers neither fire nor walk upright).
+	var combat := "osłona %d · %s" % [int(unit.get("coverPct", 0)), POSTURES.get(unit.get("posture", "stand"), "")]
+	if unit.get("halted", false):
+		combat += " · stoi w drodze"
+	var pressure := int(unit.get("suppression", 0))
+	if unit.get("pinned", false):
+		combat += " · PRZYGWOŻDŻONA"
+	elif pressure >= 10:
+		combat += " · pod ostrzałem %d" % pressure
+	text.add_child(_label(combat, 14, Color("#ff8a6a") if unit.get("pinned", false) else (Color("#f0c070") if pressure >= 30 else DIM)))
 ## What the selected unit can do where it stands (the simulation still decides if it is legal).
 func _actions(obs: Dictionary, unit: Dictionary) -> Array:
 	var out: Array = []

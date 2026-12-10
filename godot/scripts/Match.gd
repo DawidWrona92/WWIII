@@ -494,6 +494,9 @@ func _sample(unit: Dictionary) -> Dictionary:
 		return {"kind": "air", "x": unit.x, "y": unit.y}
 	if unit.get("site") != null and phase != "moving":
 		return {"kind": "site", "site": unit.site, "x": unit.x, "y": unit.y}
+	if phase == "moving" and unit.get("halted", false):
+		# Stopped on the road (I5: hunting after contact, or stopped to fire): it stands where the simulation has it.
+		return {"kind": "free", "x": unit.x, "y": unit.y, "halted": true}
 	var route: Array = unit.get("route", [])
 	var located: Dictionary = routes.locate(unit.x, unit.y, route.slice(0, 2) if route.size() >= 2 else [])
 	if located.is_empty():
@@ -523,6 +526,11 @@ func _assign_positions() -> void:
 	for id: String in ids:
 		var entry: Dictionary = units[id]
 		var unit: Dictionary = entry.data
+		if entry.next.get("halted", false):
+			var stop := Vector2(float(entry.next.x), float(entry.next.y))
+			var toward: Vector2 = cover.enemy_direction(unit.side, stop)
+			entry.halt = {"point": _ground(stop.x, stop.y, 0.0), "facing": Vector3(toward.x, 0, toward.y), "members": _ring(stop, entry.view)}
+			continue
 		if entry.next.kind != "site":
 			entry.erase("halt")
 			continue
@@ -602,7 +610,8 @@ func _place_units(blend: float) -> void:
 		var unit_view: Node3D = entry.view
 		var from: Dictionary = entry.prev
 		var to: Dictionary = entry.next
-		if to.kind == "site" and entry.has("halt") and (from.kind == "site" or blend >= 0.999):
+		var stopped: bool = to.kind == "site" or to.get("halted", false)
+		if stopped and entry.has("halt") and (from.kind == to.kind or blend >= 0.999):
 			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false))
 			continue
 		var pose := _blend_pose(from, to, blend, entry.data.get("route", []))
@@ -801,13 +810,13 @@ func _ability_slots() -> Array:
 		return []
 	var first: Dictionary = units[ids[0]].data
 	var ground: Array = ids.filter(func(id): return units[id].data.kind != "air")
-	var mode: String = first.get("fireMode", "free")
 	var squares: Array = []
-	for entry: Array in [["free", "Ogień\nswobodny", "Strzela do każdego widocznego wroga w zasięgu broni"],
-			["return", "Ogień na\nodpowiedź", "Strzela dopiero, gdy wróg ją wykryje albo do niej strzela: zasadzka, oszczędzanie amunicji"],
-			["hold", "Wstrzymaj\nogień", "Nie strzela wcale"]]:
-		squares.append({"code": "fire:" + entry[0], "caption": entry[1], "key": "G", "enabled": not ground.is_empty(),
-			"active": not ground.is_empty() and mode == entry[0], "tip": entry[2]})
+	# Row 1: what the unit is set to — fire discipline, stance, movement; row 2: fire on the move, smoke; row 3: orders.
+	var any_ground := not ground.is_empty()
+	var soldiers: Array = ids.filter(func(id): return units[id].data.kind in ["infantry", "team"])
+	for setting: String in ["fire", "stance", "move"]:
+		squares.append(_setting_square(setting, first, setting != "stance" and any_ground or setting == "stance" and not soldiers.is_empty()))
+	squares.append(_setting_square("fire_move", first, any_ground))
 	var smokers := _smokers()
 	var smoke_caption := "Dym"
 	if smokers.size() == 1:
@@ -823,8 +832,6 @@ func _ability_slots() -> Array:
 	squares.append({"code": "barrage", "caption": "Zasłona\nartylerii (%d)" % _smoke_available(), "key": "⇧C",
 		"enabled": not callers.is_empty() and _smoke_available() > 0, "active": tool == "barrage",
 		"tip": "Dym artylerii spoza mapy: wzywa dowództwo albo obserwator"})
-	squares.append({"code": "zones", "caption": "Strefy\nwidoczności", "key": "V", "enabled": true, "active": zones_forced == "unit",
-		"tip": "Co jednostka widzi: ciemne nie widzi, kreskowane wróg może się ukryć, czyste wykryje"})
 	var can_retreat := ids.any(func(id): return units[id].data.phase in ["moving", "stationary"] and units[id].data.get("site") != session.side + ":HOME")
 	squares.append({"code": "retreat", "caption": "Odwrót", "key": "R", "enabled": can_retreat, "tip": "Najszybciej do bazy, także ze środka drogi"})
 	context_orders = hud._actions(view.observe, first).filter(func(o): return o.type != "retreat").slice(0, 2)
@@ -836,15 +843,12 @@ func _ability_slots() -> Array:
 
 
 func _on_ability(code: String) -> void:
-	if code.begins_with("fire:"):
-		for id: String in _own_selected().filter(func(id): return units[id].data.kind != "air"):
-			_order({"type": "fire_mode", "unitId": id, "mode": code.trim_prefix("fire:")}, true)
+	if code.begins_with("cycle:"):
+		_cycle_setting(code.trim_prefix("cycle:"))
 	elif code == "smoke":
 		tool = "smoke" if not _smokers().is_empty() else ""
 	elif code == "barrage":
 		tool = "barrage" if not _callers().is_empty() and _smoke_available() > 0 else ""
-	elif code == "zones":
-		zones_forced = "" if zones_forced == "unit" else "unit"
 	elif code == "retreat":
 		_retreat()
 	elif code.begins_with("order:"):
@@ -855,18 +859,53 @@ func _on_ability(code: String) -> void:
 			_on_hud_order(order)
 
 
-## G: the selected units' fire discipline goes free -> return -> hold -> free (from the first unit's mode).
-func _cycle_fire() -> void:
-	var ids: Array = _own_selected().filter(func(id): return units[id].data.kind != "air")
+## The unit settings (I5), each a square in the grid and a key that turns it to the next value for the selection:
+## G fire discipline, X stance (soldiers), H movement (march / hunt), J on the move (fire / stop to fire).
+const SETTINGS := {
+	"fire": {"field": "fireMode", "order": "fire_mode", "key": "G", "values": ["free", "return", "hold"], "title": "Ogień",
+		"names": {"free": "swobodny", "return": "na odpowiedź", "hold": "wstrzymany"},
+		"tips": {"free": "strzela do każdego widocznego wroga w zasięgu broni",
+			"return": "strzela dopiero, gdy wróg ją wykryje albo do niej strzela: zasadzka, oszczędzanie amunicji",
+			"hold": "nie strzela wcale"}},
+	"stance": {"field": "stance", "order": "stance", "key": "X", "values": ["auto", "prone", "crouch"], "title": "Postawa",
+		"names": {"auto": "samoczynna", "prone": "leżąca", "crouch": "klęcząca"},
+		"tips": {"auto": "stoi w spokoju; w walce klęczy za osłoną, w polu leży",
+			"prone": "leży zawsze na postoju: +20 osłony, +10% celności, trudniej ją wykryć",
+			"crouch": "klęczy zawsze na postoju: +10 osłony, +5% celności"}},
+	"move": {"field": "moveMode", "order": "move_mode", "key": "H", "values": ["march", "hunt"], "title": "Ruch",
+		"names": {"march": "marsz", "hunt": "polowanie"},
+		"tips": {"march": "idzie do celu bez zatrzymywania",
+			"hunt": "przy pierwszym kontakcie (wróg w zasięgu albo ostrzał) staje; piechota idzie do najbliższej osłony"}},
+	"fire_move": {"field": "fireMove", "order": "fire_move", "key": "J", "values": ["fire", "stop"], "title": "W ruchu",
+		"names": {"fire": "strzela", "stop": "staje do strzału"},
+		"tips": {"fire": "strzela w ruchu, gdy broń pozwala: pojazdy 50% celności, piechota 35% i tylko z bliska",
+			"stop": "zatrzymuje się, gdy ma cel, strzela z pełną celnością i idzie dalej"}},
+}
+
+
+func _setting_square(setting: String, first: Dictionary, enabled: bool) -> Dictionary:
+	var spec: Dictionary = SETTINGS[setting]
+	var value: String = first.get(spec.field, spec.values[0])
+	return {"code": "cycle:" + setting, "caption": "%s:\n%s" % [spec.title, spec.names.get(value, value)], "key": spec.key,
+		"enabled": enabled, "active": value != spec.values[0], "tip": "%s: %s. %s zmienia." % [spec.title, spec.tips.get(value, ""), spec.key]}
+
+
+## The selection's setting goes to its next value (from the first unit's), for every unit it applies to.
+func _cycle_setting(setting: String) -> void:
+	var spec: Dictionary = SETTINGS[setting]
+	var ids: Array = _own_selected().filter(func(id): return units[id].data.kind != "air" and (setting != "stance" or units[id].data.kind in ["infantry", "team"]))
 	if ids.is_empty():
 		return
-	var order := ["free", "return", "hold"]
-	var next: String = order[(order.find(String(units[ids[0]].data.get("fireMode", "free"))) + 1) % 3]
+	var values: Array = spec.values
+	var next: String = values[(values.find(String(units[ids[0]].data.get(spec.field, values[0]))) + 1) % values.size()]
 	for id: String in ids:
-		_order({"type": "fire_mode", "unitId": id, "mode": next}, true)
-	hud.say("Ogień: " + {"free": "swobodny, strzela do każdego widocznego wroga w zasięgu",
-		"return": "odpowiedź, strzela dopiero gdy zostanie wykryta albo ostrzelana",
-		"hold": "wstrzymany, nie strzela wcale"}[next])
+		_order({"type": spec.order, "unitId": id, "mode": next}, true)
+	hud.say("%s: %s — %s" % [spec.title, spec.names[next], spec.tips[next]])
+
+
+## G: fire discipline free -> return -> hold -> free (the selftest and the key).
+func _cycle_fire() -> void:
+	_cycle_setting("fire")
 
 
 ## R: back to base at once, by the fastest way, also from the middle of a road.
@@ -1059,7 +1098,7 @@ func _input(event: InputEvent) -> void:
 func _key(event: InputEventKey) -> void:
 	var code := event.physical_keycode
 	# Keys the map uses for its own review (walk mode F, observation points T, mode M, view presets 1–5) are orders here.
-	if code in [KEY_F, KEY_T, KEY_M, KEY_V, KEY_Q, KEY_E, KEY_G] or (code >= KEY_0 and code <= KEY_9):
+	if code in [KEY_F, KEY_T, KEY_M, KEY_V, KEY_Q, KEY_E, KEY_G, KEY_X, KEY_H, KEY_J] or (code >= KEY_0 and code <= KEY_9):
 		get_viewport().set_input_as_handled()
 	if not event.pressed or event.echo:
 		return
@@ -1083,6 +1122,12 @@ func _key(event: InputEventKey) -> void:
 			_retreat()
 		KEY_G:
 			_cycle_fire()
+		KEY_X:
+			_cycle_setting("stance")
+		KEY_H:
+			_cycle_setting("move")
+		KEY_J:
+			_cycle_setting("fire_move")
 		KEY_U:
 			_unload()
 		KEY_C:
@@ -1828,7 +1873,7 @@ func _selftest() -> void:
 	check.call("Ctrl+1 / 1: group restored", selected == [a, b])
 	# Queue: PPM to one site, Shift+PPM to a second; the second leg waits, then runs.
 	var first: Dictionary = sites["wp-west-lz"]
-	var second: Dictionary = sites["wp-pass-village"]
+	var second: Dictionary = sites["wp-riedweg-edge"]   # behind the own lines: the queue, not a firefight, is tested
 	_select([a])
 	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
 	_command_move(_ground(second.x, second.y, 0.0), Vector2.ZERO, true)
@@ -1840,10 +1885,10 @@ func _selftest() -> void:
 		if waiting and not queues.has(a) and units.has(a):
 			# The queue moved on in this step: the unit stood at the first site and set out from there.
 			reached_first = units[a].data.get("route", []).front() == "wp-west-lz"
-		if units.has(a) and units[a].data.get("site") == "wp-pass-village" and units[a].data.phase == "stationary":
+		if units.has(a) and units[a].data.get("site") == second.id and units[a].data.phase == "stationary":
 			break
 	check.call("queue: first leg reached", reached_first)
-	check.call("queue: second leg reached", units.has(a) and units[a].data.get("site") == "wp-pass-village")
+	check.call("queue: second leg reached", units.has(a) and units[a].data.get("site") == second.id)
 	# Front: a drag at the site turns the squad's slot.
 	_command_move(_ground(second.x + 10.0, second.y, 0.0), Vector2(0, -1), false)
 	check.call("drag PPM at the site: slot faces the drag", slots.has(a) and slots[a].facing == Vector2(0, -1))
@@ -1868,6 +1913,19 @@ func _selftest() -> void:
 	_cycle_fire()
 	_cycle_fire()
 	check.call("G: back to free fire", units[a].data.get("fireMode") == "free")
+	# I5: stance (X), movement (H), on the move (J), each a square in the grid; the simulation takes the setting.
+	_select([a])
+	_cycle_setting("stance")
+	_cycle_setting("move")
+	_cycle_setting("fire_move")
+	var set_a: Dictionary = units[a].data
+	check.call("X / H / J: prone, hunt, fire on the move", set_a.get("stance") == "prone" and set_a.get("moveMode") == "hunt" and set_a.get("fireMove") == "fire")
+	var grid := _ability_slots()
+	check.call("grid: fire, stance, movement, on the move first", grid.size() >= 6 and grid.slice(0, 4).map(func(q): return q.code) == ["cycle:fire", "cycle:stance", "cycle:move", "cycle:fire_move"])
+	_cycle_setting("stance")
+	_cycle_setting("stance")
+	_cycle_setting("move")
+	_cycle_setting("fire_move")
 	# Redirect on the road, then retreat from the middle of the road.
 	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
 	_advance(3)
