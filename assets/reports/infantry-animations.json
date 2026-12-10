@@ -866,6 +866,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -895,6 +901,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "stand_to_crouch",
     "turn_left",
@@ -904,8 +911,8 @@
    "glb": "assets/out/characters/us_mg.glb",
    "corrections": 0,
    "triangles": 15976,
-   "kib": 2272,
-   "seconds": 322.6
+   "kib": 2346,
+   "seconds": 438.2
   },
   "us_mg_asst": {
    "model": "us_mg_asst",
@@ -4096,6 +4103,7 @@
   "stand_to_crouch",
   "crouch_shoot",
   "crouch_to_prone",
+  "prone_shoot",
   "prone_to_stand",
   "reload",
   "hit_react",
