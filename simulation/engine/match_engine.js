@@ -23,10 +23,28 @@ const {
 } = require('./terrain_los');
 const { VisibilityGrid, EYE_M, FIRED_REVEAL_S, KIND_UNCERTAIN } = require('./visibility_grid');
 const { hitChanceBps } = require('./fire_model');
+const { cards: CATALOG } = require('../design/unit-catalog-aw06.json');
+const CARD_BY_TYPE = new Map(CATALOG.map(c => [c.id, c]));
 
 const SIDES = ['US', 'VDV'];
 const SMOKE_DURATION_S = 40;
 const RETURN_FIRE_MEMORY_S = 20; // a unit on return fire answers for this long after being shot at
+// Fire discipline (I5b): the least chance of a hit worth a round, and the same when the unit is being shot at.
+const FIRE_MIN_BPS = 800;
+// One pack of ammunition (A in the ledger) is several aimed salvos of small arms or bursts of a machine gun: the
+// engine opens a pack on the first salvo and counts the rest (rockets, grenades and missiles, X, are one each).
+const SALVOS_PER_PACK = { engage: 3, support_fire: 2 };
+// Taking a sector is a tug of war (I5b, as in Company of Heroes): the bar runs from -100 (VDV) to +100 (US); every
+// soldier of a squad that can take ground pulls it CAPTURE_PER_MAN_S a second, the stronger side wins the pull (at
+// most CAPTURE_MAX_PER_S). Past the middle the owner loses the sector; at the end the puller takes it, once no enemy
+// fighting troops are left there.
+const CAPTURE_PER_MAN_S = 0.5;
+const CAPTURE_MAX_PER_S = 8;
+// The same tug of war over a crate in Extraction, quicker (loading, not taking ground): everyone of a side at the
+// place pulls, drivers too; a side loads it once the bar is full on its end (two lone trucks hold each other).
+const CRATE_PER_MAN_S = 2;
+const CRATE_MAX_PER_S = 10;
+const FIRE_MIN_UNDER_FIRE_BPS = 500;
 const SMOKE_RADIUS_M = 200;
 // I5: the shot. Cover of a place by what stands there (visibility grid kind: open, foliage, forest, building, building
 // edge), raised by the measured cover of the site (walls, ditches, rubble) where the unit stands at a site.
@@ -97,6 +115,9 @@ class MatchEngine {
     this.smokeClouds = [];
     this.spotted = { US: new Set(), VDV: new Set() };
     this.pendingDeliveries = new Map(); // unitId -> { target, epoch, revision }
+    this.supplyJobs = new Map(); // carrierId -> field supply job in progress (I5b)
+    this.captureBar = new Map(); // sectorId -> -100 (VDV) .. +100 (US), the tug of war for the sector (I5b)
+    this.crateBar = new Map(); // objectiveId -> -100 (VDV) .. +100 (US), the tug of war over a crate (I5b)
     this.fireEvents = [];
     // What each hit did, for the game's animations (I4); kept out of the replay frames, so the Lab hash is unchanged.
     this.hitEvents = [];
@@ -115,6 +136,8 @@ class MatchEngine {
       callsOrdered: { US: 0, VDV: 0 },
       smokeUsed: { US: 0, VDV: 0 },
       airdropsUsed: { US: 0, VDV: 0 },
+      resupplies: { US: 0, VDV: 0 },
+      captures: { US: 0, VDV: 0 },
       repairsDone: { US: 0, VDV: 0 },
       medevacsDone: { US: 0, VDV: 0 },
       airliftsDone: { US: 0, VDV: 0 },
@@ -299,6 +322,9 @@ class MatchEngine {
         ...base,
         revision: u.revision,
         stock: lg.stock,
+        // The unit's full load (its card): what a supply run can bring it back up to.
+        fullStock: CARD_BY_TYPE.get(u.type)?.startingResources || null,
+        cargoCap: CARD_BY_TYPE.get(u.type)?.capacity?.cargo || 0,
         cargo: lg.cargo,
         occupancy: lg.occupancy,
         passengers: passengersByCarrier.get(u.id) || [],
@@ -355,8 +381,9 @@ class MatchEngine {
       ownReserve,
       visibleEnemies,
       smokeClouds: this.smokeClouds.map(c => ({ ...c })),
-      conquer: this.ledger.conquerView(),
-      extraction: this.ledger.extractionView(),
+      // Sectors with their tug-of-war bar (-100 VDV .. +100 US), as everyone on the field can see it.
+      conquer: (cq => (cq ? { ...cq, sectors: cq.sectors.map(x => ({ ...x, progress: Math.round(this.#captureBarOf(x)) })) } : cq))(this.ledger.conquerView()),
+      extraction: (ex => (ex ? { ...ex, objectives: ex.objectives.map(o => ({ ...o, progress: Math.round(this.crateBar.get(o.id) || 0) })) } : ex))(this.ledger.extractionView()),
       supportMissions: sup.missions.filter(m => m.side === side),
       ownPatients: med.patients.filter(p => p.side === side)
     };
@@ -513,14 +540,13 @@ class MatchEngine {
       if (this.mode !== 'conquer') return this.#recordOrder(side, { ok: false, reason: 'CONQUER_DISABLED' });
       const sec = this.ledger.conquerView().sectors.find(s => s.id === o.sectorId);
       if (!sec) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_SECTOR' });
-      const res = this.ledger.conquerEvent(side, sec.id, sec.revision, 'capture', {
-        confirmed: true,
-        sectorId: sec.id,
-        revision: sec.revision,
-        event: 'capture',
-        unitId: o.unitId
-      });
-      return this.#recordOrder(side, res);
+      // Squads take ground by standing on it (the tug of war in #stepConquer); the order only checks the squad can.
+      if (sec.owner === side) return this.#recordOrder(side, { ok: false, reason: 'ALREADY_OWNED' });
+      const tr = this.#tUnit(o.unitId);
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u || !tr || tr.phase !== 'stationary' || tr.site !== sec.site) return this.#recordOrder(side, { ok: false, reason: 'NOT_COLOCATED' });
+      if (!getCombatProfile(u.type).canCapture) return this.#recordOrder(side, { ok: false, reason: 'UNSUPPORTED' });
+      return this.#recordOrder(side, { ok: true, pulling: true, progress: this.#captureBarOf(sec) });
     }
 
     if (o.type === 'extract_pickup' || o.type === 'extract_deliver') {
@@ -529,6 +555,13 @@ class MatchEngine {
       const lg = this.#lUnit(o.carrierId);
       if (!obj || !lg) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_OBJECTIVE_OR_CARRIER' });
       const ev = o.type === 'extract_pickup' ? 'pickup' : 'deliver';
+      // Loading is a tug of war at the crate (#stepExtraction): only with the bar full on this side's end, and not
+      // under the guns of enemy fighting troops.
+      if (ev === 'pickup') {
+        const bar = this.crateBar.get(obj.id) || 0;
+        if (side === 'US' ? bar < 100 : bar > -100) return this.#recordOrder(side, { ok: false, reason: 'LOADING', progress: Math.round(bar) });
+        if (obj.site && this.#fightersAt(side === 'US' ? 'VDV' : 'US', obj.site)) return this.#recordOrder(side, { ok: false, reason: 'OBJECTIVE_CONTESTED' });
+      }
       const res = this.ledger.extractionEvent(side, obj.id, obj.revision, ev, {
         confirmed: true,
         objectiveId: obj.id,
@@ -652,6 +685,70 @@ class MatchEngine {
       return this.#recordOrder(side, res);
     }
 
+    // Field supply (I5b): a truck (or a helicopter on the ground) takes ammunition from its own depot (home or FOB)
+    // into its cargo, then hands it out at the front to a unit beside it. Both are logistics jobs that the
+    // engine completes after the transfer time, while the two stay together (#stepLogistics).
+    if (o.type === 'supply_load' || o.type === 'supply_unload') {
+      const carrierId = o.carrierId;
+      const ctr = this.#tUnit(carrierId);
+      const clg = this.#lUnit(carrierId);
+      const u = v.units.find(x => x.id === carrierId);
+      if (!ctr || !clg || !u || u.side !== side || u.status !== 'active') return this.#recordOrder(side, { ok: false, reason: 'NO_CARRIER' });
+      if (ctr.phase !== 'stationary') return this.#recordOrder(side, { ok: false, reason: 'NOT_STATIONARY' });
+      if (clg.job) return this.#recordOrder(side, { ok: false, reason: 'BUSY' });
+      const cap = CARD_BY_TYPE.get(u.type)?.capacity?.cargo || 0;
+      const held = clg.cargo.A + clg.cargo.X + clg.cargo.F + clg.cargo.B + clg.cargo.M;
+      let other;
+      let amount;
+      if (o.type === 'supply_load') {
+        const depot = this.ledger.logisticsView().depots.find(d => d.side === side && d.phase === 'active' && d.site === ctr.site);
+        if (!depot) return this.#recordOrder(side, { ok: false, reason: 'NO_DEPOT_HERE' });
+        const room = cap - held;
+        if (o.amount) {
+          // The player's (or the AI's) own mix: whole units, no more than the depot holds or the bed takes.
+          const want = { A: 0, X: 0, F: 0, ...o.amount };
+          if (!['A', 'X', 'F'].every(k => Number.isInteger(want[k]) && want[k] >= 0)) return this.#recordOrder(side, { ok: false, reason: 'BAD_AMOUNT' });
+          const A = Math.min(depot.stock.A, want.A, room);
+          const X = Math.min(depot.stock.X, want.X, room - A);
+          const F = Math.min(depot.stock.F, want.F, room - A - X);
+          amount = { A, X, F, B: 0, M: 0 };
+        } else {
+          // Two parts rifle ammunition to one part grenades and missiles.
+          const A = Math.min(depot.stock.A, Math.ceil((room * 2) / 3));
+          const X = Math.min(depot.stock.X, room - A);
+          amount = { A, X, F: 0, B: 0, M: 0 };
+        }
+        other = depot.id;
+      } else {
+        const ttr = this.#tUnit(o.targetId);
+        const tlg = this.#lUnit(o.targetId);
+        const t = v.units.find(x => x.id === o.targetId);
+        if (!ttr || !tlg || !t || t.side !== side || t.status !== 'active') return this.#recordOrder(side, { ok: false, reason: 'NO_TARGET' });
+        if (ttr.phase !== 'stationary' || ttr.site !== ctr.site) return this.#recordOrder(side, { ok: false, reason: 'NOT_TOGETHER' });
+        const full = CARD_BY_TYPE.get(t.type)?.startingResources || { A: 0, X: 0 };
+        // Ammunition, and fuel for vehicles and helicopters (a truck can fill its own tank from its bed).
+        amount = {
+          A: Math.max(0, Math.min(clg.cargo.A, full.A - tlg.stock.A)),
+          X: Math.max(0, Math.min(clg.cargo.X, full.X - tlg.stock.X)),
+          F: Math.max(0, Math.min(clg.cargo.F, (full.F || 0) - tlg.stock.F)),
+          B: 0,
+          M: 0
+        };
+        other = t.id;
+      }
+      if (amount.A + amount.X + amount.F <= 0) return this.#recordOrder(side, { ok: false, reason: 'NOTHING_TO_MOVE' });
+      const endpoint =
+        o.type === 'supply_load' ? this.ledger.logisticsView().depots.find(d => d.id === other) : this.#lUnit(other);
+      const res = this.ledger.logisticsEvent(side, carrierId, clg.revision, 'begin', {
+        direction: o.type === 'supply_load' ? 'load' : 'unload',
+        other,
+        amount,
+        otherRevision: endpoint.revision
+      });
+      if (res.ok) this.supplyJobs.set(carrierId, { other, site: ctr.site, direction: o.type === 'supply_load' ? 'load' : 'unload', amount });
+      return this.#recordOrder(side, res.ok ? { ok: true, amount } : res);
+    }
+
     if (o.type === 'resupply_home') {
       const lg = this.#lUnit(o.unitId);
       const tr = this.#tUnit(o.unitId);
@@ -705,6 +802,7 @@ class MatchEngine {
     this.#stepMovement(dt);
 
     // 3. Complete logistics transfers & off-map support missions
+    this.#stepLogistics(nextSec);
     this.#stepSupport(nextSec);
     this.smokeClouds = this.smokeClouds.filter(c => c.expiresAt > nextSec);
 
@@ -909,6 +1007,43 @@ class MatchEngine {
     }
   }
 
+  // Field supply jobs end after the transfer time if the carrier and the other end are still together; a carrier that
+  // drove off (or a unit that left) drops the job.
+  #stepLogistics(now) {
+    for (const [carrierId, job] of [...this.supplyJobs]) {
+      const lg = this.#lUnit(carrierId);
+      const tr = this.#tUnit(carrierId);
+      if (!lg || !lg.job || !tr) {
+        this.supplyJobs.delete(carrierId);
+        continue;
+      }
+      const otherTr = job.direction === 'unload' ? this.#tUnit(job.other) : null;
+      const apart = tr.phase !== 'stationary' || tr.site !== job.site || (otherTr && (otherTr.phase !== 'stationary' || otherTr.site !== job.site));
+      const side = this.ledger.view().units.find(x => x.id === carrierId)?.side;
+      if (apart) {
+        this.ledger.logisticsEvent(side, carrierId, lg.revision, 'cancel', {});
+        this.supplyJobs.delete(carrierId);
+        continue;
+      }
+      const res = this.ledger.logisticsEvent(side, carrierId, lg.revision, 'complete', {
+        confirmed: true,
+        unitId: carrierId,
+        token: lg.job.token,
+        other: lg.job.other,
+        direction: lg.job.direction,
+        revision: lg.revision,
+        amount: lg.job.amount
+      });
+      if (res.ok) {
+        this.supplyJobs.delete(carrierId);
+        if (job.direction === 'unload') this.telemetry.resupplies[side]++;
+      } else if (res.reason !== 'TRANSFER_PENDING') {
+        this.ledger.logisticsEvent(side, carrierId, lg.revision, 'cancel', {});
+        this.supplyJobs.delete(carrierId);
+      }
+    }
+  }
+
   #stepSupport(now) {
     const sv = this.ledger.supportView();
     for (const m of sv.missions) {
@@ -939,7 +1074,20 @@ class MatchEngine {
       } else if (m.category === 'airSupply') {
         // Deliver to first co-located active FOB or stationary own unit at target
         const fob = this.ledger.logisticsView().depots.find(d => d.side === m.side && d.phase === 'active' && d.site === m.target);
-        const unit = this.ledger.transportView().find(t => t.side === m.side && t.phase === 'stationary' && t.site === m.target);
+        // The unit there that has room for the whole drop (a squad short of ammunition, not the truck beside it).
+        const lMap = new Map(this.ledger.logisticsView().units.map(x => [x.id, x]));
+        const kinds = new Map(this.ledger.view().units.map(x => [x.id, x]));
+        const unit = this.ledger
+          .transportView()
+          .filter(t => t.side === m.side && t.phase === 'stationary' && t.site === m.target && kinds.get(t.id)?.status === 'active')
+          .map(t => {
+            const full = CARD_BY_TYPE.get(kinds.get(t.id)?.type)?.startingResources;
+            const st = lMap.get(t.id)?.stock;
+            const fitsAll = full && st && ['A', 'X', 'F', 'B', 'M'].every(k => st[k] + (m.payload?.[k] || 0) <= full[k]);
+            return { t, fitsAll, room: full && st ? full.A - st.A + full.X - st.X : 0 };
+          })
+          .filter(x => x.fitsAll)
+          .sort((a, b) => b.room - a.room)[0]?.t;
         const recId = fob ? fob.id : unit ? unit.id : null;
         const recRev = fob ? fob.revision : unit ? this.#lUnit(unit.id)?.revision : null;
         if (recId !== null && recRev !== null) {
@@ -1147,6 +1295,16 @@ class MatchEngine {
     const v = this.ledger.view();
     const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
     const expMap = new Map(this.ledger.experienceView().units.map(x => [x.id, x]));
+    // Weapons a unit can pay for now (ammo, crew): a squad out of grenades still fires its rifles. The phase is left
+    // out here (fire on the move and from the air have their own rules below).
+    const armed = new Map(
+      this.ledger.equipmentView().map(x => {
+        const ph = this.phys.get(x.id);
+        // An opened pack still fires when the ledger has no whole pack left.
+        const open = Object.keys(SALVOS_PER_PACK).filter(k => (ph?.pack?.[k] || 0) > 0);
+        return [x.id, new Set([...x.actions.filter(a => a.ready || a.reason === 'WRONG_PHASE').map(a => a.id), ...open])];
+      })
+    );
 
     // Pressure fades, then every unit takes its posture for this tick.
     for (const u of v.units) {
@@ -1193,15 +1351,18 @@ class MatchEngine {
           const fProf = getCombatProfile(f.type);
           const dist = distanceM(sPh, fPh);
           for (const w of sProf.weapons) {
+            if (!armed.get(s.id)?.has(w.action)) continue;
             if (dist < w.minRangeM || dist > w.rangeM) continue;
             if (onMove && !stopToFire && (!w.onMove || dist > (w.rangeM * MOVING_REACH_PCT[s.kind === 'vehicle' ? 'vehicle' : 'infantry']) / 100)) continue;
             if (w.setupS && !stopToFire && (sPh.stillSince == null || now - sPh.stillSince < w.setupS)) continue;
+            // A helicopter on the ground is a soft vehicle like any truck (in the air it takes anti-air weapons).
+            const fClass = fProf.armorClass === 'air' && fTr.phase !== 'flying' ? 'light' : fProf.armorClass;
             const dmgKey =
-              fProf.armorClass === 'infantry'
+              fClass === 'infantry'
                 ? 'antiInfantry'
-                : fProf.armorClass === 'light'
+                : fClass === 'light'
                   ? 'antiLight'
-                  : fProf.armorClass === 'armored'
+                  : fClass === 'armored'
                     ? 'antiArmor'
                     : 'antiAir';
             const power = w[dmgKey];
@@ -1209,8 +1370,23 @@ class MatchEngine {
             if (!w.indirect && !this.#sees(sPh, fPh, { observerAir: sTr.phase === 'flying', targetAir: fTr.phase === 'flying', observerKind: s.kind })) {
               continue;
             }
-            const score = power * 100 - dist;
-            if (!best || score > best.score) best = { target: f, targetPh: fPh, targetTr: fTr, targetProf: fProf, weapon: w, power, dist, score };
+            // The shot it would be: the weapon and target with the best expected effect (I5b; before, the strongest
+            // weapon at the nearest target, whatever its chance).
+            const hitBps = hitChanceBps({
+              power,
+              infantryShooter: sProf.armorClass === 'infantry',
+              men: expMap.get(s.id)?.assigned || 1,
+              cover: this.#coverOf(f, fTr, fPh),
+              heightM: sPh.elevationM - fPh.elevationM,
+              tier: expMap.get(s.id)?.tier || 'green',
+              posture: sPh.posture,
+              weapon: w,
+              distM: dist,
+              onMove: onMove && !stopToFire ? (s.kind === 'vehicle' || s.kind === 'towed' ? 'vehicle' : 'infantry') : null,
+              suppression: sPh.suppression || 0
+            });
+            const score = hitBps * (w.casualties || 1) * (fProf.armorClass === 'infantry' ? 1 : power / 25) - dist / 10;
+            if (!best || score > best.score) best = { target: f, targetPh: fPh, targetTr: fTr, targetProf: fProf, weapon: w, power, dist, score, hitBps };
           }
         }
 
@@ -1226,9 +1402,14 @@ class MatchEngine {
         if (fireMode === 'return' && !this.spotted[enemy].has(s.id) && !(sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S)) continue;
         // Pinned soldiers keep their heads down.
         if ((s.kind === 'infantry' || s.kind === 'team') && (sPh.suppression || 0) >= SUPPRESSION_PIN) continue;
+        // Fire discipline (I5b): ammunition is not spent on shots with next to no chance; a unit under fire answers
+        // at worse odds.
+        const underFire = sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S;
+        if (best.hitBps < (underFire ? FIRE_MIN_UNDER_FIRE_BPS : FIRE_MIN_BPS)) continue;
         // Stop to fire: only a unit that is going to shoot stops (one holding its fire walks on).
         if (stopToFire) {
-          sPh.firePauseUntil = now + best.weapon.cooldownS + this.stepSeconds;
+          // Long enough for a crew weapon to set up (and then fire) before the unit walks on.
+          sPh.firePauseUntil = now + Math.max(best.weapon.cooldownS, best.weapon.setupS || 0) + this.stepSeconds * 2;
           onMove = false;
           if (best.weapon.setupS && (sPh.stillSince == null || now - sPh.stillSince < best.weapon.setupS)) continue;
         }
@@ -1244,13 +1425,21 @@ class MatchEngine {
             action: best.weapon.action
           }).ok;
         } else {
-          const lg = this.#lUnit(s.id);
-          fireOk = this.ledger.logisticsEvent(side, s.id, lg.revision, 'consume', {
-            confirmed: true,
-            unitId: s.id,
-            revision: lg.revision,
-            action: best.weapon.action
-          }).ok;
+          const per = SALVOS_PER_PACK[best.weapon.action] || 1;
+          sPh.pack = sPh.pack || {};
+          if (per > 1 && (sPh.pack[best.weapon.action] || 0) > 0) {
+            sPh.pack[best.weapon.action]--;
+            fireOk = true;
+          } else {
+            const lg = this.#lUnit(s.id);
+            fireOk = this.ledger.logisticsEvent(side, s.id, lg.revision, 'consume', {
+              confirmed: true,
+              unitId: s.id,
+              revision: lg.revision,
+              action: best.weapon.action
+            }).ok;
+            if (fireOk && per > 1) sPh.pack[best.weapon.action] = per - 1;
+          }
         }
         if (!fireOk) continue;
 
@@ -1262,22 +1451,9 @@ class MatchEngine {
         this.fireEvents.push({ from: s.id, to: best.target.id, fx: sPh.x, fy: sPh.y, tx: best.targetPh.x, ty: best.targetPh.y, side });
 
         // Hit probability (I5, engine/fire_model.js): power, headcount, the target's cover where it is, height, crew
-        // tier, posture, range, on the move, own suppression.
+        // tier, posture, range, on the move, own suppression (worked out with the choice of target above).
         const w = best.weapon;
-        const expEntry = expMap.get(s.id);
-        const hitBps = hitChanceBps({
-          power: best.power,
-          infantryShooter: sProf.armorClass === 'infantry',
-          men: expEntry?.assigned || 1,
-          cover: this.#coverOf(best.target, best.targetTr, best.targetPh),
-          heightM: sPh.elevationM - best.targetPh.elevationM,
-          tier: expEntry?.tier || 'green',
-          posture: sPh.posture,
-          weapon: w,
-          distM: best.dist,
-          onMove: onMove ? (s.kind === 'vehicle' || s.kind === 'towed' ? 'vehicle' : 'infantry') : null,
-          suppression: sPh.suppression || 0
-        });
+        const hitBps = best.hitBps;
         const hit = this.prng.chanceBps(hitBps);
         // Every shot presses the target down, a hit more; vehicles' crews feel it half as much.
         const tInf = best.targetProf.armorClass === 'infantry';
@@ -1319,6 +1495,19 @@ class MatchEngine {
       if (lethal) this.telemetry.killsInflicted[attackerSide]++;
       else this.telemetry.woundsInflicted[attackerSide]++;
       this.#awardShooterXp(attackerSide, attackerId, lethal ? 25 : 15);
+      // The last man down: the squad is gone (before, an empty squad stayed on the map and held its sector).
+      if (alive.length === 1) {
+        const u = this.ledger.view().units.find(x => x.id === target.id);
+        const tr = this.#tUnit(target.id);
+        if (u && u.status === 'active') {
+          const site = tr?.site || this.map.spawns[enemy].homeSite;
+          if (this.ledger.event(enemy, target.id, u.revision, 'loss', [], { passengers: [], patients: [], objectiveSite: site }).ok) {
+            this.telemetry.unitsLost[enemy]++;
+            this.#unitStat(target.type).lost++;
+            this.#awardShooterXp(attackerSide, attackerId, 45);
+          }
+        }
+      }
     }
   }
 
@@ -1406,15 +1595,74 @@ class MatchEngine {
     }
   }
 
+  // Fighting troops of a side at a site (I5b): soldiers there with something to fire, or a squad that can take
+  // ground. Trucks, helicopters on the pad and teams out of ammunition do not dispute a place.
+  #fightersAt(side, site) {
+    const uMap = new Map(this.ledger.view().units.map(u => [u.id, u]));
+    const lMap = new Map(this.ledger.logisticsView().units.map(x => [x.id, x]));
+    const men = new Map(this.ledger.experienceView().units.map(x => [x.id, x.assigned]));
+    return this.ledger.transportView().some(t => {
+      if (t.side !== side || t.site !== site || t.phase !== 'stationary') return false;
+      const u = uMap.get(t.id);
+      if (!u || u.status !== 'active' || u.kind === 'air' || !men.get(t.id)) return false;
+      const prof = getCombatProfile(u.type);
+      const st = lMap.get(t.id)?.stock;
+      return prof.canCapture || (prof.weapons.some(w => w.antiInfantry > 0) && st && st.A + st.X > 0);
+    });
+  }
+
+  #captureBarOf(sec) {
+    if (!this.captureBar.has(sec.id)) this.captureBar.set(sec.id, sec.owner === 'US' ? 100 : sec.owner === 'VDV' ? -100 : 0);
+    return this.captureBar.get(sec.id);
+  }
+
+  // The squads of a side that pull at a site: [{ id, men }].
+  #pullersAt(side, site) {
+    const uMap = new Map(this.ledger.view().units.map(u => [u.id, u]));
+    const men = new Map(this.ledger.experienceView().units.map(x => [x.id, x.assigned]));
+    return this.ledger
+      .transportView()
+      .filter(t => t.side === side && t.site === site && t.phase === 'stationary')
+      .map(t => ({ id: t.id, u: uMap.get(t.id), men: men.get(t.id) || 0 }))
+      .filter(x => x.u && x.u.status === 'active' && x.men > 0 && getCombatProfile(x.u.type).canCapture);
+  }
+
+  #stepCapture(cv, dt) {
+    for (const sec of cv.sectors) {
+      const us = this.#pullersAt('US', sec.site);
+      const vdv = this.#pullersAt('VDV', sec.site);
+      const net = us.reduce((n, x) => n + x.men, 0) - vdv.reduce((n, x) => n + x.men, 0);
+      let bar = this.#captureBarOf(sec);
+      if (net) bar = Math.max(-100, Math.min(100, bar + Math.max(-CAPTURE_MAX_PER_S, Math.min(CAPTURE_MAX_PER_S, net * CAPTURE_PER_MAN_S)) * dt));
+      this.captureBar.set(sec.id, bar);
+      const cur = this.ledger.conquerView().sectors.find(x => x.id === sec.id);
+      const event = (side, type, unitId) =>
+        this.ledger.conquerEvent(side, cur.id, cur.revision, type, { confirmed: true, sectorId: cur.id, revision: cur.revision, event: type, unitId }).ok;
+      // Past the middle: the owner loses it.
+      if (cur.owner === 'US' && bar <= 0 && vdv.length) event('VDV', 'neutralize', vdv[0].id);
+      else if (cur.owner === 'VDV' && bar >= 0 && us.length) event('US', 'neutralize', us[0].id);
+      const now2 = this.ledger.conquerView().sectors.find(x => x.id === sec.id);
+      // At the end: taken, once the enemy's fighting troops are gone.
+      if (bar >= 100 && now2.owner !== 'US' && us.length && !this.#fightersAt('VDV', sec.site)) {
+        if (now2.contested) this.ledger.conquerEvent('US', now2.id, now2.revision, 'clearContest', { confirmed: true, sectorId: now2.id, revision: now2.revision, event: 'clearContest' });
+        const n3 = this.ledger.conquerView().sectors.find(x => x.id === sec.id);
+        if (this.ledger.conquerEvent('US', n3.id, n3.revision, 'capture', { confirmed: true, sectorId: n3.id, revision: n3.revision, event: 'capture', unitId: us[0].id }).ok) this.telemetry.captures.US++;
+      } else if (bar <= -100 && now2.owner !== 'VDV' && vdv.length && !this.#fightersAt('US', sec.site)) {
+        if (now2.contested) this.ledger.conquerEvent('VDV', now2.id, now2.revision, 'clearContest', { confirmed: true, sectorId: now2.id, revision: now2.revision, event: 'clearContest' });
+        const n3 = this.ledger.conquerView().sectors.find(x => x.id === sec.id);
+        if (this.ledger.conquerEvent('VDV', n3.id, n3.revision, 'capture', { confirmed: true, sectorId: n3.id, revision: n3.revision, event: 'capture', unitId: vdv[0].id }).ok) this.telemetry.captures.VDV++;
+      }
+    }
+  }
+
   #stepConquer(now) {
     const cv = this.ledger.conquerView();
     if (!cv || cv.score.winner !== null) return;
-    const tList = this.ledger.transportView();
-    const uMap = new Map(this.ledger.view().units.map(u => [u.id, u]));
+    this.#stepCapture(cv, this.stepSeconds);
 
-    for (const s of cv.sectors) {
-      const presentUS = tList.some(t => t.side === 'US' && t.phase === 'stationary' && t.site === s.site && uMap.get(t.id)?.status === 'active');
-      const presentVDV = tList.some(t => t.side === 'VDV' && t.phase === 'stationary' && t.site === s.site && uMap.get(t.id)?.status === 'active');
+    for (const s of this.ledger.conquerView().sectors) {
+      const presentUS = this.#fightersAt('US', s.site);
+      const presentVDV = this.#fightersAt('VDV', s.site);
       const shouldContest = presentUS && presentVDV;
       if (shouldContest !== s.contested) {
         this.ledger.conquerEvent('US', s.id, s.revision, shouldContest ? 'contest' : 'clearContest', {
@@ -1449,6 +1697,25 @@ class MatchEngine {
   #stepExtraction() {
     const ev = this.ledger.extractionView();
     if (!ev || ev.score.winner !== null) return;
+    const uMap = new Map(this.ledger.view().units.map(u => [u.id, u]));
+    const men = new Map(this.ledger.experienceView().units.map(x => [x.id, x.assigned]));
+    const tList = this.ledger.transportView();
+    const pull = (side, site) =>
+        // The carriers' crews load the crate; enemy fighters at the crate stop the loading (troops guard it).
+        this.#fightersAt(side === 'US' ? 'VDV' : 'US', site)
+          ? 0
+          : tList
+              .filter(t => t.side === side && t.site === site && t.phase === 'stationary' && uMap.get(t.id)?.status === 'active' && uMap.get(t.id)?.kind !== 'air')
+              .filter(t => getCombatProfile(uMap.get(t.id).type).canExtract)
+              .reduce((n, t) => n + (men.get(t.id) || 0), 0);
+    for (const o of ev.objectives) {
+      if (o.status !== 'on_ground' || !o.site) continue;
+      const net = pull('US', o.site) - pull('VDV', o.site);
+      let bar = this.crateBar.get(o.id) || 0;
+      // Nobody there: the half-loaded crate stays where the tug left it.
+      if (net) bar = Math.max(-100, Math.min(100, bar + Math.max(-CRATE_MAX_PER_S, Math.min(CRATE_MAX_PER_S, net * CRATE_PER_MAN_S)) * this.stepSeconds));
+      this.crateBar.set(o.id, bar);
+    }
     // Try stalemate resolution if neither side has viable extractors left
     this.ledger.extractionEvent('US', 'ext:score', ev.score.revision, 'resolveStalemate', {
       confirmed: true,
@@ -1496,7 +1763,7 @@ class MatchEngine {
       second: v.second,
       rp: { US: v.accounts.US.rp, VDV: v.accounts.VDV.rp },
       score: this.mode === 'conquer' ? this.ledger.conquerView().score : this.ledger.extractionView().score,
-      sectors: this.mode === 'conquer' ? this.ledger.conquerView().sectors.map(s => ({ id: s.id, site: s.site, owner: s.owner, contested: s.contested })) : null,
+      sectors: this.mode === 'conquer' ? this.ledger.conquerView().sectors.map(s => ({ id: s.id, site: s.site, owner: s.owner, contested: s.contested, progress: Math.round(this.#captureBarOf(s)) })) : null,
       objectives: this.mode === 'extraction' ? this.ledger.extractionView().objectives.map(o => ({ id: o.id, status: o.status, site: o.site, carrier: o.carrier })) : null,
       smokeClouds: this.smokeClouds.map(c => ({ x: c.x, y: c.y, radiusM: c.radiusM })),
       spotted: { US: [...this.spotted.US], VDV: [...this.spotted.VDV] },

@@ -5,7 +5,7 @@
   "tickIntervalSeconds": 10,
   "scales": {
     "company": {
-      "targetVp": 300,
+      "targetVp": 600,
       "sectors": [
         { "id": "sec:north", "site": "sector-north", "terrain": "forest", "sectorFunction": "recon", "vpRate": 2 },
         { "id": "sec:center", "site": "sector-center", "terrain": "urban", "sectorFunction": "vp", "vpRate": 4 },
@@ -15,7 +15,7 @@
       ]
     },
     "reinforced": {
-      "targetVp": 450,
+      "targetVp": 900,
       "sectors": [
         { "id": "sec:north", "site": "sector-north", "terrain": "forest", "sectorFunction": "recon", "vpRate": 2 },
         { "id": "sec:center", "site": "sector-center", "terrain": "urban", "sectorFunction": "vp", "vpRate": 4 },
@@ -27,7 +27,7 @@
       ]
     },
     "battalion": {
-      "targetVp": 600,
+      "targetVp": 1200,
       "sectors": [
         { "id": "sec:north", "site": "sector-north", "terrain": "forest", "sectorFunction": "recon", "vpRate": 2 },
         { "id": "sec:center", "site": "sector-center", "terrain": "urban", "sectorFunction": "vp", "vpRate": 4 },

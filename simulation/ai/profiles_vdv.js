@@ -39,7 +39,7 @@ const VDV_PROFILES = Object.freeze({
     smokeChanceBps: 2000,
     airdropChanceBps: 1500,
     kindWeights: { vehicle: 35, infantry: 35, team: 25, air: 20 },
-    buyWeights: { su_bmd1: 50, vdv_rifle: 45, su_mi24: 45, su_gaz: 35, vdv_fagot: 40, vdv_aa: 35 }
+    buyWeights: { su_bmd1: 50, vdv_rifle: 45, su_mi8: 40, su_gaz: 35, vdv_fagot: 40, vdv_aa: 35 }
   })
 });
 

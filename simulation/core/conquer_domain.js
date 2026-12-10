@@ -186,6 +186,26 @@ class ConquerDomain {
       };
     }
 
+    // A sector pulled past the middle by the enemy (I5b, tug of war): its owner loses it, it stands neutral.
+    if (type === 'neutralize') {
+      if (x.owner === 'neutral') return fail('ALREADY_NEUTRAL');
+      if (x.owner === side) return fail('OWN_SECTOR');
+      const unitId = args.unitId;
+      const u = this.log.units.get(unitId);
+      if (!u || u.side !== side) return fail('UNKNOWN_OR_FOREIGN_CAPTURER');
+      if (r[kk(unitId)].status !== 'active') return fail('NOT_ACTIVE');
+      const tr = r[tk(unitId)];
+      if (tr.phase !== 'stationary' || tr.site !== meta.site) return fail('NOT_COLOCATED');
+      const cap = this.log.action(r, unitId, 'capture');
+      if (!cap.ok) return cap;
+      return {
+        ok: true,
+        changes: {
+          [sk(id)]: { ...x, owner: 'neutral', lastChangedAt: now, revision: revision + 1 }
+        }
+      };
+    }
+
     if (type === 'capture') {
       if (x.contested) return fail('SECTOR_CONTESTED');
       if (x.owner === side) return fail('ALREADY_OWNED');
