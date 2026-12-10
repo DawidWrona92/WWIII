@@ -11,6 +11,7 @@ signal speed_chosen(index: int)
 signal ability_pressed(code: String)
 
 const ICONS := "res://assets/out/icons/"
+const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
 const INK := Color("#f1e6c8")
 const DIM := Color("#a9b3a3")
@@ -563,6 +564,16 @@ func _fill_reserve(view: Dictionary) -> void:
 		picture.modulate = Color(1, 1, 1, 0.45 if card.disabled else 1.0)
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		column.add_child(picture)
+		# The unit's NATO symbol in the corner (temporary, until the cards are redesigned).
+		var symbol := TextureRect.new()
+		symbol.texture = SYMBOL.texture(unit.type, session.side, false)
+		symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		symbol.position = Vector2(4, 2)
+		symbol.size = Vector2(38, 38)
+		symbol.modulate = Color(1, 1, 1, 0.5 if card.disabled else 0.95)
+		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(symbol)
 		var title := _label(labels.get(unit.type, unit.type), 12, INK)
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

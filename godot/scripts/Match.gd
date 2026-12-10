@@ -1162,8 +1162,12 @@ func _set_speed(index: int) -> void:
 
 func _update_captions() -> void:
 	var under: Dictionary = _unit_under(_mouse())
+	var eye: Vector3 = map.camera.global_position
 	for id: String in units:
-		units[id].view.set_caption(id == under.get("id", "") or (selected.size() == 1 and selected[0] == id))
+		var view_node: Node3D = units[id].view
+		var hovered: bool = id == under.get("id", "")
+		view_node.set_caption(hovered or (selected.size() == 1 and selected[0] == id))
+		view_node.update_symbol(eye.distance_to(view_node.global_position), hovered)
 
 
 ## Camera in a single-player match: WASD and the screen edges move it, Q/E and ŚPM drag turn it, the wheel zooms.

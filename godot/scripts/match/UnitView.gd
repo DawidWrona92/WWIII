@@ -4,6 +4,9 @@ extends Node3D
 
 const SQUADS := "res://godot/scenes/squads/"
 const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
+const SYMBOL_FADE_FROM_M := 90.0    # closer than this the symbol is gone (the models speak)
+const SYMBOL_FADE_TO_M := 320.0     # from here on the full symbol
+const SYMBOL_GROW_TO_M := 1400.0    # far away it grows to 125%
 const SYMBOL_PIXEL := 0.00026   # on-screen size of the NATO symbol (fixed size, ~42 px tall)
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
 const NAME_RANGE_M := 650.0
@@ -88,10 +91,30 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 	return label
 
 
+var selected := false
+
+
 func set_selected(on: bool) -> void:
 	ring.visible = on
-	icon.modulate = Color(1.25, 1.2, 0.85) if on else Color.WHITE
-	icon.pixel_size = SYMBOL_PIXEL * (1.2 if on else 1.0)
+	selected = on
+
+
+## The symbol is for the tactical picture from afar: close to the camera it shrinks and fades so the models and the
+## ground stay readable (as Wargame/WARNO and Supreme Commander swap models and icons with the zoom). A selected or
+## hovered unit keeps a small, clear symbol. Far away it grows a little so it stays readable.
+func update_symbol(camera_distance: float, hovered: bool) -> void:
+	var near := smoothstep(SYMBOL_FADE_FROM_M, SYMBOL_FADE_TO_M, camera_distance)
+	var far := smoothstep(SYMBOL_FADE_TO_M, SYMBOL_GROW_TO_M, camera_distance)
+	var scale := lerpf(0.5, 1.0, near) * lerpf(1.0, 1.25, far)
+	var alpha := near
+	if selected or hovered:
+		scale = maxf(scale, 0.7)
+		alpha = maxf(alpha, 0.9)
+	icon.pixel_size = SYMBOL_PIXEL * scale * (1.12 if selected else 1.0)
+	var tint := Color(1.25, 1.2, 0.85) if selected else Color.WHITE
+	tint.a = alpha
+	icon.modulate = tint
+	icon.visible = alpha > 0.02
 
 
 ## The name shows only for the unit under the cursor or a single selected unit, so columns do not stack text.
