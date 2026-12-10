@@ -148,6 +148,14 @@ def _safe(args):
         return {"model": args[0], "error": traceback.format_exc()}
 
 
+def _report(results: list[dict], corrections: int) -> None:
+    old = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {"models": {}}
+    old["models"].update({r["model"]: r for r in results})
+    old.update(schema="alpenfront.infantry_animations.v1", clips=list(CLIPS), rate_hz=RATE_HZ, corrections=corrections)
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps(old, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--ids", default="", help="modele po przecinku (domyślnie wszystkie z drużyn)")
@@ -172,18 +180,17 @@ def main() -> int:
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)
     jobs = [(mid, catalog[mid], clips, args.check, args.corrections, out_dir) for mid in ids]
+    write_report = not args.check and not out_dir
+    results = []
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as ex:
-        results = list(ex.map(_safe, jobs))
+        # Each model goes into the report as soon as it is baked: a long bake cut short keeps what it finished.
+        for r in ex.map(_safe, jobs):
+            results.append(r)
+            if write_report and "error" not in r:
+                _report([r], args.corrections)
     errors = [r for r in results if "error" in r]
     for r in errors:
         print(f"[BŁĄD] {r['model']}\n{r['error']}", flush=True)
-    if not args.check and not out_dir:
-        old = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {"models": {}}
-        old["models"].update({r["model"]: r for r in results if "error" not in r})
-        old.update(schema="alpenfront.infantry_animations.v1", clips=list(CLIPS), rate_hz=RATE_HZ,
-                   corrections=args.corrections)
-        REPORT.parent.mkdir(parents=True, exist_ok=True)
-        REPORT.write_text(json.dumps(old, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return 1 if errors else 0
 
 
