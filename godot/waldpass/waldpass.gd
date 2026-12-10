@@ -658,6 +658,10 @@ func _build_markers() -> void:
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate = Color("#fff0cf")
 		label.outline_size = 10
+		# Names are for the map from afar: close to the camera they fade out, like the unit symbols.
+		label.visibility_range_begin = 230.0
+		label.visibility_range_begin_margin = 90.0
+		label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		node.add_child(label)
 		overlay_labels[site.id] = label
 

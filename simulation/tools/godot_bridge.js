@@ -41,7 +41,7 @@ function start(req) {
     : new SharedAI({ side: 'US', profile: USA_PROFILES[req.usProfile] || USA_PROFILES.mixed, seed });
   const aiVDV = kind === 'single' && side === 'VDV' ? null
     : new SharedAI({ side: 'VDV', profile: VDV_PROFILES[req.vdvProfile] || VDV_PROFILES.mixed, seed });
-  match = { engine, kind, side: kind === 'single' ? side : null, aiUS, aiVDV, mapId: map.id, mode, seed, scale };
+  match = { engine, kind, side: kind === 'single' ? side : null, aiUS, aiVDV, mapId: map.id, mode, seed, scale, fallen: {} };
   return {
     match: { kind, side: match.side, map: map.id, mode, seed, scale, stepSeconds: 5 },
     map: { id: map.id, name: map.name, dimensions: map.dimensions, sites: map.sites, routes: map.routes },
@@ -56,7 +56,11 @@ function view() {
   const finished = engine.isFinished();
   const out = { finished, result: finished ? summary(engine.result()) : null, frame };
   if (match.kind === 'single') out.observe = engine.observe(match.side);
-  else out.smokeClouds = engine.smokeClouds.map(c => ({ x: c.x, y: c.y, radiusM: c.radiusM, expiresAt: c.expiresAt, side: c.side }));
+  // Who fell in each shown unit, by place in its roster: [member, 'death'|'wound'] (bodies and casualties on the map).
+  const shown = match.kind === 'single' ? [...out.observe.ownUnits, ...out.observe.visibleEnemies].map(u => u.id) : Object.keys(match.fallen);
+  out.fallen = {};
+  for (const id of shown) if (match.fallen[id]) out.fallen[id] = match.fallen[id];
+  if (match.kind !== 'single') out.smokeClouds = engine.smokeClouds.map(c => ({ x: c.x, y: c.y, radiusM: c.radiusM, expiresAt: c.expiresAt, side: c.side }));
   return out;
 }
 
@@ -74,6 +78,9 @@ function step(req) {
   for (let i = 0; i < count && !engine.isFinished(); i++) {
     engine.tick(match.aiUS, match.aiVDV);
     hits.push(...engine.hitEvents.map(h => ({ ...h, second: engine.ledger.view().second })));
+    for (const h of engine.hitEvents) {
+      if (h.kind === 'death' || h.kind === 'wound') (match.fallen[h.to] ||= []).push([h.member, h.kind]);
+    }
   }
   return { frames: engine.replay.slice(first), hits, view: view() };
 }

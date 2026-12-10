@@ -1159,7 +1159,7 @@ class MatchEngine {
     const ph = this.phys.get(target.id);
     ph.hullHp = Math.max(0, ph.hullHp - power);
     if (ph.hullHp > 0) {
-      this.hitEvents.push({ from: attackerId, to: target.id, kind: 'hull', hullHp: ph.hullHp });
+      this.hitEvents.push({ from: attackerId, to: target.id, kind: 'hull', hullHp: ph.hullHp, maxHullHp: ph.maxHullHp });
       // Chance of non-lethal equipment fault (AW-11)
       if (this.prng.chanceBps(2500)) {
         const eq = this.ledger.equipmentView().find(e => e.id === target.id);

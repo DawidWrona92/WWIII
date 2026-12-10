@@ -79,6 +79,11 @@ var speed_index := 2
 var since_step := 0.0
 var finished := false
 var tracers: Array = []
+var bodies_root: Node3D      # I4: the fallen stay here where they fell
+var wrecks: Array = []       # I4: destroyed vehicles, kept on the map
+var corpses := 0             # I4: soldiers seen to die on the map
+var i4_off := false          # review (`--i4-off`): hits not shown, as before I4
+var last_hit_at := {}        # review: where the last wreck / death happened
 var lines: ImmediateMesh
 var ghost: Node3D
 var hover := {}
@@ -192,6 +197,25 @@ func _ready() -> void:
 			map.pitch = 1.2
 			map._update_camera()
 			_update_zones(1.0)
+	if args.has("--i4-demo"):
+		# Review: play until the first wreck (or the first soldier killed), then look at it from close by.
+		i4_off = args.has("--i4-off")
+		var wanted := "destroyed" if _argument(args, "--i4-demo", "wreck") == "wreck" else "death"
+		for i in 800:
+			if last_hit_at.has(wanted) or finished:
+				break
+			_place_units(1.0)   # stand every unit where it is before the next step's hits land on it
+			_advance(1)
+		if last_hit_at.has(wanted):
+			_select([])
+			map.focus = last_hit_at[wanted]
+			map.distance = float(_argument(args, "--distance", "45"))
+			map.pitch = float(_argument(args, "--pitch", "0.85"))
+			map._update_camera()
+			print("I4DEMO %s at %s, second %d" % [wanted, last_hit_at[wanted], int(view.frame.second)])
+			for w: Node3D in wrecks:
+				print("  wreck ", w.unit.id, " ", w.global_position, " visible ", w.is_visible_in_tree())
+			await get_tree().create_timer(float(_argument(args, "--wait", "2.5"))).timeout
 	if args.has("--ring-view"):
 		map.distance = float(_argument(args, "--ring-view", "1300"))
 		map.pitch = 1.0
@@ -200,6 +224,8 @@ func _ready() -> void:
 		hud.toggle_reserve()
 	if args.has("--selftest"):
 		_selftest()
+	elif args.has("--i4-check"):
+		_i4_check()
 		return
 	if args.has("--match-shot"):
 		await _shot(_argument(args, "--match-shot", ""))
@@ -255,14 +281,16 @@ func _advance(count: int) -> void:
 	var fire: Array = []
 	for frame: Dictionary in reply.frames:
 		fire.append_array(frame.get("fire", []))
-	_apply_view(reply.view, fire)
+	_apply_view(reply.view, fire, reply.get("hits", []))
 	if session.kind == "single":
 		_run_queues()
 
 
-func _apply_view(next: Dictionary, fire: Array) -> void:
+func _apply_view(next: Dictionary, fire: Array, hits: Array = []) -> void:
 	view = next
 	finished = view.finished
+	var fallen: Dictionary = view.get("fallen", {})
+	_apply_hits(hits)
 	var seen := {}
 	for unit: Dictionary in _visible_units():
 		if unit.get("phase") == "aboard":
@@ -275,6 +303,9 @@ func _apply_view(next: Dictionary, fire: Array) -> void:
 			add_child(unit_view)
 			unit_view.setup(unit, entries.get(unit.type, {}), map.terrain, unit.side != (session.side if session.kind == "single" else "US"))
 			unit_view.set_game_speed(SPEEDS[speed_index])
+			unit_view.bodies = bodies_root
+			for casualty: Array in fallen.get(unit.id, []):
+				unit_view.fell(int(casualty[0]), casualty[1], true)
 			entry = {"view": unit_view, "prev": sample, "next": sample, "speed": 0.0}
 			units[unit.id] = entry
 		else:
@@ -289,14 +320,91 @@ func _apply_view(next: Dictionary, fire: Array) -> void:
 			units[id].view.queue_free()
 			units.erase(id)
 			selected.erase(id)
+	var salvo := {}
 	for shot: Dictionary in fire:
 		if session.kind == "single" and not (units.has(shot.from) or units.has(shot.to)):
 			continue
 		tracers.append({"from": _ground(shot.fx, shot.fy, 1.6), "to": _ground(shot.tx, shot.ty, 1.2),
 			"color": SIDE_COLOR[shot.side], "age": 0.0})
+		salvo[shot.from] = salvo.get(shot.from, 0) + 1
+	for id: String in salvo:
+		if units.has(id):
+			units[id].view.shoot(salvo[id])
+			_muzzle_flash(units[id].view)
 	_assign_positions()
 	_sync_smoke()
 	hud.refresh(view, _bar_units(), selected)
+
+
+## I4: what the simulation's hits did, on the models: soldiers wounded or killed (their place in the squad's roster),
+## hull hits and faults, and destroyed vehicles, which stay on the map as burning wrecks.
+func _apply_hits(hits: Array) -> void:
+	for hit: Dictionary in hits:
+		if not units.has(hit.to):
+			continue
+		if hit.kind == "destroyed" or hit.kind == "death":
+			last_hit_at[hit.kind] = _ground(float(units[hit.to].data.x), float(units[hit.to].data.y), 0.0)
+		if i4_off:
+			continue
+		var unit_view: Node3D = units[hit.to].view
+		match String(hit.kind):
+			"death", "wound":
+				unit_view.fell(int(hit.member), hit.kind)
+				if hit.kind == "death":
+					corpses += 1
+			"hull":
+				unit_view.vehicle_hit("hull", float(hit.hullHp) / maxf(float(hit.get("maxHullHp", 100.0)), 1.0))
+			"fault":
+				unit_view.vehicle_hit("fault", 1.0)
+			"destroyed":
+				# The wreck lies where the simulation destroyed the vehicle (an aircraft falls from its height).
+				var flying: bool = units[hit.to].data.get("phase") == "flying"
+				unit_view.global_position = _ground(float(hit.x), float(hit.y), UNIT_VIEW.FLIGHT_HEIGHT_M if flying else 0.0)
+				if not flying:
+					unit_view._orient(true)
+				unit_view.wreck()
+				wrecks.append(unit_view)
+				units.erase(hit.to)
+				selected.erase(hit.to)
+
+
+## A flash and a moment of light at the muzzle (one per unit and step; the tracers show each shot).
+func _muzzle_flash(unit_view: Node3D) -> void:
+	var at: Vector3 = unit_view.global_position + Vector3.UP * (1.3 if unit_view.squad != null else 2.2) + unit_view.heading * (0.8 if unit_view.squad != null else 3.0)
+	var flash := Sprite3D.new()
+	flash.texture = _flash_texture()
+	flash.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	flash.shaded = false
+	flash.pixel_size = 0.012 if unit_view.squad != null else 0.03
+	flash.modulate = Color(1.0, 0.85, 0.5)
+	flash.position = at
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.75, 0.4)
+	light.light_energy = 3.0
+	light.omni_range = 6.0
+	flash.add_child(light)
+	add_child(flash)
+	var tween := flash.create_tween()
+	tween.tween_property(flash, "modulate:a", 0.0, 0.12)
+	tween.parallel().tween_property(light, "light_energy", 0.0, 0.12)
+	tween.tween_callback(flash.queue_free)
+
+
+var flash_texture_cache: GradientTexture2D
+
+func _flash_texture() -> GradientTexture2D:
+	if flash_texture_cache == null:
+		flash_texture_cache = GradientTexture2D.new()
+		flash_texture_cache.width = 64
+		flash_texture_cache.height = 64
+		flash_texture_cache.fill = GradientTexture2D.FILL_RADIAL
+		flash_texture_cache.fill_from = Vector2(0.5, 0.5)
+		flash_texture_cache.fill_to = Vector2(1.0, 0.5)
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 0.9, 1))
+		g.set_color(1, Color(1, 0.6, 0.1, 0))
+		flash_texture_cache.gradient = g
+	return flash_texture_cache
 
 
 ## Smoke clouds as the simulation has them: a cluster of grey puffs over the cloud's radius, gone when it expires.
@@ -1455,6 +1563,9 @@ func _build_lines() -> void:
 	add_child(ring_labels)
 	smoke_root = Node3D.new()
 	add_child(smoke_root)
+	bodies_root = Node3D.new()
+	bodies_root.name = "Fallen"
+	add_child(bodies_root)
 	var instance := MeshInstance3D.new()
 	lines = ImmediateMesh.new()
 	instance.mesh = lines
@@ -1816,3 +1927,35 @@ func _shot(path: String) -> void:
 			print("  marker ", child.global_position)
 	get_viewport().get_texture().get_image().save_png(path)
 	get_tree().quit()
+
+
+## `--i4-check` (any kind; ai_vs_ai shows the whole field): play until soldiers fall and vehicles burn, then the bodies
+## on the map are the simulation's dead, squad by squad, and every destroyed vehicle in the picture is a wreck.
+func _i4_check() -> void:
+	var failures: Array = []
+	var check := func(label: String, ok: bool) -> void:
+		print(("CHECK ok   " if ok else "CHECK FAIL ") + label)
+		if not ok:
+			failures.append(label)
+	for i in 400:
+		if (corpses >= 6 and not wrecks.is_empty()) or finished:
+			break
+		_place_units(1.0)
+		_advance(3)
+	print("  I4: second %d, finished %s, fallen %s" % [int(view.frame.second if view.frame != null else 0), finished, view.get("fallen", {})])
+	var bodies := bodies_root.get_children().filter(func(n): return n.get_meta("fallen", "") == "death").size()
+	check.call("I4: soldiers died on the map (%d bodies)" % bodies, corpses > 0 and bodies == corpses)
+	var parity := true
+	for id: String in units:
+		var squad: SquadController = units[id].view.squad
+		if squad == null:
+			continue
+		var down := squad.alive_mask.count(false)
+		var listed: int = view.get("fallen", {}).get(id, []).size()
+		if down != listed:
+			parity = false
+			print("  %s: %d down on the map, %d in the simulation" % [id, down, listed])
+	check.call("I4: every squad on the map is missing exactly its casualties", parity)
+	check.call("I4: destroyed vehicles stay as wrecks (%d)" % wrecks.size(), wrecks.all(func(w): return is_instance_valid(w) and w.wrecked))
+	print("I4CHECK %s (%d failures)" % ["PASS" if failures.is_empty() else "FAIL", failures.size()])
+	get_tree().quit(0 if failures.is_empty() else 1)

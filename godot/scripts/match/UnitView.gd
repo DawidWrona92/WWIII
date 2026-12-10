@@ -26,6 +26,19 @@ var terrain: RefCounted
 var heading := Vector3.FORWARD
 var gait := ""
 var game_speed := 1.0
+# I4: what the model is doing (vehicles and aircraft: one AnimationPlayer, one clip at a time).
+var player: AnimationPlayer
+var clip := ""
+var busy_until := 0.0          # a one-shot clip (fire, hit) plays to here before the loop comes back
+var member_busy: Dictionary = {}   # squad member -> time his shot or reload ends
+var bodies: Node3D             # where the fallen stay when the squad moves on or leaves the picture
+var wrecked := false
+var damaged := false
+var halted := true
+var smoke: CPUParticles3D
+
+const LOOPING := ["drive", "fly_forward", "damaged_flight", "track_cycle_l", "track_cycle_r", "idle", "walk", "run"]
+const CASUALTY_LIE_S := 14.0   # a wounded soldier lies this long (seconds of game time) before he is carried off
 
 
 func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := false) -> void:
@@ -44,6 +57,11 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		if squad == null:
 			var box := _bounds(model)
 			footprint = Vector2(box.size.x, box.size.z)
+			player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			if player != null:
+				for name_: String in LOOPING:
+					if player.has_animation(name_):
+						player.get_animation(name_).loop_mode = Animation.LOOP_LINEAR
 	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 3.4
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -128,11 +146,16 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 	if flat.length() > 0.01:
 		heading = flat.normalized()
 	position = point + (Vector3.UP * FLIGHT_HEIGHT_M if flying else Vector3.ZERO)
+	halted = false
 	if squad != null:
 		_column()
 		_gait("run" if speed_mps > RUN_SPEED_MPS else "walk")
 	else:
 		_orient(not flying)
+		if flying:
+			_loop("damaged_flight" if damaged else "fly_forward")
+		else:
+			_loop("drive")
 
 
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
@@ -140,37 +163,51 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array) -> void:
 	if facing.length() > 0.01:
 		heading = Vector3(facing.x, 0.0, facing.z).normalized()
 	position = point
+	var was_moving := not halted
+	halted = true
 	if squad != null:
 		for i in squad.member_nodes.size():
+			if not squad.alive_mask[i]:
+				continue
 			var member: Node3D = squad.member_nodes[i]
 			var at: Vector3 = members[i] if i < members.size() else point
 			member.global_position = at
 			member.global_basis = Basis.looking_at(heading, Vector3.UP, true)
 		_gait("idle")
 	else:
-		_orient(kind != "air" or unit.get("phase") != "flying")
+		var flying: bool = kind == "air" and unit.get("phase") == "flying"
+		_orient(not flying)
+		if flying:
+			_loop("damaged_flight" if damaged else "fly_forward")
+		elif was_moving and clip in ["drive", "fly_forward", "damaged_flight"]:
+			_once("landing" if kind == "air" else "brake")
 
 
 func set_game_speed(speed: float) -> void:
 	game_speed = speed
 	if squad != null:
-		for player: AnimationPlayer in squad.players:
-			if player != null:
-				player.speed_scale = maxf(speed, 0.0)
+		for p: AnimationPlayer in squad.players:
+			if p != null:
+				p.speed_scale = maxf(speed, 0.0)
+	elif player != null:
+		player.speed_scale = maxf(speed, 0.0)
 
 
-func _gait(clip: String) -> void:
-	if clip == gait or squad == null:
+func _gait(next: String) -> void:
+	if next == gait or squad == null:
 		return
-	gait = clip
-	if squad.has_animation(clip):
-		squad.play_state(clip)
+	gait = next
+	member_busy.clear()
+	if squad.has_animation(next):
+		squad.play_state(next)
 
 
 ## A moving squad: a staggered column behind its point, every soldier on the ground.
 func _column() -> void:
 	var across := heading.cross(Vector3.UP)
 	for i in squad.member_nodes.size():
+		if not squad.alive_mask[i]:
+			continue
 		var member: Node3D = squad.member_nodes[i]
 		var at := global_position - heading * (i * COLUMN_SPACING_M) + across * (0.7 if i % 2 else -0.7)
 		at.y = terrain.height_at(at.x, at.z)
@@ -207,3 +244,200 @@ func _bounds(node: Node3D) -> AABB:
 		result = local if first else result.merge(local)
 		first = false
 	return result
+
+
+# --- I4: what the simulation did to the unit, shown on the model -----------------------------------------------------
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## A looping clip (drive, flight) unless a one-shot is still playing or the unit is a wreck.
+func _loop(next: String) -> void:
+	if player == null or wrecked or next == clip or _now() < busy_until:
+		return
+	if not player.has_animation(next):
+		next = "fly_forward" if next == "damaged_flight" else next
+		if not player.has_animation(next):
+			return
+	clip = next
+	player.play(next, 0.25)
+	player.speed_scale = maxf(game_speed, 0.0)
+
+
+## A one-shot clip (fire, hit, brake, landing): plays to its end, then the loop of the moment comes back.
+func _once(next: String) -> void:
+	if player == null or not player.has_animation(next):
+		return
+	clip = next
+	player.play(next, 0.1)
+	player.speed_scale = maxf(game_speed, 1.0)
+	busy_until = _now() + player.get_animation(next).length / maxf(game_speed, 1.0)
+
+
+## The unit fired: soldiers in cover kneel and shoot (one in three reloads after), a vehicle plays its gun, an aircraft
+## its cannon. Moving squads fire on the move without a pose of their own.
+func shoot(salvo: int) -> void:
+	if wrecked:
+		return
+	if squad != null:
+		if not halted:
+			return
+		var now := _now()
+		var free: Array = []
+		for i in squad.member_nodes.size():
+			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now:
+				free.append(i)
+		free.shuffle()
+		for k in mini(free.size(), clampi(salvo, 1, 4)):
+			var i: int = free[k]
+			var shot := "reload" if randf() < 0.3 else "crouch_shoot"
+			if squad._play(i, shot, false):
+				var player_i: AnimationPlayer = squad.players[i]
+				member_busy[i] = now + player_i.get_animation(shot).length / maxf(game_speed, 1.0)
+		return
+	if kind == "air":
+		_once("fire_rocket" if randf() < 0.25 and player != null and player.has_animation("fire_rocket") else "fire_cannon")
+	else:
+		_once("fire_atgm" if randf() < 0.2 and player != null and player.has_animation("fire_atgm") else "fire")
+
+
+func _process(_delta: float) -> void:
+	if squad == null or member_busy.is_empty():
+		return
+	var now := _now()
+	for i: int in member_busy.keys():
+		if member_busy[i] <= now:
+			member_busy.erase(i)
+			if squad.alive_mask[i]:
+				squad._play(i, gait if gait != "" else "idle", true)
+
+
+## A soldier is hit. Killed: he falls (death clip) and stays where he fell. Wounded: he flinches, goes down and is
+## carried off a while later. Either way he is out of the squad's poses from now on.
+func fell(member: int, how: String, instant := false) -> void:
+	if squad == null or member < 0 or member >= squad.member_nodes.size() or not squad.alive_mask[member]:
+		return
+	var body: Node3D = squad.member_nodes[member]
+	member_busy.erase(member)
+	if instant:
+		# Fallen before this unit came into the picture: he lies where it happened, not here.
+		squad.alive_mask[member] = false
+		body.visible = false
+		return
+	if how == "death":
+		squad.kill_member(member)
+		body.set_meta("fallen", "death")
+	else:
+		squad.alive_mask[member] = false
+		var p: AnimationPlayer = squad.players[member]
+		if p != null and p.has_animation("hit_react"):
+			p.play("hit_react", 0.05)
+			if p.has_animation("crouch_to_prone"):
+				p.queue("crouch_to_prone")
+		body.set_meta("fallen", "wound")
+	if bodies != null:
+		body.reparent(bodies, true)
+	if how != "death":
+		var tween := body.create_tween()
+		tween.tween_interval(CASUALTY_LIE_S / maxf(game_speed, 1.0))
+		tween.tween_property(body, "position:y", body.position.y - 1.2, 1.5)
+		tween.tween_callback(body.queue_free)
+
+
+## A hull hit (the hit clip) or a fault (the damage clip); badly hurt vehicles smoke from then on.
+func vehicle_hit(how: String, hull_fraction: float) -> void:
+	if wrecked:
+		return
+	_once("damage" if how == "fault" else "hit")
+	if hull_fraction < 0.5 and not damaged:
+		damaged = true
+		smoke = _smoke_column(Color(0.22, 0.22, 0.22, 0.55), 2.5, false)
+
+
+## Destroyed: the destroy clip (aircraft: they crash to the ground), the model goes dark and burns. The wreck stays on
+## the map; it is no longer a unit (no symbol, no name, no ring, no orders).
+func wreck() -> void:
+	if wrecked:
+		return
+	_once("crash" if kind == "air" and player != null and player.has_animation("crash") else "destroy")
+	wrecked = true
+	icon.visible = false
+	caption.visible = false
+	ring.visible = false
+	set_process(false)
+	if squad != null:
+		for i in squad.member_nodes.size():
+			if squad.alive_mask[i]:
+				fell(i, "death")
+		return
+	if model != null:
+		var char_ := StandardMaterial3D.new()
+		char_.albedo_color = Color(0.05, 0.045, 0.04, 0.7)
+		char_.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_overlay = char_
+	if kind == "air" and terrain != null:
+		var ground: float = terrain.height_at(position.x, position.z)
+		var fall := create_tween()
+		fall.tween_property(self, "position:y", ground, 2.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	if smoke != null:
+		smoke.queue_free()
+	smoke = _smoke_column(Color(0.08, 0.08, 0.08, 0.75), 7.0, true)
+	var fire := OmniLight3D.new()
+	fire.light_color = Color(1.0, 0.55, 0.2)
+	fire.light_energy = 2.5
+	fire.omni_range = 9.0
+	fire.position.y = 1.5
+	add_child(fire)
+	var flicker := fire.create_tween().set_loops()
+	flicker.tween_property(fire, "light_energy", 1.2, 0.18)
+	flicker.tween_property(fire, "light_energy", 2.8, 0.22)
+
+
+## A column of smoke over the model (grey for damage, black over a burning wreck, with flames at its foot).
+func _smoke_column(color: Color, size: float, flames: bool) -> CPUParticles3D:
+	var column := CPUParticles3D.new()
+	column.amount = 48 if flames else 20
+	column.lifetime = 7.0
+	column.preprocess = 3.0
+	column.local_coords = false
+	column.direction = Vector3.UP
+	column.spread = 12.0
+	column.gravity = Vector3(0.6, 0.9, 0.2)
+	column.initial_velocity_min = 1.2
+	column.initial_velocity_max = 2.4
+	column.scale_amount_min = size * 0.6
+	column.scale_amount_max = size
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.3))
+	grow.add_point(Vector2(1, 1.6))
+	column.scale_amount_curve = grow
+	var fade := Gradient.new()
+	fade.set_color(0, Color(color.r, color.g, color.b, color.a))
+	fade.set_color(1, Color(color.r * 1.6, color.g * 1.6, color.b * 1.6, 0.0))
+	if flames:
+		fade.add_point(0.0, Color(1.0, 0.55, 0.15, 0.9))
+		fade.add_point(0.12, color)
+	column.color_ramp = fade
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1, 1)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var soft := Gradient.new()
+	soft.set_color(0, Color(1, 1, 1, 1))
+	soft.set_color(1, Color(1, 1, 1, 0))
+	tex.gradient = soft
+	material.albedo_texture = tex
+	quad.material = material
+	column.mesh = quad
+	column.position.y = 1.2
+	add_child(column)
+	return column
