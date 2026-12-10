@@ -23,6 +23,36 @@ const RECON_IDS = new Set([
 ]);
 
 const ATGM_IDS = new Set(['us_dragon', 'us_tow', 'vdv_fagot']);
+
+// Own smoke (I3e): only units that carry it. Hand smoke grenades (M18, RDG-2) screen the squad itself; the BMD-1's
+// 902V dischargers fire one salvo in front of the vehicle; mortars and guns (card action 'smoke', paid in X) fire
+// smoke shells at a distance. Every other unit has none.
+const HAND_SMOKE_IDS = new Set([
+  'us_rifle', 'us_scout', 'us_assault', 'us_engineer', 'us_cmd',
+  'vdv_rifle', 'vdv_scout', 'vdv_assault', 'vdv_engineer', 'vdv_cmd'
+]);
+const SMOKE_DISCHARGER_IDS = new Set(['su_bmd1', 'su_bmd1k']);
+
+// Names of the weapons behind each action, for the range rings (the actions stay the rule; the name is the label).
+const WEAPON_LABELS = {
+  'us_rifle:engage': 'M16A1', 'us_rifle:special': 'M203',
+  'us_scout:engage': 'M16A1', 'us_assault:engage': 'M16A1', 'us_assault:special': 'M72 LAW',
+  'us_mg:engage': 'M60', 'us_mg:support_fire': 'M60', 'us_sniper:engage': 'M21',
+  'us_dragon:engage': 'M16A1', 'us_dragon:special': 'M47 Dragon', 'us_tow:special': 'BGM-71 TOW', 'us_tow:engage': 'M16A1',
+  'us_aa:air_defense': 'FIM-92 Stinger', 'us_mortar:indirect': 'M224 60 mm', 'us_art:indirect': 'M102 105 mm',
+  'us_engineer:engage': 'M16A1', 'us_cmd:engage': 'M16A1',
+  'vdv_rifle:engage': 'AKS-74', 'vdv_rifle:special': 'RPG-16', 'vdv_scout:engage': 'AKS-74',
+  'vdv_assault:engage': 'AKS-74', 'vdv_assault:special': 'RPG-18', 'vdv_mg:engage': 'PKM', 'vdv_mg:support_fire': 'PKM',
+  'vdv_sniper:engage': 'SWD', 'vdv_fagot:special': '9K111 Fagot', 'vdv_fagot:engage': 'AKS-74',
+  'vdv_aa:air_defense': '9K34 Strela-3', 'vdv_mortar:indirect': '2B14 Podnos 82 mm', 'vdv_d30:indirect': 'D-30 122 mm',
+  'vdv_zu:air_defense': 'ZU-23-2', 'vdv_engineer:engage': 'AKS-74', 'vdv_cmd:engage': 'AKS-74',
+  'su_bmd1:engage': 'PKT', 'su_bmd1:special': '2A28 Grom / Malyutka', 'su_bmd1k:engage': 'PKT', 'su_bmd1k:special': '2A28 Grom',
+  'su_btrd:engage': 'PKT'
+};
+const ACTION_LABELS = {
+  engage: 'broń strzelecka', special: 'broń przeciwpancerna', support_fire: 'ogień wsparcia',
+  indirect: 'ogień pośredni', air_defense: 'obrona przeciwlotnicza'
+};
 const GUNSHIP_IDS = new Set(['us_ah1s', 'su_mi24']);
 
 function buildProfile(card) {
@@ -106,6 +136,14 @@ function buildProfile(card) {
     weapons.push({ action: 'air_defense', rangeM: 1500, minRangeM: 0, cooldownS: 10, antiInfantry: 0, antiLight: 8, antiArmor: 0, antiAir: 62 });
   }
 
+  const smoke = actions.has('smoke')
+    ? { kind: 'shell', reachM: 2200, minReachM: 250, radiusM: 120, durationS: 60, charges: null, cooldownS: 30 }
+    : HAND_SMOKE_IDS.has(card.id)
+      ? { kind: 'grenade', reachM: 40, minReachM: 0, radiusM: 35, durationS: 35, charges: 2, cooldownS: 20 }
+      : SMOKE_DISCHARGER_IDS.has(card.id)
+        ? { kind: 'launcher', reachM: 60, minReachM: 0, radiusM: 60, durationS: 30, charges: 1, cooldownS: 0 }
+        : null;
+
   return Object.freeze({
     id: card.id,
     faction: card.faction,
@@ -122,7 +160,8 @@ function buildProfile(card) {
     canStabilize: actions.has('stabilize'),
     canDeliver: actions.has('deliver') || card.capacity.cargo > 0,
     passengerCap: card.capacity?.passengers || 0,
-    weapons: Object.freeze(weapons.map(w => Object.freeze(w)))
+    smoke: smoke ? Object.freeze(smoke) : null,
+    weapons: Object.freeze(weapons.map(w => Object.freeze({ ...w, label: WEAPON_LABELS[card.id + ':' + w.action] || ACTION_LABELS[w.action] || w.action })))
   });
 }
 

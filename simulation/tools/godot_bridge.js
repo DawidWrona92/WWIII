@@ -56,6 +56,7 @@ function view() {
   const finished = engine.isFinished();
   const out = { finished, result: finished ? summary(engine.result()) : null, frame };
   if (match.kind === 'single') out.observe = engine.observe(match.side);
+  else out.smokeClouds = engine.smokeClouds.map(c => ({ x: c.x, y: c.y, radiusM: c.radiusM, expiresAt: c.expiresAt, side: c.side }));
   return out;
 }
 

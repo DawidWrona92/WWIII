@@ -240,6 +240,9 @@ class MatchEngine {
         movingTo: ph.path.length ? ph.path[ph.path.length - 1] : ph.flightTarget,
         // Sites still ahead, the current edge's start first (drawn as the unit's planned route).
         route: ph.path.length ? ph.path.slice(ph.pathIdx) : [],
+        // Own smoke left: a count for grenades and dischargers, null for shells (paid in X), 0 without a kit.
+        smokeLeft: prof.smoke ? (prof.smoke.charges === null ? null : (ph.smokeLeft ?? prof.smoke.charges)) : 0,
+        smokeReadyAt: ph.smokeReadyAt || 0,
         profile: prof
       };
     };
@@ -440,6 +443,46 @@ class MatchEngine {
         carrierRevision: lg.revision
       });
       return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'unit_smoke') {
+      // The unit's own smoke (profile.smoke): grenades and dischargers screen the unit, thrown or fired towards the
+      // point (x, y) up to their reach; shells land on the point, between minReachM and reachM, paid in X like a shot.
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const kit = getCombatProfile(u.type).smoke;
+      if (!kit) return this.#recordOrder(side, { ok: false, reason: 'NO_SMOKE_KIT' });
+      const tr = this.#tUnit(u.id);
+      if (tr.phase === 'aboard' || tr.phase === 'unplaced' || tr.phase === 'flying') return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      if (kit.kind === 'shell' && tr.phase !== 'stationary') return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
+      if (!Number.isFinite(o.x) || !Number.isFinite(o.y)) return this.#recordOrder(side, { ok: false, reason: 'BAD_TARGET' });
+      const ph = this.phys.get(u.id);
+      const now = v.second;
+      if (now < (ph.smokeReadyAt || 0)) return this.#recordOrder(side, { ok: false, reason: 'SMOKE_RELOADING' });
+      const dist = distanceM(ph, { x: o.x, y: o.y });
+      let at;
+      if (kit.kind === 'shell') {
+        if (dist < kit.minReachM || dist > kit.reachM) return this.#recordOrder(side, { ok: false, reason: 'OUT_OF_RANGE' });
+        const lg = this.#lUnit(u.id);
+        const paid = this.ledger.logisticsEvent(side, u.id, lg.revision, 'consume', { confirmed: true, unitId: u.id, revision: lg.revision, action: 'smoke' });
+        if (!paid.ok) return this.#recordOrder(side, { ok: false, reason: 'NO_SMOKE_LEFT' });
+        at = { x: Math.round(o.x), y: Math.round(o.y) };
+      } else {
+        if (ph.smokeLeft === undefined) ph.smokeLeft = kit.charges;
+        if (ph.smokeLeft <= 0) return this.#recordOrder(side, { ok: false, reason: 'NO_SMOKE_LEFT' });
+        ph.smokeLeft--;
+        // A unit standing at a site holds a place anywhere in it (the player sees it behind its cover there), so the
+        // grenade may land up to the site's radius plus the throw from the site centre.
+        const site = tr.phase === 'stationary' && tr.site ? this.sitesById.get(tr.site) : null;
+        const reachM = kit.reachM + (site ? Math.round(site.radiusM * 0.7) : 0);
+        const reach = Math.min(dist, reachM);
+        const k = dist > 0 ? reach / dist : 0;
+        at = { x: Math.round(ph.x + (o.x - ph.x) * k), y: Math.round(ph.y + (o.y - ph.y) * k) };
+      }
+      ph.smokeReadyAt = now + kit.cooldownS;
+      this.smokeClouds.push({ side, site: null, x: at.x, y: at.y, radiusM: kit.radiusM, expiresAt: now + kit.durationS, unitId: u.id });
+      this.telemetry.smokeUsed[side]++;
+      return this.#recordOrder(side, { ok: true, cloud: { ...at, radiusM: kit.radiusM }, left: kit.charges === null ? null : ph.smokeLeft });
     }
 
     if (o.type === 'smoke') {

@@ -68,6 +68,9 @@ var sight: Dictionary = {}
 var sight_cache: Dictionary = {}
 var sight_wait := 0.0
 var sight_forced := false
+var ring_labels: Node3D
+var smoke_root: Node3D
+var smoke_views: Dictionary    # cloud key -> Node3D
 var selected: Array = []
 var speed_index := 2
 var since_step := 0.0
@@ -158,6 +161,23 @@ func _ready() -> void:
 			if args.has("--sight"):
 				sight_forced = true
 				cursor_override = map.camera.unproject_position(_ground(p.x + 60.0, p.y - 90.0, 0.0))
+	if args.has("--smoke-demo"):
+		# A squad with grenades throws smoke north-east of where it stands; the camera looks at it.
+		var throwers: Array = units.keys().filter(func(id): return units[id].data.side == session.side and units[id].data.phase == "stationary" and units[id].data.profile.get("smoke") != null and units[id].data.profile.smoke.kind == "grenade")
+		if not throwers.is_empty():
+			_select(throwers.slice(0, 1))
+			var at := _ground(float(units[throwers[0]].data.x), float(units[throwers[0]].data.y), 0.0)
+			units[throwers[0]].view.global_position = at
+			_unit_smoke_at(at + Vector3(50.0, 0.0, -40.0))
+			_advance(1)
+			map.focus = at
+			map.distance = float(_argument(args, "--distance", "120"))
+			map.pitch = 0.8
+			map._update_camera()
+	if args.has("--ring-view"):
+		map.distance = float(_argument(args, "--ring-view", "1300"))
+		map.pitch = 1.0
+		map._update_camera()
 	if args.has("--reserve"):
 		hud.toggle_reserve()
 	if args.has("--selftest"):
@@ -255,7 +275,68 @@ func _apply_view(next: Dictionary, fire: Array) -> void:
 		tracers.append({"from": _ground(shot.fx, shot.fy, 1.6), "to": _ground(shot.tx, shot.ty, 1.2),
 			"color": SIDE_COLOR[shot.side], "age": 0.0})
 	_assign_positions()
+	_sync_smoke()
 	hud.refresh(view, _bar_units(), selected)
+
+
+## Smoke clouds as the simulation has them: a cluster of grey puffs over the cloud's radius, gone when it expires.
+func _sync_smoke() -> void:
+	var clouds: Array = view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", [])
+	var live := {}
+	for cloud: Dictionary in clouds:
+		var key := "%d|%d|%d" % [int(cloud.x), int(cloud.y), int(cloud.get("expiresAt", 0))]
+		live[key] = true
+		if smoke_views.has(key):
+			continue
+		var node := Node3D.new()
+		var radius := float(cloud.get("radiusM", 100.0))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(key)
+		for i in clampi(int(radius / 3.0), 10, 40):
+			var puff := MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			var size := radius * rng.randf_range(0.55, 0.9)
+			quad.size = Vector2(size, size * 0.8)
+			puff.mesh = quad
+			puff.material_override = _smoke_material()
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var offset := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)).limit_length(1.0) * radius * 0.75
+			var p := Vector2(cloud.x, cloud.y) + offset
+			puff.position = _ground(p.x, p.y, size * rng.randf_range(0.2, 0.45))
+			node.add_child(puff)
+		smoke_root.add_child(node)
+		smoke_views[key] = node
+	for key: String in smoke_views.keys():
+		if not live.has(key):
+			smoke_views[key].queue_free()
+			smoke_views.erase(key)
+
+
+var smoke_material_cache: StandardMaterial3D
+
+## A soft round puff, always facing the camera (one shared material, a radial gradient for the edge).
+func _smoke_material() -> StandardMaterial3D:
+	if smoke_material_cache != null:
+		return smoke_material_cache
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.9, 0.91, 0.89, 0.62))
+	gradient.set_color(1, Color(0.9, 0.91, 0.89, 0.0))
+	gradient.add_point(0.55, Color(0.88, 0.89, 0.87, 0.4))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 128
+	texture.height = 128
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = texture
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(0.92, 0.92, 0.9)
+	smoke_material_cache = material
+	return material
 
 
 ## The units the screen may show: own and spotted enemies for the player, every unit for an AI match.
@@ -475,7 +556,9 @@ func _reason(code: String) -> String:
 	return {"NO_PASSABLE_ROUTE": "brak przejezdnej drogi", "BUSY_MOVING": "jednostka jest w ruchu",
 		"INVALID_SITE": "już tam jest", "NOT_LANDING_ELIGIBLE": "tu nie można lądować",
 		"INSUFFICIENT_RP": "za mało RP", "NOT_ACTIVE": "jednostka niedostępna", "ALREADY_HOME": "już jest w bazie",
-		"NO_SMOKE_AVAILABLE": "brak dostępnej zasłony dymnej", "CALLER_UNAVAILABLE": "nikt nie może wezwać wsparcia"}.get(code, code)
+		"NO_SMOKE_AVAILABLE": "brak dostępnej zasłony dymnej", "CALLER_UNAVAILABLE": "nikt nie może wezwać wsparcia",
+		"NO_SMOKE_KIT": "jednostka nie ma dymu", "NO_SMOKE_LEFT": "dym się skończył", "SMOKE_RELOADING": "dym jeszcze niegotowy",
+		"OUT_OF_RANGE": "poza zasięgiem"}.get(code, code)
 
 
 func _on_hud_order(order: Dictionary) -> void:
@@ -614,30 +697,64 @@ func _unload() -> void:
 	hud.say("Wysadzono: %d" % count if count > 0 else "Zaznacz transport z desantem, który stoi na miejscu")
 
 
-## C, then LPM: a smoke screen on the site nearest the point (the simulation's support mission, limited per side).
-func _smoke_at(ground: Vector3) -> void:
+## Shift + C, then LPM: the off-map artillery smoke screen on the site nearest the point. Only a command or observer
+## unit calls it (the support mission, limited per side).
+func _barrage_at(ground: Vector3) -> void:
 	tool = ""
 	var site := _site_near(ground)
 	if site.is_empty():
-		hud.say("Dym kładzie się na miejsce: wskaż bliżej osady, skrzyżowania lub wzgórza")
+		hud.say("Zasłona artylerii kładzie się na miejsce: wskaż bliżej osady, skrzyżowania lub wzgórza")
 		return
-	# The simulation decides who may call the mission: try the selection first, then command and scout units, then the rest.
-	var candidates: Array = _own_selected()
-	var others: Array = view.observe.ownUnits.filter(func(u): return u.phase == "stationary")
-	others.sort_custom(func(a, b): return int(a.profile.canCommand or a.profile.canObserve) > int(b.profile.canCommand or b.profile.canObserve))
-	for unit: Dictionary in others:
-		if not candidates.has(unit.id):
-			candidates.append(unit.id)
-	var reason := "CALLER_UNAVAILABLE"
-	for caller: String in candidates:
-		var result := _order({"type": "smoke", "targetSite": site, "callerId": caller}, true)
+	var callers := _callers()
+	if callers.is_empty():
+		hud.say("Zasłonę z artylerii wzywa tylko dowództwo albo zwiad: zaznacz takiego")
+		return
+	var result := _order({"type": "smoke", "targetSite": site, "callerId": callers[0]})
+	if result.get("ok", false):
+		hud.say("Zasłona artylerii: %s (wzywa %s)" % [_site_name(site), labels.get(units[callers[0]].data.type, callers[0])])
+
+
+func _callers() -> Array:
+	return _own_selected().filter(func(id): return units[id].data.profile.canCommand or units[id].data.profile.canObserve)
+
+
+## C, then LPM: every selected unit that carries smoke uses its own: a squad throws grenades towards the point (they
+## screen the squad), a BMD fires its dischargers, a mortar or gun puts shells on the point.
+func _unit_smoke_at(ground: Vector3) -> void:
+	tool = ""
+	var used: Array = []
+	var reason := ""
+	for id: String in _smokers():
+		# Grenades and dischargers go from where the unit stands on screen (its cover slot) towards the point.
+		var target := Vector2(ground.x, ground.z)
+		var kit: Dictionary = units[id].data.profile.smoke
+		if kit.kind != "shell" and units.has(id):
+			var from := Vector2(units[id].view.global_position.x, units[id].view.global_position.z)
+			target = from + (target - from).limit_length(float(kit.reachM))
+		var result := _order({"type": "unit_smoke", "unitId": id, "x": target.x, "y": target.y}, true)
 		if result.get("ok", false):
-			hud.say("Zasłona dymna: %s (wzywa %s)" % [_site_name(site), labels.get(units[caller].data.type, caller) if units.has(caller) else caller])
-			return
-		reason = str(result.get("reason", reason))
-		if reason != "CALLER_UNAVAILABLE":
-			break
-	hud.say("Dym odrzucony: " + _reason(reason))
+			used.append(labels.get(units[id].data.type, id) if units.has(id) else id)
+		else:
+			reason = str(result.get("reason", "?"))
+	if not used.is_empty():
+		hud.say("Dym: " + ", ".join(PackedStringArray(used)))
+	elif not reason.is_empty():
+		hud.say("Dym odrzucony: " + _reason(reason))
+
+
+## Selected own units with smoke left (a shell kit is paid in X; the simulation says if there is any).
+func _smokers() -> Array:
+	return _own_selected().filter(func(id): return units[id].data.profile.get("smoke") != null and units[id].data.get("smokeLeft", 0) != 0)
+
+
+func _smoke_kit_text() -> String:
+	var parts: Array = []
+	for id: String in _smokers():
+		var kit: Dictionary = units[id].data.profile.smoke
+		var name: String = {"grenade": "granaty", "launcher": "wyrzutnie", "shell": "pociski"}.get(kit.kind, kit.kind)
+		var left = units[id].data.get("smokeLeft")
+		parts.append("%s %s%s, %d m" % [labels.get(units[id].data.type, id), name, " ×%d" % int(left) if left != null else "", int(kit.reachM)])
+	return " · ".join(PackedStringArray(parts))
 
 
 func _smoke_available() -> int:
@@ -754,8 +871,15 @@ func _key(event: InputEventKey) -> void:
 		KEY_U:
 			_unload()
 		KEY_C:
-			if _smoke_available() <= 0:
-				hud.say("Brak dostępnej zasłony dymnej")
+			if event.shift_pressed:
+				if _callers().is_empty():
+					hud.say("Zasłonę z artylerii wzywa tylko dowództwo albo zwiad: zaznacz takiego")
+				elif _smoke_available() <= 0:
+					hud.say("Artyleria nie ma już zasłony dymnej")
+				else:
+					tool = "barrage"
+			elif _smokers().is_empty():
+				hud.say("Zaznaczone jednostki nie mają dymu (granaty, wyrzutnie, pociski dymne)")
 			else:
 				tool = "smoke"
 
@@ -763,11 +887,14 @@ func _key(event: InputEventKey) -> void:
 func _left_button(event: InputEventMouseButton) -> void:
 	if event.pressed and hud.over_interface(event.position):
 		return
-	if tool == "smoke":
+	if not tool.is_empty():
 		if event.pressed:
 			var ground := _ground_under(event.position)
 			if ground != Vector3.INF:
-				_smoke_at(ground)
+				if tool == "smoke":
+					_unit_smoke_at(ground)
+				else:
+					_barrage_at(ground)
 		get_viewport().set_input_as_handled()
 		return
 	if event.pressed and event.double_click:
@@ -979,7 +1106,10 @@ func _update_hover() -> void:
 	if hud.over_interface(screen):
 		return
 	if tool == "smoke":
-		hud.set_hint("Dym: LPM wskaż miejsce · zostało %d · Esc anuluje" % _smoke_available())
+		hud.set_hint("Dym (LPM wskaż kierunek lub cel): %s · Esc anuluje" % _smoke_kit_text())
+		return
+	if tool == "barrage":
+		hud.set_hint("Zasłona artylerii: LPM wskaż miejsce · zostało %d · Esc anuluje" % _smoke_available())
 		return
 	var ids := _own_selected()
 	if ids.is_empty():
@@ -1098,6 +1228,10 @@ func _weapon_reach(unit: Dictionary) -> float:
 # --- lines: planned routes, front, weapon reach, line of sight, tracers ----------------------------------------------
 
 func _build_lines() -> void:
+	ring_labels = Node3D.new()
+	add_child(ring_labels)
+	smoke_root = Node3D.new()
+	add_child(smoke_root)
 	var instance := MeshInstance3D.new()
 	lines = ImmediateMesh.new()
 	instance.mesh = lines
@@ -1132,14 +1266,7 @@ func _draw_lines(delta: float) -> void:
 				drawn[key] = true
 				_dash_route(id, segments)
 			_dash_queue(id, segments)
-		var rings := {}   # one ring per group of units standing together with the same reach
-		for id: String in own:
-			var reach := _weapon_reach(units[id].data)
-			var at: Vector3 = units[id].view.global_position
-			var key := "%d|%d|%d" % [int(at.x / 60.0), int(at.z / 60.0), int(reach)]
-			if reach > 0.0 and not rings.has(key) and rings.size() < 4:
-				rings[key] = true
-				_circle(at, reach, Color(SIDE_COLOR[session.side], 0.5), segments, 160, true)
+		_draw_reach(own, segments)
 		if dragging_front and press_ground != Vector3.INF:
 			var end := _ground_under(_mouse())
 			if end != Vector3.INF:
@@ -1155,6 +1282,63 @@ func _draw_lines(delta: float) -> void:
 		lines.surface_set_color(segment[2])
 		lines.surface_add_vertex(segment[1])
 	lines.surface_end()
+
+
+## Like WARNO: every weapon of the selected units has its ring, named with its range on the far side of the ring; the
+## dim ring is how far the unit sees. With V held, distance rings (100 m to 2 km) around the unit that looks.
+func _draw_reach(own: Array, segments: Array) -> void:
+	var used := 0
+	var forward: Vector3 = -map.camera.global_basis.z
+	var far_side := Vector3(forward.x, 0, forward.z).normalized()
+	var drawn := {}
+	for id: String in own:
+		var unit: Dictionary = units[id].data
+		var at: Vector3 = units[id].view.global_position
+		var cell := "%d|%d|%s" % [int(at.x / 60.0), int(at.z / 60.0), unit.type]
+		if drawn.has(cell) or drawn.size() >= 3:
+			continue
+		drawn[cell] = true
+		var by_range := {}
+		for weapon: Dictionary in unit.profile.get("weapons", []):
+			var key := int(weapon.rangeM)
+			by_range[key] = by_range.get(key, []) + [str(weapon.get("label", weapon.action))]
+		var ranges: Array = by_range.keys()
+		ranges.sort()
+		for i in ranges.size():
+			var radius := float(ranges[i])
+			_circle(at, radius, Color(SIDE_COLOR[session.side], 0.6), segments, 160, true)
+			used = _ring_label(used, at + far_side.rotated(Vector3.UP, 0.12 * i) * radius,
+				"%s: %d m" % [" / ".join(PackedStringArray(by_range[ranges[i]])), int(radius)], Color(SIDE_COLOR[session.side]).lightened(0.45))
+		var vision := float(unit.profile.get("visionM", 0))
+		if vision > 0.0:
+			_circle(at, vision, Color(1, 1, 1, 0.28), segments, 160, true)
+			used = _ring_label(used, at - far_side.rotated(Vector3.UP, 0.5) * vision, "wzrok: %d m" % int(vision), Color(1, 1, 1, 0.75))
+	if not sight.is_empty():
+		for distance: float in [100.0, 500.0, 1000.0, 1500.0, 2000.0]:
+			_circle(sight.from, distance, Color(1, 1, 1, 0.35), segments, 128, true)
+			used = _ring_label(used, sight.from + far_side.rotated(Vector3.UP, -0.45) * distance, "%d m" % int(distance), Color(1, 1, 1, 0.8))
+	for i in range(used, ring_labels.get_child_count()):
+		ring_labels.get_child(i).visible = false
+
+
+func _ring_label(index: int, at: Vector3, text: String, color: Color) -> int:
+	var label: Label3D
+	if index < ring_labels.get_child_count():
+		label = ring_labels.get_child(index)
+	else:
+		label = Label3D.new()
+		label.fixed_size = true
+		label.pixel_size = 0.0007
+		label.font_size = 26
+		label.outline_size = 8
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		ring_labels.add_child(label)
+	label.visible = true
+	label.text = text
+	label.modulate = color
+	label.position = Vector3(at.x, map.terrain.height_at(at.x, at.z) + 3.0, at.z)
+	return index + 1
 
 
 func _circle(centre: Vector3, radius: float, color: Color, segments: Array, count := 12, on_ground := false) -> void:
@@ -1281,6 +1465,21 @@ func _selftest() -> void:
 	check.call("start: a squad and a truck at home", not squads.is_empty() and not truck.is_empty())
 	var a: String = squads[0].id
 	var b: String = squads[1].id
+	# Own smoke: C then LPM. The truck has none; a rifle squad throws a grenade.
+	_select([truck[0].id])
+	check.call("C: a truck carries no smoke", _smokers().is_empty())
+	var rifle: Array = units.keys().filter(func(id): return units[id].data.side == session.side and units[id].data.type.ends_with("_rifle") and units[id].data.phase == "stationary")
+	_select(rifle.slice(0, 1))
+	var clouds_before: int = view.observe.smokeClouds.size()
+	_unit_smoke_at(_ground(units[rifle[0]].data.x + 100.0, units[rifle[0]].data.y, 0.0))
+	check.call("C + LPM: grenade thrown, one left", view.observe.smokeClouds.size() == clouds_before + 1 and units[rifle[0]].data.smokeLeft == 1)
+	# Artillery smoke (Shift + C): only a command or observer unit calls it.
+	check.call("Shift+C: a rifle squad cannot call artillery", _callers().is_empty())
+	var command: Array = units.keys().filter(func(id): return units[id].data.side == session.side and units[id].data.profile.canCommand)
+	_select(command.slice(0, 1))
+	var before := _smoke_available()
+	_barrage_at(_ground(sites["wp-west-lz"].x, sites["wp-west-lz"].y, 0.0))
+	check.call("Shift+C + LPM by command: artillery smoke (%d -> %d)" % [before, _smoke_available()], before > 0 and _smoke_available() == before - 1)
 	# Groups.
 	_select([a, b])
 	_group(1, true)
@@ -1327,12 +1526,6 @@ func _selftest() -> void:
 	_select([carrier.id])
 	_unload()
 	check.call("U: unloaded", view.observe.ownUnits.filter(func(u): return u.id == b)[0].phase == "stationary")
-	# Smoke: C then LPM on a site.
-	var before := _smoke_available()
-	_select([carrier.id])
-	tool = "smoke"
-	_smoke_at(_ground(first.x, first.y, 0.0))
-	check.call("C + LPM: smoke requested (%d -> %d available)" % [before, _smoke_available()], before > 0 and _smoke_available() == before - 1 and tool.is_empty())
 	# Double click: every own unit of the type on screen.
 	_frame_camera()
 	_select_type(units[b].data.type)
