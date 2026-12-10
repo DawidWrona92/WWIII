@@ -10,6 +10,8 @@ Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźni
 python3 -m venv /tmp/waldpass-venv
 /tmp/waldpass-venv/bin/python -m pip install -r ../Skills/modern-pixel/tests/requirements.txt
 OPENBLAS_NUM_THREADS=1 /tmp/waldpass-venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --jobs 4
+python3 godot/waldpass/source/contract_sync.py --write   # osłona, ukrycie i długości dróg w kontrakcie
+python3 godot/waldpass/source/visibility.py --write      # siatka widoczności dla symulacji i stref w grze
 godot --path . res://godot/waldpass/waldpass.tscn
 ```
 

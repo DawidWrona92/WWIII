@@ -45,8 +45,9 @@ Mecze rozstrzyga `MatchEngine` w procesie Node 22 (`simulation/tools/godot_bridg
 - LPM zaznacza jednostkę, przeciągnięcie LPM zaznacza ramką, Shift dodaje do zaznaczenia, a dwuklik zaznacza wszystkie jednostki tego typu.
 - PPM wysyła jednostki za osłonę pod kursorem (gra pokazuje to przed kliknięciem). Przeciągnięcie PPM ustawia front.
 - Shift + PPM dodaje odcinek do kolejki, a F + PPM wybiera najszybszą drogę.
-- PPM piechotą na transporcie: wsiadanie. U: wysadzenie. R: odwrót. C, potem LPM: dym.
-- Wciśnięte V pokazuje linię wzroku.
+- PPM piechotą na transporcie: wsiadanie. U: wysadzenie. R: odwrót. C, potem LPM: własny dym (tylko jednostki, które go mają). Shift + C: zasłona artylerii (dowództwo, obserwator).
+- Przytrzymane V: strefy widoczności zaznaczonej jednostki jak w WARNO (ciemne: nie widzi, kreskowane: wróg może się ukryć, czyste: wykryje) i linia wzroku do kursora. Shift + V: strefy z miejsca pod kursorem.
+- G: tryb ognia (swobodny, odpowiedź, wstrzymaj).
 - Ctrl + 1–9 zapisuje grupę, a 1–9 ją zaznacza.
 - Kamerę przesuwają WASD i krawędzie ekranu, obracają Q/E i ŚPM, przybliża kółko.
 - B: posiłki. Spacja: pauza. F9: wydajność. F10: menu.

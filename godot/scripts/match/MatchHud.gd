@@ -331,6 +331,14 @@ func _card(unit: Dictionary, chosen: bool) -> Control:
 	return button
 
 
+const FIRE_MODES := {"free": "Swobodny", "return": "Odpowiedź", "hold": "Wstrzymaj"}
+const FIRE_HELP := {
+	"free": "Strzela do każdego wroga, którego widzi w zasięgu broni",
+	"return": "Strzela dopiero, gdy wróg ją wykryje albo do niej strzela: zasadzka, oszczędzanie amunicji",
+	"hold": "Nie strzela wcale: ukrycie, przejście niezauważonym"
+}
+
+
 func _health(unit: Dictionary) -> float:
 	if int(unit.get("maxHullHp", 0)) > 0:
 		return clampf(float(unit.hullHp) / float(unit.maxHullHp), 0.0, 1.0)
@@ -349,7 +357,7 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 		return
 	if chosen.size() > 1:
 		selection_box.add_child(_label("Wybrane: %d jednostek" % chosen.size(), 18, INK))
-		selection_box.add_child(_label("PPM: ruch · przeciągnij PPM: front · Shift: kolejka · F: drogami\nR: odwrót · Ctrl + 1–9: zapisz grupę · V: linia wzroku · C: dym", 13, DIM))
+		selection_box.add_child(_label("PPM: ruch · przeciągnij PPM: front · Shift: kolejka · F: drogami\nR: odwrót · G: tryb ognia · Ctrl + 1–9: grupa · V: strefy widoczności · C: dym", 13, DIM))
 		return
 	var unit: Dictionary = chosen[0]
 	var head := HBoxContainer.new()
@@ -373,15 +381,33 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 	var stats := "ludzie %d/%d · %s" % [int(unit.get("assigned", 0)), int(unit.get("billets", 0)), TIERS.get(unit.get("tier", ""), unit.get("tier", ""))]
 	if int(unit.get("maxHullHp", 0)) > 0:
 		stats += " · kadłub %d/%d" % [int(unit.hullHp), int(unit.maxHullHp)]
+	if unit.get("fireMode", "free") != "free":
+		stats += " · ogień: " + String(FIRE_MODES[unit.fireMode]).to_lower()
 	text.add_child(_label(stats, 14, DIM))
 	if session.kind != "single" or unit.side != session.side:
 		return
 	var help := "PPM: ruch · F + PPM: drogami · przeciągnij PPM: front · U: wysadź · R: odwrót" if unit.kind == "vehicle" else \
-		"PPM: ruch za osłonę pod kursorem · przeciągnij PPM: front · Shift: kolejka\nPPM na transporcie: wsiądź · R: odwrót · V: linia wzroku"
+		"PPM: ruch za osłonę pod kursorem · przeciągnij PPM: front · Shift: kolejka\nPPM na transporcie: wsiądź · R: odwrót · V: strefy widoczności (Shift+V: z miejsca pod kursorem)"
 	selection_box.add_child(_label(help, 13, DIM))
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 6)
 	selection_box.add_child(actions)
+	if unit.kind != "air":
+		# Fire discipline (I3f): free fire, return fire (an ambush waits until it is found), hold fire.
+		var fire_row := HBoxContainer.new()
+		fire_row.add_theme_constant_override("separation", 6)
+		selection_box.add_child(fire_row)
+		fire_row.add_child(_label("Ogień (G):", 13, DIM))
+		for mode: String in FIRE_MODES:
+			var choice := Button.new()
+			choice.text = FIRE_MODES[mode]
+			choice.toggle_mode = true
+			choice.button_pressed = unit.get("fireMode", "free") == mode
+			choice.focus_mode = Control.FOCUS_NONE
+			choice.tooltip_text = FIRE_HELP[mode]
+			var fire_order := {"type": "fire_mode", "unitId": unit.id, "mode": mode}
+			choice.pressed.connect(func(): order_requested.emit(fire_order))
+			fire_row.add_child(choice)
 	for order: Dictionary in _actions(view.observe, unit):
 		var button := Button.new()
 		button.text = order.caption

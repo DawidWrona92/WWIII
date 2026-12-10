@@ -22,10 +22,12 @@ const {
   routeCourse,
   routePosition
 } = require('./terrain_los');
+const { VisibilityGrid, EYE_M, FIRED_REVEAL_S, KIND_UNCERTAIN } = require('./visibility_grid');
 
 const SIDES = ['US', 'VDV'];
 const TIER_ACC_BONUS_PCT = Object.freeze({ green: 0, trained: 5, veteran: 10, elite: 15, uncrewed: 0 });
 const SMOKE_DURATION_S = 40;
+const RETURN_FIRE_MEMORY_S = 20; // a unit on return fire answers for this long after being shot at
 const SMOKE_RADIUS_M = 200;
 const MANIFEST_CACHE = new Map();
 
@@ -46,8 +48,25 @@ class MatchEngine {
     this.map = this.baseMap;
     this.sitesById = new Map(this.map.sites.map(s => [s.id, s]));
     this.localCourses = new Map();
+    // Maps with a baked visibility grid (I3f): sight, concealment and standing places come from the
+    // terrain itself, and every route follows the road the game draws. Other maps keep the coarse rules.
+    this.vis = VisibilityGrid.forMap(this.map, { mirrored: Boolean(swapPositions) });
+    if (this.vis) {
+      for (const [key, points] of this.vis.courses()) {
+        const [from, to] = key.split('|');
+        if (!this.sitesById.has(from) || !this.sitesById.has(to)) continue;
+        const chainage = [0];
+        for (let i = 1; i < points.length; i++) {
+          chainage.push(chainage[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+        }
+        const back = points.slice().reverse();
+        const backChain = back.map((_, i) => chainage.at(-1) - chainage[points.length - 1 - i]);
+        this.localCourses.set(from + '|' + to, { points, chainage });
+        this.localCourses.set(to + '|' + from, { points: back, chainage: backChain });
+      }
+    }
     for (const route of this.map.routes) {
-      if (!route.via) continue;
+      if (!route.via || this.localCourses.has(route.from + '|' + route.to)) continue;
       const a = this.sitesById.get(route.from);
       const b = this.sitesById.get(route.to);
       this.localCourses.set(a.id + '|' + b.id, routeCourse(route, a, b));
@@ -123,8 +142,47 @@ class MatchEngine {
       }
     }
 
+    for (const u of this.ledger.view().units) {
+      if (u.status === 'active') this.#settle(u, this.sitesById.get(this.map.spawns[u.side].homeSite));
+    }
     this.#updateDetection();
     if (this.recordReplay) this.#pushReplayFrame();
+  }
+
+  // Where a unit stands once it stops at a site. With a visibility grid the place matters (behind a
+  // house, at the edge of a wood): the player's chosen spot (o.spot, kept inside the site), or else
+  // the best free hiding place near the centre. Without a grid every unit stands at the site centre.
+  #settle(u, site, spot = null) {
+    const ph = this.phys.get(u.id);
+    if (!site || !ph) return;
+    let at = { x: site.x, y: site.y };
+    if (this.vis) {
+      const wanted = spot || ph.spot;
+      if (wanted && Number.isFinite(wanted.x) && Number.isFinite(wanted.y)) {
+        at = this.#insideSite(site, wanted);
+      } else {
+        const taken = [];
+        for (const tr of this.ledger.transportView()) {
+          if (tr.id === u.id || tr.site !== site.id || tr.phase !== 'stationary') continue;
+          const other = this.phys.get(tr.id);
+          if (other) taken.push(other);
+        }
+        at = this.vis.pickSpot(site, taken, { vehicle: u.kind === 'vehicle' });
+      }
+    }
+    ph.x = at.x;
+    ph.y = at.y;
+    ph.elevationM = this.vis ? Math.round(this.vis.groundM(at.x, at.y)) : site.elevationM;
+    ph.spot = null;
+  }
+
+  #insideSite(site, p) {
+    const reach = site.radiusM * 0.8;
+    const dx = p.x - site.x;
+    const dy = p.y - site.y;
+    const d = Math.hypot(dx, dy);
+    const k = d > reach ? reach / d : 1;
+    return { x: Math.round(site.x + dx * k), y: Math.round(site.y + dy * k) };
   }
 
   #unitStat(cardType) {
@@ -243,6 +301,7 @@ class MatchEngine {
         // Own smoke left: a count for grenades and dischargers, null for shells (paid in X), 0 without a kit.
         smokeLeft: prof.smoke ? (prof.smoke.charges === null ? null : (ph.smokeLeft ?? prof.smoke.charges)) : 0,
         smokeReadyAt: ph.smokeReadyAt || 0,
+        fireMode: ph.fireMode || 'free',
         profile: prof
       };
     };
@@ -311,6 +370,15 @@ class MatchEngine {
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
       const tr = this.#tUnit(u.id);
       const destSite = this.sitesById.get(o.targetSite);
+      // A player's chosen standing place at the target site (behind cover); the AI never sends one.
+      const spot = o.spot && Number.isFinite(o.spot.x) && Number.isFinite(o.spot.y) ? { x: o.spot.x, y: o.spot.y } : null;
+      if (tr.phase === 'stationary' && destSite && tr.site === destSite.id && spot && u.kind !== 'air') {
+        // Same site: walk over to the new place (a squad moving behind another house).
+        const ph = this.phys.get(u.id);
+        ph.walkTo = this.vis ? this.#insideSite(destSite, spot) : null;
+        return this.#recordOrder(side, ph.walkTo ? { ok: true, walking: true } : { ok: false, reason: 'INVALID_SITE' });
+      }
+      if (destSite) this.phys.get(u.id).spot = spot;
       if (tr.phase === 'moving' && o.redirect === true && u.kind !== 'air') {
         // A player's new order to a unit on the road (redirect: true; the doctrinal AI never sends it): the unit
         // turns back or carries on along its current route, whichever reaches the new target sooner.
@@ -401,9 +469,9 @@ class MatchEngine {
         const site = this.sitesById.get(cTr.site);
         const pPh = this.phys.get(o.passengerId);
         if (site && pPh) {
-          pPh.x = site.x;
-          pPh.y = site.y;
-          pPh.elevationM = site.elevationM;
+          pPh.x = this.phys.get(o.carrierId).x;
+          pPh.y = this.phys.get(o.carrierId).y;
+          pPh.elevationM = this.phys.get(o.carrierId).elevationM;
           pPh.path = [];
           pPh.pathIdx = 0;
         }
@@ -443,6 +511,15 @@ class MatchEngine {
         carrierRevision: lg.revision
       });
       return this.#recordOrder(side, res);
+    }
+
+    if (o.type === 'fire_mode') {
+      // Fire discipline for one own unit: 'free' (default), 'return' or 'hold'.
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      if (!['free', 'return', 'hold'].includes(o.mode)) return this.#recordOrder(side, { ok: false, reason: 'BAD_FIRE_MODE' });
+      this.phys.get(u.id).fireMode = o.mode;
+      return this.#recordOrder(side, { ok: true, mode: o.mode });
     }
 
     if (o.type === 'unit_smoke') {
@@ -638,9 +715,7 @@ class MatchEngine {
           this.pendingDeliveries.delete(unitId);
           const home = this.sitesById.get(this.map.spawns[u.side].homeSite);
           const ph = this.phys.get(u.id);
-          ph.x = home.x;
-          ph.y = home.y;
-          ph.elevationM = home.elevationM;
+          this.#settle(u, home);
           const tr = this.#tUnit(u.id);
           this.ledger.transportEvent(u.side, u.id, tr.revision, 'place', {
             confirmed: true,
@@ -695,6 +770,22 @@ class MatchEngine {
       const ph = this.phys.get(u.id);
       const prof = getCombatProfile(u.type);
 
+      if (ph.walkTo && tr.phase !== 'stationary') ph.walkTo = null;
+      if (ph.walkTo) {
+        // Walking to another place inside the same site (a player's spot order).
+        const step = terrainSpeedMps(prof.speedMps, 'offroad', u.kind) * dt;
+        const d = distanceM(ph, ph.walkTo);
+        if (d <= step) {
+          ph.x = ph.walkTo.x;
+          ph.y = ph.walkTo.y;
+          ph.walkTo = null;
+        } else {
+          ph.x = Math.round(ph.x + ((ph.walkTo.x - ph.x) * step) / d);
+          ph.y = Math.round(ph.y + ((ph.walkTo.y - ph.y) * step) / d);
+        }
+        if (this.vis) ph.elevationM = Math.round(this.vis.groundM(ph.x, ph.y));
+        continue;
+      }
       if (tr.phase === 'flying' && ph.flightTarget) {
         const dest = this.sitesById.get(ph.flightTarget);
         const totalDist = Math.max(1, distanceM(ph, dest));
@@ -708,9 +799,7 @@ class MatchEngine {
             site: dest.id
           });
           if (res.ok) {
-            ph.x = dest.x;
-            ph.y = dest.y;
-            ph.elevationM = dest.elevationM;
+            this.#settle(u, dest);
             ph.flightTarget = null;
             ph.flightRemainS = 0;
           }
@@ -767,6 +856,7 @@ class MatchEngine {
           if (res.ok) {
             ph.path = [];
             ph.pathIdx = 0;
+            this.#settle(u, this.sitesById.get(destId));
           }
         }
       }
@@ -820,7 +910,75 @@ class MatchEngine {
     }
   }
 
+  // One sight-line rule for spotting, firing and the game screen: the visibility grid when the map has
+  // one (terrain, roofs, woods; smoke on top), else the coarse site rule.
+  #sees(from, to, { observerAir = false, targetAir = false, observerKind = 'infantry' } = {}) {
+    if (!this.vis) return hasLos(this.map, from, to, this.smokeClouds, { observerAir, targetAir });
+    if (observerAir || targetAir) return true;
+    for (const cloud of this.smokeClouds) {
+      // Smoke hides what is in it or behind it, at any distance (the observer inside a cloud is blind too).
+      const r = cloud.radiusM || 180;
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 ? Math.max(0, Math.min(1, ((cloud.x - from.x) * dx + (cloud.y - from.y) * dy) / len2)) : 0;
+      if ((from.x + dx * t - cloud.x) ** 2 + (from.y + dy * t - cloud.y) ** 2 <= r * r) return false;
+    }
+    return this.vis.sightLine(from, to, { eyeM: observerKind === 'infantry' || observerKind === 'team' ? EYE_M.infantry : EYE_M.vehicle }).visible;
+  }
+
+  // For the bridge and tests: what a unit standing at `from` sees of `to` (same rule as the match).
+  lineOfSight(from, to, { observerAir = false, targetAir = false, observerKind = 'infantry' } = {}) {
+    const visible = this.#sees(from, to, { observerAir, targetAir, observerKind });
+    const reason = this.vis && !visible && !observerAir && !targetAir ? this.vis.sightLine(from, to).by || 'smoke' : undefined;
+    return { visible, by: reason };
+  }
+
+  // What a unit sees, cell by cell, for the game's sight zones (WARNO style), by the same rules the
+  // match uses: 0 = out of sight (terrain, roofs, woods or smoke in the way); 1 = in sight, but an enemy
+  // squad hiding there would stay unseen at this distance (always so for buildings); 2 = in sight, and an
+  // enemy squad there would be spotted. `at` moves the eye (a place the unit could go), else the unit's own.
+  viewshed(side, unitId, at = null) {
+    if (!this.vis) return { ok: false, reason: 'NO_VISIBILITY_GRID' };
+    const u = this.ledger.view().units.find(x => x.id === unitId && x.side === side && x.status === 'active');
+    if (!u) return { ok: false, reason: 'NOT_ACTIVE' };
+    const ph = this.phys.get(u.id);
+    const prof = getCombatProfile(u.type);
+    const from = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: at.x, y: at.y } : { x: ph.x, y: ph.y };
+    const conq = this.ledger.conquerView();
+    const reconBonusPct = conq?.activeFunctions[side]?.includes('recon') ? 15 : 0;
+    const squad = getCombatProfile(side === 'US' ? 'vdv_rifle' : 'us_rifle');
+    const radiusM = Math.round((prof.visionM || 500) * (1 + Math.max(0, 30 + reconBonusPct) / 100));
+    const cell = this.vis.data.cellM;
+    const col0 = Math.max(0, Math.floor((from.x - radiusM) / cell));
+    const row0 = Math.max(0, Math.floor((from.y - radiusM) / cell));
+    const col1 = Math.min(Math.ceil(this.map.dimensions.widthM / cell) - 1, Math.floor((from.x + radiusM) / cell));
+    const row1 = Math.min(Math.ceil(this.map.dimensions.heightM / cell) - 1, Math.floor((from.y + radiusM) / cell));
+    const cols = col1 - col0 + 1;
+    const rows = row1 - row0 + 1;
+    const cells = new Uint8Array(cols * rows);
+    const observerKind = u.kind;
+    let seen = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const p = { x: (col0 + c + 0.5) * cell, y: (row0 + r + 0.5) * cell };
+        const dist = distanceM(from, p);
+        if (dist > radiusM || !this.#sees(from, p, { observerKind })) continue;
+        const range = this.vis.detectionRangeM(from, prof, p, squad, { reconBonusPct });
+        const uncertain = KIND_UNCERTAIN.has(this.vis.kindAt(p.x, p.y));
+        cells[r * cols + c] = !uncertain && dist <= range ? 2 : 1;
+        seen++;
+      }
+    }
+    return {
+      ok: true, unitId, from, radiusM, visionM: prof.visionM, cellM: cell,
+      col0, row0, columns: cols, rows, seen,
+      cells: Buffer.from(cells).toString('base64')
+    };
+  }
+
   #updateDetection() {
+    const now = this.ledger.view().second;
     const v = this.ledger.view();
     const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
     const active = v.units.filter(u => u.status === 'active' && tMap.get(u.id).phase !== 'unplaced' && tMap.get(u.id).phase !== 'aboard');
@@ -845,8 +1003,16 @@ class MatchEngine {
           const oTr = tMap.get(o.id);
           const oSite = oTr.site ? this.sitesById.get(oTr.site) : null;
           const oProf = getCombatProfile(o.type);
-          const range = detectionRangeM(oSite, oProf, fSite, fProf, { reconBonusPct, targetAir });
-          if (distanceM(oPh, fPh) <= range && hasLos(this.map, oPh, fPh, this.smokeClouds, { observerAir: oTr.phase === 'flying', targetAir })) {
+          const observerAir = oTr.phase === 'flying';
+          const range = this.vis
+            ? this.vis.detectionRangeM(oPh, oProf, fPh, fProf, {
+                reconBonusPct,
+                targetAir,
+                targetMoving: fTr.phase === 'moving' || Boolean(fPh.walkTo),
+                targetFired: fPh.firedAt !== undefined && now - fPh.firedAt <= FIRED_REVEAL_S
+              })
+            : detectionRangeM(oSite, oProf, fSite, fProf, { reconBonusPct, targetAir });
+          if (distanceM(oPh, fPh) <= range && this.#sees(oPh, fPh, { observerAir, targetAir, observerKind: o.kind })) {
             spotted.add(f.id);
             break;
           }
@@ -872,6 +1038,12 @@ class MatchEngine {
         if (s.kind !== 'air' && sTr.phase !== 'stationary') continue;
         const sPh = this.phys.get(s.id);
         if (now < sPh.cooldownUntil) continue;
+        // Fire discipline (player orders; the AI leaves every unit on free fire):
+        // hold = never fires; return = fires only once the enemy has spotted it or shot at it (an ambush
+        // waits for the enemy to stumble on it); free = fires at whatever it sees in range.
+        const fireMode = sPh.fireMode || 'free';
+        if (fireMode === 'hold') continue;
+        if (fireMode === 'return' && !this.spotted[enemy].has(s.id) && !(sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S)) continue;
         const sProf = getCombatProfile(s.type);
         if (!sProf.weapons.length) continue;
 
@@ -898,7 +1070,7 @@ class MatchEngine {
                     : 'antiAir';
             const power = w[dmgKey];
             if (power <= 0) continue;
-            if (!w.indirect && !hasLos(this.map, sPh, fPh, this.smokeClouds, { observerAir: sTr.phase === 'flying', targetAir: fTr.phase === 'flying' })) {
+            if (!w.indirect && !this.#sees(sPh, fPh, { observerAir: sTr.phase === 'flying', targetAir: fTr.phase === 'flying', observerKind: s.kind })) {
               continue;
             }
             const score = power * 100 - dist;
@@ -929,6 +1101,8 @@ class MatchEngine {
         if (!fireOk) continue;
 
         sPh.cooldownUntil = now + best.weapon.cooldownS;
+        sPh.firedAt = now;
+        best.targetPh.underFireAt = now;
         this.telemetry.shotsFired[side]++;
         this.#unitStat(s.type).shots++;
         this.fireEvents.push({ from: s.id, to: best.target.id, fx: sPh.x, fy: sPh.y, tx: best.targetPh.x, ty: best.targetPh.y, side });

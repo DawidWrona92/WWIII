@@ -133,7 +133,7 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 | Grupy | Ctrl + 1–9 zapisuje grupę, 1–9 ją zaznacza, dwa szybkie wciśnięcia centrują kamerę. | `Match._group` |
 | Ten sam typ | Dwuklik na jednostce zaznacza wszystkie jednostki tego typu na ekranie. | `Match._select_type` |
 | Desant | PPM piechotą na własnym transporcie: wsiadanie. Jeśli transport stoi gdzie indziej, oddział najpierw tam idzie. U: wysadzenie. | `Match._command_board`, `_unload` |
-| Dym | C, potem LPM na miejscu. Wzywającego wybiera gra: najpierw zaznaczonych, potem dowództwo i zwiad. | `Match._smoke_at` |
+| Dym | C, potem LPM: własny dym zaznaczonych jednostek, tylko tych, które go mają (granaty M18/RDG-2 w drużynach, zwiadzie, saperach i dowództwie; wyrzutnie BMD-1/1K; pociski moździerzy i dział). Shift + C: zasłona artylerii spoza mapy, wzywa ją tylko dowództwo lub obserwator. | rozkaz `unit_smoke`, `Match._unit_smoke_at`, `_barrage_at` |
 | Zasięg i linia wzroku | Zaznaczone jednostki mają pierścień zasięgu broni po terenie. Wciśnięte V pokazuje linię od pierwszej zaznaczonej jednostki do kursora: zielona, gdy widać, czerwona, gdy zasłonięte, z odległością i informacją o zasięgu. Liczy to reguła symulacji (`hasLos`, z dymem) przez polecenie pomostu `los`. | `Match._update_sight`, `godot_bridge.js` |
 | Kamera w meczu | WASD i krawędzie ekranu przesuwają, Q/E i przeciągnięcie ŚPM obracają, kółko przybliża. PPM jest zarezerwowany dla rozkazów. | `Match._camera_keys` |
 
@@ -143,3 +143,22 @@ Odbiór:
 - `godot --headless --path . res://godot/scenes/Match.tscn -- --selftest` przechodzi 12 kontroli przez te same funkcje, które wywołują mysz i klawisze: grupy, kolejka, front, zmiana rozkazu w drodze, odwrót, wsiadanie, wysadzanie, dym, dwuklik.
 
 Poza zakresem (lista B): postawa ogniowa, stop w pół drogi, wsteczny, atak w ruchu, mapa taktyczna.
+
+## I3f: strefy widoczności, miejsca w pozycji, tryby ognia
+
+Zasada: obraz i symulacja mówią to samo. Jednostka nie zobaczy niczego poza polem widzenia i nie strzeli poza zasięg broni, nawet gdy cel widzi.
+
+| Co | Jak | Gdzie w kodzie |
+|---|---|---|
+| Siatka widoczności | Wypiek z mapy co 8 m (250 × 163 kratki). Dla każdej kratki: wysokość terenu, wysokość przeszkody (dach budynku, korony lasu 16 m) oraz rodzaj ukrycia: otwarte, roślinność, las, budynek, przy budynku. Do tego przebieg każdej drogi tak, jak ją rysuje gra. | `godot/waldpass/source/visibility.py` → `simulation/design/maps/waldpass.visibility.json` |
+| Linia wzroku | Promień od oka (1,8 m piechota, 2,6 m pojazd) do celu na wysokości 1,4 m. Teren albo dach na drodze zasłania. Las przepuszcza około trzech kratek (24 m), dalej zasłania. Grunt do 12 m od obu końców nie zasłania, bo żołnierz wychodzi na grzbiet lub róg. Dym zasłania na każdej odległości. Reguła z 7 kół i pewnej widoczności do 180 m zostaje tylko na mapach bez siatki. | `engine/visibility_grid.js` `sightLine`, `MatchEngine.#sees` |
+| Wykrycie | Zasięg wykrycia zależy od kratki, w której stoi wróg: otwarte 100% wzroku obserwatora, roślinność 50%, las 30%, budynek 10% (minimum 60 m). Pojazd +15 pkt., ruch +20 pkt. Strzał zdradza pozycję na 10 s (co najmniej 75%). | `VisibilityGrid.detectionRangeM` |
+| Miejsce w pozycji | Symulacja zna dokładne miejsce jednostki: punkt wybrany przez gracza (`spot` w rozkazie ruchu, do 80% promienia pozycji) albo najlepsze wolne ukrycie przy środku (najpierw przy budynkach i w lesie). PPM w obrębie tej samej pozycji to przejście w nowe miejsce. Godot stawia jednostki dokładnie tam. | `MatchEngine.#settle`, `VisibilityGrid.pickSpot`, `Match._assign_positions` |
+| Strefy jak w WARNO | Przytrzymane V pokazuje strefy pierwszej zaznaczonej jednostki z jej miejsca, a Shift + V z miejsca pod kursorem (planowanie zasadzki). Ciemne: nie widzi. Kreskowane: widzi, ale ukryty tam wróg pozostanie niewykryty na tej odległości (budynki zawsze). Czyste: wykryje wroga. Każdą kratkę liczy symulacja (polecenie `viewshed`). | `MatchEngine.viewshed`, `Match._update_zones` |
+| Tryby ognia | G albo przyciski w panelu jednostki. Swobodny: strzela do każdego widocznego wroga w zasięgu. Odpowiedź: strzela dopiero, gdy wróg ją wykryje albo do niej strzela (pamięta to 20 s): zasadzka, oszczędzanie amunicji. Wstrzymaj: nie strzela. AI zostawia ogień swobodny. | rozkaz `fire_mode`, `Match._cycle_fire` |
+
+Odbiór:
+- `npm test` przechodzi, w tym `i3f_visibility.test.js`: dom zasłania już na 40 m, skraj lasu widać, a głąb nie, budynek ukrywa do 60 m, strzał zdradza, miejsce gracza i AI, zgodność `viewshed` z `lineOfSight`, dym tylko z wyposażeniem, Wstrzymaj nie strzela, Odpowiedź nigdy nie otwiera ognia pierwsza.
+- `bridge_replay_test.gd`: nowy hash `d79158f9…`, równy Lab. Stary hash `a531e39f…` przestał obowiązywać, bo zmieniły się reguły widoczności.
+- Selftest Godota przechodzi 16 kontroli, w tym miejsce oddziału w symulacji, strefy V i tryb ognia G.
+- Wyniki AI kontra AI (conquer, 10 ziaren): US 8, VDV 1, remis 1. Przed zmianą: US 8, VDV 2. Po zamianie stron US 7, VDV 2, remis 1. Przewaga US wynika z profili frakcji, nie z siatki.
