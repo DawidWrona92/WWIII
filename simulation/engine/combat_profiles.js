@@ -60,6 +60,33 @@ const ACTION_LABELS = {
 };
 const GUNSHIP_IDS = new Set(['us_ah1s', 'su_mi24']);
 
+// I5: how each weapon behaves beyond its bare numbers.
+// - falloffPct: its accuracy at the far end of its range, against 100 at a quarter of the range and closer (rifles
+//   scatter, a guided missile hardly; indirect fire is aimed at a point and does not fall off).
+// - suppress: how hard a shot at a unit presses it down (hit or miss), see MatchEngine SUPPRESSION_*.
+// - casualties: up to how many soldiers one hit can take out (grenades, shells and rockets have a blast).
+// - onMove: fires on the move, at MOVING_ACCURACY_PCT (vehicles' mounted guns, soldiers' rifles; never a missile, a
+//   mortar, a gun or a machine gun that has to be set up).
+function weaponTraits(card, armorClass, w) {
+  const atgm = ATGM_IDS.has(card.id) && w.action === 'special';
+  const sniper = card.id === 'us_sniper' || card.id === 'vdv_sniper';
+  const gunship = GUNSHIP_IDS.has(card.id);
+  if (w.indirect) return { falloffPct: 100, suppress: 30, casualties: 3, onMove: false };
+  if (w.action === 'air_defense') return { falloffPct: 80, suppress: 4, casualties: 1, onMove: false };
+  if (atgm) return { falloffPct: 90, suppress: 6, casualties: 1, onMove: false };
+  if (w.action === 'special') {
+    if (gunship) return { falloffPct: 65, suppress: 22, casualties: 2, onMove: true };
+    if (armorClass === 'armored') return { falloffPct: 60, suppress: 15, casualties: 2, onMove: false };
+    return { falloffPct: 35, suppress: 12, casualties: 2, onMove: false };
+  }
+  if (w.action === 'support_fire') return { falloffPct: 50, suppress: 25, casualties: 1, onMove: false };
+  if (sniper) return { falloffPct: 75, suppress: 6, casualties: 1, onMove: true };
+  if (gunship) return { falloffPct: 60, suppress: 22, casualties: 2, onMove: true };
+  if (armorClass === 'armored' || armorClass === 'light') return { falloffPct: 55, suppress: 18, casualties: 1, onMove: true };
+  if (MG_IDS.has(card.id)) return { falloffPct: 50, suppress: 18, casualties: 1, onMove: false };
+  return { falloffPct: 40, suppress: 10, casualties: 1, onMove: true };
+}
+
 function buildProfile(card) {
   const actions = new Set(card.actions.map(a => a.id));
   const armorClass =
@@ -166,7 +193,7 @@ function buildProfile(card) {
     canDeliver: actions.has('deliver') || card.capacity.cargo > 0,
     passengerCap: card.capacity?.passengers || 0,
     smoke: smoke ? Object.freeze(smoke) : null,
-    weapons: Object.freeze(weapons.map(w => Object.freeze({ ...w, setupS: MG_IDS.has(card.id) ? MG_SETUP_S : 0, label: WEAPON_LABELS[card.id + ':' + w.action] || ACTION_LABELS[w.action] || w.action })))
+    weapons: Object.freeze(weapons.map(w => Object.freeze({ ...w, ...weaponTraits(card, armorClass, w), setupS: MG_IDS.has(card.id) ? MG_SETUP_S : 0, label: WEAPON_LABELS[card.id + ':' + w.action] || ACTION_LABELS[w.action] || w.action })))
   });
 }
 

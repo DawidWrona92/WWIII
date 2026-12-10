@@ -14,6 +14,7 @@ const KIND = { open: 0, foliage: 1, forest: 2, building: 3, buildingEdge: 4 };
 // Share of the observer's vision at which a target in this kind of cell is spotted.
 // Buildings: a squad inside stays hidden almost to the last moment (10% of vision, at least MIN_DETECT_M).
 const CONCEAL_PCT = [100, 50, 30, 10, 10];
+const PRONE_PCT = 75;
 const FOREST_DENSITY_PER_CELL = 0.34; // about three cells (24 m) of trees block sight
 const EYE_M = { infantry: 1.8, vehicle: 2.6 };
 const TARGET_M = 1.4;
@@ -118,13 +119,14 @@ class VisibilityGrid {
 
   // How close an enemy must be before this observer spots it, given where the enemy stands.
   detectionRangeM(observer, observerProfile, target, targetProfile, opts = {}) {
-    const { reconBonusPct = 0, targetAir = false, targetMoving = false, targetFired = false } = opts;
+    const { reconBonusPct = 0, targetAir = false, targetMoving = false, targetFired = false, targetProne = false } = opts;
     const base = observerProfile.visionM || 500;
     if (targetAir) return Math.round(base * 1.45);
     const elevBonusPct = Math.max(-15, Math.min(30, Math.floor((this.groundM(observer.x, observer.y) - this.groundM(target.x, target.y)) / 10)));
     let pct = CONCEAL_PCT[this.kindAt(target.x, target.y)] ?? 100;
     if (targetProfile && targetProfile.armorClass !== 'infantry') pct = Math.min(100, pct + VEHICLE_BONUS_PCT);
     if (targetMoving) pct = Math.min(100, pct + MOVING_BONUS_PCT);
+    if (targetProne) pct = Math.floor((pct * PRONE_PCT) / 100); // I5: lying soldiers are seen closer
     if (targetFired) pct = Math.max(pct, FIRED_PCT);
     return Math.max(MIN_DETECT_M, Math.floor((base * pct * (100 + elevBonusPct + reconBonusPct)) / 10000));
   }

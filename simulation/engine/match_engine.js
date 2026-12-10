@@ -16,19 +16,29 @@ const {
   hasLos,
   detectionRangeM,
   terrainSpeedMps,
-  terrainCoverPct,
   shortestPathSites,
   routeBetween,
   routeCourse,
   routePosition
 } = require('./terrain_los');
 const { VisibilityGrid, EYE_M, FIRED_REVEAL_S, KIND_UNCERTAIN } = require('./visibility_grid');
+const { hitChanceBps } = require('./fire_model');
 
 const SIDES = ['US', 'VDV'];
-const TIER_ACC_BONUS_PCT = Object.freeze({ green: 0, trained: 5, veteran: 10, elite: 15, uncrewed: 0 });
 const SMOKE_DURATION_S = 40;
 const RETURN_FIRE_MEMORY_S = 20; // a unit on return fire answers for this long after being shot at
 const SMOKE_RADIUS_M = 200;
+// I5: the shot. Cover of a place by what stands there (visibility grid kind: open, foliage, forest, building, building
+// edge), raised by the measured cover of the site (walls, ditches, rubble) where the unit stands at a site.
+const GRID_COVER = Object.freeze([10, 30, 50, 70, 60]);
+const POSTURE_COVER = Object.freeze({ stand: 0, crouch: 10, prone: 20, moving: 0 });
+const MAX_COVER = 90;
+const MOVING_REACH_PCT = Object.freeze({ infantry: 40, vehicle: 100 });    // soldiers on the move shoot only close
+const SUPPRESSION_DECAY_PER_S = 1;   // pressure fades when nobody shoots at the unit
+const SUPPRESSION_PIN = 65;          // from here soldiers keep their heads down: no fire, crawl when moving
+const PINNED_SPEED_PCT = 40;
+const ENGAGED_S = 20;                // fired or under fire this recently: the squad takes its fighting posture
+const HUNT_COVER_REACH_M = 30;       // a hunting squad that meets the enemy goes to the best cover this close
 const MANIFEST_CACHE = new Map();
 
 function getCompiledManifest(scale, mode) {
@@ -276,7 +286,10 @@ class MatchEngine {
         x: ph.x,
         y: ph.y,
         elevationM: ph.elevationM,
-        armorClass: prof.armorClass
+        armorClass: prof.armorClass,
+        // I5: what the unit is doing, as seen: its posture, and whether it stopped on the road (hunt, stop to fire).
+        posture: ph.posture || 'stand',
+        halted: tr.phase === 'moving' && (Boolean(ph.huntHalted) || ph.firePauseUntil > v.second)
       };
       if (!full) return base;
       const lg = lMap.get(u.id);
@@ -304,6 +317,13 @@ class MatchEngine {
         smokeLeft: prof.smoke ? (prof.smoke.charges === null ? null : (ph.smokeLeft ?? prof.smoke.charges)) : 0,
         smokeReadyAt: ph.smokeReadyAt || 0,
         fireMode: ph.fireMode || 'free',
+        // I5: stance order, movement order, fire on the move, pressure on the unit and the cover where it is.
+        stance: ph.stance || 'auto',
+        moveMode: ph.moveMode || 'march',
+        fireMove: this.#fireMoveOf(u, ph),
+        suppression: ph.suppression || 0,
+        pinned: (u.kind === 'infantry' || u.kind === 'team') && (ph.suppression || 0) >= SUPPRESSION_PIN,
+        coverPct: this.#coverOf(u, tr, ph),
         // Crew weapon set up and ready from this second (null: on the move); 0 for units without a setup time.
         setupReadyAt: prof.weapons.some(w => w.setupS) ? (ph.stillSince == null ? null : ph.stillSince + Math.max(...prof.weapons.map(w => w.setupS))) : 0,
         profile: prof
@@ -388,7 +408,9 @@ class MatchEngine {
         // turns back or carries on along its current route, whichever reaches the new target sooner.
         if (!destSite) return this.#recordOrder(side, { ok: false, reason: 'INVALID_SITE' });
         if (o.route !== undefined && o.route !== 'fastest' && o.route !== 'shortest') return this.#recordOrder(side, { ok: false, reason: 'BAD_ROUTE_CHOICE' });
-        return this.#recordOrder(side, this.#reroute(u, destSite.id, o.route === 'fastest' ? 'time' : 'distance'));
+        const rerouted = this.#reroute(u, destSite.id, o.route === 'fastest' ? 'time' : 'distance');
+        if (rerouted.ok) this.#resumeMarch(this.phys.get(u.id));
+        return this.#recordOrder(side, rerouted);
       }
       if (tr.phase !== 'stationary') return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
       if (!destSite || tr.site === destSite.id) return this.#recordOrder(side, { ok: false, reason: 'INVALID_SITE' });
@@ -441,6 +463,7 @@ class MatchEngine {
         ph.edgeProgressM = 0;
         ph.edgeDistM = firstEdge.distanceM;
         ph.edgeSurface = firstEdge.surface;
+        this.#resumeMarch(ph);
       }
       return this.#recordOrder(side, res);
     }
@@ -523,6 +546,19 @@ class MatchEngine {
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
       if (!['free', 'return', 'hold'].includes(o.mode)) return this.#recordOrder(side, { ok: false, reason: 'BAD_FIRE_MODE' });
       this.phys.get(u.id).fireMode = o.mode;
+      return this.#recordOrder(side, { ok: true, mode: o.mode });
+    }
+
+    if (o.type === 'stance' || o.type === 'move_mode' || o.type === 'fire_move') {
+      // I5 unit settings: stance auto | prone | crouch (soldiers only); move_mode march | hunt (hunt: stop at the first
+      // contact, soldiers to cover); fire_move fire | stop (fire on the move where the weapon allows, or stop to fire).
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const allowed = { stance: ['auto', 'prone', 'crouch'], move_mode: ['march', 'hunt'], fire_move: ['fire', 'stop'] }[o.type];
+      if (!allowed.includes(o.mode)) return this.#recordOrder(side, { ok: false, reason: 'BAD_MODE' });
+      if (o.type === 'stance' && u.kind !== 'infantry' && u.kind !== 'team') return this.#recordOrder(side, { ok: false, reason: 'NOT_INFANTRY' });
+      const field = { stance: 'stance', move_mode: 'moveMode', fire_move: 'fireMove' }[o.type];
+      this.phys.get(u.id)[field] = o.mode;
       return this.#recordOrder(side, { ok: true, mode: o.mode });
     }
 
@@ -817,7 +853,11 @@ class MatchEngine {
           ph.flightRemainS = Math.max(0, ph.flightRemainS - dt);
         }
       } else if (tr.phase === 'moving' && ph.path.length >= 2) {
-        const speed = terrainSpeedMps(prof.speedMps, ph.edgeSurface, u.kind);
+        // I5: a hunting unit that met the enemy stays; one that stopped to fire waits for its next shot.
+        if (ph.huntHalted || ph.firePauseUntil > this.ledger.view().second) continue;
+        let speed = terrainSpeedMps(prof.speedMps, ph.edgeSurface, u.kind);
+        // Pinned soldiers crawl.
+        if ((u.kind === 'infantry' || u.kind === 'team') && (ph.suppression || 0) >= SUPPRESSION_PIN) speed = (speed * PINNED_SPEED_PCT) / 100;
         let moveLeft = speed * dt;
         while (moveLeft > 0 && ph.pathIdx < ph.path.length - 1) {
           const remain = ph.edgeDistM - ph.edgeProgressM;
@@ -1015,7 +1055,8 @@ class MatchEngine {
                 reconBonusPct,
                 targetAir,
                 targetMoving: fTr.phase === 'moving' || Boolean(fPh.walkTo),
-                targetFired: fPh.firedAt !== undefined && now - fPh.firedAt <= FIRED_REVEAL_S
+                targetFired: fPh.firedAt !== undefined && now - fPh.firedAt <= FIRED_REVEAL_S,
+                targetProne: fPh.posture === 'prone'
               })
             : detectionRangeM(oSite, oProf, fSite, fProf, { reconBonusPct, targetAir });
           if (distanceM(oPh, fPh) <= range && this.#sees(oPh, fPh, { observerAir, targetAir, observerKind: o.kind })) {
@@ -1028,12 +1069,98 @@ class MatchEngine {
     }
   }
 
+  // I5: is the unit really on the move this tick (a hunting unit that stopped, or one that stopped to fire, is not)?
+  // Fire on the move by default for vehicles and aircraft; soldiers stop to fire unless told to fire on the move.
+  #fireMoveOf(u, ph) {
+    return ph.fireMove || (u.kind === 'infantry' || u.kind === 'team' ? 'stop' : 'fire');
+  }
+
+  // A new move order: a hunting unit that had stopped goes on, a stop to fire ends.
+  #resumeMarch(ph) {
+    ph.huntHalted = false;
+    ph.firePauseUntil = 0;
+  }
+
+  #onTheMove(tr, ph, now) {
+    return tr.phase === 'moving' && !ph.huntHalted && !(ph.firePauseUntil > now);
+  }
+
+  // I5: the posture the simulation gives a unit (the game shows the same): moving; standing at ease; in a fight
+  // crouching in cover and lying in the open; a set-up machine gun lies (crouches behind a building's wall);
+  // a pinned unit lies. The player's stance order (prone, crouch) holds whenever the unit is not moving.
+  #postureOf(u, tr, ph, prof, now) {
+    if (u.kind === 'air' || u.kind === 'vehicle' || u.kind === 'towed') return tr.phase === 'moving' ? 'moving' : 'stand';
+    if (this.#onTheMove(tr, ph, now) || ph.walkTo) return 'moving';
+    if (ph.stance === 'prone' || ph.stance === 'crouch') return ph.stance;
+    const kind = this.vis ? this.vis.kindAt(ph.x, ph.y) : 0;
+    const open = kind === 0 || kind === 1;
+    if ((ph.suppression || 0) >= SUPPRESSION_PIN) return 'prone';
+    if (prof.weapons.some(w => w.setupS) && ph.stillSince != null) return open || kind === 2 ? 'prone' : 'crouch';
+    const engaged = (ph.firedAt !== undefined && now - ph.firedAt <= ENGAGED_S) || (ph.underFireAt !== undefined && now - ph.underFireAt <= ENGAGED_S);
+    if (!engaged) return 'stand';
+    return open ? 'prone' : 'crouch';
+  }
+
+  // I5: how well the target is covered where it is (0..90): the ground it stands on, the site's cover where it holds
+  // a site, its posture; vehicles are big (half of it standing, little on the move); aircraft 10.
+  #coverOf(target, tTr, tPh) {
+    if (tTr.phase === 'flying') return 10;
+    const grid = this.vis ? GRID_COVER[this.vis.kindAt(tPh.x, tPh.y)] ?? 10 : null;
+    const site = tTr.phase === 'stationary' && tTr.site ? this.sitesById.get(tTr.site).cover : null;
+    const moving = tPh.posture === 'moving';
+    let cover;
+    if (target.kind === 'vehicle' || target.kind === 'towed') {
+      cover = moving ? (grid ?? 20) * 0.3 : Math.max(grid ?? 0, site ?? 20) * 0.5;
+    } else if (moving) {
+      cover = grid ?? 20;
+    } else {
+      cover = Math.max(grid ?? 0, site ?? 20) + (POSTURE_COVER[tPh.posture] || 0);
+    }
+    return Math.min(MAX_COVER, Math.round(cover));
+  }
+
+  // I5: a hunting squad that met the enemy steps to the best cover within reach (a house, a wood, a hedge).
+  #seekCover(ph) {
+    if (!this.vis) return;
+    const cell = this.vis.data.cellM;
+    let best = null;
+    for (let dy = -HUNT_COVER_REACH_M; dy <= HUNT_COVER_REACH_M; dy += cell) {
+      for (let dx = -HUNT_COVER_REACH_M; dx <= HUNT_COVER_REACH_M; dx += cell) {
+        const d = Math.hypot(dx, dy);
+        if (d > HUNT_COVER_REACH_M) continue;
+        const x = ph.x + dx;
+        const y = ph.y + dy;
+        const score = (GRID_COVER[this.vis.kindAt(x, y)] ?? 0) * 10 - d;
+        if (!best || score > best.score) best = { x: Math.round(x), y: Math.round(y), score };
+      }
+    }
+    if (best) {
+      ph.x = best.x;
+      ph.y = best.y;
+      ph.elevationM = Math.round(this.vis.groundM(ph.x, ph.y));
+    }
+  }
+
   #stepCombat(now) {
     // Symmetric alternation of firing evaluation order per tick based on PRNG
     const order = this.prng.chanceBps(5000) ? ['US', 'VDV'] : ['VDV', 'US'];
     const v = this.ledger.view();
     const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
     const expMap = new Map(this.ledger.experienceView().units.map(x => [x.id, x]));
+
+    // Pressure fades, then every unit takes its posture for this tick.
+    for (const u of v.units) {
+      if (u.status !== 'active') continue;
+      const ph = this.phys.get(u.id);
+      const tr = tMap.get(u.id);
+      if (!ph || !tr) continue;
+      ph.suppression = Math.max(0, (ph.suppression || 0) - SUPPRESSION_DECAY_PER_S * this.stepSeconds);
+      // Still since when (a walk inside the site counts as moving): crew weapons need time to set up.
+      const still = (tr.phase === 'stationary' && !ph.walkTo) || (tr.phase === 'moving' && !this.#onTheMove(tr, ph, now));
+      if (!still) ph.stillSince = null;
+      else if (ph.stillSince == null) ph.stillSince = now;
+      ph.posture = this.#postureOf(u, tr, ph, getCombatProfile(u.type), now);
+    }
 
     for (const side of order) {
       const enemy = side === 'US' ? 'VDV' : 'US';
@@ -1042,19 +1169,17 @@ class MatchEngine {
         const sTr = tMap.get(s.id);
         if (!sTr || sTr.phase === 'unplaced' || sTr.phase === 'aboard') continue;
         const sPh = this.phys.get(s.id);
-        // Still since when (a walk inside the site counts as moving): crew weapons need time to set up.
-        if (sTr.phase !== 'stationary' || sPh.walkTo) sPh.stillSince = null;
-        else if (sPh.stillSince == null) sPh.stillSince = now;
-        if (s.kind !== 'air' && sTr.phase !== 'stationary') continue;
+        if (sTr.phase === 'stationary' && sPh.walkTo) continue;
         if (now < sPh.cooldownUntil) continue;
         // Fire discipline (player orders; the AI leaves every unit on free fire):
         // hold = never fires; return = fires only once the enemy has spotted it or shot at it (an ambush
         // waits for the enemy to stumble on it); free = fires at whatever it sees in range.
         const fireMode = sPh.fireMode || 'free';
-        if (fireMode === 'hold') continue;
-        if (fireMode === 'return' && !this.spotted[enemy].has(s.id) && !(sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S)) continue;
         const sProf = getCombatProfile(s.type);
         if (!sProf.weapons.length) continue;
+        const ground = s.kind !== 'air';
+        let onMove = ground && this.#onTheMove(sTr, sPh, now);
+        const stopToFire = onMove && this.#fireMoveOf(s, sPh) === 'stop';
 
         // Pick best spotted enemy in range
         const foes = v.units.filter(
@@ -1069,7 +1194,8 @@ class MatchEngine {
           const dist = distanceM(sPh, fPh);
           for (const w of sProf.weapons) {
             if (dist < w.minRangeM || dist > w.rangeM) continue;
-            if (w.setupS && (sPh.stillSince == null || now - sPh.stillSince < w.setupS)) continue;
+            if (onMove && !stopToFire && (!w.onMove || dist > (w.rangeM * MOVING_REACH_PCT[s.kind === 'vehicle' ? 'vehicle' : 'infantry']) / 100)) continue;
+            if (w.setupS && !stopToFire && (sPh.stillSince == null || now - sPh.stillSince < w.setupS)) continue;
             const dmgKey =
               fProf.armorClass === 'infantry'
                 ? 'antiInfantry'
@@ -1087,7 +1213,24 @@ class MatchEngine {
             if (!best || score > best.score) best = { target: f, targetPh: fPh, targetTr: fTr, targetProf: fProf, weapon: w, power, dist, score };
           }
         }
+
+        // Movement orders meet the enemy (I5): a hunting unit stops for good (a squad goes to cover close by) when it
+        // finds a target or comes under fire; on "stop to fire" the unit halts while it has something to shoot at.
+        if (onMove && sPh.moveMode === 'hunt' && (best || (sPh.underFireAt !== undefined && now - sPh.underFireAt <= this.stepSeconds * 2))) {
+          sPh.huntHalted = true;
+          if (s.kind === 'infantry' || s.kind === 'team') this.#seekCover(sPh);
+          onMove = false;
+        }
         if (!best) continue;
+        if (stopToFire) {
+          sPh.firePauseUntil = now + best.weapon.cooldownS + this.stepSeconds;
+          onMove = false;
+          if (best.weapon.setupS && (sPh.stillSince == null || now - sPh.stillSince < best.weapon.setupS)) continue;
+        }
+        if (fireMode === 'hold') continue;
+        if (fireMode === 'return' && !this.spotted[enemy].has(s.id) && !(sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S)) continue;
+        // Pinned soldiers keep their heads down.
+        if ((s.kind === 'infantry' || s.kind === 'team') && (sPh.suppression || 0) >= SUPPRESSION_PIN) continue;
 
         // Spend real finite ammo (A or X) via LogisticsDomain / TransportDomain
         let fireOk = false;
@@ -1117,50 +1260,69 @@ class MatchEngine {
         this.#unitStat(s.type).shots++;
         this.fireEvents.push({ from: s.id, to: best.target.id, fx: sPh.x, fy: sPh.y, tx: best.targetPh.x, ty: best.targetPh.y, side });
 
-        // Compute hit probability (basis points 0..10000) with terrain cover, elevation, headcount (AW-31 H2) and crew XP tier
-        const tSite = best.targetTr.site ? this.sitesById.get(best.targetTr.site) : null;
-        const cover = best.targetTr.phase === 'flying' ? 10 : tSite ? tSite.cover : 20;
-        const elevBonus = Math.max(-10, Math.min(15, Math.floor((sPh.elevationM - best.targetPh.elevationM) / 15)));
+        // Hit probability (I5, engine/fire_model.js): power, headcount, the target's cover where it is, height, crew
+        // tier, posture, range, on the move, own suppression.
+        const w = best.weapon;
         const expEntry = expMap.get(s.id);
-        const tierBonus = TIER_ACC_BONUS_PCT[expEntry?.tier || 'green'] || 0;
-        const headcountPct =
-          sProf.armorClass === 'infantry'
-            ? 75 + Math.floor((25 * Math.min(expEntry?.assigned || 1, 10)) / 6)
-            : 100;
-        const effPower = Math.max(1, Math.floor((best.power * headcountPct) / 100));
-        const coverFactor = terrainCoverPct(cover);
-        const hitBps = Math.max(800, Math.min(8500, Math.floor((effPower * coverFactor * (100 + elevBonus + tierBonus)) / 100)));
-
-        if (!this.prng.chanceBps(hitBps)) continue;
+        const hitBps = hitChanceBps({
+          power: best.power,
+          infantryShooter: sProf.armorClass === 'infantry',
+          men: expEntry?.assigned || 1,
+          cover: this.#coverOf(best.target, best.targetTr, best.targetPh),
+          heightM: sPh.elevationM - best.targetPh.elevationM,
+          tier: expEntry?.tier || 'green',
+          posture: sPh.posture,
+          weapon: w,
+          distM: best.dist,
+          onMove: onMove ? (s.kind === 'vehicle' || s.kind === 'towed' ? 'vehicle' : 'infantry') : null,
+          suppression: sPh.suppression || 0
+        });
+        const hit = this.prng.chanceBps(hitBps);
+        // Every shot presses the target down, a hit more; vehicles' crews feel it half as much.
+        const tInf = best.targetProf.armorClass === 'infantry';
+        best.targetPh.suppression = Math.min(100, (best.targetPh.suppression || 0) + Math.round(w.suppress * (hit ? 1.5 : 1) * (tInf ? 1 : 0.5)));
+        if (!hit) continue;
         this.telemetry.hits[side]++;
         this.#unitStat(s.type).hits++;
 
         // Apply real domain damage
-        this.#applyHit(side, s.id, best.target, best.targetProf, best.power);
+        this.#applyHit(side, s.id, best.target, best.targetProf, best.power, w.casualties || 1);
       }
     }
   }
 
-  #applyHit(attackerSide, attackerId, target, targetProf, power) {
+  #applyHit(attackerSide, attackerId, target, targetProf, power, casualties = 1) {
     const enemy = target.side;
     if (targetProf.armorClass === 'infantry') {
-      const slots = new Set(this.ledger.manifest().personnel.slots.filter(s => s.unit === target.id).map(s => s.id));
-      const alive = this.ledger.personnel().filter(p => p.status === 'assigned' && slots.has(p.slot));
-      if (!alive.length) return;
-      const victim = this.prng.pick(alive);
-      const lethal = this.prng.chanceBps(3500);
-      const ev = lethal ? 'death' : 'wound';
-      if (this.ledger.personEvent(enemy, victim.id, victim.revision, ev).ok) {
-        // member: the soldier's place in the unit's roster (the same order as the squad's figures).
-        const roster = this.ledger.manifest().personnel.slots.filter(sl => sl.unit === target.id).map(sl => sl.id);
-        this.hitEvents.push({ from: attackerId, to: target.id, kind: ev, member: roster.indexOf(victim.slot), person: victim.id });
-        if (lethal) this.telemetry.killsInflicted[attackerSide]++;
-        else this.telemetry.woundsInflicted[attackerSide]++;
-        this.#awardShooterXp(attackerSide, attackerId, lethal ? 25 : 15);
-      }
+      // A blast (grenade, shell, rocket) can take out more than one man: each one past the first at 50%.
+      let count = 1;
+      for (let i = 1; i < casualties; i++) if (this.prng.chanceBps(5000)) count++;
+      for (let i = 0; i < count; i++) this.#hitSoldier(attackerSide, attackerId, target);
       return;
     }
+    this.#hitHull(attackerSide, attackerId, target, targetProf, power);
+  }
 
+  #hitSoldier(attackerSide, attackerId, target) {
+    const enemy = target.side;
+    const slots = new Set(this.ledger.manifest().personnel.slots.filter(s => s.unit === target.id).map(s => s.id));
+    const alive = this.ledger.personnel().filter(p => p.status === 'assigned' && slots.has(p.slot));
+    if (!alive.length) return;
+    const victim = this.prng.pick(alive);
+    const lethal = this.prng.chanceBps(3500);
+    const ev = lethal ? 'death' : 'wound';
+    if (this.ledger.personEvent(enemy, victim.id, victim.revision, ev).ok) {
+      // member: the soldier's place in the unit's roster (the same order as the squad's figures).
+      const roster = this.ledger.manifest().personnel.slots.filter(sl => sl.unit === target.id).map(sl => sl.id);
+      this.hitEvents.push({ from: attackerId, to: target.id, kind: ev, member: roster.indexOf(victim.slot), person: victim.id });
+      if (lethal) this.telemetry.killsInflicted[attackerSide]++;
+      else this.telemetry.woundsInflicted[attackerSide]++;
+      this.#awardShooterXp(attackerSide, attackerId, lethal ? 25 : 15);
+    }
+  }
+
+  #hitHull(attackerSide, attackerId, target, targetProf, power) {
+    const enemy = target.side;
     // Vehicle / Air hull HP + equipment faults + terminal loss
     const ph = this.phys.get(target.id);
     ph.hullHp = Math.max(0, ph.hullHp - power);

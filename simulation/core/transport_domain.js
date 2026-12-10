@@ -88,7 +88,9 @@ class TransportDomain{
   const x=r[tk(id)];
   if(type==='occupancy'||type==='consume'&&(['fly','drive'].includes(args?.action)||this.units.get(id).kind==='air'&&['engage','special','observe'].includes(args?.action)))return fail('USE_TRANSPORT_EVENT');
   if(type==='cancel')return {ok:true};
-  if(x.phase!=='stationary')return fail('NOT_STATIONARY');
+  // I5: a unit on the road may spend ammunition on a shot (fire on the move); every other logistics event waits.
+  const shotOnMove=type==='consume'&&x.phase==='moving'&&['engage','special','support_fire'].includes(args?.action);
+  if(x.phase!=='stationary'&&!shotOnMove)return fail('NOT_STATIONARY');
   if(type==='begin'||type==='complete'){
    const other=type==='begin'?args?.other:r[lk(id)].job?.other;
    const y=this.units.has(other)?r[tk(other)]?.site:r['log:depot:'+other]?.site;
