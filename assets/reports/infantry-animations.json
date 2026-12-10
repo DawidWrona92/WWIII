@@ -1947,6 +1947,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -1976,6 +1982,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "stand_to_crouch",
     "turn_left",
@@ -1985,8 +1992,8 @@
    "glb": "assets/out/characters/us_sniper.glb",
    "corrections": 0,
    "triangles": 15786,
-   "kib": 2270,
-   "seconds": 455.8
+   "kib": 2344,
+   "seconds": 536.5
   },
   "us_spotter": {
    "model": "us_spotter",
@@ -2040,6 +2047,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -2071,6 +2084,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "reload",
     "run",
@@ -2082,8 +2096,8 @@
    "glb": "assets/out/characters/variants/us_spotter.glb",
    "corrections": 0,
    "triangles": 16822,
-   "kib": 2609,
-   "seconds": 510.8
+   "kib": 2687,
+   "seconds": 712.7
   },
   "us_tow": {
    "model": "us_tow",
@@ -2193,6 +2207,19 @@
      ],
      "events": []
     },
+    "prone_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.08474218968327975,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": false,
      "duration_s": 1.25,
@@ -2245,7 +2272,7 @@
    },
    "kept": [],
    "glb": "assets/out/characters/us_tow.glb",
-   "seconds": 330.3
+   "seconds": 494.8
   },
   "vdv_aa": {
    "model": "vdv_aa",
@@ -2299,6 +2326,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -2340,6 +2373,7 @@
     "crouch_to_prone",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "run",
     "stand_to_crouch",
@@ -2350,8 +2384,8 @@
    "glb": "assets/out/characters/vdv_aa.glb",
    "corrections": 0,
    "triangles": 15268,
-   "kib": 2076,
-   "seconds": 268.4
+   "kib": 2150,
+   "seconds": 462.0
   },
   "vdv_assault": {
    "model": "vdv_assault",
@@ -2405,6 +2439,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -2442,6 +2482,7 @@
     "crouch_to_prone",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "reload",
     "run",
@@ -2453,8 +2494,8 @@
    "glb": "assets/out/characters/vdv_assault.glb",
    "corrections": 0,
    "triangles": 17028,
-   "kib": 2387,
-   "seconds": 439.4
+   "kib": 2465,
+   "seconds": 611.1
   },
   "vdv_at_loader": {
    "model": "vdv_at_loader",
@@ -2508,6 +2549,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -2539,6 +2586,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "reload",
     "run",
@@ -2550,8 +2598,8 @@
    "glb": "assets/out/characters/variants/vdv_at_loader.glb",
    "corrections": 0,
    "triangles": 18886,
-   "kib": 2708,
-   "seconds": 450.7
+   "kib": 2786,
+   "seconds": 616.5
   },
   "vdv_cmd": {
    "model": "vdv_cmd",
@@ -2603,6 +2651,19 @@
      "ok": true,
      "duration_s": 1.1,
      "failures": [],
+     "events": []
+    },
+    "prone_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_r~trunk_skin",
+       "value": 0.015412118355935731,
+       "limit": 0.015
+      }
+     ],
      "events": []
     },
     "prone_to_stand": {
@@ -2684,7 +2745,7 @@
    "corrections": 0,
    "triangles": 18643,
    "kib": 2481,
-   "seconds": 416.6
+   "seconds": 579.6
   },
   "vdv_engineer": {
    "model": "vdv_engineer",
@@ -2745,6 +2806,12 @@
      ],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -2775,6 +2842,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "reload",
     "run",
@@ -2786,8 +2854,8 @@
    "glb": "assets/out/characters/vdv_engineer.glb",
    "corrections": 0,
    "triangles": 17454,
-   "kib": 2463,
-   "seconds": 410.6
+   "kib": 2541,
+   "seconds": 568.8
   },
   "vdv_fagot": {
    "model": "vdv_fagot",
@@ -2897,6 +2965,19 @@
      ],
      "events": []
     },
+    "prone_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.07158385016430688,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": false,
      "duration_s": 1.25,
@@ -2949,7 +3030,7 @@
    },
    "kept": [],
    "glb": "assets/out/characters/vdv_fagot.glb",
-   "seconds": 366.1
+   "seconds": 536.4
   },
   "vdv_medic": {
    "model": "vdv_medic",
@@ -3010,6 +3091,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -3060,6 +3147,7 @@
     "crouch_to_prone",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "run",
     "stand_to_crouch",
@@ -3069,8 +3157,8 @@
    "glb": "assets/out/characters/vdv_medic.glb",
    "corrections": 0,
    "triangles": 15248,
-   "kib": 1967,
-   "seconds": 436.1
+   "kib": 2042,
+   "seconds": 575.3
   },
   "vdv_mg": {
    "model": "vdv_mg",
@@ -3124,6 +3212,25 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "arm_r~trunk_skin",
+       "value": 0.027165406895029796,
+       "limit": 0.015
+      },
+      {
+       "check": "penetration",
+       "what": "arm_r~trunk_clothes",
+       "value": 0.027165406895029793,
+       "limit": 0.02
+      }
+     ],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -3173,7 +3280,7 @@
    "corrections": 0,
    "triangles": 16850,
    "kib": 2330,
-   "seconds": 418.5
+   "seconds": 537.2
   },
   "vdv_mg_asst": {
    "model": "vdv_mg_asst",
@@ -3234,6 +3341,12 @@
      ],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -3271,6 +3384,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "run",
     "stand_to_crouch",
@@ -3281,8 +3395,8 @@
    "glb": "assets/out/characters/variants/vdv_mg_asst.glb",
    "corrections": 0,
    "triangles": 17356,
-   "kib": 2297,
-   "seconds": 505.2
+   "kib": 2372,
+   "seconds": 642.5
   },
   "vdv_mortar": {
    "model": "vdv_mortar",
@@ -3404,6 +3518,19 @@
      ],
      "events": []
     },
+    "prone_shoot": {
+     "ok": false,
+     "duration_s": 0.9,
+     "failures": [
+      {
+       "check": "penetration",
+       "what": "item~trunk",
+       "value": 0.09557934357515281,
+       "limit": 0.015
+      }
+     ],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": false,
      "duration_s": 1.25,
@@ -3462,7 +3589,7 @@
    },
    "kept": [],
    "glb": "assets/out/characters/vdv_mortar.glb",
-   "seconds": 299.6
+   "seconds": 388.4
   },
   "vdv_rifle": {
    "model": "vdv_rifle",
@@ -3516,6 +3643,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -3547,6 +3680,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "reload",
     "run",
@@ -3558,8 +3692,8 @@
    "glb": "assets/out/characters/vdv_rifle.glb",
    "corrections": 0,
    "triangles": 17124,
-   "kib": 2527,
-   "seconds": 473.7
+   "kib": 2605,
+   "seconds": 632.1
   },
   "vdv_rifle_v2": {
    "model": "vdv_rifle_v2",
@@ -3610,6 +3744,12 @@
     "crouch_to_prone": {
      "ok": true,
      "duration_s": 1.1,
+     "failures": [],
+     "events": []
+    },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
      "failures": [],
      "events": []
     },
@@ -3669,6 +3809,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "run",
     "stand_to_crouch",
@@ -3679,8 +3820,8 @@
    "glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
    "corrections": 0,
    "triangles": 17692,
-   "kib": 2428,
-   "seconds": 481.6
+   "kib": 2502,
+   "seconds": 639.8
   },
   "vdv_rifle_v3": {
    "model": "vdv_rifle_v3",
@@ -3741,6 +3882,12 @@
      ],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -3778,6 +3925,7 @@
     "death",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "run",
     "stand_to_crouch",
@@ -3788,8 +3936,8 @@
    "glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
    "corrections": 0,
    "triangles": 16928,
-   "kib": 2257,
-   "seconds": 484.8
+   "kib": 2332,
+   "seconds": 619.7
   },
   "vdv_scout": {
    "model": "vdv_scout",
@@ -3850,6 +3998,12 @@
      "failures": [],
      "events": []
     },
+    "prone_shoot": {
+     "ok": true,
+     "duration_s": 0.9,
+     "failures": [],
+     "events": []
+    },
     "prone_to_stand": {
      "ok": true,
      "duration_s": 1.25,
@@ -3887,6 +4041,7 @@
     "crouch_to_prone",
     "hit_react",
     "idle",
+    "prone_shoot",
     "prone_to_stand",
     "reload",
     "run",
@@ -3897,8 +4052,8 @@
    "glb": "assets/out/characters/vdv_scout.glb",
    "corrections": 0,
    "triangles": 17692,
-   "kib": 2362,
-   "seconds": 454.6
+   "kib": 2440,
+   "seconds": 548.9
   },
   "vdv_sl": {
    "model": "vdv_sl",
