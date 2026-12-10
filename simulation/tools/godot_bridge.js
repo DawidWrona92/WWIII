@@ -69,8 +69,13 @@ function step(req) {
   const count = Math.max(1, Math.min(MAX_STEPS_PER_REQUEST, Number(req.count || 1)));
   const { engine } = match;
   const first = engine.replay.length;
-  for (let i = 0; i < count && !engine.isFinished(); i++) engine.tick(match.aiUS, match.aiVDV);
-  return { frames: engine.replay.slice(first), view: view() };
+  // What hits did in these steps (wounds and deaths of soldiers, hull hits, faults, wrecks), for the animations.
+  const hits = [];
+  for (let i = 0; i < count && !engine.isFinished(); i++) {
+    engine.tick(match.aiUS, match.aiVDV);
+    hits.push(...engine.hitEvents.map(h => ({ ...h, second: engine.ledger.view().second })));
+  }
+  return { frames: engine.replay.slice(first), hits, view: view() };
 }
 
 // Line-of-sight probe for the player's cursor (I3e/I3f): the very rule the match spots and fires by

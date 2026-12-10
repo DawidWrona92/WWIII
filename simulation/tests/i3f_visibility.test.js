@@ -175,6 +175,30 @@ test('Fire discipline: hold never fires, return fires only once found, free fire
   assert.equal(new MatchEngine({ map: MAPS.waldpass, seed: 1, recordReplay: false }).submitOrders('US', [{ type: 'fire_mode', unitId: 'nope', mode: 'hold' }])[0].reason, 'NOT_ACTIVE');
 });
 
+test('I4: every soldier killed in the match comes with a death event naming his place in the squad', () => {
+  const { SharedAI } = require('../ai/ai_core');
+  const { USA_PROFILES } = require('../ai/profiles_usa');
+  const { VDV_PROFILES } = require('../ai/profiles_vdv');
+  for (const seed of [1985, 7]) {
+    const engine = new MatchEngine({ map: MAPS.waldpass, mode: 'conquer', seed, recordReplay: true });
+    const a = new SharedAI({ side: 'US', profile: USA_PROFILES.mixed, seed });
+    const b = new SharedAI({ side: 'VDV', profile: VDV_PROFILES.mixed, seed });
+    let dead = 0;
+    while (!engine.isFinished()) {
+      engine.tick(a, b);
+      for (const h of engine.hitEvents) {
+        if (h.kind === 'death') {
+          dead++;
+          assert.ok(h.member >= 0, 'member index');
+        }
+        if (h.kind === 'destroyed') dead += h.crewDead + h.passengersDead;
+      }
+    }
+    assert.equal(dead, engine.ledger.personnel().filter(p => p.status === 'dead').length, `seed ${seed}`);
+    assert.ok(engine.replay.every(f => !('hits' in f)), 'hits stay out of the replay');
+  }
+});
+
 function engine0FireMode() {
   const engine = new MatchEngine({ map: MAPS.waldpass, seed: 1, recordReplay: false });
   return engine.observe('US').ownUnits[0].fireMode;

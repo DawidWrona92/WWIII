@@ -88,6 +88,8 @@ class MatchEngine {
     this.spotted = { US: new Set(), VDV: new Set() };
     this.pendingDeliveries = new Map(); // unitId -> { target, epoch, revision }
     this.fireEvents = [];
+    // What each hit did, for the game's animations (I4); kept out of the replay frames, so the Lab hash is unchanged.
+    this.hitEvents = [];
     this.replay = [];
     this.telemetry = {
       ordersIssued: { US: 0, VDV: 0 },
@@ -653,6 +655,8 @@ class MatchEngine {
     const nextSec = Math.min(this.ledger.manifest().duration, v0.second + this.stepSeconds);
     const dt = nextSec - v0.second;
     this.fireEvents = [];
+    // What each hit did, for the game's animations (I4); kept out of the replay frames, so the Lab hash is unchanged.
+    this.hitEvents = [];
 
     if (dt > 0) this.ledger.advance(nextSec);
 
@@ -1141,6 +1145,9 @@ class MatchEngine {
       const lethal = this.prng.chanceBps(3500);
       const ev = lethal ? 'death' : 'wound';
       if (this.ledger.personEvent(enemy, victim.id, victim.revision, ev).ok) {
+        // member: the soldier's place in the unit's roster (the same order as the squad's figures).
+        const roster = this.ledger.manifest().personnel.slots.filter(sl => sl.unit === target.id).map(sl => sl.id);
+        this.hitEvents.push({ from: attackerId, to: target.id, kind: ev, member: roster.indexOf(victim.slot), person: victim.id });
         if (lethal) this.telemetry.killsInflicted[attackerSide]++;
         else this.telemetry.woundsInflicted[attackerSide]++;
         this.#awardShooterXp(attackerSide, attackerId, lethal ? 25 : 15);
@@ -1152,6 +1159,7 @@ class MatchEngine {
     const ph = this.phys.get(target.id);
     ph.hullHp = Math.max(0, ph.hullHp - power);
     if (ph.hullHp > 0) {
+      this.hitEvents.push({ from: attackerId, to: target.id, kind: 'hull', hullHp: ph.hullHp });
       // Chance of non-lethal equipment fault (AW-11)
       if (this.prng.chanceBps(2500)) {
         const eq = this.ledger.equipmentView().find(e => e.id === target.id);
@@ -1168,6 +1176,7 @@ class MatchEngine {
               }).ok
             ) {
               this.telemetry.faultsInflicted[attackerSide]++;
+              this.hitEvents.push({ from: attackerId, to: target.id, kind: 'fault', channel: ch });
             }
           }
         }
@@ -1206,6 +1215,7 @@ class MatchEngine {
     const delivery = { passengers, patients, objectiveSite: dropSite };
     if (this.ledger.event(enemy, target.id, u.revision, 'loss', crewDisp, delivery).ok) {
       this.telemetry.unitsLost[enemy]++;
+      this.hitEvents.push({ from: attackerId, to: target.id, kind: 'destroyed', x: ph.x, y: ph.y, crewDead: crewDisp.filter(c => c.status === 'dead').length, passengersDead: passengers.reduce((n, p) => n + p.people.filter(x => x.status === 'dead').length, 0) + patients.filter(p => p.status === 'dead').length });
       this.#unitStat(target.type).lost++;
       this.#awardShooterXp(attackerSide, attackerId, 45);
     }
