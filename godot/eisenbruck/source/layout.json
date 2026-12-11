@@ -1,36 +1,378 @@
 {
-  "seed": 198518,
-  "cellM": 4,
-  "chunkCells": 50,
-  "heightEncodingM": [280, 370],
-  "river": {
-    "name": "Eisen",
-    "centerX": 1790,
-    "bendX": 215,
-    "bendZ": 1100,
-    "bendSpanZ": 340,
-    "meanderM": 22,
-    "bottomHalfWidthM": 15,
-    "bankM": 22,
-    "waterLevelM": 298.4,
-    "slopePerM": -0.0012,
-    "depthM": 2.4
+ "seed": 198518,
+ "cellM": 4,
+ "chunkCells": 50,
+ "heightEncodingM": [
+  280,
+  370
+ ],
+ "river": {
+  "name": "Eisen",
+  "centerX": 1700,
+  "bridgeZ": {
+   "north": 460,
+   "south": 1740
   },
-  "routeBendsM": [
-    [-8, 10], [6, -9], [-5, 7], [4, -6], [-7, 5], [8, -4], [-6, 6],
-    [5, -7], [-9, 8], [6, 4], [-12, 14], [7, -6], [-5, 9], [8, -8]
-  ],
-  "surfaces": {
-    "road": {"widthM": 7.2, "gradeShoulderM": 30, "mapColor": "#4a4d4c"},
-    "bridge": {"widthM": 8.4, "gradeShoulderM": 26, "mapColor": "#6b6f73"},
-    "dirt": {"widthM": 4.6, "gradeShoulderM": 24, "mapColor": "#9c8363"},
-    "offroad": {"widthM": 2.4, "gradeShoulderM": 17, "mapColor": "#9d8a65"}
+  "plantZ": 1100,
+  "bulgeM": 70,
+  "meanderM": 55,
+  "halfWidthM": 24,
+  "bankM": 18,
+  "waterLevelM": 298.6,
+  "slopePerM": -0.0011,
+  "depthM": 2.6,
+  "culvertZ": [
+   960,
+   1240
+  ]
+ },
+ "surfaces": {
+  "road": {
+   "widthM": 7.2,
+   "gradeShoulderM": 30,
+   "mapColor": "#4a4d4c"
   },
-  "forestStands": [
-    {"name": "Ostwald", "center": [2500, 470], "radius": [420, 230], "density": 0.86, "rotation": -10},
-    {"name": "Nordhang", "center": [1100, 120], "radius": [520, 120], "density": 0.8, "rotation": 6},
-    {"name": "Auenwald", "center": [1850, 300], "radius": [220, 140], "density": 0.78, "rotation": 14},
-    {"name": "Suedforst", "center": [800, 2060], "radius": [560, 130], "density": 0.82, "rotation": -4}
+  "bridge": {
+   "widthM": 8.4,
+   "gradeShoulderM": 26,
+   "mapColor": "#6b6f73"
+  },
+  "dirt": {
+   "widthM": 4.6,
+   "gradeShoulderM": 24,
+   "mapColor": "#9c8363"
+  },
+  "offroad": {
+   "widthM": 2.4,
+   "gradeShoulderM": 17,
+   "mapColor": "#9d8a65"
+  }
+ },
+ "forestStands": [
+  {
+   "name": "Ostwald",
+   "center": [
+    2500,
+    470
+   ],
+   "radius": [
+    420,
+    230
+   ],
+   "density": 0.86,
+   "rotation": -10
+  },
+  {
+   "name": "Nordhang",
+   "center": [
+    1100,
+    120
+   ],
+   "radius": [
+    520,
+    120
+   ],
+   "density": 0.8,
+   "rotation": 6
+  },
+  {
+   "name": "Auenwald",
+   "center": [
+    1850,
+    300
+   ],
+   "radius": [
+    220,
+    140
+   ],
+   "density": 0.78,
+   "rotation": 14
+  },
+  {
+   "name": "Suedforst",
+   "center": [
+    800,
+    2060
+   ],
+   "radius": [
+    560,
+    130
+   ],
+   "density": 0.82,
+   "rotation": -4
+  }
+ ],
+ "clearings": [],
+ "routeBendsM": [
+  [
+   0,
+   0
   ],
-  "clearings": []
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ]
+ ],
+ "routeCurves": {
+  "US:HOME->eb-west-helipad": [
+   [
+    420,
+    1010
+   ],
+   [
+    620,
+    790
+   ],
+   [
+    790,
+    590
+   ]
+  ],
+  "US:HOME->eb-steelworks": [
+   [
+    520,
+    1130
+   ],
+   [
+    860,
+    1090
+   ],
+   [
+    1190,
+    1120
+   ],
+   [
+    1480,
+    1090
+   ]
+  ],
+  "US:HOME->eb-west-town": [
+   [
+    380,
+    1230
+   ],
+   [
+    560,
+    1400
+   ],
+   [
+    780,
+    1560
+   ]
+  ],
+  "eb-west-helipad->eb-north-bridge": [
+   [
+    1100,
+    430
+   ],
+   [
+    1300,
+    480
+   ],
+   [
+    1500,
+    445
+   ]
+  ],
+  "eb-north-bridge->eb-east-woods": [
+   [
+    1880,
+    470
+   ],
+   [
+    2100,
+    500
+   ],
+   [
+    2300,
+    515
+   ]
+  ],
+  "eb-north-bridge->eb-steelworks": [
+   [
+    1655,
+    490
+   ],
+   [
+    1625,
+    600
+   ],
+   [
+    1610,
+    760
+   ],
+   [
+    1630,
+    930
+   ],
+   [
+    1665,
+    1030
+   ]
+  ],
+  "eb-west-town->eb-steelworks": [
+   [
+    1130,
+    1590
+   ],
+   [
+    1290,
+    1470
+   ],
+   [
+    1440,
+    1300
+   ],
+   [
+    1590,
+    1170
+   ]
+  ],
+  "eb-west-town->eb-south-bridge": [
+   [
+    1150,
+    1720
+   ],
+   [
+    1330,
+    1690
+   ],
+   [
+    1500,
+    1740
+   ]
+  ],
+  "eb-steelworks->eb-south-bridge": [
+   [
+    1668,
+    1200
+   ],
+   [
+    1630,
+    1330
+   ],
+   [
+    1612,
+    1480
+   ],
+   [
+    1640,
+    1620
+   ],
+   [
+    1670,
+    1700
+   ]
+  ],
+  "eb-south-bridge->eb-east-railyard": [
+   [
+    1900,
+    1760
+   ],
+   [
+    2100,
+    1730
+   ],
+   [
+    2300,
+    1750
+   ]
+  ],
+  "eb-steelworks->eb-east-woods": [
+   [
+    1880,
+    1010
+   ],
+   [
+    2060,
+    860
+   ],
+   [
+    2260,
+    660
+   ]
+  ],
+  "eb-steelworks->VDV:HOME": [
+   [
+    2000,
+    1130
+   ],
+   [
+    2400,
+    1090
+   ],
+   [
+    2800,
+    1120
+   ]
+  ],
+  "eb-east-woods->VDV:HOME": [
+   [
+    2700,
+    560
+   ],
+   [
+    2950,
+    800
+   ]
+  ],
+  "eb-east-railyard->VDV:HOME": [
+   [
+    2750,
+    1650
+   ],
+   [
+    2980,
+    1400
+   ]
+  ]
+ }
 }
