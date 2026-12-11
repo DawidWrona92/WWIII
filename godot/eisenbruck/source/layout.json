@@ -5,8 +5,8 @@
   "heightEncodingM": [280, 370],
   "river": {
     "name": "Eisen",
-    "centerX": 1700,
-    "bendX": 270,
+    "centerX": 1790,
+    "bendX": 215,
     "bendZ": 1100,
     "bendSpanZ": 340,
     "meanderM": 22,
