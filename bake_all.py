@@ -8,7 +8,8 @@
 Steps:
   1. tools: Python 3.11+, Node 22+ (the game runs the simulation in Node), Godot 4.6, git;
   2. the asset forge (Skills repository) at the commit the map bake is pinned to, cloned into .cache/skills;
-  3. a private Python environment in .cache/venv with the pinned numpy and pillow;
+  3. a private Python environment in .cache/venv with the pinned numpy and pillow, on a Python 3.11-3.14 found
+     next to the one running this script (py -3.13 etc. on Windows) when that one is newer;
   4. the Waldpass map bake (terrain, roads, buildings, vegetation, props) into godot/waldpass/baked;
   5. checks that the bake matches the simulation's map contract and visibility grid (committed in simulation/);
   6. Godot's import of the project (.godot/), so the first start does not stall;
@@ -41,6 +42,7 @@ SKILLS_PIN = "ecd6beeaab17ea168ba839f1ef12bbe9cf05cc1f"  # the forge the map bak
 PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: modern-pixel/tests/requirements.txt at the pin
 GODOT_SERIES = "4.6"
 NODE_MAJOR = 22
+VENV_MIN, VENV_MAX = (3, 11), (3, 14)  # Pythons the pinned numpy and pillow ship ready wheels for
 
 
 def say(msg):
@@ -80,8 +82,8 @@ def find_godot(explicit):
 
 
 def check_tools(args):
-    if sys.version_info < (3, 11):
-        fail(f"potrzebny Python 3.11+, jest {platform.python_version()}")
+    if sys.version_info < (3, 8):
+        fail(f"skrypt potrzebuje Pythona 3.8+, jest {platform.python_version()}")
     if not shutil.which("git") and not args.skills:
         fail("potrzebny git (do pobrania Kuźni) albo --skills z gotowym repozytorium Skills")
     node = os.environ.get("ALPENFRONT_NODE") or shutil.which("node")
@@ -121,16 +123,55 @@ def prepare_skills(args):
     return skills
 
 
-def prepare_venv():
+def py_version(cmd):
+    r = subprocess.run([*cmd, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    try:
+        return tuple(int(x) for x in r.stdout.strip().split("."))
+    except ValueError:
+        return None
+
+
+def find_bake_python(explicit):
+    """A Python the pinned numpy/pillow have ready wheels for (3.11-3.14); the one running this script may be newer."""
+    if explicit:
+        v = py_version([explicit])
+        if not v or not (VENV_MIN <= v <= VENV_MAX):
+            fail(f"--python {explicit}: potrzebny Python {VENV_MIN[0]}.{VENV_MIN[1]}-{VENV_MAX[0]}.{VENV_MAX[1]}, jest {v}")
+        return [explicit]
+    candidates = [[sys.executable]]
+    for minor in range(VENV_MAX[1], VENV_MIN[1] - 1, -1):
+        if os.name == "nt":
+            candidates.append(["py", f"-3.{minor}"])
+        elif shutil.which(f"python3.{minor}"):
+            candidates.append([shutil.which(f"python3.{minor}")])
+    for cmd in candidates:
+        v = py_version(cmd)
+        if v and VENV_MIN <= v <= VENV_MAX:
+            return cmd
+    have = ".".join(map(str, sys.version_info[:2]))
+    fail(f"wypiek potrzebuje Pythona {VENV_MIN[0]}.{VENV_MIN[1]}-{VENV_MAX[0]}.{VENV_MAX[1]} "
+         f"(numpy i pillow nie mają jeszcze gotowych paczek dla {have}). Zainstaluj np. Pythona 3.13 z python.org "
+         "obok obecnego, skrypt sam go znajdzie (albo podaj --python ŚCIEŻKA).")
+
+
+def prepare_venv(args):
     venv = CACHE / "venv"
     py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     marker = venv / ".requirements"
     want = "\n".join(PY_REQUIREMENTS)
+    if py.exists():
+        v = py_version([str(py)])
+        if not v or not (VENV_MIN <= v <= VENV_MAX):
+            say(f"środowisko w {venv} ma Pythona {v}; zakładam je od nowa")
+            shutil.rmtree(venv, ignore_errors=True)
     if not py.exists():
         CACHE.mkdir(exist_ok=True)
-        run([sys.executable, "-m", "venv", venv])
+        base = find_bake_python(args.python)
+        run([*base, "-m", "venv", venv])
     if not marker.exists() or marker.read_text() != want:
-        run([py, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *PY_REQUIREMENTS])
+        run([py, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "--only-binary", ":all:", *PY_REQUIREMENTS])
         marker.write_text(want)
     return py
 
@@ -199,6 +240,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--godot", help="ścieżka do Godota 4.6 (domyślnie GODOT, potem godot w PATH)")
     ap.add_argument("--skills", help="gotowe repozytorium Skills zamiast klonu w .cache/skills")
+    ap.add_argument("--python", help="Python 3.11-3.14 do środowiska wypieku (domyślnie znaleziony sam)")
     ap.add_argument("--jobs", type=int, help="procesy wypieku budynków (domyślnie liczba rdzeni - 1, maks. 8)")
     ap.add_argument("--force", action="store_true", help="wypiecz mapę od nowa")
     ap.add_argument("--skip-import", action="store_true", help="bez importu Godota")
@@ -207,7 +249,7 @@ def main():
 
     godot = check_tools(args)
     skills = prepare_skills(args)
-    py = prepare_venv()
+    py = prepare_venv(args)
     bake_map(py, skills, args)
     check_contract(py)
     if not args.skip_import:
