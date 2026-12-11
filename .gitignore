@@ -17,3 +17,10 @@ Thumbs.db
 /godot/waldpass/**/__pycache__/
 /godot/waldpass/**/*.uid
 /godot/waldpass/**/*.import
+
+# Eisenbruck Godot import and regenerated map
+/godot/eisenbruck/.godot/
+/godot/eisenbruck/baked/
+/godot/eisenbruck/**/__pycache__/
+/godot/eisenbruck/**/*.uid
+/godot/eisenbruck/**/*.import

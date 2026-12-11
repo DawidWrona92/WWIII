@@ -1,0 +1,36 @@
+{
+  "seed": 198518,
+  "cellM": 4,
+  "chunkCells": 50,
+  "heightEncodingM": [280, 370],
+  "river": {
+    "name": "Eisen",
+    "centerX": 1700,
+    "bendX": 270,
+    "bendZ": 1100,
+    "bendSpanZ": 340,
+    "meanderM": 22,
+    "bottomHalfWidthM": 15,
+    "bankM": 22,
+    "waterLevelM": 298.4,
+    "slopePerM": -0.0012,
+    "depthM": 2.4
+  },
+  "routeBendsM": [
+    [-8, 10], [6, -9], [-5, 7], [4, -6], [-7, 5], [8, -4], [-6, 6],
+    [5, -7], [-9, 8], [6, 4], [-12, 14], [7, -6], [-5, 9], [8, -8]
+  ],
+  "surfaces": {
+    "road": {"widthM": 7.2, "gradeShoulderM": 30, "mapColor": "#4a4d4c"},
+    "bridge": {"widthM": 8.4, "gradeShoulderM": 26, "mapColor": "#6b6f73"},
+    "dirt": {"widthM": 4.6, "gradeShoulderM": 24, "mapColor": "#9c8363"},
+    "offroad": {"widthM": 2.4, "gradeShoulderM": 17, "mapColor": "#9d8a65"}
+  },
+  "forestStands": [
+    {"name": "Ostwald", "center": [2500, 470], "radius": [420, 230], "density": 0.86, "rotation": -10},
+    {"name": "Nordhang", "center": [1100, 120], "radius": [520, 120], "density": 0.8, "rotation": 6},
+    {"name": "Auenwald", "center": [1850, 300], "radius": [220, 140], "density": 0.78, "rotation": 14},
+    {"name": "Suedforst", "center": [800, 2060], "radius": [560, 130], "density": 0.82, "rotation": -4}
+  ],
+  "clearings": []
+}
