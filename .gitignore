@@ -30,3 +30,4 @@ Thumbs.db
 
 # bake_all.py: forge clone and private Python environment
 /.cache/
+/__pycache__/
