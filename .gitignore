@@ -27,3 +27,6 @@ Thumbs.db
 /assets/tools/__pycache__/
 # Textures Godot extracts from GLBs on import
 /assets/out/**/*_[0-9].png
+
+# bake_all.py: forge clone and private Python environment
+/.cache/
