@@ -34,6 +34,14 @@ npm run sim:lab -- --cmd matrix --map waldpass --mode conquer --scale company --
 
 ## Gra w Godocie (Godot 4.6, jeden projekt w katalogu głównym)
 
+Po pobraniu repozytorium jedno polecenie przygotowuje wszystko do gry (potrzebne: Python 3.11+, Node 22+, Godot 4.6, git):
+
+```bash
+python3 bake_all.py --verify
+```
+
+Skrypt pobiera Kuźnię (repozytorium Skills, przypięty commit) do `.cache/`, zakłada własne środowisko Pythona (numpy, pillow), wypieka mapę Waldpass do `godot/waldpass/baked/`, sprawdza jej zgodność z kontraktem symulacji, importuje projekt w Godocie, a z `--verify` rozgrywa mecz bez okna i porównuje hash powtórki z Simulation Lab. Pierwszy raz trwa ok. 11 min (wypiek ~9 min), kolejne uruchomienia kilka sekund, bo aktualnej mapy nie wypieka ponownie (`--force` wymusza). Godot spoza PATH: `--godot /ścieżka/do/godot` albo zmienna `GODOT`. Modele jednostek, animacje, sceny drużyn i ikony są w repozytorium i nie wymagają wypieku.
+
 ```bash
 godot --path .
 ```
