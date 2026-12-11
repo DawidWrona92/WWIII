@@ -66,7 +66,13 @@ def find_godot(explicit):
     if platform.system() == "Darwin":
         candidates.append("/Applications/Godot.app/Contents/MacOS/Godot")
     for c in candidates:
-        if c and Path(c).exists():
+        if c and Path(c).is_dir():
+            # A folder from the Windows/Linux zip: prefer the console build (it prints to the terminal).
+            exes = sorted(Path(c).glob("Godot*"), key=lambda p: ("console" not in p.name, p.name))
+            exes = [p for p in exes if p.is_file() and (p.suffix == ".exe" or os.access(p, os.X_OK))]
+            if exes:
+                return str(exes[0])
+        if c and Path(c).is_file():
             return c
         if c and shutil.which(c):
             return shutil.which(c)
