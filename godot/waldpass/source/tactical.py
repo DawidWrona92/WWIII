@@ -290,12 +290,16 @@ def _cover_chains(config, world, clear, sampled_height):
     return entries, shrubs, report
 
 
+def _cross2(a, b):
+    return a[0] * b[1] - a[1] * b[0]  # np.cross rejects 2D vectors in numpy 2
+
+
 def _hull(points):
     points = sorted(map(tuple, points))
     def half(seq):
         out = []
         for p in seq:
-            while len(out) >= 2 and np.cross(np.subtract(out[-1], out[-2]), np.subtract(p, out[-2])) <= 0:
+            while len(out) >= 2 and _cross2(np.subtract(out[-1], out[-2]), np.subtract(p, out[-2])) <= 0:
                 out.pop()
             out.append(p)
         return out
