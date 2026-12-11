@@ -42,6 +42,8 @@ SKILLS_PIN = "ecd6beeaab17ea168ba839f1ef12bbe9cf05cc1f"  # the forge the map bak
 PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: modern-pixel/tests/requirements.txt at the pin
 GODOT_SERIES = "4.6"
 NODE_MAJOR = 22
+# The map sources are UTF-8; Windows would read them as cp1250 without Python's UTF-8 mode.
+PY_ENV = {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 VENV_MIN, VENV_MAX = (3, 11), (3, 14)  # Pythons the pinned numpy and pillow ship ready wheels for
 
 
@@ -183,7 +185,7 @@ def source_digest():
     for p in sorted(SOURCE.rglob("*")):
         if p.is_file() and "__pycache__" not in p.parts:
             h.update(str(p.relative_to(SOURCE)).encode())
-            h.update(p.read_bytes())
+            h.update(p.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
 
@@ -196,7 +198,7 @@ def bake_map(py, skills, args):
     jobs = args.jobs or max(1, min(8, (os.cpu_count() or 2) - 1))
     say(f"wypiek mapy Waldpass ({jobs} procesów, kilka do kilkunastu minut)...")
     started = time.time()
-    env = {**os.environ, "OPENBLAS_NUM_THREADS": "1"}
+    env = {**os.environ, **PY_ENV, "OPENBLAS_NUM_THREADS": "1"}
     run([py, SOURCE / "bake.py", "--skills", skills, "--jobs", jobs], env=env, cwd=ROOT)
     STAMP.write_text(json.dumps({"source": digest, "skills": SKILLS_PIN, "seconds": round(time.time() - started)}, indent=2))
     say(f"wypiek gotowy w {round(time.time() - started)} s")
@@ -205,7 +207,8 @@ def bake_map(py, skills, args):
 def check_contract(py):
     # The simulation's map contract and visibility grid are committed; the fresh bake must agree with them.
     for script in ("contract_sync.py", "visibility.py"):
-        r = subprocess.run([str(py), str(SOURCE / script), "--check"], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run([str(py), str(SOURCE / script), "--check"], cwd=ROOT, capture_output=True, text=True,
+                           env={**os.environ, **PY_ENV}, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             print(r.stdout + r.stderr, file=sys.stderr)
             fail(f"{script}: wypiek różni się od kontraktu symulacji (simulation/design/maps). "

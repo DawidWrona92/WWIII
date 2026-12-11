@@ -26,6 +26,11 @@ WATERSHEDS = Path(__file__).with_name("watersheds.json")
 CHARACTER = Path(__file__).with_name("character.json")
 
 
+def contract_sha256():
+    """The map contract's SHA-256 with LF line ends, so a Windows checkout (CRLF) gives the same digest."""
+    return hashlib.sha256(CONTRACT.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
 
@@ -428,7 +433,7 @@ def sync_contract(world):
     world["map"] = updated
     for canon, route in zip(updated["routes"], world["routes"], strict=True):
         route["distanceM"] = canon["distanceM"]
-    world["contractSha256"] = hashlib.sha256(CONTRACT.read_bytes()).hexdigest()
+    world["contractSha256"] = contract_sha256()
 
 
 def main():
@@ -538,7 +543,7 @@ def main():
         "schema": 1, "map": contract, "routes": routes, "buildings": buildings,
         "props": placements, "lookouts": lookouts, "assets": library, "rows": heights.shape[0], "columns": heights.shape[1],
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
-        "contractSha256": hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
+        "contractSha256": contract_sha256(),
         "heightEncodingM": layout["heightEncodingM"], "water": water, "surfaceCatalog": surface_catalog,
         "propertyLanes": lanes, "ditches": ditches,
     }

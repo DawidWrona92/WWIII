@@ -34,7 +34,7 @@ class BakeAudit(unittest.TestCase):
 
     def test_exact_contract(self):
         self.assertEqual(self.world["map"], self.contract)
-        self.assertEqual(hashlib.sha256(CONTRACT.read_bytes()).hexdigest(), self.world["contractSha256"])
+        self.assertEqual(hashlib.sha256(CONTRACT.read_bytes().replace(b"\r\n", b"\n")).hexdigest(), self.world["contractSha256"])
         scale = self.world["cell"]
         self.assertEqual((self.heights.shape[1] - 1) * scale, self.contract["dimensions"]["widthM"])
         self.assertEqual((self.heights.shape[0] - 1) * scale, self.contract["dimensions"]["heightM"])
