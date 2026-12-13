@@ -277,7 +277,7 @@ class MatchEngine {
     };
     for (const c of courses) {
       const surf = surfaceByPair.get(`${c.from}|${c.to}`) || 'dirt';
-      const val = surf === 'road' ? 2 : surf === 'dirt' ? 1 : 0;
+      const val = surf === 'road' ? 2 : (surf === 'dirt' || surf === 'mountain_trail') ? 1 : 0;
       if (!val || !c.points || c.points.length < 2) continue;
       for (let i = 1; i < c.points.length; i++) {
         const [x0, y0] = c.points[i - 1];
@@ -338,12 +338,12 @@ class MatchEngine {
 
       if (vehicle) {
         if (road === 2) {
-          // Asphalt road: 100% speed, graded surface (minor slope only above 0.28).
-          return (fastest ? 0.34 : 0.46) + (slope > 0.28 ? (slope - 0.28) * 0.5 : 0);
+          // Asphalt road: 100% speed, graded surface (minor slope only above 0.30).
+          return (fastest ? 0.34 : 0.46) + (slope > 0.30 ? (slope - 0.30) * 0.4 : 0);
         }
         if (road === 1) {
-          // Dirt road: 80% speed.
-          return (fastest ? 0.56 : 0.68) + (slope > 0.24 ? (slope - 0.24) * 1.2 : 0);
+          // Dirt road / graded mountain track: faster than offroad (~75-80% speed), slower than asphalt.
+          return (fastest ? 0.52 : 0.62) + (slope > 0.30 ? (slope - 0.30) * 0.6 : 0);
         }
         // Off-road: 55% speed, avoid dense forest and steep hills.
         let mult = fastest ? 1.55 : 1.15;
@@ -353,9 +353,9 @@ class MatchEngine {
         return mult;
       }
 
-      // Infantry: road bonus especially on Fast Move, light penalty in forest/hills.
+      // Infantry: road & dirt track bonus especially on Fast Move, light penalty in forest/hills.
       if (road === 2) return fastest ? 0.55 : 0.84;
-      if (road === 1) return fastest ? 0.70 : 0.90;
+      if (road === 1) return fastest ? 0.68 : 0.88;
       let mult = 1.0;
       if (kind === 3) mult = 2.0;
       else if (kind === 2) mult = 1.15;
@@ -472,7 +472,7 @@ class MatchEngine {
     const segmentCost = (a, b) => {
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
       if (dist < 1) return 0;
-      const samples = Math.max(2, Math.ceil(dist / 8));
+      const samples = Math.max(2, Math.ceil(dist / stepM));
       const subStep = dist / samples;
       let total = 0;
       let prevElev = this.vis.groundM(a.x, a.y);
