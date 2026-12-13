@@ -6,8 +6,8 @@ uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : filter_linear, repeat_disable;
 uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform vec2 center_xz = vec2(1000.0, 650.0);
-uniform float fade_start = 42.0;
-uniform float fade_end = 66.0;
+uniform float fade_start = 58.0;
+uniform float fade_end = 102.0;
 uniform float wind_strength = 0.16;
 
 varying float blade_h;
@@ -19,16 +19,28 @@ float hash21(vec2 p) {
 	return fract((d.x + d.y) * d.z);
 }
 
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
 void vertex() {
 	blade_h = clamp(UV.y, 0.0, 1.0);
 	vec2 world_xz = MODEL_MATRIX[3].xz;
 
-	// Deterministic per-cell jitter in world space so blades stay anchored as the ring snaps.
-	vec2 cell = floor(world_xz * 0.625);
+	// Strong deterministic per-cell jitter in world space to completely break any grid regularity.
+	vec2 cell = floor(world_xz / 1.85);
 	float h1 = hash21(cell);
 	float h2 = hash21(cell + vec2(19.7, 41.3));
 	float h3 = hash21(cell + vec2(73.1, 11.9));
-	world_xz += vec2(h1 - 0.5, h2 - 0.5) * 1.35;
+	float h4 = hash21(cell + vec2(137.3, 89.1));
+	world_xz += vec2(h1 - 0.5, h2 - 0.5) * 1.78;
 
 	vec2 uv_map = world_xz / extent;
 	float in_bounds = step(0.005, uv_map.x) * step(uv_map.x, 0.995) * step(0.005, uv_map.y) * step(uv_map.y, 0.995);
@@ -49,12 +61,18 @@ void vertex() {
 		* (1.0 - smoothstep(0.42, 0.65, wet))
 		* (1.0 - smoothstep(0.32, 0.52, slope));
 
-	float dist = length(world_xz - center_xz);
+	// Two-octave organic clumping so meadows form natural dense patches and shorter clearings.
+	float clump = vnoise(world_xz * 0.085) * 0.65 + vnoise(world_xz * 0.23) * 0.35;
+	float clump_scale = mix(0.42, 1.38, smoothstep(0.22, 0.82, clump));
+
+	// Break up the outer fade boundary with world-space noise so no circular ring edge is ever visible.
+	float edge_noise = (vnoise(world_xz * 0.045) - 0.5) * 28.0 + (h4 - 0.5) * 12.0;
+	float dist = length(world_xz - center_xz) + edge_noise;
 	float dist_fade = 1.0 - smoothstep(fade_start, fade_end, dist);
 
-	// Slightly taller in forest edges and meadows, shorter in dry patches.
-	float height_var = mix(0.65, 1.35, h3) * mix(1.0, 0.72, mask.a);
+	float height_var = mix(0.68, 1.32, h3) * clump_scale * mix(1.0, 0.76, mask.a);
 	float scale_y = in_bounds * surface_ok * dist_fade * height_var;
+	float width_var = mix(0.95, 1.55, h4) * mix(0.85, 1.22, clump) * smoothstep(0.02, 0.16, scale_y);
 
 	// Random Y rotation per tuft.
 	float ang = h1 * 6.2831853;
@@ -62,30 +80,31 @@ void vertex() {
 	float sa = sin(ang);
 	vec3 local = VERTEX;
 	local.xz = vec2(local.x * ca - local.z * sa, local.x * sa + local.z * ca);
-	local *= vec3(mix(0.85, 1.3, h2) * step(0.02, scale_y), scale_y, mix(0.85, 1.3, h2) * step(0.02, scale_y));
+	local *= vec3(width_var, scale_y, width_var);
 
 	// Gentle wind sway strongest at blade tips.
-	float phase = TIME * 1.9 + world_xz.x * 0.28 + world_xz.y * 0.21;
+	float phase = TIME * 1.9 + world_xz.x * 0.26 + world_xz.y * 0.19;
 	float gust = sin(phase) * 0.65 + sin(phase * 2.3 + h2 * 6.28) * 0.35;
 	local.x += gust * wind_strength * blade_h * blade_h * scale_y;
 	local.z += cos(phase * 0.85) * wind_strength * 0.5 * blade_h * blade_h * scale_y;
 
 	vec3 world_pos = vec3(world_xz.x + local.x, ground_y + local.y, world_xz.y + local.z);
-	// Override instance transform cleanly in world space.
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(world_pos, 1.0)).xyz;
 	NORMAL = normalize(vec3(0.0, 1.0, 0.0));
 
-	// Natural meadow vs forest-floor tint variation.
-	vec3 lush = mix(vec3(0.16, 0.24, 0.09), vec3(0.24, 0.30, 0.11), h2);
-	vec3 dry_tip = vec3(0.32, 0.33, 0.14);
-	blade_tint = mix(lush, dry_tip, h3 * 0.42) * mix(1.0, 0.75, mask.a);
+	// Match meadow ground palette closely at distance so tufts blend seamlessly into terrain.
+	vec3 lush = mix(vec3(0.15, 0.22, 0.08), vec3(0.23, 0.28, 0.10), clump);
+	vec3 dry_tip = vec3(0.30, 0.31, 0.13);
+	vec3 ground_blend = vec3(0.19, 0.24, 0.10);
+	vec3 col = mix(lush, dry_tip, h3 * 0.38) * mix(1.0, 0.76, mask.a);
+	blade_tint = mix(ground_blend, col, smoothstep(0.0, 0.55, dist_fade));
 }
 
 void fragment() {
-	vec3 root_col = blade_tint * 0.48;
-	vec3 tip_col = blade_tint * 1.28;
+	vec3 root_col = blade_tint * 0.56;
+	vec3 tip_col = blade_tint * 1.24;
 	ALBEDO = mix(root_col, tip_col, smoothstep(0.0, 0.9, blade_h));
-	ROUGHNESS = mix(0.92, 0.72, blade_h);
-	SPECULAR = 0.14;
-	BACKLIGHT = vec3(0.22, 0.30, 0.10) * blade_h;
+	ROUGHNESS = mix(0.92, 0.74, blade_h);
+	SPECULAR = 0.12;
+	BACKLIGHT = vec3(0.20, 0.28, 0.10) * blade_h;
 }
