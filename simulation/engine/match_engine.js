@@ -172,6 +172,7 @@ class MatchEngine {
         oneShotHunt: false,
         coverFacing: null,
         coverFacingTarget: null,
+        heading: { x: u.side === 'US' ? 1 : -1, y: 0 },
         freePath: [],
         freeIdx: 0,
         freeSurface: 'offroad',
@@ -1498,15 +1499,21 @@ class MatchEngine {
         let moveLeft = speed * dt;
         while (moveLeft > 0 && ph.freeIdx < ph.freePath.length) {
           const wp = ph.freePath[ph.freeIdx];
-          const d = Math.hypot(wp.x - ph.x, wp.y - ph.y);
+          const dx = wp.x - ph.x;
+          const dy = wp.y - ph.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 0.5) {
+            const sign = ph.reversing ? -1 : 1;
+            ph.heading = { x: (dx / d) * sign, y: (dy / d) * sign };
+          }
           if (d <= moveLeft) {
             ph.x = wp.x;
             ph.y = wp.y;
             moveLeft -= d;
             ph.freeIdx++;
           } else {
-            ph.x = Math.round(ph.x + ((wp.x - ph.x) * moveLeft) / d);
-            ph.y = Math.round(ph.y + ((wp.y - ph.y) * moveLeft) / d);
+            ph.x = Math.round(ph.x + (dx * moveLeft) / d);
+            ph.y = Math.round(ph.y + (dy * moveLeft) / d);
             moveLeft = 0;
           }
         }
@@ -1524,6 +1531,7 @@ class MatchEngine {
             ph.garrisonTarget = null;
           }
           ph.coverFacing = ph.coverFacingTarget || null;
+          if (ph.coverFacing) ph.heading = { x: ph.coverFacing.x, y: ph.coverFacing.y };
           ph.coverFacingTarget = null;
           if (tr.phase === 'moving') {
             const nearest = this.map.sites.reduce((best, s) => (!best || distanceM(ph, s) < distanceM(ph, best) ? s : best), null);
@@ -2150,6 +2158,21 @@ class MatchEngine {
         }
         if (!fireOk) continue;
 
+        // Non-turreted towed artillery (D-30, M102) must traverse its trail before firing outside a ±45° arc.
+        if (s.type === 'us_art' || s.type === 'vdv_d30') {
+          const adx = best.targetPh.x - sPh.x;
+          const ady = best.targetPh.y - sPh.y;
+          const alen = Math.hypot(adx, ady);
+          if (alen > 1 && sPh.heading) {
+            const dot = (adx * sPh.heading.x + ady * sPh.heading.y) / alen;
+            if (dot < 0.7) {
+              sPh.heading = { x: adx / alen, y: ady / alen };
+              sPh.cooldownUntil = now + 2;
+              continue;
+            }
+          }
+        }
+
         sPh.cooldownUntil = now + best.weapon.cooldownS;
         sPh.firedAt = now;
         best.targetPh.underFireAt = now;
@@ -2170,12 +2193,12 @@ class MatchEngine {
         this.#unitStat(s.type).hits++;
 
         // Apply real domain damage
-        this.#applyHit(side, s.id, best.target, best.targetProf, best.power, w.casualties || 1);
+        this.#applyHit(side, s.id, best.target, best.targetProf, best.power, w.casualties || 1, sPh);
       }
     }
   }
 
-  #applyHit(attackerSide, attackerId, target, targetProf, power, casualties = 1) {
+  #applyHit(attackerSide, attackerId, target, targetProf, power, casualties = 1, attackerPh = null) {
     const enemy = target.side;
     if (targetProf.armorClass === 'infantry') {
       // A blast (grenade, shell, rocket) can take out more than one man: each one past the first at 50%.
@@ -2184,7 +2207,7 @@ class MatchEngine {
       for (let i = 0; i < count; i++) this.#hitSoldier(attackerSide, attackerId, target);
       return;
     }
-    this.#hitHull(attackerSide, attackerId, target, targetProf, power);
+    this.#hitHull(attackerSide, attackerId, target, targetProf, power, attackerPh);
   }
 
   #hitSoldier(attackerSide, attackerId, target) {
@@ -2218,13 +2241,31 @@ class MatchEngine {
     }
   }
 
-  #hitHull(attackerSide, attackerId, target, targetProf, power) {
+  #hitHull(attackerSide, attackerId, target, targetProf, power, attackerPh = null) {
     const enemy = target.side;
     // Vehicle / Air hull HP + equipment faults + terminal loss
     const ph = this.phys.get(target.id);
-    ph.hullHp = Math.max(0, ph.hullHp - power);
+    // CoH/WARNO directional vehicle armor: front = 1.0x, side flank = 1.45x, rear = 2.0x.
+    let aspect = 'front';
+    let effPower = power;
+    if (target.kind === 'vehicle' && attackerPh && ph.heading) {
+      const dx = attackerPh.x - ph.x;
+      const dy = attackerPh.y - ph.y;
+      const len = Math.hypot(dx, dy);
+      if (len > 1) {
+        const dot = (dx * ph.heading.x + dy * ph.heading.y) / len;
+        if (dot <= -0.45) {
+          aspect = 'rear';
+          effPower = Math.round(power * 2.0);
+        } else if (dot < 0.45) {
+          aspect = 'side';
+          effPower = Math.round(power * 1.45);
+        }
+      }
+    }
+    ph.hullHp = Math.max(0, ph.hullHp - effPower);
     if (ph.hullHp > 0) {
-      this.hitEvents.push({ from: attackerId, to: target.id, kind: 'hull', hullHp: ph.hullHp, maxHullHp: ph.maxHullHp });
+      this.hitEvents.push({ from: attackerId, to: target.id, kind: 'hull', aspect, hullHp: ph.hullHp, maxHullHp: ph.maxHullHp });
       // Chance of non-lethal equipment fault (AW-11)
       if (this.prng.chanceBps(2500)) {
         const eq = this.ledger.equipmentView().find(e => e.id === target.id);
