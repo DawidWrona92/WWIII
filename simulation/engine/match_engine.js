@@ -168,6 +168,8 @@ class MatchEngine {
         focusTarget: null,
         reversing: false,
         oneShotHunt: false,
+        coverFacing: null,
+        coverFacingTarget: null,
         cooldownUntil: 0,
         hullHp: prof.hullHp,
         maxHullHp: prof.hullHp
@@ -226,6 +228,8 @@ class MatchEngine {
       ph.garrison = ph.garrisonTarget;
       ph.garrisonTarget = null;
     }
+    ph.coverFacing = ph.coverFacingTarget || null;
+    ph.coverFacingTarget = null;
   }
 
   #insideSite(site, p) {
@@ -510,6 +514,13 @@ class MatchEngine {
       }
       const phMove = this.phys.get(u.id);
       phMove.reversing = u.kind === 'vehicle' && o.reverse === true;
+      if (o.facing && Number.isFinite(o.facing.x) && Number.isFinite(o.facing.y)) {
+        const fl = Math.hypot(o.facing.x, o.facing.y);
+        phMove.coverFacingTarget = fl > 0.01 ? { x: o.facing.x / fl, y: o.facing.y / fl } : null;
+      } else {
+        phMove.coverFacingTarget = null;
+      }
+      phMove.coverFacing = null;
       if (o.hunt === true) {
         phMove.moveMode = 'hunt';
         phMove.oneShotHunt = true;
@@ -655,13 +666,17 @@ class MatchEngine {
       const cTr = this.#tUnit(o.carrierId);
       const pTr = this.#tUnit(o.passengerId);
       if (!cTr || !pTr) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_TRANSPORT_UNIT' });
+      const cPh = this.phys.get(o.carrierId);
+      const pPh0 = this.phys.get(o.passengerId);
+      const nearDoor = Boolean(cPh && pPh0 && distanceM(cPh, pPh0) <= 25);
       const res = this.ledger.transportEvent(side, o.carrierId, cTr.revision, o.type, {
         confirmed: true,
         unitId: o.carrierId,
         revision: cTr.revision,
         event: o.type,
         passenger: o.passengerId,
-        passengerRevision: pTr.revision
+        passengerRevision: pTr.revision,
+        proximity: nearDoor
       });
       if (res.ok && o.type === 'leave') {
         const site = this.sitesById.get(cTr.site);
@@ -1074,6 +1089,8 @@ class MatchEngine {
             ph.garrison = ph.garrisonTarget;
             ph.garrisonTarget = null;
           }
+          ph.coverFacing = ph.coverFacingTarget || null;
+          ph.coverFacingTarget = null;
         } else {
           ph.x = Math.round(ph.x + ((ph.walkTo.x - ph.x) * step) / d);
           ph.y = Math.round(ph.y + ((ph.walkTo.y - ph.y) * step) / d);
@@ -1089,25 +1106,24 @@ class MatchEngine {
           ph.x = dest.x;
           ph.y = dest.y;
           if (ph.airLandAfter) {
-            if (this.ledger.view().second - tr.since >= 10) {
-              const landSiteId = tr.target || this.map.spawns[u.side].homeSite;
-              const res = this.ledger.transportEvent(u.side, u.id, tr.revision, 'land', {
-                confirmed: true,
-                unitId: u.id,
-                revision: tr.revision,
-                event: 'land',
-                site: landSiteId
-              });
-              if (res.ok) {
-                ph.x = dest.x;
-                ph.y = dest.y;
-                ph.elevationM = this.vis ? Math.round(this.vis.groundM(ph.x, ph.y)) : ph.elevationM;
-                ph.airDest = null;
-                ph.airHover = false;
-                ph.airLandAfter = false;
-                ph.flightTarget = null;
-                ph.flightRemainS = 0;
-              }
+            const landSiteId = tr.target || this.map.spawns[u.side].homeSite;
+            const res = this.ledger.transportEvent(u.side, u.id, tr.revision, 'land', {
+              confirmed: true,
+              unitId: u.id,
+              revision: tr.revision,
+              event: 'land',
+              site: landSiteId,
+              immediate: true
+            });
+            if (res.ok) {
+              ph.x = dest.x;
+              ph.y = dest.y;
+              ph.elevationM = this.vis ? Math.round(this.vis.groundM(ph.x, ph.y)) : ph.elevationM;
+              ph.airDest = null;
+              ph.airHover = false;
+              ph.airLandAfter = false;
+              ph.flightTarget = null;
+              ph.flightRemainS = 0;
             }
           } else {
             ph.airDest = null;
@@ -1448,7 +1464,7 @@ class MatchEngine {
 
   // I5: how well the target is covered where it is (0..90): the ground it stands on, the site's cover where it holds
   // a site, its posture; vehicles are big (half of it standing, little on the move); aircraft 10.
-  #coverOf(target, tTr, tPh) {
+  #coverOf(target, tTr, tPh, shooterPh = null) {
     if (tTr.phase === 'flying') return 10;
     const grid = this.vis ? GRID_COVER[this.vis.kindAt(tPh.x, tPh.y)] ?? 10 : null;
     const site = tTr.phase === 'stationary' && tTr.site ? this.sitesById.get(tTr.site).cover : null;
@@ -1460,7 +1476,23 @@ class MatchEngine {
       cover = grid ?? 20;
     } else {
       cover = Math.max(grid ?? 0, site ?? 20) + (POSTURE_COVER[tPh.posture] || 0);
-      if (tPh.garrison) cover = Math.max(cover, 75);
+      if (tPh.garrison) {
+        cover = Math.max(cover, 75);
+      } else if (shooterPh && tPh.coverFacing) {
+        const dx = shooterPh.x - tPh.x;
+        const dy = shooterPh.y - tPh.y;
+        const len = Math.hypot(dx, dy);
+        if (len > 1) {
+          const dot = (dx * tPh.coverFacing.x + dy * tPh.coverFacing.y) / len;
+          if (dot <= -0.25) {
+            // Flanked from behind: directional cover is negated, leaving only posture bonus.
+            cover = Math.min(cover, 10 + (POSTURE_COVER[tPh.posture] || 0));
+          } else if (dot < 0.35) {
+            // Flanked from the side: partial directional protection.
+            cover = Math.round(cover * 0.55);
+          }
+        }
+      }
     }
     return Math.min(MAX_COVER, Math.round(cover));
   }
@@ -1575,7 +1607,7 @@ class MatchEngine {
               power,
               infantryShooter: sProf.armorClass === 'infantry',
               men: expMap.get(s.id)?.assigned || 1,
-              cover: sameBuilding ? 10 : this.#coverOf(f, fTr, fPh),
+              cover: sameBuilding ? 10 : this.#coverOf(f, fTr, fPh, sPh),
               heightM: sameBuilding ? 0 : sPh.elevationM - fPh.elevationM,
               tier: expMap.get(s.id)?.tier || 'green',
               posture: sPh.posture,

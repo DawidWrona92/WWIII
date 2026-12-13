@@ -1049,6 +1049,8 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 					"spot": {"x": leg.slot.point.x, "y": leg.slot.point.y}}
 				if leg.has("garrison"):
 					walk_ord["garrison"] = leg.garrison
+				elif leg.slot.has("object") and leg.slot.object.get("class", "none") not in ["none", ""] and leg.slot.get("facing", Vector2.ZERO).length() > 0.01:
+					walk_ord["facing"] = {"x": leg.slot.facing.x, "y": leg.slot.facing.y}
 				if reverse:
 					walk_ord["reverse"] = true
 				if force_hunt:
@@ -1100,6 +1102,8 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 	if leg.has("slot"):
 		# The simulation keeps the unit exactly at this place (I3f): what it sees and who sees it start here.
 		order.spot = {"x": leg.slot.point.x, "y": leg.slot.point.y}
+		if not leg.has("garrison") and leg.slot.has("object") and leg.slot.object.get("class", "none") not in ["none", ""] and leg.slot.get("facing", Vector2.ZERO).length() > 0.01:
+			order["facing"] = {"x": leg.slot.facing.x, "y": leg.slot.facing.y}
 	if leg.has("garrison"):
 		order["garrison"] = leg.garrison
 	if leg.get("reverse", false):
@@ -1310,12 +1314,15 @@ func _command_board(carrier: Dictionary) -> bool:
 	if carrier.phase != "stationary" or carrier.get("site") == null:
 		hud.say("Transport jest w drodze: wskaż go, gdy stanie")
 		return true
+	var c_pos := Vector2(float(carrier.get("x", 0.0)), float(carrier.get("y", 0.0)))
 	for id: String in riders:
 		var unit: Dictionary = units[id].data
 		queues.erase(id)
-		if unit.phase == "stationary" and unit.get("site") == carrier.site:
+		var u_pos := Vector2(float(unit.get("x", 0.0)), float(unit.get("y", 0.0)))
+		var close_enough: bool = unit.phase == "stationary" and (unit.get("site") == carrier.site or u_pos.distance_to(c_pos) <= 25.0)
+		if close_enough:
 			_issue_leg(id, {"kind": "board", "carrier": carrier.id})
-		elif _issue_leg(id, {"kind": "move", "site": carrier.site, "fastest": false}):
+		elif _issue_leg(id, {"kind": "move", "site": carrier.site, "fastest": false, "slot": {"site": carrier.site, "object": {}, "facing": Vector2.ZERO, "point": c_pos}}):
 			queues[id] = [{"kind": "board", "carrier": carrier.id}]
 	hud.say("Do transportu: " + labels.get(carrier.type, carrier.type))
 	return true

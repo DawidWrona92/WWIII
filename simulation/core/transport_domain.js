@@ -61,12 +61,12 @@ class TransportDomain{
    this.change(r,id,changes,{phase:air?'flying':'moving',site:null,target:air?args.target:null});
    this.closeCommand(r,id,changes);
   }else if(type==='moveEnd'||type==='land'){
-   const air=type==='land';if(x.phase!==(air?'flying':'moving')||!good(args.site)||air&&(args.site!==x.target||now-x.since<this.seconds))return fail('INVALID_ARRIVAL');
+   const air=type==='land';if(x.phase!==(air?'flying':'moving')||!good(args.site)||air&&!args.immediate&&(args.site!==x.target||now-x.since<this.seconds))return fail('INVALID_ARRIVAL');
    this.change(r,id,changes,{phase:'stationary',site:args.site,target:null});
   }else if(type==='board'||type==='leave'){
    const p=this.units.get(args.passenger),y=r[tk(args.passenger)],board=type==='board';
    if(!p||p.side!==side||p.kind!=='infantry'||!['air','vehicle'].includes(u.kind)||r[kk(p.id)].status!=='active'||x.phase!=='stationary'||y.revision!==args.passengerRevision||l.job||r[lk(p.id)].job)return fail('INVALID_PASSENGER');
-   if(board?(y.phase!=='stationary'||y.site!==x.site||!this.log.occupants(r,p.id).length):y.phase!=='aboard'||y.carrier!==id)return fail('INVALID_PASSENGER');
+   if(board?(y.phase!=='stationary'||(!args.proximity&&y.site!==x.site)||!this.log.occupants(r,p.id).length):y.phase!=='aboard'||y.carrier!==id)return fail('INVALID_PASSENGER');
    const a=this.log.action(r,id,board?'load':'unload');if(!a.ok)return a;
    this.change(r,p.id,changes,{phase:board?'aboard':'stationary',site:board?null:x.site,carrier:board?id:null});
    if(board)this.closeCommand(r,p.id,changes);
