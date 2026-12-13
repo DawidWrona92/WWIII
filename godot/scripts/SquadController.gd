@@ -49,11 +49,19 @@ func _ready() -> void:
 	play_state(start_animation)
 
 
+const SPECIALIST_WEAPONS: PackedStringArray = [
+	"m47_dragon", "fagot_9k111", "bgm71_tow", "rpg7", "m72_law",
+	"fim92_stinger", "strela2", "igla", "m60", "pkm", "rpk74", "svd", "m21"
+]
+
+
 func set_anim_speed(speed: float) -> void:
 	base_anim_speed = maxf(speed, 0.0)
 	for i in range(players.size()):
+		if i < alive_mask.size() and not alive_mask[i]:
+			continue
 		var p := players[i]
-		if p != null:
+		if p != null and is_instance_valid(p):
 			var mult := member_speed_mult[i] if i < member_speed_mult.size() else 1.0
 			p.speed_scale = base_anim_speed * mult
 
@@ -68,7 +76,7 @@ func play_state(clip: String) -> void:
 
 func has_animation(clip: String) -> bool:
 	for player in players:
-		if player != null and player.has_animation(clip):
+		if player != null and is_instance_valid(player) and player.has_animation(clip):
 			return true
 	if clip == "run":
 		return has_animation("walk")
@@ -78,8 +86,10 @@ func has_animation(clip: String) -> bool:
 
 
 func _play(i: int, clip: String, stagger: bool) -> bool:
+	if i < 0 or i >= players.size():
+		return false
 	var player := players[i]
-	if player == null:
+	if player == null or not is_instance_valid(player):
 		return false
 	var actual := clip
 	var mult := 1.0
@@ -114,12 +124,68 @@ func kill_member(slot_index: int) -> void:
 	if slot_index < 0 or slot_index >= member_nodes.size():
 		return
 	alive_mask[slot_index] = false
-	if _play(slot_index, "death", false):
+	var p := players[slot_index] if slot_index < players.size() else null
+	if p != null and is_instance_valid(p) and p.has_animation("death"):
+		p.get_animation("death").loop_mode = Animation.LOOP_NONE
+		p.speed_scale = maxf(base_anim_speed, 1.0)
+		p.play("death", 0.08)
 		return
-	# Model without a baked death clip: lay the casualty flat.
+	# Model without a baked death clip (e.g. AT gunners): stop looping walk/run BEFORE laying flat!
+	if p != null and is_instance_valid(p):
+		p.stop()
 	var m := member_nodes[slot_index]
-	m.rotation_degrees.x = 88.0
-	m.position.y = 0.14
+	if m != null and is_instance_valid(m):
+		m.rotation_degrees.x = 88.0
+		m.position.y = 0.14
+
+
+## When a specialist (AT/Dragon/Fagot/TOW/RPG/AA/MG) falls, the next living squadmate picks up the launcher/weapon model
+## so an AT team never degrades into a plain rifle team while soldiers still survive.
+func handover_specialist(fallen_index: int) -> bool:
+	if fallen_index < 0 or fallen_index >= member_nodes.size():
+		return false
+	var fallen := member_nodes[fallen_index]
+	if fallen == null or not is_instance_valid(fallen):
+		return false
+	var weapon: String = String(fallen.get_meta("weapon", ""))
+	if not (weapon in SPECIALIST_WEAPONS):
+		return false
+	var scene_path: String = fallen.scene_file_path
+	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
+		return false
+	var next_i := -1
+	for i in range(member_nodes.size()):
+		if i != fallen_index and alive_mask[i] and is_instance_valid(member_nodes[i]):
+			var w_i: String = String(member_nodes[i].get_meta("weapon", ""))
+			if not (w_i in SPECIALIST_WEAPONS):
+				next_i = i
+				break
+	if next_i < 0:
+		return false
+	var old_node := member_nodes[next_i]
+	var xform := old_node.global_transform
+	var vis := old_node.visible
+	var new_node := (load(scene_path) as PackedScene).instantiate() as Node3D
+	if new_node == null:
+		return false
+	new_node.name = old_node.name
+	new_node.set_meta("weapon", weapon)
+	new_node.set_meta("slot_index", next_i)
+	if fallen.has_meta("role_pl"):
+		new_node.set_meta("role_pl", fallen.get_meta("role_pl"))
+	add_child(new_node)
+	new_node.global_transform = xform
+	new_node.visible = vis
+	var new_player := new_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if new_player != null:
+		for clip in LOOPING_CLIPS:
+			if new_player.has_animation(clip):
+				new_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	member_nodes[next_i] = new_node
+	players[next_i] = new_player
+	old_node.queue_free()
+	_play(next_i, current_animation if not current_animation.is_empty() else "idle", false)
+	return true
 
 
 func revive_all() -> void:

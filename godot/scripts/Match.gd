@@ -342,23 +342,61 @@ func _process(delta: float) -> void:
 		hud.show_abilities(_ability_slots())
 
 
+func _cancel_boarding_for(unit_id: String, notify := false) -> void:
+	if pending_boarding.has(unit_id):
+		var cid: String = pending_boarding[unit_id]
+		pending_boarding.erase(unit_id)
+		if units.has(unit_id):
+			units[unit_id].view.cancel_boarding()
+		if units.has(cid):
+			units[cid].view.set_boarding_status("")
+	var cancelled := false
+	for sid: String in pending_boarding.keys():
+		if pending_boarding[sid] == unit_id:
+			pending_boarding.erase(sid)
+			if units.has(sid):
+				units[sid].view.cancel_boarding()
+			cancelled = true
+	if cancelled:
+		if units.has(unit_id):
+			units[unit_id].view.set_boarding_status("")
+		if notify:
+			hud.say("Przerwano załadunek — transport ruszył")
+
+
 func _tick_boarding(delta: float) -> void:
+	var active_carriers := {}
 	for id: String in pending_boarding.keys():
 		var carrier_id: String = pending_boarding[id]
 		if not units.has(id) or not units.has(carrier_id):
 			if units.has(id):
 				units[id].view.cancel_boarding()
+			if units.has(carrier_id):
+				units[carrier_id].view.set_boarding_status("")
 			pending_boarding.erase(id)
 			continue
 		var carrier: Dictionary = units[carrier_id].data
-		if carrier.phase != "stationary":
+		var carrier_view: Node3D = units[carrier_id].view
+		var carrier_moving: bool = carrier.phase != "stationary" or carrier.get("airDest") != null \
+			or not carrier.get("freePath", []).is_empty() or (carrier.get("kind") == "air" and carrier_view.heli_agl > 0.35)
+		if carrier_moving:
 			units[id].view.cancel_boarding()
+			carrier_view.set_boarding_status("")
 			pending_boarding.erase(id)
+			hud.say("Przerwano załadunek — transport ruszył")
 			continue
-		var door: Vector3 = units[carrier_id].view.door_world_pos()
+		var door: Vector3 = carrier_view.door_world_pos()
 		if units[id].view.pose_boarding(door, delta):
 			pending_boarding.erase(id)
+			carrier_view.set_boarding_status("")
 			_order({"type": "board", "carrierId": carrier_id, "passengerId": id})
+		else:
+			var prog: Vector2i = units[id].view.boarding_progress()
+			carrier_view.set_boarding_status("ZAŁADUNEK %d/%d..." % [prog.x, prog.y])
+			active_carriers[carrier_id] = true
+	for cid: String in units:
+		if not active_carriers.has(cid) and not units[cid].view.boarding_status.is_empty():
+			units[cid].view.set_boarding_status("")
 
 
 func _tick_helicopters() -> void:
@@ -1166,6 +1204,7 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 	var air_queued := 0
 	for i in air_ids.size():
 		var id: String = air_ids[i]
+		_cancel_boarding_for(id, true)
 		var uv: Node3D = units[id].view
 		var spread := Vector2(float(i) * 18.0 - float(air_ids.size() - 1) * 9.0, 0.0)
 		var dest_xz := Vector2(ground.x, ground.z) + spread
@@ -1209,6 +1248,7 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 	var shifted := 0
 	var garrisoning := 0
 	for id: String in ground_ids:
+		_cancel_boarding_for(id, true)
 		var unit: Dictionary = units[id].data
 		var leg := {"kind": "move", "site": site, "fastest": fastest, "reverse": reverse, "hunt": force_hunt}
 		if not bldg_id.is_empty() and unit.kind in ["infantry", "team"]:

@@ -156,6 +156,11 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 	status_bar.offset = Vector2(0, 26)
 	status_bar.visible = false
 	add_child(status_bar)
+	# Clear loaded-infantry / boarding badge for transports and helicopters.
+	cargo_badge = _label("", 22, 0.00072)
+	cargo_badge.offset = Vector2(0, 128)
+	cargo_badge.modulate = Color("#6ef28a")
+	cargo_badge.visible = false
 
 
 func _label(text: String, size: int, pixel: float) -> Label3D:
@@ -174,6 +179,8 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 
 var selected := false
 var status_bar: Sprite3D
+var cargo_badge: Label3D
+var boarding_status := ""
 var _status_bar_key := ""
 var _smooth_sim_s := 0.0
 var _last_sim_s := -1.0
@@ -492,6 +499,9 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 	if squad != null:
 		if garrisoned:
 			_set_garrisoned(false)
+		for i in squad.member_nodes.size():
+			if squad.alive_mask[i] and not squad.member_nodes[i].visible:
+				squad.member_nodes[i].visible = true
 		if was_halted:
 			march_elapsed = 0.0
 			member_started_march.clear()
@@ -690,6 +700,23 @@ func door_world_pos() -> Vector3:
 		p = global_position - global_basis.z * (maxf(footprint.y * 0.5, 1.8) + 0.8)
 	p.y = terrain.height_at(p.x, p.z)
 	return p
+
+
+func set_boarding_status(text: String) -> void:
+	boarding_status = text
+
+
+func boarding_progress() -> Vector2i:
+	if squad == null:
+		return Vector2i(0, 0)
+	var total := 0
+	var boarded := 0
+	for i in squad.member_nodes.size():
+		if squad.alive_mask[i]:
+			total += 1
+			if not squad.member_nodes[i].visible:
+				boarded += 1
+	return Vector2i(boarded, total)
 
 
 func cancel_boarding() -> void:
@@ -1073,6 +1100,19 @@ static func _bar_texture(mode: String, pct_step: int) -> ImageTexture:
 
 
 func _update_status_bar(dt: float) -> void:
+	if cargo_badge != null and not wrecked:
+		if not boarding_status.is_empty():
+			cargo_badge.text = boarding_status
+			cargo_badge.modulate = Color("#ffd24a")
+			cargo_badge.visible = true
+		else:
+			var pax: Array = unit.get("passengers", [])
+			if not pax.is_empty():
+				cargo_badge.text = "DESANT ×%d" % pax.size()
+				cargo_badge.modulate = Color("#6ef28a")
+				cargo_badge.visible = true
+			else:
+				cargo_badge.visible = false
 	if status_bar == null or wrecked:
 		return
 	if sim_second != _last_sim_s:
@@ -1151,7 +1191,7 @@ func _process(delta: float) -> void:
 
 
 ## A soldier is hit. Killed: he falls (death clip) and stays where he fell. Wounded: he flinches, goes down and is
-## carried off a while later. Either way he is out of the squad's poses from now on.
+## carried off a while later. If he carried a specialist AT/AA/MG weapon, a surviving squadmate picks it up.
 func fell(member: int, how: String, instant := false) -> void:
 	if squad == null or member < 0 or member >= squad.member_nodes.size() or not squad.alive_mask[member]:
 		return
@@ -1161,6 +1201,8 @@ func fell(member: int, how: String, instant := false) -> void:
 		# Fallen before this unit came into the picture: he lies where it happened, not here.
 		squad.alive_mask[member] = false
 		body.visible = false
+		if squad.handover_specialist(member):
+			_refresh_meshes()
 		return
 	if how == "death":
 		squad.kill_member(member)
@@ -1168,11 +1210,21 @@ func fell(member: int, how: String, instant := false) -> void:
 	else:
 		squad.alive_mask[member] = false
 		var p: AnimationPlayer = squad.players[member]
-		if p != null and p.has_animation("hit_react"):
+		if p != null and is_instance_valid(p) and p.has_animation("hit_react"):
+			p.get_animation("hit_react").loop_mode = Animation.LOOP_NONE
 			p.play("hit_react", 0.05)
 			if p.has_animation("crouch_to_prone"):
+				p.get_animation("crouch_to_prone").loop_mode = Animation.LOOP_NONE
 				p.queue("crouch_to_prone")
+		else:
+			# No hit_react clip (e.g. AT gunners): stop looping walk/run immediately before laying down!
+			if p != null and is_instance_valid(p):
+				p.stop()
+			body.rotation_degrees.x = 85.0
+			body.position.y = 0.14
 		body.set_meta("fallen", "wound")
+	if squad.handover_specialist(member):
+		_refresh_meshes()
 	if bodies != null:
 		body.reparent(bodies, true)
 	if how != "death":
@@ -1180,6 +1232,14 @@ func fell(member: int, how: String, instant := false) -> void:
 		tween.tween_interval(CASUALTY_LIE_S / maxf(game_speed, 1.0))
 		tween.tween_property(body, "position:y", body.position.y - 1.2, 1.5)
 		tween.tween_callback(body.queue_free)
+
+
+func _refresh_meshes() -> void:
+	if model == null:
+		return
+	meshes.clear()
+	for m: Node in model.find_children("*", "MeshInstance3D", true, false):
+		meshes.append(m as MeshInstance3D)
 
 
 ## A hull hit (the hit clip) or a fault (the damage clip); badly hurt vehicles smoke from then on.
@@ -1204,6 +1264,8 @@ func wreck() -> void:
 	ring.visible = false
 	if status_bar != null:
 		status_bar.visible = false
+	if cargo_badge != null:
+		cargo_badge.visible = false
 	set_process(false)
 	if squad != null:
 		for i in squad.member_nodes.size():
