@@ -110,8 +110,8 @@ function buildProfile(card) {
         : card.kind === 'towed'
           ? 1
           : card.kind === 'team'
-            ? 3
-            : 4;
+            ? 5
+            : 6;
 
   const visionM =
     RECON_IDS.has(card.id)

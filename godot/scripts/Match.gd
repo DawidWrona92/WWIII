@@ -715,7 +715,9 @@ func _place_units(blend: float) -> void:
 		var unit_view: Node3D = entry.view
 		var from: Dictionary = entry.prev
 		var to: Dictionary = entry.next
-		var stopped: bool = to.kind == "site" or to.get("halted", false)
+		var site_moving: bool = from.kind == "site" and to.kind == "site" \
+			and Vector2(float(from.x) - float(to.x), float(from.y) - float(to.y)).length() > 0.5
+		var stopped: bool = (to.kind == "site" and not site_moving) or to.get("halted", false)
 		if stopped and entry.has("halt") and (from.kind == to.kind or blend >= 0.999):
 			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false))
 			continue

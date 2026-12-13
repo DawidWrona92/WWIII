@@ -16,10 +16,10 @@ const HELI_SIDESTEP_MPS := 18.0
 const INFANTRY_SHADOW_RANGE_M := 150.0
 const VEHICLE_SHADOW_RANGE_M := 260.0
 const INFANTRY_ANIM_RANGE_M := 280.0
-const RUN_SPEED_MPS := 1.15
-const SHORT_WALK_M := 6.5
-const REPOS_WALK_MPS := 2.3
-const REPOS_RUN_MPS := 4.8
+const RUN_SPEED_MPS := 0.5
+const SHORT_WALK_M := 2.5
+const REPOS_WALK_MPS := 2.4
+const REPOS_RUN_MPS := 5.5
 const COLUMN_SPACING_M := 2.4
 
 var unit: Dictionary
@@ -39,6 +39,7 @@ var air_y := INF
 var meshes: Array[MeshInstance3D] = []
 var shadows_on := true
 var anim_paused := false
+var anim_rate := 1.0
 var member_moving: Dictionary = {}   # member -> "walk" | "run" while closing into a halted cover slot
 # I4: what the model is doing (vehicles and aircraft: one AnimationPlayer, one clip at a time).
 var player: AnimationPlayer
@@ -177,10 +178,7 @@ func update_symbol(camera_distance: float, hovered: bool) -> void:
 		var want_paused := camera_distance > INFANTRY_ANIM_RANGE_M
 		if want_paused != anim_paused:
 			anim_paused = want_paused
-			var s := 0.0 if anim_paused else maxf(game_speed, 0.0)
-			for p: AnimationPlayer in squad.players:
-				if p != null:
-					p.speed_scale = s
+			_sync_squad_anim_speed()
 
 
 ## The name shows only for the unit under the cursor or a single selected unit, so columns do not stack text.
@@ -292,7 +290,9 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 		last_point = point
 		var pinned: bool = int(unit.get("suppression", 0)) >= 65
 		var next_gait := "walk" if (pinned or (speed_mps > 0.01 and speed_mps < RUN_SPEED_MPS)) else "run"
+		anim_rate = clampf(speed_mps / 3.6, 1.0, 1.45) if next_gait == "run" else 1.0
 		_gait(next_gait)
+		_sync_squad_anim_speed()
 		_formation(formation_mode)
 		initialized = true
 	else:
@@ -317,6 +317,9 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 			heading = Vector3(facing.x, 0.0, facing.z).normalized()
 		position = point
 		last_point = Vector3.INF
+		if anim_rate != 1.0:
+			anim_rate = 1.0
+			_sync_squad_anim_speed()
 		if was_moving or gait == "":
 			_gait("idle")
 		var engaged := sim_second < engaged_until
@@ -414,13 +417,17 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 		initialized = true
 
 
+func _sync_squad_anim_speed() -> void:
+	if squad == null:
+		return
+	var s := 0.0 if anim_paused else maxf(game_speed, 0.0) * anim_rate
+	squad.set_anim_speed(s)
+
+
 func set_game_speed(speed: float) -> void:
 	game_speed = speed
 	if squad != null:
-		var s := 0.0 if anim_paused else maxf(speed, 0.0)
-		for p: AnimationPlayer in squad.players:
-			if p != null:
-				p.speed_scale = s
+		_sync_squad_anim_speed()
 	elif player != null:
 		player.speed_scale = maxf(speed, 0.0)
 

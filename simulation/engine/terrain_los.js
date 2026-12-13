@@ -10,6 +10,14 @@ const SURFACE_SPEED_PCT = Object.freeze({
   mountain_trail: 50
 });
 
+const INFANTRY_SURFACE_PCT = Object.freeze({
+  road: 100,
+  bridge: 95,
+  dirt: 90,
+  offroad: 80,
+  mountain_trail: 70
+});
+
 function distanceM(a, b) {
   return Math.round(Math.hypot(a.x - b.x, a.y - b.y));
 }
@@ -69,7 +77,8 @@ function detectionRangeM(observerSite, observerProfile, targetSite, targetProfil
 
 function terrainSpeedMps(baseSpeedMps, surface, unitKind) {
   if (unitKind === 'air') return baseSpeedMps;
-  const pct = SURFACE_SPEED_PCT[surface] ?? 70;
+  const table = (unitKind === 'infantry' || unitKind === 'team') ? INFANTRY_SURFACE_PCT : SURFACE_SPEED_PCT;
+  const pct = table[surface] ?? 70;
   return Math.max(1, Math.floor((baseSpeedMps * pct) / 100));
 }
 

@@ -21,6 +21,8 @@ var alive_mask: Array[bool] = []
 var member_nodes: Array[Node3D] = []
 var armory_transforms: Array[Transform3D] = []
 var players: Array[AnimationPlayer] = []
+var member_speed_mult: Array[float] = []
+var base_anim_speed: float = 1.0
 var current_animation: String = ""
 
 
@@ -29,12 +31,14 @@ func _ready() -> void:
 	armory_transforms.clear()
 	alive_mask.clear()
 	players.clear()
+	member_speed_mult.clear()
 	for child in get_children():
 		if child is Node3D and child.name.begins_with("Member_"):
 			member_nodes.append(child)
 			armory_transforms.append(child.transform)
 			alive_mask.append(true)
 			players.append(child.find_child("AnimationPlayer", true, false) as AnimationPlayer)
+			member_speed_mult.append(1.0)
 	headcount = member_nodes.size()
 	for player in players:
 		if player == null:
@@ -43,6 +47,15 @@ func _ready() -> void:
 			if player.has_animation(clip):
 				player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	play_state(start_animation)
+
+
+func set_anim_speed(speed: float) -> void:
+	base_anim_speed = maxf(speed, 0.0)
+	for i in range(players.size()):
+		var p := players[i]
+		if p != null:
+			var mult := member_speed_mult[i] if i < member_speed_mult.size() else 1.0
+			p.speed_scale = base_anim_speed * mult
 
 
 ## Every living member plays `clip`; members start out of step so the squad never moves in unison.
@@ -57,16 +70,34 @@ func has_animation(clip: String) -> bool:
 	for player in players:
 		if player != null and player.has_animation(clip):
 			return true
+	if clip == "run":
+		return has_animation("walk")
+	if clip == "walk":
+		return has_animation("run")
 	return false
 
 
 func _play(i: int, clip: String, stagger: bool) -> bool:
 	var player := players[i]
-	if player == null or not player.has_animation(clip):
+	if player == null:
 		return false
-	player.play(clip, BLEND_S)
-	if stagger and clip in LOOPING_CLIPS:
-		var length := player.get_animation(clip).length
+	var actual := clip
+	var mult := 1.0
+	if not player.has_animation(actual):
+		if clip == "run" and player.has_animation("walk"):
+			actual = "walk"
+			mult = 1.65
+		elif clip == "walk" and player.has_animation("run"):
+			actual = "run"
+			mult = 0.68
+		else:
+			return false
+	if i < member_speed_mult.size():
+		member_speed_mult[i] = mult
+	player.speed_scale = base_anim_speed * mult
+	player.play(actual, BLEND_S)
+	if stagger and actual in LOOPING_CLIPS:
+		var length := player.get_animation(actual).length
 		player.seek(fmod(float(i) * 0.37 * length, length), true)
 	return true
 
