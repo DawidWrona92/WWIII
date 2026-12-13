@@ -173,6 +173,16 @@ void fragment() {
 			ground = mix(ground, mix(vec3(0.060, 0.101, 0.098), vec3(0.091, 0.142, 0.140),
 				variation(xz / 4.0)), river_out * 0.94);
 		}
+		// Rain puddles & wet surfaces: localized 2-5 m puddles on flat ground (slope < 0.06),
+		// concentrated in dirt track ruts, road shoulders, and hydrological depressions.
+		float flat_ground = 1.0 - smoothstep(0.015, 0.06, slope);
+		float p_noise = variation(xz / 4.2) * 0.55 + variation(xz / 1.8 + 11.3) * 0.45;
+		float puddle_bias = wet * 0.34 + mask.g * 0.16 + mask.r * 0.10;
+		float puddle = smoothstep(0.79, 0.88, p_noise + puddle_bias) * flat_ground * (1.0 - smoothstep(0.0, 34.0, exterior));
+		float wet_rim = clamp(smoothstep(0.68, 0.81, p_noise + puddle_bias) * flat_ground + wet * 0.55, 0.0, 1.0);
+		// Dampen and darken wet soil/asphalt; puddles pick up subtle cool sky reflection tint.
+		ground *= mix(1.0, 0.72, wet_rim * 0.45);
+		ground = mix(ground, ground * 0.50 + vec3(0.045, 0.062, 0.080), puddle * 0.72);
 		ALBEDO = ground;
 		float roughness = 0.86 - mask.r * 0.17;
 		if (distinct > 0.01) {
@@ -182,8 +192,10 @@ void fragment() {
 			}
 			roughness = max(r_sample, roughness);
 		}
-		ROUGHNESS = mix(roughness, 0.64, wet * 0.61);
-		SPECULAR = mix(0.12 + mask.r * 0.07, 0.24, wet * 0.58);
+		roughness = mix(roughness, mix(0.28, 0.18, mask.r), wet_rim * 0.70);
+		ROUGHNESS = mix(roughness, 0.05, puddle);
+		float spec = mix(0.14 + mask.r * 0.08, 0.44, wet_rim * 0.65);
+		SPECULAR = mix(spec, 0.78, puddle);
 		if (distinct > 0.01) {
 			vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
 			if (stone > 0.005) {
@@ -195,8 +207,9 @@ void fragment() {
 			if (mask.r > 0.005) {
 				detail_normal = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, mask.r);
 			}
-			NORMAL_MAP = detail_normal;
-			NORMAL_MAP_DEPTH = 0.47 * distinct;
+			// Puddle surface flattens underlying ground bumps into a calm water mirror.
+			NORMAL_MAP = mix(detail_normal, vec3(0.5, 0.5, 1.0), puddle);
+			NORMAL_MAP_DEPTH = 0.47 * distinct * (1.0 - puddle * 0.92);
 		}
 	}
 }

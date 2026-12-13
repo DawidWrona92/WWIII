@@ -95,3 +95,19 @@ godot --path . res://godot/waldpass/waldpass.tscn -- --capture /tmp/waldpass-ren
 ```
 
 Rejestr jakości i pomiary wydajności dotyczą wyrenderowanej sceny i sprzętu testowego. Uruchomienie na docelowym sprzęcie z jednostkami i AI jest osobnym kryterium odbioru.
+
+## Renderowanie, detale środowiska i wnioski do Kuźni Assetów
+
+- **Forward+ (Vulkan), SSAO, SSR, ACES i FSR 2.2:** projekt działa w `forward_plus` (`project.godot`), z oświetleniem z nieba (`AMBIENT_SOURCE_SKY`), tonemappingiem `ACES`, SSAO, SSR (kontrolowanymi per preset w `Graphics.gd`) oraz skalowaniem AMD FSR 2.2 poniżej 100%.
+- **3-poziomowy LOD drzew (`source/assets.py`, `source/bake.py`, `tree_impostor.gdshader`, `waldpass.gd`):**
+  - LOD0 (`0–105 m`): zoptymalizowana siatka 3D (`~7,6k` trójkątów zamiast `21,7k`), bezteksturowe powierzchnie scalone w 1 draw call (`_combine_parts`), `backlight` na liściach i spójny odcień per drzewo w `MultiMesh`.
+  - LOD1 (`105–320 m`): karty koron 3D `foliage_cards` (`~1,3k` trójkątów) w stylu `painted-rts`.
+  - LOD2 (`> 320 m`): oświetlony PBR impostor (`8 kierunków × 128 px`, `painted-rts` bez czarnego konturu pixel-artowego, sferyczna normalna korony, `filter_linear_mipmap`, `BACKLIGHT`).
+  - Strefy przestrzenne `180 × 180 m` (zamiast `500 × 650 m`) eliminują błędne przełączanie LOD i redukują liczbę trójkątów w kadrze 2,4–4,5×; drobnica (`understory`, `tuft`, `scree`, `fence`, `woodpile`) nie rzuca cieni.
+- **Żywa trawa 3D na GPU (`grass_field.gd`, `grass.gdshader`):** jeden `MultiMeshInstance3D` (1 draw call, 76×76 kępek) kotwiczony do siatki świata wokół kamery; vertex shader sam czyta `heights.f32`, `terrain-mask.png` i `hydrology.png` (omija drogi, wodę i strome skały), dodaje falowanie wiatru i zanik na krawędzi `42–66 m`.
+- **Kałuże i mokre powierzchnie (`terrain.gdshader`):** lokalne kałuże po deszczu na płaskim terenie (`slope < 0,06`), w koleinach dróg gruntowych i przy krawędziach asfaltu z `ROUGHNESS = 0,05`, `SPECULAR = 0,78`, wypłaszczoną normalną i odbiciami SSR; nieużywane tekstury i normal mapy są pomijane poza zasięgiem detalu.
+- **Rekomendacje do przeniesienia do Kuźni Assetów (`Skills`):**
+  1. **Kuźnia Drzew (`11.6`):** dodać gotowy preset eksportu 3-poziomowego LOD (`mesh` + `foliage_cards` + 8-kierunkowy impostor `painted-rts` bez czarnego obrysu), scalanie bezteksturowych powierzchni w 1 draw call oraz wyrównaną ekspozycję między `mesh` a wypiekanymi kartami/impostorem (dziś `painted-rts` ma `exposure: 1.24`, co wymaga korekty po stronie Godota).
+  2. **Adapter Godota (`9.9` / `11.7`):** dodać do wspólnego adaptera Godota w Kuźni gotowy oświetlony shader impostora ze sferyczną normalną (`tree_impostor.gdshader`), lekki moduł pierścienia trawy GPU (`grass_field.gd` + `grass.gdshader`) czytający mapy z Kuźni Terenu oraz warstwę mokrości i kałuż PBR+SSR w `ground_layers.gdshader`.
+  3. **Postacie RTS (`7.2` / `12.1`):** udostępnić w eksporcie gotowy lekki wariant siatki RTS (~2 tys. trójkątów) obok pełnego wariantu ~16,5 tys. trójkątów.
+

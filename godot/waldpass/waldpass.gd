@@ -15,6 +15,7 @@ const INSPECTION := preload("res://godot/waldpass/inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
+const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const TREE_LOD_M := 105.0
 const TREE_MID_M := 320.0
 const VEHICLE_LOD_M := 165.0
@@ -155,6 +156,11 @@ func _build_lighting(neutral: bool) -> void:
 	env.ssao_intensity = 1.35
 	env.ssao_power = 1.5
 	env.ssao_horizon = 0.06
+	env.ssr_enabled = not neutral
+	env.ssr_max_steps = 32
+	env.ssr_fade_in = 0.15
+	env.ssr_fade_out = 2.0
+	env.ssr_depth_tolerance = 0.2
 	env.glow_enabled = not neutral
 	env.glow_intensity = 0.25
 	env.glow_bloom = 0.08
@@ -213,12 +219,19 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 	return mat
 
 
+var grass_field: MultiMeshInstance3D
+
+
 func _build_ground(neutral: bool) -> void:
 	var ground := Node3D.new()
 	ground.name = "Terrain"
 	add_child(ground)
 	if DisplayServer.get_name() != "headless":
 		ground_material = _ground_material(neutral)
+		if not neutral:
+			grass_field = GRASS_FIELD.new()
+			grass_field.setup(terrain, ground_material.get_shader_parameter("land_use"), ground_material.get_shader_parameter("hydrology"))
+			add_child(grass_field)
 	var step := int(manifest.chunkCells)
 	for z in range(0, terrain.rows - 1, step):
 		for x in range(0, terrain.columns - 1, step):
@@ -909,6 +922,8 @@ func _update_camera() -> void:
 		camera_ground = surroundings.elevation(Vector2(camera.position.x, camera.position.z))
 	camera.position.y = maxf(camera.position.y, camera_ground + 2.6)
 	camera.look_at(focus, Vector3.UP)
+	if is_instance_valid(grass_field):
+		grass_field.update_center(focus, distance)
 
 
 func _preset(index: int) -> void:

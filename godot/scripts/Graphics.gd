@@ -16,10 +16,10 @@ const PRESETS := [
 ]
 ## Shadow levels: off, low, medium, high (atlas size, reach in metres, cascades).
 const SHADOW_LEVELS := [
-	{"enabled": false, "size": 512, "distance": 1.0, "splits": DirectionalLight3D.SHADOW_ORTHOGONAL, "ssao": false},
-	{"enabled": true, "size": 2048, "distance": 220.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "ssao": true},
-	{"enabled": true, "size": 4096, "distance": 320.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "ssao": true},
-	{"enabled": true, "size": 4096, "distance": 460.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "ssao": true},
+	{"enabled": false, "size": 512, "distance": 1.0, "splits": DirectionalLight3D.SHADOW_ORTHOGONAL, "ssao": false, "ssr": false},
+	{"enabled": true, "size": 2048, "distance": 220.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "ssao": true, "ssr": false},
+	{"enabled": true, "size": 4096, "distance": 320.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "ssao": true, "ssr": true},
+	{"enabled": true, "size": 4096, "distance": 460.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "ssao": true, "ssr": true},
 ]
 const SHADOW_NAMES := ["Wyłączone", "Średnie", "Wysokie", "Ultra"]
 const MSAA_NAMES := ["Wyłączone", "2×", "4×"]
@@ -116,8 +116,12 @@ func _tune(node: Node) -> void:
 		if env != null:
 			if not node.has_meta("gfx_ssao"):
 				node.set_meta("gfx_ssao", env.ssao_enabled)
+				node.set_meta("gfx_ssr", env.ssr_enabled)
 			var base_ssao: bool = node.get_meta("gfx_ssao")
-			env.ssao_enabled = base_ssao and bool(SHADOW_LEVELS[values.shadows].ssao)
+			var base_ssr: bool = node.get_meta("gfx_ssr")
+			var level: Dictionary = SHADOW_LEVELS[values.shadows]
+			env.ssao_enabled = base_ssao and bool(level.ssao)
+			env.ssr_enabled = base_ssr and bool(level.ssr)
 	elif node is GeometryInstance3D:
 		var geometry := node as GeometryInstance3D
 		if geometry.visibility_range_end <= 0.0 and not geometry.has_meta("gfx_range"):
