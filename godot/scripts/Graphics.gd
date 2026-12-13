@@ -76,6 +76,7 @@ func set_option(key: String, value: Variant) -> void:
 func apply() -> void:
 	var viewport := get_tree().root
 	viewport.scaling_3d_scale = values.render_scale
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if values.render_scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.msaa_3d = MSAA_VALUES[values.msaa]
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = fps_limit

@@ -15,7 +15,7 @@ const INSPECTION := preload("res://godot/waldpass/inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
-const TREE_LOD_M := 130.0
+const TREE_LOD_M := 105.0
 const TREE_MID_M := 320.0
 const VEHICLE_LOD_M := 165.0
 const PROP_COLLISIONS := {
@@ -317,7 +317,11 @@ func _combine_parts(raw_parts: Array) -> Array:
 		var xf: Transform3D = part.transform
 		for s in m.get_surface_count():
 			var mat := m.surface_get_material(s)
-			var key: int = mat.get_instance_id() if mat != null else 0
+			var key: Variant = mat.get_instance_id() if mat != null else 0
+			if mat is StandardMaterial3D:
+				var sm := mat as StandardMaterial3D
+				if sm.albedo_texture == null and sm.normal_texture == null and sm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+					key = "vcol|%d|%d|%d" % [sm.cull_mode, int(round(sm.roughness * 10.0)), int(round(sm.metallic * 10.0))]
 			if not by_mat.has(key):
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -640,10 +644,16 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 		batch.visibility_range_end_margin = 20.0 if end > 0 else 0.0
 		if begin > 0 or end > 0:
 			batch.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		if begin > 0:
+		if begin > 0 or (not rows.is_empty() and _no_shadow_prop(rows[0][0])):
 			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(batch)
 		counters.multiMeshes += 1
+
+
+static func _no_shadow_prop(key: String) -> bool:
+	return key.begins_with("understory") or key.begins_with("scree") or key.begins_with("fence") or key in [
+		"tuft", "cutstump", "branch_pile", "woodpile", "pallets", "barrels", "guardrail", "trough",
+	]
 
 
 func _follows_slope(key: String) -> bool:

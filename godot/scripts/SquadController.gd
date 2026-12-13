@@ -13,7 +13,7 @@ enum Formation { ARMORY_SHOWCASE, WEDGE, LINE, COLUMN }
 
 ## Clips baked by assets/tools/bake_infantry_animations.py (Kuźnia Animacji). Looping states repeat; the rest play once.
 const LOOPING_CLIPS: PackedStringArray = ["idle", "walk", "run"]
-const BLEND_S := 0.2
+const BLEND_S := 0.25
 
 @export var start_animation: String = "idle"
 

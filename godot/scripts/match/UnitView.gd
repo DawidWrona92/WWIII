@@ -234,30 +234,56 @@ func _orient_heli(move_dir: Vector3) -> void:
 	model.global_basis = Basis(right, up, pitched_fwd).orthonormalized()
 
 
+const VEHICLE_REPOS_MPS := 9.0
+const VEHICLE_TURN_RPS := 2.4
+
+
+func _turn_towards(want: Vector3, max_angle: float) -> void:
+	var target := Vector3(want.x, 0.0, want.z)
+	if target.length() < 0.01:
+		return
+	target = target.normalized()
+	var cur := Vector3(heading.x, 0.0, heading.z)
+	if cur.length() < 0.01 or not initialized or max_angle <= 0.0:
+		heading = target
+		return
+	cur = cur.normalized()
+	var angle := cur.signed_angle_to(target, Vector3.UP)
+	if absf(angle) <= max_angle:
+		heading = target
+	else:
+		heading = cur.rotated(Vector3.UP, signf(angle) * max_angle).normalized()
+
+
 ## On the move: the unit's point on the road axis and its travel direction; `formation_mode` is "column" (fast march),
 ## "wedge" (normal march / hunt), or "scatter" (in combat / enemy nearby). `strafe` keeps a helicopter's nose on
 ## its current heading/target while translating sideways; `lift_factor` blends takeoff/landing altitude.
 func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: bool, formation_mode := "wedge", strafe := false, lift_factor := 1.0) -> void:
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	var engaged := sim_second < engaged_until and aim != Vector3.INF
+	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 	if flying:
 		if engaged:
 			var to_aim := Vector3(aim.x - point.x, 0.0, aim.z - point.z)
 			if to_aim.length() > 1.0:
-				var want := to_aim.normalized()
-				var dt := get_process_delta_time() * maxf(game_speed, 1.0)
-				heading = heading.lerp(want, clampf(dt * 4.0, 0.0, 1.0)).normalized()
+				_turn_towards(to_aim, maxf(dt, 0.016) * 3.2)
 		elif not strafe and flat.length() > 0.01:
-			var want := flat.normalized()
-			var dt := get_process_delta_time() * maxf(game_speed, 1.0)
-			heading = want if not initialized else heading.lerp(want, clampf(dt * 3.0, 0.0, 1.0)).normalized()
+			_turn_towards(flat, maxf(dt, 0.016) * 2.6)
 		var y := _flight_altitude(point.x, point.z, flat, lift_factor)
 		position = Vector3(point.x, y, point.z)
 	else:
 		air_y = INF
 		if flat.length() > 0.01:
-			heading = flat.normalized()
-		position = point
+			if squad != null or not initialized:
+				heading = flat.normalized()
+			else:
+				_turn_towards(flat, maxf(dt, 0.016) * 3.6)
+		if squad == null and initialized and dt > 0.0 and position.distance_to(point) < 60.0:
+			var next_p := position.lerp(point, clampf(dt * 12.0, 0.0, 1.0))
+			next_p.y = terrain.height_at(next_p.x, next_p.z)
+			position = next_p
+		else:
+			position = point
 	halted = false
 	if squad != null:
 		member_moving.clear()
@@ -280,12 +306,12 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 
 
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
-## Soldiers already on the map walk (short shift) or run (longer shift) smoothly to their new slots instead of snapping.
-## Helicopters shifted nearby sidestep smoothly without turning around.
+## Soldiers, ground vehicles, and helicopters already on the map move and turn smoothly to their new slots instead of snapping.
 func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false) -> void:
 	in_cover = cover
 	var was_moving := not halted
 	halted = true
+	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 	if squad != null:
 		if facing.length() > 0.01:
 			heading = Vector3(facing.x, 0.0, facing.z).normalized()
@@ -294,7 +320,6 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 		if was_moving or gait == "":
 			_gait("idle")
 		var engaged := sim_second < engaged_until
-		var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 		for i in squad.member_nodes.size():
 			if not squad.alive_mask[i]:
 				continue
@@ -314,7 +339,8 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 					var next_xz := Vector2(now_at.x, now_at.z) + diff.normalized() * step
 					member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
 				var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
-				member.global_basis = Basis.looking_at(move_dir, Vector3.UP, true)
+				var want_b := Basis.looking_at(move_dir, Vector3.UP, true)
+				member.global_basis = want_b if dt <= 0.0 else member.global_basis.orthonormalized().slerp(want_b, clampf(dt * 10.0, 0.0, 1.0))
 				if member_moving.get(i, "") != move_clip:
 					member_moving[i] = move_clip
 					member_pose[i] = "stand"
@@ -332,7 +358,8 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				var to_aim := Vector3(aim.x - at.x, 0.0, aim.z - at.z)
 				if to_aim.length() > 0.5:
 					look = to_aim.normalized()
-			member.global_basis = Basis.looking_at(look, Vector3.UP, true)
+			var look_b := Basis.looking_at(look, Vector3.UP, true)
+			member.global_basis = look_b if (not initialized or dt <= 0.0) else member.global_basis.orthonormalized().slerp(look_b, clampf(dt * 8.0, 0.0, 1.0))
 		initialized = true
 		_posture()
 	else:
@@ -340,7 +367,6 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 		if kind == "air" and initialized:
 			var diff := Vector2(point.x - position.x, point.z - position.z)
 			var dist := diff.length()
-			var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 			if dist > 0.5 and dist < 260.0 and dt > 0.0:
 				# Nearby reposition: sidestep smoothly without rotating the nose into the travel vector.
 				var step := minf(dist, HELI_SIDESTEP_MPS * dt)
@@ -351,12 +377,29 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				_orient_heli(move_dir)
 				_loop("damaged_flight" if damaged else "fly_forward")
 				return
+		elif kind != "air" and initialized:
+			var diff := Vector2(point.x - position.x, point.z - position.z)
+			var dist := diff.length()
+			if dist > 0.35 and dist < 120.0 and dt > 0.0:
+				# Ground vehicle / tank reposition: drive and turn smoothly instead of teleporting.
+				var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
+				_turn_towards(move_dir, VEHICLE_TURN_RPS * dt)
+				var step := minf(dist, VEHICLE_REPOS_MPS * dt)
+				var next_xz := Vector2(position.x, position.z) + diff.normalized() * step
+				position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
+				_orient(true)
+				_loop("drive")
+				return
 		if facing.length() > 0.01 and not (kind == "air" and sim_second < engaged_until and aim != Vector3.INF):
-			heading = Vector3(facing.x, 0.0, facing.z).normalized()
+			var want_f := Vector3(facing.x, 0.0, facing.z).normalized()
+			if initialized and dt > 0.0:
+				_turn_towards(want_f, VEHICLE_TURN_RPS * dt)
+			else:
+				heading = want_f
 		elif kind == "air" and sim_second < engaged_until and aim != Vector3.INF:
 			var to_aim := Vector3(aim.x - point.x, 0.0, aim.z - point.z)
 			if to_aim.length() > 1.0:
-				heading = to_aim.normalized()
+				_turn_towards(to_aim, maxf(dt, 0.016) * 3.0)
 		if flying:
 			var y := _flight_altitude(point.x, point.z, Vector3.ZERO, 1.0)
 			position = Vector3(point.x, y, point.z)
@@ -366,7 +409,7 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 			air_y = INF
 			position = point
 			_orient(true)
-			if was_moving and clip in ["drive", "fly_forward", "damaged_flight"]:
+			if (was_moving or clip == "drive") and clip in ["drive", "fly_forward", "damaged_flight"]:
 				_once("landing" if kind == "air" else "brake")
 		initialized = true
 
@@ -433,7 +476,9 @@ func _formation(mode: String) -> void:
 ## Vehicles follow the slope: pitch from the ground ahead and behind, roll from the ground left and right.
 func _orient(on_ground: bool) -> void:
 	var forward := heading
-	var across := forward.cross(Vector3.UP).normalized()
+	var across := Vector3.UP.cross(forward).normalized()
+	if across.length() < 0.01:
+		across = Vector3.RIGHT
 	if on_ground:
 		var p := global_position
 		var half_l := footprint.y * 0.45
@@ -445,8 +490,12 @@ func _orient(on_ground: bool) -> void:
 		forward = (forward * (2.0 * half_l) + Vector3.UP * (front - back)).normalized()
 		across = (across * (2.0 * half_w) + Vector3.UP * (right - left)).normalized()
 		global_position.y = (front + back + left + right) * 0.25
-	var up := across.cross(forward).normalized()
-	model.global_basis = Basis(across, up, forward).orthonormalized() if model != null else Basis()
+	var up := forward.cross(across).normalized()
+	var right_v := up.cross(forward).normalized()
+	if model != null:
+		var target_basis := Basis(right_v, up, forward).orthonormalized()
+		var dt := get_process_delta_time() * maxf(game_speed, 0.0)
+		model.global_basis = target_basis if (not initialized or dt <= 0.0) else model.global_basis.orthonormalized().slerp(target_basis, clampf(dt * 8.0, 0.0, 1.0))
 
 
 func _bounds(node: Node3D) -> AABB:
