@@ -35,7 +35,8 @@ function start(req) {
   if (!map.modes.includes(mode)) throw Error(`Map ${map.id} has no mode ${mode}`);
   const seed = Number(req.seed ?? 1985);
   const scale = req.scale || 'company';
-  const engine = new MatchEngine({ map, mode, scale, seed, recordReplay: true });
+  const stepSeconds = Math.max(1, Math.min(10, Number(req.stepSeconds ?? 5)));
+  const engine = new MatchEngine({ map, mode, scale, seed, stepSeconds, recordReplay: true });
   // The same AI construction as lab/runner.js verifyReplayDeterminism, so AI kontra AI reproduces its hash.
   const aiUS = kind === 'single' && side === 'US' ? null
     : new SharedAI({ side: 'US', profile: USA_PROFILES[req.usProfile] || USA_PROFILES.mixed, seed });
@@ -43,7 +44,7 @@ function start(req) {
     : new SharedAI({ side: 'VDV', profile: VDV_PROFILES[req.vdvProfile] || VDV_PROFILES.mixed, seed });
   match = { engine, kind, side: kind === 'single' ? side : null, aiUS, aiVDV, mapId: map.id, mode, seed, scale, fallen: {} };
   return {
-    match: { kind, side: match.side, map: map.id, mode, seed, scale, stepSeconds: 5 },
+    match: { kind, side: match.side, map: map.id, mode, seed, scale, stepSeconds },
     map: { id: map.id, name: map.name, dimensions: map.dimensions, sites: map.sites, routes: map.routes },
     view: view()
   };

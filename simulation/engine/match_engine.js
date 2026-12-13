@@ -170,6 +170,9 @@ class MatchEngine {
         oneShotHunt: false,
         coverFacing: null,
         coverFacingTarget: null,
+        freePath: [],
+        freeIdx: 0,
+        freeSurface: 'offroad',
         cooldownUntil: 0,
         hullHp: prof.hullHp,
         maxHullHp: prof.hullHp
@@ -239,6 +242,108 @@ class MatchEngine {
     const d = Math.hypot(dx, dy);
     const k = d > reach ? reach / d : 1;
     return { x: Math.round(site.x + dx * k), y: Math.round(site.y + dy * k) };
+  }
+
+  // Free 2D terrain A* over VisibilityGrid (16 m macro-cells) so player ground units can move directly
+  // anywhere on the map without snapping to the 12 POI graph nodes.
+  #findFreePath2D(fromPt, toPt, { vehicle = false, fastest = false } = {}) {
+    const endPt = { x: Math.round(toPt.x), y: Math.round(toPt.y) };
+    if (!this.vis || !this.vis.data) return [endPt];
+    const stepM = Math.max(16, this.vis.data.cellM * 2);
+    const maxW = this.vis.widthM || 2000;
+    const maxH = this.vis.heightM || 1300;
+    const clampX = v => Math.max(16, Math.min(maxW - 16, Math.round(v)));
+    const clampY = v => Math.max(16, Math.min(maxH - 16, Math.round(v)));
+    const sx = Math.floor(clampX(fromPt.x) / stepM);
+    const sy = Math.floor(clampY(fromPt.y) / stepM);
+    const gx = Math.floor(clampX(endPt.x) / stepM);
+    const gy = Math.floor(clampY(endPt.y) / stepM);
+    if (sx === gx && sy === gy) return [{ x: clampX(endPt.x), y: clampY(endPt.y) }];
+
+    const cols = Math.floor(maxW / stepM);
+    const rows = Math.floor(maxH / stepM);
+    const key = (cx, cy) => cy * cols + cx;
+    const startK = key(sx, sy);
+    const goalK = key(gx, gy);
+    const gScore = new Map([[startK, 0]]);
+    const cameFrom = new Map();
+    const closed = new Set();
+    const open = [{ k: startK, cx: sx, cy: sy, f: Math.hypot(gx - sx, gy - sy) }];
+    const dirs = [
+      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+      [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+    ];
+
+    let bestK = startK;
+    let bestH = Math.hypot(gx - sx, gy - sy);
+    let iters = 0;
+    while (open.length && iters < 2400) {
+      iters++;
+      let bestI = 0;
+      for (let i = 1; i < open.length; i++) if (open[i].f < open[bestI].f) bestI = i;
+      const cur = open[bestI];
+      open[bestI] = open[open.length - 1];
+      open.pop();
+      if (closed.has(cur.k)) continue;
+      closed.add(cur.k);
+      if (cur.k === goalK) { bestK = goalK; break; }
+      const hCur = Math.hypot(gx - cur.cx, gy - cur.cy);
+      if (hCur < bestH) { bestH = hCur; bestK = cur.k; }
+
+      const wx0 = cur.cx * stepM + stepM * 0.5;
+      const wy0 = cur.cy * stepM + stepM * 0.5;
+      const elev0 = this.vis.groundM(wx0, wy0);
+      const curG = gScore.get(cur.k);
+
+      for (const [dx, dy, baseCost] of dirs) {
+        const nx = cur.cx + dx;
+        const ny = cur.cy + dy;
+        if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1) continue;
+        const nk = key(nx, ny);
+        if (closed.has(nk)) continue;
+        const wx1 = nx * stepM + stepM * 0.5;
+        const wy1 = ny * stepM + stepM * 0.5;
+        const kind = this.vis.kindAt(wx1, wy1);
+        if (kind === 3 && nk !== goalK && vehicle) continue; // vehicles avoid buildings
+        const slope = Math.abs(this.vis.groundM(wx1, wy1) - elev0) / (baseCost * stepM);
+        if (vehicle && slope > 0.38 && nk !== goalK) continue;
+        let mult = 1.0;
+        if (kind === 3) mult = 2.6;
+        else if (kind === 2) mult = vehicle ? 2.4 : 1.15;
+        else if (kind === 1) mult = vehicle ? 1.35 : 1.05;
+        if (slope > 0.16) mult += slope * (vehicle ? 4.5 : 1.8);
+        if (fastest && kind === 0 && slope < 0.08) mult *= 0.85;
+        const ng = curG + baseCost * mult;
+        if (!gScore.has(nk) || ng < gScore.get(nk)) {
+          gScore.set(nk, ng);
+          cameFrom.set(nk, cur.k);
+          open.push({ k: nk, cx: nx, cy: ny, f: ng + Math.hypot(gx - nx, gy - ny) * 1.1 });
+        }
+      }
+    }
+
+    const raw = [];
+    let k = bestK;
+    while (k !== startK && cameFrom.has(k)) {
+      const cy = Math.floor(k / cols);
+      const cx = k - cy * cols;
+      raw.push({ x: Math.round(cx * stepM + stepM * 0.5), y: Math.round(cy * stepM + stepM * 0.5) });
+      k = cameFrom.get(k);
+    }
+    raw.reverse();
+    if (!raw.length) return [{ x: clampX(endPt.x), y: clampY(endPt.y) }];
+    raw[raw.length - 1] = { x: clampX(endPt.x), y: clampY(endPt.y) };
+    // Simplify collinear waypoints.
+    const out = [raw[0]];
+    for (let i = 1; i < raw.length - 1; i++) {
+      const a = out[out.length - 1];
+      const b = raw[i];
+      const c = raw[i + 1];
+      const cross = Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x));
+      if (cross > 16) out.push(b);
+    }
+    if (raw.length > 1) out.push(raw[raw.length - 1]);
+    return out;
   }
 
   #unitStat(cardType) {
@@ -380,6 +485,7 @@ class MatchEngine {
         garrison: ph.garrison || null,
         focusTarget: ph.focusTarget || null,
         reversing: Boolean(ph.reversing),
+        freePath: ph.freePath && ph.freePath.length ? ph.freePath.slice(ph.freeIdx) : [],
         profile: prof
       };
     };
@@ -533,6 +639,19 @@ class MatchEngine {
         phMove.garrisonTarget = wantGarrison;
         if (!wantGarrison || phMove.garrison !== wantGarrison) phMove.garrison = null;
       }
+      if (o.freeMove === true && spot && u.kind !== 'air' && (tr.phase === 'stationary' || tr.phase === 'moving')) {
+        phMove.walkTo = null;
+        phMove.path = [];
+        phMove.pathIdx = 0;
+        phMove.freePath = this.#findFreePath2D({ x: phMove.x, y: phMove.y }, spot, {
+          vehicle: u.kind === 'vehicle',
+          fastest: o.route === 'fastest'
+        });
+        phMove.freeIdx = 0;
+        phMove.freeSurface = o.route === 'fastest' ? 'road' : 'dirt';
+        this.#resumeMarch(phMove);
+        return this.#recordOrder(side, { ok: true, freeMoving: true });
+      }
       if (tr.phase === 'stationary' && destSite && tr.site === destSite.id && spot && u.kind !== 'air') {
         // Same site: walk over to the new place (a squad moving behind another house or entering a building).
         phMove.walkTo = this.vis ? this.#insideSite(destSite, spot) : null;
@@ -613,6 +732,8 @@ class MatchEngine {
       const tr = this.#tUnit(u.id);
       const ph = this.phys.get(u.id);
       ph.walkTo = null;
+      ph.freePath = [];
+      ph.freeIdx = 0;
       ph.garrisonTarget = null;
       ph.focusTarget = null;
       ph.reversing = false;
@@ -1068,6 +1189,59 @@ class MatchEngine {
       if (!u || u.status !== 'active') continue;
       const ph = this.phys.get(u.id);
       const prof = getCombatProfile(u.type);
+
+      if (ph.freePath && ph.freePath.length > 0 && (tr.phase === 'stationary' || tr.phase === 'moving')) {
+        if (ph.huntHalted || ph.firePauseUntil > this.ledger.view().second) continue;
+        let speed = terrainSpeedMps(prof.speedMps, ph.freeSurface || 'dirt', u.kind);
+        if (ph.reversing) speed = Math.max(1, Math.floor(speed * 0.55));
+        if ((u.kind === 'infantry' || u.kind === 'team') && (ph.suppression || 0) >= SUPPRESSION_PIN) speed = (speed * PINNED_SPEED_PCT) / 100;
+        let moveLeft = speed * dt;
+        while (moveLeft > 0 && ph.freeIdx < ph.freePath.length) {
+          const wp = ph.freePath[ph.freeIdx];
+          const d = Math.hypot(wp.x - ph.x, wp.y - ph.y);
+          if (d <= moveLeft) {
+            ph.x = wp.x;
+            ph.y = wp.y;
+            moveLeft -= d;
+            ph.freeIdx++;
+          } else {
+            ph.x = Math.round(ph.x + ((wp.x - ph.x) * moveLeft) / d);
+            ph.y = Math.round(ph.y + ((wp.y - ph.y) * moveLeft) / d);
+            moveLeft = 0;
+          }
+        }
+        if (this.vis) ph.elevationM = Math.round(this.vis.groundM(ph.x, ph.y));
+        if (ph.freeIdx >= ph.freePath.length) {
+          ph.freePath = [];
+          ph.freeIdx = 0;
+          ph.reversing = false;
+          if (ph.oneShotHunt) {
+            ph.moveMode = 'march';
+            ph.oneShotHunt = false;
+          }
+          if (ph.garrisonTarget && (u.kind === 'infantry' || u.kind === 'team')) {
+            ph.garrison = ph.garrisonTarget;
+            ph.garrisonTarget = null;
+          }
+          ph.coverFacing = ph.coverFacingTarget || null;
+          ph.coverFacingTarget = null;
+          if (tr.phase === 'moving') {
+            const nearest = this.map.sites.reduce((best, s) => (!best || distanceM(ph, s) < distanceM(ph, best) ? s : best), null);
+            if (nearest) {
+              const savedX = ph.x;
+              const savedY = ph.y;
+              const savedElev = ph.elevationM;
+              this.ledger.transportEvent(u.side, u.id, tr.revision, 'moveEnd', {
+                confirmed: true, unitId: u.id, revision: tr.revision, event: 'moveEnd', site: nearest.id
+              });
+              ph.x = savedX;
+              ph.y = savedY;
+              ph.elevationM = savedElev;
+            }
+          }
+        }
+        continue;
+      }
 
       if (ph.walkTo && tr.phase !== 'stationary') ph.walkTo = null;
       if (ph.walkTo) {

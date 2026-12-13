@@ -24,7 +24,8 @@ const UNIT_VIEW := preload("res://godot/scripts/match/UnitView.gd")
 const HUD := preload("res://godot/scripts/match/MatchHud.gd")
 const CATALOG := "res://assets/asset-catalog.json"
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
-const STEP_S := 5.0
+var step_s := 5.0
+var free_move_enabled := false
 const SPEEDS := [0.0, 1.0, 4.0, 16.0]
 const UNIT_PICK_PX := 34.0
 const SITE_REACH_M := 600.0
@@ -124,16 +125,20 @@ func _ready() -> void:
 	if not bridge.open():
 		hud.show_error(bridge.last_error)
 		return
+	var args := OS.get_cmdline_user_args()
+	var is_single_live: bool = session.kind == "single" and not args.has("--selftest") and not args.has("--demo-orders")
+	var req_step := 1 if is_single_live else 5
+	free_move_enabled = is_single_live
 	var started := bridge.request({"cmd": "start", "kind": session.kind, "side": session.side,
-		"map": session.map, "mode": session.mode, "seed": session.seed})
+		"map": session.map, "mode": session.mode, "seed": session.seed, "stepSeconds": req_step})
 	if not started.ok:
 		hud.show_error(started.error)
 		return
+	step_s = float(started.match.get("stepSeconds", 5.0))
 	contract = started.map
 	for site: Dictionary in contract.sites:
 		sites[site.id] = site
 	_apply_view(started.view, [])
-	var args := OS.get_cmdline_user_args()
 	if args.has("--demo-orders") and session.kind == "single":
 		_demo_orders(_argument(args, "--demo-orders", "wp-pass-village"))
 		if args.has("--demo-queue") and sites.has(_argument(args, "--demo-queue", "")):
@@ -142,7 +147,7 @@ func _ready() -> void:
 	var warm := int(_argument(args, "--steps", "0"))
 	if warm > 0:
 		_advance(warm)
-	since_step = STEP_S * 0.5 if warm > 0 else 0.0
+	since_step = step_s * 0.5 if warm > 0 else 0.0
 	_frame_camera()
 	if args.has("--dump-units"):
 		for id: String in units:
@@ -317,10 +322,10 @@ func _process(delta: float) -> void:
 	var speed: float = SPEEDS[speed_index]
 	if not finished and speed > 0.0:
 		since_step += delta * speed
-		if since_step >= STEP_S:
+		if since_step >= step_s:
 			since_step = 0.0
 			_advance(1)
-	var blend := clampf(since_step / STEP_S, 0.0, 1.0) if speed > 0.0 else 1.0
+	var blend := clampf(since_step / step_s, 0.0, 1.0) if speed > 0.0 else 1.0
 	_place_units(blend)
 	_tick_boarding(delta)
 	_tick_helicopters()
@@ -471,7 +476,7 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 		elif stepped:
 			var a := _sample_point(entry.next)
 			var b := _sample_point(sample)
-			entry.speed = Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) / STEP_S
+			entry.speed = Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) / step_s
 			entry.prev = entry.next
 			entry.next = sample
 		if unit.get("phase") != "moving":
@@ -1051,6 +1056,10 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 					walk_ord["garrison"] = leg.garrison
 				elif leg.slot.has("object") and leg.slot.object.get("class", "none") not in ["none", ""] and leg.slot.get("facing", Vector2.ZERO).length() > 0.01:
 					walk_ord["facing"] = {"x": leg.slot.facing.x, "y": leg.slot.facing.y}
+				if free_move_enabled:
+					walk_ord["freeMove"] = true
+					if fastest:
+						walk_ord["route"] = "fastest"
 				if reverse:
 					walk_ord["reverse"] = true
 				if force_hunt:
@@ -1102,6 +1111,8 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 	if leg.has("slot"):
 		# The simulation keeps the unit exactly at this place (I3f): what it sees and who sees it start here.
 		order.spot = {"x": leg.slot.point.x, "y": leg.slot.point.y}
+		if free_move_enabled:
+			order["freeMove"] = true
 		if not leg.has("garrison") and leg.slot.has("object") and leg.slot.object.get("class", "none") not in ["none", ""] and leg.slot.get("facing", Vector2.ZERO).length() > 0.01:
 			order["facing"] = {"x": leg.slot.facing.x, "y": leg.slot.facing.y}
 	if leg.has("garrison"):
@@ -2170,6 +2181,14 @@ func _draw_lines(delta: float) -> void:
 				drawn[key] = true
 				_dash_route(id, segments)
 			_dash_queue(id, segments)
+			var fpath: Array = units[id].data.get("freePath", [])
+			if not fpath.is_empty():
+				var col_fp := Color("#f5c259") if units[id].data.get("reversing", false) else Color("#8cd8ff")
+				var prev_fp: Vector3 = units[id].view.global_position + Vector3.UP * 0.45
+				for wp: Dictionary in fpath:
+					var next_fp := _ground(float(wp.x), float(wp.y), 0.45)
+					segments.append([prev_fp, next_fp, col_fp])
+					prev_fp = next_fp
 		_draw_reach(own, segments)
 		if dragging_front and press_ground != Vector3.INF:
 			var end := _ground_under(_mouse())
