@@ -308,6 +308,7 @@ var _abilities_timer := 0.0
 var _hover_rev := 0
 var pending_air_orders: Dictionary = {}
 var pending_boarding: Dictionary = {}
+var landing_markers: Dictionary = {}
 
 
 func _process(delta: float) -> void:
@@ -361,6 +362,8 @@ func _tick_helicopters() -> void:
 		if entry.data.get("kind") != "air":
 			continue
 		var uv: Node3D = entry.view
+		if landing_markers.has(id) and entry.data.phase == "stationary" and uv.heli_agl <= 0.2:
+			landing_markers.erase(id)
 		var my_side: String = entry.data.side
 		var near_enemy := false
 		for other_id: String in units:
@@ -788,6 +791,20 @@ func _place_units(blend: float) -> void:
 			continue
 		var entry: Dictionary = units[id]
 		var unit_view: Node3D = entry.view
+		if entry.data.get("kind") == "air":
+			var sim_pt := _ground(float(entry.data.get("x", 0.0)), float(entry.data.get("y", 0.0)), 0.0)
+			var air_flying: bool = entry.data.get("phase", "") == "flying"
+			var air_dest: Variant = entry.data.get("airDest", null)
+			if air_dest == null and entry.data.get("movingTo") != null and sites.has(String(entry.data.get("movingTo"))):
+				var s_dest: Dictionary = sites[String(entry.data.get("movingTo"))]
+				air_dest = {"x": float(s_dest.x), "y": float(s_dest.y)}
+			var land_after: bool = bool(entry.data.get("airLandAfter", false))
+			var air_spd: float = float(entry.data.get("airSpeedMps", 45.0))
+			unit_view.update_helicopter(sim_pt, air_flying, air_dest, land_after, air_spd)
+			if follow and not selected.is_empty() and id == selected[0]:
+				map.focus = unit_view.position
+				map._update_camera()
+			continue
 		var from: Dictionary = entry.prev
 		var to: Dictionary = entry.next
 		var site_moving: bool = from.kind == "site" and to.kind == "site" \
@@ -901,8 +918,10 @@ func _on_hud_order(order: Dictionary) -> void:
 		queues.erase(order.unitId)
 		slots.erase(order.unitId)
 		pending_air_orders.erase(order.unitId)
+		landing_markers.erase(order.unitId)
 	elif order.type == "air_takeoff":
 		var id: String = order.unitId
+		landing_markers.erase(id)
 		if units.has(id):
 			var uv: Node3D = units[id].view
 			if not uv.is_rotor_ready():
@@ -916,10 +935,11 @@ func _on_hud_order(order: Dictionary) -> void:
 		if units.has(id):
 			var uv: Node3D = units[id].view
 			var lz := _find_landing_zone(Vector2(uv.position.x, uv.position.z))
+			landing_markers[id] = Vector3(lz.x, map.terrain.height_at(lz.x, lz.y) + 0.35, lz.y)
 			var land_ord := order.duplicate()
 			land_ord["spot"] = {"x": lz.x, "y": lz.y}
 			_order(land_ord)
-			hud.say("Podejście do lądowania na najbliższym płaskim terenie")
+			hud.say("Podejście do lądowania — wyznaczone lądowisko (LZ)")
 			return
 	_order(order)
 
@@ -940,6 +960,7 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 	var air_spooling := 0
 	for i in air_ids.size():
 		var id: String = air_ids[i]
+		landing_markers.erase(id)
 		var uv: Node3D = units[id].view
 		var spread := Vector2(float(i) * 18.0 - float(air_ids.size() - 1) * 9.0, 0.0)
 		var dest_xz := Vector2(ground.x, ground.z) + spread
@@ -1695,6 +1716,18 @@ func _update_hover() -> void:
 			and int(target.get("profile", {}).get("passengerCap", 0)) > 0 and target.id not in ids:
 		hud.set_hint("PPM: wsiądź do %s" % labels.get(target.type, target.type))
 		return
+	var air_only: bool = ids.all(func(id): return units[id].data.get("kind") == "air")
+	if air_only:
+		hover = {"site": "", "ground": anchor, "facing": facing}
+		var air_planned := {}
+		for i in ids.size():
+			var spread := Vector2(float(i) * 18.0 - float(ids.size() - 1) * 9.0, 0.0)
+			var p := Vector2(anchor.x, anchor.z) + spread
+			air_planned[ids[i]] = {"site": "", "object": {"point": p, "class": "none", "kind": "open", "radius": 0.0},
+				"facing": facing, "point": p}
+		_show_ghost(air_planned)
+		hud.set_hint("PPM: lot śmigłowca i zawis dokładnie tutaj (dowolny teren, nawet nad lasem)")
+		return
 	var site := _site_near(anchor)
 	hover = {"site": site, "ground": anchor, "facing": facing}
 	if site.is_empty():
@@ -1996,6 +2029,23 @@ func _draw_lines(delta: float) -> void:
 				_arrow(press_ground, end, Color("#f6f1e0"), segments)
 		if not sight.is_empty():
 			segments.append([sight.from, sight.to, Color("#7fd16a") if sight.visible else Color("#e0533d")])
+		var lz_col := Color("#5ae87b")
+		for lid: String in landing_markers.keys():
+			if not units.has(lid):
+				landing_markers.erase(lid)
+				continue
+			var lz: Vector3 = landing_markers[lid]
+			var from_h: Vector3 = units[lid].view.global_position
+			segments.append([from_h, lz, lz_col])
+			var r := 7.0
+			for s in 16:
+				var a0 := TAU * float(s) / 16.0
+				var a1 := TAU * float(s + 1) / 16.0
+				var p0 := Vector3(lz.x + cos(a0) * r, map.terrain.height_at(lz.x + cos(a0) * r, lz.z + sin(a0) * r) + 0.35, lz.z + sin(a0) * r)
+				var p1 := Vector3(lz.x + cos(a1) * r, map.terrain.height_at(lz.x + cos(a1) * r, lz.z + sin(a1) * r) + 0.35, lz.z + sin(a1) * r)
+				segments.append([p0, p1, lz_col])
+			segments.append([lz + Vector3(-4.0, 0.0, 0.0), lz + Vector3(4.0, 0.0, 0.0), lz_col])
+			segments.append([lz + Vector3(0.0, 0.0, -4.0), lz + Vector3(0.0, 0.0, 4.0), lz_col])
 	if segments.is_empty():
 		return
 	lines.surface_begin(Mesh.PRIMITIVE_LINES)

@@ -99,6 +99,9 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 				rotor_tail = model.find_child("rotor_tail", true, false) as Node3D
 				engine_on = data.get("phase") == "flying"
 				rotor_rpm = 1.0 if engine_on else 0.0
+				heli_agl = FLIGHT_HEIGHT_M if engine_on else 0.0
+				if player != null:
+					player.stop()
 	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 3.4
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -219,50 +222,148 @@ func set_caption(on: bool) -> void:
 	caption.visible = on
 
 
-## Safe terrain-following altitude for a helicopter: samples ground directly below, around, and ahead along its
-## flight path so it climbs smoothly before ridges and rock outcrops and never clips into terrain.
-func _flight_altitude(x: float, z: float, move_dir: Vector3, height_factor := 1.0) -> float:
-	var ground_here: float = terrain.height_at(x, z)
-	var max_ground := ground_here
-	var flat := Vector3(move_dir.x, 0.0, move_dir.z)
-	if flat.length() > 0.01:
-		flat = flat.normalized()
-		var side := flat.cross(Vector3.UP)
-		for ahead in [15.0, 35.0, 65.0]:
-			max_ground = maxf(max_ground, terrain.height_at(x + flat.x * ahead, z + flat.z * ahead))
+var heli_agl := 0.0
+var heli_vel := Vector2.ZERO
+var heli_pitch := 0.0
+var heli_roll := 0.0
+var heli_hover_t := 0.0
+const HELI_CLIMB_MPS := 12.0
+const HELI_DESCENT_MPS := 9.0
+const HELI_ACCEL := 22.0
+const HELI_DECEL := 15.0
+
+
+## Continuous WARNO-style helicopter flight controller: runs every render frame with smooth rotor spool-up,
+## gentle takeoff/touchdown, acceleration/braking with flare, curved turns, and sideways tactical strafing.
+func update_helicopter(sim_pos: Vector3, flying: bool, air_dest: Variant, land_after: bool, max_speed := 45.0) -> void:
+	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
+	if not initialized:
+		heli_agl = FLIGHT_HEIGHT_M if flying else 0.0
+		heli_vel = Vector2.ZERO
+		heli_pitch = 0.0
+		heli_roll = 0.0
+		var y0: float = terrain.height_at(sim_pos.x, sim_pos.z) + heli_agl
+		position = Vector3(sim_pos.x, y0, sim_pos.z)
+		if heli_agl > 0.15:
+			_orient_heli_angles(0.0, 0.0)
+		else:
+			_orient(true)
+		initialized = true
+		return
+
+	var cur_xz := Vector2(position.x, position.z)
+	var has_dest: bool = air_dest is Dictionary and air_dest.has("x") and air_dest.has("y")
+	var target_xz := Vector2(float(air_dest.x), float(air_dest.y)) if has_dest else cur_xz
+	if not flying and not has_dest:
+		target_xz = Vector2(sim_pos.x, sim_pos.z)
+	var to_target := target_xz - cur_xz
+	var dist := to_target.length()
+
+	# Vertical target AGL: stay grounded until rotors spool up; descend only once braked over the LZ.
+	var want_agl := 0.0
+	if flying:
+		if land_after and dist <= 6.0 and heli_vel.length() <= 4.5:
+			want_agl = 0.0
+		elif heli_agl < 0.5 and rotor_rpm < 0.72:
+			want_agl = 0.0
+		else:
+			want_agl = FLIGHT_HEIGHT_M
+
+	if dt > 0.0:
+		heli_hover_t += dt
+		# Smooth vertical climb and gentle touchdown.
+		if heli_agl < want_agl:
+			var climb := HELI_CLIMB_MPS * clampf(0.28 + (want_agl - heli_agl) / 14.0, 0.25, 1.0)
+			heli_agl = minf(want_agl, heli_agl + climb * dt)
+		elif heli_agl > want_agl:
+			var desc := HELI_DESCENT_MPS * clampf(0.18 + (heli_agl - want_agl) / 10.0, 0.18, 1.0)
+			heli_agl = maxf(want_agl, heli_agl - desc * dt)
+
+		# Horizontal kinematics: accelerate smoothly and brake into a clean hover once above ground clearance.
+		var prev_vel := heli_vel
+		var want_vel := Vector2.ZERO
+		if heli_agl >= 5.0 and dist > 0.35:
+			var spd := maxf(max_speed, 25.0)
+			var brake_spd := sqrt(2.0 * HELI_DECEL * dist)
+			want_vel = to_target.normalized() * minf(spd, brake_spd)
+		heli_vel = heli_vel.move_toward(want_vel, HELI_ACCEL * dt)
+		cur_xz += heli_vel * dt
+
+		# Gentle drift correction towards simulation position if fast-forwarded (4x/16x) without snapping.
+		if flying and not has_dest:
+			var sim_xz := Vector2(sim_pos.x, sim_pos.z)
+			if cur_xz.distance_to(sim_xz) > 35.0:
+				cur_xz = cur_xz.lerp(sim_xz, clampf(dt * 0.8, 0.0, 1.0))
+
+		# Nose heading: track target when firing, turn into long flights (> 240 m), strafe on short tactical hops.
+		var engaged := sim_second < engaged_until and aim != Vector3.INF
+		if engaged:
+			var to_aim := Vector3(aim.x - cur_xz.x, 0.0, aim.z - cur_xz.y)
+			if to_aim.length() > 1.0:
+				_turn_towards(to_aim, dt * 3.0)
+		elif heli_vel.length() > 5.0 and dist > 240.0:
+			_turn_towards(Vector3(heli_vel.x, 0.0, heli_vel.y), dt * 2.2)
+
+		# Smooth physical pitch (nose down when accelerating, flare up when braking) and roll (bank into turns/strafe).
+		var fwd2 := Vector2(heading.x, heading.z).normalized()
+		if fwd2.length() < 0.01:
+			fwd2 = Vector2(0.0, 1.0)
+		var right2 := Vector2(-fwd2.y, fwd2.x)
+		var accel2 := (heli_vel - prev_vel) / maxf(dt, 0.008)
+		var fwd_v := heli_vel.dot(fwd2)
+		var side_v := heli_vel.dot(right2)
+		var fwd_a := accel2.dot(fwd2)
+		var side_a := accel2.dot(right2)
+		var hover_sway := sin(heli_hover_t * 1.35) * 0.014 if heli_agl > 3.0 else 0.0
+		var target_pitch := clampf((fwd_v * 0.0045 + fwd_a * 0.0075), -0.22, 0.24) + hover_sway
+		var target_roll := clampf((side_v * 0.0065 + side_a * 0.0085), -0.28, 0.28) + cos(heli_hover_t * 1.1) * (0.012 if heli_agl > 3.0 else 0.0)
+		if heli_agl <= 1.0:
+			target_pitch = 0.0
+			target_roll = 0.0
+		heli_pitch = lerpf(heli_pitch, target_pitch, clampf(dt * 4.5, 0.0, 1.0))
+		heli_roll = lerpf(heli_roll, target_roll, clampf(dt * 4.5, 0.0, 1.0))
+
+	# Terrain-following altitude with forward ridge lookahead when cruising.
+	var ground_here: float = terrain.height_at(cur_xz.x, cur_xz.y)
+	var extra_ridge := 0.0
+	if want_agl > 1.0 and heli_vel.length() > 2.0:
+		var max_ground := ground_here
+		var dir2 := heli_vel.normalized()
+		var side2 := Vector2(-dir2.y, dir2.x)
+		for ahead in [18.0, 42.0, 75.0]:
+			max_ground = maxf(max_ground, terrain.height_at(cur_xz.x + dir2.x * ahead, cur_xz.y + dir2.y * ahead))
 		for offset in [-14.0, 14.0]:
-			max_ground = maxf(max_ground, terrain.height_at(x + side.x * offset, z + side.z * offset))
-	var target_y := max_ground + FLIGHT_HEIGHT_M * height_factor
-	var min_y := ground_here + MIN_CLEARANCE_M * height_factor
-	var dt := get_process_delta_time() * maxf(game_speed, 1.0)
-	if air_y == INF or not initialized:
-		air_y = target_y
+			max_ground = maxf(max_ground, terrain.height_at(cur_xz.x + side2.x * offset, cur_xz.y + side2.y * offset))
+		extra_ridge = maxf(0.0, (max_ground - ground_here) * clampf(heli_agl / FLIGHT_HEIGHT_M, 0.0, 1.0))
+
+	position = Vector3(cur_xz.x, ground_here + heli_agl + extra_ridge, cur_xz.y)
+	halted = not flying and heli_agl <= 0.15
+	if heli_agl > 0.15:
+		_orient_heli_angles(heli_pitch, heli_roll)
 	else:
-		air_y = lerpf(air_y, target_y, clampf(dt * 3.5, 0.0, 1.0))
-	air_y = maxf(air_y, min_y)
-	return air_y
+		_orient(true)
 
 
-## Orients a helicopter in flight with realistic pitch/roll tilt in the direction of movement (including sideways
-## strafing while keeping the nose pointed at `heading`).
-func _orient_heli(move_dir: Vector3) -> void:
+func _orient_heli_angles(pitch: float, roll: float) -> void:
 	if model == null:
 		return
 	var forward := Vector3(heading.x, 0.0, heading.z).normalized()
 	if forward.length() < 0.01:
 		forward = Vector3.FORWARD
-	var across := forward.cross(Vector3.UP).normalized()
-	var tilt_fwd := 0.0
-	var tilt_side := 0.0
-	var flat := Vector3(move_dir.x, 0.0, move_dir.z)
-	if flat.length() > 0.01:
-		var dir := flat.normalized()
-		tilt_fwd = clampf(dir.dot(forward), -1.0, 1.0) * 0.14
-		tilt_side = clampf(dir.dot(across), -1.0, 1.0) * 0.22
-	var up := (Vector3.UP - forward * tilt_fwd - across * tilt_side).normalized()
+	var across := Vector3.UP.cross(forward).normalized()
+	var up := (Vector3.UP - forward * pitch - across * roll).normalized()
 	var right := up.cross(forward).normalized()
 	var pitched_fwd := right.cross(up).normalized()
 	model.global_basis = Basis(right, up, pitched_fwd).orthonormalized()
+
+
+func _flight_altitude(x: float, z: float, move_dir: Vector3, want_agl := FLIGHT_HEIGHT_M) -> float:
+	var ground_here: float = terrain.height_at(x, z)
+	return ground_here + want_agl
+
+
+func _orient_heli(move_dir: Vector3) -> void:
+	_orient_heli_angles(heli_pitch, heli_roll)
 
 
 const VEHICLE_REPOS_MPS := 9.0
@@ -305,10 +406,18 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 				_turn_towards(to_aim, maxf(dt, 0.016) * 3.2)
 		elif not strafe and flat.length() > 0.01:
 			_turn_towards(flat, maxf(dt, 0.016) * 2.6)
-		var y := _flight_altitude(point.x, point.z, flat, lift_factor)
-		position = Vector3(point.x, y, point.z)
+		var next_x := point.x
+		var next_z := point.z
+		if initialized and dt > 0.0 and Vector2(position.x - point.x, position.z - point.z).length() < 160.0:
+			var f := clampf(dt * 8.0, 0.0, 1.0)
+			next_x = lerpf(position.x, point.x, f)
+			next_z = lerpf(position.z, point.z, f)
+		var want_agl := FLIGHT_HEIGHT_M
+		if bool(unit.get("airLandAfter", false)) and Vector2(next_x - point.x, next_z - point.z).length() < 12.0:
+			want_agl = 0.0
+		var y := _flight_altitude(next_x, next_z, flat, want_agl)
+		position = Vector3(next_x, y, next_z)
 	else:
-		air_y = INF
 		if flat.length() > 0.01:
 			if squad != null or not initialized:
 				heading = flat.normalized()
@@ -338,7 +447,6 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 	else:
 		if flying:
 			_orient_heli(flat)
-			_loop("damaged_flight" if damaged else "fly_forward")
 		else:
 			_orient(true)
 			_loop("drive")
@@ -439,20 +547,32 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 		_posture()
 	else:
 		var flying: bool = kind == "air" and unit.get("phase") == "flying"
-		if kind == "air" and initialized:
-			var diff := Vector2(point.x - position.x, point.z - position.z)
-			var dist := diff.length()
-			if dist > 0.5 and dist < 260.0 and dt > 0.0:
-				# Nearby reposition: sidestep smoothly without rotating the nose into the travel vector.
-				var step := minf(dist, HELI_SIDESTEP_MPS * dt)
-				var next_xz := Vector2(position.x, position.z) + diff.normalized() * step
-				var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
-				var y := _flight_altitude(next_xz.x, next_xz.y, move_dir, 1.0 if flying else 0.35)
-				position = Vector3(next_xz.x, y, next_xz.y)
-				_orient_heli(move_dir)
-				_loop("damaged_flight" if damaged else "fly_forward")
-				return
-		elif kind != "air" and initialized:
+		if kind == "air":
+			var want_agl := FLIGHT_HEIGHT_M if flying else 0.0
+			var next_x := point.x
+			var next_z := point.z
+			if initialized and dt > 0.0:
+				var diff := Vector2(point.x - position.x, point.z - position.z)
+				var dist := diff.length()
+				if dist > 0.3 and dist < 260.0:
+					var step := minf(dist, HELI_SIDESTEP_MPS * dt)
+					var next_xz := Vector2(position.x, position.z) + diff.normalized() * step
+					next_x = next_xz.x
+					next_z = next_xz.y
+					var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
+					var y := _flight_altitude(next_x, next_z, move_dir, FLIGHT_HEIGHT_M if (flying or dist > 6.0) else 0.0)
+					position = Vector3(next_x, y, next_z)
+					_orient_heli(move_dir)
+					return
+			var y_h := _flight_altitude(next_x, next_z, Vector3.ZERO, want_agl)
+			position = Vector3(next_x, y_h, next_z)
+			if heli_agl > 0.15:
+				_orient_heli(Vector3.ZERO)
+			else:
+				_orient(true)
+			initialized = true
+			return
+		elif initialized:
 			var diff := Vector2(point.x - position.x, point.z - position.z)
 			var dist := diff.length()
 			if dist > 0.35 and dist < 120.0 and dt > 0.0:
@@ -465,27 +585,16 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				_orient(true)
 				_loop("drive")
 				return
-		if facing.length() > 0.01 and not (kind == "air" and sim_second < engaged_until and aim != Vector3.INF):
+		if facing.length() > 0.01:
 			var want_f := Vector3(facing.x, 0.0, facing.z).normalized()
 			if initialized and dt > 0.0:
 				_turn_towards(want_f, VEHICLE_TURN_RPS * dt)
 			else:
 				heading = want_f
-		elif kind == "air" and sim_second < engaged_until and aim != Vector3.INF:
-			var to_aim := Vector3(aim.x - point.x, 0.0, aim.z - point.z)
-			if to_aim.length() > 1.0:
-				_turn_towards(to_aim, maxf(dt, 0.016) * 3.0)
-		if flying:
-			var y := _flight_altitude(point.x, point.z, Vector3.ZERO, 1.0)
-			position = Vector3(point.x, y, point.z)
-			_orient_heli(Vector3.ZERO)
-			_loop("damaged_flight" if damaged else "fly_forward")
-		else:
-			air_y = INF
-			position = point
-			_orient(true)
-			if (was_moving or clip == "drive") and clip in ["drive", "fly_forward", "damaged_flight"]:
-				_once("landing" if kind == "air" else "brake")
+		position = point
+		_orient(true)
+		if (was_moving or clip == "drive") and clip == "drive":
+			_once("brake")
 		initialized = true
 
 

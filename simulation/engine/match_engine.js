@@ -363,6 +363,8 @@ class MatchEngine {
         setupReadyAt: prof.weapons.some(w => w.setupS) ? (ph.stillSince == null ? null : ph.stillSince + Math.max(...prof.weapons.map(w => w.setupS))) : 0,
         hovering: tr.phase === 'flying' && !ph.flightTarget && !ph.airDest,
         airLandAfter: Boolean(ph.airLandAfter),
+        airDest: ph.airDest ? { x: ph.airDest.x, y: ph.airDest.y } : null,
+        airSpeedMps: u.kind === 'air' ? prof.speedMps : 0,
         garrison: ph.garrison || null,
         profile: prof
       };
