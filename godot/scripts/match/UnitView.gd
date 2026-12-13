@@ -322,6 +322,8 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 			position = point
 	halted = false
 	if squad != null:
+		if garrisoned:
+			_set_garrisoned(false)
 		member_moving.clear()
 		if last_point != Vector3.INF:
 			travelled += Vector2(point.x - last_point.x, point.z - last_point.z).length()
@@ -343,14 +345,33 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 		initialized = true
 
 
+var garrisoned := false
+
+
+func _set_garrisoned(on: bool) -> void:
+	garrisoned = on
+	if squad != null:
+		for i in squad.member_nodes.size():
+			if squad.alive_mask[i]:
+				squad.member_nodes[i].visible = not on
+	if icon != null:
+		icon.position.y = 11.0 if on else (6.0 if kind in ["infantry", "team"] else 9.0)
+
+
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
 ## Soldiers, ground vehicles, and helicopters already on the map move and turn smoothly to their new slots instead of snapping.
-func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false) -> void:
-	in_cover = cover
+func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false, garrison := false) -> void:
+	in_cover = cover or garrison
 	var was_moving := not halted
 	halted = true
 	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 	if squad != null:
+		if garrison != garrisoned:
+			_set_garrisoned(garrison)
+		if garrison:
+			position = point
+			initialized = true
+			return
 		var prev_members: Array[Vector3] = []
 		prev_members.resize(squad.member_nodes.size())
 		for i in squad.member_nodes.size():

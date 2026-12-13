@@ -794,7 +794,8 @@ func _place_units(blend: float) -> void:
 			and Vector2(float(from.x) - float(to.x), float(from.y) - float(to.y)).length() > 0.5
 		var stopped: bool = (to.kind == "site" and not site_moving) or to.get("halted", false)
 		if stopped and entry.has("halt") and (from.kind == to.kind or blend >= 0.999):
-			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false))
+			var is_garrisoned: bool = entry.data.get("garrison") != null
+			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false), is_garrisoned)
 			continue
 		var pose := _blend_pose(from, to, blend, entry.data.get("route", []))
 		if pose.has("edge"):
@@ -965,13 +966,20 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 		hud.say("Tu nie ma pozycji: wskaż miejsce bliżej osady, skrzyżowania lub wzgórza")
 		return
 	var fastest := Input.is_physical_key_pressed(KEY_F)
+	var bldg: Dictionary = cover.building_at(Vector2(ground.x, ground.z)) if cover != null else {}
+	var bldg_id := "b:" + str(bldg.get("building_idx", -1)) if not bldg.is_empty() else ""
 	var planned := _plan_slots(site, Vector2(ground.x, ground.z), facing, ground_ids)
 	var moved := 0
 	var shifted := 0
+	var garrisoning := 0
 	for id: String in ground_ids:
 		var unit: Dictionary = units[id].data
 		var leg := {"kind": "move", "site": site, "fastest": fastest}
-		if planned.has(id):
+		if not bldg_id.is_empty() and unit.kind in ["infantry", "team"]:
+			leg["garrison"] = bldg_id
+			leg.slot = {"site": site, "object": bldg, "facing": facing, "point": bldg.point}
+			garrisoning += 1
+		elif planned.has(id):
 			leg.slot = planned[id]
 		if queued and (unit.phase == "moving" or not queues.get(id, []).is_empty()):
 			queues[id] = queues.get(id, []) + [leg]
@@ -982,10 +990,13 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 			pending_boarding.erase(id)
 			units[id].view.cancel_boarding()
 		if unit.phase == "stationary" and unit.get("site") == site:
-			# Already there: a new place at the site (another cover, another facing); the unit walks over.
+			# Already there: a new place at the site (another cover, another facing, or entering a building).
 			if leg.has("slot"):
-				var walked := _order({"type": "move", "unitId": id, "targetSite": site,
-					"spot": {"x": leg.slot.point.x, "y": leg.slot.point.y}}, true)
+				var walk_ord := {"type": "move", "unitId": id, "targetSite": site,
+					"spot": {"x": leg.slot.point.x, "y": leg.slot.point.y}}
+				if leg.has("garrison"):
+					walk_ord["garrison"] = leg.garrison
+				var walked := _order(walk_ord, true)
 				if walked.get("ok", false):
 					slots[id] = leg.slot
 					shifted += 1
@@ -994,7 +1005,15 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 			moved += 1
 	_assign_positions()
 	var where: String = _site_name(site)
-	if moved > 0:
+	if garrisoning > 0:
+		var enemy_inside := false
+		for other_id: String in units:
+			var other: Dictionary = units[other_id].data
+			if other.side != session.side and other.get("garrison") == bldg_id:
+				enemy_inside = true
+				break
+		hud.say("Szturm CQB na budynek! · " + where if enemy_inside else "Obsadzenie budynku (osłona 75%) · " + where)
+	elif moved > 0:
 		hud.say("%s: %s · %s%s" % ["Do kolejki" if queued else "Ruch", where, "najszybciej drogami" if fastest else "najkrótszą drogą",
 			" · front ustawiony" if facing.length() > 0.01 else ""])
 	elif shifted > 0:
@@ -1019,6 +1038,8 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 	if leg.has("slot"):
 		# The simulation keeps the unit exactly at this place (I3f): what it sees and who sees it start here.
 		order.spot = {"x": leg.slot.point.x, "y": leg.slot.point.y}
+	if leg.has("garrison"):
+		order["garrison"] = leg.garrison
 	if leg.fastest:
 		order.route = "fastest"
 	if unit.phase == "moving":

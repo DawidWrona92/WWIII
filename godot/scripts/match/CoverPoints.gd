@@ -169,6 +169,13 @@ func enemy_direction(side: String, from: Vector2) -> Vector2:
 	return ((homes["VDV" if side == "US" else "US"] as Vector2) - from).normalized()
 
 
+func building_at(point: Vector2) -> Dictionary:
+	for object: Dictionary in all_objects:
+		if object.get("kind", "") == "building" and _surface_distance(object, point) <= 1.2:
+			return object
+	return {}
+
+
 func nearest(_site: String, point: Vector2, reach_m := 22.0) -> Dictionary:
 	var best := {}
 	var best_d := reach_m

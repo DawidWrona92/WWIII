@@ -163,6 +163,8 @@ class MatchEngine {
         airHover: false,
         airDest: null,
         airLandAfter: false,
+        garrison: null,
+        garrisonTarget: null,
         cooldownUntil: 0,
         hullHp: prof.hullHp,
         maxHullHp: prof.hullHp
@@ -212,6 +214,10 @@ class MatchEngine {
     ph.y = at.y;
     ph.elevationM = this.vis ? Math.round(this.vis.groundM(at.x, at.y)) : site.elevationM;
     ph.spot = null;
+    if (ph.garrisonTarget && (u.kind === 'infantry' || u.kind === 'team')) {
+      ph.garrison = ph.garrisonTarget;
+      ph.garrisonTarget = null;
+    }
   }
 
   #insideSite(site, p) {
@@ -357,6 +363,7 @@ class MatchEngine {
         setupReadyAt: prof.weapons.some(w => w.setupS) ? (ph.stillSince == null ? null : ph.stillSince + Math.max(...prof.weapons.map(w => w.setupS))) : 0,
         hovering: tr.phase === 'flying' && !ph.flightTarget && !ph.airDest,
         airLandAfter: Boolean(ph.airLandAfter),
+        garrison: ph.garrison || null,
         profile: prof
       };
     };
@@ -480,13 +487,18 @@ class MatchEngine {
         ph.airLandAfter = false;
         return this.#recordOrder(side, { ok: true, hovering: true });
       }
-      if (tr.phase === 'stationary' && destSite && tr.site === destSite.id && spot && u.kind !== 'air') {
-        // Same site: walk over to the new place (a squad moving behind another house).
-        const ph = this.phys.get(u.id);
-        ph.walkTo = this.vis ? this.#insideSite(destSite, spot) : null;
-        return this.#recordOrder(side, ph.walkTo ? { ok: true, walking: true } : { ok: false, reason: 'INVALID_SITE' });
+      const phMove = this.phys.get(u.id);
+      if (u.kind === 'infantry' || u.kind === 'team') {
+        const wantGarrison = typeof o.garrison === 'string' && o.garrison.length > 0 ? o.garrison : null;
+        phMove.garrisonTarget = wantGarrison;
+        if (!wantGarrison || phMove.garrison !== wantGarrison) phMove.garrison = null;
       }
-      if (destSite) this.phys.get(u.id).spot = spot;
+      if (tr.phase === 'stationary' && destSite && tr.site === destSite.id && spot && u.kind !== 'air') {
+        // Same site: walk over to the new place (a squad moving behind another house or entering a building).
+        phMove.walkTo = this.vis ? this.#insideSite(destSite, spot) : null;
+        return this.#recordOrder(side, phMove.walkTo ? { ok: true, walking: true } : { ok: false, reason: 'INVALID_SITE' });
+      }
+      if (destSite) phMove.spot = spot;
       if (tr.phase === 'moving' && o.redirect === true && u.kind !== 'air') {
         // A player's new order to a unit on the road (redirect: true; the doctrinal AI never sends it): the unit
         // turns back or carries on along its current route, whichever reaches the new target sooner.
@@ -979,6 +991,10 @@ class MatchEngine {
           ph.x = ph.walkTo.x;
           ph.y = ph.walkTo.y;
           ph.walkTo = null;
+          if (ph.garrisonTarget && (u.kind === 'infantry' || u.kind === 'team')) {
+            ph.garrison = ph.garrisonTarget;
+            ph.garrisonTarget = null;
+          }
         } else {
           ph.x = Math.round(ph.x + ((ph.walkTo.x - ph.x) * step) / d);
           ph.y = Math.round(ph.y + ((ph.walkTo.y - ph.y) * step) / d);
@@ -1364,6 +1380,7 @@ class MatchEngine {
       cover = grid ?? 20;
     } else {
       cover = Math.max(grid ?? 0, site ?? 20) + (POSTURE_COVER[tPh.posture] || 0);
+      if (tPh.garrison) cover = Math.max(cover, 75);
     }
     return Math.min(MAX_COVER, Math.round(cover));
   }
@@ -1468,25 +1485,27 @@ class MatchEngine {
                     : 'antiAir';
             const power = w[dmgKey];
             if (power <= 0) continue;
-            if (!w.indirect && !this.#sees(sPh, fPh, { observerAir: sTr.phase === 'flying', targetAir: fTr.phase === 'flying', observerKind: s.kind })) {
+            const sameBuilding = Boolean(sPh.garrison && fPh.garrison && sPh.garrison === fPh.garrison);
+            if (!sameBuilding && !w.indirect && !this.#sees(sPh, fPh, { observerAir: sTr.phase === 'flying', targetAir: fTr.phase === 'flying', observerKind: s.kind })) {
               continue;
             }
             // The shot it would be: the weapon and target with the best expected effect (I5b; before, the strongest
             // weapon at the nearest target, whatever its chance).
-            const hitBps = hitChanceBps({
+            let hitBps = hitChanceBps({
               power,
               infantryShooter: sProf.armorClass === 'infantry',
               men: expMap.get(s.id)?.assigned || 1,
-              cover: this.#coverOf(f, fTr, fPh),
-              heightM: sPh.elevationM - fPh.elevationM,
+              cover: sameBuilding ? 10 : this.#coverOf(f, fTr, fPh),
+              heightM: sameBuilding ? 0 : sPh.elevationM - fPh.elevationM,
               tier: expMap.get(s.id)?.tier || 'green',
               posture: sPh.posture,
               weapon: w,
-              distM: dist,
+              distM: sameBuilding ? Math.min(dist, 15) : dist,
               onMove: onMove && !stopToFire ? (s.kind === 'vehicle' || s.kind === 'towed' ? 'vehicle' : 'infantry') : null,
               suppression: sPh.suppression || 0
             });
-            const score = hitBps * (w.casualties || 1) * (fProf.armorClass === 'infantry' ? 1 : power / 25) - dist / 10;
+            if (sameBuilding) hitBps = Math.min(9500, Math.round(hitBps * 1.85));
+            const score = hitBps * (w.casualties || 1) * (fProf.armorClass === 'infantry' ? 1 : power / 25) - dist / 10 + (sameBuilding ? 5000 : 0);
             if (!best || score > best.score) best = { target: f, targetPh: fPh, targetTr: fTr, targetProf: fProf, weapon: w, power, dist, score, hitBps };
           }
         }
