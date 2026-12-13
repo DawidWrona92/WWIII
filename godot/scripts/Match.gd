@@ -489,21 +489,47 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 			units[id].view.queue_free()
 			units.erase(id)
 			selected.erase(id)
+	# Feed live focusTarget 3D position into UnitView so turrets, noses, and infantry aim before the first shot.
+	for id: String in units:
+		var u_entry: Dictionary = units[id]
+		var ft: String = String(u_entry.data.get("focusTarget", ""))
+		if not ft.is_empty() and units.has(ft):
+			var t_view: Node3D = units[ft].view
+			var t_lift := 0.0 if units[ft].data.get("kind") == "air" else 1.2
+			u_entry.view.set_combat_target(t_view.global_position + Vector3.UP * t_lift)
+		else:
+			u_entry.view.set_combat_target(Vector3.INF)
 	var salvo := {}
 	var aimed := {}
+	var shots_by_from := {}
 	for shot: Dictionary in fire:
 		if session.kind == "single" and not (units.has(shot.from) or units.has(shot.to)):
 			continue
-		tracers.append({"from": _ground(shot.fx, shot.fy, 1.6), "to": _ground(shot.tx, shot.ty, 1.2),
-			"color": SIDE_COLOR[shot.side], "age": 0.0})
+		var to_pos := _ground(shot.tx, shot.ty, 1.2)
+		if units.has(shot.to):
+			var tv: Node3D = units[shot.to].view
+			var t_lift := 0.0 if units[shot.to].data.get("kind") == "air" else 1.2
+			if tv.global_position != Vector3.ZERO:
+				to_pos = tv.global_position + Vector3.UP * t_lift
 		salvo[shot.from] = salvo.get(shot.from, 0) + 1
-		aimed[shot.from] = _ground(shot.tx, shot.ty, 1.0)
+		aimed[shot.from] = to_pos
+		if not shots_by_from.has(shot.from):
+			shots_by_from[shot.from] = []
+		shots_by_from[shot.from].append({"shot": shot, "to": to_pos})
 	for id: String in salvo:
+		var muzzles: Array = []
 		if units.has(id):
 			if units[id].view.squad != null and units[id].view.halted and units[id].view.global_position != Vector3.ZERO:
 				last_hit_at["fight"] = units[id].view.global_position
-			for muzzle: Vector3 in units[id].view.shoot(salvo[id], aimed[id]):
+			muzzles = units[id].view.shoot(salvo[id], aimed[id])
+			for muzzle: Vector3 in muzzles:
 				_muzzle_flash(muzzle, units[id].view.squad != null)
+		var shot_list: Array = shots_by_from.get(id, [])
+		for idx in shot_list.size():
+			var item: Dictionary = shot_list[idx]
+			var s_dict: Dictionary = item.shot
+			var from_pos: Vector3 = muzzles[idx % muzzles.size()] if not muzzles.is_empty() else _ground(s_dict.fx, s_dict.fy, 1.6)
+			tracers.append({"from": from_pos, "to": item.to, "color": SIDE_COLOR[s_dict.side], "age": 0.0})
 	_assign_positions()
 	_sync_smoke()
 	hud.refresh(view, _bar_units(), selected)

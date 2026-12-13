@@ -97,11 +97,22 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 			if kind == "air":
 				rotor_main = model.find_child("rotor_main", true, false) as Node3D
 				rotor_tail = model.find_child("rotor_tail", true, false) as Node3D
+				turret_node = model.find_child("chin_turret", true, false) as Node3D
+				cradle_node = model.find_child("chin_gun", true, false) as Node3D
+				muzzle_node = model.find_child("muzzle_flash", true, false) as Node3D
 				engine_on = data.get("phase") == "flying"
 				rotor_rpm = 1.0 if engine_on else 0.0
 				heli_agl = FLIGHT_HEIGHT_M if engine_on else 0.0
 				if player != null:
 					player.stop()
+			else:
+				turret_node = model.find_child("turret", true, false) as Node3D
+				cradle_node = model.find_child("gun_cradle", true, false) as Node3D
+				muzzle_node = model.find_child("muzzle_flash", true, false) as Node3D
+			if turret_node != null:
+				turret_rest_y = turret_node.rotation.y
+			if cradle_node != null:
+				cradle_rest_x = cradle_node.rotation.x
 	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 3.4
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -152,6 +163,12 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 var selected := false
 var rotor_main: Node3D
 var rotor_tail: Node3D
+var turret_node: Node3D
+var cradle_node: Node3D
+var muzzle_node: Node3D
+var turret_rest_y := 0.0
+var cradle_rest_x := 0.0
+var combat_target := Vector3.INF
 var rotor_rpm := 0.0
 var engine_on := false
 var ground_idle_s := 0.0
@@ -160,6 +177,28 @@ var heli_alert := false
 const ENGINE_SPOOL_UP_S := 3.5
 const ENGINE_SPOOL_DOWN_S := 4.5
 const GROUND_SHUTDOWN_DELAY_S := 7.0
+const TURRET_TURN_RPS := 2.0
+const CHIN_TURRET_TURN_RPS := 3.0
+const CRADLE_PITCH_RPS := 1.4
+
+
+func set_combat_target(target_pos: Vector3) -> void:
+	combat_target = target_pos
+
+
+func _active_aim() -> Vector3:
+	if combat_target != Vector3.INF:
+		return combat_target
+	if sim_second < engaged_until and aim != Vector3.INF:
+		return aim
+	return Vector3.INF
+
+
+func muzzle_world_pos() -> Vector3:
+	if muzzle_node != null and is_instance_valid(muzzle_node):
+		return muzzle_node.global_position
+	var lift := 0.0 if kind == "air" else 2.2
+	return global_position + Vector3.UP * lift + heading * 3.0
 
 
 func start_engine() -> void:
@@ -295,10 +334,10 @@ func update_helicopter(sim_pos: Vector3, flying: bool, air_dest: Variant, land_a
 			if cur_xz.distance_to(sim_xz) > 35.0:
 				cur_xz = cur_xz.lerp(sim_xz, clampf(dt * 0.8, 0.0, 1.0))
 
-		# Nose heading: track target when firing, turn into long flights (> 240 m), strafe on short tactical hops.
-		var engaged := sim_second < engaged_until and aim != Vector3.INF
-		if engaged:
-			var to_aim := Vector3(aim.x - cur_xz.x, 0.0, aim.z - cur_xz.y)
+		# Nose heading: track target when focused/firing, turn into long flights (> 240 m), strafe on short tactical hops.
+		var aim_pt := _active_aim()
+		if aim_pt != Vector3.INF:
+			var to_aim := Vector3(aim_pt.x - cur_xz.x, 0.0, aim_pt.z - cur_xz.y)
 			if to_aim.length() > 1.0:
 				_turn_towards(to_aim, dt * 3.0)
 		elif heli_vel.length() > 5.0 and dist > 240.0:
@@ -538,8 +577,9 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 					member_pose[i] = "stand"
 					squad._play(i, "idle", true)
 			var look := heading
-			if engaged and aim != Vector3.INF:
-				var to_aim := Vector3(aim.x - at.x, 0.0, aim.z - at.z)
+			var aim_pt := _active_aim()
+			if aim_pt != Vector3.INF:
+				var to_aim := Vector3(aim_pt.x - at.x, 0.0, aim_pt.z - at.z)
 				if to_aim.length() > 0.5:
 					look = to_aim.normalized()
 			var look_b := Basis.looking_at(look, Vector3.UP, true)
@@ -586,7 +626,16 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				_orient(true)
 				_loop("drive")
 				return
-		if facing.length() > 0.01:
+		var aim_veh := _active_aim()
+		if turret_node == null and aim_veh != Vector3.INF:
+			# Non-turreted vehicle or towed gun: turn hull toward target when halted and engaged.
+			var to_aim_v := Vector3(aim_veh.x - point.x, 0.0, aim_veh.z - point.z)
+			if to_aim_v.length() > 1.0:
+				if initialized and dt > 0.0:
+					_turn_towards(to_aim_v, VEHICLE_TURN_RPS * dt)
+				else:
+					heading = to_aim_v.normalized()
+		elif facing.length() > 0.01:
 			var want_f := Vector3(facing.x, 0.0, facing.z).normalized()
 			if initialized and dt > 0.0:
 				_turn_towards(want_f, VEHICLE_TURN_RPS * dt)
@@ -855,13 +904,13 @@ func shoot(salvo: int, target := Vector3.INF) -> Array:
 				var lift := 0.35 if pose == "prone" else 1.1
 				muzzles.append(body.global_position + Vector3.UP * lift + body.global_basis.z * 0.9)
 		return muzzles
+	aim = target
+	engaged_until = sim_second + ENGAGED_S
 	if kind == "air":
-		aim = target
-		engaged_until = sim_second + ENGAGED_S
 		_once("fire_rocket" if randf() < 0.25 and player != null and player.has_animation("fire_rocket") else "fire_cannon")
 	else:
 		_once("fire_atgm" if randf() < 0.2 and player != null and player.has_animation("fire_atgm") else "fire")
-	muzzles.append(global_position + Vector3.UP * 2.2 + heading * 3.0)
+	muzzles.append(muzzle_world_pos())
 	return muzzles
 
 
@@ -900,9 +949,57 @@ func _posture() -> void:
 			member_busy[i] = now + player_i.get_animation(change).length / maxf(game_speed, 1.0) + randf() * 0.4
 
 
+## Rotates vehicle `turret` / helicopter `chin_turret` around local Y and `gun_cradle` / `chin_gun` around local X
+## to track the active combat target (or returns smoothly to rest pose when idle).
+func _update_turret_aim(dt: float) -> void:
+	if dt <= 0.0 or wrecked or (turret_node == null and cradle_node == null):
+		return
+	var target_pos := _active_aim()
+	var has_target := target_pos != Vector3.INF
+	if turret_node != null and is_instance_valid(turret_node):
+		var want_yaw := turret_rest_y
+		if has_target and turret_node.get_parent() is Node3D:
+			var parent_n := turret_node.get_parent() as Node3D
+			var local_t := parent_n.to_local(target_pos)
+			var d := local_t - turret_node.position
+			if Vector2(d.x, d.z).length() > 0.5:
+				want_yaw = atan2(d.x, d.z)
+				if kind == "air":
+					want_yaw = clampf(wrapf(want_yaw, -PI, PI), -1.05, 1.05)
+		var turn_spd := CHIN_TURRET_TURN_RPS if kind == "air" else TURRET_TURN_RPS
+		var delta_y := wrapf(want_yaw - turret_node.rotation.y, -PI, PI)
+		var max_step := turn_spd * dt
+		if absf(delta_y) <= max_step:
+			turret_node.rotation.y = want_yaw
+		else:
+			turret_node.rotation.y += signf(delta_y) * max_step
+	if cradle_node != null and is_instance_valid(cradle_node):
+		var want_pitch := cradle_rest_x
+		if has_target and cradle_node.get_parent() is Node3D:
+			var parent_c := cradle_node.get_parent() as Node3D
+			var local_c := parent_c.to_local(target_pos)
+			var dc := local_c - cradle_node.position
+			var horiz := Vector2(dc.x, dc.z).length()
+			if horiz > 0.5:
+				# Forward is +Z, so negative X rotation elevates barrel upward toward +Y.
+				var raw_pitch := -atan2(dc.y, horiz)
+				if kind == "air":
+					want_pitch = clampf(raw_pitch, -0.25, 0.78)
+				elif String(unit.get("type", "")).contains("zu"):
+					want_pitch = clampf(raw_pitch, -1.15, 0.14)
+				else:
+					want_pitch = clampf(raw_pitch, -0.58, 0.16)
+		var max_p := CRADLE_PITCH_RPS * dt
+		var delta_p := want_pitch - cradle_node.rotation.x
+		if absf(delta_p) <= max_p:
+			cradle_node.rotation.x = want_pitch
+		else:
+			cradle_node.rotation.x += signf(delta_p) * max_p
+
+
 func _process(delta: float) -> void:
+	var dt := delta * maxf(game_speed, 0.0)
 	if kind == "air":
-		var dt := delta * maxf(game_speed, 0.0)
 		var airborne: bool = unit.get("phase", "") == "flying"
 		if airborne or selected or heli_alert:
 			engine_on = true
@@ -921,7 +1018,10 @@ func _process(delta: float) -> void:
 					rotor_main.rotate_y(rotor_rpm * 26.0 * dt)
 				if rotor_tail != null:
 					rotor_tail.rotate_x(rotor_rpm * 48.0 * dt)
-	if squad == null or member_busy.is_empty():
+	if squad == null:
+		_update_turret_aim(dt)
+		return
+	if member_busy.is_empty():
 		return
 	var now := _now()
 	for i: int in member_busy.keys():
