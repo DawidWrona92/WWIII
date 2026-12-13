@@ -555,6 +555,11 @@ func _our_pct(item: Dictionary) -> int:
 ## What the selected unit can do where it stands (the simulation still decides if it is legal).
 func _actions(obs: Dictionary, unit: Dictionary) -> Array:
 	var out: Array = []
+	if unit.kind == "air":
+		if unit.phase == "stationary":
+			out.append({"caption": "Start (zawis)", "type": "air_takeoff", "unitId": unit.id})
+		elif unit.phase == "flying":
+			out.append({"caption": "Lądowanie", "type": "air_land", "unitId": unit.id})
 	if unit.phase in ["moving", "stationary"] and not (unit.phase == "stationary" and unit.site == session.side + ":HOME"):
 		out.append({"caption": "Odwrót (R)", "type": "retreat", "unitId": unit.id})
 	if unit.phase != "stationary" or unit.site == null:

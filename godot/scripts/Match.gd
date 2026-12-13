@@ -306,6 +306,7 @@ func _argument(args: PackedStringArray, key: String, default: String) -> String:
 
 var _abilities_timer := 0.0
 var _hover_rev := 0
+var pending_air_orders: Dictionary = {}
 
 
 func _process(delta: float) -> void:
@@ -319,6 +320,7 @@ func _process(delta: float) -> void:
 			_advance(1)
 	var blend := clampf(since_step / STEP_S, 0.0, 1.0) if speed > 0.0 else 1.0
 	_place_units(blend)
+	_tick_helicopters()
 	_update_captions()
 	if session.kind == "single":
 		_camera_keys(delta)
@@ -330,6 +332,59 @@ func _process(delta: float) -> void:
 	if _abilities_timer <= 0.0:
 		_abilities_timer = 0.1
 		hud.show_abilities(_ability_slots())
+
+
+func _tick_helicopters() -> void:
+	for id: String in units.keys():
+		var entry: Dictionary = units[id]
+		if entry.data.get("kind") != "air":
+			continue
+		var uv: Node3D = entry.view
+		var my_side: String = entry.data.side
+		var near_enemy := false
+		for other_id: String in units:
+			var other: Dictionary = units[other_id]
+			if other.data.side == my_side:
+				continue
+			if Vector2(other.view.position.x - uv.position.x, other.view.position.z - uv.position.z).length() <= 450.0:
+				near_enemy = true
+				break
+		uv.set_heli_alert(near_enemy)
+		if pending_air_orders.has(id) and uv.is_rotor_ready():
+			var ord: Dictionary = pending_air_orders[id]
+			pending_air_orders.erase(id)
+			_order(ord)
+
+
+func _is_flat_landing_spot(p: Vector2) -> bool:
+	var h0: float = map.terrain.height_at(p.x, p.y)
+	for offset: Vector2 in [Vector2(6, 0), Vector2(-6, 0), Vector2(0, 6), Vector2(0, -6)]:
+		var h1: float = map.terrain.height_at(p.x + offset.x, p.y + offset.y)
+		if absf(h1 - h0) / 6.0 > 0.15:
+			return false
+	if map.env_query != null:
+		var q: Dictionary = map.env_query.query(p.x, p.y)
+		if float(q.get("water_depth", 0.0)) > 0.05:
+			return false
+		if String(q.get("surface", "")) in ["water", "forest", "dense_forest", "rock", "cliff"]:
+			return false
+	if cover != null and not cover.around("", p, 9.0).is_empty():
+		return false
+	return true
+
+
+func _find_landing_zone(near: Vector2) -> Vector2:
+	if _is_flat_landing_spot(near):
+		return near
+	for r_i in range(1, 22):
+		var r := float(r_i) * 6.0
+		var steps := maxi(8, int(r * 0.7))
+		for s in steps:
+			var ang := TAU * float(s) / float(steps)
+			var cand := near + Vector2(cos(ang), sin(ang)) * r
+			if _is_flat_landing_spot(cand):
+				return cand
+	return near
 
 
 func _advance(count: int) -> void:
@@ -821,6 +876,27 @@ func _on_hud_order(order: Dictionary) -> void:
 	if order.type == "retreat":
 		queues.erase(order.unitId)
 		slots.erase(order.unitId)
+		pending_air_orders.erase(order.unitId)
+	elif order.type == "air_takeoff":
+		var id: String = order.unitId
+		if units.has(id):
+			var uv: Node3D = units[id].view
+			if not uv.is_rotor_ready():
+				uv.start_engine()
+				pending_air_orders[id] = order
+				hud.say("Rozruch silnika — start i zawis za chwilę...")
+				return
+	elif order.type == "air_land":
+		var id: String = order.unitId
+		pending_air_orders.erase(id)
+		if units.has(id):
+			var uv: Node3D = units[id].view
+			var lz := _find_landing_zone(Vector2(uv.position.x, uv.position.z))
+			var land_ord := order.duplicate()
+			land_ord["spot"] = {"x": lz.x, "y": lz.y}
+			_order(land_ord)
+			hud.say("Podejście do lądowania na najbliższym płaskim terenie")
+			return
 	_order(order)
 
 
@@ -828,21 +904,48 @@ func _own_selected() -> Array:
 	return selected.filter(func(id): return units.has(id) and units[id].data.side == session.side)
 
 
-## PPM (click or drag): selected units go to the site nearest `ground` and take slots around that point, facing
-## `facing` (from a drag) or the enemy. Shift appends the leg to each unit's queue; F picks the fastest way.
+## PPM (click or drag): helicopters fly to any map point and hover (spooling up first if landed);
+## ground units go to the site nearest `ground` and take cover slots around that point.
 func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
+	var ids := _own_selected()
+	if ids.is_empty():
+		return
+	var air_ids: Array = ids.filter(func(id): return units[id].data.get("kind") == "air")
+	var ground_ids: Array = ids.filter(func(id): return units[id].data.get("kind") != "air")
+	var air_moved := 0
+	var air_spooling := 0
+	for i in air_ids.size():
+		var id: String = air_ids[i]
+		var uv: Node3D = units[id].view
+		var spread := Vector2(float(i) * 18.0 - float(air_ids.size() - 1) * 9.0, 0.0)
+		var dest_xz := Vector2(ground.x, ground.z) + spread
+		var near_site := _site_near(ground)
+		var air_ord := {"type": "move", "unitId": id, "hover": true, "spot": {"x": dest_xz.x, "y": dest_xz.y}}
+		if not near_site.is_empty():
+			air_ord["targetSite"] = near_site
+		if units[id].data.phase == "stationary" and not uv.is_rotor_ready():
+			uv.start_engine()
+			pending_air_orders[id] = air_ord
+			air_spooling += 1
+		else:
+			pending_air_orders.erase(id)
+			if _order(air_ord).get("ok", false):
+				air_moved += 1
+	if ground_ids.is_empty():
+		if air_spooling > 0:
+			hud.say("Rozruch silnika — śmigłowiec wystartuje za chwilę do zawisu")
+		elif air_moved > 0:
+			hud.say("Lot do wyznaczonego punktu · zawis")
+		return
 	var site := _site_near(ground)
 	if site.is_empty():
 		hud.say("Tu nie ma pozycji: wskaż miejsce bliżej osady, skrzyżowania lub wzgórza")
 		return
-	var ids := _own_selected()
-	if ids.is_empty():
-		return
 	var fastest := Input.is_physical_key_pressed(KEY_F)
-	var planned := _plan_slots(site, Vector2(ground.x, ground.z), facing, ids)
+	var planned := _plan_slots(site, Vector2(ground.x, ground.z), facing, ground_ids)
 	var moved := 0
 	var shifted := 0
-	for id: String in ids:
+	for id: String in ground_ids:
 		var unit: Dictionary = units[id].data
 		var leg := {"kind": "move", "site": site, "fastest": fastest}
 		if planned.has(id):

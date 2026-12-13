@@ -160,6 +160,9 @@ class MatchEngine {
         edgeSurface: 'road',
         flightRemainS: 0,
         flightTarget: null,
+        airHover: false,
+        airDest: null,
+        airLandAfter: false,
         cooldownUntil: 0,
         hullHp: prof.hullHp,
         maxHullHp: prof.hullHp
@@ -352,6 +355,8 @@ class MatchEngine {
         coverPct: this.#coverOf(u, tr, ph),
         // Crew weapon set up and ready from this second (null: on the move); 0 for units without a setup time.
         setupReadyAt: prof.weapons.some(w => w.setupS) ? (ph.stillSince == null ? null : ph.stillSince + Math.max(...prof.weapons.map(w => w.setupS))) : 0,
+        hovering: tr.phase === 'flying' && !ph.flightTarget && !ph.airDest,
+        airLandAfter: Boolean(ph.airLandAfter),
         profile: prof
       };
     };
@@ -416,6 +421,38 @@ class MatchEngine {
       return this.#recordOrder(side, res);
     }
 
+    if (o.type === 'air_takeoff' || o.type === 'air_land') {
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active' && x.kind === 'air');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const tr = this.#tUnit(u.id);
+      const ph = this.phys.get(u.id);
+      if (o.type === 'air_takeoff') {
+        if (tr.phase !== 'stationary') return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
+        const targetId = tr.site || this.map.spawns[side].homeSite;
+        const res = this.ledger.transportEvent(side, u.id, tr.revision, 'depart', {
+          confirmed: true, unitId: u.id, revision: tr.revision, event: 'depart', target: targetId
+        });
+        if (res.ok) {
+          ph.flightTarget = null;
+          ph.flightRemainS = 0;
+          ph.airHover = true;
+          ph.airDest = null;
+          ph.airLandAfter = false;
+          ph.elevationM = (this.vis ? Math.round(this.vis.groundM(ph.x, ph.y)) : ph.elevationM) + 40;
+        }
+        return this.#recordOrder(side, res);
+      }
+      if (tr.phase !== 'flying') return this.#recordOrder(side, { ok: false, reason: 'INVALID_SITE' });
+      const spot = o.spot && Number.isFinite(o.spot.x) && Number.isFinite(o.spot.y)
+        ? { x: Math.round(o.spot.x), y: Math.round(o.spot.y) }
+        : { x: ph.x, y: ph.y };
+      ph.flightTarget = null;
+      ph.airDest = spot;
+      ph.airLandAfter = true;
+      ph.airHover = false;
+      return this.#recordOrder(side, { ok: true, landing: true });
+    }
+
     if (o.type === 'move') {
       const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
@@ -423,6 +460,26 @@ class MatchEngine {
       const destSite = this.sitesById.get(o.targetSite);
       // A player's chosen standing place at the target site (behind cover); the AI never sends one.
       const spot = o.spot && Number.isFinite(o.spot.x) && Number.isFinite(o.spot.y) ? { x: o.spot.x, y: o.spot.y } : null;
+      if (u.kind === 'air' && (o.hover === true || spot)) {
+        const ph = this.phys.get(u.id);
+        const destPt = spot ? { x: Math.round(spot.x), y: Math.round(spot.y) } : (destSite ? { x: destSite.x, y: destSite.y } : null);
+        if (!destPt) return this.#recordOrder(side, { ok: false, reason: 'INVALID_SITE' });
+        if (tr.phase === 'stationary') {
+          const targetId = (destSite && destSite.id) || tr.site || this.map.spawns[side].homeSite;
+          const res = this.ledger.transportEvent(side, u.id, tr.revision, 'depart', {
+            confirmed: true, unitId: u.id, revision: tr.revision, event: 'depart', target: targetId
+          });
+          if (!res.ok) return this.#recordOrder(side, res);
+        } else if (tr.phase !== 'flying') {
+          return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
+        }
+        ph.flightTarget = null;
+        ph.flightRemainS = 0;
+        ph.airDest = destPt;
+        ph.airHover = true;
+        ph.airLandAfter = false;
+        return this.#recordOrder(side, { ok: true, hovering: true });
+      }
       if (tr.phase === 'stationary' && destSite && tr.site === destSite.id && spot && u.kind !== 'air') {
         // Same site: walk over to the new place (a squad moving behind another house).
         const ph = this.phys.get(u.id);
@@ -457,6 +514,9 @@ class MatchEngine {
           const dist = distanceM(ph, destSite);
           ph.flightRemainS = Math.max(10, Math.ceil(dist / prof.speedMps));
           ph.flightTarget = destSite.id;
+          ph.airDest = null;
+          ph.airHover = false;
+          ph.airLandAfter = false;
         }
         return this.#recordOrder(side, res);
       }
@@ -924,6 +984,47 @@ class MatchEngine {
           ph.y = Math.round(ph.y + ((ph.walkTo.y - ph.y) * step) / d);
         }
         if (this.vis) ph.elevationM = Math.round(this.vis.groundM(ph.x, ph.y));
+        continue;
+      }
+      if (tr.phase === 'flying' && ph.airDest) {
+        const dest = ph.airDest;
+        const d = distanceM(ph, dest);
+        const stepDist = prof.speedMps * dt;
+        if (d <= stepDist) {
+          ph.x = dest.x;
+          ph.y = dest.y;
+          if (ph.airLandAfter) {
+            if (this.ledger.view().second - tr.since >= 10) {
+              const landSiteId = tr.target || this.map.spawns[u.side].homeSite;
+              const res = this.ledger.transportEvent(u.side, u.id, tr.revision, 'land', {
+                confirmed: true,
+                unitId: u.id,
+                revision: tr.revision,
+                event: 'land',
+                site: landSiteId
+              });
+              if (res.ok) {
+                ph.x = dest.x;
+                ph.y = dest.y;
+                ph.elevationM = this.vis ? Math.round(this.vis.groundM(ph.x, ph.y)) : ph.elevationM;
+                ph.airDest = null;
+                ph.airHover = false;
+                ph.airLandAfter = false;
+                ph.flightTarget = null;
+                ph.flightRemainS = 0;
+              }
+            }
+          } else {
+            ph.airDest = null;
+            ph.airHover = true;
+            ph.elevationM = (this.vis ? Math.round(this.vis.groundM(ph.x, ph.y)) : ph.elevationM) + 40;
+          }
+        } else {
+          const frac = Math.min(1.0, stepDist / Math.max(1, d));
+          ph.x = Math.round(ph.x + (dest.x - ph.x) * frac);
+          ph.y = Math.round(ph.y + (dest.y - ph.y) * frac);
+          ph.elevationM = (this.vis ? Math.round(this.vis.groundM(ph.x, ph.y)) : ph.elevationM) + 40;
+        }
         continue;
       }
       if (tr.phase === 'flying' && ph.flightTarget) {

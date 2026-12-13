@@ -94,6 +94,11 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 				for name_: String in LOOPING:
 					if player.has_animation(name_):
 						player.get_animation(name_).loop_mode = Animation.LOOP_LINEAR
+			if kind == "air":
+				rotor_main = model.find_child("rotor_main", true, false) as Node3D
+				rotor_tail = model.find_child("rotor_tail", true, false) as Node3D
+				engine_on = data.get("phase") == "flying"
+				rotor_rpm = 1.0 if engine_on else 0.0
 	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 3.4
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -142,11 +147,39 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 
 
 var selected := false
+var rotor_main: Node3D
+var rotor_tail: Node3D
+var rotor_rpm := 0.0
+var engine_on := false
+var ground_idle_s := 0.0
+var heli_alert := false
+
+const ENGINE_SPOOL_UP_S := 3.5
+const ENGINE_SPOOL_DOWN_S := 4.5
+const GROUND_SHUTDOWN_DELAY_S := 7.0
+
+
+func start_engine() -> void:
+	engine_on = true
+	ground_idle_s = 0.0
+
+
+func set_heli_alert(on: bool) -> void:
+	heli_alert = on
+	if on and kind == "air":
+		engine_on = true
+		ground_idle_s = 0.0
+
+
+func is_rotor_ready() -> bool:
+	return kind != "air" or rotor_rpm >= 0.78
 
 
 func set_selected(on: bool) -> void:
 	ring.visible = on
 	selected = on
+	if on and kind == "air":
+		start_engine()
 
 
 ## The symbol is for the tactical picture from afar: close to the camera it shrinks and fades so the models and the
@@ -668,7 +701,27 @@ func _posture() -> void:
 			member_busy[i] = now + player_i.get_animation(change).length / maxf(game_speed, 1.0) + randf() * 0.4
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if kind == "air":
+		var dt := delta * maxf(game_speed, 0.0)
+		var airborne: bool = unit.get("phase", "") == "flying"
+		if airborne or selected or heli_alert:
+			engine_on = true
+			ground_idle_s = 0.0
+		elif dt > 0.0:
+			ground_idle_s += dt
+			if ground_idle_s >= GROUND_SHUTDOWN_DELAY_S:
+				engine_on = false
+		if dt > 0.0:
+			if engine_on:
+				rotor_rpm = minf(1.0, rotor_rpm + dt / ENGINE_SPOOL_UP_S)
+			else:
+				rotor_rpm = maxf(0.0, rotor_rpm - dt / ENGINE_SPOOL_DOWN_S)
+			if rotor_rpm > 0.005:
+				if rotor_main != null:
+					rotor_main.rotate_y(rotor_rpm * 26.0 * dt)
+				if rotor_tail != null:
+					rotor_tail.rotate_x(rotor_rpm * 48.0 * dt)
 	if squad == null or member_busy.is_empty():
 		return
 	var now := _now()
