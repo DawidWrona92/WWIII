@@ -27,9 +27,11 @@ func open() -> bool:
 	pid = process.pid
 	var hello := request({"cmd": "hello"})
 	if not hello.get("ok", false):
+		close()
 		return false
 	if int(hello.get("protocol", 0)) != 1:
 		last_error = "Nieznana wersja pomostu: %s" % hello.get("protocol")
+		close()
 		return false
 	return true
 

@@ -4,7 +4,7 @@ Waldpass to scena środowiskowa w skali **3200 × 2000 m**. Jeden metr w kontrak
 
 ## Wypiek i uruchomienie
 
-Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźnia Assetów, sprawdzona z repozytorium Skills na `ecd6beeaab17ea168ba839f1ef12bbe9cf05cc1f`.
+Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźnia Assetów, sprawdzona z repozytorium Skills na `07a90392fe75df093708f4141d826b16a789ac8d`.
 
 ```bash
 python3 -m venv /tmp/waldpass-venv

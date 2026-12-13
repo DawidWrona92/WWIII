@@ -38,7 +38,7 @@ BAKED = WALDPASS / "baked"
 STAMP = BAKED / ".bake-stamp.json"
 
 SKILLS_URL = "https://github.com/DawidWrona92/Skills.git"
-SKILLS_PIN = "ecd6beeaab17ea168ba839f1ef12bbe9cf05cc1f"  # the forge the map bake is pinned to (godot/waldpass/README.md)
+SKILLS_PIN = "07a90392fe75df093708f4141d826b16a789ac8d"  # the forge the map bake is pinned to (godot/waldpass/README.md)
 PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: modern-pixel/tests/requirements.txt at the pin
 GODOT_SERIES = "4.6"
 NODE_MAJOR = 22
@@ -95,10 +95,14 @@ def check_tools(args):
     major = int(re.sub(r"^v", "", out).split(".")[0] or 0)
     if major < NODE_MAJOR:
         fail(f"potrzebny Node {NODE_MAJOR}+, jest {out}")
-    godot = find_godot(args.godot)
-    gv = subprocess.run([godot, "--version"], capture_output=True, text=True).stdout.strip()
-    if not gv.startswith(GODOT_SERIES):
-        fail(f"potrzebny Godot {GODOT_SERIES}.x, jest {gv or 'nieznana wersja'} ({godot})")
+    need_godot = (not args.skip_import) or args.verify
+    godot = None
+    gv = "pominięty"
+    if need_godot:
+        godot = find_godot(args.godot)
+        gv = subprocess.run([godot, "--version"], capture_output=True, text=True).stdout.strip()
+        if not gv.startswith(GODOT_SERIES):
+            fail(f"potrzebny Godot {GODOT_SERIES}.x, jest {gv or 'nieznana wersja'} ({godot})")
     say(f"Python {platform.python_version()}, Node {out}, Godot {gv}")
     return godot
 

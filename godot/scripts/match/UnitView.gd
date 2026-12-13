@@ -11,8 +11,13 @@ const SYMBOL_PIXEL := 0.00026   # on-screen size of the NATO symbol (fixed size,
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
 const NAME_RANGE_M := 650.0
 const FLIGHT_HEIGHT_M := 45.0
-const RUN_SPEED_MPS := 2.4
-const COLUMN_SPACING_M := 2.2
+const MIN_CLEARANCE_M := 28.0
+const HELI_SIDESTEP_MPS := 18.0
+const RUN_SPEED_MPS := 1.15
+const SHORT_WALK_M := 6.5
+const REPOS_WALK_MPS := 2.3
+const REPOS_RUN_MPS := 4.8
+const COLUMN_SPACING_M := 2.4
 
 var unit: Dictionary
 var kind := "infantry"
@@ -26,6 +31,9 @@ var terrain: RefCounted
 var heading := Vector3.FORWARD
 var gait := ""
 var game_speed := 1.0
+var initialized := false
+var air_y := INF
+var member_moving: Dictionary = {}   # member -> "walk" | "run" while closing into a halted cover slot
 # I4: what the model is doing (vehicles and aircraft: one AnimationPlayer, one clip at a time).
 var player: AnimationPlayer
 var clip := ""
@@ -45,12 +53,11 @@ var engaged_until := 0.0          # sim second: the squad keeps its fighting pos
 var in_cover := false
 var member_pose: Dictionary = {}  # member -> "stand" | "kneel" | "prone"
 var member_rounds: Dictionary = {} # member -> bursts since his last reload
-var travelled := 0.0              # metres walked (the formation changes as the squad goes)
+var travelled := 0.0              # metres moved (subtle natural sway)
 var last_point := Vector3.INF
 const ENGAGED_S := 15.0
 const MAGAZINE_BURSTS := 3        # rifle: a magazine lasts about three bursts
 const BELT_BURSTS := 6            # machine gun: a belt lasts longer
-const FORMATION_LEG_M := 60.0     # every 60 m the squad changes between a staggered file and a wedge
 
 const LOOPING := ["drive", "fly_forward", "damaged_flight", "track_cycle_l", "track_cycle_r", "idle", "walk", "run"]
 const CASUALTY_LIE_S := 14.0   # a wounded soldier lies this long (seconds of game time) before he is carried off
@@ -155,59 +162,187 @@ func set_caption(on: bool) -> void:
 	caption.visible = on
 
 
-## On the move: the unit's point on the road axis and its travel direction; `speed_mps` from the simulation.
-func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: bool) -> void:
-	var flat := Vector3(direction.x, 0.0, direction.z)
+## Safe terrain-following altitude for a helicopter: samples ground directly below, around, and ahead along its
+## flight path so it climbs smoothly before ridges and rock outcrops and never clips into terrain.
+func _flight_altitude(x: float, z: float, move_dir: Vector3, height_factor := 1.0) -> float:
+	var ground_here: float = terrain.height_at(x, z)
+	var max_ground := ground_here
+	var flat := Vector3(move_dir.x, 0.0, move_dir.z)
 	if flat.length() > 0.01:
-		heading = flat.normalized()
-	position = point + (Vector3.UP * FLIGHT_HEIGHT_M if flying else Vector3.ZERO)
+		flat = flat.normalized()
+		var side := flat.cross(Vector3.UP)
+		for ahead in [15.0, 35.0, 65.0]:
+			max_ground = maxf(max_ground, terrain.height_at(x + flat.x * ahead, z + flat.z * ahead))
+		for offset in [-14.0, 14.0]:
+			max_ground = maxf(max_ground, terrain.height_at(x + side.x * offset, z + side.z * offset))
+	var target_y := max_ground + FLIGHT_HEIGHT_M * height_factor
+	var min_y := ground_here + MIN_CLEARANCE_M * height_factor
+	var dt := get_process_delta_time() * maxf(game_speed, 1.0)
+	if air_y == INF or not initialized:
+		air_y = target_y
+	else:
+		air_y = lerpf(air_y, target_y, clampf(dt * 3.5, 0.0, 1.0))
+	air_y = maxf(air_y, min_y)
+	return air_y
+
+
+## Orients a helicopter in flight with realistic pitch/roll tilt in the direction of movement (including sideways
+## strafing while keeping the nose pointed at `heading`).
+func _orient_heli(move_dir: Vector3) -> void:
+	if model == null:
+		return
+	var forward := Vector3(heading.x, 0.0, heading.z).normalized()
+	if forward.length() < 0.01:
+		forward = Vector3.FORWARD
+	var across := forward.cross(Vector3.UP).normalized()
+	var tilt_fwd := 0.0
+	var tilt_side := 0.0
+	var flat := Vector3(move_dir.x, 0.0, move_dir.z)
+	if flat.length() > 0.01:
+		var dir := flat.normalized()
+		tilt_fwd = clampf(dir.dot(forward), -1.0, 1.0) * 0.14
+		tilt_side = clampf(dir.dot(across), -1.0, 1.0) * 0.22
+	var up := (Vector3.UP - forward * tilt_fwd - across * tilt_side).normalized()
+	var right := up.cross(forward).normalized()
+	var pitched_fwd := right.cross(up).normalized()
+	model.global_basis = Basis(right, up, pitched_fwd).orthonormalized()
+
+
+## On the move: the unit's point on the road axis and its travel direction; `formation_mode` is "column" (fast march),
+## "wedge" (normal march / hunt), or "scatter" (in combat / enemy nearby). `strafe` keeps a helicopter's nose on
+## its current heading/target while translating sideways; `lift_factor` blends takeoff/landing altitude.
+func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: bool, formation_mode := "wedge", strafe := false, lift_factor := 1.0) -> void:
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	var engaged := sim_second < engaged_until and aim != Vector3.INF
+	if flying:
+		if engaged:
+			var to_aim := Vector3(aim.x - point.x, 0.0, aim.z - point.z)
+			if to_aim.length() > 1.0:
+				var want := to_aim.normalized()
+				var dt := get_process_delta_time() * maxf(game_speed, 1.0)
+				heading = heading.lerp(want, clampf(dt * 4.0, 0.0, 1.0)).normalized()
+		elif not strafe and flat.length() > 0.01:
+			var want := flat.normalized()
+			var dt := get_process_delta_time() * maxf(game_speed, 1.0)
+			heading = want if not initialized else heading.lerp(want, clampf(dt * 3.0, 0.0, 1.0)).normalized()
+		var y := _flight_altitude(point.x, point.z, flat, lift_factor)
+		position = Vector3(point.x, y, point.z)
+	else:
+		air_y = INF
+		if flat.length() > 0.01:
+			heading = flat.normalized()
+		position = point
 	halted = false
 	if squad != null:
+		member_moving.clear()
 		if last_point != Vector3.INF:
 			travelled += Vector2(point.x - last_point.x, point.z - last_point.z).length()
 		last_point = point
-		_gait("run" if speed_mps > RUN_SPEED_MPS else "walk")
-		_column()
+		var pinned: bool = int(unit.get("suppression", 0)) >= 65
+		var next_gait := "walk" if (pinned or (speed_mps > 0.01 and speed_mps < RUN_SPEED_MPS)) else "run"
+		_gait(next_gait)
+		_formation(formation_mode)
+		initialized = true
 	else:
-		_orient(not flying)
 		if flying:
+			_orient_heli(flat)
 			_loop("damaged_flight" if damaged else "fly_forward")
 		else:
+			_orient(true)
 			_loop("drive")
+		initialized = true
 
 
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
+## Soldiers already on the map walk (short shift) or run (longer shift) smoothly to their new slots instead of snapping.
+## Helicopters shifted nearby sidestep smoothly without turning around.
 func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false) -> void:
 	in_cover = cover
-	if facing.length() > 0.01:
-		heading = Vector3(facing.x, 0.0, facing.z).normalized()
-	position = point
 	var was_moving := not halted
 	halted = true
 	if squad != null:
+		if facing.length() > 0.01:
+			heading = Vector3(facing.x, 0.0, facing.z).normalized()
+		position = point
 		last_point = Vector3.INF
-		_gait("idle")
+		if was_moving or gait == "":
+			_gait("idle")
 		var engaged := sim_second < engaged_until
+		var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 		for i in squad.member_nodes.size():
 			if not squad.alive_mask[i]:
 				continue
 			var member: Node3D = squad.member_nodes[i]
 			var at: Vector3 = members[i] if i < members.size() else point
-			member.global_position = at
+			var now_at := member.global_position
+			var diff := Vector2(at.x - now_at.x, at.z - now_at.z)
+			var dist := diff.length()
+			if not initialized or dist > 45.0:
+				member.global_position = at
+				member_moving.erase(i)
+			elif dist > 0.18:
+				var move_clip := "run" if dist > SHORT_WALK_M else "walk"
+				var step_speed := REPOS_RUN_MPS if move_clip == "run" else REPOS_WALK_MPS
+				if dt > 0.0:
+					var step := minf(dist, step_speed * dt)
+					var next_xz := Vector2(now_at.x, now_at.z) + diff.normalized() * step
+					member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
+				var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
+				member.global_basis = Basis.looking_at(move_dir, Vector3.UP, true)
+				if member_moving.get(i, "") != move_clip:
+					member_moving[i] = move_clip
+					member_pose[i] = "stand"
+					member_busy.erase(i)
+					squad._play(i, move_clip, true)
+				continue
+			else:
+				member.global_position = at
+				if member_moving.has(i):
+					member_moving.erase(i)
+					member_pose[i] = "stand"
+					squad._play(i, "idle", true)
 			var look := heading
 			if engaged and aim != Vector3.INF:
 				var to_aim := Vector3(aim.x - at.x, 0.0, aim.z - at.z)
 				if to_aim.length() > 0.5:
 					look = to_aim.normalized()
 			member.global_basis = Basis.looking_at(look, Vector3.UP, true)
+		initialized = true
 		_posture()
 	else:
 		var flying: bool = kind == "air" and unit.get("phase") == "flying"
-		_orient(not flying)
+		if kind == "air" and initialized:
+			var diff := Vector2(point.x - position.x, point.z - position.z)
+			var dist := diff.length()
+			var dt := get_process_delta_time() * maxf(game_speed, 0.0)
+			if dist > 0.5 and dist < 260.0 and dt > 0.0:
+				# Nearby reposition: sidestep smoothly without rotating the nose into the travel vector.
+				var step := minf(dist, HELI_SIDESTEP_MPS * dt)
+				var next_xz := Vector2(position.x, position.z) + diff.normalized() * step
+				var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
+				var y := _flight_altitude(next_xz.x, next_xz.y, move_dir, 1.0 if flying else 0.35)
+				position = Vector3(next_xz.x, y, next_xz.y)
+				_orient_heli(move_dir)
+				_loop("damaged_flight" if damaged else "fly_forward")
+				return
+		if facing.length() > 0.01 and not (kind == "air" and sim_second < engaged_until and aim != Vector3.INF):
+			heading = Vector3(facing.x, 0.0, facing.z).normalized()
+		elif kind == "air" and sim_second < engaged_until and aim != Vector3.INF:
+			var to_aim := Vector3(aim.x - point.x, 0.0, aim.z - point.z)
+			if to_aim.length() > 1.0:
+				heading = to_aim.normalized()
 		if flying:
+			var y := _flight_altitude(point.x, point.z, Vector3.ZERO, 1.0)
+			position = Vector3(point.x, y, point.z)
+			_orient_heli(Vector3.ZERO)
 			_loop("damaged_flight" if damaged else "fly_forward")
-		elif was_moving and clip in ["drive", "fly_forward", "damaged_flight"]:
-			_once("landing" if kind == "air" else "brake")
+		else:
+			air_y = INF
+			position = point
+			_orient(true)
+			if was_moving and clip in ["drive", "fly_forward", "damaged_flight"]:
+				_once("landing" if kind == "air" else "brake")
+		initialized = true
 
 
 func set_game_speed(speed: float) -> void:
@@ -230,29 +365,39 @@ func _gait(next: String) -> void:
 		squad.play_state(next)
 
 
-## A moving squad does not walk a line: it goes as a staggered file or a wedge, changing every 60 m, the men
-## swaying apart and closing up; each one eases towards his place, so a change of formation is a walk, not a jump.
-func _column() -> void:
+## Moving squad formations:
+## - "column"  (fast march): staggered column along the road axis
+## - "wedge"   (normal march / hunt): tactical V-shaped wedge
+## - "scatter" (combat / enemy nearby): wide irregular skirmish dispersion
+func _formation(mode: String) -> void:
 	var across := heading.cross(Vector3.UP)
-	var wedge := int(travelled / FORMATION_LEG_M) % 2 == 1
-	var ease := clampf(get_process_delta_time() * 2.5, 0.0, 1.0)
+	var ease := clampf(get_process_delta_time() * 3.0 * maxf(game_speed, 1.0), 0.0, 1.0)
 	var rank_i := 0
 	for i in squad.member_nodes.size():
 		if not squad.alive_mask[i]:
 			continue
 		var member: Node3D = squad.member_nodes[i]
-		var sway := sin(travelled * 0.045 + i * 1.7) * 0.6
+		var sway := sin(travelled * 0.045 + i * 1.7) * 0.5
 		var place: Vector3
-		if wedge:
-			var rank := int((rank_i + 1) / 2)
-			var side := -1.0 if rank_i % 2 == 1 else 1.0
-			place = global_position - heading * (rank * 3.0) + across * (side * rank * 2.4 + sway * 0.5)
-		else:
-			place = global_position - heading * (rank_i * (COLUMN_SPACING_M + 0.6) + sway) + across * ((1.1 if rank_i % 2 else -1.1) + sway)
+		match mode:
+			"column":
+				place = global_position - heading * (rank_i * COLUMN_SPACING_M + sway * 0.4) \
+					+ across * ((1.15 if rank_i % 2 else -1.15) + sway * 0.3)
+			"scatter":
+				var row := int(rank_i / 3)
+				var lane := (rank_i % 3) - 1
+				var jitter_f := sin(i * 2.3 + 0.7) * 1.8
+				var jitter_s := cos(i * 1.9 + 0.4) * 1.6
+				place = global_position - heading * (row * 4.5 + jitter_f) \
+					+ across * (lane * 5.2 + jitter_s + sway * 0.6)
+			_:  # "wedge"
+				var rank := int((rank_i + 1) / 2)
+				var side := -1.0 if rank_i % 2 == 1 else 1.0
+				place = global_position - heading * (rank * 2.8) + across * (side * rank * 2.4 + sway * 0.4)
 		rank_i += 1
 		place.y = terrain.height_at(place.x, place.z)
 		var now_at := member.global_position
-		var at := place if now_at.distance_to(place) > 25.0 else now_at.lerp(place, ease)
+		var at := place if (not initialized or now_at.distance_to(place) > 45.0) else now_at.lerp(place, ease)
 		at.y = terrain.height_at(at.x, at.z)
 		member.global_position = at
 		member.global_basis = Basis.looking_at(heading, Vector3.UP, true)
@@ -367,6 +512,8 @@ func shoot(salvo: int, target := Vector3.INF) -> Array:
 				muzzles.append(body.global_position + Vector3.UP * lift + body.global_basis.z * 0.9)
 		return muzzles
 	if kind == "air":
+		aim = target
+		engaged_until = sim_second + ENGAGED_S
 		_once("fire_rocket" if randf() < 0.25 and player != null and player.has_animation("fire_rocket") else "fire_cannon")
 	else:
 		_once("fire_atgm" if randf() < 0.2 and player != null and player.has_animation("fire_atgm") else "fire")
@@ -386,6 +533,8 @@ func _posture() -> void:
 	var want: String = {"prone": "prone", "crouch": "kneel"}.get(sim, "stand")
 	for i in squad.member_nodes.size():
 		if not squad.alive_mask[i]:
+			continue
+		if member_moving.has(i):
 			continue
 		if member_busy.get(i, 0.0) > now:
 			continue
@@ -414,7 +563,7 @@ func _process(_delta: float) -> void:
 	for i: int in member_busy.keys():
 		if member_busy[i] <= now:
 			member_busy.erase(i)
-			if squad.alive_mask[i] and member_pose.get(i, "stand") == "stand" and halted:
+			if squad.alive_mask[i] and not member_moving.has(i) and member_pose.get(i, "stand") == "stand" and halted:
 				squad._play(i, gait if gait != "" else "idle", true)
 
 

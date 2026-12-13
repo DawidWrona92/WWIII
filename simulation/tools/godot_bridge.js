@@ -69,6 +69,11 @@ function summary(result) {
   return rest;
 }
 
+function visibleIds(engine, side) {
+  const obs = engine.observe(side);
+  return new Set([...obs.ownUnits, ...obs.visibleEnemies].map(u => u.id));
+}
+
 function step(req) {
   const count = Math.max(1, Math.min(MAX_STEPS_PER_REQUEST, Number(req.count || 1)));
   const { engine } = match;
@@ -76,10 +81,15 @@ function step(req) {
   // What hits did in these steps (wounds and deaths of soldiers, hull hits, faults, wrecks), for the animations.
   const hits = [];
   for (let i = 0; i < count && !engine.isFinished(); i++) {
+    const seenBefore = match.kind === 'single' ? visibleIds(engine, match.side) : null;
     engine.tick(match.aiUS, match.aiVDV);
-    hits.push(...engine.hitEvents.map(h => ({ ...h, second: engine.ledger.view().second })));
+    const second = engine.ledger.view().second;
+    const seenAfter = match.kind === 'single' ? visibleIds(engine, match.side) : null;
     for (const h of engine.hitEvents) {
       if (h.kind === 'death' || h.kind === 'wound') (match.fallen[h.to] ||= []).push([h.member, h.kind]);
+      if (match.kind !== 'single' || seenBefore.has(h.to) || seenAfter.has(h.to)) {
+        hits.push({ ...h, second });
+      }
     }
   }
   return { frames: engine.replay.slice(first), hits, view: view() };

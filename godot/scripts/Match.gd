@@ -334,12 +334,12 @@ func _advance(count: int) -> void:
 	var fire: Array = []
 	for frame: Dictionary in reply.frames:
 		fire.append_array(frame.get("fire", []))
-	_apply_view(reply.view, fire, reply.get("hits", []))
+	_apply_view(reply.view, fire, reply.get("hits", []), true)
 	if session.kind == "single":
 		_run_queues()
 
 
-func _apply_view(next: Dictionary, fire: Array, hits: Array = []) -> void:
+func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := true) -> void:
 	view = next
 	finished = view.finished
 	var fallen: Dictionary = view.get("fallen", {})
@@ -359,14 +359,19 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = []) -> void:
 			unit_view.bodies = bodies_root
 			for casualty: Array in fallen.get(unit.id, []):
 				unit_view.fell(int(casualty[0]), casualty[1], true)
-			entry = {"view": unit_view, "prev": sample, "next": sample, "speed": 0.0}
+			entry = {"view": unit_view, "prev": sample, "next": sample, "speed": 0.0, "fastest": false}
 			units[unit.id] = entry
-		else:
+		elif stepped:
 			var a := _sample_point(entry.next)
 			var b := _sample_point(sample)
 			entry.speed = Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) / STEP_S
 			entry.prev = entry.next
 			entry.next = sample
+		elif entry.next.kind == "site" and sample.kind == "site":
+			entry.prev = sample
+			entry.next = sample
+		if unit.get("phase") != "moving":
+			entry.fastest = false
 		entry.data = unit
 		entry.view.unit = unit
 		entry.view.sim_second = float(view.observe.second if session.kind == "single" else (view.frame.second if view.frame != null else 0))
@@ -596,7 +601,7 @@ func _assign_positions() -> void:
 		var facing: Vector2 = slot.get("facing", Vector2.ZERO)
 		if entry.view.squad != null:
 			var object: Dictionary = {}
-			if not slot.is_empty() and not slot.object.is_empty() and slot.point.distance_to(at) < 3.0:
+			if not slot.is_empty() and not slot.object.is_empty() and slot.point.distance_to(at) < 4.5:
 				object = slot.object
 			else:
 				var near: Array = cover.around(site, at, 6.0)
@@ -622,8 +627,9 @@ func _ring(spot: Vector2, unit_view: Node3D) -> Array:
 	return out
 
 
-## Where the given units will stand at `site` when sent to `point` facing `facing` (zero: towards the enemy). Squads
-## take the cover nearest the point, one object each, then open ground in a line; vehicles line up behind the point.
+## Where the given units will stand at `site` when sent to `point` facing `facing` (zero: side chosen from the cursor
+## relative to the cover object, or towards the enemy on open ground). Squads take the cover nearest the point, one
+## object each, then open ground in a line; vehicles line up behind the point.
 func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> Dictionary:
 	var centre := Vector2(sites[site].x, sites[site].y)
 	var reach: float = float(sites[site].radiusM) * 0.8   # the simulation keeps a unit this close to the centre
@@ -639,19 +645,56 @@ func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> D
 	var out := {}
 	var squads: Array = ids.filter(func(id): return units.has(id) and units[id].view.squad != null)
 	var vehicles: Array = ids.filter(func(id): return units.has(id) and units[id].view.squad == null and units[id].data.kind != "air")
+	var aircraft: Array = ids.filter(func(id): return units.has(id) and units[id].data.kind == "air")
 	for i in squads.size():
 		var object: Dictionary
+		var slot_facing := facing
 		if i < candidates.size():
 			object = candidates[i]
+			if slot_facing.length() <= 0.01:
+				var to_cover := (object.point as Vector2) - point
+				if to_cover.length() > 0.6:
+					slot_facing = to_cover.normalized()
 		else:
 			var offset := (float(i - candidates.size()) - (squads.size() - candidates.size() - 1) * 0.5) * OPEN_SPACING_M
 			object = {"point": point + across * offset, "class": "none", "kind": "open", "radius": 0.0}
-		out[squads[i]] = {"site": site, "object": object, "facing": facing, "point": object.point}
+		var form: Dictionary = cover.formation(object, session.side, units[squads[i]].view.squad.member_nodes.size(), slot_facing)
+		var spot := Vector2(form.centre.x, form.centre.z)
+		if spot.distance_to(centre) > reach:
+			spot = centre + (spot - centre).normalized() * reach
+		out[squads[i]] = {"site": site, "object": object, "facing": slot_facing, "point": spot}
 	for i in vehicles.size():
 		var offset := (float(i) - (vehicles.size() - 1) * 0.5) * VEHICLE_SPACING_M
 		var spot := point - toward * 10.0 + across * offset
 		out[vehicles[i]] = {"site": site, "object": {}, "facing": facing, "point": spot}
+	for i in aircraft.size():
+		var offset := (float(i) - (aircraft.size() - 1) * 0.5) * (VEHICLE_SPACING_M * 1.4)
+		var spot := point + across * offset
+		if spot.distance_to(centre) > reach:
+			spot = centre + (spot - centre).normalized() * reach
+		out[aircraft[i]] = {"site": site, "object": {}, "facing": facing, "point": spot}
 	return out
+
+
+const COMBAT_FORMATION_RANGE_M := 280.0
+const HELI_STRAFE_RANGE_M := 280.0
+
+
+func _march_formation(entry: Dictionary, at: Vector3) -> String:
+	var unit: Dictionary = entry.data
+	var unit_view: Node3D = entry.view
+	if int(unit.get("suppression", 0)) > 0 or unit_view.sim_second < unit_view.engaged_until:
+		return "scatter"
+	var my_side: String = unit.side
+	for other_id: String in units:
+		var other: Dictionary = units[other_id]
+		if other.data.side == my_side:
+			continue
+		if Vector2(other.view.position.x - at.x, other.view.position.z - at.z).length() <= COMBAT_FORMATION_RANGE_M:
+			return "scatter"
+	if entry.get("fastest", false):
+		return "column"
+	return "wedge"
 
 
 func _place_units(blend: float) -> void:
@@ -680,7 +723,18 @@ func _place_units(blend: float) -> void:
 		if follow and not selected.is_empty() and id == selected[0]:
 			map.focus = pose.point
 			map._update_camera()
-		unit_view.pose_moving(pose.point, pose.direction, entry.speed, to.kind == "air")
+		var formation_mode := _march_formation(entry, pose.point) if unit_view.squad != null else "wedge"
+		var is_flying: bool = to.kind == "air" or from.kind == "air"
+		var lift_factor := 1.0
+		var strafe := false
+		if is_flying:
+			if from.kind == "site" and to.kind == "air":
+				lift_factor = smoothstep(0.0, 0.35, blend)
+			elif from.kind == "air" and to.kind == "site":
+				lift_factor = 1.0 - smoothstep(0.65, 1.0, blend)
+			var hop_dist := Vector2(float(to.get("x", 0.0)) - float(from.get("x", 0.0)), float(to.get("y", 0.0)) - float(from.get("y", 0.0))).length()
+			strafe = hop_dist <= HELI_STRAFE_RANGE_M
+		unit_view.pose_moving(pose.point, pose.direction, entry.speed, is_flying, formation_mode, strafe, lift_factor)
 
 
 ## A point on a road axis, `back_m` metres behind `fraction` against the direction of travel (`sign` +1 towards `to`).
@@ -721,7 +775,10 @@ func _blend_pose(from: Dictionary, to: Dictionary, t: float, route: Array) -> Di
 	var a := _sample_point(from)
 	var b := _sample_point(to)
 	var direction := b - a
-	return {"point": a.lerp(b, t), "direction": direction.normalized() if direction.length() > 0.01 else Vector3.FORWARD}
+	var mid := a.lerp(b, t)
+	if to.kind == "air" or from.kind == "air":
+		mid.y = map.terrain.height_at(mid.x, mid.z)
+	return {"point": mid, "direction": direction.normalized() if direction.length() > 0.01 else Vector3.FORWARD}
 
 
 # --- orders ----------------------------------------------------------------------------------------------------------
@@ -734,7 +791,7 @@ func _order(order: Dictionary, quiet := false) -> Dictionary:
 	var result: Dictionary = reply.results[0]
 	if not result.ok and not quiet:
 		hud.say("Rozkaz odrzucony: " + _reason(str(result.get("reason", "?"))))
-	_apply_view(reply.view, [])
+	_apply_view(reply.view, [], [], false)
 	return result
 
 
@@ -823,6 +880,8 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 		order.redirect = true
 	var result := _order(order)
 	if result.get("ok", false):
+		if units.has(id):
+			units[id].fastest = leg.fastest
 		if leg.has("slot"):
 			slots[id] = leg.slot
 		else:
@@ -972,6 +1031,8 @@ func _retreat() -> void:
 		queues.erase(id)
 		slots.erase(id)
 		if _order({"type": "retreat", "unitId": id}).get("ok", false):
+			if units.has(id):
+				units[id].fastest = true
 			count += 1
 	if count > 0:
 		hud.say("Odwrót do bazy: %d %s" % [count, "jednostka" if count == 1 else "jednostki"])
@@ -1472,10 +1533,21 @@ func _update_hover() -> void:
 
 
 func _cover_name(kind: String) -> String:
+	if kind.begins_with("vehicle__postbus"):
+		return "autobus"
+	if kind.begins_with("vehicle__t3"):
+		return "furgonetka"
+	if kind.begins_with("vehicle__tractor"):
+		return "ciągnik"
+	if kind.begins_with("vehicle__"):
+		return "samochód"
 	return {"stonewall": "mur kamienny", "building": "budynek", "rock": "skała", "outcrop": "skała", "logs": "kłody",
-		"fence": "płot", "woodpile": "stos drewna", "pallets": "palety", "fallenwood": "powalone drzewo",
+		"fence": "płot", "fence_broken": "płot", "woodpile": "stos drewna", "pallets": "palety", "fallenwood": "powalone drzewo",
 		"concrete_kerb": "krawężnik", "hatchback": "samochód", "barrels": "beczki", "branch_pile": "chrust",
-		"timber_trailer": "przyczepa z drewnem", "spill_crate": "skrzynie", "hay_stack": "stóg"}.get(kind, kind)
+		"timber_trailer": "przyczepa z drewnem", "spill_crate": "skrzynie", "hay_stack": "stóg",
+		"bus_shelter": "wiata przystankowa", "kiosk": "kiosk", "forest_shelter": "wiata",
+		"pump_island": "dystrybutor", "guardrail": "bariera", "roadworks": "zapora drogowa",
+		"trough": "koryto", "feed_rack": "paśnik"}.get(kind, kind)
 
 
 func _show_ghost(planned: Dictionary) -> void:

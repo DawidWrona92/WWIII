@@ -122,4 +122,24 @@ test('Player orders on the road (I3e): redirect turns back or carries on from wh
   assert.equal(back.site, home);
 });
 
+test('Single-player bridge filters step hits by Fog of War', () => {
+  const reqs = [{ cmd: 'start', kind: 'single', side: 'US', map: 'waldpass', mode: 'conquer', seed: 1985 }];
+  for (let i = 0; i < 40; i++) reqs.push({ cmd: 'step', count: 1 });
+  const replies = converse(reqs);
+  replies.forEach(r => assert.ok(r.ok, r.error));
+  let prevVisible = new Set([
+    ...replies[0].view.observe.ownUnits,
+    ...replies[0].view.observe.visibleEnemies
+  ].map(u => u.id));
+  for (let i = 1; i < replies.length; i++) {
+    const obs = replies[i].view.observe;
+    const nowVisible = new Set([...obs.ownUnits, ...obs.visibleEnemies].map(u => u.id));
+    for (const h of replies[i].hits) {
+      assert.ok(prevVisible.has(h.to) || nowVisible.has(h.to),
+        `hit on hidden unit ${h.to} leaked at step ${i}`);
+    }
+    prevVisible = nowVisible;
+  }
+});
+
 console.log(`i2_bridge: ${n} tests passed`);
