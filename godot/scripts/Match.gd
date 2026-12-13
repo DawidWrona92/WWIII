@@ -378,6 +378,25 @@ func _tick_helicopters() -> void:
 			var ord: Dictionary = pending_air_orders[id]
 			pending_air_orders.erase(id)
 			_order(ord)
+		elif queues.has(id) and not queues[id].is_empty() and entry.data.get("airDest") == null and entry.data.phase == "flying":
+			var q: Array = queues[id]
+			if q[0].get("kind") == "air_move":
+				var leg: Dictionary = q.pop_front()
+				if q.is_empty():
+					queues.erase(id)
+				_order({"type": "move", "unitId": id, "hover": true, "spot": leg.spot})
+			elif q[0].get("kind") == "unload":
+				var leg: Dictionary = q.pop_front()
+				if q.is_empty():
+					queues.erase(id)
+				_on_hud_order({"type": "air_land", "unitId": id})
+				queues[id] = [{"kind": "unload_landed"}]
+		elif queues.has(id) and not queues[id].is_empty() and entry.data.phase == "stationary" and queues[id][0].get("kind") == "unload_landed":
+			queues[id].pop_front()
+			if queues[id].is_empty():
+				queues.erase(id)
+			for passenger: String in entry.data.get("passengers", []):
+				_order({"type": "leave", "carrierId": id, "passengerId": passenger}, true)
 
 
 func _is_flat_landing_spot(p: Vector2) -> bool:
@@ -953,7 +972,7 @@ func _own_selected() -> Array:
 
 ## PPM (click or drag): helicopters fly to any map point and hover (spooling up first if landed);
 ## ground units go to the site nearest `ground` and take cover slots around that point.
-func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
+func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest := false) -> void:
 	var ids := _own_selected()
 	if ids.is_empty():
 		return
@@ -961,12 +980,19 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 	var ground_ids: Array = ids.filter(func(id): return units[id].data.get("kind") != "air")
 	var air_moved := 0
 	var air_spooling := 0
+	var air_queued := 0
 	for i in air_ids.size():
 		var id: String = air_ids[i]
-		landing_markers.erase(id)
 		var uv: Node3D = units[id].view
 		var spread := Vector2(float(i) * 18.0 - float(air_ids.size() - 1) * 9.0, 0.0)
 		var dest_xz := Vector2(ground.x, ground.z) + spread
+		var busy_air: bool = units[id].data.get("airDest") != null or pending_air_orders.has(id) or not queues.get(id, []).is_empty()
+		if queued and busy_air:
+			queues[id] = queues.get(id, []) + [{"kind": "air_move", "spot": {"x": dest_xz.x, "y": dest_xz.y}}]
+			air_queued += 1
+			continue
+		queues.erase(id)
+		landing_markers.erase(id)
 		var near_site := _site_near(ground)
 		var air_ord := {"type": "move", "unitId": id, "hover": true, "spot": {"x": dest_xz.x, "y": dest_xz.y}}
 		if not near_site.is_empty():
@@ -980,7 +1006,9 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 			if _order(air_ord).get("ok", false):
 				air_moved += 1
 	if ground_ids.is_empty():
-		if air_spooling > 0:
+		if air_queued > 0:
+			hud.say("Dodano punkt pośredni do trasy lotu (Shift+PPM)")
+		elif air_spooling > 0:
 			hud.say("Rozruch silnika — śmigłowiec wystartuje za chwilę do zawisu")
 		elif air_moved > 0:
 			hud.say("Lot do wyznaczonego punktu · zawis")
@@ -989,7 +1017,7 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 	if site.is_empty():
 		hud.say("Tu nie ma pozycji: wskaż miejsce bliżej osady, skrzyżowania lub wzgórza")
 		return
-	var fastest := Input.is_physical_key_pressed(KEY_F)
+	var fastest := force_fastest or Input.is_physical_key_pressed(KEY_F)
 	var bldg: Dictionary = cover.building_at(Vector2(ground.x, ground.z)) if cover != null else {}
 	var bldg_id := "b:" + str(bldg.get("building_idx", -1)) if not bldg.is_empty() else ""
 	var planned := _plan_slots(site, Vector2(ground.x, ground.z), facing, ground_ids)
@@ -1117,7 +1145,8 @@ func _ability_slots() -> Array:
 	var any_ground := not ground.is_empty()
 	var soldiers: Array = ids.filter(func(id): return units[id].data.kind in ["infantry", "team"])
 	for setting: String in ["fire", "stance", "move"]:
-		squares.append(_setting_square(setting, first, setting != "stance" and any_ground or setting == "stance" and not soldiers.is_empty()))
+		var enabled_setting := true if setting == "fire" else (not soldiers.is_empty() if setting == "stance" else any_ground)
+		squares.append(_setting_square(setting, first, enabled_setting))
 	squares.append(_setting_square("fire_move", first, any_ground))
 	var smokers := _smokers()
 	var smoke_caption := "Dym"
@@ -1134,8 +1163,8 @@ func _ability_slots() -> Array:
 	squares.append({"code": "barrage", "caption": "Zasłona\nartylerii (%d)" % _smoke_available(), "key": "⇧C",
 		"enabled": not callers.is_empty() and _smoke_available() > 0, "active": tool == "barrage",
 		"tip": "Dym artylerii spoza mapy: wzywa dowództwo albo obserwator"})
-	var can_retreat := ids.any(func(id): return units[id].data.phase in ["moving", "stationary"] and units[id].data.get("site") != session.side + ":HOME")
-	squares.append({"code": "retreat", "caption": "Odwrót", "key": "R", "enabled": can_retreat, "tip": "Najszybciej do bazy, także ze środka drogi"})
+	var can_retreat := ids.any(func(id): return units[id].data.phase in ["moving", "stationary", "flying"] and not (units[id].data.phase == "stationary" and units[id].data.get("site") == session.side + ":HOME"))
+	squares.append({"code": "retreat", "caption": "Odwrót", "key": "R", "enabled": can_retreat, "tip": "Najszybciej do bazy, także z drogi lub z powietrza"})
 	context_orders = hud._actions(view.observe, first).filter(func(o): return o.type != "retreat").slice(0, 2)
 	for i in context_orders.size():
 		var order: Dictionary = context_orders[i]
@@ -1158,7 +1187,17 @@ func _on_ability(code: String) -> void:
 		if index < context_orders.size():
 			var order: Dictionary = context_orders[index].duplicate()
 			order.erase("caption")
-			_on_hud_order(order)
+			var otype := String(order.get("type", ""))
+			if otype in ["air_takeoff", "air_land"]:
+				for id: String in _own_selected():
+					if units[id].data.get("kind") == "air":
+						var want_phase := "stationary" if otype == "air_takeoff" else "flying"
+						if units[id].data.phase == want_phase:
+							_on_hud_order({"type": otype, "unitId": id})
+			elif otype == "leave":
+				_unload()
+			else:
+				_on_hud_order(order)
 
 
 ## The unit settings (I5), each a square in the grid and a key that turns it to the next value for the selection:
@@ -1199,7 +1238,13 @@ func _setting_square(setting: String, first: Dictionary, enabled: bool) -> Dicti
 ## The selection's setting goes to its next value (from the first unit's), for every unit it applies to.
 func _cycle_setting(setting: String) -> void:
 	var spec: Dictionary = SETTINGS[setting]
-	var ids: Array = _own_selected().filter(func(id): return units[id].data.kind != "air" and (setting != "stance" or units[id].data.kind in ["infantry", "team"]))
+	var ids: Array = _own_selected().filter(func(id):
+		if setting == "fire":
+			return true
+		if setting == "stance":
+			return units[id].data.kind in ["infantry", "team"]
+		return units[id].data.kind != "air"
+	)
 	if ids.is_empty():
 		return
 	var values: Array = spec.values
@@ -1207,6 +1252,21 @@ func _cycle_setting(setting: String) -> void:
 	for id: String in ids:
 		_order({"type": spec.order, "unitId": id, "mode": next}, true)
 	hud.say("%s: %s — %s" % [spec.title, spec.names[next], spec.tips[next]])
+
+
+func _stop_selected() -> void:
+	var ids := _own_selected()
+	if ids.is_empty():
+		return
+	for id: String in ids:
+		queues.erase(id)
+		pending_air_orders.erase(id)
+		landing_markers.erase(id)
+		if pending_boarding.has(id):
+			pending_boarding.erase(id)
+			units[id].view.cancel_boarding()
+		_order({"type": "stop", "unitId": id}, true)
+	hud.say("STOP — zatrzymano zaznaczone jednostki (%d)" % ids.size())
 
 
 ## G: fire discipline free -> return -> hold -> free (the selftest and the key).
@@ -1412,7 +1472,7 @@ func _key(event: InputEventKey) -> void:
 		return
 	match code:
 		KEY_SPACE:
-			_set_speed(0 if speed_index != 0 else 2)
+			_set_speed(0 if speed_index != 0 else 1)
 		KEY_ESCAPE:
 			if not tool.is_empty():
 				tool = ""
@@ -1426,6 +1486,12 @@ func _key(event: InputEventKey) -> void:
 		_group(code - KEY_0, event.ctrl_pressed)
 		return
 	match code:
+		KEY_T, KEY_BACKSPACE:
+			_stop_selected()
+		KEY_F:
+			if not _own_selected().is_empty():
+				tool = "fast_move"
+				hud.say("Szybki marsz drogami (LPM wskaż cel · Esc anuluje)")
 		KEY_R:
 			_retreat()
 		KEY_G:
@@ -1459,10 +1525,14 @@ func _left_button(event: InputEventMouseButton) -> void:
 		if event.pressed:
 			var ground := _ground_under(event.position)
 			if ground != Vector3.INF:
-				if tool == "smoke":
-					_unit_smoke_at(ground)
-				else:
-					_barrage_at(ground)
+				match tool:
+					"smoke":
+						_unit_smoke_at(ground)
+					"barrage":
+						_barrage_at(ground)
+					"fast_move":
+						tool = ""
+						_command_move(ground, Vector2.ZERO, event.shift_pressed, true)
 		get_viewport().set_input_as_handled()
 		return
 	if event.pressed and event.double_click:

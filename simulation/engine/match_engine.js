@@ -569,14 +569,57 @@ class MatchEngine {
       return this.#recordOrder(side, res);
     }
 
+    if (o.type === 'stop') {
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const tr = this.#tUnit(u.id);
+      const ph = this.phys.get(u.id);
+      ph.walkTo = null;
+      ph.garrisonTarget = null;
+      ph.focusTarget = null;
+      ph.reversing = false;
+      if (u.kind === 'air') {
+        if (tr.phase === 'flying') {
+          ph.airDest = null;
+          ph.flightTarget = null;
+          ph.flightRemainS = 0;
+          ph.airLandAfter = false;
+          ph.airHover = true;
+        }
+        return this.#recordOrder(side, { ok: true, stopped: true });
+      }
+      if (tr.phase === 'moving') {
+        ph.huntHalted = true;
+      }
+      return this.#recordOrder(side, { ok: true, stopped: true });
+    }
+
     if (o.type === 'retreat') {
-      // Retreat: back to the home site by the fastest way, at once, also from the middle of a road.
-      // A unit on the move does not fire (only stationary units do), so a retreating unit breaks contact.
+      // Retreat: back to the home site by the fastest way, at once, also from the middle of a road or mid-air.
       const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
       const home = this.map.spawns[side].homeSite;
-      if (this.#tUnit(u.id).site === home && this.#tUnit(u.id).phase === 'stationary') {
+      const tr = this.#tUnit(u.id);
+      if (tr.site === home && tr.phase === 'stationary') {
         return this.#recordOrder(side, { ok: false, reason: 'ALREADY_HOME' });
+      }
+      if (u.kind === 'air') {
+        const homeSite = this.sitesById.get(home);
+        const ph = this.phys.get(u.id);
+        if (tr.phase === 'stationary') {
+          const res = this.ledger.transportEvent(side, u.id, tr.revision, 'depart', {
+            confirmed: true, unitId: u.id, revision: tr.revision, event: 'depart', target: home
+          });
+          if (!res.ok) return this.#recordOrder(side, res);
+        } else if (tr.phase !== 'flying') {
+          return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
+        }
+        ph.flightTarget = null;
+        ph.flightRemainS = 0;
+        ph.airDest = { x: homeSite.x, y: homeSite.y };
+        ph.airHover = false;
+        ph.airLandAfter = true;
+        return this.#recordOrder(side, { ok: true, retreating: true });
       }
       return this.#executeOrder(side, { type: 'move', unitId: u.id, targetSite: home, route: 'fastest', redirect: true });
     }
