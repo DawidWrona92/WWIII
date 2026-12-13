@@ -307,6 +307,7 @@ func _argument(args: PackedStringArray, key: String, default: String) -> String:
 var _abilities_timer := 0.0
 var _hover_rev := 0
 var pending_air_orders: Dictionary = {}
+var pending_boarding: Dictionary = {}
 
 
 func _process(delta: float) -> void:
@@ -320,6 +321,7 @@ func _process(delta: float) -> void:
 			_advance(1)
 	var blend := clampf(since_step / STEP_S, 0.0, 1.0) if speed > 0.0 else 1.0
 	_place_units(blend)
+	_tick_boarding(delta)
 	_tick_helicopters()
 	_update_captions()
 	if session.kind == "single":
@@ -332,6 +334,25 @@ func _process(delta: float) -> void:
 	if _abilities_timer <= 0.0:
 		_abilities_timer = 0.1
 		hud.show_abilities(_ability_slots())
+
+
+func _tick_boarding(delta: float) -> void:
+	for id: String in pending_boarding.keys():
+		var carrier_id: String = pending_boarding[id]
+		if not units.has(id) or not units.has(carrier_id):
+			if units.has(id):
+				units[id].view.cancel_boarding()
+			pending_boarding.erase(id)
+			continue
+		var carrier: Dictionary = units[carrier_id].data
+		if carrier.phase != "stationary":
+			units[id].view.cancel_boarding()
+			pending_boarding.erase(id)
+			continue
+		var door: Vector3 = units[carrier_id].view.door_world_pos()
+		if units[id].view.pose_boarding(door, delta):
+			pending_boarding.erase(id)
+			_order({"type": "board", "carrierId": carrier_id, "passengerId": id})
 
 
 func _tick_helicopters() -> void:
@@ -763,6 +784,8 @@ func _place_units(blend: float) -> void:
 	var ids: Array = units.keys()
 	ids.sort()
 	for id: String in ids:
+		if pending_boarding.has(id):
+			continue
 		var entry: Dictionary = units[id]
 		var unit_view: Node3D = entry.view
 		var from: Dictionary = entry.prev
@@ -955,6 +978,9 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool) -> void:
 			moved += 1
 			continue
 		queues.erase(id)
+		if pending_boarding.has(id):
+			pending_boarding.erase(id)
+			units[id].view.cancel_boarding()
 		if unit.phase == "stationary" and unit.get("site") == site:
 			# Already there: a new place at the site (another cover, another facing); the unit walks over.
 			if leg.has("slot"):
@@ -985,6 +1011,9 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 		if not units.has(leg.carrier):
 			hud.say("Transport już niedostępny")
 			return false
+		if units[id].view.squad != null:
+			pending_boarding[id] = leg.carrier
+			return true
 		return _order({"type": "board", "carrierId": leg.carrier, "passengerId": id}).get("ok", false)
 	var order := {"type": "move", "unitId": id, "targetSite": leg.site}
 	if leg.has("slot"):
@@ -2226,6 +2255,10 @@ func _selftest() -> void:
 	_select([b])
 	var carrier: Dictionary = units[truck[0].id].data
 	_command_board(carrier)
+	for _step in 60:
+		if pending_boarding.is_empty():
+			break
+		_tick_boarding(0.5)
 	_advance(1)
 	var aboard: bool = not units.has(b) or units[b].data.phase == "aboard"
 	var passengers: Array = view.observe.ownUnits.filter(func(u): return u.id == carrier.id)[0].get("passengers", [])

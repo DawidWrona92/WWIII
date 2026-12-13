@@ -468,6 +468,74 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 		initialized = true
 
 
+var board_cooldown := 0.0
+const BOARD_STEP_S := 0.28
+
+
+## World-space boarding door: side cabin door for helicopters, rear ramp/tailgate for ground transports.
+func door_world_pos() -> Vector3:
+	var p: Vector3
+	if kind == "air":
+		p = global_position + global_basis.x * 1.9 + global_basis.z * 0.4
+	else:
+		p = global_position - global_basis.z * (maxf(footprint.y * 0.5, 1.8) + 0.8)
+	p.y = terrain.height_at(p.x, p.z)
+	return p
+
+
+func cancel_boarding() -> void:
+	board_cooldown = 0.0
+	if squad == null:
+		return
+	for i in squad.member_nodes.size():
+		if squad.alive_mask[i]:
+			squad.member_nodes[i].visible = true
+
+
+## Moves each living soldier toward `door_pos` and boards them sequentially; returns true once all are aboard.
+func pose_boarding(door_pos: Vector3, dt: float) -> bool:
+	if squad == null:
+		return true
+	halted = false
+	var step_dt := maxf(dt * maxf(game_speed, 0.0), 0.0)
+	board_cooldown = maxf(0.0, board_cooldown - step_dt)
+	var remaining := 0
+	var boarded_this_tick := false
+	for i in squad.member_nodes.size():
+		if not squad.alive_mask[i]:
+			continue
+		var member: Node3D = squad.member_nodes[i]
+		if not member.visible:
+			continue
+		remaining += 1
+		var now_at := member.global_position
+		var diff := Vector2(door_pos.x - now_at.x, door_pos.z - now_at.z)
+		var dist := diff.length()
+		if dist <= 1.25:
+			if not boarded_this_tick and board_cooldown <= 0.0:
+				member.visible = false
+				member_moving.erase(i)
+				remaining -= 1
+				boarded_this_tick = true
+				board_cooldown = BOARD_STEP_S
+			continue
+		if step_dt > 0.0:
+			var move_clip := "run" if dist > 2.2 else "walk"
+			var spd := REPOS_RUN_MPS if move_clip == "run" else REPOS_WALK_MPS
+			var step := minf(dist, spd * step_dt)
+			var next_xz := Vector2(now_at.x, now_at.z) + diff.normalized() * step
+			member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
+			var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
+			var want_b := Basis.looking_at(move_dir, Vector3.UP, true)
+			member.global_basis = member.global_basis.orthonormalized().slerp(want_b, clampf(step_dt * 10.0, 0.0, 1.0))
+			if member_moving.get(i, "") != move_clip:
+				member_moving[i] = move_clip
+				member_pose[i] = "stand"
+				member_busy.erase(i)
+				squad._play(i, move_clip, true)
+	return remaining == 0
+
+
 func _sync_squad_anim_speed() -> void:
 	if squad == null:
 		return
