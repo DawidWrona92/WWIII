@@ -111,33 +111,58 @@ void fragment() {
 		float pixel_span = max(length(dFdx(xz)), length(dFdy(xz)));
 		float distinct = 1.0 - smoothstep(0.12, 1.4, pixel_span);
 		vec2 diagonal = vec2(xz.x * 0.79 - xz.y * 0.61, xz.x * 0.61 + xz.y * 0.79);
-		vec3 turf = mix(texture(meadow, grass_uv).rgb, texture(meadow, diagonal / 9.7 + 0.37).rgb, detail * 0.73);
 		vec3 distant_turf = mix(vec3(0.094, 0.134, 0.052), vec3(0.169, 0.185, 0.076), detail);
-		vec3 grass_col = mix(distant_turf, turf * vec3(0.49, 0.64, 0.53), distinct * 0.68);
-		vec3 forest_col = mix(vec3(0.036, 0.054, 0.030),
-			texture(forest, xz / 3.15).rgb * vec3(0.38, 0.44, 0.28), distinct);
-		vec3 soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
-		vec3 ground = mix(grass_col, forest_col, mask.a * 0.90);
-		ground = mix(ground, soil_col, dry * 0.24);
-		float meadow_mask = smoothstep(0.04, 0.18, mask.b) * (1.0 - smoothstep(0.16, 0.32, slope));
-		float mowing = 0.016 * cos(diagonal.x * 2.15 + 0.48 * sin(diagonal.y * 0.17)) * distinct;
-		vec3 cultivated = mix(vec3(0.095, 0.128, 0.050), vec3(0.172, 0.176, 0.078), mask.b * 1.65);
-		ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.62);
-		vec3 rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
-		ground = mix(ground, rock_col, stone);
-		float repair = texture(paving_repairs, xz / extent).r;
-		vec3 bitumen = texture(asphalt, road_uv).rgb;
-		float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
-		vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail) * (1.0 - repair * 0.41);
-		vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
-		float track = smoothstep(0.75, 0.85, mask.g);
-		vec3 wheel_track = texture(earth, xz / 2.40).rgb * vec3(0.58, 0.57, 0.50);
-		wheel_track *= mix(0.69, 1.14, variation(xz / 3.8));
-		ground = mix(ground, mix(dirt_col, wheel_track, track), mask.g);
-		ground = mix(ground, road_col, mask.r);
+		vec3 grass_col = distant_turf;
+		if (distinct > 0.01) {
+			vec3 turf = mix(texture(meadow, grass_uv).rgb, texture(meadow, diagonal / 9.7 + 0.37).rgb, detail * 0.73);
+			grass_col = mix(distant_turf, turf * vec3(0.49, 0.64, 0.53), distinct * 0.68);
+		}
+		vec3 ground = grass_col;
+		if (mask.a > 0.005) {
+			vec3 forest_col = vec3(0.036, 0.054, 0.030);
+			if (distinct > 0.01) {
+				forest_col = mix(forest_col, texture(forest, xz / 3.15).rgb * vec3(0.38, 0.44, 0.28), distinct);
+			}
+			ground = mix(ground, forest_col, mask.a * 0.90);
+		}
 		float wet = texture(hydrology, xz / extent).r * (1.0 - smoothstep(0.0, 34.0, exterior));
 		float mud = wet * smoothstep(0.22, 0.92, wet) * (1.0 - mask.r);
-		ground = mix(ground, soil_col * vec3(0.57, 0.60, 0.49), mud * 0.75);
+		vec3 soil_col = vec3(0.26, 0.24, 0.20);
+		if (dry > 0.005 || mud > 0.005) {
+			soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
+			ground = mix(ground, soil_col, dry * 0.24);
+		}
+		float meadow_mask = smoothstep(0.04, 0.18, mask.b) * (1.0 - smoothstep(0.16, 0.32, slope));
+		if (meadow_mask > 0.005) {
+			float mowing = 0.016 * cos(diagonal.x * 2.15 + 0.48 * sin(diagonal.y * 0.17)) * distinct;
+			vec3 cultivated = mix(vec3(0.095, 0.128, 0.050), vec3(0.172, 0.176, 0.078), mask.b * 1.65);
+			ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.62);
+		}
+		vec3 rock_col = vec3(0.45, 0.43, 0.39);
+		if (stone > 0.005 || exterior > 0.0) {
+			rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
+			ground = mix(ground, rock_col, stone);
+		}
+		if (mask.g > 0.005) {
+			vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
+			float track = smoothstep(0.75, 0.85, mask.g);
+			if (track > 0.005) {
+				vec3 wheel_track = texture(earth, xz / 2.40).rgb * vec3(0.58, 0.57, 0.50);
+				wheel_track *= mix(0.69, 1.14, variation(xz / 3.8));
+				dirt_col = mix(dirt_col, wheel_track, track);
+			}
+			ground = mix(ground, dirt_col, mask.g);
+		}
+		if (mask.r > 0.005) {
+			float repair = texture(paving_repairs, xz / extent).r;
+			vec3 bitumen = texture(asphalt, road_uv).rgb;
+			float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
+			vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail) * (1.0 - repair * 0.41);
+			ground = mix(ground, road_col, mask.r);
+		}
+		if (mud > 0.005) {
+			ground = mix(ground, soil_col * vec3(0.57, 0.60, 0.49), mud * 0.75);
+		}
 		ground *= mix(0.82, 1.15, variation(xz / 84.0)) * (1.0 - wet * 0.23);
 		if (exterior > 0.0) {
 			float scree = smoothstep(1250.0, 1790.0, ground_position.y) * smoothstep(0.02, 0.44, slope + 0.14);
@@ -149,13 +174,29 @@ void fragment() {
 				variation(xz / 4.0)), river_out * 0.94);
 		}
 		ALBEDO = ground;
-		float roughness = mix(texture(meadow_roughness, grass_uv).r, texture(asphalt_roughness, road_uv).r, mask.r);
-		ROUGHNESS = mix(max(roughness, 0.86 - mask.r * 0.17), 0.64, wet * 0.61);
+		float roughness = 0.86 - mask.r * 0.17;
+		if (distinct > 0.01) {
+			float r_sample = texture(meadow_roughness, grass_uv).r;
+			if (mask.r > 0.005) {
+				r_sample = mix(r_sample, texture(asphalt_roughness, road_uv).r, mask.r);
+			}
+			roughness = max(r_sample, roughness);
+		}
+		ROUGHNESS = mix(roughness, 0.64, wet * 0.61);
 		SPECULAR = mix(0.12 + mask.r * 0.07, 0.24, wet * 0.58);
-		vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
-		detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
-		detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);
-		NORMAL_MAP = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, mask.r);
-		NORMAL_MAP_DEPTH = 0.47 * distinct;
+		if (distinct > 0.01) {
+			vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
+			if (stone > 0.005) {
+				detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
+			}
+			if (mask.g > 0.005) {
+				detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);
+			}
+			if (mask.r > 0.005) {
+				detail_normal = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, mask.r);
+			}
+			NORMAL_MAP = detail_normal;
+			NORMAL_MAP_DEPTH = 0.47 * distinct;
+		}
 	}
 }

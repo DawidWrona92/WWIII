@@ -13,6 +13,9 @@ const NAME_RANGE_M := 650.0
 const FLIGHT_HEIGHT_M := 45.0
 const MIN_CLEARANCE_M := 28.0
 const HELI_SIDESTEP_MPS := 18.0
+const INFANTRY_SHADOW_RANGE_M := 150.0
+const VEHICLE_SHADOW_RANGE_M := 260.0
+const INFANTRY_ANIM_RANGE_M := 280.0
 const RUN_SPEED_MPS := 1.15
 const SHORT_WALK_M := 6.5
 const REPOS_WALK_MPS := 2.3
@@ -33,6 +36,9 @@ var gait := ""
 var game_speed := 1.0
 var initialized := false
 var air_y := INF
+var meshes: Array[MeshInstance3D] = []
+var shadows_on := true
+var anim_paused := false
 var member_moving: Dictionary = {}   # member -> "walk" | "run" while closing into a halted cover slot
 # I4: what the model is doing (vehicles and aircraft: one AnimationPlayer, one clip at a time).
 var player: AnimationPlayer
@@ -76,6 +82,9 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 	if model != null:
 		model.name = "Model"
 		add_child(model)
+		meshes.clear()
+		for m: Node in model.find_children("*", "MeshInstance3D", true, false):
+			meshes.append(m as MeshInstance3D)
 		if squad == null:
 			var box := _bounds(model)
 			footprint = Vector2(box.size.x, box.size.z)
@@ -142,6 +151,7 @@ func set_selected(on: bool) -> void:
 ## The symbol is for the tactical picture from afar: close to the camera it shrinks and fades so the models and the
 ## ground stay readable (as Wargame/WARNO and Supreme Commander swap models and icons with the zoom). A selected or
 ## hovered unit keeps a small, clear symbol. Far away it grows a little so it stays readable.
+## Also culls expensive shadow casting and distant infantry skeletal updates when far from the camera.
 func update_symbol(camera_distance: float, hovered: bool) -> void:
 	var near := smoothstep(SYMBOL_FADE_FROM_M, SYMBOL_FADE_TO_M, camera_distance)
 	var far := smoothstep(SYMBOL_FADE_TO_M, SYMBOL_GROW_TO_M, camera_distance)
@@ -155,6 +165,22 @@ func update_symbol(camera_distance: float, hovered: bool) -> void:
 	tint.a = alpha
 	icon.modulate = tint
 	icon.visible = alpha > 0.02
+	var shadow_limit := INFANTRY_SHADOW_RANGE_M if squad != null else VEHICLE_SHADOW_RANGE_M
+	var want_shadows := camera_distance <= shadow_limit
+	if want_shadows != shadows_on:
+		shadows_on = want_shadows
+		var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows_on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for m: MeshInstance3D in meshes:
+			if is_instance_valid(m):
+				m.cast_shadow = mode
+	if squad != null:
+		var want_paused := camera_distance > INFANTRY_ANIM_RANGE_M
+		if want_paused != anim_paused:
+			anim_paused = want_paused
+			var s := 0.0 if anim_paused else maxf(game_speed, 0.0)
+			for p: AnimationPlayer in squad.players:
+				if p != null:
+					p.speed_scale = s
 
 
 ## The name shows only for the unit under the cursor or a single selected unit, so columns do not stack text.
@@ -348,9 +374,10 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 func set_game_speed(speed: float) -> void:
 	game_speed = speed
 	if squad != null:
+		var s := 0.0 if anim_paused else maxf(speed, 0.0)
 		for p: AnimationPlayer in squad.players:
 			if p != null:
-				p.speed_scale = maxf(speed, 0.0)
+				p.speed_scale = s
 	elif player != null:
 		player.speed_scale = maxf(speed, 0.0)
 

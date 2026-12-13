@@ -16,12 +16,10 @@ const PRESETS := [
 ]
 ## Shadow levels: off, low, medium, high (atlas size, reach in metres, cascades).
 const SHADOW_LEVELS := [
-	# "Off" keeps the shadow pass on a 1 m reach: in GL Compatibility a sun with shadows disabled lights the scene
-	# about a quarter darker, so switching them off would change the picture, not only the cost.
-	{"enabled": true, "size": 512, "distance": 1.0, "splits": DirectionalLight3D.SHADOW_ORTHOGONAL},
-	{"enabled": true, "size": 2048, "distance": 260.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS},
-	{"enabled": true, "size": 4096, "distance": 480.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS},
-	{"enabled": true, "size": 8192, "distance": 700.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS},
+	{"enabled": false, "size": 512, "distance": 1.0, "splits": DirectionalLight3D.SHADOW_ORTHOGONAL, "ssao": false},
+	{"enabled": true, "size": 2048, "distance": 220.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "ssao": true},
+	{"enabled": true, "size": 4096, "distance": 320.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "ssao": true},
+	{"enabled": true, "size": 4096, "distance": 460.0, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "ssao": true},
 ]
 const SHADOW_NAMES := ["Wyłączone", "Średnie", "Wysokie", "Ultra"]
 const MSAA_NAMES := ["Wyłączone", "2×", "4×"]
@@ -90,7 +88,7 @@ func apply() -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is DirectionalLight3D or node is GeometryInstance3D:
+	if node is DirectionalLight3D or node is GeometryInstance3D or node is WorldEnvironment:
 		_tune.call_deferred(node)
 
 
@@ -112,6 +110,13 @@ func _tune(node: Node) -> void:
 		light.shadow_enabled = base[0] and level.enabled
 		light.directional_shadow_max_distance = minf(base[1], level.distance) if base[1] > 0.0 else level.distance
 		light.directional_shadow_mode = level.splits
+	elif node is WorldEnvironment:
+		var env := (node as WorldEnvironment).environment
+		if env != null:
+			if not node.has_meta("gfx_ssao"):
+				node.set_meta("gfx_ssao", env.ssao_enabled)
+			var base_ssao: bool = node.get_meta("gfx_ssao")
+			env.ssao_enabled = base_ssao and bool(SHADOW_LEVELS[values.shadows].ssao)
 	elif node is GeometryInstance3D:
 		var geometry := node as GeometryInstance3D
 		if geometry.visibility_range_end <= 0.0 and not geometry.has_meta("gfx_range"):

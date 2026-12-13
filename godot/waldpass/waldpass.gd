@@ -15,8 +15,8 @@ const INSPECTION := preload("res://godot/waldpass/inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
-const TREE_LOD_M := 106.0
-const VEHICLE_LOD_M := 156.0
+const TREE_LOD_M := 130.0
+const VEHICLE_LOD_M := 165.0
 const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
@@ -135,17 +135,32 @@ func _build_lighting(neutral: bool) -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("#405e79")
-	sky_material.sky_horizon_color = Color("#bac8ca")
-	sky_material.ground_horizon_color = Color("#bac8ca")
-	sky_material.ground_bottom_color = Color("#626966")
+	sky_material.sky_top_color = Color("#3a5d82")
+	sky_material.sky_horizon_color = Color("#bcccd4")
+	sky_material.ground_horizon_color = Color("#aeb9b5")
+	sky_material.ground_bottom_color = Color("#545c56")
+	sky_material.sun_angle_max = 18.0
 	sky.sky_material = sky_material
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#cedce8")
-	env.ambient_light_energy = 0.42
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.78
+	env.ambient_light_color = Color("#c8daea")
+	env.ambient_light_energy = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.05
+	env.ssao_enabled = not neutral
+	env.ssao_radius = 1.6
+	env.ssao_intensity = 1.35
+	env.ssao_power = 1.5
+	env.ssao_horizon = 0.06
+	env.glow_enabled = not neutral
+	env.glow_intensity = 0.25
+	env.glow_bloom = 0.08
+	env.glow_hdr_threshold = 1.15
+	env.adjustment_enabled = not neutral
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.08
 	env.fog_enabled = not neutral
 	env.fog_light_color = Color("#bbc9cf")
 	env.fog_density = 0.00014
@@ -156,10 +171,12 @@ func _build_lighting(neutral: bool) -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, -126, 0)
-	sun.light_color = Color("#f8eddf")
-	sun.light_energy = 0.98
+	sun.light_color = Color("#fff2e2")
+	sun.light_energy = 1.35
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 480.0
+	sun.shadow_blur = 1.5
+	sun.directional_shadow_max_distance = 320.0
+	sun.directional_shadow_fade_start = 0.85
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	add_child(sun)
 
@@ -572,8 +589,10 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 			batch.extra_cull_margin = 24.0
 		batch.visibility_range_begin = begin
 		batch.visibility_range_end = end
-		batch.visibility_range_begin_margin = 18.0 if begin > 0 else 0.0
-		batch.visibility_range_end_margin = 18.0 if end > 0 else 0.0
+		batch.visibility_range_begin_margin = 24.0 if begin > 0 else 0.0
+		batch.visibility_range_end_margin = 24.0 if end > 0 else 0.0
+		if begin > 0 or end > 0:
+			batch.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if begin > 0:
 			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(batch)

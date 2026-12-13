@@ -304,6 +304,10 @@ func _argument(args: PackedStringArray, key: String, default: String) -> String:
 
 # --- simulation ------------------------------------------------------------------------------------------------------
 
+var _abilities_timer := 0.0
+var _hover_rev := 0
+
+
 func _process(delta: float) -> void:
 	if map == null or map.terrain == null or contract.is_empty():
 		return
@@ -322,7 +326,10 @@ func _process(delta: float) -> void:
 	_update_sight(delta)
 	_update_zones(delta)
 	_draw_lines(delta)
-	hud.show_abilities(_ability_slots())
+	_abilities_timer -= delta
+	if _abilities_timer <= 0.0:
+		_abilities_timer = 0.1
+		hud.show_abilities(_ability_slots())
 
 
 func _advance(count: int) -> void:
@@ -341,6 +348,8 @@ func _advance(count: int) -> void:
 
 func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := true) -> void:
 	view = next
+	_hover_rev += 1
+	_abilities_timer = 0.0
 	finished = view.finished
 	var fallen: Dictionary = view.get("fallen", {})
 	_apply_hits(hits)
@@ -1478,15 +1487,34 @@ func _build_ghost() -> void:
 ## With own units selected, the cursor shows where they will stand: for a squad the soldiers' points behind the cover
 ## nearest the cursor (green full cover, yellow partial, white open ground), for a vehicle its place; during a PPM drag
 ## the same, turned to face the drag.
+var _last_hover_key := ""
+
+
 func _update_hover() -> void:
-	hover = {}
-	ghost.visible = false
 	if session.kind != "single" or selected.is_empty() and tool.is_empty():
+		hover = {}
+		ghost.visible = false
+		_last_hover_key = ""
 		hud.set_hint("")
 		return
 	var screen := _mouse()
 	if hud.over_interface(screen):
+		hover = {}
+		ghost.visible = false
+		_last_hover_key = ""
 		return
+	var shift := Input.is_physical_key_pressed(KEY_SHIFT)
+	var cam_pos: Vector3 = map.camera.global_position if map != null and map.camera != null else Vector3.ZERO
+	var key := "%d,%d|%d,%d,%d|%s|%s|%d|%d" % [
+		int(screen.x * 0.5), int(screen.y * 0.5),
+		int(cam_pos.x), int(cam_pos.y), int(cam_pos.z),
+		tool, str(dragging_front), 1 if shift else 0, selected.hash() ^ _hover_rev
+	]
+	if key == _last_hover_key:
+		return
+	_last_hover_key = key
+	hover = {}
+	ghost.visible = false
 	if tool == "smoke":
 		hud.set_hint("Dym (LPM wskaż kierunek lub cel): %s · Esc anuluje" % _smoke_kit_text())
 		return
@@ -1550,36 +1578,60 @@ func _cover_name(kind: String) -> String:
 		"trough": "koryto", "feed_rack": "paśnik"}.get(kind, kind)
 
 
+var ghost_pool: Array[MeshInstance3D] = []
+var ghost_mesh: CylinderMesh
+var ghost_materials: Dictionary = {}
+
+
+func _ghost_material(cover_class: String) -> StandardMaterial3D:
+	if not ghost_materials.has(cover_class):
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = GHOST_COLOR.get(cover_class, GHOST_COLOR.none)
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.no_depth_test = true
+		ghost_materials[cover_class] = material
+	return ghost_materials[cover_class]
+
+
 func _show_ghost(planned: Dictionary) -> void:
-	for child in ghost.get_children():
-		child.queue_free()
+	if ghost_mesh == null:
+		ghost_mesh = CylinderMesh.new()
+		ghost_mesh.top_radius = 1.0
+		ghost_mesh.bottom_radius = 1.0
+		ghost_mesh.height = 0.08
+	var used := 0
 	for id: String in planned:
 		var slot: Dictionary = planned[id]
 		if units[id].view.squad != null:
 			var formation: Dictionary = cover.formation(slot.object, session.side, units[id].view.squad.member_nodes.size(), slot.facing)
+			var cls: String = String(slot.object.get("class", "none"))
 			for point: Vector3 in formation.points:
-				ghost.add_child(_marker(point, 0.45, GHOST_COLOR[slot.object.class]))
+				_place_marker(used, point, 0.45, cls)
+				used += 1
 		else:
 			var p: Vector2 = slot.point
-			ghost.add_child(_marker(_ground(p.x, p.y, 0.0), 2.2, GHOST_COLOR.none))
-	ghost.visible = true
+			_place_marker(used, _ground(p.x, p.y, 0.0), 2.2, "none")
+			used += 1
+	for i in range(used, ghost_pool.size()):
+		ghost_pool[i].visible = false
+	ghost.visible = used > 0
 
 
-func _marker(point: Vector3, radius: float, color: Color) -> MeshInstance3D:
-	var marker := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = radius
-	disc.bottom_radius = radius
-	disc.height = 0.08
-	marker.mesh = disc
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.no_depth_test = true
-	marker.material_override = material
+func _place_marker(index: int, point: Vector3, radius: float, cover_class: String) -> void:
+	var marker: MeshInstance3D
+	if index < ghost_pool.size():
+		marker = ghost_pool[index]
+	else:
+		marker = MeshInstance3D.new()
+		marker.mesh = ghost_mesh
+		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ghost.add_child(marker)
+		ghost_pool.append(marker)
+	marker.material_override = _ghost_material(cover_class)
+	marker.scale = Vector3(radius, 1.0, radius)
 	marker.position = point + Vector3.UP * 0.1
-	return marker
+	marker.visible = true
 
 
 ## V held: does the first selected unit see the point under the cursor (the simulation's own line-of-sight rule)?
