@@ -376,9 +376,6 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 			entry.speed = Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) / STEP_S
 			entry.prev = entry.next
 			entry.next = sample
-		elif entry.next.kind == "site" and sample.kind == "site":
-			entry.prev = sample
-			entry.next = sample
 		if unit.get("phase") != "moving":
 			entry.fastest = false
 		entry.data = unit
@@ -777,8 +774,13 @@ func _blend_pose(from: Dictionary, to: Dictionary, t: float, route: Array) -> Di
 			var new_start := 0.0 if to.from == junction else 1.0
 			return _on_edge(to.from, to.to, lerpf(new_start, to.fraction, (t - 0.5) * 2.0), 1.0 if new_start < 0.5 else -1.0)
 		if from.kind == "site":
-			var start := 0.0 if from.site == to.from else 1.0
-			return _on_edge(to.from, to.to, lerpf(start, to.fraction, t), 1.0 if start < 0.5 else -1.0)
+			var end_pose := _on_edge(to.from, to.to, to.fraction, sign)
+			var end_p: Vector3 = end_pose.point
+			var start_p := _sample_point(from)
+			var mid_p := start_p.lerp(end_p, t)
+			mid_p.y = map.terrain.height_at(mid_p.x, mid_p.z)
+			var dir_v := end_p - start_p
+			return {"point": mid_p, "direction": dir_v.normalized() if dir_v.length() > 0.1 else end_pose.direction}
 		return _on_edge(to.from, to.to, to.fraction, sign)
 	if to.kind == "site" and from.kind == "edge":
 		var end := 1.0 if from.to == to.site else 0.0

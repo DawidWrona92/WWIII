@@ -260,6 +260,11 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	var engaged := sim_second < engaged_until and aim != Vector3.INF
 	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
+	var prev_members: Array[Vector3] = []
+	if squad != null:
+		prev_members.resize(squad.member_nodes.size())
+		for i in squad.member_nodes.size():
+			prev_members[i] = squad.member_nodes[i].global_position
 	if flying:
 		if engaged:
 			var to_aim := Vector3(aim.x - point.x, 0.0, aim.z - point.z)
@@ -276,8 +281,8 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 				heading = flat.normalized()
 			else:
 				_turn_towards(flat, maxf(dt, 0.016) * 3.6)
-		if squad == null and initialized and dt > 0.0 and position.distance_to(point) < 60.0:
-			var next_p := position.lerp(point, clampf(dt * 12.0, 0.0, 1.0))
+		if initialized and dt > 0.0 and position.distance_to(point) < 80.0:
+			var next_p := position.lerp(point, clampf(dt * (8.0 if squad != null else 12.0), 0.0, 1.0))
 			next_p.y = terrain.height_at(next_p.x, next_p.z)
 			position = next_p
 		else:
@@ -293,7 +298,7 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 		anim_rate = clampf(speed_mps / 3.6, 1.0, 1.45) if next_gait == "run" else 1.0
 		_gait(next_gait)
 		_sync_squad_anim_speed()
-		_formation(formation_mode)
+		_formation(formation_mode, prev_members)
 		initialized = true
 	else:
 		if flying:
@@ -313,9 +318,18 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 	halted = true
 	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 	if squad != null:
+		var prev_members: Array[Vector3] = []
+		prev_members.resize(squad.member_nodes.size())
+		for i in squad.member_nodes.size():
+			prev_members[i] = squad.member_nodes[i].global_position
 		if facing.length() > 0.01:
 			heading = Vector3(facing.x, 0.0, facing.z).normalized()
-		position = point
+		if initialized and dt > 0.0 and position.distance_to(point) < 80.0:
+			var next_p := position.lerp(point, clampf(dt * 8.0, 0.0, 1.0))
+			next_p.y = terrain.height_at(next_p.x, next_p.z)
+			position = next_p
+		else:
+			position = point
 		last_point = Vector3.INF
 		if anim_rate != 1.0:
 			anim_rate = 1.0
@@ -328,22 +342,24 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				continue
 			var member: Node3D = squad.member_nodes[i]
 			var at: Vector3 = members[i] if i < members.size() else point
-			var now_at := member.global_position
+			var now_at: Vector3 = prev_members[i]
 			var diff := Vector2(at.x - now_at.x, at.z - now_at.z)
 			var dist := diff.length()
-			if not initialized or dist > 45.0:
+			if not initialized or dist > 60.0:
 				member.global_position = at
 				member_moving.erase(i)
 			elif dist > 0.18:
+				if dt <= 0.0:
+					member.global_position = now_at
+					continue
 				var move_clip := "run" if dist > SHORT_WALK_M else "walk"
 				var step_speed := REPOS_RUN_MPS if move_clip == "run" else REPOS_WALK_MPS
-				if dt > 0.0:
-					var step := minf(dist, step_speed * dt)
-					var next_xz := Vector2(now_at.x, now_at.z) + diff.normalized() * step
-					member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
+				var step := minf(dist, step_speed * dt)
+				var next_xz := Vector2(now_at.x, now_at.z) + diff.normalized() * step
+				member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
 				var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
 				var want_b := Basis.looking_at(move_dir, Vector3.UP, true)
-				member.global_basis = want_b if dt <= 0.0 else member.global_basis.orthonormalized().slerp(want_b, clampf(dt * 10.0, 0.0, 1.0))
+				member.global_basis = member.global_basis.orthonormalized().slerp(want_b, clampf(dt * 10.0, 0.0, 1.0))
 				if member_moving.get(i, "") != move_clip:
 					member_moving[i] = move_clip
 					member_pose[i] = "stand"
@@ -352,7 +368,9 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				continue
 			else:
 				member.global_position = at
-				if member_moving.has(i):
+				var player_i: AnimationPlayer = squad.players[i] if i < squad.players.size() else null
+				var stuck_loco := player_i != null and player_i.current_animation in ["walk", "run"]
+				if member_moving.has(i) or stuck_loco:
 					member_moving.erase(i)
 					member_pose[i] = "stand"
 					squad._play(i, "idle", true)
@@ -446,9 +464,10 @@ func _gait(next: String) -> void:
 ## - "column"  (fast march): staggered column along the road axis
 ## - "wedge"   (normal march / hunt): tactical V-shaped wedge
 ## - "scatter" (combat / enemy nearby): wide irregular skirmish dispersion
-func _formation(mode: String) -> void:
+func _formation(mode: String, prev_members: Array[Vector3] = []) -> void:
 	var across := heading.cross(Vector3.UP)
-	var ease := clampf(get_process_delta_time() * 3.0 * maxf(game_speed, 1.0), 0.0, 1.0)
+	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
+	var ease := clampf(dt * 4.0, 0.0, 1.0)
 	var rank_i := 0
 	for i in squad.member_nodes.size():
 		if not squad.alive_mask[i]:
@@ -473,11 +492,21 @@ func _formation(mode: String) -> void:
 				place = global_position - heading * (rank * 2.8) + across * (side * rank * 2.4 + sway * 0.4)
 		rank_i += 1
 		place.y = terrain.height_at(place.x, place.z)
-		var now_at := member.global_position
-		var at := place if (not initialized or now_at.distance_to(place) > 45.0) else now_at.lerp(place, ease)
+		var now_at: Vector3 = prev_members[i] if i < prev_members.size() else member.global_position
+		var dist := Vector2(place.x - now_at.x, place.z - now_at.z).length()
+		var at: Vector3
+		if not initialized or dist > 65.0:
+			at = place
+		elif dt <= 0.0:
+			at = now_at
+		else:
+			at = now_at.lerp(place, ease)
 		at.y = terrain.height_at(at.x, at.z)
 		member.global_position = at
-		member.global_basis = Basis.looking_at(heading, Vector3.UP, true)
+		var move_vec := Vector3(at.x - now_at.x, 0.0, at.z - now_at.z)
+		var face_dir := move_vec.normalized() if move_vec.length() > 0.04 else heading
+		var want_b := Basis.looking_at(face_dir, Vector3.UP, true)
+		member.global_basis = want_b if (not initialized or dt <= 0.0) else member.global_basis.orthonormalized().slerp(want_b, clampf(dt * 9.0, 0.0, 1.0))
 
 
 ## Vehicles follow the slope: pitch from the ground ahead and behind, roll from the ground left and right.
