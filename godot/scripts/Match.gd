@@ -972,7 +972,7 @@ func _own_selected() -> Array:
 
 ## PPM (click or drag): helicopters fly to any map point and hover (spooling up first if landed);
 ## ground units go to the site nearest `ground` and take cover slots around that point.
-func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest := false) -> void:
+func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest := false, force_reverse := false, force_hunt := false) -> void:
 	var ids := _own_selected()
 	if ids.is_empty():
 		return
@@ -1018,6 +1018,7 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 		hud.say("Tu nie ma pozycji: wskaż miejsce bliżej osady, skrzyżowania lub wzgórza")
 		return
 	var fastest := force_fastest or Input.is_physical_key_pressed(KEY_F)
+	var reverse := force_reverse or Input.is_physical_key_pressed(KEY_Z)
 	var bldg: Dictionary = cover.building_at(Vector2(ground.x, ground.z)) if cover != null else {}
 	var bldg_id := "b:" + str(bldg.get("building_idx", -1)) if not bldg.is_empty() else ""
 	var planned := _plan_slots(site, Vector2(ground.x, ground.z), facing, ground_ids)
@@ -1026,7 +1027,7 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 	var garrisoning := 0
 	for id: String in ground_ids:
 		var unit: Dictionary = units[id].data
-		var leg := {"kind": "move", "site": site, "fastest": fastest}
+		var leg := {"kind": "move", "site": site, "fastest": fastest, "reverse": reverse, "hunt": force_hunt}
 		if not bldg_id.is_empty() and unit.kind in ["infantry", "team"]:
 			leg["garrison"] = bldg_id
 			leg.slot = {"site": site, "object": bldg, "facing": facing, "point": bldg.point}
@@ -1048,6 +1049,10 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 					"spot": {"x": leg.slot.point.x, "y": leg.slot.point.y}}
 				if leg.has("garrison"):
 					walk_ord["garrison"] = leg.garrison
+				if reverse:
+					walk_ord["reverse"] = true
+				if force_hunt:
+					walk_ord["hunt"] = true
 				var walked := _order(walk_ord, true)
 				if walked.get("ok", false):
 					slots[id] = leg.slot
@@ -1066,10 +1071,11 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 				break
 		hud.say("Szturm CQB na budynek! · " + where if enemy_inside else "Obsadzenie budynku (osłona 75%) · " + where)
 	elif moved > 0:
-		hud.say("%s: %s · %s%s" % ["Do kolejki" if queued else "Ruch", where, "najszybciej drogami" if fastest else "najkrótszą drogą",
+		var tag := "Jazda wstecz" if reverse else ("Atak w ruchu" if force_hunt else ("Do kolejki" if queued else "Ruch"))
+		hud.say("%s: %s · %s%s" % [tag, where, "najszybciej drogami" if fastest else "najkrótszą drogą",
 			" · front ustawiony" if facing.length() > 0.01 else ""])
 	elif shifted > 0:
-		hud.say("Nowa pozycja przy: " + where)
+		hud.say(("Jazda wstecz · " if reverse else ("Atak w ruchu · " if force_hunt else "Nowa pozycja przy: ")) + where)
 
 
 ## Sends one leg of a unit's orders; a unit on the road is redirected (it turns back or carries on, the simulation
@@ -1078,6 +1084,10 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 	if not units.has(id):
 		return false
 	var unit: Dictionary = units[id].data
+	if leg.kind == "unload":
+		for passenger: String in unit.get("passengers", []):
+			_order({"type": "leave", "carrierId": id, "passengerId": passenger}, true)
+		return true
 	if leg.kind == "board":
 		if not units.has(leg.carrier):
 			hud.say("Transport już niedostępny")
@@ -1092,6 +1102,10 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 		order.spot = {"x": leg.slot.point.x, "y": leg.slot.point.y}
 	if leg.has("garrison"):
 		order["garrison"] = leg.garrison
+	if leg.get("reverse", false):
+		order["reverse"] = true
+	if leg.get("hunt", false):
+		order["hunt"] = true
 	if leg.fastest:
 		order.route = "fastest"
 	if unit.phase == "moving":
@@ -1492,6 +1506,14 @@ func _key(event: InputEventKey) -> void:
 			if not _own_selected().is_empty():
 				tool = "fast_move"
 				hud.say("Szybki marsz drogami (LPM wskaż cel · Esc anuluje)")
+		KEY_Z:
+			if not _own_selected().is_empty():
+				tool = "reverse"
+				hud.say("Jazda wstecz dla pojazdów (LPM wskaż punkt · Esc anuluje)")
+		KEY_M:
+			if not _own_selected().is_empty():
+				tool = "attack_move"
+				hud.say("Atak w ruchu / polowanie (LPM wskaż cel · Esc anuluje)")
 		KEY_R:
 			_retreat()
 		KEY_G:
@@ -1503,7 +1525,12 @@ func _key(event: InputEventKey) -> void:
 		KEY_J:
 			_cycle_setting("fire_move")
 		KEY_U:
-			_unload()
+			var has_moving_carrier := _own_selected().any(func(id): return not units[id].data.get("passengers", []).is_empty() and units[id].data.phase != "stationary")
+			if event.shift_pressed or has_moving_carrier:
+				tool = "unload_at"
+				hud.say("Wysadź desant w punkcie (LPM wskaż miejsce · Esc anuluje)")
+			else:
+				_unload()
 		KEY_C:
 			if event.shift_pressed:
 				if _callers().is_empty():
@@ -1516,6 +1543,17 @@ func _key(event: InputEventKey) -> void:
 				hud.say("Zaznaczone jednostki nie mają dymu (granaty, wyrzutnie, pociski dymne)")
 			else:
 				tool = "smoke"
+
+
+func _command_unload_at(ground: Vector3) -> void:
+	var carriers := _own_selected().filter(func(id): return not units[id].data.get("passengers", []).is_empty())
+	if carriers.is_empty():
+		hud.say("Zaznacz transport z desantem")
+		return
+	_command_move(ground, Vector2.ZERO, false)
+	for id: String in carriers:
+		queues[id] = queues.get(id, []) + [{"kind": "unload"}]
+	hud.say("Transport wysadzi desant po dotarciu na miejsce")
 
 
 func _left_button(event: InputEventMouseButton) -> void:
@@ -1533,6 +1571,15 @@ func _left_button(event: InputEventMouseButton) -> void:
 					"fast_move":
 						tool = ""
 						_command_move(ground, Vector2.ZERO, event.shift_pressed, true)
+					"reverse":
+						tool = ""
+						_command_move(ground, Vector2.ZERO, event.shift_pressed, false, true)
+					"attack_move":
+						tool = ""
+						_command_move(ground, Vector2.ZERO, event.shift_pressed, false, false, true)
+					"unload_at":
+						tool = ""
+						_command_unload_at(ground)
 		get_viewport().set_input_as_handled()
 		return
 	if event.pressed and event.double_click:
@@ -1580,6 +1627,12 @@ func _right_button(event: InputEventMouseButton) -> void:
 		_command_move(start, facing, event.shift_pressed)
 		return
 	var target := _unit_under(event.position)
+	if not target.is_empty() and target.side != session.side:
+		var attackers := _own_selected()
+		for id: String in attackers:
+			_order({"type": "focus_fire", "unitId": id, "targetId": target.id}, true)
+		hud.say("Skupienie ognia na: " + labels.get(target.type, target.type))
+		return
 	if not target.is_empty() and target.side == session.side and _command_board(target):
 		return
 	_command_move(start, Vector2.ZERO, event.shift_pressed)
@@ -1772,6 +1825,18 @@ func _update_hover() -> void:
 	if tool == "barrage":
 		hud.set_hint("Zasłona artylerii: LPM wskaż miejsce · zostało %d · Esc anuluje" % _smoke_available())
 		return
+	if tool == "fast_move":
+		hud.set_hint("Szybki marsz drogami (F): LPM wskaż cel · Esc anuluje")
+		return
+	if tool == "reverse":
+		hud.set_hint("Jazda wstecz (Z): LPM wskaż punkt odwrotu tyłem · Esc anuluje")
+		return
+	if tool == "attack_move":
+		hud.set_hint("Atak w ruchu (M): LPM wskaż cel (zatrzyma się przy kontakcie) · Esc anuluje")
+		return
+	if tool == "unload_at":
+		hud.set_hint("Wysadź desant w punkcie (U): LPM wskaż miejsce lądowania/wyładunku · Esc anuluje")
+		return
 	var ids := _own_selected()
 	if ids.is_empty():
 		hud.set_hint("")
@@ -1785,6 +1850,9 @@ func _update_hover() -> void:
 		if end != Vector3.INF:
 			facing = Vector2(end.x - anchor.x, end.z - anchor.z)
 	var target := _unit_under(screen)
+	if not dragging_front and not target.is_empty() and target.side != session.side:
+		hud.set_hint("PPM: skup ogień na %s" % labels.get(target.type, target.type))
+		return
 	if not dragging_front and not target.is_empty() and target.side == session.side \
 			and int(target.get("profile", {}).get("passengerCap", 0)) > 0 and target.id not in ids:
 		hud.set_hint("PPM: wsiądź do %s" % labels.get(target.type, target.type))

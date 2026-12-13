@@ -422,7 +422,8 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 			if squad != null or not initialized:
 				heading = flat.normalized()
 			else:
-				_turn_towards(flat, maxf(dt, 0.016) * 3.6)
+				var face_vec := -flat if bool(unit.get("reversing", false)) else flat
+				_turn_towards(face_vec, maxf(dt, 0.016) * 3.6)
 		if initialized and dt > 0.0 and position.distance_to(point) < 80.0:
 			var next_p := position.lerp(point, clampf(dt * (8.0 if squad != null else 12.0), 0.0, 1.0))
 			next_p.y = terrain.height_at(next_p.x, next_p.z)

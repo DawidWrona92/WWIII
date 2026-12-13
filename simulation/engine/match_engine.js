@@ -165,6 +165,9 @@ class MatchEngine {
         airLandAfter: false,
         garrison: null,
         garrisonTarget: null,
+        focusTarget: null,
+        reversing: false,
+        oneShotHunt: false,
         cooldownUntil: 0,
         hullHp: prof.hullHp,
         maxHullHp: prof.hullHp
@@ -214,6 +217,11 @@ class MatchEngine {
     ph.y = at.y;
     ph.elevationM = this.vis ? Math.round(this.vis.groundM(at.x, at.y)) : site.elevationM;
     ph.spot = null;
+    ph.reversing = false;
+    if (ph.oneShotHunt) {
+      ph.moveMode = 'march';
+      ph.oneShotHunt = false;
+    }
     if (ph.garrisonTarget && (u.kind === 'infantry' || u.kind === 'team')) {
       ph.garrison = ph.garrisonTarget;
       ph.garrisonTarget = null;
@@ -366,6 +374,8 @@ class MatchEngine {
         airDest: ph.airDest ? { x: ph.airDest.x, y: ph.airDest.y } : null,
         airSpeedMps: u.kind === 'air' ? prof.speedMps : 0,
         garrison: ph.garrison || null,
+        focusTarget: ph.focusTarget || null,
+        reversing: Boolean(ph.reversing),
         profile: prof
       };
     };
@@ -462,6 +472,15 @@ class MatchEngine {
       return this.#recordOrder(side, { ok: true, landing: true });
     }
 
+    if (o.type === 'focus_fire') {
+      const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
+      if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const ph = this.phys.get(u.id);
+      ph.focusTarget = typeof o.targetId === 'string' && o.targetId.length > 0 ? o.targetId : null;
+      if (ph.focusTarget && ph.fireMode === 'hold') ph.fireMode = 'free';
+      return this.#recordOrder(side, { ok: true, focusTarget: ph.focusTarget });
+    }
+
     if (o.type === 'move') {
       const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
@@ -490,6 +509,14 @@ class MatchEngine {
         return this.#recordOrder(side, { ok: true, hovering: true });
       }
       const phMove = this.phys.get(u.id);
+      phMove.reversing = u.kind === 'vehicle' && o.reverse === true;
+      if (o.hunt === true) {
+        phMove.moveMode = 'hunt';
+        phMove.oneShotHunt = true;
+      } else if (phMove.oneShotHunt) {
+        phMove.moveMode = 'march';
+        phMove.oneShotHunt = false;
+      }
       if (u.kind === 'infantry' || u.kind === 'team') {
         const wantGarrison = typeof o.garrison === 'string' && o.garrison.length > 0 ? o.garrison : null;
         phMove.garrisonTarget = wantGarrison;
@@ -1030,12 +1057,19 @@ class MatchEngine {
       if (ph.walkTo && tr.phase !== 'stationary') ph.walkTo = null;
       if (ph.walkTo) {
         // Walking to another place inside the same site (a player's spot order).
-        const step = terrainSpeedMps(prof.speedMps, 'offroad', u.kind) * dt;
+        let walkSpeed = terrainSpeedMps(prof.speedMps, 'offroad', u.kind);
+        if (ph.reversing) walkSpeed = Math.max(1, Math.floor(walkSpeed * 0.55));
+        const step = walkSpeed * dt;
         const d = distanceM(ph, ph.walkTo);
         if (d <= step) {
           ph.x = ph.walkTo.x;
           ph.y = ph.walkTo.y;
           ph.walkTo = null;
+          ph.reversing = false;
+          if (ph.oneShotHunt) {
+            ph.moveMode = 'march';
+            ph.oneShotHunt = false;
+          }
           if (ph.garrisonTarget && (u.kind === 'infantry' || u.kind === 'team')) {
             ph.garrison = ph.garrisonTarget;
             ph.garrisonTarget = null;
@@ -1116,6 +1150,7 @@ class MatchEngine {
         // I5: a hunting unit that met the enemy stays; one that stopped to fire waits for its next shot.
         if (ph.huntHalted || ph.firePauseUntil > this.ledger.view().second) continue;
         let speed = terrainSpeedMps(prof.speedMps, ph.edgeSurface, u.kind);
+        if (ph.reversing) speed = Math.max(1, Math.floor(speed * 0.55));
         // Pinned soldiers crawl.
         if ((u.kind === 'infantry' || u.kind === 'team') && (ph.suppression || 0) >= SUPPRESSION_PIN) speed = (speed * PINNED_SPEED_PCT) / 100;
         let moveLeft = speed * dt;
@@ -1550,7 +1585,8 @@ class MatchEngine {
               suppression: sPh.suppression || 0
             });
             if (sameBuilding) hitBps = Math.min(9500, Math.round(hitBps * 1.85));
-            const score = hitBps * (w.casualties || 1) * (fProf.armorClass === 'infantry' ? 1 : power / 25) - dist / 10 + (sameBuilding ? 5000 : 0);
+            const isFocus = Boolean(sPh.focusTarget && sPh.focusTarget === f.id);
+            const score = hitBps * (w.casualties || 1) * (fProf.armorClass === 'infantry' ? 1 : power / 25) - dist / 10 + (sameBuilding ? 5000 : 0) + (isFocus ? 20000 : 0);
             if (!best || score > best.score) best = { target: f, targetPh: fPh, targetTr: fTr, targetProf: fProf, weapon: w, power, dist, score, hitBps };
           }
         }
