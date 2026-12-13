@@ -492,7 +492,8 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 	# Feed live focusTarget 3D position into UnitView so turrets, noses, and infantry aim before the first shot.
 	for id: String in units:
 		var u_entry: Dictionary = units[id]
-		var ft: String = String(u_entry.data.get("focusTarget", ""))
+		var ft_val: Variant = u_entry.data.get("focusTarget")
+		var ft: String = ft_val if ft_val is String else ""
 		if not ft.is_empty() and units.has(ft):
 			var t_view: Node3D = units[ft].view
 			var t_lift := 0.0 if units[ft].data.get("kind") == "air" else 1.2
@@ -1897,7 +1898,16 @@ func _update_hover() -> void:
 			facing = Vector2(end.x - anchor.x, end.z - anchor.z)
 	var target := _unit_under(screen)
 	if not dragging_front and not target.is_empty() and target.side != session.side:
-		hud.set_hint("PPM: skup ogień na %s" % labels.get(target.type, target.type))
+		var best_reach := 0.0
+		var min_dist := INF
+		var t_pos := Vector2(float(target.x), float(target.y))
+		for id: String in ids:
+			var u_data: Dictionary = units[id].data
+			best_reach = maxf(best_reach, _weapon_reach(u_data))
+			min_dist = minf(min_dist, Vector2(float(u_data.x), float(u_data.y)).distance_to(t_pos))
+		var dist_m := int(round(min_dist)) if min_dist < INF else 0
+		var state := "w zasięgu" if best_reach > 0.0 and min_dist <= best_reach * 0.92 else "podejście na zasięg"
+		hud.set_hint("PPM: atakuj %s (%s, %d m)" % [labels.get(target.type, target.type), state, dist_m])
 		return
 	if not dragging_front and not target.is_empty() and target.side == session.side \
 			and int(target.get("profile", {}).get("passengerCap", 0)) > 0 and target.id not in ids:
@@ -2217,6 +2227,18 @@ func _draw_lines(delta: float) -> void:
 					var next_fp := _ground(float(wp.x), float(wp.y), 0.45)
 					segments.append([prev_fp, next_fp, col_fp])
 					prev_fp = next_fp
+			var ft_val: Variant = units[id].data.get("focusTarget")
+			var ft_id: String = ft_val if ft_val is String else ""
+			if not ft_id.is_empty() and units.has(ft_id):
+				var atk_col := Color("#ff4c42")
+				var from_a: Vector3 = units[id].view.global_position + Vector3.UP * (0.0 if units[id].data.get("kind") == "air" else 1.4)
+				var to_a: Vector3 = units[ft_id].view.global_position + Vector3.UP * (0.0 if units[ft_id].data.get("kind") == "air" else 1.4)
+				segments.append([from_a, to_a, atk_col])
+				var r_t := 4.5
+				segments.append([to_a + Vector3(-r_t, 0.2, 0.0), to_a + Vector3(0.0, 0.2, -r_t), atk_col])
+				segments.append([to_a + Vector3(0.0, 0.2, -r_t), to_a + Vector3(r_t, 0.2, 0.0), atk_col])
+				segments.append([to_a + Vector3(r_t, 0.2, 0.0), to_a + Vector3(0.0, 0.2, r_t), atk_col])
+				segments.append([to_a + Vector3(0.0, 0.2, r_t), to_a + Vector3(-r_t, 0.2, 0.0), atk_col])
 		_draw_reach(own, segments)
 		if dragging_front and press_ground != Vector3.INF:
 			var end := _ground_under(_mouse())
