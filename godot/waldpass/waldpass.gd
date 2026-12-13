@@ -16,6 +16,7 @@ const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const TREE_LOD_M := 130.0
+const TREE_MID_M := 320.0
 const VEHICLE_LOD_M := 165.0
 const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
@@ -417,16 +418,18 @@ func _build_props(neutral: bool) -> bool:
 	if neutral:
 		return true
 
-	# Coarse spatial zones (800 x 1000 m) keep frustum culling effective while
-	# avoiding thousands of tiny MultiMeshes across 160 terrain chunks.
-	var zone_w: float = maxf(terrain.width / 4.0, 400.0)
-	var zone_l: float = maxf(terrain.length / 2.0, 400.0)
+	# Spatial zones (~140 m) keep per-zone LOD switching accurate and prevent millions of distant
+	# high-poly trees from staying active whenever one edge of a huge zone is near the camera.
+	var zone_w := 180.0
+	var zone_l := 180.0
+	var max_zx := maxi(ceili(terrain.width / zone_w) - 1, 0)
+	var max_zz := maxi(ceili(terrain.length / zone_l) - 1, 0)
 	var prop_root := Node3D.new()
 	prop_root.name = "PropZones"
 	add_child(prop_root)
 	var batches: Dictionary = {}
 	for row: Array in manifest.props:
-		var id := Vector2i(clampi(floori(row[1] / zone_w), 0, 3), clampi(floori(row[3] / zone_l), 0, 1))
+		var id := Vector2i(clampi(floori(row[1] / zone_w), 0, max_zx), clampi(floori(row[3] / zone_l), 0, max_zz))
 		if not batches.has(id):
 			batches[id] = {}
 		if not batches[id].has(row[0]):
@@ -447,10 +450,18 @@ func _build_props(neutral: bool) -> bool:
 					return false
 			var lod_near := VEHICLE_LOD_M if key.begins_with("vehicle__") else TREE_LOD_M
 			var far: float = _far_distance(key)
+			var mid: Array = assets[key].mid
 			var distant: Array = assets[key].lod
-			_add_batch(node, assets[key].near, rows, 0, lod_near if not distant.is_empty() else far)
-			if not distant.is_empty():
-				_add_batch(node, distant, rows, lod_near, far)
+			var is_tree := key.begins_with("tree")
+			if not mid.is_empty() and not distant.is_empty():
+				_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
+				_add_batch(node, mid, rows, lod_near, TREE_MID_M, is_tree)
+				_add_batch(node, distant, rows, TREE_MID_M, far, is_tree)
+			elif not distant.is_empty():
+				_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
+				_add_batch(node, distant, rows, lod_near, far, is_tree)
+			else:
+				_add_batch(node, assets[key].near, rows, 0, far, is_tree)
 			counters.instances += rows.size()
 			for row: Array in rows:
 				var origin := Vector3(row[1], row[2], row[3])
@@ -540,14 +551,37 @@ func _far_distance(key: String) -> float:
 	return 0.0
 
 
+func _tune_tree_materials(parts: Array, is_mid: bool) -> void:
+	for part: Dictionary in parts:
+		if part.has("material"):
+			continue
+		var mesh: Mesh = part.mesh
+		if mesh == null:
+			continue
+		for s in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(s)
+			if mat is StandardMaterial3D:
+				mat.backlight_enabled = true
+				mat.roughness = maxf(mat.roughness, 0.88)
+				mat.vertex_color_use_as_albedo = true
+				if is_mid:
+					# painted-rts cards bake with exposure 1.24; attenuate to match 3D foliage luminance.
+					mat.albedo_color = Color(0.66, 0.70, 0.64)
+					mat.backlight = Color(0.18, 0.22, 0.11)
+				else:
+					mat.albedo_color = Color(1.42, 1.44, 1.36)
+					mat.backlight = Color(0.45, 0.54, 0.26)
+
+
 func _prepare_batch(key: String) -> bool:
 	if not manifest.assets.has(key):
 		push_error("Unknown Waldpass asset " + key)
 		return false
 	var record: Dictionary = manifest.assets[key]
-	var parts := {"near": [], "lod": []}
+	var parts := {"near": [], "mid": [], "lod": []}
+	var file_keys := {"near": "filename", "mid": "mid", "lod": "lod"}
 	for type: String in parts:
-		var file: String = record.get("filename" if type == "near" else "lod", "")
+		var file: String = record.get(file_keys[type], "")
 		if file.is_empty():
 			continue
 		var model := _import_asset(file)
@@ -556,16 +590,27 @@ func _prepare_batch(key: String) -> bool:
 		var raw := []
 		_mesh_parts(model, Transform3D.IDENTITY, raw)
 		parts[type] = _combine_parts(raw)
+		if key.begins_with("tree") and type != "lod":
+			_tune_tree_materials(parts[type], type == "mid")
 		model.free()
 		counters.models += 1
 	assets[key] = parts
 	return true
 
 
-func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: float) -> void:
+static func _tree_tint(x: float, z: float) -> Color:
+	var h := fmod(absf(sin(x * 12.9898 + z * 78.233) * 43758.5453), 1.0)
+	var h2 := fmod(absf(sin(x * 39.346 + z * 11.135) * 24634.6345), 1.0)
+	var luma := lerpf(0.90, 1.08, h)
+	var warmth := lerpf(-0.04, 0.04, h2)
+	return Color(luma + warmth, luma + 0.01, luma - warmth, 1.0)
+
+
+func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: float, tint_trees := false) -> void:
 	for part: Dictionary in parts:
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.use_colors = tint_trees
 		multi.mesh = part.mesh
 		multi.instance_count = rows.size()
 		for i in rows.size():
@@ -582,6 +627,8 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 			basis = basis.scaled(Vector3.ONE * row[5])
 			var placement := Transform3D(basis, origin)
 			multi.set_instance_transform(i, placement * part.transform)
+			if tint_trees:
+				multi.set_instance_color(i, _tree_tint(row[1], row[3]))
 		var batch := MultiMeshInstance3D.new()
 		batch.multimesh = multi
 		if part.has("material"):
@@ -589,8 +636,8 @@ func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: floa
 			batch.extra_cull_margin = 24.0
 		batch.visibility_range_begin = begin
 		batch.visibility_range_end = end
-		batch.visibility_range_begin_margin = 24.0 if begin > 0 else 0.0
-		batch.visibility_range_end_margin = 24.0 if end > 0 else 0.0
+		batch.visibility_range_begin_margin = 20.0 if begin > 0 else 0.0
+		batch.visibility_range_end_margin = 20.0 if end > 0 else 0.0
 		if begin > 0 or end > 0:
 			batch.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if begin > 0:

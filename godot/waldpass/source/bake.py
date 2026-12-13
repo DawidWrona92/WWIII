@@ -398,7 +398,7 @@ def export_props(directory, library, settlement, rebuild=False):
 
 
 def export_vegetation(directory, library, used_assets, rebuild=False):
-    from assets import export, export_impostor, vegetation_variants
+    from assets import export, export_cards, export_impostor, vegetation_variants
     for key, source, has_impostor in vegetation_variants():
         if key not in used_assets:
             continue
@@ -407,6 +407,11 @@ def export_vegetation(directory, library, used_assets, rebuild=False):
             export(source, target, patterns=False)
         library[key] = {"filename": f"{key}.glb"}
         if has_impostor:
+            mid_name = f"{key}-mid.glb"
+            mid_target = directory / mid_name
+            if rebuild or not (mid_target.exists() and mid_target.stat().st_size > 12):
+                export_cards(source, mid_target)
+            library[key]["mid"] = mid_name
             name = f"{key}-far.glb"
             imp_target = directory / name
             if rebuild or not (imp_target.exists() and imp_target.stat().st_size > 12):
@@ -483,7 +488,7 @@ def main():
             tasks = building_tasks(models, world["buildings"], settlement, character["facades"], layout["seed"], changed_only=True)
             world["assets"].update(export_buildings(tasks, args.jobs))
         elif args.vegetation_only:
-            export_vegetation(models, world["assets"], {p[0] for p in world["props"]})
+            export_vegetation(models, world["assets"], {p[0] for p in world["props"]}, rebuild=True)
         else:
             export_props(models, world["assets"], settlement)
         write_json(manifest_path, world)

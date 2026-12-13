@@ -1,13 +1,18 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 // Kuźnia's GLB quad is already scaled to the tree and cropped to the first atlas cell.
-uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
-uniform int directions = 4;
+uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+uniform int directions = 8;
 uniform int rows = 3;
 uniform float elevations[4];
 
+varying vec2 cell_uv;
+varying vec3 inst_tint;
+
 void vertex() {
+	cell_uv = vec2(UV.x * float(directions), UV.y * float(rows));
+	inst_tint = COLOR.rgb;
 	vec3 local_camera = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 	float azimuth = degrees(atan(local_camera.x, local_camera.z));
 	float index = mod(round(azimuth * float(directions) / 360.0), float(directions));
@@ -28,9 +33,16 @@ void vertex() {
 
 void fragment() {
 	vec4 color = texture(atlas, UV);
-	if (color.a < 0.56) {
+	if (color.a < 0.52) {
 		discard;
 	}
-	vec3 clean = min(color.rgb / max(color.a, 0.62), vec3(1.0));
-	ALBEDO = clean * vec3(0.95, 1.00, 0.92);
+	// Unpremultiply edge alpha cleanly; compensate painted-rts bake exposure (1.24) to match 3D LODs.
+	vec3 clean = min(color.rgb / max(color.a, 0.65), vec3(1.0));
+	ALBEDO = clean * inst_tint * vec3(0.64, 0.68, 0.62);
+	// Soft spherical normal across the crown so the billboard responds smoothly to sun and sky light.
+	vec2 centered = vec2((cell_uv.x - 0.5) * 1.15, (0.48 - cell_uv.y) * 1.15);
+	NORMAL = normalize(vec3(centered.x, centered.y, 0.72));
+	ROUGHNESS = 0.88;
+	SPECULAR = 0.08;
+	BACKLIGHT = vec3(0.16, 0.20, 0.10);
 }

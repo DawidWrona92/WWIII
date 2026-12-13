@@ -267,18 +267,18 @@ def canopy_volume(scene, seed, conifer):
         length = np.linalg.norm(tip - root)
         if length < 0.1:
             continue
-        for position in (0.50, 0.78, 0.96):
+        for position in (0.55, 0.85):
             center = root * (1 - position) + tip * position
             if conifer:
-                masses = (max(0.31, length * 0.46), max(0.19, length * 0.36),
-                          max(0.22, length * 0.37 * (1.35 - position)))
-                center[1] += 0.14
+                masses = (max(0.24, length * 0.34), max(0.16, length * 0.28),
+                          max(0.18, length * 0.28 * (1.3 - position)))
+                center[1] += 0.10
             else:
-                masses = (max(0.49, length * 0.67), max(0.49, length * 0.57), max(0.46, length * 0.56))
-                center[1] += 0.7
-            center += rng.uniform(-0.15, 0.16, 3)
-            mass = icosphere(1, subdiv=1, material=species[(index + int(position * 10)) % len(species)])
-            mass.vertices *= rng.uniform(0.83, 1.16, size=(len(mass.vertices), 1))
+                masses = (max(0.36, length * 0.48), max(0.36, length * 0.42), max(0.34, length * 0.42))
+                center[1] += 0.55
+            center += rng.uniform(-0.12, 0.12, 3)
+            mass = icosphere(1, subdiv=0, material=species[(index + int(position * 10)) % len(species)])
+            mass.vertices *= rng.uniform(0.85, 1.12, size=(len(mass.vertices), 1))
             matrix = translate(*center) @ rotate_y(heading) @ scale(*masses)
             units.append(mass.transformed(matrix))
     if units:
@@ -295,8 +295,8 @@ def vegetation_variants():
         params = {"height": height, "trunk_radius": 0.20 + height / 108,
                   "crown_radius": (2.45, 2.95, 2.7, 2.4, 1.85, 2.35, 3.8, 3.5)[index],
                   "species": "spruce" if conifer else "linden",
-                  "season": "autumn" if index == 7 else "summer", "leaf_density": 0.72,
-                  "wood_detail": 0.55, "max_foliage_triangles": 3650, "foliage_budget_leaf_scale": 1.84}
+                  "season": "autumn" if index == 7 else "summer", "leaf_density": 0.78,
+                  "wood_detail": 0.45, "max_foliage_triangles": 3000, "foliage_budget_leaf_scale": 1.95}
         if conifer:
             params.update(tier_count=13 + index % 4, branches_per_tier=5, crown_base=0.15 + 0.034 * (index % 4))
         yield f"tree{index}", canopy_volume(build_tree(params, 1985 + index), 1985 + index, conifer), True
@@ -313,10 +313,20 @@ def export(scene, filename, patterns):
     return export_scene_glb(scene, filename, patterns=patterns, impostors=False,
                             navigation=None, audit="off")
 
-def export_impostor(scene, filename):
-    # Kuźnia generates padded views with a common world-space ground anchor.
-    budget = {"screen_px": 84, "chain": [
-        {"use": "impostor", "from_px": 0, "directions": 4, "elevations_deg": [15, 42, 75]}
+
+def export_cards(scene, filename):
+    # Mid-distance 3D canopy cards (LOD1): keeps real 3D silhouette and lighting at ~300-600 tris.
+    budget = {"screen_px": 96, "chain": [
+        {"use": "mesh", "from_px": 0, "foliage_cards": {"cells": 3, "tile_px": 96}}
     ]}
-    return export_scene_glb(scene, filename, budget=budget, patterns=False, impostors=True,
-                            navigation=None, audit="off")
+    return export_scene_glb(scene, filename, budget=budget, style="painted-rts", patterns=False,
+                            impostors=True, navigation=None, audit="off")
+
+
+def export_impostor(scene, filename):
+    # Far-distance impostor (LOD2): 8 directions x 128 px with painted-rts (no pixel-art black outline).
+    budget = {"screen_px": 128, "chain": [
+        {"use": "impostor", "from_px": 0, "directions": 8, "elevations_deg": [15, 42, 75]}
+    ]}
+    return export_scene_glb(scene, filename, budget=budget, style="painted-rts", patterns=False,
+                            impostors=True, navigation=None, audit="off")
