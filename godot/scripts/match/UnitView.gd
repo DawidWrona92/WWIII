@@ -487,10 +487,16 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 			position = next_p
 		else:
 			position = point
+	var was_halted := halted
 	halted = false
 	if squad != null:
 		if garrisoned:
 			_set_garrisoned(false)
+		if was_halted:
+			march_elapsed = 0.0
+			member_started_march.clear()
+		if dt > 0.0:
+			march_elapsed += dt
 		member_moving.clear()
 		if last_point != Vector3.INF:
 			travelled += Vector2(point.x - last_point.x, point.z - last_point.z).length()
@@ -498,9 +504,9 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 		var pinned: bool = int(unit.get("suppression", 0)) >= 65
 		var next_gait := "walk" if (pinned or (speed_mps > 0.01 and speed_mps < RUN_SPEED_MPS)) else "run"
 		anim_rate = clampf(speed_mps / 3.6, 1.0, 1.45) if next_gait == "run" else 1.0
-		_gait(next_gait)
+		gait = next_gait
 		_sync_squad_anim_speed()
-		_formation(formation_mode, prev_members)
+		_formation(formation_mode, prev_members, next_gait, speed_mps)
 		initialized = true
 	else:
 		if flying:
@@ -764,14 +770,19 @@ func _gait(next: String) -> void:
 		squad.play_state(next)
 
 
+var march_elapsed := 0.0
+var member_started_march: Dictionary = {}
+
+
 ## Moving squad formations:
 ## - "column"  (fast march): staggered column along the road axis
 ## - "wedge"   (normal march / hunt): tactical V-shaped wedge
 ## - "scatter" (combat / enemy nearby): wide irregular skirmish dispersion
-func _formation(mode: String, prev_members: Array[Vector3] = []) -> void:
+## Soldiers step off naturally (center point man first, then wingmen with 0.16 s stagger) at realistic running speed.
+func _formation(mode: String, prev_members: Array[Vector3] = [], next_gait := "run", speed_mps := 5.5) -> void:
 	var across := heading.cross(Vector3.UP)
 	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
-	var ease := clampf(dt * 4.0, 0.0, 1.0)
+	var max_step := clampf(maxf(speed_mps * 1.38, REPOS_RUN_MPS), 4.5, 9.2) * dt
 	var rank_i := 0
 	for i in squad.member_nodes.size():
 		if not squad.alive_mask[i]:
@@ -794,17 +805,33 @@ func _formation(mode: String, prev_members: Array[Vector3] = []) -> void:
 				var rank := int((rank_i + 1) / 2)
 				var side := -1.0 if rank_i % 2 == 1 else 1.0
 				place = global_position - heading * (rank * 2.8) + across * (side * rank * 2.4 + sway * 0.4)
+		var delay := float(rank_i) * 0.16
 		rank_i += 1
 		place.y = terrain.height_at(place.x, place.z)
 		var now_at: Vector3 = prev_members[i] if i < prev_members.size() else member.global_position
-		var dist := Vector2(place.x - now_at.x, place.z - now_at.z).length()
+		var diff2 := Vector2(place.x - now_at.x, place.z - now_at.z)
+		var dist := diff2.length()
 		var at: Vector3
 		if not initialized or dist > 65.0:
 			at = place
+			member_started_march[i] = next_gait
+			squad._play(i, next_gait, true)
 		elif dt <= 0.0:
 			at = now_at
+		elif march_elapsed < delay and dist < 24.0:
+			# Wait briefly for point man / front pair to step off first (natural human reaction stagger).
+			at = now_at
 		else:
-			at = now_at.lerp(place, ease)
+			if member_started_march.get(i, "") != next_gait:
+				member_started_march[i] = next_gait
+				member_busy.erase(i)
+				member_pose[i] = "stand"
+				squad._play(i, next_gait, true)
+			if dist <= max_step or dist < 0.05:
+				at = place
+			else:
+				var next_xz := Vector2(now_at.x, now_at.z) + diff2.normalized() * max_step
+				at = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
 		at.y = terrain.height_at(at.x, at.z)
 		member.global_position = at
 		var move_vec := Vector3(at.x - now_at.x, 0.0, at.z - now_at.z)
