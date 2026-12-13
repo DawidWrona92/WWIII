@@ -244,48 +244,179 @@ class MatchEngine {
     return { x: Math.round(site.x + dx * k), y: Math.round(site.y + dy * k) };
   }
 
-  // Free 2D terrain A* over VisibilityGrid (16 m macro-cells) so player ground units can move directly
-  // anywhere on the map without snapping to the 12 POI graph nodes.
+  // Lazy-rasterized road/dirt grid (same 8 m resolution as VisibilityGrid) built from baked course polylines.
+  // 2 = asphalt road (100% vehicle speed), 1 = dirt road (80%), 0 = offroad (55%).
+  #ensureRoadGrid() {
+    if (this._roadGrid !== undefined) return this._roadGrid;
+    if (!this.vis || !this.vis.data) { this._roadGrid = null; return null; }
+    const d = this.vis.data;
+    const grid = new Uint8Array(d.columns * d.rows);
+    const courses = d.courses || [];
+    const surfaceByPair = new Map();
+    for (const r of (this.map.routes || [])) {
+      surfaceByPair.set(`${r.from}|${r.to}`, r.surface);
+      surfaceByPair.set(`${r.to}|${r.from}`, r.surface);
+    }
+    const stamp = (wx, wy, val) => {
+      const col = Math.min(d.columns - 1, Math.max(0, Math.floor(wx / d.cellM)));
+      const row = Math.min(d.rows - 1, Math.max(0, Math.floor(wy / d.cellM)));
+      // Stamp a 3x3 cell brush (~12 m half-width) so roads are continuous and never broken by diagonal steps.
+      for (let dr = -1; dr <= 1; dr++) {
+        const rr = row + dr;
+        if (rr < 0 || rr >= d.rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const cc = col + dc;
+          if (cc < 0 || cc >= d.columns) continue;
+          const idx = rr * d.columns + cc;
+          if (val > grid[idx]) grid[idx] = val;
+        }
+      }
+    };
+    for (const c of courses) {
+      const surf = surfaceByPair.get(`${c.from}|${c.to}`) || 'dirt';
+      const val = surf === 'road' ? 2 : surf === 'dirt' ? 1 : 0;
+      if (!val || !c.points || c.points.length < 2) continue;
+      for (let i = 1; i < c.points.length; i++) {
+        const [x0, y0] = c.points[i - 1];
+        const [x1, y1] = c.points[i];
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const steps = Math.max(1, Math.ceil(dist / (d.cellM * 0.5)));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          stamp(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, val);
+        }
+      }
+    }
+    this._roadGrid = grid;
+    return grid;
+  }
+
+  #roadAt(x, y) {
+    const grid = this.#ensureRoadGrid();
+    if (!grid || !this.vis) return 0;
+    return grid[this.vis.cellIndex(x, y)] || 0;
+  }
+
+  // Free 2D terrain A* over VisibilityGrid + roadGrid with binary heap, turn penalty, and
+  // cost-aware line-of-sight string-pulling so vehicles naturally follow roads and never zig-zag.
   #findFreePath2D(fromPt, toPt, { vehicle = false, fastest = false } = {}) {
     const endPt = { x: Math.round(toPt.x), y: Math.round(toPt.y) };
     if (!this.vis || !this.vis.data) return [endPt];
-    const stepM = Math.max(16, this.vis.data.cellM * 2);
+    this.#ensureRoadGrid();
+
+    const stepM = 12;
     const maxW = this.vis.widthM || 2000;
     const maxH = this.vis.heightM || 1300;
-    const clampX = v => Math.max(16, Math.min(maxW - 16, Math.round(v)));
-    const clampY = v => Math.max(16, Math.min(maxH - 16, Math.round(v)));
-    const sx = Math.floor(clampX(fromPt.x) / stepM);
-    const sy = Math.floor(clampY(fromPt.y) / stepM);
-    const gx = Math.floor(clampX(endPt.x) / stepM);
-    const gy = Math.floor(clampY(endPt.y) / stepM);
-    if (sx === gx && sy === gy) return [{ x: clampX(endPt.x), y: clampY(endPt.y) }];
+    const clampX = v => Math.max(12, Math.min(maxW - 12, Math.round(v)));
+    const clampY = v => Math.max(12, Math.min(maxH - 12, Math.round(v)));
+    const startX = clampX(fromPt.x);
+    const startY = clampY(fromPt.y);
+    const goalX = clampX(endPt.x);
+    const goalY = clampY(endPt.y);
+
+    const sx = Math.floor(startX / stepM);
+    const sy = Math.floor(startY / stepM);
+    const gx = Math.floor(goalX / stepM);
+    const gy = Math.floor(goalY / stepM);
+    if (sx === gx && sy === gy) return [{ x: goalX, y: goalY }];
 
     const cols = Math.floor(maxW / stepM);
     const rows = Math.floor(maxH / stepM);
     const key = (cx, cy) => cy * cols + cx;
     const startK = key(sx, sy);
     const goalK = key(gx, gy);
-    const gScore = new Map([[startK, 0]]);
-    const cameFrom = new Map();
-    const closed = new Set();
-    const open = [{ k: startK, cx: sx, cy: sy, f: Math.hypot(gx - sx, gy - sy) }];
+
+    const cellMult = (wx, wy, elev0, stepDistM, isGoal) => {
+      const road = this.#roadAt(wx, wy);
+      const kind = this.vis.kindAt(wx, wy);
+      if (vehicle && kind === 3 && road === 0 && !isGoal) return Infinity;
+      const slope = Math.abs(this.vis.groundM(wx, wy) - elev0) / Math.max(1, stepDistM);
+      if (vehicle && road === 0 && slope > 0.42 && !isGoal) return Infinity;
+
+      if (vehicle) {
+        if (road === 2) {
+          // Asphalt road: 100% speed, graded surface (minor slope only above 0.28).
+          return (fastest ? 0.34 : 0.46) + (slope > 0.28 ? (slope - 0.28) * 0.5 : 0);
+        }
+        if (road === 1) {
+          // Dirt road: 80% speed.
+          return (fastest ? 0.56 : 0.68) + (slope > 0.24 ? (slope - 0.24) * 1.2 : 0);
+        }
+        // Off-road: 55% speed, avoid dense forest and steep hills.
+        let mult = fastest ? 1.55 : 1.15;
+        if (kind === 2) mult *= 2.2;
+        else if (kind === 1) mult *= 1.28;
+        if (slope > 0.16) mult += (slope - 0.16) * 4.0;
+        return mult;
+      }
+
+      // Infantry: road bonus especially on Fast Move, light penalty in forest/hills.
+      if (road === 2) return fastest ? 0.55 : 0.84;
+      if (road === 1) return fastest ? 0.70 : 0.90;
+      let mult = 1.0;
+      if (kind === 3) mult = 2.0;
+      else if (kind === 2) mult = 1.15;
+      else if (kind === 1) mult = 1.05;
+      if (slope > 0.22) mult += (slope - 0.22) * 1.6;
+      return mult;
+    };
+
+    const hWeight = vehicle ? (fastest ? 0.36 : 0.48) : (fastest ? 0.57 : 0.86);
+    const gScore = new Float32Array(cols * rows);
+    gScore.fill(Infinity);
+    const cameFrom = new Int32Array(cols * rows);
+    cameFrom.fill(-1);
+    const dirFrom = new Int8Array(cols * rows);
+    dirFrom.fill(-1);
+    const closed = new Uint8Array(cols * rows);
+
+    gScore[startK] = 0;
+    const heap = [];
+    const heapPush = node => {
+      heap.push(node);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heap[p].f <= heap[i].f) break;
+        const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp;
+        i = p;
+      }
+    };
+    const heapPop = () => {
+      const top = heap[0];
+      const last = heap.pop();
+      if (heap.length > 0) {
+        heap[0] = last;
+        let i = 0;
+        const n = heap.length;
+        while (true) {
+          let s = i;
+          const l = (i << 1) + 1;
+          const r = l + 1;
+          if (l < n && heap[l].f < heap[s].f) s = l;
+          if (r < n && heap[r].f < heap[s].f) s = r;
+          if (s === i) break;
+          const tmp = heap[i]; heap[i] = heap[s]; heap[s] = tmp;
+          i = s;
+        }
+      }
+      return top;
+    };
+
+    heapPush({ k: startK, cx: sx, cy: sy, f: Math.hypot(gx - sx, gy - sy) * hWeight });
     const dirs = [
       [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
-      [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+      [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]
     ];
 
     let bestK = startK;
     let bestH = Math.hypot(gx - sx, gy - sy);
     let iters = 0;
-    while (open.length && iters < 2400) {
+    while (heap.length && iters < 12000) {
       iters++;
-      let bestI = 0;
-      for (let i = 1; i < open.length; i++) if (open[i].f < open[bestI].f) bestI = i;
-      const cur = open[bestI];
-      open[bestI] = open[open.length - 1];
-      open.pop();
-      if (closed.has(cur.k)) continue;
-      closed.add(cur.k);
+      const cur = heapPop();
+      if (closed[cur.k]) continue;
+      closed[cur.k] = 1;
       if (cur.k === goalK) { bestK = goalK; break; }
       const hCur = Math.hypot(gx - cur.cx, gy - cur.cy);
       if (hCur < bestH) { bestH = hCur; bestK = cur.k; }
@@ -293,57 +424,90 @@ class MatchEngine {
       const wx0 = cur.cx * stepM + stepM * 0.5;
       const wy0 = cur.cy * stepM + stepM * 0.5;
       const elev0 = this.vis.groundM(wx0, wy0);
-      const curG = gScore.get(cur.k);
+      const curG = gScore[cur.k];
+      const prevDir = dirFrom[cur.k];
 
-      for (const [dx, dy, baseCost] of dirs) {
+      for (let dIdx = 0; dIdx < 8; dIdx++) {
+        const [dx, dy, baseCost] = dirs[dIdx];
         const nx = cur.cx + dx;
         const ny = cur.cy + dy;
         if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1) continue;
         const nk = key(nx, ny);
-        if (closed.has(nk)) continue;
+        if (closed[nk]) continue;
         const wx1 = nx * stepM + stepM * 0.5;
         const wy1 = ny * stepM + stepM * 0.5;
-        const kind = this.vis.kindAt(wx1, wy1);
-        if (kind === 3 && nk !== goalK && vehicle) continue; // vehicles avoid buildings
-        const slope = Math.abs(this.vis.groundM(wx1, wy1) - elev0) / (baseCost * stepM);
-        if (vehicle && slope > 0.38 && nk !== goalK) continue;
-        let mult = 1.0;
-        if (kind === 3) mult = 2.6;
-        else if (kind === 2) mult = vehicle ? 2.4 : 1.15;
-        else if (kind === 1) mult = vehicle ? 1.35 : 1.05;
-        if (slope > 0.16) mult += slope * (vehicle ? 4.5 : 1.8);
-        if (fastest && kind === 0 && slope < 0.08) mult *= 0.85;
-        const ng = curG + baseCost * mult;
-        if (!gScore.has(nk) || ng < gScore.get(nk)) {
-          gScore.set(nk, ng);
-          cameFrom.set(nk, cur.k);
-          open.push({ k: nk, cx: nx, cy: ny, f: ng + Math.hypot(gx - nx, gy - ny) * 1.1 });
+        const mult = cellMult(wx1, wy1, elev0, baseCost * stepM, nk === goalK);
+        if (!Number.isFinite(mult)) continue;
+        const turnPen = prevDir >= 0 && prevDir !== dIdx ? 0.05 : 0;
+        const ng = curG + baseCost * mult + turnPen;
+        if (ng < gScore[nk]) {
+          gScore[nk] = ng;
+          cameFrom[nk] = cur.k;
+          dirFrom[nk] = dIdx;
+          heapPush({ k: nk, cx: nx, cy: ny, f: ng + Math.hypot(gx - nx, gy - ny) * hWeight });
         }
       }
     }
 
     const raw = [];
+    const rawCosts = [];
     let k = bestK;
-    while (k !== startK && cameFrom.has(k)) {
+    while (k !== startK && k >= 0 && cameFrom[k] >= 0) {
       const cy = Math.floor(k / cols);
       const cx = k - cy * cols;
       raw.push({ x: Math.round(cx * stepM + stepM * 0.5), y: Math.round(cy * stepM + stepM * 0.5) });
-      k = cameFrom.get(k);
+      rawCosts.push(gScore[k]);
+      k = cameFrom[k];
     }
     raw.reverse();
-    if (!raw.length) return [{ x: clampX(endPt.x), y: clampY(endPt.y) }];
-    raw[raw.length - 1] = { x: clampX(endPt.x), y: clampY(endPt.y) };
-    // Simplify collinear waypoints.
-    const out = [raw[0]];
-    for (let i = 1; i < raw.length - 1; i++) {
-      const a = out[out.length - 1];
-      const b = raw[i];
-      const c = raw[i + 1];
-      const cross = Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x));
-      if (cross > 16) out.push(b);
+    rawCosts.reverse();
+    if (!raw.length) return [{ x: goalX, y: goalY }];
+    raw[raw.length - 1] = { x: goalX, y: goalY };
+
+    // Cost-aware line-of-sight string-pulling: collapses 45°/90° grid staircases into smooth
+    // straight segments while keeping curved road segments cleanly on the road.
+    const segmentCost = (a, b) => {
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      if (dist < 1) return 0;
+      const samples = Math.max(2, Math.ceil(dist / 8));
+      const subStep = dist / samples;
+      let total = 0;
+      let prevElev = this.vis.groundM(a.x, a.y);
+      for (let s = 1; s <= samples; s++) {
+        const t = s / samples;
+        const wx = a.x + (b.x - a.x) * t;
+        const wy = a.y + (b.y - a.y) * t;
+        const isEnd = s === samples && b.x === goalX && b.y === goalY;
+        const m = cellMult(wx, wy, prevElev, subStep, isEnd);
+        if (!Number.isFinite(m)) return Infinity;
+        total += (subStep / stepM) * m;
+        prevElev = this.vis.groundM(wx, wy);
+      }
+      return total;
+    };
+
+    const pts = [{ x: startX, y: startY }, ...raw];
+    const cumCost = [0, ...rawCosts];
+    const smoothed = [];
+    let i = 0;
+    while (i < pts.length - 1) {
+      let bestJ = i + 1;
+      const maxLook = Math.min(pts.length - 1, i + 28);
+      for (let j = maxLook; j > i + 1; j--) {
+        const aStarSeg = cumCost[j] - cumCost[i];
+        const direct = segmentCost(pts[i], pts[j]);
+        if (Number.isFinite(direct) && direct <= aStarSeg * 1.03 + 0.15) {
+          bestJ = j;
+          break;
+        }
+      }
+      const nextPt = pts[bestJ];
+      if (!smoothed.length || Math.hypot(nextPt.x - smoothed[smoothed.length - 1].x, nextPt.y - smoothed[smoothed.length - 1].y) >= 6 || bestJ === pts.length - 1) {
+        smoothed.push(nextPt);
+      }
+      i = bestJ;
     }
-    if (raw.length > 1) out.push(raw[raw.length - 1]);
-    return out;
+    return smoothed.length ? smoothed : [{ x: goalX, y: goalY }];
   }
 
   #unitStat(cardType) {
@@ -1192,7 +1356,9 @@ class MatchEngine {
 
       if (ph.freePath && ph.freePath.length > 0 && (tr.phase === 'stationary' || tr.phase === 'moving')) {
         if (ph.huntHalted || ph.firePauseUntil > this.ledger.view().second) continue;
-        let speed = terrainSpeedMps(prof.speedMps, ph.freeSurface || 'dirt', u.kind);
+        const rVal = this.#roadAt(ph.x, ph.y);
+        const surf = rVal === 2 ? 'road' : rVal === 1 ? 'dirt' : 'offroad';
+        let speed = terrainSpeedMps(prof.speedMps, surf, u.kind);
         if (ph.reversing) speed = Math.max(1, Math.floor(speed * 0.55));
         if ((u.kind === 'infantry' || u.kind === 'team') && (ph.suppression || 0) >= SUPPRESSION_PIN) speed = (speed * PINNED_SPEED_PCT) / 100;
         let moveLeft = speed * dt;
