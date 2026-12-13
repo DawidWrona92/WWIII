@@ -1537,20 +1537,7 @@ class MatchEngine {
           ph.coverFacing = ph.coverFacingTarget || null;
           if (ph.coverFacing) ph.heading = { x: ph.coverFacing.x, y: ph.coverFacing.y };
           ph.coverFacingTarget = null;
-          if (tr.phase === 'moving') {
-            const nearest = this.map.sites.reduce((best, s) => (!best || distanceM(ph, s) < distanceM(ph, best) ? s : best), null);
-            if (nearest) {
-              const savedX = ph.x;
-              const savedY = ph.y;
-              const savedElev = ph.elevationM;
-              this.ledger.transportEvent(u.side, u.id, tr.revision, 'moveEnd', {
-                confirmed: true, unitId: u.id, revision: tr.revision, event: 'moveEnd', site: nearest.id
-              });
-              ph.x = savedX;
-              ph.y = savedY;
-              ph.elevationM = savedElev;
-            }
-          }
+          this.#syncUnitSite(u, tr, ph);
         }
         continue;
       }
@@ -2382,7 +2369,55 @@ class MatchEngine {
       .filter(x => x.u && x.u.status === 'active' && x.men > 0 && getCombatProfile(x.u.type).canCapture);
   }
 
+  // Syncs a ground unit's ledger site to its actual physical site (preserving exact x, y, elevation)
+  // so freeMove units properly capture, contest, and board at their real map location.
+  #syncUnitSite(u, tr, ph, forcedSiteId = null) {
+    if (!u || !tr || !ph || u.kind === 'air') return;
+    if (tr.phase !== 'stationary' && tr.phase !== 'moving') return;
+    const targetSite = forcedSiteId
+      ? this.sitesById.get(forcedSiteId)
+      : this.map.sites.reduce((best, s) => (!best || distanceM(ph, s) < distanceM(ph, best) ? s : best), null);
+    if (!targetSite) return;
+    if (tr.phase === 'stationary' && tr.site === targetSite.id) return;
+    const savedX = ph.x;
+    const savedY = ph.y;
+    const savedElev = ph.elevationM;
+    let curTr = tr;
+    if (curTr.phase === 'stationary') {
+      const rStart = this.ledger.transportEvent(u.side, u.id, curTr.revision, 'moveStart', {
+        confirmed: true, unitId: u.id, revision: curTr.revision, event: 'moveStart'
+      });
+      if (!rStart.ok) return;
+      curTr = this.#tUnit(u.id);
+    }
+    if (curTr && curTr.phase === 'moving') {
+      this.ledger.transportEvent(u.side, u.id, curTr.revision, 'moveEnd', {
+        confirmed: true, unitId: u.id, revision: curTr.revision, event: 'moveEnd', site: targetSite.id
+      });
+    }
+    ph.x = savedX;
+    ph.y = savedY;
+    ph.elevationM = savedElev;
+  }
+
   #stepCapture(cv, dt) {
+    // Ensure any stationary ground unit physically inside a sector's capture radius has its ledger site synced.
+    const uMapCap = new Map(this.ledger.view().units.map(u => [u.id, u]));
+    for (const tr of this.ledger.transportView()) {
+      if (tr.phase !== 'stationary') continue;
+      const u = uMapCap.get(tr.id);
+      if (!u || u.status !== 'active' || u.kind === 'air') continue;
+      const ph = this.phys.get(u.id);
+      if (!ph || (ph.freePath && ph.freePath.length > 0)) continue;
+      for (const sec of cv.sectors) {
+        if (tr.site === sec.site) break;
+        const sObj = this.sitesById.get(sec.site);
+        if (sObj && distanceM(ph, sObj) <= Math.max(45, (sObj.radiusM || 60) * 0.5)) {
+          this.#syncUnitSite(u, tr, ph, sec.site);
+          break;
+        }
+      }
+    }
     for (const sec of cv.sectors) {
       const us = this.#pullersAt('US', sec.site);
       const vdv = this.#pullersAt('VDV', sec.site);

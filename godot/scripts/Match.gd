@@ -595,6 +595,8 @@ func _sync_sectors() -> void:
 		var site_info: Dictionary = sites[site_id]
 		var owner_val: Variant = s.get("owner")
 		var owner: String = owner_val if owner_val is String else ""
+		if owner == "neutral":
+			owner = ""
 		var progress: int = int(s.get("progress", 0))
 		var contested: bool = bool(s.get("contested", false))
 		var vp_rate: int = int(site_info.get("sector", {}).get("vpRate", s.get("vpRate", 1)))
