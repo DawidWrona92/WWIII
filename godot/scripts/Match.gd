@@ -1674,6 +1674,8 @@ func _right_button(event: InputEventMouseButton) -> void:
 	if not target.is_empty() and target.side != session.side:
 		var attackers := _own_selected()
 		for id: String in attackers:
+			if units.has(id) and units[id].data.get("kind") == "air":
+				units[id].view.start_engine()
 			_order({"type": "focus_fire", "unitId": id, "targetId": target.id}, true)
 		hud.say("Skupienie ognia na: " + labels.get(target.type, target.type))
 		return

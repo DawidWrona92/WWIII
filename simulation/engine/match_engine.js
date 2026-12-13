@@ -166,6 +166,8 @@ class MatchEngine {
         garrison: null,
         garrisonTarget: null,
         focusTarget: null,
+        focusPursuing: false,
+        focusGoal: null,
         reversing: false,
         oneShotHunt: false,
         coverFacing: null,
@@ -751,14 +753,23 @@ class MatchEngine {
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
       const ph = this.phys.get(u.id);
       ph.focusTarget = typeof o.targetId === 'string' && o.targetId.length > 0 ? o.targetId : null;
+      ph.focusPursuing = false;
+      ph.focusGoal = null;
       if (ph.focusTarget && ph.fireMode === 'hold') ph.fireMode = 'free';
-      return this.#recordOrder(side, { ok: true, focusTarget: ph.focusTarget });
+      if (ph.focusTarget) {
+        const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
+        this.#updateFocusPursuitFor(u, tMap.get(u.id), ph, v, tMap);
+      }
+      return this.#recordOrder(side, { ok: true, focusTarget: ph.focusTarget, pursuing: Boolean(ph.focusPursuing) });
     }
 
     if (o.type === 'move') {
       const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
       const tr = this.#tUnit(u.id);
+      const phAny = this.phys.get(u.id);
+      phAny.focusPursuing = false;
+      phAny.focusGoal = null;
       const destSite = this.sitesById.get(o.targetSite);
       // A player's chosen standing place at the target site (behind cover); the AI never sends one.
       const spot = o.spot && Number.isFinite(o.spot.x) && Number.isFinite(o.spot.y) ? { x: o.spot.x, y: o.spot.y } : null;
@@ -900,6 +911,8 @@ class MatchEngine {
       ph.freeIdx = 0;
       ph.garrisonTarget = null;
       ph.focusTarget = null;
+      ph.focusPursuing = false;
+      ph.focusGoal = null;
       ph.reversing = false;
       if (u.kind === 'air') {
         if (tr.phase === 'flying') {
@@ -1228,6 +1241,124 @@ class MatchEngine {
     });
   }
 
+  // CoH/WARNO focus-fire pursuit: if a unit has a focusTarget that is out of weapon range or blocked by LOS,
+  // automatically advance (ground freePath or helicopter stand-off flight) until ~90% effective range with clear LOS,
+  // then halt cleanly to engage. Clears focusTarget once the target dies or drops out of Fog of War.
+  #updateFocusPursuitFor(u, tr, ph, v, tMap) {
+    if (!ph.focusTarget || !tr || tr.phase === 'unplaced' || tr.phase === 'aboard') return;
+    const f = v.units.find(x => x.id === ph.focusTarget && x.status === 'active');
+    const fTr = f ? tMap.get(f.id) : null;
+    const spotted = f && this.spotted[u.side] && this.spotted[u.side].has(f.id);
+    if (!f || !fTr || fTr.phase === 'aboard' || !spotted) {
+      const wasPursuing = Boolean(ph.focusPursuing);
+      ph.focusTarget = null;
+      ph.focusPursuing = false;
+      ph.focusGoal = null;
+      if (wasPursuing) {
+        ph.freePath = [];
+        ph.freeIdx = 0;
+        ph.airDest = null;
+      }
+      return;
+    }
+    const sProf = getCombatProfile(u.type);
+    const fProf = getCombatProfile(f.type);
+    const fClass = fProf.armorClass;
+    const dmgKey = fClass === 'infantry' ? 'antiInfantry' : fClass === 'light' ? 'antiLight' : fClass === 'armored' ? 'antiArmor' : 'antiAir';
+    let maxRange = 0;
+    let hasIndirect = false;
+    for (const w of sProf.weapons) {
+      if ((w[dmgKey] || 0) > 0) {
+        if (w.rangeM > maxRange) maxRange = w.rangeM;
+        if (w.indirect) hasIndirect = true;
+      }
+    }
+    if (maxRange <= 0) {
+      ph.focusPursuing = false;
+      ph.focusGoal = null;
+      return;
+    }
+    const fPh = this.phys.get(f.id);
+    const dist = distanceM(ph, fPh);
+    const sameBuilding = Boolean(ph.garrison && fPh.garrison && ph.garrison === fPh.garrison);
+    const canSee = sameBuilding || hasIndirect || this.#sees(ph, fPh, {
+      observerAir: tr.phase === 'flying',
+      targetAir: fTr.phase === 'flying',
+      observerKind: u.kind
+    });
+    const engageRange = Math.max(40, Math.round(maxRange * 0.9));
+    if (dist <= engageRange && canSee) {
+      if (ph.focusPursuing) {
+        ph.freePath = [];
+        ph.freeIdx = 0;
+        ph.airDest = null;
+        ph.focusPursuing = false;
+        ph.focusGoal = null;
+      }
+      return;
+    }
+    // Need to close distance or clear LOS obstruction.
+    if (u.kind === 'air') {
+      if (tr.phase === 'stationary') {
+        const targetId = tr.site || this.map.spawns[u.side].homeSite;
+        const res = this.ledger.transportEvent(u.side, u.id, tr.revision, 'depart', {
+          confirmed: true, unitId: u.id, revision: tr.revision, event: 'depart', target: targetId
+        });
+        if (!res.ok) return;
+      } else if (tr.phase !== 'flying') {
+        return;
+      }
+      const standoff = Math.max(80, Math.round(maxRange * 0.78));
+      let dest = { x: fPh.x, y: fPh.y };
+      if (dist > standoff) {
+        const ratio = (dist - standoff) / dist;
+        dest = { x: Math.round(ph.x + (fPh.x - ph.x) * ratio), y: Math.round(ph.y + (fPh.y - ph.y) * ratio) };
+      }
+      ph.flightTarget = null;
+      ph.flightRemainS = 0;
+      ph.airDest = dest;
+      ph.airHover = true;
+      ph.airLandAfter = false;
+      ph.focusPursuing = true;
+      ph.focusGoal = { x: fPh.x, y: fPh.y };
+      return;
+    }
+    // Ground unit: plan 2D A* pursuit path when stationary or target moved > 35 m from previous pursuit goal.
+    const needReplan = !ph.freePath || !ph.freePath.length || !ph.focusGoal || distanceM(fPh, ph.focusGoal) > 35;
+    if (needReplan) {
+      ph.walkTo = null;
+      ph.garrison = null;
+      ph.garrisonTarget = null;
+      ph.path = [];
+      ph.pathIdx = 0;
+      ph.reversing = false;
+      ph.freePath = this.#findFreePath2D({ x: ph.x, y: ph.y }, { x: fPh.x, y: fPh.y }, {
+        vehicle: u.kind === 'vehicle',
+        fastest: false
+      });
+      ph.freeIdx = 0;
+      ph.focusPursuing = true;
+      ph.focusGoal = { x: fPh.x, y: fPh.y };
+      this.#resumeMarch(ph);
+    }
+  }
+
+  #stepFocusPursuit() {
+    const v = this.ledger.view();
+    let anyFocus = false;
+    for (const u of v.units) {
+      if (u.status === 'active' && this.phys.get(u.id)?.focusTarget) { anyFocus = true; break; }
+    }
+    if (!anyFocus) return;
+    const tMap = new Map(this.ledger.transportView().map(x => [x.id, x]));
+    for (const u of v.units) {
+      if (u.status !== 'active') continue;
+      const ph = this.phys.get(u.id);
+      if (!ph || !ph.focusTarget) continue;
+      this.#updateFocusPursuitFor(u, tMap.get(u.id), ph, v, tMap);
+    }
+  }
+
   step() {
     if (this.isFinished()) return this.result();
     const v0 = this.ledger.view();
@@ -1241,6 +1372,9 @@ class MatchEngine {
 
     // 1. Dispatch & arrive ordered reserve kits
     this.#stepDeliveries(nextSec);
+
+    // 1b. Focus-fire pursuit (player orders only; no-op in AI-vs-AI replays)
+    this.#stepFocusPursuit();
 
     // 2. Advance movement & flights
     this.#stepMovement(dt);
