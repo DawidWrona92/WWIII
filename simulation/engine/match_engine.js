@@ -645,6 +645,10 @@ class MatchEngine {
         coverPct: this.#coverOf(u, tr, ph),
         // Crew weapon set up and ready from this second (null: on the move); 0 for units without a setup time.
         setupReadyAt: prof.weapons.some(w => w.setupS) ? (ph.stillSince == null ? null : ph.stillSince + Math.max(...prof.weapons.map(w => w.setupS))) : 0,
+        setupTotal: prof.weapons.some(w => w.setupS) ? Math.max(...prof.weapons.map(w => w.setupS || 0)) : 0,
+        cooldownUntil: ph.cooldownUntil || 0,
+        cooldownTotal: ph.cooldownTotal || 0,
+        aiming: Boolean(ph.aimingAt && (ph.cooldownUntil || 0) <= v.second && (ph.fireMode || 'free') !== 'hold'),
         hovering: tr.phase === 'flying' && !ph.flightTarget && !ph.airDest,
         airLandAfter: Boolean(ph.airLandAfter),
         airDest: ph.airDest ? { x: ph.airDest.x, y: ph.airDest.y } : null,
@@ -2112,8 +2116,9 @@ class MatchEngine {
           if (s.kind === 'infantry' || s.kind === 'team') this.#seekCover(sPh);
           onMove = false;
         }
-        if (!best) continue;
-        if (fireMode === 'hold') continue;
+        if (!best) { sPh.aimingAt = null; continue; }
+        if (fireMode === 'hold') { sPh.aimingAt = null; continue; }
+        sPh.aimingAt = best.target.id;
         if (fireMode === 'return' && !this.spotted[enemy].has(s.id) && !(sPh.underFireAt !== undefined && now - sPh.underFireAt <= RETURN_FIRE_MEMORY_S)) continue;
         // Pinned soldiers keep their heads down.
         if ((s.kind === 'infantry' || s.kind === 'team') && (sPh.suppression || 0) >= SUPPRESSION_PIN) continue;
@@ -2173,7 +2178,9 @@ class MatchEngine {
           }
         }
 
+        sPh.aimingAt = best.target.id;
         sPh.cooldownUntil = now + best.weapon.cooldownS;
+        sPh.cooldownTotal = best.weapon.cooldownS;
         sPh.firedAt = now;
         best.targetPh.underFireAt = now;
         this.telemetry.shotsFired[side]++;

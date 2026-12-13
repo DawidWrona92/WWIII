@@ -144,6 +144,18 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 	caption.visibility_range_end = NAME_RANGE_M
 	caption.modulate = SIDE_COLOR.get(data.side, Color.WHITE).lightened(0.6)
 	caption.visible = false
+	# WARNO-style aiming (green) / reloading (blue) progress bar right below the unit symbol.
+	status_bar = Sprite3D.new()
+	status_bar.fixed_size = true
+	status_bar.pixel_size = 0.00056
+	status_bar.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	status_bar.no_depth_test = true
+	status_bar.render_priority = 4
+	status_bar.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	status_bar.position.y = 6.0 if kind in ["infantry", "team"] else 9.0
+	status_bar.offset = Vector2(0, 26)
+	status_bar.visible = false
+	add_child(status_bar)
 
 
 func _label(text: String, size: int, pixel: float) -> Label3D:
@@ -161,6 +173,12 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 
 
 var selected := false
+var status_bar: Sprite3D
+var _status_bar_key := ""
+var _smooth_sim_s := 0.0
+var _last_sim_s := -1.0
+var _aim_visual_t := 0.0
+static var _bar_tex_cache: Dictionary = {}
 var rotor_main: Node3D
 var rotor_tail: Node3D
 var turret_node: Node3D
@@ -1002,8 +1020,77 @@ func _update_turret_aim(dt: float) -> void:
 			cradle_node.rotation.x += signf(delta_p) * max_p
 
 
+static func _bar_texture(mode: String, pct_step: int) -> ImageTexture:
+	var key := "%s|%d" % [mode, pct_step]
+	if _bar_tex_cache.has(key):
+		return _bar_tex_cache[key]
+	var w := 52
+	var h := 9
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var border := Color(0.06, 0.08, 0.11, 0.94)
+	var bg := Color(0.14, 0.17, 0.22, 0.88)
+	var fill := Color("#3fa9ff") if mode == "reload" else Color("#4ce86b")
+	var fill_hi := fill.lightened(0.28)
+	var fill_w := int(round(float(w - 4) * clampf(float(pct_step) / 25.0, 0.0, 1.0)))
+	for y in h:
+		for x in w:
+			if x == 0 or y == 0 or x == w - 1 or y == h - 1:
+				img.set_pixel(x, y, border)
+			elif x >= 2 and x < 2 + fill_w and y >= 2 and y <= h - 3:
+				img.set_pixel(x, y, fill_hi if y == 2 else fill)
+			else:
+				img.set_pixel(x, y, bg)
+	var tex := ImageTexture.create_from_image(img)
+	_bar_tex_cache[key] = tex
+	return tex
+
+
+func _update_status_bar(dt: float) -> void:
+	if status_bar == null or wrecked:
+		return
+	if sim_second != _last_sim_s:
+		_last_sim_s = sim_second
+		_smooth_sim_s = sim_second
+	elif dt > 0.0:
+		_smooth_sim_s = minf(_smooth_sim_s + dt, sim_second + 1.05)
+	var mode := ""
+	var frac := 0.0
+	var cd_until := float(unit.get("cooldownUntil", 0.0))
+	var cd_total := float(unit.get("cooldownTotal", 0.0))
+	var setup_val: Variant = unit.get("setupReadyAt", 0)
+	var setup_until := float(setup_val) if (setup_val is float or setup_val is int) else 0.0
+	var setup_total := float(unit.get("setupTotal", 0.0))
+	if cd_total > 0.0 and cd_until > _smooth_sim_s:
+		# Blue bar: reloading after firing (0% -> 100%).
+		mode = "reload"
+		frac = clampf(1.0 - (cd_until - _smooth_sim_s) / cd_total, 0.0, 1.0)
+		_aim_visual_t = 0.0
+	elif setup_total > 0.0 and setup_until > _smooth_sim_s:
+		# Green bar: crew weapon (ATGM/Dragon/MG) setting up & aiming (0% -> 100%).
+		mode = "aim"
+		frac = clampf(1.0 - (setup_until - _smooth_sim_s) / setup_total, 0.0, 1.0)
+	elif bool(unit.get("aiming", false)) or combat_target != Vector3.INF:
+		# Green bar: actively acquiring/aiming at enemy target before firing.
+		if dt > 0.0:
+			_aim_visual_t = minf(1.0, _aim_visual_t + dt / 1.15)
+		mode = "aim"
+		frac = _aim_visual_t
+	else:
+		_aim_visual_t = 0.0
+	if mode.is_empty():
+		status_bar.visible = false
+		return
+	var step := clampi(int(round(frac * 25.0)), 1, 25)
+	var key := "%s|%d" % [mode, step]
+	if key != _status_bar_key:
+		_status_bar_key = key
+		status_bar.texture = _bar_texture(mode, step)
+	status_bar.visible = true
+
+
 func _process(delta: float) -> void:
 	var dt := delta * maxf(game_speed, 0.0)
+	_update_status_bar(dt)
 	if kind == "air":
 		var airborne: bool = unit.get("phase", "") == "flying"
 		if airborne or selected or heli_alert:
@@ -1088,6 +1175,8 @@ func wreck() -> void:
 	icon.visible = false
 	caption.visible = false
 	ring.visible = false
+	if status_bar != null:
+		status_bar.visible = false
 	set_process(false)
 	if squad != null:
 		for i in squad.member_nodes.size():
