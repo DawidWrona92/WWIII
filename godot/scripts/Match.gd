@@ -27,7 +27,7 @@ const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
 const STEP_S := 5.0
 const SPEEDS := [0.0, 1.0, 4.0, 16.0]
 const UNIT_PICK_PX := 34.0
-const SITE_REACH_M := 160.0
+const SITE_REACH_M := 600.0
 const CLICK_PX := 6.0
 const TRACER_S := 0.9
 const DASH_M := 4.0
@@ -717,7 +717,7 @@ func _ring(spot: Vector2, unit_view: Node3D) -> Array:
 ## object each, then open ground in a line; vehicles line up behind the point.
 func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> Dictionary:
 	var centre := Vector2(sites[site].x, sites[site].y)
-	var reach: float = float(sites[site].radiusM) * 0.8   # the simulation keeps a unit this close to the centre
+	var reach: float = maxf(float(sites[site].radiusM) * 0.8, 260.0)
 	if point.distance_to(centre) > reach:
 		point = centre + (point - centre).normalized() * reach
 	var toward: Vector2 = facing.normalized() if facing.length() > 0.01 else cover.enemy_direction(session.side, point)
@@ -748,9 +748,10 @@ func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> D
 		if spot.distance_to(centre) > reach:
 			spot = centre + (spot - centre).normalized() * reach
 		out[squads[i]] = {"site": site, "object": object, "facing": slot_facing, "point": spot}
+	var veh_back := 10.0 if not squads.is_empty() else 0.0
 	for i in vehicles.size():
 		var offset := (float(i) - (vehicles.size() - 1) * 0.5) * VEHICLE_SPACING_M
-		var spot := point - toward * 10.0 + across * offset
+		var spot := point - toward * veh_back + across * offset
 		out[vehicles[i]] = {"site": site, "object": {}, "facing": facing, "point": spot}
 	for i in aircraft.size():
 		var offset := (float(i) - (aircraft.size() - 1) * 0.5) * (VEHICLE_SPACING_M * 1.4)
@@ -799,7 +800,8 @@ func _place_units(blend: float) -> void:
 				var s_dest: Dictionary = sites[String(entry.data.get("movingTo"))]
 				air_dest = {"x": float(s_dest.x), "y": float(s_dest.y)}
 			var land_after: bool = bool(entry.data.get("airLandAfter", false))
-			var air_spd: float = float(entry.data.get("airSpeedMps", 45.0))
+			var raw_spd: Variant = entry.data.get("airSpeedMps", 45.0)
+			var air_spd: float = float(raw_spd) if (raw_spd is float or raw_spd is int) else 45.0
 			unit_view.update_helicopter(sim_pt, air_flying, air_dest, land_after, air_spd)
 			if follow and not selected.is_empty() and id == selected[0]:
 				map.focus = unit_view.position
@@ -807,8 +809,9 @@ func _place_units(blend: float) -> void:
 			continue
 		var from: Dictionary = entry.prev
 		var to: Dictionary = entry.next
-		var site_moving: bool = from.kind == "site" and to.kind == "site" \
-			and Vector2(float(from.x) - float(to.x), float(from.y) - float(to.y)).length() > 0.5
+		var site_moving := false
+		if from.kind == "site" and to.kind == "site" and from.get("x") != null and to.get("x") != null and from.get("y") != null and to.get("y") != null:
+			site_moving = Vector2(float(from.x) - float(to.x), float(from.y) - float(to.y)).length() > 0.5
 		var stopped: bool = (to.kind == "site" and not site_moving) or to.get("halted", false)
 		if stopped and entry.has("halt") and (from.kind == to.kind or blend >= 0.999):
 			var is_garrisoned: bool = entry.data.get("garrison") != null

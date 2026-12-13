@@ -221,7 +221,7 @@ class MatchEngine {
   }
 
   #insideSite(site, p) {
-    const reach = site.radiusM * 0.8;
+    const reach = Math.max(site.radiusM * 0.8, 260);
     const dx = p.x - site.x;
     const dy = p.y - site.y;
     const d = Math.hypot(dx, dy);
