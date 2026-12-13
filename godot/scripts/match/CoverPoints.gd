@@ -124,13 +124,18 @@ static func _surface_distance(object: Dictionary, point: Vector2) -> float:
 	return maxf(rel.length() - float(object.get("radius", 0.0)), 0.0)
 
 
-## Where a squad of `members` from `side` stands behind `object`: a line across the direction of the threat.
+## Where a squad of `members` from `side` stands behind `object`: tightly tucked behind the obstacle's actual width
+## (stacking into 2–3 close depth rows if the obstacle is narrower than the squad, so nobody stands exposed beside it).
 ## `facing` (from the player's cursor side or drag) replaces the default direction towards the enemy home.
 func formation(object: Dictionary, side: String, members: int, facing := Vector2.ZERO) -> Dictionary:
+	if object.get("garrison", false):
+		return garrison_slots(object, members)
 	var enemy: Vector2 = homes["VDV" if side == "US" else "US"]
 	var toward := facing.normalized() if facing.length() > 0.01 else (enemy - (object.point as Vector2)).normalized()
 	var standoff := 0.0
-	if object.get("kind", "") != "open":
+	var face_width := 0.0
+	var is_cover: bool = object.get("kind", "") != "open"
+	if is_cover:
 		if object.has("half_extents"):
 			var he: Vector2 = object.half_extents
 			var yaw: float = float(object.get("yaw", 0.0))
@@ -142,20 +147,73 @@ func formation(object: Dictionary, side: String, members: int, facing := Vector2
 			if absf(dx) / maxf(he.x, 0.5) >= absf(dz) / maxf(he.y, 0.5):
 				toward = ax * (1.0 if dx >= 0.0 else -1.0)
 				standoff = he.x + BOX_STANDOFF_M
+				face_width = maxf(he.y * 2.0 - 0.5, 1.0)
 			else:
 				toward = az * (1.0 if dz >= 0.0 else -1.0)
 				standoff = he.y + BOX_STANDOFF_M
+				face_width = maxf(he.x * 2.0 - 0.5, 1.0)
 		else:
-			standoff = float(object.get("radius", 0.0)) + STANDOFF_M
+			var rad: float = float(object.get("radius", 0.0))
+			standoff = rad + STANDOFF_M
+			face_width = maxf(rad * 1.65, 1.1)
 	var across := Vector2(-toward.y, toward.x)
 	var centre: Vector2 = object.point - toward * standoff
 	var points: Array = []
-	for i in members:
-		var offset := (float(i) - (members - 1) * 0.5) * SPACING_M
-		var p := centre + across * offset - toward * (0.35 if i % 2 else 0.0)
-		points.append(Vector3(p.x, terrain.height_at(p.x, p.y), p.y))
+	if is_cover and face_width > 0.0:
+		# Tightly pack soldiers within the obstacle's true width; overflow stacks closely behind in staggered rows.
+		var per_row := clampi(int(floor(face_width / 1.0)) + 1, 1, maxi(members, 1))
+		var idx := 0
+		var row := 0
+		while idx < members:
+			var row_count := mini(per_row, members - idx)
+			var span := minf(face_width, float(maxi(row_count - 1, 0)) * 1.25)
+			var row_depth := float(row) * 0.95
+			for c in row_count:
+				var frac := (float(c) / float(row_count - 1) - 0.5) if row_count > 1 else 0.0
+				var stagger := (0.22 if (c + row) % 2 == 1 else 0.0)
+				var lat := frac * span
+				if row_count == 1 and row > 0:
+					lat = 0.35 if row % 2 == 1 else -0.35
+				var p := centre + across * lat - toward * (row_depth + stagger)
+				points.append(Vector3(p.x, terrain.height_at(p.x, p.y), p.y))
+				idx += 1
+			row += 1
+	else:
+		for i in members:
+			var offset := (float(i) - (members - 1) * 0.5) * SPACING_M
+			var p := centre + across * offset - toward * (0.35 if i % 2 else 0.0)
+			points.append(Vector3(p.x, terrain.height_at(p.x, p.y), p.y))
 	return {"points": points, "facing": Vector3(toward.x, 0.0, toward.y), "class": object.class, "kind": object.kind,
-		"centre": Vector3(centre.x, terrain.height_at(centre.x, centre.y), centre.y)}
+		"centre": Vector3(centre.x, terrain.height_at(centre.x, centre.y), centre.y), "garrison": false}
+
+
+## Yellow interior preview positions inside a building footprint (for garrisoning, distinct from cover outside walls).
+func garrison_slots(building: Dictionary, members: int) -> Dictionary:
+	var c: Vector2 = building.point
+	var he: Vector2 = building.get("half_extents", Vector2(4.0, 4.0))
+	var yaw: float = float(building.get("yaw", 0.0))
+	var ax := Vector2(cos(yaw), -sin(yaw))
+	var az := Vector2(sin(yaw), cos(yaw))
+	var ix := maxf(he.x - 1.2, 0.8)
+	var iz := maxf(he.y - 1.2, 0.8)
+	var points: Array = []
+	var cols := clampi(int(ceil(sqrt(float(maxi(members, 1))))), 2, 4)
+	var rows := int(ceil(float(maxi(members, 1)) / float(cols)))
+	for i in members:
+		var r := int(i / cols)
+		var col := i % cols
+		var fx := (float(col) / float(maxi(cols - 1, 1)) - 0.5) * 2.0 * ix * 0.72
+		var fz := (float(r) / float(maxi(rows - 1, 1)) - 0.5) * 2.0 * iz * 0.72
+		var p := c + ax * fx + az * fz
+		points.append(Vector3(p.x, terrain.height_at(p.x, p.y) + 0.35, p.y))
+	return {
+		"points": points,
+		"facing": Vector3(ax.x, 0.0, ax.y),
+		"class": "garrison",
+		"kind": "building",
+		"centre": Vector3(c.x, terrain.height_at(c.x, c.y), c.y),
+		"garrison": true,
+	}
 
 
 ## Cover objects near `point` within `reach_m` (measured to surface), nearest first.
@@ -169,11 +227,16 @@ func enemy_direction(side: String, from: Vector2) -> Vector2:
 	return ((homes["VDV" if side == "US" else "US"] as Vector2) - from).normalized()
 
 
-func building_at(point: Vector2) -> Dictionary:
+## Strictly inside a building's footprint (cursor on/inside building = garrison; outside wall = cover behind building).
+func point_inside_building(point: Vector2) -> Dictionary:
 	for object: Dictionary in all_objects:
-		if object.get("kind", "") == "building" and _surface_distance(object, point) <= 1.2:
+		if object.get("kind", "") == "building" and _surface_distance(object, point) <= 0.05:
 			return object
 	return {}
+
+
+func building_at(point: Vector2) -> Dictionary:
+	return point_inside_building(point)
 
 
 func nearest(_site: String, point: Vector2, reach_m := 22.0) -> Dictionary:

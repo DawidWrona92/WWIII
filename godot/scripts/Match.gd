@@ -39,7 +39,7 @@ const OPEN_SPACING_M := 12.0
 const VEHICLE_SPACING_M := 14.0
 const DRAG_PX := 14.0
 const EDGE_PX := 6.0
-const GHOST_COLOR := {"physical": Color("#7fd16a"), "partial": Color("#e8c34a"), "none": Color(0.95, 0.95, 0.9, 0.85)}
+const GHOST_COLOR := {"physical": Color("#7fd16a"), "partial": Color("#e8c34a"), "garrison": Color("#ffdd33", 0.95), "none": Color(0.95, 0.95, 0.9, 0.85)}
 const SURFACE_SPEED_PCT := {"road": 100, "bridge": 90, "dirt": 75, "offroad": 55, "mountain_trail": 50}
 
 var map: Node3D
@@ -863,8 +863,19 @@ func _assign_positions() -> void:
 			slot = {}
 		var facing: Vector2 = slot.get("facing", Vector2.ZERO)
 		if entry.view.squad != null:
+			# 1:1 fidelity with preview dots: if this squad arrived at its planned slot, place soldiers on the exact previewed dots.
+			if not slot.is_empty() and slot.has("members") and not slot.members.is_empty() and slot.point.distance_to(at) < 9.0:
+				var fvec: Vector3 = slot.get("facing_vec", Vector3(facing.x, 0.0, facing.y))
+				var cls_s: String = String(slot.object.get("class", "none"))
+				entry.halt = {
+					"point": _ground(slot.point.x, slot.point.y, 0.0),
+					"facing": fvec,
+					"members": slot.members,
+					"cover": cls_s not in ["none", ""] and slot.object.get("kind") != "open",
+				}
+				continue
 			var object: Dictionary = {}
-			if not slot.is_empty() and not slot.object.is_empty() and slot.point.distance_to(at) < 4.5:
+			if not slot.is_empty() and not slot.object.is_empty() and slot.point.distance_to(at) < 9.0:
 				object = slot.object
 			else:
 				var near: Array = cover.around(site, at, 6.0)
@@ -891,8 +902,8 @@ func _ring(spot: Vector2, unit_view: Node3D) -> Array:
 
 
 ## Where the given units will stand at `site` when sent to `point` facing `facing` (zero: side chosen from the cursor
-## relative to the cover object, or towards the enemy on open ground). Squads take the cover nearest the point, one
-## object each, then open ground in a line; vehicles line up behind the point.
+## relative to the cover object, or towards the enemy on open ground). Cursor strictly inside a building offers yellow
+## interior garrison slots; cursor outside a building snaps to green cover behind its wall.
 func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> Dictionary:
 	var centre := Vector2(sites[site].x, sites[site].y)
 	var reach: float = maxf(float(sites[site].radiusM) * 0.8, 260.0)
@@ -900,6 +911,7 @@ func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> D
 		point = centre + (point - centre).normalized() * reach
 	var toward: Vector2 = facing.normalized() if facing.length() > 0.01 else cover.enemy_direction(session.side, point)
 	var across := Vector2(-toward.y, toward.x)
+	var inside_bldg: Dictionary = cover.point_inside_building(point) if facing.length() <= 0.01 else {}
 	var taken: Array = []
 	for id: String in slots:
 		if not ids.has(id) and slots[id].site == site and not slots[id].object.is_empty():
@@ -912,7 +924,11 @@ func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> D
 	for i in squads.size():
 		var object: Dictionary
 		var slot_facing := facing
-		if i < candidates.size():
+		if not inside_bldg.is_empty() and i == 0:
+			object = inside_bldg.duplicate()
+			object["garrison"] = true
+			object["class"] = "garrison"
+		elif i < candidates.size():
 			object = candidates[i]
 			if slot_facing.length() <= 0.01:
 				var to_cover := (object.point as Vector2) - point
@@ -925,7 +941,15 @@ func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> D
 		var spot := Vector2(form.centre.x, form.centre.z)
 		if spot.distance_to(centre) > reach:
 			spot = centre + (spot - centre).normalized() * reach
-		out[squads[i]] = {"site": site, "object": object, "facing": slot_facing, "point": spot}
+		out[squads[i]] = {
+			"site": site,
+			"object": object,
+			"facing": slot_facing,
+			"facing_vec": form.facing,
+			"point": spot,
+			"members": form.points,
+			"garrison": bool(form.get("garrison", false)),
+		}
 	var veh_back := 10.0 if not squads.is_empty() else 0.0
 	for i in vehicles.size():
 		var offset := (float(i) - (vehicles.size() - 1) * 0.5) * VEHICLE_SPACING_M
@@ -2065,6 +2089,10 @@ func _update_hover() -> void:
 		if planned.has(id) and units[id].view.squad != null:
 			first = planned[id]
 			break
+	if not first.is_empty() and bool(first.get("garrison", false)):
+		var verb_g := "Shift: do kolejki" if Input.is_physical_key_pressed(KEY_SHIFT) else "PPM"
+		hud.set_hint("%s: wejdź do budynku (%s · osłona 75%%)" % [verb_g, where])
+		return
 	var detail := ""
 	if not first.is_empty():
 		detail = " · " + ({"physical": "pełna osłona", "partial": "częściowa osłona"}.get(first.object.class, "otwarty teren"))
@@ -2118,10 +2146,15 @@ func _show_ghost(planned: Dictionary) -> void:
 	for id: String in planned:
 		var slot: Dictionary = planned[id]
 		if units[id].view.squad != null:
-			var formation: Dictionary = cover.formation(slot.object, session.side, units[id].view.squad.member_nodes.size(), slot.facing)
-			var cls: String = String(slot.object.get("class", "none"))
-			for point: Vector3 in formation.points:
-				_place_marker(used, point, 0.45, cls)
+			var pts: Array = slot.get("members", [])
+			if pts.is_empty():
+				var formation: Dictionary = cover.formation(slot.object, session.side, units[id].view.squad.member_nodes.size(), slot.facing)
+				pts = formation.points
+			var is_garr: bool = bool(slot.get("garrison", false))
+			var cls: String = "garrison" if is_garr else String(slot.object.get("class", "none"))
+			var rad := 0.62 if is_garr else 0.45
+			for point: Vector3 in pts:
+				_place_marker(used, point, rad, cls)
 				used += 1
 		else:
 			var p: Vector2 = slot.point

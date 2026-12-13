@@ -514,12 +514,17 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 	halted = true
 	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
 	if squad != null:
-		if garrison != garrisoned:
-			_set_garrisoned(garrison)
 		if garrison:
+			if not garrisoned:
+				# Entering a building takes time: soldiers run up to the entrance and step inside one by one.
+				var done := pose_boarding(point, get_process_delta_time())
+				if done:
+					_set_garrisoned(true)
 			position = point
 			initialized = true
 			return
+		elif garrisoned:
+			_set_garrisoned(false)
 		var prev_members: Array[Vector3] = []
 		prev_members.resize(squad.member_nodes.size())
 		for i in squad.member_nodes.size():
