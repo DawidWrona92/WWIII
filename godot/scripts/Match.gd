@@ -533,7 +533,134 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 			tracers.append({"from": from_pos, "to": item.to, "color": SIDE_COLOR[s_dict.side], "age": 0.0})
 	_assign_positions()
 	_sync_smoke()
+	_sync_sectors()
 	hud.refresh(view, _bar_units(), selected)
+
+
+var sector_badges: Dictionary = {}
+var sector_states: Dictionary = {}
+var sector_tex_cache: Dictionary = {}
+
+
+func _sync_sectors() -> void:
+	var sec_list: Array = []
+	if session.kind == "single" and view.has("observe") and view.observe.get("conquer") is Dictionary:
+		sec_list = view.observe.conquer.get("sectors", [])
+	elif view.get("frame") is Dictionary and view.frame.get("sectors") is Array:
+		sec_list = view.frame.sectors
+	if sec_list.is_empty():
+		return
+	for s: Dictionary in sec_list:
+		var site_id: String = String(s.get("site", ""))
+		if not sites.has(site_id):
+			continue
+		var site_info: Dictionary = sites[site_id]
+		var owner_val: Variant = s.get("owner")
+		var owner: String = owner_val if owner_val is String else ""
+		var progress: int = int(s.get("progress", 0))
+		var contested: bool = bool(s.get("contested", false))
+		var vp_rate: int = int(site_info.get("sector", {}).get("vpRate", s.get("vpRate", 1)))
+		sector_states[site_id] = {
+			"owner": owner,
+			"progress": progress,
+			"contested": contested,
+			"vpRate": vp_rate,
+			"x": float(site_info.x),
+			"y": float(site_info.y),
+		}
+		if not sector_badges.has(site_id):
+			var root := Node3D.new()
+			root.name = "SectorBadge_" + site_id.replace(":", "_")
+			root.position = _ground(float(site_info.x), float(site_info.y), 0.0)
+			add_child(root)
+			var sprite := Sprite3D.new()
+			sprite.fixed_size = true
+			sprite.pixel_size = 0.00052
+			sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			sprite.no_depth_test = true
+			sprite.render_priority = 4
+			sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+			sprite.position.y = 14.0
+			root.add_child(sprite)
+			var lbl := Label3D.new()
+			lbl.fixed_size = true
+			lbl.pixel_size = 0.00056
+			lbl.font_size = 24
+			lbl.outline_size = 8
+			lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			lbl.no_depth_test = true
+			lbl.position.y = 14.0
+			lbl.offset = Vector2(0, -48)
+			root.add_child(lbl)
+			sector_badges[site_id] = {"root": root, "sprite": sprite, "label": lbl, "key": ""}
+			if map != null and map.overlay_labels.has(site_id):
+				map.overlay_labels[site_id].visible = false
+		var badge: Dictionary = sector_badges[site_id]
+		var bucket := int(round(float(progress) / 2.0)) * 2
+		var tex_key := "%s|%d|%d" % [owner, bucket, 1 if contested else 0]
+		if badge.key != tex_key:
+			badge.key = tex_key
+			badge.sprite.texture = _sector_badge_texture(owner, bucket, contested)
+		var pretty := site_id.trim_prefix("wp-").replace("-", " ").capitalize()
+		var pct := absi(progress)
+		var capturer := "US" if progress > 0 else ("VDV" if progress < 0 else "")
+		var status_txt := ""
+		var col := Color("#e8e4d8")
+		if contested:
+			status_txt = " · SPÓR %d%%" % pct
+			col = Color("#ffbe3b")
+		elif not owner.is_empty():
+			status_txt = " · %s +%d VP" % [owner, vp_rate]
+			if pct < 100:
+				status_txt += " (%d%%)" % pct
+			col = SIDE_COLOR.get(owner, col).lightened(0.35)
+		elif not capturer.is_empty():
+			status_txt = " · %s %d%%" % [capturer, pct]
+			col = SIDE_COLOR.get(capturer, col).lightened(0.45)
+		else:
+			status_txt = " · +%d VP" % vp_rate
+		badge.label.text = pretty + status_txt
+		badge.label.modulate = col
+
+
+func _sector_badge_texture(owner: String, progress: int, contested: bool) -> ImageTexture:
+	var key := "%s|%d|%d" % [owner, progress, 1 if contested else 0]
+	if sector_tex_cache.has(key):
+		return sector_tex_cache[key]
+	var size := 64
+	var half := 32.0
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var fill_col := Color("#4a86e8") if progress > 0 else (Color("#de4b3c") if progress < 0 else Color("#b8bec7"))
+	var core_col := Color("#4a86e8") if owner == "US" else (Color("#de4b3c") if owner == "VDV" else Color("#525864"))
+	var ring_bg := Color(0.14, 0.16, 0.2, 0.88)
+	var border_col := Color("#ffbe3b") if contested else Color(0.92, 0.94, 0.96, 0.92)
+	var frac := clampf(absf(float(progress)) / 100.0, 0.0, 1.0)
+	for y in size:
+		for x in size:
+			var dx := float(x) + 0.5 - half
+			var dy := float(y) + 0.5 - half
+			var r := sqrt(dx * dx + dy * dy)
+			if r > 30.5:
+				continue
+			if r >= 27.5:
+				img.set_pixel(x, y, border_col)
+			elif r >= 18.5:
+				# Clockwise progress arc starting from 12 o'clock (0, -1).
+				var ang := fposmod(atan2(dx, -dy), TAU) / TAU
+				img.set_pixel(x, y, fill_col if ang <= frac and frac > 0.01 else ring_bg)
+			elif r >= 16.0:
+				img.set_pixel(x, y, Color(0.08, 0.1, 0.13, 0.95))
+			else:
+				# Inner owner medallion + subtle white diamond emblem in center.
+				var diamond := absf(dx) + absf(dy)
+				if diamond <= 6.5:
+					img.set_pixel(x, y, Color(0.98, 0.97, 0.92, 0.96))
+				else:
+					img.set_pixel(x, y, core_col)
+	var tex := ImageTexture.create_from_image(img)
+	sector_tex_cache[key] = tex
+	return tex
 
 
 ## I4: what the simulation's hits did, on the models: soldiers wounded or killed (their place in the squad's roster),
@@ -2263,6 +2390,37 @@ func _draw_lines(delta: float) -> void:
 				segments.append([p0, p1, lz_col])
 			segments.append([lz + Vector3(-4.0, 0.0, 0.0), lz + Vector3(4.0, 0.0, 0.0), lz_col])
 			segments.append([lz + Vector3(0.0, 0.0, -4.0), lz + Vector3(0.0, 0.0, 4.0), lz_col])
+	# CoH3-style ground sector rings: outer territory boundary + inner radial capture arc.
+	for site_id: String in sector_states:
+		var st: Dictionary = sector_states[site_id]
+		var sx: float = st.x
+		var sy: float = st.y
+		var owner_s: String = st.owner
+		var prog: int = st.progress
+		var contested_s: bool = st.contested
+		var base_col := Color("#4a86e8", 0.72) if owner_s == "US" else (Color("#de4b3c", 0.72) if owner_s == "VDV" else Color(0.85, 0.86, 0.88, 0.55))
+		if contested_s:
+			base_col = Color("#ffbe3b", 0.9)
+		var ring_r := 28.0
+		var segs := 32
+		for k in segs:
+			if k % 2 == 1 and owner_s.is_empty():
+				continue
+			var a0 := TAU * float(k) / float(segs)
+			var a1 := TAU * float(k + 1) / float(segs)
+			var p0 := Vector3(sx + cos(a0) * ring_r, map.terrain.height_at(sx + cos(a0) * ring_r, sy + sin(a0) * ring_r) + 0.35, sy + sin(a0) * ring_r)
+			var p1 := Vector3(sx + cos(a1) * ring_r, map.terrain.height_at(sx + cos(a1) * ring_r, sy + sin(a1) * ring_r) + 0.35, sy + sin(a1) * ring_r)
+			segments.append([p0, p1, base_col])
+		if prog != 0:
+			var arc_col := Color("#5aa2ff", 0.95) if prog > 0 else Color("#ff5b4d", 0.95)
+			var arc_r := 24.5
+			var arc_steps := maxi(1, int(round(32.0 * absf(float(prog)) / 100.0)))
+			for k in arc_steps:
+				var a0 := -PI * 0.5 + TAU * float(k) / 32.0
+				var a1 := -PI * 0.5 + TAU * float(k + 1) / 32.0
+				var p0 := Vector3(sx + cos(a0) * arc_r, map.terrain.height_at(sx + cos(a0) * arc_r, sy + sin(a0) * arc_r) + 0.42, sy + sin(a0) * arc_r)
+				var p1 := Vector3(sx + cos(a1) * arc_r, map.terrain.height_at(sx + cos(a1) * arc_r, sy + sin(a1) * arc_r) + 0.42, sy + sin(a1) * arc_r)
+				segments.append([p0, p1, arc_col])
 	if segments.is_empty():
 		return
 	lines.surface_begin(Mesh.PRIMITIVE_LINES)
