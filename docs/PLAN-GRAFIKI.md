@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 1.2 i 2.2.** Przygotować przejazd z oddaleniem nad wioską. Sprawdzić przejście przez próg 320 m, potem wygasić warstwę trawy przed jej wyłączeniem.
+- **Teraz — 2.3.** Wybrać jeden gatunek drzewa z wypieku. Porównać sylwetkę i jasność korony w trzech poziomach szczegółowości, także przy obrocie kamery na skraju lasu.
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -27,14 +27,14 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 ## 1. Powtarzalne porównania
 
 - [x] **1.1 Kadry.** Wykorzystać istniejące widoki Waldpass i poligonu. Zapisać ustawienia kamery dla wioski z góry, skraju lasu z drogi i drużyny przy pojeździe. Po ponownym uruchomieniu odtworzyć ujęcia i porównać położenie punktów orientacyjnych.
-- [ ] **1.2 Ruch kamery.** Zapisać krótki przejazd od zbliżenia do widoku strategicznego nad wioską. Powtórzyć go dwukrotnie i oznaczyć miejsca widocznych przeskoków detali.
+- [x] **1.2 Ruch kamery.** Zapisać krótki przejazd od zbliżenia do widoku strategicznego nad wioską. Powtórzyć go dwukrotnie i oznaczyć miejsca widocznych przeskoków detali.
 - [ ] **1.3 Pomiar.** Rozszerzyć istniejące statystyki F9 w `godot/scripts/Graphics.gd` o zapis próbek z jednego przejazdu. Sprawdzić obliczenia na znanym zestawie czasów klatek.
 - [ ] **1.4 Punkt odniesienia.** Na dostępnym komputerze z GPU zmierzyć ten sam przejazd na niskich i średnich ustawieniach. Zapisać konfigurację sprzętu, wyniki i wstępny cel płynności. Bez GPU można równolegle pracować nad 2.1.
 
 ## 2. Roślinność i koszt dużych widoków
 
 - [x] **2.1 Trawa.** W `grass_field.gd` porównać obecną siatkę 112 × 112 z jednym lżejszym wariantem na średnich ustawieniach. Zachować zasięg widocznej łąki. Policzyć kępki i trójkąty oraz sprawdzić, czy podczas ruchu nie widać regularnej kratki.
-- [ ] **2.2 Oddalanie.** Wygasić trawę płynnie przed wyłączeniem całej warstwy. W przejeździe 1.2 sprawdzić, czy łąka nie zmienia nagle jasności i czy po oddaleniu znika koszt rysowania.
+- [x] **2.2 Oddalanie.** Wygasić trawę płynnie przed wyłączeniem całej warstwy. W przejeździe 1.2 sprawdzić, czy łąka nie zmienia nagle jasności i czy po oddaleniu znika koszt rysowania.
 - [ ] **2.3 Las.** Wybrać jeden gatunek z wypieku Kuźni. Dopasować kolor i obrys drzewa między modelem 3D, kartami i najdalszym obrazem. Porównać przejścia przy obrocie kamery.
 - [ ] **2.4 Cienie.** Na jednym skraju lasu porównać dwa zasięgi cieni. Zachować wariant, który ogranicza koszt i pozostawia czytelny kontakt drzew z gruntem.
 
@@ -118,3 +118,30 @@ W trybie zgodności Godot zastępuje FSR2 skalowaniem dwuliniowym. Przerwano pr�
 Test `"$GODOT" --headless --path . -s godot/tests/grass_budget.gd` sprawdza zmianę jakości w obie strony, geometrię, wypełnienie obszaru do 102 m, kotwiczenie i ukrycie w szerokim planie. Przeszedł też test Match i porównanie Godot–Lab (213 klatek w obu przebiegach, zgodny SHA-256). Redukcja o 73,8% dotyczy trójkątów trawy na średnich ustawieniach. Pomiar GPU i ocena na Vulkanie pozostają otwarte.
 
 [Przesunięcie kamery](baselines/graphics/grass-pan.webp) obejmuje sześć kadrów drużyny co 0,65 m w osi X przy odległości 15 m. W tej próbie nie widać regularnej kratki. Pełny przejazd ze zmianą zoomu pozostaje w 1.2.
+
+### Wynik 1.2 i 2.2 — oddalenie nad wioską
+
+[Porównanie z maską zmian](baselines/graphics/zoom-2-2.webp). Poprzednio cała trawa znikała przy 320 m. Teraz od 160 do 320 m płynnie zmniejszamy źdźbła, zachowując pozycje korzeni. MultiMesh znika przy 320 m. Dystans oznacza odległość kamery od punktu skupienia.
+
+W 14 ujęciach porównaliśmy warstwę trawy z identycznym przejazdem bez niej, korzystając z odczytu i luminancji Kuźni oraz progu RGB z jej testu zanikania. W bazie `f3a04a6` przy 319 m trawa zmieniała 1105 pikseli powyżej progu 12/255. Po zmianie przy 319 m cały obraz odpowiada próbie bez trawy. Przy 320, 321, 360 i 420 m różnica liczników wynosi zero wywołań i zero prymitywów. Przy 319 m pozostaje jedno wywołanie i 68 992 trójkąty. Do 160 m zachowano obraz bazowy. Oba nowe przebiegi dały identyczne obrazy w 14 punktach. Test budżetu sprawdził również przybliżanie. Match i porównanie z Lab przeszły (213 klatek).
+
+Warunki jak w 1.1, OpenGL i średnie ustawienia. Liczniki dotyczą widocznej geometrii. Pomiar czasu GPU, ocena Vulkan i płynności ruchu na sprzęcie pozostają otwarte.
+
+Z katalogu WWIII z ustawionym `GODOT` i ekranem jak w 1.1:
+
+```bash
+set -e
+out=$(mktemp -d)
+zoom() {
+  "$GODOT" --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy \
+    --fixed-fps 30 --disable-vsync --single-window --resolution 1280x720 \
+    -s godot/tests/graphics_frames.gd -- --graphics srednie "$@"
+}
+zoom --zoom --frames "$out/A"
+zoom --zoom --frames "$out/B"
+zoom --zoom --without-grass --frames "$out/off"
+.cache/venv/bin/python godot/tests/check_grass_zoom.py "$out/A" "$out/off" --repeat "$out/B"
+"$GODOT" --headless --path . -s godot/tests/grass_budget.gd
+```
+
+Dla obrazu sprzed zmian można dodać do testu Pythona `--before KATALOG` z przebiegiem bazowym. Do oglądania trasy zamiast zapisu PNG służy `zoom --zoom-play --frames "$out/play"` (195 pozycji od 32 do 420 m co 2 m, zapisuje kamery). Pełną trasę sprawdzono bez okna, a renderowane próby wykorzystały 14 punktów kontrolnych.
