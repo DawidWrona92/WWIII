@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 2.1.** Przetestować lżejszą trawę na średnich ustawieniach. Porównać skraj lasu i drużynę z bazą 1.1. Do oceny w ruchu wykorzystać 1.2.
+- **Teraz — 1.2 i 2.2.** Przygotować przejazd z oddaleniem nad wioską. Sprawdzić przejście przez próg 320 m, potem wygasić warstwę trawy przed jej wyłączeniem.
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -33,7 +33,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 ## 2. Roślinność i koszt dużych widoków
 
-- [ ] **2.1 Trawa.** W `grass_field.gd` porównać obecną siatkę 112 × 112 z jednym lżejszym wariantem na średnich ustawieniach. Zachować zasięg widocznej łąki. Policzyć kępki i trójkąty oraz sprawdzić, czy podczas ruchu nie widać regularnej kratki.
+- [x] **2.1 Trawa.** W `grass_field.gd` porównać obecną siatkę 112 × 112 z jednym lżejszym wariantem na średnich ustawieniach. Zachować zasięg widocznej łąki. Policzyć kępki i trójkąty oraz sprawdzić, czy podczas ruchu nie widać regularnej kratki.
 - [ ] **2.2 Oddalanie.** Wygasić trawę płynnie przed wyłączeniem całej warstwy. W przejeździe 1.2 sprawdzić, czy łąka nie zmienia nagle jasności i czy po oddaleniu znika koszt rysowania.
 - [ ] **2.3 Las.** Wybrać jeden gatunek z wypieku Kuźni. Dopasować kolor i obrys drzewa między modelem 3D, kartami i najdalszym obrazem. Porównać przejścia przy obrocie kamery.
 - [ ] **2.4 Cienie.** Na jednym skraju lasu porównać dwa zasięgi cieni. Zachować wariant, który ogranicza koszt i pozostawia czytelny kontakt drzew z gruntem.
@@ -103,3 +103,18 @@ echo "$out"
 Godot 4.6.3, Compatibility, Mesa llvmpipe, ustawienia średnie, okno 1280 × 720, obraz gry 1152 × 720. Dwa niezależne uruchomienia dały identyczne pliki PNG (SHA-256) dla wszystkich trzech kamer. Dziewięć rzutów punktów gruntu zgadza się też z próbą bez okna. WebP służą do oglądania. Do pomiarów generuj PNG z tego samego renderera.
 
 W trybie zgodności Godot zastępuje FSR2 skalowaniem dwuliniowym. Przerwano próby programowego Vulkan przed pierwszym zapisem PNG. Na sprzętowym GPU sprawdzić osobno jasne plamy na łące i ciemne cienie przy ciężarówce. Ocena wizualna Dawida pozostaje otwarta.
+
+### Wynik 2.1 — trawa i mokry grunt
+
+[Porównanie PRZED/PO](baselines/graphics/grass-2-1.webp) z ustawieniami 1.1. Baza `46889c9`, wynik `ab360b0`. Na średnich ustawieniach zachowaliśmy 7 źdźbeł na kępkę i rozstaw 1,85 m. Okrągły obszar zamiast kwadratu usuwa narożniki. Uproszczone źdźbła i poprawione osadzenie wykorzystują ten sam teren. Dodatkowo ograniczyliśmy refleksy na suchych łąkach.
+
+| Ustawienia | Kępki | Trójkąty całej warstwy |
+|---|---:|---:|
+| Baza, wszystkie | 12 544 | 263 424 |
+| Niskie | 9 856 | 49 280 |
+| Średnie | 9 856 | 68 992 |
+| Wysokie i ultra | 9 856 | 206 976 |
+
+Test `"$GODOT" --headless --path . -s godot/tests/grass_budget.gd` sprawdza zmianę jakości w obie strony, geometrię, wypełnienie obszaru do 102 m, kotwiczenie i ukrycie w szerokim planie. Przeszedł też test Match i porównanie Godot–Lab (213 klatek w obu przebiegach, zgodny SHA-256). Redukcja o 73,8% dotyczy trójkątów trawy na średnich ustawieniach. Pomiar GPU i ocena na Vulkanie pozostają otwarte.
+
+[Przesunięcie kamery](baselines/graphics/grass-pan.webp) obejmuje sześć kadrów drużyny co 0,65 m w osi X przy odległości 15 m. W tej próbie nie widać regularnej kratki. Pełny przejazd ze zmianą zoomu pozostaje w 1.2.
