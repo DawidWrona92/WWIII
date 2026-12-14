@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.3.** Porównać automatyczny LOD Godota z uproszczonym GLB podczas jazdy. Sprawdzić ciągłość animacji i koszt obu wariantów.
+- **Teraz — 4.4a.** Przebudować kabinę i drzwi ciężarówki nr 14. Baza do porównania i próby LOD 4.3 to `654ccb7`. [Postęp 27 modeli](FLOTA-ETAP-4.md).
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
@@ -49,11 +49,39 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 ## 4. Modele i materiały jednostek
 
-- [x] **4.1 Pojazd wzorcowy.** Na jednej ciężarówce rozróżnić lakier, gumę, szkło i płótno parametrami materiałów Kuźni. Zestawić ujęcia w słońcu i cieniu oraz liczbę powierzchni przed i po.
-- [x] **4.2 Ślady użytkowania.** Wypróbować zabrudzenia dolnych partii nadwozia za pomocą jednej wspólnej maski lub kolorów wierzchołków. Ocenić detal z bliska i zachowanie sylwetki z kamery RTS.
-- [ ] **4.3 Detale w oddali.** Porównać automatyczny LOD Godota z jednym uproszczonym GLB na poruszającym się pojeździe. Sprawdzić ciągłość ruchu i koszt. W bazie 23 z 27 zestawów uproszczonych modeli nie mają własnych klipów.
-- [ ] **4.4 Piechota.** Wybrać po jednej postaci US i VDV. Dopracować czytelność sylwetek i materiału munduru na tle łąki oraz lasu. Sprawdzić obie w skali gry i na poligonie.
-- [ ] **4.5 Rozszerzenie.** Przenieść zaakceptowaną poprawkę na jedną rodzinę modeli z katalogu. Wykonać audyt zasobów i kontrolę osadzenia. Powtarzać osobno dla kolejnych rodzin, jeśli efekt jest wart kosztu.
+**Zakres obejmuje wszystkie 27 modeli z galerii** — 18 lądowych i 9 śmigłowców, wraz z wariantami. Każdy dostaje przegląd konstrukcji, wnętrza, obsady, materiałów i zachowania w ruchu. Kolejność rodzin możemy zmieniać. [Karta floty](FLOTA-ETAP-4.md) pozwala wrócić do konkretnego modelu po przerwie.
+
+**Ciężarówka nr 14 jest wzorem pracy nad materiałami.** [Etapy 4.1 i 4.2](GRAFIKA-WALDPASS.md) pokazują drogę od receptury Kuźni do porównania w grze. Jej geometria wciąż wymaga przebudowy. Przenosimy sposób pracy, a kolor, zużycie i kształt części dobieramy do modelu.
+
+- [x] **4.1 Materiały ciężarówki.** Rozdzielono lakier, gumę, szyby i płótno. Zachować [kadry odniesienia](baselines/graphics/truck-4-1.webp).
+- [x] **4.2 Ślady użytkowania.** Wypieczono wspólną maskę kurzu na dolne partie nadwozia. Zachować [porównanie](baselines/graphics/grime-4-2.webp).
+- [ ] **4.3 Detale w oddali.** Na przejeździe nr 14 porównać automatyczny LOD Godota z uproszczonym GLB. Sprawdzić ciągłość ruchu i koszt. Powtórzyć po przebudowie kabiny. W bazie 23 z 27 zestawów uproszczonych modeli nie mają własnych klipów.
+
+### 4.4 Przebudowa ciężarówki nr 14 w Kuźni
+
+Każdy podpunkt daje osobny wypiek, porównanie i commit. Zaczynamy od 4.4a, aby od razu ocenić kształt. Próbę 4.3 można wykonać na zapisanej bazie przed rozszerzeniem prac na warianty.
+
+- [ ] **4.4a Kabina i drzwi.** W recepturze wyciąć otwory okienne, wymodelować słupki, progi i dach. Osadzić osobne drzwi z grubością, ramką i szczeliną przy nadwoziu. Sprawdzić profil, widok po skosie i cień. W podglądzie odchylić drzwi na osi zawiasu i sprawdzić, czy za nimi jest otwór.
+- [ ] **4.4b Maska i przód.** Wydzielić maskę z krawędzią i linią styku, ukształtować błotniki i wnęki kół. Sprawdzić obrys w widoku RTS oraz prześwity podczas ruchu.
+- [ ] **4.4c Wnętrze i szyby.** Dodać podłogę, siedzenia, deskę i kierownicę. Zastąpić nieprzezroczysty gradient z 4.1 osobnymi szybami. Sprawdzić widoczność wnętrza, odbicia i kolejność rysowania przez dwie szyby w słońcu i cieniu.
+- [ ] **4.4d Kierowca.** Przygotować lekką siedzącą postać z zasobów Kuźni. Dopasować dłonie do kierownicy, stopy do podłogi i wysokość głowy do okien. Sprawdzić z obu stron na postoju i w ruchu. Powiązać widoczność z obsadą, jeśli gra udostępnia ten stan. Unikać podwójnego wyświetlenia tej samej osoby.
+- [ ] **4.4e Skrzynia.** Zbudować podłogę, osobne burty boczne i tylną, słupki oraz krawędź plandeki. Sprawdzić grubość burt, styki, cień i widok od tyłu. Drobne zapięcia odwzorować materiałem tam, gdzie nie zmieniają obrysu.
+- [ ] **4.4f Wykończenie i ruch.** Dopasować materiały i maskę 4.2 do nowych części. Sprawdzić osie drzwi, maski i tylnej burty w podglądzie. Pierwsza wersja obejmuje ruchome elementy modelu. Animacje wejścia i wyjścia w meczu koordynować z 5.5.
+- [ ] **4.4g Koszt w grupie.** Powtórzyć 4.3. Z oddalenia uprościć kabinę do ciemnego wnętrza z sylwetką kierowcy, a drobne elementy stałe scalić w eksporcie. Porównać tę samą grupę przed i po oraz sprawdzić, czy postać nie znika nagle w oknie.
+
+### 4.5 Pozostałe 26 modeli
+
+Każdy numer w [karcie floty](FLOTA-ETAP-4.md) przechodzi osobno przez odpowiednie kroki 4.4. Jedna sesja obejmuje jedną część lub kontrolę jednego wariantu. Wspólne części tworzymy w recepturach Kuźni. Po zmianie receptury sprawdzamy też drugi model korzystający z niej.
+
+- [ ] **4.5a Warianty 15–16.** Przenieść kabinę, wnętrze i kierowcę z nr 14. Oddzielnie dopracować bryłę i drzwi każdej zabudowy.
+- [ ] **4.5b Pozostałe modele kołowe 05–11 i 13.** Zacząć od najbardziej kanciastej kabiny. Dostosować proporcje, drzwi, maskę, przeszklenia i obsadę do każdej konstrukcji. W otwartym nadwoziu szczególnie sprawdzić pozycję kierowcy.
+- [ ] **4.5c Modele 01–04, 12 i 17–18.** Poprawić obrys, styki brył, wnęki i materiały widoczne w grze. Sprawdzić jasne powierzchnie kół oraz koszt powtarzalnych elementów. W modelach bez kabiny pominąć wnętrze i kierowcę z krótką adnotacją.
+- [ ] **4.5d Śmigłowce 19–27.** Dla każdej rodziny wymodelować profil kadłuba, ramy okien, osobne drzwi i wnętrze kokpitu z siedzącą załogą. Sprawdzić odczyt przez oszklenie, cień na ziemi i ciągłość animacji w locie.
+- [ ] **4.5e Odbiór floty.** Odświeżyć galerię 27 modeli w trzech ujęciach. Porównać grupę na poligonie i w meczu na ustawieniach niskich i średnich. Zapisać wyniki audytu, osadzenia, testu meczu i powtórki. Oddzielnie odnotować pomiary sprzętowego GPU i ocenę Dawida.
+
+### 4.6 Piechota
+
+- [ ] **4.6a Sylwetki.** Wybrać po jednej postaci US i VDV. Dopracować czytelność sylwetek i materiału munduru na tle łąki oraz lasu. Sprawdzić obie w skali gry i na poligonie.
 
 ## 5. Animacje i zachowanie w ruchu
 

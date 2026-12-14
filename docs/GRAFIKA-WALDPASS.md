@@ -124,6 +124,8 @@ Zmiana obejmuje krajobraz Waldpass i jego obiekty. Zachowaliśmy dotychczasowe �
 
 ## 4. Materiały ciężarówki transportowej
 
+Etapy 4.1–4.2 są przykładem pracy nad materiałami dla całej floty. Następna próba obejmie geometrię kabiny, osobne drzwi i widocznego przez szyby kierowcę. [Karta floty](FLOTA-ETAP-4.md) zawiera pomiary wszystkich 27 modeli przed przebudową.
+
 Na poligonie porównaliśmy podstawowy model `us_m35` na otwartej łące, częściowo w cieniu Haus an der Linde i z kamery RTS. Zbliżenia z 8,6 m pokazują różnicę między lakierem a tkaniną. W widoku z 29 m szwy stają się mniej widoczne. Warianty serwisowy i dowódczy zachowały swoje materiały.
 
 ![Porównanie ciężarówki na łące, przy domu i z góry](baselines/graphics/truck-4-1.webp)
