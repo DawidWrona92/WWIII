@@ -36,11 +36,28 @@ func _initialize() -> void:
 						bad_wheel_mat = true
 		var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		var anim_count := player.get_animation_list().size() if player != null else 0
+		var Finish := preload("res://godot/scripts/BmdFinish.gd")
+		Finish.apply(model, id)
+		var shaders := {}
+		var has_decal_bound := false
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			if part.mesh == null:
+				continue
+			for i in part.mesh.get_surface_count():
+				var active := part.get_active_material(i)
+				if active is ShaderMaterial:
+					var sm := active as ShaderMaterial
+					shaders[sm] = true
+					if sm.get_shader_parameter("has_decal") == true:
+						var dt := sm.get_shader_parameter("decal_tex") as Texture2D
+						if dt != null and dt.get_size() == Vector2(512, 128):
+							has_decal_bound = true
 		var exp: Dictionary = expected[id]
 		var ok: bool = surfaces == exp.surfaces and triangles == exp.triangles \
-			and anim_count == exp.anims and rubber_mats >= 20 and steel_mats >= 20 and not bad_wheel_mat
-		print("%s surfaces=%d triangles=%d anims=%d rubber=%d steel=%d ok=%s" % [
-			id, surfaces, triangles, anim_count, rubber_mats, steel_mats, str(ok)
+			and anim_count == exp.anims and rubber_mats >= 20 and steel_mats >= 20 \
+			and not bad_wheel_mat and shaders.size() >= 6 and has_decal_bound
+		print("%s surfaces=%d triangles=%d anims=%d rubber=%d steel=%d shaders=%d decal=%s ok=%s" % [
+			id, surfaces, triangles, anim_count, rubber_mats, steel_mats, shaders.size(), str(has_decal_bound), str(ok)
 		])
 		model.free()
 		if not ok:

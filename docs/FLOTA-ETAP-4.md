@@ -12,8 +12,8 @@
 
 | Nr | Model z galerii | Wierność wyglądu · porównać | Drzwi i dostęp | Otwory i szyby | Plandeki | Wnętrze i obsada | Bryła, materiały i detale | Już jest / wykonano | Klipy pełny / L1 / L2 | Powierzchnie | Trójkąty | Odbiór |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | BMD-1 · model gry | Sprawdzić skos przodu i obrys tylnej płyty | ? Typ wejścia | ~ Pokrywa kierowcy, sprawdzić wnękę | — | ? Widoczność po otwarciu | ~ D03 koła rozdzielone (ciemna guma + oliwkowa stal); dodać podziały górnych powierzchni i oznaczenia | Pokrywa w recepturze; [D03 koła](baselines/graphics/flota-01-d03.webp) | 12 / 2 / 2 | 216 | 13344 | Otwarty |
-| 02 | Gąsienicowy B | Porównać obrys dachu z 01 i czytelność wariantu z góry | ? Układ dostępu | ? Zweryfikować odziedziczone pokrywy i ich obrys | — | ? Widoczność pod pokrywami | ~ D03 koła rozdzielone jak w 01; rozdzielić ton boków, sprawdzić cienkie detale z daleka | Wariant dachu; [D03 koła](baselines/graphics/flota-01-d03.webp) | 12 / 2 / 2 | 218 | 13552 | Otwarty |
+| 01 | BMD-1 · model gry | Sprawdzić skos przodu i obrys tylnej płyty | ? Typ wejścia | ~ Włazy kierowcy, strzelców, boczne i wieży z obrysami i peryskopami | — | ? Widoczność po otwarciu | ~ Przebudowa WARNO: wieża, wlot powietrza, żaluzje, koła z 6 żebrami, shader 4BO PBR (mikrotekstura, wytarcia, kurz), WDW 900 | [PRZED/PO WARNO](baselines/graphics/flota-01-warno.webp) · `bmd_wheels.gd` PASS | 12 / 2 / 2 | 215 | 20072 | Otwarty |
+| 02 | Gąsienicowy B | Porównać obrys dachu z 01 i czytelność wariantu z góry | ? Układ dostępu | ~ Odziedziczone włazy i peryskopy z 01 | — | ? Widoczność pod pokrywami | ~ Dziedziczy geometrię WARNO, koła i shader 4BO z 01 + anteny C2, agregat i WDW 901 | [PRZED/PO WARNO](baselines/graphics/flota-01-warno.webp) · `bmd_wheels.gd` PASS | 12 / 2 / 2 | 217 | 20280 | Otwarty |
 | 03 | Gąsienicowy C | Zweryfikować wysokość płaskiego dachu i kształt tyłu | ? Sprawdzić tylny dostęp | ~ Nadać grubość krawędziom górnych pokryw | — | ? Widoczne wnęki po otwarciu | ~ Oddzielić panele od poszycia, skorygować jaskrawe koła | Pokrywy zaznaczone na dachu | 11 / 2 / 2 | 226 | 12812 | Otwarty |
 | 04 | Gąsienicowy z ładunkiem | Sprawdzić proporcje pakunków względem dachu | ? Sprawdzić dostęp przy ładunku | ? Zweryfikować podziały dachu przy pakunkach | ~ Dodać załamania i pasy na pakunku | ? Wnęki widoczne spoza ładunku | ~ Cień pod ładunkiem, rozróżnić tkaninę i skrzynie, stonować koła | Bryła osłony ładunku | 11 / 2 / 2 | 229 | 13336 | Otwarty |
 | 05 | GAZ · skrzynia | Dopasować profil kabiny i odstęp od skrzyni | + Para drzwi kabiny i tylna burta | + Otwory boczne i czołowy, osadzić podzieloną szybę | ~ Krawędź, fałdy, tylny płat i mocowania | + Fotele, deska, kierownica, kierowca | ~ Wydzielić burty i nadkola, zróżnicować płótno | Lustra, szyby, łukowy dach skrzyni | 9 / 0 / 0 | 25 | 7296 | Otwarty |
@@ -53,8 +53,8 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 
 | Nr | D01 | D02 | D03 | D04 | D05 | D06 | D07 | D08 | D09 | D10 | D11 | D12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 01 | ? | P | T (D03) | ? | ? | — | ? | ? | P | ? | ? | ? |
-| 02 | P | ? | T (D03) | ? | ? | — | ? | ? | ? | ? | ? | ? |
+| 01 | T | T | T | T | T | — | ? | T | T | T | T | ? |
+| 02 | T | T | T | T | T | — | ? | T | T | T | T | ? |
 | 03 | ? | P | P | ? | ? | — | ? | ? | ? | ? | ? | ? |
 | 04 | ? | ? | P | ? | ? | P | ? | ? | ? | ? | ? | ? |
 | 05 | P | ? | ? | ? | ? | P | ? | ? | ? | ? | ? | ? |

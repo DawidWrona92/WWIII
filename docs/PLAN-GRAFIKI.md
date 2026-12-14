@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.1 i 4.7.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). D03 na 01 i 02 wykonane ([porównanie PRZED/PO](baselines/graphics/flota-01-d03.webp), `godot/tests/bmd_wheels.gd` PASS, czeka na ocenę Dawida). Kolejna sesja to **D01 na 08 (UAZ)**. Weryfikacja historyczna obu pozostaje otwarta.
+- **Teraz — 4.1, 4.2, 4.7 i 4.9.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). Przebudowa **01 BMD-1** i **02 BMD-1K** do poziomu WARNO wykonana (Sesja A: geometria + koła z 6 żebrami `360fcea`, Sesja B: shader 4BO PBR + wytarcia + kurz `2be748f`, Sesja C: oznaczenia WDW `900`/`901`; [porównanie PRZED/PO](baselines/graphics/flota-01-warno.webp), testy lokalne PASS, czeka na ocenę Dawida; brak pomiaru GPU). Kolejna sesja po ocenie to **08 UAZ** (lub przeniesienie wzorca na 03–04 BTR-D).
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
