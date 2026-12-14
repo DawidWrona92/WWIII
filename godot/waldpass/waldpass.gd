@@ -147,11 +147,12 @@ func _build_lighting(neutral: bool) -> void:
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.78
+	# Keep neutral review frames stable. In play, fill shaded walls with more diffuse light.
+	env.ambient_light_sky_contribution = 0.78 if neutral else 0.36
 	env.ambient_light_color = Color("#c8daea")
-	env.ambient_light_energy = 0.65
+	env.ambient_light_energy = 0.65 if neutral else 0.90
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 1.05 if neutral else 1.0
 	env.ssao_enabled = not neutral
 	env.ssao_radius = 1.6
 	env.ssao_intensity = 1.35
@@ -167,8 +168,8 @@ func _build_lighting(neutral: bool) -> void:
 	env.glow_bloom = 0.08
 	env.glow_hdr_threshold = 1.15
 	env.adjustment_enabled = not neutral
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 0.955
+	env.adjustment_saturation = 1.02
 	env.fog_enabled = not neutral
 	env.fog_light_color = Color("#bbc9cf")
 	env.fog_density = 0.00014

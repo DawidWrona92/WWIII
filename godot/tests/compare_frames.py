@@ -43,6 +43,24 @@ def bend_measure(rgb):
     return "/".join(f"{light[int(height * a):int(height * b)].mean():.1f}" for a, b in bands)
 
 
+def lighting_measure(key, rgb):
+    # Fixed regions in the three --lighting views. The sunlit patch excludes windows.
+    regions = {
+        "shade": {"group": (.285, .38, .72, .66), "ground": (.76, .50, .88, .66)},
+        "linde": {"plaster": (.348, .67, .371, .724), "front": (.51, .79, .56, .825)},
+        "forest": {"trees": (.10, .19, .40, .43)},
+    }
+    light = luminance(rgb)
+    h, w = light.shape
+    values = []
+    for name, (left, top, right, bottom) in regions[key].items():
+        patch = light[int(top * h):int(bottom * h), int(left * w):int(right * w)]
+        low, mid, high = np.percentile(patch, (10, 50, 90))
+        values.append(f"{name} p10/50/90 {low:.1f}/{mid:.1f}/{high:.1f}")
+    values.append(f"frame Y<5 {(light < 5).mean():.2%}, Y>250 {(light > 250).mean():.2%}")
+    return ", ".join(values)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
@@ -63,6 +81,9 @@ def main():
         a, b = [load(d, key) for d in dirs]
         if a.shape != b.shape or min(luminance(a).std(), luminance(b).std()) < 2:
             sys.exit(f"{key}: size mismatch or empty frame")
+        if views is LIGHTING:
+            print(f"{key} A: {lighting_measure(key, a)}")
+            print(f"{key} B: {lighting_measure(key, b)}")
         if views is MEADOW:
             print(f"{key}: {meadow_measure(key, a)} -> {meadow_measure(key, b)}")
         if key == "bend":
