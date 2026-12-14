@@ -62,7 +62,12 @@ func _run() -> void:
 			printerr("Shadow test requires a display and fixed cameras")
 			quit(2)
 			return
-		shots = {"forest": SHOTS.forest, "ridge": [SHOTS.forest[0], 145.0, -0.55, 0.60, 1.5]}
+		shots = {
+			"forest": SHOTS.forest,
+			"transition": [SHOTS.forest[0], 82.5, -0.55, 0.48, 1.5],
+			"middle": [SHOTS.forest[0], 100.0, -0.55, 0.52, 1.5],
+			"ridge": [SHOTS.forest[0], 145.0, -0.55, 0.60, 1.5],
+		}
 	var metrics := {}
 	for key in shots:
 		var shot: Array = shots[key]
@@ -88,7 +93,7 @@ func _run() -> void:
 			if args.has("--without-grass"):
 				world.grass_field.visible = false
 			if shadows:
-				var sun := world.find_children("*", "DirectionalLight3D", true, false)[0] as DirectionalLight3D
+				var sun := world.sun as DirectionalLight3D
 				for frame in 2:
 					await RenderingServer.frame_post_draw
 				if not sun.shadow_enabled:
@@ -96,10 +101,9 @@ func _run() -> void:
 					return
 				var preset_range := sun.directional_shadow_max_distance
 				report[key]["preset_range"] = preset_range
-				for reach in [preset_range, 220.0, 190.0, 160.0, 0.0]:
-					var tag := "%s_%d" % [key, reach]
-					if metrics.has(tag):
-						continue
+				for variant in ["preset", "220", "190", "160", "0"]:
+					var reach := preset_range if variant == "preset" else float(variant)
+					var tag := "%s_%s" % [key, variant]
 					sun.shadow_enabled = reach > 0
 					if sun.shadow_enabled:
 						sun.directional_shadow_max_distance = reach

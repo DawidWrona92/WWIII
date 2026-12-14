@@ -45,6 +45,7 @@ var inspector: CharacterBody3D
 var observation: Node3D
 var observation_index := -1
 var landscape_environment: Environment
+var sun: DirectionalLight3D
 var overlay: Node3D
 var overlay_labels: Dictionary
 var assets: Dictionary
@@ -176,7 +177,7 @@ func _build_lighting(neutral: bool) -> void:
 	landscape_environment = env
 	add_child(world)
 
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, -126, 0)
 	sun.light_color = Color("#fff2e2")
 	sun.light_energy = 1.35
@@ -186,6 +187,19 @@ func _build_lighting(neutral: bool) -> void:
 	sun.directional_shadow_fade_start = 0.85
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	add_child(sun)
+	if is_inside_tree():
+		var graphics := get_node_or_null("/root/GameShell/Graphics")
+		if graphics:
+			graphics.changed.connect(_update_shadow_range)
+			# Graphics applies the initial preset deferred when the light enters the tree.
+			_update_shadow_range.call_deferred()
+
+
+func _update_shadow_range() -> void:
+	# Only the medium shadow setting uses two cascades. Keep both centred on
+	# the forest edge in close views and restore the full range before pulling back.
+	if sun and sun.shadow_enabled and sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS:
+		sun.directional_shadow_max_distance = lerpf(160.0, 220.0, smoothstep(65.0, 100.0, distance))
 
 
 func _texture(path: String) -> ImageTexture:
@@ -923,6 +937,7 @@ func _pan(move: Vector2) -> void:
 
 
 func _update_camera() -> void:
+	_update_shadow_range()
 	var offset := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, heading)
 	camera.position = focus + offset * distance
 	landscape_environment.fog_density = lerpf(0.00014, 0.000045, smoothstep(1200.0, 3000.0, distance))
