@@ -1,8 +1,8 @@
 # Waldpass • dokumentacja zmian graficznych
 
-**ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `708bb0c`
+**ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `3ce76be`
 
-Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4 i 3.1–3.4. Dawid zaakceptował zmiany do 3.3 włącznie. Nowe oświetlenie z etapu 3.4 czeka na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
+Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4, 3.1–3.4 i 4.1. Dawid zaakceptował zmiany do 3.4 włącznie. Materiały ciężarówki z etapu 4.1 czekają na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
 
 ## Jak czytać wyniki
 
@@ -122,7 +122,50 @@ Pomiar z Kuźni obejmuje stałe prostokąty w obrazie. W wycinku słonecznego ty
 
 Zmiana obejmuje krajobraz Waldpass i jego obiekty. Zachowaliśmy dotychczasowe światło do kontroli w trybie `--neutral`. Nie dodaliśmy źródeł światła, tekstur ani efektów. Przeniesienie grupy pod dom dotyczy wyłącznie kamery testowej `--lighting`. Wersja bazowa to `ca33aaa`, a wybrana `708bb0c`.
 
-## 4. Jak odtworzyć porównania
+## 4. Materiały ciężarówki transportowej
+
+Na poligonie porównaliśmy podstawowy model `us_m35` na otwartej łące, częściowo w cieniu Haus an der Linde i z kamery RTS. Zbliżenia z 8,6 m pokazują różnicę między lakierem a tkaniną. W widoku z 29 m szwy stają się mniej widoczne. Warianty serwisowy i dowódczy zachowały swoje materiały.
+
+![Porównanie ciężarówki na łące, przy domu i z góry](baselines/graphics/truck-4-1.webp)
+
+### Receptura Kuźni
+
+W `assets/tools/forge_env.py` funkcja `_truck_finishes` rejestruje pięć osobnych materiałów. Każdy zachowuje powiązanie ze wzorem materiału źródłowego. Eksporter Kuźni zapisuje kolory w wierzchołkach GLB oraz parametry odbicia w materiałach. Wyższa szorstkość daje bardziej rozproszony odblask.
+
+| Powierzchnia | Szorstkość przed → po | Efekt w grze |
+|---|---:|---|
+| Lakier | 0,82 → 0,67 | Łagodny połysk na masce i kabinie |
+| Szyby | 0,05 → 0,16 | Chłodny gradient zamiast jednolitego turkusu |
+| Opony | 0,80 → 0,88 | Matowe boki i odcięcie obręczy |
+| Chlapacze | 0,85 → 0,91 | Ciemna guma zamiast niemal białych prostokątów |
+| Plandeka | 0,94 → 0,98 | Przygaszona tkanina, szwy i ciemniejsza dolna krawędź |
+
+W Godocie `TruckFinish.gd` przypisuje trzy materiały korzystające z jednego shadera `truck_finish.gdshader`. Poligon i scena meczu wywołują tę samą funkcję. Szwy oraz profil obręczy powstają przez cieniowanie istniejących powierzchni. Szyby pozostają nieprzezroczyste, a gradient imituje odbicie nieba. Rozstaw szwów i promień obręczy są dopasowane do tego modelu. Przy przenoszeniu na inny pojazd trzeba sprawdzić wymiary i lokalne osie siatek.
+
+### Koszt i kontrola
+
+Obie wersje mają 32 powierzchnie po zliczeniu wszystkich instancji, 9384 trójkąty i 13 materiałów w GLB. Plik urósł o 24 bajty. Nie dodaliśmy tekstur. Porównanie danych wejściowych i wyjściowych wszystkich dziewięciu klipów potwierdziło ich zgodność bajt po bajcie. Dodatkowe obliczenia shadera wymagają pomiaru na sprzętowym GPU. Dotychczasowe osobne pliki LOD i ikony pozostają bez zmian.
+
+Po zmianie parametrów można wypiec tylko podstawową ciężarówkę. Polecenia uruchom w katalogu WWIII z sąsiednim repozytorium Skills i przygotowanym środowiskiem Pythona. Skrypt tworzy model i plik towarzyszący w katalogu tymczasowym. Do projektu kopiujemy wyłącznie GLB z nowym wyglądem.
+
+```bash
+PYTHONPATH=assets/tools .cache/venv/bin/python - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from shutil import copyfile
+from forge_env import build_vehicle
+from mpx.vehicle_glb import export_vehicle_glb
+
+with TemporaryDirectory() as work:
+    target = Path(work) / "us_m35.glb"
+    export_vehicle_glb(build_vehicle("us_m35"), target)
+    copyfile(target, Path("assets/out/vehicles") / target.name)
+PY
+godot --headless --path . --import
+godot --headless --path . -s godot/tests/truck_finish.gd
+```
+
+## 5. Jak odtworzyć porównania
 
 Polecenia zakładają katalog główny WWIII, sąsiednie repozytorium Skills w wersji `07a90392`, Godota 4.6.3 w PATH, Python 3.11+ i Node.js 22+. Pierwszy wypiek przygotowuje środowisko Pythona i mapę. Kadry wymagają ekranu. Do odczytu obrazów, obliczania luminancji i filtrowania różnic używamy `Skills/modern-pixel/tools/check_shaders_godot.py`.
 
@@ -144,6 +187,7 @@ To próba powtarzalności jednej wersji. Do porównania przed i po zapisz katalo
 | Zakres | Wybór kadrów lub test |
 |---|---|
 | Wieś, las i drużyna | pomiń `--houses` |
+| Ciężarówka | zastąp `--houses` przez `--truck`. Porównaj `5fa21ca` z `3ce76be` po imporcie GLB w każdej wersji |
 | Oświetlenie | zastąp `--houses` przez `--lighting` |
 | Łąka lub pobocze | zastąp `--houses` przez `--meadow` albo `--shoulder` |
 | Oddalanie | `--zoom` oraz `--zoom --without-grass`, analiza w `check_grass_zoom.py` |
@@ -161,4 +205,4 @@ godot --headless --path . res://godot/scenes/Match.tscn -- --graphics srednie --
 godot --headless --path . -s godot/tests/bridge_replay_test.gd
 ```
 
-Po etapie 3.4 sprawdziliśmy zgodność kontraktu, oba modele, scenę meczu i powtórkę. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.
+Po etapie 4.1 przeprowadziliśmy audyt 50 zasobów, kontrolę osadzenia 50 jednostek, test materiałów trzech wariantów ciężarówki, test meczu i kontrolę powtórki. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.

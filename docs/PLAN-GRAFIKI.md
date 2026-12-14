@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.1.** Porównać materiały jednej ciężarówki w cieniu i słońcu. Sprawdzić, czy lakier, płótno, guma i szkło są czytelne bez mnożenia powierzchni.
+- **Teraz — 4.2.** Dodać ślady używania na dolnej części tej samej ciężarówki. Porównać kolory wierzchołków lub wspólną maskę w kadrach z 4.1.
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
@@ -49,7 +49,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 ## 4. Modele i materiały jednostek
 
-- [ ] **4.1 Pojazd wzorcowy.** Na jednej ciężarówce rozróżnić lakier, gumę, szkło i płótno parametrami materiałów Kuźni. Zestawić ujęcia w słońcu i cieniu oraz liczbę powierzchni przed i po.
+- [x] **4.1 Pojazd wzorcowy.** Na jednej ciężarówce rozróżnić lakier, gumę, szkło i płótno parametrami materiałów Kuźni. Zestawić ujęcia w słońcu i cieniu oraz liczbę powierzchni przed i po.
 - [ ] **4.2 Ślady użytkowania.** Wypróbować zabrudzenia dolnych partii nadwozia za pomocą jednej wspólnej maski lub kolorów wierzchołków. Ocenić detal z bliska i zachowanie sylwetki z kamery RTS.
 - [ ] **4.3 Detale w oddali.** Porównać automatyczny LOD Godota z jednym uproszczonym GLB na poruszającym się pojeździe. Sprawdzić ciągłość ruchu i koszt. W bazie 23 z 27 zestawów uproszczonych modeli nie mają własnych klipów.
 - [ ] **4.4 Piechota.** Wybrać po jednej postaci US i VDV. Dopracować czytelność sylwetek i materiału munduru na tle łąki oraz lasu. Sprawdzić obie w skali gry i na poligonie.
@@ -233,3 +233,9 @@ Dawid zaakceptował etap 3.2. [Porównanie domów](baselines/graphics/houses-3-3
 Dawid zaakceptował etap 3.3. [Porównanie oświetlenia](baselines/graphics/lighting-3-4.webp) obejmuje drużynę przy Haus an der Linde, boczną ścianę w słońcu i skraj lasu. Z dwóch prób wybraliśmy B. Mediana jasności gruntu w cieniu wzrosła z 0 do 18,9, a tynku w słońcu zmieniła się z 194,7 na 194,9. Pozycja i energia słońca są takie same. W [dokumentacji](GRAFIKA-WALDPASS.md) zapisano oba warianty i pomiary.
 
 Porównaj `ca33aaa` i `708bb0c` zgodnie z procedurą 1.1, dodając `--lighting` po `--graphics srednie` i pomijając `--repeat` przy porównaniu różnych wersji. Na sprzętowym GPU sprawdź w Forward+ cienie pod balkonem i fakturę tynku. Ocena Dawida pozostaje otwarta.
+
+### Wynik 4.1 — materiały ciężarówki
+
+Dawid zaakceptował etap 3.4. [Porównanie ciężarówki](baselines/graphics/truck-4-1.webp) obejmuje zbliżenie w słońcu, częściowy cień domu oraz wysokość kamery RTS. Model zachował 32 powierzchnie, 9384 trójkąty i dane dziewięciu animacji. Warianty serwisowy i dowódczy pozostały bez zmian. Test materiałów, audyt zasobów, osadzenie na poligonie, test meczu i powtórka 213 klatek przeszły. Na GPU pozostaje sprawdzić koszt shadera i stabilność detalu podczas jazdy. Ocena Dawida pozostaje otwarta.
+
+Porównaj `5fa21ca` i `3ce76be` według procedury 1.1 z parametrem `--truck`. Przed każdym przebiegiem zaimportuj model przez `godot --headless --path . --import`. [Dokumentacja](GRAFIKA-WALDPASS.md) zawiera parametry materiałów i przepis na samodzielny wypiek ciężarówki.
