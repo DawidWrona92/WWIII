@@ -75,6 +75,19 @@ func _run() -> void:
 			"pass": [Vector2(917, 630), 19.0, 0.54, 0.38, 3.9],
 			"roofs": [Vector2(929, 632), 42.0, -0.12, 0.85, 3.0],
 		}
+	if args.has("--lighting"):
+		# Place the group in the shadow cast by Haus an der Linde.
+		var shade := Vector2(943, 641)
+		for unit in scene.units:
+			if unit.id == "us_rifle":
+				unit.node.position = Vector3(shade.x, world.terrain.height_at(shade.x, shade.y), shade.y)
+				for member: Node3D in unit.node.member_nodes:
+					scene._seat_soldier(member)
+		shots = {
+			"shade": [shade, 8.5, 0.21, 0.23, 1.0],
+			"linde": [Vector2(940, 633), 19.0, -0.46, 0.34, 3.9],
+			"forest": SHOTS.forest,
+		}
 	var shadows := args.has("--shadow-test")
 	if shadows:
 		if zoom or DisplayServer.get_name() == "headless":
