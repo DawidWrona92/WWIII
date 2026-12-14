@@ -1,12 +1,14 @@
 extends MultiMeshInstance3D
-## Dynamic camera-following 3D grass ring (1 draw call): 80x80 grid of lightweight crossed grass tufts
+## Dynamic camera-following 3D grass ring (1 draw call): circular patch of grass tufts
 ## snapped to world grid cells around the camera. Placement, terrain height, road/water/cliff masking,
 ## distance fade and wind sway run entirely in grass.gdshader on the GPU.
 
 const SHADER := preload("res://godot/waldpass/grass.gdshader")
-const GRID_SIDE := 112
 const CELL_M := 1.85
+const GRID_SIDE := 112
+const RADIUS_M := GRID_SIDE * CELL_M * 0.5
 
+var _detail := -1
 var shader_material: ShaderMaterial
 var terrain_ref: RefCounted
 var last_snap := Vector2(INF, INF)
@@ -33,19 +35,45 @@ func setup(terrain: RefCounted, land_use: Texture2D, hydrology: Texture2D) -> vo
 	shader_material.set_shader_parameter("hydrology", hydrology)
 	shader_material.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _build_tuft_mesh()
-	mm.instance_count = GRID_SIDE * GRID_SIDE
+	shader_material.set_shader_parameter("cell_m", CELL_M)
+	shader_material.set_shader_parameter("radius_m", RADIUS_M)
+	multimesh = _build_patch()
+	material_override = shader_material
+
+
+func _ready() -> void:
+	var settings := get_node("/root/GameShell").graphics as Node
+	settings.changed.connect(_sync_detail)
+	_sync_detail()
+
+
+func _sync_detail() -> void:
+	var distance_scale: float = get_node("/root/GameShell").graphics.values.view_distance
+	var detail := 0 if distance_scale <= 0.5 else (1 if distance_scale < 1.0 else 2)
+	if multimesh.mesh == null or detail != _detail:
+		_detail = detail
+		multimesh.mesh = _build_tuft_mesh(detail)
+
+
+static func _patch_offsets() -> PackedVector3Array:
+	var offsets := PackedVector3Array()
 	var half := (GRID_SIDE - 1) * 0.5
-	var idx := 0
 	for gx in GRID_SIDE:
 		for gz in GRID_SIDE:
 			var offset := Vector3((gx - half) * CELL_M, 0.0, (gz - half) * CELL_M)
-			mm.set_instance_transform(idx, Transform3D(Basis.IDENTITY, offset))
-			idx += 1
-	multimesh = mm
-	material_override = shader_material
+			if offset.length_squared() <= RADIUS_M * RADIUS_M:
+				offsets.append(offset)
+	return offsets
+
+
+static func _build_patch() -> MultiMesh:
+	var offsets := _patch_offsets()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.instance_count = offsets.size()
+	for i in offsets.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, offsets[i]))
+	return mm
 
 
 func update_center(world_pos: Vector3, camera_distance: float) -> void:
@@ -62,24 +90,24 @@ func update_center(world_pos: Vector3, camera_distance: float) -> void:
 		shader_material.set_shader_parameter("center_xz", snapped)
 
 
-## Forge-style 7-blade natural grass clump (inspired by mpx.gen.vegetation.build_tuft):
-## varied blade heights, organic radial spread, azimuth, and outward arch (21 tris per tuft).
-static func _build_tuft_mesh() -> ArrayMesh:
+## Forge-style grass clump (inspired by mpx.gen.vegetation.build_tuft):
+## Keep the same roots and tips on medium, dropping the intermediate bend.
+static func _build_tuft_mesh(detail: int) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 198505
-	var blade_count := 7
+	var blade_count := 5 if detail == 0 else 7
 	for i in blade_count:
 		var ang := (TAU * float(i) / float(blade_count)) + rng.randf_range(-0.32, 0.32)
 		var radial := rng.randf_range(0.06, 0.34)
 		var spread_ang := ang + rng.randf_range(-0.5, 0.5)
 		var ca := cos(ang)
 		var sa := sin(ang)
-		var dir := Vector3(ca, 0.0, sa)
+		var dir := Vector3(-sa, 0.0, ca)
 		var out_dir := Vector3(cos(spread_ang), 0.0, sin(spread_ang))
 		var base := Vector3(out_dir.x * radial, -0.05, out_dir.z * radial)
-		var w := rng.randf_range(0.085, 0.135)
+		var w := rng.randf_range(0.065, 0.105)
 		var h := rng.randf_range(0.28, 0.54)
 		var lean := out_dir * (h * rng.randf_range(0.20, 0.46))
 		var bl := base - dir * w
@@ -90,6 +118,9 @@ static func _build_tuft_mesh() -> ArrayMesh:
 		st.set_normal(Vector3.UP)
 		st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(bl)
 		st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(br)
+		if detail < 2:
+			st.set_uv(Vector2(0.5, 1.0)); st.add_vertex(tip)
+			continue
 		st.set_uv(Vector2(0.0, 0.56)); st.add_vertex(ml)
 		st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(br)
 		st.set_uv(Vector2(1.0, 0.56)); st.add_vertex(mr)
@@ -97,4 +128,5 @@ static func _build_tuft_mesh() -> ArrayMesh:
 		st.set_uv(Vector2(0.0, 0.56)); st.add_vertex(ml)
 		st.set_uv(Vector2(1.0, 0.56)); st.add_vertex(mr)
 		st.set_uv(Vector2(0.5, 1.0)); st.add_vertex(tip)
+	st.index()
 	return st.commit()

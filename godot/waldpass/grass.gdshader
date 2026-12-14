@@ -6,6 +6,8 @@ uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : filter_linear, repeat_disable;
 uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform vec2 center_xz = vec2(1000.0, 650.0);
+uniform float cell_m;
+uniform float radius_m;
 uniform float fade_start = 58.0;
 uniform float fade_end = 102.0;
 uniform float wind_strength = 0.16;
@@ -35,7 +37,7 @@ void vertex() {
 	vec2 world_xz = MODEL_MATRIX[3].xz;
 
 	// Strong deterministic per-cell jitter in world space to completely break any grid regularity.
-	vec2 cell = floor(world_xz / 1.85);
+	vec2 cell = floor(world_xz / cell_m);
 	float h1 = hash21(cell);
 	float h2 = hash21(cell + vec2(19.7, 41.3));
 	float h3 = hash21(cell + vec2(73.1, 11.9));
@@ -45,12 +47,19 @@ void vertex() {
 	vec2 uv_map = world_xz / extent;
 	float in_bounds = step(0.005, uv_map.x) * step(uv_map.x, 0.995) * step(0.005, uv_map.y) * step(uv_map.y, 0.995);
 
-	float ground_y = texture(heightmap, uv_map).r;
-	// Finite difference slope estimate so grass stays off steep rock cliffs.
-	vec2 eps = vec2(2.0 / extent.x, 2.0 / extent.y);
-	float hx = texture(heightmap, uv_map + vec2(eps.x, 0.0)).r - ground_y;
-	float hz = texture(heightmap, uv_map + vec2(0.0, eps.y)).r - ground_y;
-	float slope = length(vec2(hx, hz)) * 0.5;
+	// Same diagonal and vertex samples as TerrainMesh.height_at (one texel per vertex).
+	ivec2 cells = textureSize(heightmap, 0) - ivec2(1);
+	vec2 grid = clamp(uv_map, vec2(0.0), vec2(1.0)) * vec2(cells);
+	ivec2 origin = min(ivec2(grid), cells - ivec2(1));
+	vec2 f = grid - vec2(origin);
+	float b = texelFetch(heightmap, origin + ivec2(1, 0), 0).r;
+	float c = texelFetch(heightmap, origin + ivec2(0, 1), 0).r;
+	bool upper = f.x + f.y > 1.0;
+	float corner = texelFetch(heightmap, origin + (upper ? ivec2(1) : ivec2(0)), 0).r;
+	vec2 dh = upper ? vec2(corner - c, corner - b) : vec2(b - corner, c - corner);
+	float ground_y = corner + dot(dh, upper ? f - vec2(1.0) : f);
+	vec2 gradient = dh * vec2(cells) / extent;
+	float slope = length(gradient);
 
 	vec4 mask = texture(land_use, uv_map);
 	float wet = texture(hydrology, uv_map).r;
@@ -67,7 +76,8 @@ void vertex() {
 
 	// Break up the outer fade boundary with world-space noise so no circular ring edge is ever visible.
 	float edge_noise = (vnoise(world_xz * 0.045) - 0.5) * 28.0 + (h4 - 0.5) * 12.0;
-	float dist = length(world_xz - center_xz) + edge_noise;
+	float radial = length(world_xz - center_xz);
+	float dist = radial + edge_noise * (1.0 - smoothstep(fade_start, radius_m, radial));
 	float dist_fade = 1.0 - smoothstep(fade_start, fade_end, dist);
 
 	float height_var = mix(0.68, 1.32, h3) * clump_scale * mix(1.0, 0.76, mask.a);
@@ -88,8 +98,9 @@ void vertex() {
 	local.x += gust * wind_strength * blade_h * blade_h * scale_y;
 	local.z += cos(phase * 0.85) * wind_strength * 0.5 * blade_h * blade_h * scale_y;
 
-	vec3 world_pos = vec3(world_xz.x + local.x, ground_y + local.y, world_xz.y + local.z);
-	VERTEX = (inverse(MODEL_MATRIX) * vec4(world_pos, 1.0)).xyz;
+	vec3 world_pos = vec3(world_xz.x + local.x, ground_y + dot(gradient, local.xz) * (1.0 - blade_h) + local.y, world_xz.y + local.z);
+	// Every instance has translation only.
+	VERTEX = world_pos - MODEL_MATRIX[3].xyz;
 	NORMAL = normalize(vec3(0.0, 1.0, 0.0));
 
 	// Match meadow ground palette closely at distance so tufts blend seamlessly into terrain.
