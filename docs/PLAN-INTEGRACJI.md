@@ -46,7 +46,7 @@ Cel: testy i ocena rozgrywki na prawdziwych modelach jednostek, na wypieczonej m
 |---|---|---|
 | **I1. Jeden projekt** ✅ | Waldpass i assety w jednym projekcie Godota 4.6. Drużyny i pojazdy ładowane po `res://` na mapie. Menu główne z trybami gry i poligonem. | Scena Waldpass z każdą z 23 drużyn i 27 pojazdów postawionych na terenie; audyt osadzenia (szczelina pod stopami i kołami). |
 | **I2. Pomost symulacji** ✅ | Godot uruchamia `MatchEngine` jako proces Node (JSON przez stdin/stdout, bez sieci) i co krok pobiera `observe`. Rozkazy z UI i AI idą tą samą drogą. Gra pojedyncza (rozkazy ruchu do miejsc) i AI kontra AI działają na znacznikach miejsc. | Mecz z ziarnem 1985 w Godocie headless: hash replayu równy wynikowi `lab/runner.js --cmd verify-replay`. |
-| **I3. Obraz z symulacji** | Jednostki z `observe` jako prawdziwe drużyny i pojazdy. Ruch między krokami po osi wypieczonej drogi (`world.routes[].points`), nie po prostej. Wysokość z terenu. | Każda jednostka z obserwacji ma model; odchyłka od osi trasy poniżej szerokości jezdni; brak zawieszonych modeli. |
+| **I3. Obraz z symulacji** ✅ | Jednostki z `observe` jako prawdziwe drużyny i pojazdy. Ruch między krokami po osi wypieczonej drogi (`world.routes[].points`), nie po prostej. Wysokość z terenu. | Każda jednostka z obserwacji ma model; odchyłka od osi trasy poniżej szerokości jezdni; brak zawieszonych modeli. |
 | **I4. Stany i animacje** ✅ | Faza symulacji przechodzi w klip: `moving` → `walk` albo `run`, `stationary` → `idle`, strzał (`fireEvents`) → `crouch_shoot` ze smugą, rana → `hit_react`, śmierć żołnierza → `death`. Pojazdy dostają ruch kół i wieży z ich klipów; usterka i zniszczenie są widoczne. | Zapis meczu: każde zdarzenie symulacji ma swój klip u właściwego żołnierza; liczba poległych w scenie równa liczbie w `PersonnelDomain`. |
 | **I5. Osłona i ukrycie w terenie** ✅ | Drużyna na miejscu rozstawia żołnierzy za osłonami z wypieku (klasy `coverClasses`, rowy) i przyjmuje postawę: klęk albo leżenie zależnie od osłony. Wartości osłony i ukrycia miejsca pozostają zmierzone (`contract_sync.py`), więc obraz i rachunek mówią to samo. | Audyt: żołnierze na miejscu stoją w zasięgu 12 m od twardej osłony w proporcji zgodnej z osłoną miejsca w kontrakcie. |
 | **I6. Pętla testowa** | Jedno polecenie uruchamia Lab, mecz w Godocie headless i arkusz zrzutów z kluczowych chwil (kontakt, strzał, strata). | Arkusz PRZED/PO dla każdego etapu balansu. |
@@ -368,3 +368,34 @@ Koszt za żołnierza jest równy. Po poprawkach i przy celu 600 VP strony są wy
 **Powtórka:** hash dla ziarna 1985 (conquer) to teraz `233c78bb…` (269 klatek), Godot równy Lab.
 
 Próba wycofywania ciężarówek przy wrogu przechyliła wynik na VDV (11 : 61), więc ją cofnięto.
+
+---
+
+## I5c — grafika Vulkan, sterowanie i walka CoH/WARNO, swobodny ruch 2D (2026-12-13)
+
+Seria prac domykających fizyczną integrację transportu (`AW-10`), walki pojazdów (`AW-11`), kontroli sektorów (`AW-16`) oraz grywalność RTS w Godocie (gałąź `claude/zealous-franklin-vs8a9f`, scalona do `main`).
+
+### Grafika i wydajność (Godot 4.6)
+- Przejście z `gl_compatibility` (OpenGL) na **Vulkan (`forward_plus`)**: SSAO, oświetlenie z nieba (`AMBIENT_SOURCE_SKY`), ACES, FSR 2.2, culling cieni i animacji odległej piechoty, pula markerów podglądu oraz optymalizacja `terrain.gdshader`.
+- **Drzewa 3-poziomowy LOD** (3D / karty / impostor 8×128) z oświetlonym shaderem i spójną kolorystyką.
+- **Detale terenu:** gęsta 7-źdźbłowa trawa GPU (clumping, płynny zanik do 104 m), kałuże i mokre powierzchnie na drogach/terenie.
+
+### Swobodny ruch 2D, sterowanie i transport (CoH / WARNO)
+- **Swobodny ruch 2D A\* (`freePath`)** w `MatchEngine` na siatce 12 m z kopcem binarnym, rasteryzacją sieci dróg (`road` asfalt, `dirt` i `mountain_trail` jako drogi gruntowe z odpowiednim bonusem prędkości) i wygładzaniem *string-pulling* (bez zygzaków i bez przypinania gracza do 12 węzłów POI). Dla AI i powtórek zachowany determinizm i kompatybilność wsteczna.
+- **Krok symulacji `1 s`** w grze pojedynczej (`stepSeconds = 1` w `godot_bridge.js`), przy zachowaniu `5 s` w AI vs AI i `--selftest`.
+- **Rozkazy taktyczne CoH/WARNO:** `PPM` na wroga = *Focus Fire* z automatycznym pościgiem i zatrzymaniem na ~90% zasięgu broni + czyszczenie celu po śmierci/FoW; `T`/`Backspace` = STOP; `Z` = jazda wstecz (*Reverse*, 55% prędkości, przód pancerza na wroga); `M` = jednorazowy *Attack-Move*; `F` = klikalny *Fast Move*; `U` / `Shift+U` = wysadź na miejscu / w punkcie; Spacja = pauza/`1×`; `G` (dyscyplina ognia) i `R` (odwrót) działają też dla śmigłowców w locie; zbiorcze akcje dla całej zaznaczonej grupy.
+- **Śmigłowce WARNO:** ciągły model lotu 60–144 FPS (rozruch wirnika, płynny start/zawis/lądowanie, szukanie płaskiego LZ, `Shift+PPM` kolejka trasy lotu, latanie bokiem), zniesienie blokady 10 s na lądowanie i wymogu tego samego `site` przy załadunku (`<= 25 m`).
+- **Załadunek i desant:** żołnierze podbiegają do drzwi i wsiadają po kolei; nad transportem widać żywą etykietę `ZAŁADUNEK X/Y...` i `DESANT ×N`; ruszenie transportu natychmiast przerywa załadunek i przywraca widoczność drużyny.
+
+### Walka, osłony, budynki i czytelność pola bitwy
+- **Wieże, lufy i wylot ognia:** płynny obrót `turret` / `gun_cradle` (pojazdy/działa) i `chin_turret` / `chin_gun` (śmigłowce) na cel przed i w trakcie ognia; błyski i smugi wylatują z rzeczywistej lufy (`muzzle_flash`) i wysokości lotu śmigłowca; czerwona linia ataku do `focusTarget`.
+- **Kierunkowy pancerz i osłona w symulacji:** pancerz pojazdów zależny od kąta trafienia (przód `1.0×`, bok `1.45×`, tył `2.0×`) + opóźnienie obrotu bezwieżowych dział (`D-30`, `M102`); kierunkowa osłona piechoty (`coverFacing`, flankowanie od tyłu niweluje osłonę).
+- **Budynki i ciasne osłony:** kursor w obrysie budynku daje żółte kropki wejścia (osłona 75%, walka CQB wewnątrz, stopniowe wbieganie żołnierzy), kursor poza ścianą daje ciasne wielorzędowe krycie za przeszkodą (1:1 zgodne z kropkami podglądu).
+- **Kontrola sektorów CoH3 + paski WARNO + animacje:** okrągłe znaczniki sektorów z łukiem postępu `0–100%` i pierścieniami na ziemi (+ synchronizacja `site` po `freeMove`); pasek celowania (zielony) i przeładowania (niebieski) nad każdą jednostką; naturalny stopniowy start piechoty do marszu; naprawa animacji śmierci/ranienia operatorów AT i przejmowanie wyrzutni AT/AA/MG przez kolejnego członka drużyny.
+- **Poprawki pomostu:** filtracja `hits` przez mgłę wojny w `godot_bridge.js` i domykanie procesu Node przy błędzie handshake'u w `SimBridge.gd`.
+
+### Weryfikacja przed scaleniem do `main`
+- `node --test simulation/tests/aw27_mechanics.test.js simulation/tests/formation.test.js simulation/tests/i2_bridge.test.js` — **3/3 PASS** (determinizm powtórek SHA-256 zachowany).
+- Godot 4.6.3 `Match.tscn -- --selftest` — **`SELFTEST PASS (0 failures)`**, zero błędów skryptów.
+- Testy E2E nowych mechanik (`freePath` asfalt 97.5% / drogi gruntowe `mountain_trail` 98.5%, zajmowanie sektorów po `freeMove`, pościg `focus_fire`, kierunkowy pancerz/osłona, natychmiastowe lądowanie i załadunek `<= 25 m`) — **PASS**.
+
