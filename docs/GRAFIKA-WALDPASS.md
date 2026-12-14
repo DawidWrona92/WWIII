@@ -1,8 +1,8 @@
 # Waldpass • dokumentacja zmian graficznych
 
-**ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `5ba860a`
+**ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `708bb0c`
 
-Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4 i 3.1–3.3. Dawid zaakceptował zmiany do 3.2 włącznie. Wariant dwóch domów z etapu 3.3 czeka na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
+Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4 i 3.1–3.4. Dawid zaakceptował zmiany do 3.3 włącznie. Nowe oświetlenie z etapu 3.4 czeka na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
 
 ## Jak czytać wyniki
 
@@ -82,7 +82,7 @@ W `5ba860a` dwa domy używają wspólnego shadera. Przy ziemi tynk ciemnieje nie
 
 ![Oba domy z bliska i wspólny widok dachów](baselines/graphics/houses-3-3.webp)
 
-Test potwierdził zachowanie liczby powierzchni, trójkątów i referencji do tekstur koloru na obu siatkach. Shader wykonuje dodatkowe obliczenia. W cieniu balkonu pozostają ciemne fragmenty. Do oceny ekspozycji w etapie 3.4 warto zachować ten sam kadr.
+Test potwierdził zachowanie liczby powierzchni, trójkątów i referencji do tekstur koloru na obu siatkach. Shader wykonuje dodatkowe obliczenia. W cieniu balkonu pozostają ciemne fragmenty. Ten sam widok domu stanowi punkt odniesienia do oceny ekspozycji w etapie 3.4.
 
 #### Jak zastosować wariant na kolejnym domu
 
@@ -95,6 +95,32 @@ Test potwierdził zachowanie liczby powierzchni, trójkątów i referencji do te
 .cache/venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --facades-only
 godot --headless --path . -s godot/tests/house_finish.gd
 ```
+
+### Światło na elewacjach i w cieniu domu
+
+Przy tej samej pozycji i energii słońca porównaliśmy dwie korekty światła otoczenia. W bazowym ujęciu buty postaci zlewały się z czarnym podłożem. Pierwsza próba rozjaśniła grunt tylko nieznacznie. W drugiej próbie większą część światła otoczenia daje stała barwa rozproszona. Wybraliśmy ten wariant, ponieważ lepiej widać grunt i zacieniony front domu, a jasny tynk zachował fakturę.
+
+![Drużyna przy domu, nasłoneczniona ściana i skraj lasu przed i po zmianie](baselines/graphics/lighting-3-4.webp)
+
+| Ustawienie w `waldpass.gd` | Baza | Próba A | Próba B w grze |
+|---|---:|---:|---:|
+| Udział nieba w świetle otoczenia | 0,78 | 0,78 | 0,36 |
+| Energia światła otoczenia | 0,65 | 1,05 | 0,90 |
+| Ekspozycja ACES | 1,05 | 0,98 | 1,00 |
+| Kontrast | 1,06 | 1,02 | 0,955 |
+| Nasycenie | 1,08 | 1,08 | 1,02 |
+
+| Mediana jasności w wycinku, skala 0–255 | Baza | Próba A | Próba B w grze |
+|---|---:|---:|---:|
+| Grunt w cieniu przy drużynie | 0,0 | 4,3 | 18,9 |
+| Drużyna wraz z tłem | 23,2 | 27,9 | 44,1 |
+| Front pod balkonem | 30,7 | 35,0 | 51,2 |
+| Tynk w słońcu | 194,7 | 189,4 | 194,9 |
+| Drzewa na skraju lasu | 32,6 | 34,2 | 44,9 |
+
+Pomiar z Kuźni obejmuje stałe prostokąty w obrazie. W wycinku słonecznego tynku przedział od 10. do 90. percentyla jasności zmienił się z 183,5–202,1 na 184,8–201,8. Odsetek pikseli poniżej 5/255 w całym kadrze drużyny spadł z 18,85% do poniżej 0,01%. Liczby opisują te ujęcia w trybie Compatibility. Dwa uruchomienia wersji B dały identyczne pliki PNG dla wszystkich trzech kamer.
+
+Zmiana obejmuje krajobraz Waldpass i jego obiekty. Zachowaliśmy dotychczasowe światło do kontroli w trybie `--neutral`. Nie dodaliśmy źródeł światła, tekstur ani efektów. Przeniesienie grupy pod dom dotyczy wyłącznie kamery testowej `--lighting`. Wersja bazowa to `ca33aaa`, a wybrana `708bb0c`.
 
 ## 4. Jak odtworzyć porównania
 
@@ -118,6 +144,7 @@ To próba powtarzalności jednej wersji. Do porównania przed i po zapisz katalo
 | Zakres | Wybór kadrów lub test |
 |---|---|
 | Wieś, las i drużyna | pomiń `--houses` |
+| Oświetlenie | zastąp `--houses` przez `--lighting` |
 | Łąka lub pobocze | zastąp `--houses` przez `--meadow` albo `--shoulder` |
 | Oddalanie | `--zoom` oraz `--zoom --without-grass`, analiza w `check_grass_zoom.py` |
 | Cienie | `--shadow-test` i `compare_shadows.py` |
@@ -134,4 +161,4 @@ godot --headless --path . res://godot/scenes/Match.tscn -- --graphics srednie --
 godot --headless --path . -s godot/tests/bridge_replay_test.gd
 ```
 
-Po etapie 3.3 sprawdziliśmy zgodność kontraktu, oba modele, scenę meczu i powtórkę. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.
+Po etapie 3.4 sprawdziliśmy zgodność kontraktu, oba modele, scenę meczu i powtórkę. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.

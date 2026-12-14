@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 3.4.** Porównać światło nieba i ekspozycję w ujęciach jasnej fasady i jednostki w cieniu.
+- **Teraz — 4.1.** Porównać materiały jednej ciężarówki w cieniu i słońcu. Sprawdzić, czy lakier, płótno, guma i szkło są czytelne bez mnożenia powierzchni.
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
@@ -44,7 +44,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 - [x] **3.1 Łąki.** Na jednym polu połączyć drobny wzór gruntu z większymi plamami koloru z masek Kuźni. Sprawdzić powtarzalność z góry i ostrość z bliska.
 - [x] **3.2 Pobocza.** Na jednym zakręcie dopracować przejście asfalt–żwir–trawa w materiale terenu. Porównać kadr z dwóch wysokości i potwierdzić zachowanie przebiegu drogi.
 - [x] **3.3 Wieś.** Przygotować w przepisie jednego domu wariant tynku i dachu z subtelnym zużyciem. Sprawdzić, czy ten sam materiał działa na drugim budynku bez kolejnej dużej tekstury.
-- [ ] **3.4 Światło.** Porównać dwa ustawienia ekspozycji i światła nieba przy stałej porze dnia. Wybrać wariant, w którym widać jednostkę w cieniu i detale jasnej elewacji.
+- [x] **3.4 Światło.** Porównać dwa ustawienia ekspozycji i światła nieba przy stałej porze dnia. Wybrać wariant, w którym widać jednostkę w cieniu i detale jasnej elewacji.
 - [ ] **3.5 Głębia doliny.** Wypróbować delikatną perspektywę powietrzną na dalekim planie. Sprawdzić widok grzbietów i kontrast znaczników przy maksymalnym oddaleniu.
 
 ## 4. Modele i materiały jednostek
@@ -227,3 +227,9 @@ python godot/waldpass/source/contract_sync.py --check
 ### Wynik 3.3 — tynk, dachówki i gont
 
 Dawid zaakceptował etap 3.2. [Porównanie domów](baselines/graphics/houses-3-3.webp) obejmuje Haus an der Linde i Passmeisterhaus z 19 m oraz wspólny widok z 42 m. Wersje `8b3205b` i `5ba860a`. Test `house_finish.gd` potwierdził zachowanie liczby powierzchni, trójkątów i tekstur koloru scalonych modeli. Odświeżenie fasad zmieniło w manifeście wyłącznie profile wykończenia tych domów. Kontrakt, test meczu i powtórka 213 klatek przeszły. Ocena Dawida i pomiar GPU pozostają otwarte. [Dokumentacja zmian](GRAFIKA-WALDPASS.md) zawiera sposób wypieku i porównania przez `--houses`.
+
+### Wynik 3.4 — światło rozproszone
+
+Dawid zaakceptował etap 3.3. [Porównanie oświetlenia](baselines/graphics/lighting-3-4.webp) obejmuje drużynę przy Haus an der Linde, boczną ścianę w słońcu i skraj lasu. Z dwóch prób wybraliśmy B. Mediana jasności gruntu w cieniu wzrosła z 0 do 18,9, a tynku w słońcu zmieniła się z 194,7 na 194,9. Pozycja i energia słońca są takie same. W [dokumentacji](GRAFIKA-WALDPASS.md) zapisano oba warianty i pomiary.
+
+Porównaj `ca33aaa` i `708bb0c` zgodnie z procedurą 1.1, dodając `--lighting` po `--graphics srednie` i pomijając `--repeat` przy porównaniu różnych wersji. Na sprzętowym GPU sprawdź w Forward+ cienie pod balkonem i fakturę tynku. Ocena Dawida pozostaje otwarta.
