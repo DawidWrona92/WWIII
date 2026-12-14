@@ -11,6 +11,7 @@ Deterministyczny rdzeń domenowy, symulator taktyczny z terenem i Fog-of-War, AI
 3. **[Raport walidacji balansu (`docs/audits/AW-24_32_Integration_And_Balance_Validation.md`)](docs/audits/AW-24_32_Integration_And_Balance_Validation.md)** — wyniki 256 pełnych meczów empirycznych, analiza neutralności i kalibracje `H1`–`H5`.
 4. **[Audyt historyczny i prawny (`docs/audits/AW-36_Historical_Legal_Audit.md`)](docs/audits/AW-36_Historical_Legal_Audit.md)** — weryfikacja 50 kart wyposażenia z 1985 r.
 5. **[Protokół playtestów ludzi (`docs/playtests/AW-38_Human_Playtest_Protocol.md`)](docs/playtests/AW-38_Human_Playtest_Protocol.md)** — instrukcja sesji i eksportu telemetrii `alpenfront-playtest-v0.9`.
+6. **[Plan grafiki, ruchu i wydajności](docs/PLAN-GRAFIKI.md)** — bieżące zadanie, porównania Waldpass i praca w krótkich sesjach.
 
 ---
 
