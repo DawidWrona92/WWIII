@@ -117,6 +117,8 @@ void fragment() {
 			vec3 turf = mix(texture(meadow, grass_uv).rgb, texture(meadow, diagonal / 9.7 + 0.37).rgb, detail * 0.73);
 			grass_col = mix(distant_turf, turf * vec3(0.49, 0.64, 0.53), distinct * 0.68);
 		}
+		// Dry September patches share the existing field pattern at both zoom levels.
+		grass_col *= mix(vec3(1.0), vec3(1.36, 1.04, 0.88), dry);
 		vec3 ground = grass_col;
 		if (mask.a > 0.005) {
 			vec3 forest_col = vec3(0.036, 0.054, 0.030);
@@ -178,8 +180,11 @@ void fragment() {
 		float flat_ground = 1.0 - smoothstep(0.015, 0.06, slope);
 		float p_noise = variation(xz / 4.2) * 0.55 + variation(xz / 1.8 + 11.3) * 0.45;
 		float puddle_bias = wet * 0.34 + mask.g * 0.16 + mask.r * 0.10;
-		float puddle = smoothstep(0.79, 0.88, p_noise + puddle_bias) * flat_ground * (1.0 - smoothstep(0.0, 34.0, exterior));
-		float wet_rim = clamp(smoothstep(0.68, 0.81, p_noise + puddle_bias) * flat_ground + wet * 0.55, 0.0, 1.0);
+		// Grass drains outside baked wet zones. Compacted roads retain rain independently.
+		float retention = smoothstep(0.08, 0.52, max(wet, max(mask.r, mask.g)));
+		float pooling = retention * flat_ground * (1.0 - smoothstep(0.0, 34.0, exterior));
+		float puddle = smoothstep(0.79, 0.88, p_noise + puddle_bias) * pooling;
+		float wet_rim = clamp(smoothstep(0.68, 0.81, p_noise + puddle_bias) * pooling + wet * 0.55, 0.0, 1.0);
 		// Dampen and darken wet soil/asphalt; puddles pick up subtle cool sky reflection tint.
 		ground *= mix(1.0, 0.72, wet_rim * 0.45);
 		ground = mix(ground, ground * 0.50 + vec3(0.045, 0.062, 0.080), puddle * 0.72);
@@ -193,9 +198,9 @@ void fragment() {
 			roughness = max(r_sample, roughness);
 		}
 		roughness = mix(roughness, mix(0.28, 0.18, mask.r), wet_rim * 0.70);
-		ROUGHNESS = mix(roughness, 0.05, puddle);
+		ROUGHNESS = mix(roughness, mix(0.46, 0.24, distinct), puddle);
 		float spec = mix(0.14 + mask.r * 0.08, 0.44, wet_rim * 0.65);
-		SPECULAR = mix(spec, 0.78, puddle);
+		SPECULAR = mix(spec, 0.42, puddle);
 		if (distinct > 0.01) {
 			vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
 			if (stone > 0.005) {
