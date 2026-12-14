@@ -43,8 +43,21 @@ func _run() -> void:
 	field.update_center(Vector3(3, 0, 3), 15)
 	if not field.visible or field.position != snapped or not is_equal_approx(snapped.y, land.height_at(snapped.x, snapped.z)):
 		failed = true
-	field.update_center(Vector3.ZERO, 420)
-	if field.visible:
-		failed = true
+	# Check both directions without changing the snapped centre. At high zoom
+	# even a stationary camera must stop drawing the patch and restore it on return.
+	var previous := 1.0
+	for distance in range(160, 322):
+		field.update_center(Vector3.ZERO, distance)
+		var factor: float = field._zoom_scale
+		if field.visible != (distance < 320) or factor < 0.0 or factor > previous or previous - factor > 0.01:
+			push_error("Grass discontinuity at %d m" % distance)
+			failed = true
+		previous = factor
+	for distance in [420, 320, 319, 240, 160, 32]:
+		field.update_center(Vector3.ZERO, distance)
+		var factor: float = field.shader_material.get_shader_parameter("zoom_scale")
+		if not is_equal_approx(factor, 1.0 - smoothstep(160.0, 320.0, distance)) or field.visible != (distance < 320):
+			push_error("Grass not restored at %d m" % distance)
+			failed = true
 	field.queue_free()
 	quit(1 if failed else 0)

@@ -6,6 +6,7 @@ uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : filter_linear, repeat_disable;
 uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform vec2 center_xz = vec2(1000.0, 650.0);
+uniform float zoom_scale = 1.0;
 uniform float cell_m;
 uniform float radius_m;
 uniform float fade_start = 58.0;
@@ -81,7 +82,7 @@ void vertex() {
 	float dist_fade = 1.0 - smoothstep(fade_start, fade_end, dist);
 
 	float height_var = mix(0.68, 1.32, h3) * clump_scale * mix(1.0, 0.76, mask.a);
-	float scale_y = in_bounds * surface_ok * dist_fade * height_var;
+	float scale_y = in_bounds * surface_ok * dist_fade * height_var * zoom_scale;
 	float width_var = mix(0.95, 1.55, h4) * mix(0.85, 1.22, clump) * smoothstep(0.02, 0.16, scale_y);
 
 	// Random Y rotation per tuft.

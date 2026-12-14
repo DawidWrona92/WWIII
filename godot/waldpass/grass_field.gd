@@ -4,10 +4,13 @@ extends MultiMeshInstance3D
 ## distance fade and wind sway run entirely in grass.gdshader on the GPU.
 
 const SHADER := preload("res://godot/waldpass/grass.gdshader")
+const FADE_FROM_M := 160.0
+const HIDE_AT_M := 320.0
 const CELL_M := 1.85
 const GRID_SIDE := 112
 const RADIUS_M := GRID_SIDE * CELL_M * 0.5
 
+var _zoom_scale := 1.0
 var _detail := -1
 var shader_material: ShaderMaterial
 var terrain_ref: RefCounted
@@ -79,8 +82,12 @@ static func _build_patch() -> MultiMesh:
 func update_center(world_pos: Vector3, camera_distance: float) -> void:
 	if shader_material == null or terrain_ref == null:
 		return
-	# Hide completely when zoomed way out to strategic altitude where individual blades are sub-pixel.
-	visible = camera_distance < 320.0
+	# Keep opaque blades and shrink them before dropping the entire draw.
+	var scale_factor := 1.0 - smoothstep(FADE_FROM_M, HIDE_AT_M, camera_distance)
+	if scale_factor != _zoom_scale:
+		_zoom_scale = scale_factor
+		shader_material.set_shader_parameter("zoom_scale", scale_factor)
+	visible = camera_distance < HIDE_AT_M
 	if not visible:
 		return
 	var snapped := Vector2(floor(world_pos.x / CELL_M) * CELL_M, floor(world_pos.z / CELL_M) * CELL_M)
