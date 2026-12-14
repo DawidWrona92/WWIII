@@ -104,16 +104,18 @@ void vertex() {
 	NORMAL = normalize(vec3(0.0, 1.0, 0.0));
 
 	// Match meadow ground palette closely at distance so tufts blend seamlessly into terrain.
-	vec3 lush = mix(vec3(0.15, 0.22, 0.08), vec3(0.23, 0.28, 0.10), clump);
-	vec3 dry_tip = vec3(0.30, 0.31, 0.13);
+	vec3 lush = mix(vec3(0.105, 0.15, 0.046), vec3(0.17, 0.21, 0.065), clump);
+	vec3 dry_tip = vec3(0.27, 0.24, 0.085);
 	vec3 ground_blend = vec3(0.19, 0.24, 0.10);
 	vec3 col = mix(lush, dry_tip, h3 * 0.38) * mix(1.0, 0.76, mask.a);
 	blade_tint = mix(ground_blend, col, smoothstep(0.0, 0.55, dist_fade));
 }
 
 void fragment() {
-	vec3 root_col = blade_tint * 0.56;
-	vec3 tip_col = blade_tint * 1.24;
+	// Two-sided blades share the same upward lighting, even when seen from behind.
+	NORMAL = VIEW_MATRIX[1].xyz;
+	vec3 root_col = blade_tint * 0.68;
+	vec3 tip_col = blade_tint * 1.10;
 	ALBEDO = mix(root_col, tip_col, smoothstep(0.0, 0.9, blade_h));
 	ROUGHNESS = mix(0.92, 0.74, blade_h);
 	SPECULAR = 0.12;
