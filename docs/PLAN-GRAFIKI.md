@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.2.** Dodać ślady używania na dolnej części tej samej ciężarówki. Porównać kolory wierzchołków lub wspólną maskę w kadrach z 4.1.
+- **Teraz — 4.3.** Porównać automatyczny LOD Godota z uproszczonym GLB podczas jazdy. Sprawdzić ciągłość animacji i koszt obu wariantów.
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
@@ -50,7 +50,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 ## 4. Modele i materiały jednostek
 
 - [x] **4.1 Pojazd wzorcowy.** Na jednej ciężarówce rozróżnić lakier, gumę, szkło i płótno parametrami materiałów Kuźni. Zestawić ujęcia w słońcu i cieniu oraz liczbę powierzchni przed i po.
-- [ ] **4.2 Ślady użytkowania.** Wypróbować zabrudzenia dolnych partii nadwozia za pomocą jednej wspólnej maski lub kolorów wierzchołków. Ocenić detal z bliska i zachowanie sylwetki z kamery RTS.
+- [x] **4.2 Ślady użytkowania.** Wypróbować zabrudzenia dolnych partii nadwozia za pomocą jednej wspólnej maski lub kolorów wierzchołków. Ocenić detal z bliska i zachowanie sylwetki z kamery RTS.
 - [ ] **4.3 Detale w oddali.** Porównać automatyczny LOD Godota z jednym uproszczonym GLB na poruszającym się pojeździe. Sprawdzić ciągłość ruchu i koszt. W bazie 23 z 27 zestawów uproszczonych modeli nie mają własnych klipów.
 - [ ] **4.4 Piechota.** Wybrać po jednej postaci US i VDV. Dopracować czytelność sylwetek i materiału munduru na tle łąki oraz lasu. Sprawdzić obie w skali gry i na poligonie.
 - [ ] **4.5 Rozszerzenie.** Przenieść zaakceptowaną poprawkę na jedną rodzinę modeli z katalogu. Wykonać audyt zasobów i kontrolę osadzenia. Powtarzać osobno dla kolejnych rodzin, jeśli efekt jest wart kosztu.
@@ -239,3 +239,9 @@ Porównaj `ca33aaa` i `708bb0c` zgodnie z procedurą 1.1, dodając `--lighting` 
 Dawid zaakceptował etap 3.4. [Porównanie ciężarówki](baselines/graphics/truck-4-1.webp) obejmuje zbliżenie w słońcu, częściowy cień domu oraz wysokość kamery RTS. Model zachował 32 powierzchnie, 9384 trójkąty i dane dziewięciu animacji. Warianty serwisowy i dowódczy pozostały bez zmian. Test materiałów, audyt zasobów, osadzenie na poligonie, test meczu i powtórka 213 klatek przeszły. Na GPU pozostaje sprawdzić koszt shadera i stabilność detalu podczas jazdy. Ocena Dawida pozostaje otwarta.
 
 Porównaj `5fa21ca` i `3ce76be` według procedury 1.1 z parametrem `--truck`. Przed każdym przebiegiem zaimportuj model przez `godot --headless --path . --import`. [Dokumentacja](GRAFIKA-WALDPASS.md) zawiera parametry materiałów i przepis na samodzielny wypiek ciężarówki.
+
+### Wynik 4.2 — kurz na ciężarówce
+
+Dawid zaakceptował etap 4.1. [Trzy kadry przed zmianą i po niej](baselines/graphics/grime-4-2.webp) pokazują efekt wspólnej maski z Kuźni na lakierze, listwie i chlapaczach. Model zachował 32 powierzchnie i 9384 trójkąty. Po filtracji różnic próg testu przekroczyło 1,40% kadru w słońcu, 0,79% w cieniu i 0,11% z kamery RTS. Test materiałów, osadzenie 50 jednostek, 21 kontroli meczu i powtórka 213 klatek przeszły.
+
+Porównaj `e18a913` i `7400be1` z parametrem `--truck` po imporcie zasobów. [Dokumentacja](GRAFIKA-WALDPASS.md) zawiera przepis na wypiek maski. Pozostają ocena Dawida i pomiar kosztu na sprzętowym GPU.

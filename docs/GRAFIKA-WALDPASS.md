@@ -1,8 +1,8 @@
 # Waldpass • dokumentacja zmian graficznych
 
-**ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `3ce76be`
+**ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `7400be1`
 
-Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4, 3.1–3.4 i 4.1. Dawid zaakceptował zmiany do 3.4 włącznie. Materiały ciężarówki z etapu 4.1 czekają na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
+Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4, 3.1–3.4 i 4.1–4.2. Dawid zaakceptował zmiany do 4.1 włącznie. Ślady użytkowania z etapu 4.2 czekają na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
 
 ## Jak czytać wyniki
 
@@ -142,7 +142,7 @@ W `assets/tools/forge_env.py` funkcja `_truck_finishes` rejestruje pięć osobny
 
 W Godocie `TruckFinish.gd` przypisuje trzy materiały korzystające z jednego shadera `truck_finish.gdshader`. Poligon i scena meczu wywołują tę samą funkcję. Szwy oraz profil obręczy powstają przez cieniowanie istniejących powierzchni. Szyby pozostają nieprzezroczyste, a gradient imituje odbicie nieba. Rozstaw szwów i promień obręczy są dopasowane do tego modelu. Przy przenoszeniu na inny pojazd trzeba sprawdzić wymiary i lokalne osie siatek.
 
-### Koszt i kontrola
+### Koszt i kontrola etapu 4.1
 
 Obie wersje mają 32 powierzchnie po zliczeniu wszystkich instancji, 9384 trójkąty i 13 materiałów w GLB. Plik urósł o 24 bajty. Nie dodaliśmy tekstur. Porównanie danych wejściowych i wyjściowych wszystkich dziewięciu klipów potwierdziło ich zgodność bajt po bajcie. Dodatkowe obliczenia shadera wymagają pomiaru na sprzętowym GPU. Dotychczasowe osobne pliki LOD i ikony pozostają bez zmian.
 
@@ -161,6 +161,22 @@ with TemporaryDirectory() as work:
     export_vehicle_glb(build_vehicle("us_m35"), target)
     copyfile(target, Path("assets/out/vehicles") / target.name)
 PY
+godot --headless --path . --import
+godot --headless --path . -s godot/tests/truck_finish.gd
+```
+
+### Kurz i rozbryzgi na nadwoziu · 4.2
+
+Dolna listwa ma tylko 16 unikalnych wierzchołków. Kolory zapisane w tych punktach wystarczyłyby do pokazania gradientu, ale drobne plamy zlewałyby się ze sobą. Dlatego `assets/tools/bake_truck_grime.py` łączy wzór `alpen_mud_splash` i szum z Kuźni z położeniem kół z pliku `us_m35.vehicle.json`. Ponowny wypiek dał identyczne piksele.
+
+![Porównanie po dodaniu kurzu na łące, w cieniu domu i z kamery RTS](baselines/graphics/grime-4-2.webp)
+
+Lakier, dolna listwa i chlapacze korzystają ze wspólnej maski 512 × 128 px z mipmapami. PNG zajmuje 42 KiB na dysku. Shader `truck_grime.gdshader` oblicza współrzędne maski w lokalnym układzie modelu. Pył rozprasza połysk i pokrywa lakier maksymalnie w 53%. Wzór jest stały i nie narasta podczas jazdy. Po zmianie rozstawu osi trzeba ponownie wypiec maskę.
+
+Koszt to jeden dodatkowy odczyt tekstury na fragment trzech materiałów. Model GLB i animacje pozostały bez zmian. Test sprawdza między innymi wspólną maskę, mipmapy, liczbę powierzchni i trójkątów oraz brak zmian w dwóch pozostałych wariantach.
+
+```bash
+.cache/venv/bin/python assets/tools/bake_truck_grime.py
 godot --headless --path . --import
 godot --headless --path . -s godot/tests/truck_finish.gd
 ```
@@ -187,7 +203,7 @@ To próba powtarzalności jednej wersji. Do porównania przed i po zapisz katalo
 | Zakres | Wybór kadrów lub test |
 |---|---|
 | Wieś, las i drużyna | pomiń `--houses` |
-| Ciężarówka | zastąp `--houses` przez `--truck`. Porównaj `5fa21ca` z `3ce76be` po imporcie GLB w każdej wersji |
+| Ciężarówka | zastąp `--houses` przez `--truck`. Po imporcie zasobów porównaj `5fa21ca` z `3ce76be` dla 4.1 lub `e18a913` z `7400be1` dla 4.2 |
 | Oświetlenie | zastąp `--houses` przez `--lighting` |
 | Łąka lub pobocze | zastąp `--houses` przez `--meadow` albo `--shoulder` |
 | Oddalanie | `--zoom` oraz `--zoom --without-grass`, analiza w `check_grass_zoom.py` |
@@ -205,4 +221,4 @@ godot --headless --path . res://godot/scenes/Match.tscn -- --graphics srednie --
 godot --headless --path . -s godot/tests/bridge_replay_test.gd
 ```
 
-Po etapie 4.1 przeprowadziliśmy audyt 50 zasobów, kontrolę osadzenia 50 jednostek, test materiałów trzech wariantów ciężarówki, test meczu i kontrolę powtórki. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.
+Po etapie 4.1 przeprowadziliśmy audyt 50 zasobów, kontrolę osadzenia 50 jednostek, test materiałów trzech wariantów ciężarówki, test meczu i kontrolę powtórki. W etapie 4.2 powtórzyliśmy kontrolę osadzenia, test materiałów, 21 kontroli meczu i test powtórki. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.
