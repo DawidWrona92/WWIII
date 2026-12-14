@@ -80,6 +80,8 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		model = squad
 	elif entry.has("glb") and ResourceLoader.exists("res://" + entry.glb):
 		model = (load("res://" + entry.glb) as PackedScene).instantiate()
+		if entry.id == "us_m35":
+			preload("res://godot/scripts/TruckFinish.gd").apply(model)
 	if model != null:
 		model.name = "Model"
 		add_child(model)
