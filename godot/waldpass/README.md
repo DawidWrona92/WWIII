@@ -100,8 +100,8 @@ Rejestr jakości i pomiary wydajności dotyczą wyrenderowanej sceny i sprzętu 
 
 - **Forward+ (Vulkan), SSAO, SSR, ACES i FSR 2.2:** projekt działa w `forward_plus` (`project.godot`), z oświetleniem z nieba (`AMBIENT_SOURCE_SKY`), tonemappingiem `ACES`, SSAO, SSR (kontrolowanymi per preset w `Graphics.gd`) oraz skalowaniem AMD FSR 2.2 poniżej 100%.
 - **3-poziomowy LOD drzew (`source/assets.py`, `source/bake.py`, `tree_impostor.gdshader`, `waldpass.gd`):**
-  - LOD0 (`0–105 m`): zoptymalizowana siatka 3D (`~7,6k` trójkątów zamiast `21,7k`), bezteksturowe powierzchnie scalone w 1 draw call (`_combine_parts`), `backlight` na liściach i spójny odcień per drzewo w `MultiMesh`.
-  - LOD1 (`105–320 m`): karty koron 3D `foliage_cards` (`~1,3k` trójkątów) w stylu `painted-rts`.
+  - LOD0 (`0–105 m`): zoptymalizowana siatka 3D (`~7,6k` trójkątów dla świerku, `9391–9511` dla lipy), bezteksturowe powierzchnie scalone w 1 draw call (`_combine_parts`), `backlight` na liściach i spójny odcień per drzewo w `MultiMesh`.
+  - LOD1 (`105–320 m`): karty koron 3D `foliage_cards` (`~1,3k` trójkątów dla świerku, `3587–3807` dla lipy) w stylu `painted-rts`.
   - LOD2 (`> 320 m`): oświetlony PBR impostor (`8 kierunków × 128 px`, `painted-rts` bez czarnego konturu pixel-artowego, sferyczna normalna korony, `filter_linear_mipmap`, `BACKLIGHT`).
   - Strefy przestrzenne `180 × 180 m` (zamiast `500 × 650 m`) eliminują błędne przełączanie LOD i redukują liczbę trójkątów w kadrze 2,4–4,5×; drobnica (`understory`, `tuft`, `scree`, `fence`, `woodpile`) nie rzuca cieni.
 - **Żywa trawa 3D na GPU** (`grass_field.gd`, `grass.gdshader`). Jeden MultiMesh, 9856 kępek rozstawionych co 1,85 m z losowym przesunięciem w komórce. Shader odtwarza wysokość z trójkątów terenu i wygasza kępki w pasie około 58–102 m od środka. Oddalanie kamery od punktu skupienia od 160 do 320 m dodatkowo zmniejsza źdźbła. Od 320 m MultiMesh jest ukryty. Ustawienie zasięgu widoku dobiera 5 trójkątów na kępkę na niskich ustawieniach, 7 na średnich i 21 na wysokich oraz ultra.

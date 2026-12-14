@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 2.3.** Wybrać jeden gatunek drzewa z wypieku. Porównać sylwetkę i jasność korony w trzech poziomach szczegółowości, także przy obrocie kamery na skraju lasu.
+- **Teraz — 2.4.** Porównać dwa zasięgi cieni na skraju lasu. Sprawdzić kontakt drzew z gruntem i koszt renderowania.
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -35,7 +35,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 - [x] **2.1 Trawa.** W `grass_field.gd` porównać obecną siatkę 112 × 112 z jednym lżejszym wariantem na średnich ustawieniach. Zachować zasięg widocznej łąki. Policzyć kępki i trójkąty oraz sprawdzić, czy podczas ruchu nie widać regularnej kratki.
 - [x] **2.2 Oddalanie.** Wygasić trawę płynnie przed wyłączeniem całej warstwy. W przejeździe 1.2 sprawdzić, czy łąka nie zmienia nagle jasności i czy po oddaleniu znika koszt rysowania.
-- [ ] **2.3 Las.** Wybrać jeden gatunek z wypieku Kuźni. Dopasować kolor i obrys drzewa między modelem 3D, kartami i najdalszym obrazem. Porównać przejścia przy obrocie kamery.
+- [x] **2.3 Las.** Wybrać jeden gatunek z wypieku Kuźni. Dopasować kolor i obrys drzewa między modelem 3D, kartami i najdalszym obrazem. Porównać przejścia przy obrocie kamery.
 - [ ] **2.4 Cienie.** Na jednym skraju lasu porównać dwa zasięgi cieni. Zachować wariant, który ogranicza koszt i pozostawia czytelny kontakt drzew z gruntem.
 
 ## 3. Teren, tekstury i światło
@@ -145,3 +145,26 @@ zoom --zoom --without-grass --frames "$out/off"
 ```
 
 Dla obrazu sprzed zmian można dodać do testu Pythona `--before KATALOG` z przebiegiem bazowym. Do oglądania trasy zamiast zapisu PNG służy `zoom --zoom-play --frames "$out/play"` (195 pozycji od 32 do 420 m co 2 m, zapisuje kamery). Pełną trasę sprawdzono bez okna, a renderowane próby wykorzystały 14 punktów kontrolnych.
+
+### Wynik 2.3 — lipy na skraju lasu
+
+[Skraj lasu przed i po](baselines/graphics/forest-2-3.webp) · [Trzy poziomy szczegółowości przy 0°](baselines/graphics/linden-2-3.webp)
+
+W generatorze Kuźni przenieśliśmy część budżetu z drobnych gałązek na liście. Mniejsze skupiska liści podążają za gałęziami. Dla obu wariantów osobno dopasowaliśmy jasność do atlasu. Świerki zachowały poprzednią recepturę.
+
+| Lipa | Trójkąty z bliska | Trójkąty na średnim dystansie | Jasność 3D / karty / atlas po zmianie | Największa różnica między poziomami przy tym samym kącie |
+|---|---:|---:|---:|---:|
+| Letnia | 10 036 → 9391 | 7172 → 3807 | 30,9 / 31,7 / 31,3 | 16,8 → 6,4 |
+| Jesienna | 9976 → 9511 | 7012 → 3587 | 56,7 / 56,0 / 56,1 | 22,8 → 7,6 |
+
+Atlas nadal kosztuje dwa trójkąty. Jasność w skali 0–255 uśredniamy po całym drzewie bez tła i po czterech kierunkach (0°, 45°, 90°, 135°). Kamera ortograficzna utrzymuje tę samą skalę. To próbki obrotu, więc między nimi wciąż mogą wystąpić skoki. Z bliska pozostają widoczne kanciaste skupiska. Większy obrys korony może zwiększać koszt cieniowania pikseli. Pomiar FPS na GPU i kontrola w Forward+ pozostają otwarte.
+
+Z katalogu WWIII wykonaj pierwszy pomiar na `31be315` z odpowiadającym mu wypiekiem, drugi na `afe4a37` lub późniejszym. Przy istniejącej mapie wypiek roślinności odświeża pierwsza komenda. Dla kolejnego pomiaru zmień katalog wyjściowy na `/tmp/lipy-po`.
+
+```sh
+python godot/waldpass/source/bake.py --vegetation-only --skills ../Skills
+godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --path . --resolution 640x400 -s godot/tests/tree_views.gd -- /tmp/lipy-przed tree6 tree7
+python godot/tests/compare_trees.py /tmp/lipy-przed /tmp/lipy-po --sheet /tmp/lipy.webp --angle 0
+```
+
+Godot 4.6.3, OpenGL przez llvmpipe. Po ponownym wypieku obu lip wszystkie 24 obrazy były identyczne. Kolejny eksport wykorzystał zapisane modele. Test meczu przeszedł, a powtórka zgadzała się z Lab przez 213 klatek.
