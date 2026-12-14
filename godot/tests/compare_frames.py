@@ -33,6 +33,14 @@ def meadow_measure(key, rgb):
     return f"luminance p10/50/90 {low:.1f}/{middle:.1f}/{high:.1f}"
 
 
+def bend_measure(rgb):
+    # Centre strip of the close view, from the carriageway to the grass.
+    height, width = rgb.shape[:2]
+    light = luminance(rgb[:, int(width * 0.45):int(width * 0.55)])
+    bands = ((0.54, 0.60), (0.68, 0.74), (0.82, 0.88))
+    return "/".join(f"{light[int(height * a):int(height * b)].mean():.1f}" for a, b in bands)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
@@ -55,6 +63,8 @@ def main():
             sys.exit(f"{key}: size mismatch or empty frame")
         if views is MEADOW:
             print(f"{key}: {meadow_measure(key, a)} -> {meadow_measure(key, b)}")
+        if key == "bend":
+            print(f"asphalt/verge/grass luminance: {bend_measure(a)} -> {bend_measure(b)}")
         delta = np.abs(luminance(a) - luminance(b))
         changed = (eroded(delta) > 10).mean()
         print(f"{key}: mean abs luminance delta {delta.mean():.3f}/255, changed areas {changed:.2%}")

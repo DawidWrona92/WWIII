@@ -152,6 +152,8 @@ void fragment() {
 			rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
 			ground = mix(ground, rock_col, stone);
 		}
+		float gravel_cover = mask.g;
+		float asphalt_cover = mask.r;
 		if (mask.g > 0.005) {
 			vec3 dirt_col = texture(gravel, xz / 2.0).rgb * vec3(0.74, 0.71, 0.62);
 			float track = smoothstep(0.75, 0.85, mask.g);
@@ -160,14 +162,32 @@ void fragment() {
 				wheel_track *= mix(0.69, 1.14, variation(xz / 3.8));
 				dirt_col = mix(dirt_col, wheel_track, track);
 			}
-			ground = mix(ground, dirt_col, mask.g);
+			// A coarser red mip finds nearby asphalt even on the grass side of the verge.
+			// Keep the original masks for drainage, paths and distant views.
+			if (distinct > 0.01 && mask.g < 0.65) {
+				float nearby = textureLod(land_use, xz / extent, 2.0).r;
+				float verge = smoothstep(0.035, 0.24, nearby) * distinct
+					* (1.0 - smoothstep(0.45, 0.65, mask.g));
+				if (verge > 0.005) {
+					float fine = 1.0 - smoothstep(0.06, 0.20, pixel_span);
+					float chips = (variation(xz / 0.18) - 0.5) * fine;
+					float wear = (soil_noise - 0.5) * 0.23 + chips * 0.13;
+					float shoulder = smoothstep(0.09, 0.39, mask.g + wear);
+					gravel_cover = mix(mask.g, shoulder * 0.88, verge);
+					// Tighten the blend around the original half-coverage contour.
+					asphalt_cover = mix(mask.r, smoothstep(0.27, 0.73, mask.r), verge);
+					vec3 aggregate = dirt_col * vec3(0.78, 0.96, 1.16) * (1.0 + chips * 0.39);
+					dirt_col = mix(dirt_col, aggregate, verge);
+				}
+			}
+			ground = mix(ground, dirt_col, gravel_cover);
 		}
 		if (mask.r > 0.005) {
 			float repair = texture(paving_repairs, xz / extent).r;
 			vec3 bitumen = texture(asphalt, road_uv).rgb;
 			float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
 			vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail) * (1.0 - repair * 0.41);
-			ground = mix(ground, road_col, mask.r);
+			ground = mix(ground, road_col, asphalt_cover);
 		}
 		if (mud > 0.005) {
 			ground = mix(ground, soil_col * vec3(0.57, 0.60, 0.49), mud * 0.75);
@@ -201,7 +221,7 @@ void fragment() {
 		if (distinct > 0.01) {
 			float r_sample = texture(meadow_roughness, grass_uv).r;
 			if (mask.r > 0.005) {
-				r_sample = mix(r_sample, texture(asphalt_roughness, road_uv).r, mask.r);
+				r_sample = mix(r_sample, texture(asphalt_roughness, road_uv).r, asphalt_cover);
 			}
 			roughness = max(r_sample, roughness);
 		}
@@ -215,10 +235,10 @@ void fragment() {
 				detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
 			}
 			if (mask.g > 0.005) {
-				detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, mask.g);
+				detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, gravel_cover);
 			}
 			if (mask.r > 0.005) {
-				detail_normal = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, mask.r);
+				detail_normal = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, asphalt_cover);
 			}
 			// Puddle surface flattens underlying ground bumps into a calm water mirror.
 			NORMAL_MAP = mix(detail_normal, vec3(0.5, 0.5, 1.0), puddle);
