@@ -30,3 +30,48 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 - [ ] **1.2 Ruch kamery.** Zapisać krótki przejazd od zbliżenia do widoku strategicznego nad wioską. Powtórzyć go dwukrotnie i oznaczyć miejsca widocznych przeskoków detali.
 - [ ] **1.3 Pomiar.** Rozszerzyć istniejące statystyki F9 w `godot/scripts/Graphics.gd` o zapis próbek z jednego przejazdu. Sprawdzić obliczenia na znanym zestawie czasów klatek.
 - [ ] **1.4 Punkt odniesienia.** Na dostępnym komputerze z GPU zmierzyć ten sam przejazd na niskich i średnich ustawieniach. Zapisać konfigurację sprzętu, wyniki i wstępny cel płynności. Bez GPU można równolegle pracować nad 2.1.
+
+## 2. Roślinność i koszt dużych widoków
+
+- [ ] **2.1 Trawa.** W `grass_field.gd` porównać obecną siatkę 112 × 112 z jednym lżejszym wariantem na średnich ustawieniach. Zachować zasięg widocznej łąki. Policzyć kępki i trójkąty oraz sprawdzić, czy podczas ruchu nie widać regularnej kratki.
+- [ ] **2.2 Oddalanie.** Wygasić trawę płynnie przed wyłączeniem całej warstwy. W przejeździe 1.2 sprawdzić, czy łąka nie zmienia nagle jasności i czy po oddaleniu znika koszt rysowania.
+- [ ] **2.3 Las.** Wybrać jeden gatunek z wypieku Kuźni. Dopasować kolor i obrys drzewa między modelem 3D, kartami i najdalszym obrazem. Porównać przejścia przy obrocie kamery.
+- [ ] **2.4 Cienie.** Na jednym skraju lasu porównać dwa zasięgi cieni. Zachować wariant, który ogranicza koszt i pozostawia czytelny kontakt drzew z gruntem.
+
+## 3. Teren, tekstury i światło
+
+- [ ] **3.1 Łąki.** Na jednym polu połączyć drobny wzór gruntu z większymi plamami koloru z masek Kuźni. Sprawdzić powtarzalność z góry i ostrość z bliska.
+- [ ] **3.2 Pobocza.** Na jednym zakręcie dopracować przejście asfalt–żwir–trawa w materiale terenu. Porównać kadr z dwóch wysokości i potwierdzić zachowanie przebiegu drogi.
+- [ ] **3.3 Wieś.** Przygotować w przepisie jednego domu wariant tynku i dachu z subtelnym zużyciem. Sprawdzić, czy ten sam materiał działa na drugim budynku bez kolejnej dużej tekstury.
+- [ ] **3.4 Światło.** Porównać dwa ustawienia ekspozycji i światła nieba przy stałej porze dnia. Wybrać wariant, w którym widać jednostkę w cieniu i detale jasnej elewacji.
+- [ ] **3.5 Głębia doliny.** Wypróbować delikatną perspektywę powietrzną na dalekim planie. Sprawdzić widok grzbietów i kontrast znaczników przy maksymalnym oddaleniu.
+
+## 4. Modele i materiały jednostek
+
+- [ ] **4.1 Pojazd wzorcowy.** Na jednej ciężarówce rozróżnić lakier, gumę, szkło i płótno parametrami materiałów Kuźni. Zestawić ujęcia w słońcu i cieniu oraz liczbę powierzchni przed i po.
+- [ ] **4.2 Ślady użytkowania.** Wypróbować zabrudzenia dolnych partii nadwozia za pomocą jednej wspólnej maski lub kolorów wierzchołków. Ocenić detal z bliska i zachowanie sylwetki z kamery RTS.
+- [ ] **4.3 Detale w oddali.** Porównać automatyczny LOD Godota z jednym uproszczonym GLB na poruszającym się pojeździe. Sprawdzić ciągłość ruchu i koszt. W bazie 23 z 27 zestawów uproszczonych modeli nie mają własnych klipów.
+- [ ] **4.4 Piechota.** Wybrać po jednej postaci US i VDV. Dopracować czytelność sylwetek i materiału munduru na tle łąki oraz lasu. Sprawdzić obie w skali gry i na poligonie.
+- [ ] **4.5 Rozszerzenie.** Przenieść zaakceptowaną poprawkę na jedną rodzinę modeli z katalogu. Wykonać audyt zasobów i kontrolę osadzenia. Powtarzać osobno dla kolejnych rodzin, jeśli efekt jest wart kosztu.
+
+## 5. Animacje i zachowanie w ruchu
+
+- [ ] **5.1 Krok.** Na jednej postaci dopasować tempo klipu marszu do przemieszczenia. W Kuźni Animacji sprawdzić znaczniki kontaktu stóp. Porównać przesuwanie się podeszwy na płaskim odcinku.
+- [ ] **5.2 Zmiany tempa.** W jednej drużynie wygładzić przejście postój–marsz–bieg–postój. Porównać krótkie przestawienie i długi ruch. Sprawdzić, czy członkowie drużyny nie maszerują idealnie równo.
+- [ ] **5.3 Daleka piechota.** Zestawić obecną pauzę animacji powyżej 280 m z rzadszą aktualizacją pozy. Zmierzyć czas CPU i sprawdzić powrót kamery bez skoku pozy.
+- [ ] **5.4 Pojazdy.** Na jednym pojeździe dopasować obrót kół do przebytej drogi. Sprawdzić ruszanie, skręt i zatrzymanie na tym samym fragmencie powtórki.
+- [ ] **5.5 Wsiadanie.** Przejrzeć jeden cykl podejścia, wejścia i przerwania wsiadania. Poprawić najbardziej widoczny przeskok i porównać liczbę widocznych osób ze stanem symulacji.
+
+## 6. Czytelność sterowania i efektów
+
+- [ ] **6.1 Zaznaczenie.** Porównać obrys grupy na jasnej drodze i w cieniu lasu. Upewnić się, że nie zasłania sylwetek przy zbliżeniu.
+- [ ] **6.2 Ruch.** Ujednolicić podgląd celu i kolejki ruchu na jednym przykładzie grupowym. Porównać zapowiedź z miejscem zatrzymania i sprawdzić anulowanie.
+- [ ] **6.3 Symbole.** Dostroić przejście od widocznego modelu do symbolu przy zmianie zoomu. Sprawdzić nakładanie się etykiet w zatłoczonej wiosce.
+- [ ] **6.4 Kurz.** Przetestować krótki efekt za jednym pojazdem na suchej drodze. Ograniczyć liczbę cząstek, sprawdzić zanik na mokrej nawierzchni i koszt przy kilku pojazdach.
+
+## 7. Sprawdzenie całości po większej zmianie
+
+- [ ] **7.1 Ustawienia.** Powtórzyć trasę 1.2 na dwóch sąsiednich poziomach jakości. Sprawdzić przełączanie w obie strony i skorygować jeden najbardziej kosztowny parametr.
+- [ ] **7.2 Eksport.** Sprawdzić w wyeksportowanej scenie odczyt `surface-index.png` oraz `hydrology.png` z `environment_query.gd`. Godot zgłaszał ostrzeżenia przy uruchomieniu ze źródeł. Porównać próbki podłoża w tych samych punktach mapy.
+- [ ] **7.3 Mecz kontrolny.** Uruchomić test sceny Match i porównanie powtórki z Lab według [README](../README.md). Po zmianach modeli dołączyć audyt poligonu. Zapisać wyniki przy ocenianym zadaniu.
+- [ ] **7.4 Odbiór.** Zestawić trzy kadry z 1.1 i koszt klatki z 1.4. Odnotować, co zostaje, co wymaga korekty i który pojedynczy problem najbardziej przeszkadza w następnej rozgrywce.
