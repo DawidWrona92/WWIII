@@ -147,7 +147,36 @@ def resolve_vehicle_spec(name_or_path: str | Path, params: dict | None = None) -
 
 def build_vehicle(name_or_path: str | Path, params: dict | None = None):
     spec = resolve_vehicle_spec(name_or_path, params)
-    return vehicles.build_vehicle(spec)
+    vehicle = vehicles.build_vehicle(spec)
+    if vehicle.id == "us_m35":
+        _truck_finishes(vehicle)
+    return vehicle
+
+
+def _truck_finishes(vehicle):
+    """Give the cargo truck its own PBR surfaces without replacing shared Forge recipes."""
+    from dataclasses import replace
+    from mpx.materials import get_material, register_material, surface_of
+
+    # Source, local finish, sRGB, roughness, metallic.
+    finishes = [
+        ("alpen_us_carc_green", "paint", (95, 106, 77), 0.67, 0.06),
+        ("glass", "window", (65, 87, 97), 0.16, 0.0),
+        ("rubber", "mudflap", (42, 42, 39), 0.91, 0.0),
+        ("tyre", "tyre", (43, 42, 39), 0.88, 0.0),
+        ("alpen_canvas_weathered", "canvas", (137, 131, 109), 0.98, 0.0),
+    ]
+    names = {}
+    for source, finish, rgb, roughness, metallic in finishes:
+        key = f"alpen_m35_{finish}"
+        base = get_material(source)
+        surface = replace(surface_of(base), base_color=rgb, roughness=roughness, metallic=metallic)
+        register_material(key, _make_ramp_from_rgb(rgb), fn=base.fn, extra_ramps=base.ramps[1:],
+                          family=base.family, cloth=base.cloth, surface=surface)
+        names[source] = key
+    for node in vehicle.nodes:
+        if node.mesh is not None:
+            node.mesh.materials = [names.get(name, name) for name in node.mesh.materials]
 
 
 def make_contact_sheet(images: list[Image.Image], cols: int, labels: list[str] | None = None) -> Image.Image:
