@@ -2,7 +2,7 @@
 
 **ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `7400be1`
 
-Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4, 3.1–3.4 i 4.1–4.2. Dawid zaakceptował zmiany do 4.1 włącznie. Ślady użytkowania z etapu 4.2 czekają na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
+Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4, 3.1–3.4 i dwie próby materiałowe ciężarówki. Etap 4 ponownie otwarty dla całej floty. Aktualną kolejność i kryteria odbioru zawiera [plan grafiki](PLAN-GRAFIKI.md).
 
 ## Jak czytać wyniki
 
@@ -124,7 +124,7 @@ Zmiana obejmuje krajobraz Waldpass i jego obiekty. Zachowaliśmy dotychczasowe �
 
 ## 4. Materiały ciężarówki transportowej
 
-Etapy 4.1–4.2 są przykładem pracy nad materiałami dla całej floty. Następna próba obejmie geometrię kabiny, osobne drzwi i widocznego przez szyby kierowcę. [Karta floty](FLOTA-ETAP-4.md) zawiera pomiary wszystkich 27 modeli przed przebudową.
+Próby M i K (dawne 4.1 i 4.2) dotyczą modelu 14. Są przykładem pracy nad materiałami. [Karta floty](FLOTA-ETAP-4.md) zawiera audyt wszystkich 27 modeli. Obie próby wymagają ponownego sprawdzenia po przebudowie.
 
 Na poligonie porównaliśmy podstawowy model `us_m35` na otwartej łące, częściowo w cieniu Haus an der Linde i z kamery RTS. Zbliżenia z 8,6 m pokazują różnicę między lakierem a tkaniną. W widoku z 29 m szwy stają się mniej widoczne. Warianty serwisowy i dowódczy zachowały swoje materiały.
 
@@ -144,7 +144,7 @@ W `assets/tools/forge_env.py` funkcja `_truck_finishes` rejestruje pięć osobny
 
 W Godocie `TruckFinish.gd` przypisuje trzy materiały korzystające z jednego shadera `truck_finish.gdshader`. Poligon i scena meczu wywołują tę samą funkcję. Szwy oraz profil obręczy powstają przez cieniowanie istniejących powierzchni. Szyby pozostają nieprzezroczyste, a gradient imituje odbicie nieba. Rozstaw szwów i promień obręczy są dopasowane do tego modelu. Przy przenoszeniu na inny pojazd trzeba sprawdzić wymiary i lokalne osie siatek.
 
-### Koszt i kontrola etapu 4.1
+### Koszt i kontrola próby M
 
 Obie wersje mają 32 powierzchnie po zliczeniu wszystkich instancji, 9384 trójkąty i 13 materiałów w GLB. Plik urósł o 24 bajty. Nie dodaliśmy tekstur. Porównanie danych wejściowych i wyjściowych wszystkich dziewięciu klipów potwierdziło ich zgodność bajt po bajcie. Dodatkowe obliczenia shadera wymagają pomiaru na sprzętowym GPU. Dotychczasowe osobne pliki LOD i ikony pozostają bez zmian.
 
@@ -167,7 +167,7 @@ godot --headless --path . --import
 godot --headless --path . -s godot/tests/truck_finish.gd
 ```
 
-### Kurz i rozbryzgi na nadwoziu · 4.2
+### Kurz i rozbryzgi na nadwoziu · próba K
 
 Dolna listwa ma tylko 16 unikalnych wierzchołków. Kolory zapisane w tych punktach wystarczyłyby do pokazania gradientu, ale drobne plamy zlewałyby się ze sobą. Dlatego `assets/tools/bake_truck_grime.py` łączy wzór `alpen_mud_splash` i szum z Kuźni z położeniem kół z pliku `us_m35.vehicle.json`. Ponowny wypiek dał identyczne piksele.
 
@@ -205,7 +205,7 @@ To próba powtarzalności jednej wersji. Do porównania przed i po zapisz katalo
 | Zakres | Wybór kadrów lub test |
 |---|---|
 | Wieś, las i drużyna | pomiń `--houses` |
-| Ciężarówka | zastąp `--houses` przez `--truck`. Po imporcie zasobów porównaj `5fa21ca` z `3ce76be` dla 4.1 lub `e18a913` z `7400be1` dla 4.2 |
+| Ciężarówka | zastąp `--houses` przez `--truck`. Po imporcie zasobów porównaj `5fa21ca` z `3ce76be` dla M lub `e18a913` z `7400be1` dla K |
 | Oświetlenie | zastąp `--houses` przez `--lighting` |
 | Łąka lub pobocze | zastąp `--houses` przez `--meadow` albo `--shoulder` |
 | Oddalanie | `--zoom` oraz `--zoom --without-grass`, analiza w `check_grass_zoom.py` |
@@ -223,4 +223,4 @@ godot --headless --path . res://godot/scenes/Match.tscn -- --graphics srednie --
 godot --headless --path . -s godot/tests/bridge_replay_test.gd
 ```
 
-Po etapie 4.1 przeprowadziliśmy audyt 50 zasobów, kontrolę osadzenia 50 jednostek, test materiałów trzech wariantów ciężarówki, test meczu i kontrolę powtórki. W etapie 4.2 powtórzyliśmy kontrolę osadzenia, test materiałów, 21 kontroli meczu i test powtórki. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.
+Po próbie M przeprowadziliśmy audyt 50 zasobów, kontrolę osadzenia 50 jednostek, test materiałów trzech wariantów ciężarówki, test meczu i kontrolę powtórki. W próbie K powtórzyliśmy kontrolę osadzenia, test materiałów, 21 kontroli meczu i test powtórki. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.
