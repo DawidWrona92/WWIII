@@ -107,6 +107,25 @@ func _run() -> void:
 			"truck_shade": [Vector2(944, 641.6), 8.6, -0.85, 0.30, 1.4],
 			"truck_rts": [Vector2(1458, 823), 29.0, -0.85, 0.74, 1.4],
 		}
+	if args.has("--bmd"):
+		for unit in scene.units:
+			unit.node.visible = unit.id == "su_bmd1"
+			if unit.node.visible:
+				truck = unit.node
+		if not truck:
+			printerr("Missing su_bmd1 on test range")
+			quit(3)
+			return
+		var bmd_surfaces := 0
+		for part: MeshInstance3D in truck.find_children("*", "MeshInstance3D", true, false):
+			bmd_surfaces += part.mesh.get_surface_count()
+		print("BMD-1 surfaces: ", bmd_surfaces)
+		shots = {
+			"bmd_sun": [Vector2(1458, 823), 7.6, -0.85, 0.34, 1.0],
+			"bmd_shade": [Vector2(944, 641.6), 7.6, -0.85, 0.34, 1.0],
+			"bmd_rts": [Vector2(1458, 823), 29.0, -0.85, 0.74, 1.0],
+			"bmd_rear": [Vector2(1458, 823), 7.4, 2.35, 0.36, 1.0],
+		}
 	var shadows := args.has("--shadow-test")
 	if shadows:
 		if zoom or DisplayServer.get_name() == "headless":

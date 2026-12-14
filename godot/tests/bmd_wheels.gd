@@ -40,24 +40,36 @@ func _initialize() -> void:
 		Finish.apply(model, id)
 		var shaders := {}
 		var has_decal_bound := false
+		var has_rear_bound := false
+		var roles := {}
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			if part.mesh == null:
 				continue
 			for i in part.mesh.get_surface_count():
+				var base := part.mesh.surface_get_material(i) as StandardMaterial3D
+				if base and base.resource_name.begins_with("alpen_bmd_"):
+					roles[base.resource_name.trim_prefix("alpen_bmd_")] = base.roughness
 				var active := part.get_active_material(i)
 				if active is ShaderMaterial:
 					var sm := active as ShaderMaterial
 					shaders[sm] = true
 					if sm.get_shader_parameter("has_decal") == true:
 						var dt := sm.get_shader_parameter("decal_tex") as Texture2D
+						var rt := sm.get_shader_parameter("rear_decal_tex") as Texture2D
 						if dt != null and dt.get_size() == Vector2(512, 128):
 							has_decal_bound = true
+						if rt != null and rt.get_size() == Vector2(256, 128):
+							has_rear_bound = true
+		var grime_ok: bool = Finish.GRIME.get_size() == Vector2(512, 128) and Finish.GRIME.get_image().has_mipmaps()
+		var roles_ok: bool = roles.has_all(["4bo", "gunmetal", "glass", "rubber", "wheel_steel"]) \
+			and roles.glass < roles.gunmetal and roles.gunmetal < roles["4bo"] and roles["4bo"] < roles.rubber
 		var exp: Dictionary = expected[id]
 		var ok: bool = surfaces == exp.surfaces and triangles == exp.triangles \
 			and anim_count == exp.anims and rubber_mats >= 20 and steel_mats >= 20 \
-			and not bad_wheel_mat and shaders.size() >= 6 and has_decal_bound
-		print("%s surfaces=%d triangles=%d anims=%d rubber=%d steel=%d shaders=%d decal=%s ok=%s" % [
-			id, surfaces, triangles, anim_count, rubber_mats, steel_mats, shaders.size(), str(has_decal_bound), str(ok)
+			and not bad_wheel_mat and shaders.size() >= 7 and has_decal_bound and has_rear_bound \
+			and grime_ok and roles_ok
+		print("%s surfaces=%d triangles=%d anims=%d shaders=%d decal=%s rear=%s grime=%s roles=%s ok=%s" % [
+			id, surfaces, triangles, anim_count, shaders.size(), str(has_decal_bound), str(has_rear_bound), str(grime_ok), str(roles_ok), str(ok)
 		])
 		model.free()
 		if not ok:

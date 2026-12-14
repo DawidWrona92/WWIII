@@ -1,20 +1,27 @@
 shader_type spatial;
 render_mode cull_disabled;
 
-// Local-space PBR finish for BMD-1 / BMD-1K:
-// D08 4BO paint micro-grain & sun fade, D10 edge/recess wear, D11 lower-hull & wheel dust/mud,
-// D09 optional weathered VDV flank tactical markings (number + parachute emblem).
+// WARNO-grade local-space PBR finish for BMD-1 / BMD-1K:
+// - Dedicated baked RGB mask (bmd_grime.png): R=mud/dust spray, G=soot/oil streaks, B=field 2-tone camo/fade
+// - Procedural cast-armor micro-bump (fades smoothly at RTS distance, zero shimmering)
+// - Metallic bare-steel edge chipping + dark recess/turret-ring AO
+// - Weathered white stencil VDV flank markings + rear-left hull plate tactical number (900/901)
 uniform sampler2D grime : filter_linear_mipmap, repeat_enable;
 uniform sampler2D decal_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D rear_decal_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool has_decal = false;
 
-uniform vec3 dust_color : source_color = vec3(0.43, 0.37, 0.27);
-uniform vec3 wear_color : source_color = vec3(0.14, 0.15, 0.13);
-uniform float roughness = 0.68;
-uniform float metallic = 0.10;
+uniform vec3 dust_color : source_color = vec3(0.44, 0.38, 0.28);
+uniform vec3 soot_color : source_color = vec3(0.08, 0.085, 0.075);
+uniform vec3 steel_chip_color : source_color = vec3(0.48, 0.50, 0.46);
+uniform vec3 camo_tint : source_color = vec3(0.76, 0.78, 0.72);
+uniform float camo_strength = 0.24;
+uniform float roughness = 0.56;
+uniform float metallic = 0.16;
 uniform float is_armor = 1.0;
 uniform float is_wheel = 0.0;
 uniform float is_turret = 0.0;
+uniform float is_glass = 0.0;
 
 varying vec3 local_pos;
 varying vec3 local_n;
@@ -52,83 +59,134 @@ void vertex() {
 void fragment() {
 	vec3 base = COLOR.rgb;
 	vec3 n = normalize(local_n);
-	float fw_pos = length(fwidth(local_pos));
-	float detail_fade = 1.0 - smoothstep(0.018, 0.095, fw_pos);
 
-	// D08: 4BO paint micro-grain + sun fade on top plates + subtle rain streaks on flanks
-	float n_macro = vnoise(local_pos * 2.8);
-	float n_fine = vnoise(local_pos * 19.0);
-	float streak = vnoise(vec3(local_pos.x * 16.0, local_pos.y * 2.4, local_pos.z * 16.0));
-	float top_fade = smoothstep(0.50, 0.94, n.y) * is_armor;
-	float side_mask = 1.0 - smoothstep(0.35, 0.80, abs(n.y));
+	// Headlight / IR searchlight lens glass with cool sky reflection (same technique as us_m35)
+	if (is_glass > 0.5) {
+		float sky_grad = smoothstep(-0.3, 0.6, n.y);
+		ALBEDO = base * (0.62 + 0.58 * sky_grad);
+		ROUGHNESS = 0.14;
+		METALLIC = 0.08;
+		SPECULAR = 0.72;
+	} else {
+
+	float fw_pos = length(fwidth(local_pos));
+	float detail_fade = 1.0 - smoothstep(0.016, 0.090, fw_pos);
+
+	// Sample dedicated baked RGB mask (bmd_grime.png: R=mud/dust, G=soot/oil, B=2-tone field camo)
+	vec2 g_uv;
+	if (is_wheel > 0.5) {
+		g_uv = vec2(local_pos.z * 1.1 + local_pos.x * 0.7, local_pos.y * 1.1 + 0.25);
+	} else if (is_turret > 0.5) {
+		g_uv = vec2((local_pos.z + 0.25 + local_pos.x * 0.20) / 6.2 + 0.5, clamp((local_pos.y + 1.38) / 1.80, 0.0, 1.0));
+	} else {
+		float fold_y = local_pos.y + 0.12 * (1.0 - min(abs(local_pos.x), 1.15));
+		g_uv = vec2((local_pos.z + local_pos.x * 0.18) / 6.2 + 0.5, clamp(fold_y / 1.80, 0.0, 1.0));
+	}
+	vec3 mask_rgb = texture(grime, g_uv).rgb;
+
+	// Procedural rolled/cast steel micro-grain & subtle cast-armor normal perturbation (D08)
+	float n_macro = vnoise(local_pos * 3.1);
+	float n_fine = vnoise(local_pos * 26.0);
+	float n_cast = vnoise(local_pos * 64.0);
+	if (is_armor > 0.5 && detail_fade > 0.02) {
+		// Subtle rolled/cast steel micro-relief via screen-space derivatives
+		float h_val = n_fine * 0.6 + n_cast * 0.4;
+		vec3 dpdx = dFdx(VERTEX);
+		vec3 dpdy = dFdy(VERTEX);
+		float dhdx = dFdx(h_val);
+		float dhdy = dFdy(h_val);
+		vec3 bump = normalize(NORMAL - (dpdx * dhdx + dpdy * dhdy) * (is_turret > 0.5 ? 2.4 : 1.6) * detail_fade);
+		NORMAL = normalize(mix(NORMAL, bump, 0.35 * detail_fade));
+	}
+
+	float top_fade = smoothstep(0.52, 0.94, n.y) * is_armor;
+	float side_mask = 1.0 - smoothstep(0.38, 0.82, abs(n.y));
+	float streak = vnoise(vec3(local_pos.x * 17.0, local_pos.y * 2.2, local_pos.z * 17.0));
 
 	vec3 col = base;
-	// Macro mottling & sun-bleached top deck
-	col *= 0.94 + 0.12 * n_macro;
-	col = mix(col, col * vec3(1.10, 1.09, 1.03), top_fade * 0.45);
-	// Fine paint grain (fades cleanly at RTS distance)
-	col *= 1.0 + detail_fade * is_armor * (n_fine - 0.5) * 0.08;
-	// Subtle vertical rain/oil streaks on sloped/vertical armor
-	col *= 1.0 - detail_fade * side_mask * is_armor * smoothstep(0.62, 0.92, streak) * 0.11;
+	// Subtle 2-tone Soviet alpine field camouflage / paint mottling from mask B channel
+	col = mix(col, col * camo_tint, mask_rgb.b * camo_strength * is_armor);
+	// Macro weathering + sun-bleached upper armor plates
+	col *= 0.93 + 0.14 * n_macro;
+	col = mix(col, col * vec3(1.12, 1.11, 1.04), top_fade * 0.42);
+	col *= 1.0 + detail_fade * is_armor * (n_fine - 0.5) * 0.09;
+	// Vertical rain / oil streaks on sloped flanks
+	col *= 1.0 - detail_fade * side_mask * is_armor * smoothstep(0.58, 0.92, streak) * 0.13;
 
-	float rgh = roughness + is_armor * ((n_macro - 0.5) * 0.16 + detail_fade * (n_fine - 0.5) * 0.10);
+	float rgh = roughness + 0.06 + is_armor * ((n_macro - 0.5) * 0.16 + detail_fade * (n_fine - 0.5) * 0.10 - top_fade * 0.04);
 	float met = metallic;
+	float spec = 0.42;
 
-	// D10: Contact/recess AO + dark metallic edge wear on sharp armor corners
-	float fw_n = length(fwidth(n));
-	float edge_wear = smoothstep(0.16, 0.55, fw_n) * detail_fade * is_armor;
-	// Dark recess under fenders / lower tub and around turret ring base
-	float under_ao = (1.0 - is_wheel) * (1.0 - is_turret) * (1.0 - smoothstep(0.42, 0.94, local_pos.y)) * 0.28;
-	float turret_base_ao = is_turret * (1.0 - smoothstep(0.01, 0.09, local_pos.y)) * 0.30;
+	// D10: Contact/recess AO + exhaust soot (mask G) + subtle bare-steel edge chipping (WARNO look)
+	float under_ao = (1.0 - is_wheel) * (1.0 - is_turret) * (1.0 - smoothstep(0.40, 0.94, local_pos.y)) * 0.32;
+	float turret_base_ao = is_turret * (1.0 - smoothstep(0.01, 0.10, local_pos.y)) * 0.34;
 	col *= (1.0 - under_ao - turret_base_ao);
-	col = mix(col, wear_color, edge_wear * 0.52);
-	rgh = mix(rgh, 0.38, edge_wear * 0.55);
-	met = mix(met, 0.58, edge_wear * 0.65);
+	// Darken raw steel sprockets/tracks so rear drive sprocket matches dark gunmetal tracks
+	if (is_wheel > 0.5 && is_armor < 0.5) {
+		col *= 0.62;
+	}
+	// Exhaust soot & oil grime around rear engine grilles & front air intake
+	float soot = mask_rgb.g * (1.0 - is_wheel) * 0.55;
+	col = mix(col, soot_color, soot);
+	rgh = mix(rgh, 0.90, soot);
 
-	// D09: Weathered VDV flank tactical markings (projected onto left & right upper hull flanks)
+	// Bare-steel edge chipping restricted to sharp creases (never flat sloped plates)
+	float fw_n = length(fwidth(n));
+	float chip_noise = smoothstep(0.36, 0.78, n_fine * 0.65 + n_macro * 0.35);
+	float edge_chip = smoothstep(0.32, 0.72, fw_n) * chip_noise * detail_fade * is_armor;
+	col = mix(col, steel_chip_color, edge_chip * 0.45);
+	rgh = mix(rgh, 0.38, edge_chip * 0.55);
+	met = mix(met, 0.68, edge_chip * 0.65);
+	spec = mix(spec, 0.60, edge_chip * 0.50);
+
+	// D09: Weathered white stencil VDV flank markings + rear-left hull plate number (900/901)
 	if (has_decal && is_armor > 0.5 && is_turret < 0.5 && is_wheel < 0.5) {
 		float flank = smoothstep(0.62, 0.85, abs(n.x)) * smoothstep(0.92, 1.04, abs(local_pos.x));
 		if (flank > 0.01) {
-			// Map z in [-0.65, 1.05] -> u in [0, 1] (mirrored per side so text reads front-to-back)
 			float u = (local_pos.x > 0.0)
 				? (1.05 - local_pos.z) / 1.70
 				: (local_pos.z + 0.65) / 1.70;
-			// Map y in [0.96, 1.36] -> v in [1, 0]
 			float v = (1.36 - local_pos.y) / 0.40;
 			if (u >= 0.0 && u <= 1.0 && v >= 0.0 && v <= 1.0) {
 				vec4 dec = texture(decal_tex, vec2(u, v));
-				// Paint chipping on stencil so markings blend naturally into worn 4BO
-				float chip = smoothstep(0.18, 0.42, n_fine * 0.65 + n_macro * 0.35);
-				float a = dec.a * flank * (0.76 + 0.24 * chip);
+				float chip = smoothstep(0.16, 0.44, n_fine * 0.65 + n_macro * 0.35);
+				float a = dec.a * flank * (0.72 + 0.28 * chip);
 				col = mix(col, dec.rgb, a);
 				rgh = mix(rgh, 0.78, a);
 				met = mix(met, 0.02, a);
 			}
 		}
+		// Rear-left armor plate tactical number positioned cleanly below the taillight
+		float rear_face = smoothstep(0.60, 0.86, -n.z) * smoothstep(-2.38, -2.54, local_pos.z);
+		if (rear_face > 0.01 && local_pos.x > 0.46 && local_pos.x < 1.12 && local_pos.y > 0.68 && local_pos.y < 1.04) {
+			float ru = (1.12 - local_pos.x) / 0.66;
+			float rv = (1.04 - local_pos.y) / 0.36;
+			vec4 rdec = texture(rear_decal_tex, vec2(ru, rv));
+			float chip = smoothstep(0.18, 0.48, n_fine * 0.60 + n_macro * 0.40);
+			float ra = rdec.a * rear_face * (0.68 + 0.32 * chip);
+			col = mix(col, rdec.rgb, ra);
+			rgh = mix(rgh, 0.82, ra);
+			met = mix(met, 0.02, ra);
+		}
 	}
 
-	// D11: Alpine road dust & lower-hull / fender / wheel mud splashes
+	// D11: Alpine road dust & mud spray from baked mask R channel
 	float dirt = 0.0;
 	if (is_wheel > 0.5) {
-		vec2 w_uv = vec2(local_pos.z * 1.4 + local_pos.x * 0.8, local_pos.y * 1.4 + 0.5);
-		float g = texture(grime, w_uv).r;
-		dirt = clamp(0.26 + 0.42 * g + 0.14 * n_macro, 0.0, 0.72);
+		dirt = clamp(0.24 + 0.46 * mask_rgb.r + 0.12 * n_macro, 0.0, 0.70);
 	} else if (is_turret > 0.5) {
-		vec2 t_uv = vec2(local_pos.z * 0.35 + 0.5, local_pos.y * 0.8 + 0.2);
-		float g = texture(grime, t_uv).r;
 		float low_t = 1.0 - smoothstep(0.02, 0.24, local_pos.y);
-		dirt = clamp((0.06 + 0.16 * low_t) * (0.5 + 0.5 * g), 0.0, 0.26);
+		dirt = clamp((0.05 + 0.14 * low_t) * (0.45 + 0.55 * mask_rgb.r), 0.0, 0.22);
 	} else {
-		float h_mask = 1.0 - smoothstep(0.46, 1.20, local_pos.y);
-		float rear_boost = smoothstep(-0.90, -2.55, local_pos.z) * 0.26;
-		float fender_boost = smoothstep(0.95, 1.18, abs(local_pos.x)) * (1.0 - smoothstep(0.84, 1.08, local_pos.y)) * 0.32;
-		vec2 g_uv = vec2((local_pos.z + local_pos.x * 0.25) / 6.2 + 0.5, clamp(local_pos.y / 1.8, 0.0, 1.0));
-		float g = texture(grime, g_uv).r;
-		dirt = clamp((h_mask * 0.72 + rear_boost + fender_boost) * (0.45 + 0.75 * g), 0.0, 0.74);
+		float fender_boost = smoothstep(0.95, 1.18, abs(local_pos.x)) * (1.0 - smoothstep(0.84, 1.10, local_pos.y)) * 0.28;
+		float rear_mud = smoothstep(-2.10, -2.62, local_pos.z) * (1.0 - smoothstep(0.45, 1.05, local_pos.y)) * 0.36;
+		dirt = clamp(mask_rgb.r * 0.78 + fender_boost + rear_mud, 0.0, 0.76);
 	}
 
 	vec3 shaded_dust = dust_color * (1.0 - under_ao * 0.75);
-	ALBEDO = mix(col, shaded_dust, dirt * 0.54);
-	ROUGHNESS = clamp(mix(rgh, 0.94, dirt), 0.25, 0.98);
-	METALLIC = clamp(met * (1.0 - dirt * 0.85), 0.0, 0.85);
+	ALBEDO = mix(col, shaded_dust, dirt * 0.56);
+	ROUGHNESS = clamp(mix(rgh, 0.94, dirt), 0.42, 0.98);
+	METALLIC = clamp(met * (1.0 - dirt * 0.88), 0.0, 0.75);
+	SPECULAR = mix(spec, 0.20, dirt);
+	}
 }

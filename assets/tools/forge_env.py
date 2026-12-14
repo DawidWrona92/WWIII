@@ -156,15 +156,20 @@ def build_vehicle(name_or_path: str | Path, params: dict | None = None):
 
 
 def _bmd_wheel_finishes(vehicle):
-    """D03 (01/02): sculpted dished/ribbed BMD-1/1K road wheels with dark matte rubber and olive-steel rims."""
+    """D03/D08 (01/02): dedicated Forge PBR finishes (semi-matte 4BO armor, gunmetal, glass, rubber, olive-steel) + sculpted dished wheels."""
     from dataclasses import replace
     import math
-    from mpx import box, cylinder, lathe, merge, rotate_x, rotate_z, translate
+    from mpx import box, cylinder, lathe, merge, rotate_z, translate
     from mpx.materials import get_material, register_material, surface_of
 
+    # Source, local finish key, sRGB, roughness, metallic (matching WARNO 4BO + us_m35 material separation)
     finishes = [
-        ("rubber", "alpen_bmd_rubber", (32, 34, 32), 0.92, 0.0),
-        ("steel_dark", "alpen_bmd_wheel_steel", (82, 95, 64), 0.58, 0.28),
+        ("alpen_su_4bo_green", "alpen_bmd_4bo", (74, 83, 55), 0.56, 0.16),
+        ("car_paint:363e2a", "alpen_bmd_4bo_trim", (56, 63, 42), 0.68, 0.12),
+        ("alpen_gunmetal_worn", "alpen_bmd_gunmetal", (46, 48, 46), 0.44, 0.58),
+        ("lamp_glass", "alpen_bmd_glass", (168, 180, 174), 0.14, 0.08),
+        ("rubber", "alpen_bmd_rubber", (30, 32, 30), 0.92, 0.0),
+        ("steel_dark", "alpen_bmd_wheel_steel", (76, 86, 58), 0.56, 0.30),
     ]
     names = {}
     for source, key, rgb, roughness, metallic in finishes:
@@ -173,27 +178,25 @@ def _bmd_wheel_finishes(vehicle):
         register_material(key, _make_ramp_from_rgb(rgb), fn=base.fn, extra_ramps=base.ramps[1:],
                           family=base.family, cloth=base.cloth, surface=surface)
         names[source] = key
+    # Keep track links / sprockets on oxidized steel rather than olive wheel rim
+    hull_map = {k: v for k, v in names.items() if k != "steel_dark"}
 
     def _dished_wheel(r: float, w: float, seg: int = 18):
         # Lathe around Y, then rotate_z(-90) so wheel axle is along X.
-        # Keep rubber tyre slightly narrower than outer steel rim/ribs so lathe caps never occlude the dish.
         rubber_ring = lathe([
             (r * 0.78, -w * 0.48), (r * 0.98, -w * 0.48), (r, -w * 0.42),
             (r, w * 0.42), (r * 0.98, w * 0.48), (r * 0.78, w * 0.48),
         ], seg, "alpen_bmd_rubber", "rim")
-        # Proud olive-steel wheel face + outer lip + raised central hub
         rim = lathe([
             (0.0, -w * 0.505), (r * 0.79, -w * 0.505), (r * 0.80, -w * 0.49),
             (r * 0.80, w * 0.49), (r * 0.79, w * 0.505), (0.0, w * 0.505),
         ], seg, "alpen_bmd_wheel_steel", "rim")
-        # Dark recessed inner ring groove for sculpted dish contrast
         dish_ring = lathe([
             (r * 0.34, -w * 0.512), (r * 0.68, -w * 0.512),
             (r * 0.68, w * 0.512), (r * 0.34, w * 0.512),
         ], seg, "alpen_bmd_rubber", "rim")
         hub = cylinder(r * 0.28, w * 1.12, 12, "alpen_bmd_wheel_steel", "hub").transformed(translate(0, -w * 0.56, 0))
         parts = [rubber_ring, rim, dish_ring, hub]
-        # 6 radial stiffening ribs standing proud across the dark dish ring (classic BMD-1 stamped wheel)
         for k in range(6):
             ang = math.radians(k * 60.0)
             cx = math.cos(ang) * r * 0.51
@@ -213,6 +216,8 @@ def _bmd_wheel_finishes(vehicle):
             node.mesh = _dished_wheel(0.23, 0.22, 16)
         elif node.name.startswith("roller_"):
             node.mesh.materials = [names.get(name, name) for name in node.mesh.materials]
+        else:
+            node.mesh.materials = [hull_map.get(name, name) for name in node.mesh.materials]
 
 
 def _truck_finishes(vehicle):
