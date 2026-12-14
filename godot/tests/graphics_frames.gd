@@ -56,6 +56,13 @@ func _run() -> void:
 	var play := args.has("--zoom-play")
 	var zoom := args.has("--zoom") or play
 	var shots := _zoom_shots(play) if zoom else SHOTS
+	var shadows := args.has("--shadow-test")
+	if shadows:
+		if zoom or DisplayServer.get_name() == "headless":
+			printerr("Shadow test requires a display and fixed cameras")
+			quit(2)
+			return
+		shots = {"forest": SHOTS.forest, "ridge": [SHOTS.forest[0], 145.0, -0.55, 0.60, 1.5]}
 	var metrics := {}
 	for key in shots:
 		var shot: Array = shots[key]
@@ -80,6 +87,34 @@ func _run() -> void:
 		if DisplayServer.get_name() != "headless":
 			if args.has("--without-grass"):
 				world.grass_field.visible = false
+			if shadows:
+				var sun := world.find_children("*", "DirectionalLight3D", true, false)[0] as DirectionalLight3D
+				for frame in 2:
+					await RenderingServer.frame_post_draw
+				if not sun.shadow_enabled:
+					quit(6)
+					return
+				var preset_range := sun.directional_shadow_max_distance
+				report[key]["preset_range"] = preset_range
+				for reach in [preset_range, 220.0, 190.0, 160.0, 0.0]:
+					var tag := "%s_%d" % [key, reach]
+					if metrics.has(tag):
+						continue
+					sun.shadow_enabled = reach > 0
+					if sun.shadow_enabled:
+						sun.directional_shadow_max_distance = reach
+					for frame in 2:
+						await RenderingServer.frame_post_draw
+					metrics[tag] = {
+						"primitives": root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
+					}
+					print(tag, " ", metrics[tag])
+					if root.get_texture().get_image().save_png(output.path_join(tag + ".png")) != OK:
+						quit(4)
+						return
+				sun.shadow_enabled = true
+				sun.directional_shadow_max_distance = preset_range
+				continue
 			if play:
 				await RenderingServer.frame_post_draw
 				continue
