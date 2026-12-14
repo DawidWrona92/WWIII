@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 3.2.** Dopracować przejście asfalt–żwir–trawa na zakręcie. Porównać dwie wysokości kamery i sprawdzić, czy przebieg drogi się nie zmienił.
+- **Teraz — 3.3.** Przygotować wariant tynku i dachu z subtelnymi śladami zużycia. Sprawdzić go na dwóch domach bez kolejnej dużej tekstury.
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -41,7 +41,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 ## 3. Teren, tekstury i światło
 
 - [x] **3.1 Łąki.** Na jednym polu połączyć drobny wzór gruntu z większymi plamami koloru z masek Kuźni. Sprawdzić powtarzalność z góry i ostrość z bliska.
-- [ ] **3.2 Pobocza.** Na jednym zakręcie dopracować przejście asfalt–żwir–trawa w materiale terenu. Porównać kadr z dwóch wysokości i potwierdzić zachowanie przebiegu drogi.
+- [x] **3.2 Pobocza.** Na jednym zakręcie dopracować przejście asfalt–żwir–trawa w materiale terenu. Porównać kadr z dwóch wysokości i potwierdzić zachowanie przebiegu drogi.
 - [ ] **3.3 Wieś.** Przygotować w przepisie jednego domu wariant tynku i dachu z subtelnym zużyciem. Sprawdzić, czy ten sam materiał działa na drugim budynku bez kolejnej dużej tekstury.
 - [ ] **3.4 Światło.** Porównać dwa ustawienia ekspozycji i światła nieba przy stałej porze dnia. Wybrać wariant, w którym widać jednostkę w cieniu i detale jasnej elewacji.
 - [ ] **3.5 Głębia doliny.** Wypróbować delikatną perspektywę powietrzną na dalekim planie. Sprawdzić widok grzbietów i kontrast znaczników przy maksymalnym oddaleniu.
@@ -205,4 +205,20 @@ Pierwszy kadr zestawu pochodzi z wersji `bdf3734`. Uruchom polecenie renderowani
 ```sh
 godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --path . --resolution 1280x720 -s godot/tests/graphics_frames.gd -- --graphics srednie --meadow --frames /tmp/laka-przed
 python godot/tests/compare_frames.py /tmp/laka-przed /tmp/laka-po --sheet /tmp/laka.webp
+```
+
+### Wynik 3.2 — żwirowe pobocza
+
+[Zakręt z dwóch wysokości i droga kontrolna](baselines/graphics/shoulder-3-2.webp). Dawid zaakceptował etap 3.1. Na zakręcie (1477, 1009) sprawdziliśmy zasięg żwiru w ujęciach z odległości 14 i 74 m. Pierwszy wariant tworzył jasną obwódkę. W wybranej wersji bliżej trawy pas rozpada się na nieregularne plamy. Detal zanika wraz z oddaleniem kamery.
+
+Materiał terenu korzysta z istniejącej maski żwiru i sprawdza sąsiedztwo asfaltu dodatkowym odczytem drugiego poziomu mipmapy w części pikseli. Zmiana obejmuje wspólny materiał mapy. Przy asfalcie dochodzi obliczenie drobnego szumu. Bez nowych tekstur i geometrii. Środek przejścia asfaltu pozostaje na wartości maski 0,5. Porównanie SHA-256 przed i po potwierdziło identyczność plików `world.json`, `terrain-mask.png`, `surface-index.png` oraz `heights.f32` w katalogu wypieku. Test zgodności kontraktu, test meczu i 213 klatek powtórki z Lab przeszły.
+
+W trzech stałych wycinkach zbliżenia średnia luminancja według narzędzia Kuźni zmieniła się odpowiednio z 52,7 na 52,6 na asfalcie, z 64,6 na 75,5 na poboczu i z 46,8 na 45,9 w trawie. Kontrolne ujęcia drogi gruntowej są identyczne bajt po bajcie. Godot 4.6.3, OpenGL przez llvmpipe. Koszt na GPU i stabilność detalu podczas jazdy kamery w Forward+ pozostają do sprawdzenia.
+
+Powtórz renderowanie na `8ba80ae` i `26a1d6d`, zmieniając katalog drugiego przebiegu na `/tmp/zakret-po`. Uruchom porównanie na nowszej wersji.
+
+```sh
+godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --path . --resolution 1280x720 -s godot/tests/graphics_frames.gd -- --graphics srednie --shoulder --frames /tmp/zakret-przed
+python godot/tests/compare_frames.py /tmp/zakret-przed /tmp/zakret-po --sheet /tmp/zakret.webp
+python godot/waldpass/source/contract_sync.py --check
 ```
