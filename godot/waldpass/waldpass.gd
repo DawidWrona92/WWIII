@@ -568,7 +568,7 @@ func _far_distance(key: String) -> float:
 	return 0.0
 
 
-func _tune_tree_materials(parts: Array, is_mid: bool) -> void:
+func _tune_tree_materials(parts: Array, is_mid: bool, key: String) -> void:
 	for part: Dictionary in parts:
 		if part.has("material"):
 			continue
@@ -581,7 +581,16 @@ func _tune_tree_materials(parts: Array, is_mid: bool) -> void:
 				mat.backlight_enabled = true
 				mat.roughness = maxf(mat.roughness, 0.88)
 				mat.vertex_color_use_as_albedo = true
-				if is_mid:
+				if key in ["tree6", "tree7"]:
+					# Summer and autumn linden, calibrated against the far atlas in tree_views.gd.
+					var summer := key == "tree6"
+					mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+					if is_mid:
+						mat.albedo_color = Color(0.84, 0.84, 0.84) if summer else Color(0.92, 0.92, 0.92)
+					else:
+						mat.albedo_color = Color(2.07, 2.07, 1.98) if summer else Color(1.76, 1.76, 1.68)
+					mat.backlight = Color(0.48, 0.50, 0.24)
+				elif is_mid:
 					# painted-rts cards bake with exposure 1.24; attenuate to match 3D foliage luminance.
 					mat.albedo_color = Color(0.66, 0.70, 0.64)
 					mat.backlight = Color(0.18, 0.22, 0.11)
@@ -608,7 +617,7 @@ func _prepare_batch(key: String) -> bool:
 		_mesh_parts(model, Transform3D.IDENTITY, raw)
 		parts[type] = _combine_parts(raw)
 		if key.begins_with("tree") and type != "lod":
-			_tune_tree_materials(parts[type], type == "mid")
+			_tune_tree_materials(parts[type], type == "mid", key)
 		model.free()
 		counters.models += 1
 	assets[key] = parts

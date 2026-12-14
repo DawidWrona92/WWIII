@@ -399,24 +399,31 @@ def export_props(directory, library, settlement, rebuild=False):
 
 def export_vegetation(directory, library, used_assets, rebuild=False):
     from assets import export, export_cards, export_impostor, vegetation_variants
+    # Refresh the three LODs together when their common recipe changes.
+    digest = hashlib.sha256((ROOT / "source/assets.py").read_bytes()).hexdigest()
+    cache_path = directory / ".vegetation-cache.json"
+    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     for key, source, has_impostor in vegetation_variants():
         if key not in used_assets:
             continue
+        refresh = rebuild or cache.get(key) != digest
         target = directory / f"{key}.glb"
-        if rebuild or not (target.exists() and target.stat().st_size > 12):
+        if refresh or not (target.exists() and target.stat().st_size > 12):
             export(source, target, patterns=False)
         library[key] = {"filename": f"{key}.glb"}
         if has_impostor:
             mid_name = f"{key}-mid.glb"
             mid_target = directory / mid_name
-            if rebuild or not (mid_target.exists() and mid_target.stat().st_size > 12):
+            if refresh or not (mid_target.exists() and mid_target.stat().st_size > 12):
                 export_cards(source, mid_target)
             library[key]["mid"] = mid_name
             name = f"{key}-far.glb"
             imp_target = directory / name
-            if rebuild or not (imp_target.exists() and imp_target.stat().st_size > 12):
+            if refresh or not (imp_target.exists() and imp_target.stat().st_size > 12):
                 export_impostor(source, imp_target)
             library[key]["lod"] = name
+        cache[key] = digest
+    write_json(cache_path, cache)
 
 
 def refresh_tactical(world, out, heights, export_models=True):

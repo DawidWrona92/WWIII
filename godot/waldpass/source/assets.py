@@ -258,8 +258,13 @@ def canopy_volume(scene, seed, conifer):
         species = [variant("foliage", rgb) for rgb in (
             ((101, 114, 55), (132, 125, 62), (76, 97, 52), (141, 130, 62)) if autumn else
             ((65, 92, 48), (73, 99, 49), (82, 110, 53), (63, 81, 44)))]
+        # Late September: keep warm highlights within the same palette as the shaded core.
+        crown = next(o.mesh for o in scene.objects() if o.id == "crown")
+        palette = ((162, 134, 56), (128, 132, 66), (87, 94, 42), (172, 115, 51)) if autumn else (
+            (91, 123, 59), (112, 137, 66), (61, 88, 47))
+        crown.materials = [variant("foliage", rgb) for rgb in palette]
     for index, support in enumerate(scene.meta["parts"]):
-        if support["kind"] not in ("branch" if conifer else "bough",):
+        if support["kind"] != "branch" and (conifer or support["kind"] != "bough"):
             continue
         path = np.asarray(support["points_m"])
         root, tip = path[0], path[-1]
@@ -267,18 +272,21 @@ def canopy_volume(scene, seed, conifer):
         length = np.linalg.norm(tip - root)
         if length < 0.1:
             continue
-        for position in (0.55, 0.85):
+        for position in ((0.55, 0.85) if conifer else (0.32, 0.79)):
             center = root * (1 - position) + tip * position
             if conifer:
                 masses = (max(0.24, length * 0.34), max(0.16, length * 0.28),
                           max(0.18, length * 0.28 * (1.3 - position)))
                 center[1] += 0.10
             else:
-                masses = (max(0.36, length * 0.48), max(0.36, length * 0.42), max(0.34, length * 0.42))
-                center[1] += 0.55
+                # Follow the secondary branches instead of wrapping whole boughs in large solids.
+                radius = np.clip(length * 0.72, 0.79, 1.14)
+                masses = (radius, radius * 1.13, radius * 0.90)
+                center[1] += 0.22
             center += rng.uniform(-0.12, 0.12, 3)
             mass = icosphere(1, subdiv=0, material=species[(index + int(position * 10)) % len(species)])
-            mass.vertices *= rng.uniform(0.85, 1.12, size=(len(mass.vertices), 1))
+            lo, hi = (0.85, 1.12) if conifer else (0.68, 1.28)
+            mass.vertices *= rng.uniform(lo, hi, size=(len(mass.vertices), 1))
             matrix = translate(*center) @ rotate_y(heading) @ scale(*masses)
             units.append(mass.transformed(matrix))
     if units:
@@ -299,6 +307,10 @@ def vegetation_variants():
                   "wood_detail": 0.45, "max_foliage_triangles": 3000, "foliage_budget_leaf_scale": 1.95}
         if conifer:
             params.update(tier_count=13 + index % 4, branches_per_tier=5, crown_base=0.15 + 0.034 * (index % 4))
+        else:
+            # At RTS scale use Kuźnia leaf clusters and spend the twig budget on the silhouette.
+            params.update(ppm=14, bough_count=17, branch_count=3, twig_count=0,
+                          crown_taper=0.36, max_foliage_triangles=3550, foliage_budget_leaf_scale=1.55)
         yield f"tree{index}", canopy_volume(build_tree(params, 1985 + index), 1985 + index, conifer), True
     for index in range(2):
         yield f"understory{index}", build_bush({"height": 0.85 + index * 0.38, "stems": 7, "leaves": 10}, 49 + index), False
