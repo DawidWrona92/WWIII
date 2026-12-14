@@ -76,8 +76,13 @@ def _iter2_micro_details(name: str, is_us: bool) -> list[dict]:
             {"box": [0.06, 0.14, 3.20], "at": [1.13, 1.04, -1.18], "mirror": True, "mat": "alpen_mud_splash", "part": "mud_skirt"},
             {"box": [0.28, 0.10, 0.02], "at": [0.0, 1.62, 2.83], "mat": "paint_white", "part": "vdv_tactical_band"},
         ]
-    elif name in ("su_bmd1", "su_btrd"):
-        z_rear = -2.68 if name == "su_bmd1" else -2.92
+    elif name == "su_bmd1":
+        details += [
+            # External steel tow cable across rear deck
+            {"cyl": {"r": 0.022, "len": 1.65, "axis": "x", "seg": 12}, "at": [0.0, 1.24, -2.33], "mat": "alpen_gunmetal_worn", "part": "tow_cable"},
+        ]
+    elif name == "su_btrd":
+        z_rear = -2.92
         details += [
             {"box": [0.08, 0.06, 0.04], "at": [0.92, 0.96, z_rear], "mirror": True, "mat": "paint_red", "part": "taillight"},
             # External steel tow cable looped on rear deck + VDV white tactical hull band
@@ -650,63 +655,112 @@ def build_all_ground_vehicles() -> None:
             {
                 "name": "hull", "parent": None, "at": [0, 0, 0],
                 "parts": [
-                    # Iconic BMD-1 sharp boat-nosed amphibious hull (prism side silhouette!)
+                    # Iconic BMD-1 sharp boat-nosed amphibious hull (prism side silhouette)
                     {"prism": {"profile": [
                         [-2.62, 0.50], [-2.28, 0.34], [2.00, 0.34], [2.66, 0.80],
                         [2.70, 0.92], [1.72, 1.16], [1.05, 1.38], [-1.35, 1.38],
                         [-2.48, 1.18], [-2.68, 0.94],
                     ], "width": 2.26}, "mat": "paint", "part": "hull"},
-                    # Sloped upper glacis taper + curved bow trim vane
+                    # Sloped upper glacis taper
                     {"frustum": {"bottom": [2.26, 1.80], "top": [1.86, 1.10], "height": 0.28, "shift": [0, -0.25]}, "at": [0, 1.12, 1.72], "mat": "paint", "part": "glacis"},
-                    beveled_box_part((1.90, 0.05, 0.34), bevel=0.015, p=4.5, n=14, mat="paint2", part="trim_vane", at=(0, 1.02, 2.38), rot=(22, 0, 0)),
-                    # Track sponsons / mudguards (beveled)
-                    beveled_box_part((0.30, 0.14, 4.92), bevel=0.025, p=4.5, n=16, mat="paint", part="mudguard", at=(1.10, 0.94, 0.0), mirror=True),
-                    # Driver hatch + 3 periscope blocks + bow PKT ball mounts
-                    {"cyl": {"r": 0.24, "len": 0.07, "axis": "y", "seg": 18}, "at": [0, 1.40, 1.35], "mat": "paint", "part": "driver_hatch"},
-                    beveled_box_part((0.14, 0.08, 0.10), bevel=0.015, p=4.0, n=12, mat="steel_dark", part="periscope", at=(0.18, 1.43, 1.62), mirror=True),
-                    {"cyl": {"r": 0.02, "len": 0.48, "axis": "z", "seg": 12}, "at": [0.76, 1.06, 2.24], "mirror": True, "mat": "steel_dark", "part": "bow_mg"},
-                    # Rear engine grille louvers & twin amphibious waterjet nozzles
-                    beveled_box_part((1.56, 0.06, 0.88), bevel=0.015, p=4.5, n=14, mat="paint2", part="engine_grille", at=(0, 1.36, -1.78), rot=(-10, 0, 0)),
-                    {"lathe": rounded_tube_lathe(0.14, 0.22, cap_bevel=0.03), "seg": 18, "axis": "z", "at": [0.58, 0.68, -2.62], "mirror": True, "mat": "steel_dark", "part": "waterjet"},
-                    # Headlights with brush guards + side stowage bins
-                    {"lathe": rounded_tube_lathe(0.08, 0.09, cap_bevel=0.02), "seg": 18, "axis": "z", "at": [0.92, 1.06, 2.28], "mirror": True, "mat": "headlight", "part": "headlight"},
-                    beveled_box_part((0.20, 0.26, 1.10), bevel=0.025, p=4.5, n=14, mat="paint2", part="stowage", at=(1.08, 1.16, -1.10), mirror=True),
+                    # Split/beveled bow trim vane (wave deflector) + hinge brackets
+                    beveled_box_part((1.42, 0.045, 0.36), bevel=0.012, p=4.5, n=12, mat="paint", part="trim_vane", at=(0, 0.99, 2.42), rot=(22, 0, 0)),
+                    {"box": [0.06, 0.08, 0.10], "at": [0.52, 0.97, 2.52], "mirror": True, "mat": "steel_dark", "part": "vane_hinge"},
+                    # Iconic center glacis air-intake grille: recessed dark frame + 8 crisp louvers sitting flush on upper glacis
+                    {"box": [0.78, 0.035, 0.66], "at": [0, 1.245, 1.88], "rot": [15, 0, 0], "mat": "steel_dark", "part": "glacis_grille_well"},
+                    *[{"box": [0.74, 0.028, 0.044], "at": [0, 1.325 - i * 0.0195, 1.62 + i * 0.074], "rot": [26, 0, 0], "mat": "paint2", "part": f"glacis_louver_{i}"} for i in range(8)],
+                    # Track sponsons / mudguards + front splash flaps + dark shadow rail
+                    beveled_box_part((0.30, 0.12, 4.90), bevel=0.02, p=4.5, n=14, mat="paint", part="mudguard", at=(1.10, 0.92, 0.0), mirror=True),
+                    {"box": [0.28, 0.20, 0.03], "at": [1.10, 0.78, 2.46], "rot": [-18, 0, 0], "mirror": True, "mat": "paint2", "part": "front_flap"},
+                    {"box": [0.04, 0.05, 4.78], "at": [1.24, 0.85, 0.0], "mirror": True, "mat": "steel_dark", "part": "fender_rail"},
+                    # Bow corner PKT ball mounts + twin bow machine guns
+                    {"lathe": rounded_tube_lathe(0.11, 0.14, cap_bevel=0.03), "seg": 14, "axis": "z", "at": [0.88, 0.95, 2.28], "mirror": True, "mat": "steel_dark", "part": "bow_mg_mount"},
+                    {"cyl": {"r": 0.018, "len": 0.46, "axis": "z", "seg": 10}, "at": [0.88, 0.95, 2.48], "mirror": True, "mat": "steel_dark", "part": "bow_mg"},
+                    # Front armored headlights with brush guard hoops
+                    {"lathe": rounded_tube_lathe(0.085, 0.11, cap_bevel=0.02), "seg": 16, "axis": "z", "at": [1.02, 1.03, 2.04], "mirror": True, "mat": "steel_dark", "part": "headlight_hood"},
+                    {"cyl": {"r": 0.068, "len": 0.03, "axis": "z", "seg": 14}, "at": [1.02, 1.03, 2.09], "mirror": True, "mat": "headlight", "part": "headlight"},
+                    {"box": [0.16, 0.018, 0.16], "at": [1.02, 1.12, 2.04], "mirror": True, "mat": "steel_dark", "part": "headlight_guard"},
+                    # 3 front hatches (driver center + 2 bow gunners) with dark recessed seam rings + periscopes
+                    {"cyl": {"r": 0.27, "len": 0.03, "axis": "y", "seg": 20}, "at": [0, 1.385, 1.24], "mat": "steel_dark", "part": "driver_hatch_ring"},
+                    {"cyl": {"r": 0.24, "len": 0.055, "axis": "y", "seg": 20}, "at": [0, 1.40, 1.24], "mat": "paint", "part": "driver_hatch"},
+                    {"cyl": {"r": 0.21, "len": 0.028, "axis": "y", "seg": 16}, "at": [0.68, 1.355, 1.12], "mirror": True, "mat": "steel_dark", "part": "bow_hatch_ring"},
+                    {"cyl": {"r": 0.185, "len": 0.048, "axis": "y", "seg": 16}, "at": [0.68, 1.37, 1.12], "mirror": True, "mat": "paint", "part": "bow_hatch"},
+                    # Periscope vision blocks ahead of driver & bow hatches
+                    {"box": [0.16, 0.07, 0.09], "at": [0.22, 1.41, 1.56], "mirror": True, "mat": "steel_dark", "part": "periscope_driver"},
+                    {"box": [0.15, 0.065, 0.085], "at": [0.68, 1.39, 1.40], "mirror": True, "mat": "steel_dark", "part": "periscope_bow"},
+                    # 2 iconic semi-circular side flank hatches beside the turret
+                    {"cyl": {"r": 0.26, "len": 0.028, "axis": "y", "seg": 18}, "at": [0.84, 1.375, 0.56], "mirror": True, "mat": "steel_dark", "part": "side_hatch_ring"},
+                    {"cyl": {"r": 0.23, "len": 0.05, "axis": "y", "seg": 18}, "at": [0.84, 1.39, 0.56], "mirror": True, "mat": "paint", "part": "side_hatch"},
+                    # Rear troop compartment raised deck, side engine boxes, and twin dark louvered cooling grilles
+                    beveled_box_part((0.92, 0.05, 0.78), bevel=0.015, p=4.5, n=12, mat="paint", part="troop_hatch", at=(0, 1.40, -0.78)),
+                    {"box": [0.96, 0.025, 0.82], "at": [0, 1.385, -0.78], "mat": "steel_dark", "part": "troop_hatch_seam"},
+                    beveled_box_part((0.52, 0.16, 1.48), bevel=0.02, p=4.5, n=12, mat="paint", part="rear_sponson", at=(0.82, 1.32, -1.78), mirror=True),
+                    {"box": [0.46, 0.03, 0.72], "at": [0.82, 1.395, -2.12], "mirror": True, "mat": "steel_dark", "part": "rear_grille_well"},
+                    *[{"box": [0.42, 0.02, 0.045], "at": [0.82, 1.41, -1.84 - i * 0.11], "rot": [-15, 0, 0], "mirror": True, "mat": "paint2", "part": f"rear_louver_{i}"} for i in range(6)],
+                    # Center rear deck recess + waterjet nozzles + tail lights
+                    {"box": [0.56, 0.04, 0.62], "at": [0, 1.28, -2.02], "mat": "steel_dark", "part": "rear_center_grille"},
+                    {"lathe": rounded_tube_lathe(0.14, 0.22, cap_bevel=0.03), "seg": 16, "axis": "z", "at": [0.58, 0.68, -2.62], "mirror": True, "mat": "steel_dark", "part": "waterjet"},
+                    {"box": [0.10, 0.06, 0.05], "at": [0.98, 1.12, -2.62], "mirror": True, "mat": "paint_red", "part": "taillight"},
+                    # Side stowage / entrenching shovel + tow hooks (D05)
+                    {"cyl": {"r": 0.018, "len": 0.92, "axis": "z", "seg": 8}, "at": [1.14, 0.99, 0.78], "rot": [6, 0, 0], "mirror": True, "mat": "paint2", "part": "shovel_handle"},
+                    {"box": [0.025, 0.16, 0.22], "at": [1.14, 1.04, 0.26], "mirror": True, "mat": "steel_dark", "part": "shovel_blade"},
+                    {"cyl": {"r": 0.035, "len": 0.10, "axis": "x", "seg": 10}, "at": [0.74, 0.80, 2.52], "mirror": True, "mat": "steel_dark", "part": "tow_hook"},
                 ],
             },
             {
                 "name": "turret", "parent": "hull", "at": [0, 1.38, 0.25],
                 "parts": [
-                    # Iconic low-profile conical BMP-1/BMD-1 cast turret (lathe seg=26!)
+                    # Dark shadow collar under turret ring
+                    {"cyl": {"r": 0.95, "len": 0.035, "axis": "y", "seg": 26}, "at": [0, 0.015, 0], "mat": "steel_dark", "part": "turret_ring"},
+                    # Iconic WARNO/BMD-1 low-profile flat-topped truncated-cone cast turret
                     {"lathe": [
-                        [0.0, 0.0], [0.92, 0.0], [0.90, 0.08], [0.76, 0.34], [0.58, 0.44], [0.0, 0.44],
+                        [0.0, 0.02], [0.93, 0.02], [0.90, 0.07], [0.74, 0.34], [0.64, 0.39], [0.0, 0.39],
                     ], "seg": 26, "axis": "y", "mat": "paint", "part": "turret"},
-                    # Commander cupola + IR searchlight + smoke dischargers
-                    {"cyl": {"r": 0.26, "len": 0.11, "axis": "y", "seg": 20}, "at": [-0.26, 0.48, -0.08], "mat": "paint", "part": "cupola"},
-                    {"lathe": rounded_tube_lathe(0.09, 0.14, cap_bevel=0.025), "seg": 18, "axis": "z", "at": [-0.30, 0.56, 0.18], "mat": "steel_dark", "part": "ir_lamp"},
-                    {"cyl": {"r": 0.045, "len": 0.24, "axis": "z", "seg": 12}, "at": [0.72, 0.28, -0.35], "rot": [-25, 20, 0], "mirror": True, "mat": "paint2", "part": "smoke_discharger"},
+                    # Commander/gunner top hatch with recessed dark seam ring
+                    {"cyl": {"r": 0.30, "len": 0.025, "axis": "y", "seg": 20}, "at": [-0.08, 0.40, -0.14], "mat": "steel_dark", "part": "cupola_ring"},
+                    {"cyl": {"r": 0.27, "len": 0.045, "axis": "y", "seg": 20}, "at": [-0.08, 0.415, -0.14], "mat": "paint", "part": "cupola"},
+                    # Raised 1PN22M1 gun sight hood + glass aperture + roof periscope blocks
+                    beveled_box_part((0.18, 0.14, 0.22), bevel=0.02, p=4.0, n=12, mat="paint", part="sight_hood", at=(-0.26, 0.44, 0.24)),
+                    {"box": [0.12, 0.09, 0.04], "at": [-0.26, 0.44, 0.34], "mat": "steel_dark", "part": "sight_lens"},
+                    {"box": [0.14, 0.06, 0.09], "at": [-0.40, 0.41, 0.02], "mat": "steel_dark", "part": "turret_periscope_l"},
+                    {"box": [0.14, 0.06, 0.09], "at": [0.08, 0.41, 0.32], "mat": "steel_dark", "part": "turret_periscope_f"},
+                    # OU-3GA2M IR searchlight on stalk (right-front roof)
+                    {"cyl": {"r": 0.032, "len": 0.14, "axis": "y", "seg": 10}, "at": [0.34, 0.44, 0.22], "mat": "steel_dark", "part": "ir_stalk"},
+                    {"lathe": rounded_tube_lathe(0.095, 0.13, cap_bevel=0.02), "seg": 16, "axis": "z", "at": [0.34, 0.53, 0.22], "mat": "steel_dark", "part": "ir_lamp"},
+                    {"cyl": {"r": 0.075, "len": 0.02, "axis": "z", "seg": 14}, "at": [0.34, 0.53, 0.29], "mat": "headlight", "part": "ir_lens"},
+                    # Rear turret stowage / ventilator cap
+                    {"cyl": {"r": 0.08, "len": 0.06, "axis": "y", "seg": 12}, "at": [0.24, 0.41, -0.34], "mat": "steel_dark", "part": "vent_cap"},
                 ],
             },
             {
-                "name": "gun_cradle", "parent": "turret", "at": [0, 0.22, 0.74],
-                "parts": [beveled_box_part((0.36, 0.24, 0.32), bevel=0.03, p=3.6, n=16, mat="paint", part="mantlet")],
+                "name": "gun_cradle", "parent": "turret", "at": [0, 0.21, 0.72],
+                "parts": [
+                    beveled_box_part((0.36, 0.23, 0.34), bevel=0.03, p=3.6, n=16, mat="paint", part="mantlet"),
+                    {"cyl": {"r": 0.095, "len": 0.14, "axis": "z", "seg": 14}, "at": [0, 0.0, 0.16], "mat": "steel_dark", "part": "mantlet_collar"},
+                    # Coaxial 7.62mm PKT machine gun barrel beside the 73mm gun
+                    {"cyl": {"r": 0.018, "len": 0.48, "axis": "z", "seg": 10}, "at": [0.13, 0.0, 0.28], "mat": "steel_dark", "part": "coax_pkt"},
+                ],
             },
             {
-                "name": "barrel", "parent": "gun_cradle", "at": [0, 0, 0.12],
+                "name": "barrel", "parent": "gun_cradle", "at": [0, 0, 0.14],
                 "parts": [
-                    # 73mm 2A28 Grom smoothbore gun (tapered lathe seg=20)
+                    # Stepped 73mm 2A28 Grom smoothbore gun with breech sleeve, mid-collar rings & muzzle ring
                     {"lathe": [
-                        [0.0, 0.0], [0.072, 0.0], [0.068, 0.55], [0.056, 1.35], [0.052, 2.08], [0.060, 2.15], [0.042, 2.18], [0.0, 2.18],
+                        [0.0, 0.0], [0.082, 0.0], [0.080, 0.32], [0.068, 0.35], [0.066, 0.78],
+                        [0.075, 0.80], [0.075, 0.90], [0.062, 0.92], [0.056, 1.55],
+                        [0.064, 1.57], [0.064, 1.65], [0.052, 1.67], [0.052, 2.08],
+                        [0.062, 2.11], [0.062, 2.18], [0.044, 2.20], [0.0, 2.20],
                     ], "seg": 20, "axis": "z", "mat": "steel_dark", "part": "gun_barrel"},
                 ],
             },
             {
-                "name": "atgm_rail", "parent": "gun_cradle", "at": [0, 0.20, 0.38],
-                "parts": [beveled_box_part((0.06, 0.05, 0.66), bevel=0.01, p=4.5, n=12, mat="steel_dark", part="atgm_rail")],
+                "name": "atgm_rail", "parent": "gun_cradle", "at": [0, 0.18, 0.36],
+                "parts": [beveled_box_part((0.055, 0.045, 0.62), bevel=0.01, p=4.5, n=12, mat="steel_dark", part="atgm_rail")],
             },
             {
-                "name": "atgm_missile", "parent": "atgm_rail", "at": [0, 0.09, 0.02],
+                "name": "atgm_missile", "parent": "atgm_rail", "at": [0, 0.085, 0.02],
                 "parts": [
-                    {"lathe": [[0.0, -0.36], [0.06, -0.36], [0.06, 0.18], [0.02, 0.38], [0.0, 0.42]], "seg": 16, "axis": "z", "mat": "olive_drab", "part": "malyutka"},
+                    {"lathe": [[0.0, -0.36], [0.058, -0.36], [0.058, 0.18], [0.02, 0.38], [0.0, 0.42]], "seg": 16, "axis": "z", "mat": "olive_drab", "part": "malyutka"},
                     {"box": [0.28, 0.012, 0.16], "at": [0, 0, -0.22], "mat": "steel_dark", "part": "fins_h"},
                     {"box": [0.012, 0.28, 0.16], "at": [0, 0, -0.22], "mat": "steel_dark", "part": "fins_v"},
                 ],
