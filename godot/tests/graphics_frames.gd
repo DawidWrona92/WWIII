@@ -69,6 +69,12 @@ func _run() -> void:
 			"bend_above": [bend, 74.0, -0.75, 1.10, 0.8],
 			"forest": SHOTS.forest,
 		}
+	if args.has("--houses"):
+		shots = {
+			"linde": [Vector2(940, 633), 19.0, -0.46, 0.34, 3.9],
+			"pass": [Vector2(917, 630), 19.0, 0.54, 0.38, 3.9],
+			"roofs": [Vector2(929, 632), 42.0, -0.12, 0.85, 3.0],
+		}
 	var shadows := args.has("--shadow-test")
 	if shadows:
 		if zoom or DisplayServer.get_name() == "headless":

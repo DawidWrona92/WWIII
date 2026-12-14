@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "Skills/modern-pixe
 from check_shaders_godot import eroded, font, load, luminance
 
 VIEWS = {"village": "Wieś", "forest": "Skraj lasu", "squad": "Drużyna i transport"}
+HOUSES = {"linde": "Haus an der Linde", "pass": "Passmeisterhaus", "roofs": "Dachy z góry"}
 SHOULDER = {"bend": "Zakręt z bliska", "bend_above": "Zakręt z góry", "forest": "Droga gruntowa"}
 MEADOW = {"field": "Łąka z bliska", "overhead": "Łąka z góry", "forest": "Leśna droga"}
 
@@ -50,7 +51,7 @@ def main():
     args = parser.parse_args()
     dirs = (args.before, args.after)
     reports = [json.loads((d / "cameras.json").read_text()) for d in dirs]
-    views = next((v for v in (VIEWS, MEADOW, SHOULDER) if set(v) == set(reports[0])), None)
+    views = next((v for v in (VIEWS, MEADOW, SHOULDER, HOUSES) if set(v) == set(reports[0])), None)
     if reports[0] != reports[1] or views is None:
         sys.exit("Camera or ground projection changed")
     sheet = Image.new("RGB", (1280, 3 * 396), "#151c21")
