@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 3.1.** Połączyć makroplamy z masek Kuźni z detalem łąki i sprawdzić jasne plamy przy leśnej drodze w dwóch skalach.
+- **Teraz — 3.2.** Dopracować przejście asfalt–żwir–trawa na zakręcie. Porównać dwie wysokości kamery i sprawdzić, czy przebieg drogi się nie zmienił.
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -40,7 +40,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 ## 3. Teren, tekstury i światło
 
-- [ ] **3.1 Łąki.** Na jednym polu połączyć drobny wzór gruntu z większymi plamami koloru z masek Kuźni. Sprawdzić powtarzalność z góry i ostrość z bliska.
+- [x] **3.1 Łąki.** Na jednym polu połączyć drobny wzór gruntu z większymi plamami koloru z masek Kuźni. Sprawdzić powtarzalność z góry i ostrość z bliska.
 - [ ] **3.2 Pobocza.** Na jednym zakręcie dopracować przejście asfalt–żwir–trawa w materiale terenu. Porównać kadr z dwóch wysokości i potwierdzić zachowanie przebiegu drogi.
 - [ ] **3.3 Wieś.** Przygotować w przepisie jednego domu wariant tynku i dachu z subtelnym zużyciem. Sprawdzić, czy ten sam materiał działa na drugim budynku bez kolejnej dużej tekstury.
 - [ ] **3.4 Światło.** Porównać dwa ustawienia ekspozycji i światła nieba przy stałej porze dnia. Wybrać wariant, w którym widać jednostkę w cieniu i detale jasnej elewacji.
@@ -188,4 +188,21 @@ Godot 4.6.3, OpenGL przez llvmpipe. Licznik obejmuje geometrię przebiegu cieni.
 godot --headless --path . -s godot/tests/shadow_range.gd
 godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --path . --resolution 1280x720 -s godot/tests/graphics_frames.gd -- --graphics srednie --shadow-test --frames /tmp/cienie
 python godot/tests/compare_shadows.py /tmp/cienie --sheet /tmp/cienie.webp
+```
+
+### Wynik 3.1 — łąka i mokry grunt
+
+[Porównanie z bliska, z góry i przy leśnej drodze](baselines/graphics/meadow-3-1.webp). Dawid zaakceptował etap 2.4. Na polu wokół (1090, 781) maska działki moduluje teraz barwę istniejącej faktury trawy. Wzór gruntu w skali 31 m oraz drobniejsze plamy 4,2 i 1,8 m różnicują suche miejsca i pasy koszenia. Maska wilgotności ogranicza żółknięcie. Materiał jest wspólny dla działek na mapie.
+
+W narzędziu porównawczym użyliśmy luminancji Kuźni. W stałych wycinkach pola rozstęp między 10. a 90. percentylem jasności wzrósł z 12,8 do 19,4 przy 22 m oraz z 11,2 do 19,6 przy 185 m w skali 0–255. Z góry nadal można rozpoznać kierunek koszenia.
+
+W wycinku leśnej drogi policzyliśmy piksele o jasności powyżej 65 z przewagą niebieskiego nad czerwonym powyżej 12. Baza dała 2344, próba z wyłączoną warstwą kałuż 613, a wersja z bardziej szorstkimi odbiciami na porowatym gruncie 706. Wskaźnik obejmuje również inne chłodne fragmenty kadru. Na asfalcie i w najbardziej mokrych miejscach pozostały dotychczasowe odbicia.
+
+W obu wersjach kod shadera zawiera 18 wywołań `texture()`. Nie dodaliśmy tekstur ani geometrii. Test budżetu trawy, test meczu i porównanie 213 klatek z Lab przeszły. Obrazy pochodzą z Godota 4.6.3 na llvmpipe. Na sprzętowym GPU pozostaje sprawdzić czas renderowania i kolorystykę w Forward+.
+
+Pierwszy kadr zestawu pochodzi z wersji `bdf3734`. Uruchom polecenie renderowania raz dla tej wersji z katalogiem `/tmp/laka-przed`, potem dla `b4a4a4f` z katalogiem `/tmp/laka-po`. Porównanie wykonaj na nowszej wersji.
+
+```sh
+godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --path . --resolution 1280x720 -s godot/tests/graphics_frames.gd -- --graphics srednie --meadow --frames /tmp/laka-przed
+python godot/tests/compare_frames.py /tmp/laka-przed /tmp/laka-po --sheet /tmp/laka.webp
 ```
