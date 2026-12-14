@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 2.4.** Porównać dwa zasięgi cieni na skraju lasu. Sprawdzić kontakt drzew z gruntem i koszt renderowania.
+- **Teraz — 3.1.** Połączyć makroplamy z masek Kuźni z detalem łąki i sprawdzić jasne plamy przy leśnej drodze w dwóch skalach.
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -36,7 +36,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 - [x] **2.1 Trawa.** W `grass_field.gd` porównać obecną siatkę 112 × 112 z jednym lżejszym wariantem na średnich ustawieniach. Zachować zasięg widocznej łąki. Policzyć kępki i trójkąty oraz sprawdzić, czy podczas ruchu nie widać regularnej kratki.
 - [x] **2.2 Oddalanie.** Wygasić trawę płynnie przed wyłączeniem całej warstwy. W przejeździe 1.2 sprawdzić, czy łąka nie zmienia nagle jasności i czy po oddaleniu znika koszt rysowania.
 - [x] **2.3 Las.** Wybrać jeden gatunek z wypieku Kuźni. Dopasować kolor i obrys drzewa między modelem 3D, kartami i najdalszym obrazem. Porównać przejścia przy obrocie kamery.
-- [ ] **2.4 Cienie.** Na jednym skraju lasu porównać dwa zasięgi cieni. Zachować wariant, który ogranicza koszt i pozostawia czytelny kontakt drzew z gruntem.
+- [x] **2.4 Cienie.** Na jednym skraju lasu porównać dwa zasięgi cieni. Zachować wariant, który ogranicza koszt i pozostawia czytelny kontakt drzew z gruntem.
 
 ## 3. Teren, tekstury i światło
 
@@ -168,3 +168,24 @@ python godot/tests/compare_trees.py /tmp/lipy-przed /tmp/lipy-po --sheet /tmp/li
 ```
 
 Godot 4.6.3, OpenGL przez llvmpipe. Po ponownym wypieku obu lip wszystkie 24 obrazy były identyczne. Kolejny eksport wykorzystał zapisane modele. Test meczu przeszedł, a powtórka zgadzała się z Lab przez 213 klatek.
+
+### Wynik 2.4 — zasięg cieni przy skraju lasu
+
+[Porównanie czterech ujęć](baselines/graphics/shadows-2-4.webp). Dawid zaakceptował etap 2.3. W Waldpass na średnim poziomie cieni dwie kaskady obejmują 160 m przy odległości kamery od celu do 65 m. Pomiędzy 65 a 100 m funkcja `smoothstep` wydłuża zasięg do dotychczasowych 220 m. Zmiana działa również po przełączeniu jakości w menu. Pozostałe poziomy zachowują swoje ustawienia.
+
+| Kamera | Zasięg | Prymitywy w przebiegu cieni przed → po | Zmiana |
+|---|---:|---:|---:|
+| 62 m | 160 m | 6 689 466 → 5 212 630 | −22,1% |
+| 82,5 m | 190 m | 6 331 727 → 5 891 819 | −6,9% |
+| 100 m | 220 m | 5 079 472 → 5 079 472 | 0% |
+| 145 m | 220 m | 3 881 308 → 3 881 308 | 0% |
+
+Dla każdej pozycji kamery zapisujemy pięć klatek porównawczych obejmujących ustawienie gry, zasięgi 220, 190 i 160 m oraz wyłączone cienie. Dla każdego piksela mierzymy dodatni spadek luminancji względem ujęcia bez cieni narzędziem Kuźni. Sumę mniejszych wartości z pary przed i po dzielimy przez sumę dla 220 m. Przy 62 m w tych samych miejscach zostało 93,2% przyciemnienia, przy 82,5 m 88,4%. Na zbliżeniu wciąż widać cienie przy pniach i na drodze. Przy 100 m skrócony zasięg 190 m zachowywał tylko około jednej czwartej przyciemnienia w tych samych pikselach, dlatego pełny zasięg wraca już przy 100 m.
+
+Godot 4.6.3, OpenGL przez llvmpipe. Licznik obejmuje geometrię przebiegu cieni. Pomiar czasu klatki na sprzętowym GPU i kontrola migotania przy ciągłym ruchu kamery w Forward+ pozostają otwarte. Przeszły testy zmiany ustawień, odległości kamery, meczu i zgodności powtórki z Lab (213 klatek).
+
+```sh
+godot --headless --path . -s godot/tests/shadow_range.gd
+godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --path . --resolution 1280x720 -s godot/tests/graphics_frames.gd -- --graphics srednie --shadow-test --frames /tmp/cienie
+python godot/tests/compare_shadows.py /tmp/cienie --sheet /tmp/cienie.webp
+```
