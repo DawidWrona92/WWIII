@@ -14,6 +14,24 @@ VIEWS = {"village": "Wieś", "forest": "Skraj lasu", "squad": "Drużyna i transp
 MEADOW = {"field": "Łąka z bliska", "overhead": "Łąka z góry", "forest": "Leśna droga"}
 
 
+def meadow_measure(key, rgb):
+    # Fixed crops within the field and the foreground of the forest road.
+    x, y, w, h = {
+        "field": (0.28, 0.11, 0.44, 0.20),
+        "overhead": (0.40, 0.55, 0.24, 0.13),
+        "forest": (0.35, 0.44, 0.38, 0.50),
+    }[key]
+    height, width = rgb.shape[:2]
+    region = rgb[int(y * height):int((y + h) * height), int(x * width):int((x + w) * width)]
+    light = luminance(region)
+    if key == "forest":
+        # A proxy for bright blue reflections, including any other cool pixels in this crop.
+        cool = (region[:, :, 2] > region[:, :, 0] + 12) & (light > 65)
+        return f"cool highlights {cool.sum()} px"
+    low, middle, high = np.percentile(light, [10, 50, 90])
+    return f"luminance p10/50/90 {low:.1f}/{middle:.1f}/{high:.1f}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
@@ -34,6 +52,8 @@ def main():
         a, b = [load(d, key) for d in dirs]
         if a.shape != b.shape or min(luminance(a).std(), luminance(b).std()) < 2:
             sys.exit(f"{key}: size mismatch or empty frame")
+        if views is MEADOW:
+            print(f"{key}: {meadow_measure(key, a)} -> {meadow_measure(key, b)}")
         delta = np.abs(luminance(a) - luminance(b))
         changed = (eroded(delta) > 10).mean()
         print(f"{key}: mean abs luminance delta {delta.mean():.3f}/255, changed areas {changed:.2%}")

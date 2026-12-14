@@ -134,11 +134,18 @@ void fragment() {
 			soil_col = texture(earth, xz / 1.3).rgb * vec3(0.84, 0.79, 0.68);
 			ground = mix(ground, soil_col, dry * 0.24);
 		}
+		float soil_noise = variation(xz / 4.2) * 0.55 + variation(xz / 1.8 + 11.3) * 0.45;
 		float meadow_mask = smoothstep(0.04, 0.18, mask.b) * (1.0 - smoothstep(0.16, 0.32, slope));
 		if (meadow_mask > 0.005) {
-			float mowing = 0.016 * cos(diagonal.x * 2.15 + 0.48 * sin(diagonal.y * 0.17)) * distinct;
-			vec3 cultivated = mix(vec3(0.095, 0.128, 0.050), vec3(0.172, 0.176, 0.078), mask.b * 1.65);
-			ground = mix(ground, cultivated * (0.88 + 0.23 * detail) + mowing, meadow_mask * 0.62);
+			// Blue encodes parcel tone. Reuse the soil noise to break up dry patches and cut rows.
+			float tone = smoothstep(0.18, 0.44, mask.b);
+			float straw = smoothstep(0.26, 0.78, detail * 0.72 + soil_noise * 0.28 + tone * 0.12)
+				* (1.0 - wet);
+			float phase = diagonal.x * 2.15 + 2.8 * detail + 0.55 * soil_noise;
+			float mowing = cos(phase) * (0.018 + 0.061 * soil_noise) * distinct;
+			vec3 tint = mix(vec3(0.85, 0.96, 1.02), vec3(1.11, 1.05, 0.93), straw);
+			vec3 cut_grass = ground * tint * (0.92 + 0.13 * tone + mowing);
+			ground = mix(ground, cut_grass + vec3(0.0, 0.0, 0.014), meadow_mask);
 		}
 		vec3 rock_col = vec3(0.45, 0.43, 0.39);
 		if (stone > 0.005 || exterior > 0.0) {
@@ -178,13 +185,14 @@ void fragment() {
 		// Rain puddles & wet surfaces: localized 2-5 m puddles on flat ground (slope < 0.06),
 		// concentrated in dirt track ruts, road shoulders, and hydrological depressions.
 		float flat_ground = 1.0 - smoothstep(0.015, 0.06, slope);
-		float p_noise = variation(xz / 4.2) * 0.55 + variation(xz / 1.8 + 11.3) * 0.45;
 		float puddle_bias = wet * 0.34 + mask.g * 0.16 + mask.r * 0.10;
 		// Grass drains outside baked wet zones. Compacted roads retain rain independently.
 		float retention = smoothstep(0.08, 0.52, max(wet, max(mask.r, mask.g)));
 		float pooling = retention * flat_ground * (1.0 - smoothstep(0.0, 34.0, exterior));
-		float puddle = smoothstep(0.79, 0.88, p_noise + puddle_bias) * pooling;
-		float wet_rim = clamp(smoothstep(0.68, 0.81, p_noise + puddle_bias) * pooling + wet * 0.55, 0.0, 1.0);
+		// Unsealed tracks scatter the reflection. Keep standing water in the wettest pockets.
+		float porous = (1.0 - mask.r) * (1.0 - smoothstep(0.55, 0.90, wet));
+		float puddle = smoothstep(0.79, 0.88, soil_noise + puddle_bias - porous * 0.055) * pooling;
+		float wet_rim = clamp(smoothstep(0.68, 0.81, soil_noise + puddle_bias) * pooling + wet * 0.55, 0.0, 1.0);
 		// Dampen and darken wet soil/asphalt; puddles pick up subtle cool sky reflection tint.
 		ground *= mix(1.0, 0.72, wet_rim * 0.45);
 		ground = mix(ground, ground * 0.50 + vec3(0.045, 0.062, 0.080), puddle * 0.72);
@@ -197,10 +205,10 @@ void fragment() {
 			}
 			roughness = max(r_sample, roughness);
 		}
-		roughness = mix(roughness, mix(0.28, 0.18, mask.r), wet_rim * 0.70);
-		ROUGHNESS = mix(roughness, mix(0.46, 0.24, distinct), puddle);
+		roughness = mix(roughness, mix(0.28, 0.18, mask.r), wet_rim * (0.70 - porous * 0.23));
+		ROUGHNESS = mix(roughness, mix(0.46, 0.24, distinct) + porous * 0.20, puddle);
 		float spec = mix(0.14 + mask.r * 0.08, 0.44, wet_rim * 0.65);
-		SPECULAR = mix(spec, 0.42, puddle);
+		SPECULAR = mix(spec, 0.42, puddle) * (1.0 - 0.32 * porous * wet_rim);
 		if (distinct > 0.01) {
 			vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
 			if (stone > 0.005) {
