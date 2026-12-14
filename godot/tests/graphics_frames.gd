@@ -2,8 +2,8 @@ extends SceneTree
 ## Fixed Waldpass cameras for comparisons between revisions. Run from the project root.
 const SHOTS := {
 	"village": [Vector2(985, 645), 420.0, -0.41, 0.83, 5.0],
-	"forest": [Vector2(852, 1198), 68.0, -0.65, 0.43, 1.5],
-	"squad": [Vector2(1485, 815), 43.0, -0.28, 0.42, 1.5],
+	"forest": [Vector2(1212, 588), 62.0, -0.55, 0.44, 1.5],
+	"squad": [Vector2(1454, 824), 15.0, -0.42, 0.36, 0.95],
 }
 
 func _initialize() -> void:
@@ -25,6 +25,11 @@ func _run() -> void:
 	root.add_child(scene)
 	var world: Node3D = scene.map
 	world.set_process(false)
+	# Isolate one group on the test range and settle the truck on the same meadow.
+	for unit in scene.units:
+		unit.node.visible = unit.id in ["us_rifle", "us_m35"]
+		if unit.id == "us_m35":
+			scene._seat_rigid(unit.node, Vector2(1458, 823))
 	for layer in scene.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	for label in scene.find_children("*", "Label3D", true, false):
@@ -32,6 +37,8 @@ func _run() -> void:
 	for player in scene.find_children("*", "AnimationPlayer", true, false):
 		player.pause()
 	var report := {}
+	if root.get_node("GameShell").graphics.show_stats:
+		root.get_node("GameShell").graphics.stats_layer.visible = false
 	for key in SHOTS:
 		var shot: Array = SHOTS[key]
 		var point: Vector2 = shot[0]

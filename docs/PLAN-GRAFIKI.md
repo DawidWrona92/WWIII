@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 1.1.** Ustalić trzy odtwarzalne kadry Waldpass. Potem zacząć od trawy na średnich ustawieniach (2.1).
+- **Teraz — 2.1.** Przetestować lżejszą trawę na średnich ustawieniach. Porównać skraj lasu i drużynę z bazą 1.1. Do oceny w ruchu wykorzystać 1.2.
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -26,7 +26,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 ## 1. Powtarzalne porównania
 
-- [ ] **1.1 Kadry.** Wykorzystać istniejące widoki Waldpass i poligonu. Zapisać ustawienia kamery dla wioski z góry, skraju lasu z drogi i drużyny przy pojeździe. Po ponownym uruchomieniu odtworzyć ujęcia i porównać położenie punktów orientacyjnych.
+- [x] **1.1 Kadry.** Wykorzystać istniejące widoki Waldpass i poligonu. Zapisać ustawienia kamery dla wioski z góry, skraju lasu z drogi i drużyny przy pojeździe. Po ponownym uruchomieniu odtworzyć ujęcia i porównać położenie punktów orientacyjnych.
 - [ ] **1.2 Ruch kamery.** Zapisać krótki przejazd od zbliżenia do widoku strategicznego nad wioską. Powtórzyć go dwukrotnie i oznaczyć miejsca widocznych przeskoków detali.
 - [ ] **1.3 Pomiar.** Rozszerzyć istniejące statystyki F9 w `godot/scripts/Graphics.gd` o zapis próbek z jednego przejazdu. Sprawdzić obliczenia na znanym zestawie czasów klatek.
 - [ ] **1.4 Punkt odniesienia.** Na dostępnym komputerze z GPU zmierzyć ten sam przejazd na niskich i średnich ustawieniach. Zapisać konfigurację sprzętu, wyniki i wstępny cel płynności. Bez GPU można równolegle pracować nad 2.1.
@@ -78,13 +78,13 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 ## Odtwarzanie kadrów 1.1
 
-Z katalogu WWIII po wypieku i imporcie. Ustaw `GODOT` na Godota 4.6.3, np. `export GODOT="$PWD/.cache/godot46/godot"`. Dwa przebiegi potrzebują ekranu i Vulkan. Stały krok 30 Hz stabilizuje czas animacji i nie służy do mierzenia FPS.
+Z katalogu WWIII po wypieku i imporcie. Ustaw `GODOT` na Godota 4.6.3, np. `export GODOT="$PWD/.cache/godot46/godot"`. Do zapisu PNG potrzebny jest ekran. Poniższe polecenie odtwarza bazę OpenGL. Do osobnego pomiaru Forward+ zamień `--rendering-method gl_compatibility --rendering-driver opengl3` na `--rendering-driver vulkan`. Stały krok 30 Hz stabilizuje czas animacji i nie służy do mierzenia FPS.
 
 ```bash
 set -e
 out=$(mktemp -d)
 for run in A B; do
-  "$GODOT" --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --resolution 1280x720 \
+  "$GODOT" --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --resolution 1280x720 \
     -s godot/tests/graphics_frames.gd -- --graphics srednie --frames "$out/$run"
 done
 .cache/venv/bin/python godot/tests/compare_frames.py "$out/A" "$out/B" --repeat --sheet "$out/porownanie.png"
@@ -95,3 +95,11 @@ echo "$out"
 - Do porównania dwóch wersji uruchom skrypt Pythona bez `--repeat`. Podaj katalogi przed zmianą i po niej. Przy celowej zmianie geometrii terenu sprawdź najpierw, czy nadal pasują punkty odniesienia.
 - Kuźnia dostarcza odczyt obrazu, luminancję i filtr różnic 3×3 z `Skills/modern-pixel/tools/check_shaders_godot.py`. Przy powtórzeniu tego samego ujęcia sygnalizujemy średnią różnicę powyżej 2/255 lub ponad 1% powierzchni z różnicą powyżej 10/255 po odfiltrowaniu cienkich krawędzi. To wstępne progi dla tej sceny.
 - Przy ocenie sprawdź, czy kontur pojazdu pozostaje czytelny na łące i pod drzewami ([WARNO](https://store.steampowered.com/app/1611600/)) i czy z góry widać odstępy w drużynie oraz ślady ruchu na gruncie ([Company of Heroes 3](https://store.steampowered.com/app/1677280/)).
+
+### Wynik 1.1 — 14 grudnia 2026
+
+[Wieś](baselines/graphics/village.webp) · [Skraj lasu](baselines/graphics/forest.webp) · [Drużyna i transport](baselines/graphics/squad.webp) · [Projekcje](baselines/graphics/cameras.json)
+
+Godot 4.6.3, Compatibility, Mesa llvmpipe, ustawienia średnie, okno 1280 × 720, obraz gry 1152 × 720. Dwa niezależne uruchomienia dały identyczne pliki PNG (SHA-256) dla wszystkich trzech kamer. Dziewięć rzutów punktów gruntu zgadza się też z próbą bez okna. WebP służą do oglądania. Do pomiarów generuj PNG z tego samego renderera.
+
+W trybie zgodności Godot zastępuje FSR2 skalowaniem dwuliniowym. Przerwano próby programowego Vulkan przed pierwszym zapisem PNG. Na sprzętowym GPU sprawdzić osobno jasne plamy na łące i ciemne cienie przy ciężarówce. Ocena wizualna Dawida pozostaje otwarta.
