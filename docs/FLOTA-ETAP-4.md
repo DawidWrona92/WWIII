@@ -1,40 +1,49 @@
-# Etap 4 · karta floty
+# Etap 4 · audyt wizualny floty
 
-[Plan i kolejność prac](PLAN-GRAFIKI.md) · [Wzorzec materiałów](GRAFIKA-WALDPASS.md)
+**0 z 27 modeli odebranych.** [Plan prac](PLAN-GRAFIKI.md) · [Historia prób materiałowych](GRAFIKA-WALDPASS.md). Stan modeli z `654ccb7`, audyt 14 grudnia 2026. Numery odpowiadają galerii Godota, w kolejności alfabetycznej plików GLB z tej wersji, najpierw `assets/out/vehicles`, potem `assets/out/air`. Numery pozostają stałe.
 
-**Baza galerii z 14 grudnia 2026** · WWIII `654ccb7` · Godot 4.6.3. Numery odpowiadają kolejności plików GLB z tej wersji, alfabetycznie najpierw w `assets/out/vehicles`, potem w `assets/out/air`. Po dodaniu modeli zachowujemy dotychczasowe numery.
+**Jak czytać tabelę.** **+** dodać, **~** poprawić istniejący element, **?** sprawdzić przed zmianą, **—** nie dotyczy widocznej konfiguracji. Tekst w kolumnie wierności wskazuje, co porównać ze zdjęciami właściwego wariantu z epoki. Dla wszystkich modeli ta ocena pozostaje otwarta. Podstawą oględzin były 3 widoki na model, receptury w `assets/recipes/vehicles` i generatory Kuźni w `assets/tools`. Obserwacje dotyczą osobnych modeli w galerii. Obsada dodawana przez scenę gry wymaga niezależnego sprawdzenia.
 
-**Pierwsza sesja** obejmuje kabinę i drzwi nr 14. Po sesji wpisz w odpowiednią kolumnę numer kroku i skrót commita. Kreska oznacza zadanie otwarte. Dla elementów nieobecnych w danej konstrukcji wpisz „n/d” z powodem. Przy wspólnym wypieku odnotuj wynik oględzin każdego wariantu.
+**Zakres.** W zamkniętym nadwoziu sprawdzamy osobno ruchome skrzydło, otwór za nim i widok przez szybę. Modele otwarte bez kabiny nie potrzebują sztucznych drzwi. Sztywne zabudowy i śmigłowce nie wymagają plandeki skrzyni. Jeśli wzorzec nie potwierdzi proponowanego elementu, wpisz powód pominięcia. Każdy wiersz obejmuje też próbę ruchu, LOD i kosztu z planu. Liczba klipów oznacza animacje zapisane w pliku, zero wymaga testu po przełączeniu siatki.
 
-| Nr | Powierzchnie | Trójkąty | Bryła i części | Wnętrze i obsada | Materiały | Ruch i LOD | Odbiór |
-|---:|---:|---:|---|---|---|---|---|
-| 01 | 216 | 13344 | — | — | — | — | — |
-| 02 | 218 | 13552 | — | — | — | — | — |
-| 03 | 226 | 12812 | — | — | — | — | — |
-| 04 | 229 | 13336 | — | — | — | — | — |
-| 05 | 25 | 7296 | — | — | — | — | — |
-| 06 | 28 | 7312 | — | — | — | — | — |
-| 07 | 27 | 7392 | — | — | — | — | — |
-| 08 | 23 | 3272 | — | — | — | — | — |
-| 09 | 26 | 3520 | — | — | — | — | — |
-| 10 | 24 | 5884 | — | — | — | — | — |
-| 11 | 26 | 3696 | — | — | — | — | — |
-| 12 | 15 | 3024 | — | — | — | — | — |
-| 13 | 26 | 7036 | — | — | — | — | — |
-| 14 | 32 | 9384 | — | — | 4.1–4.2 · `7400be1` | — | — |
-| 15 | 35 | 9408 | — | — | — | — | — |
-| 16 | 34 | 9664 | — | — | — | — | — |
-| 17 | 14 | 2960 | — | — | — | — | — |
-| 18 | 17 | 3496 | — | — | — | — | — |
-| 19 | 33 | 11556 | — | — | — | — | — |
-| 20 | 28 | 9780 | — | — | — | — | — |
-| 21 | 31 | 10044 | — | — | — | — | — |
-| 22 | 32 | 8584 | — | — | — | — | — |
-| 23 | 26 | 9624 | — | — | — | — | — |
-| 24 | 23 | 6628 | — | — | — | — | — |
-| 25 | 24 | 9380 | — | — | — | — | — |
-| 26 | 26 | 9868 | — | — | — | — | — |
-| 27 | 27 | 9644 | — | — | — | — | — |
+**Dotychczasowe prace przy nr 14.** Próba M to [materiały](baselines/graphics/truck-4-1.webp) z `3ce76be`. Próba K to [kurz i błoto](baselines/graphics/grime-4-2.webp) z `fd47a06` i `7400be1`. Zostały w grze. Po zmianie geometrii trzeba ponownie sprawdzić oba efekty. Kolumna „Już jest” obejmuje również elementy pierwotnego modelu.
+
+## Modele lądowe
+
+| Nr | Model z galerii | Wierność wyglądu · porównać | Drzwi i dostęp | Otwory i szyby | Plandeki | Wnętrze i obsada | Bryła, materiały i detale | Już jest / wykonano | Klipy pełny / L1 / L2 | Powierzchnie | Trójkąty | Odbiór |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 01 | Gąsienicowy A | Sprawdzić skos przodu i obrys tylnej płyty | ? Typ wejścia | ~ Pokrywa kierowcy, sprawdzić wnękę | — | ? Widoczność po otwarciu | ~ Przyciemnić białe koła, sprawdzić ich styk z pasem | Pokrywa w recepturze | 12 / 2 / 2 | 216 | 13344 | Otwarty |
+| 02 | Gąsienicowy B | Porównać obrys dachu z 01 i czytelność wariantu z góry | ? Układ dostępu | ? Zweryfikować odziedziczone pokrywy i ich obrys | — | ? Widoczność pod pokrywami | ~ Rozdzielić ton boków i obręczy, sprawdzić cienkie detale z daleka | Wariant dachu | 12 / 2 / 2 | 218 | 13552 | Otwarty |
+| 03 | Gąsienicowy C | Zweryfikować wysokość płaskiego dachu i kształt tyłu | ? Sprawdzić tylny dostęp | ~ Nadać grubość krawędziom górnych pokryw | — | ? Widoczne wnęki po otwarciu | ~ Oddzielić panele od poszycia, skorygować jaskrawe koła | Pokrywy zaznaczone na dachu | 11 / 2 / 2 | 226 | 12812 | Otwarty |
+| 04 | Gąsienicowy z ładunkiem | Sprawdzić proporcje pakunków względem dachu | ? Sprawdzić dostęp przy ładunku | ? Zweryfikować podziały dachu przy pakunkach | ~ Dodać załamania i pasy na pakunku | ? Wnęki widoczne spoza ładunku | ~ Cień pod ładunkiem, rozróżnić tkaninę i skrzynie, stonować koła | Bryła osłony ładunku | 11 / 2 / 2 | 229 | 13336 | Otwarty |
+| 05 | GAZ · skrzynia | Dopasować profil kabiny i odstęp od skrzyni | + Para drzwi kabiny i tylna burta | + Otwory boczne i czołowy, osadzić podzieloną szybę | ~ Krawędź, fałdy, tylny płat i mocowania | + Fotele, deska, kierownica, kierowca | ~ Wydzielić burty i nadkola, zróżnicować płótno | Lustra, szyby, łukowy dach skrzyni | 9 / 0 / 0 | 25 | 7296 | Otwarty |
+| 06 | GAZ · zabudowa C2 | Zweryfikować linię dachu i odległość zabudowy od kabiny | + Kabina i wejście zabudowy | + Wyciąć okna kabiny, pogłębić małe okno zabudowy | — | + Kierowca, deska i widoczna część zabudowy | ~ Podzielić długi bok na panele i dodać stopień | Sztywna zabudowa z oknem | 9 / 0 / 0 | 28 | 7312 | Otwarty |
+| 07 | GAZ · serwis | Porównać zaokrąglenie dachu i wysokość modułu z 06 | + Kabina i drzwi modułu | + Osadzić szyby w ramach, pogłębić wnękę boczną | — | + Fotele, kierowca, podłoga modułu | ~ Oddzielić element dachowy od poszycia, wymodelować próg | Bryła modułu i nadstawka | 9 / 0 / 0 | 27 | 7392 | Otwarty |
+| 08 | UAZ · podstawowy | Skorygować prostokątny dach, naroża i profil maski | + Przednie i tylne skrzydła, sprawdzić tył | + Otwory zamiast ciągłego pasa szyb, słupki | ? Potwierdzić typ dachu | + Siedzenia obu rzędów, kierowca i deska | ~ Nadkola, szczelina maski, matowa guma | Zaznaczone szyby i klamki | 9 / 0 / 0 | 23 | 3272 | Otwarty |
+| 09 | UAZ · C2 | Sprawdzić wysokość dachu z nadstawką i linię okien | + Wydzielić drzwi po obu stronach | + Rozdzielić boczne szyby i ramy przedniej | ? Zweryfikować dach pod nadstawką | + Kierowca i sylwetki siedzeń za nim | ~ Nadać grubość dachowi i osadzić nadstawkę | Bryła na dachu i podział szyb | 9 / 0 / 0 | 26 | 3520 | Otwarty |
+| 10 | UAZ · sanitarny | Sprawdzić łuk dachu i proporcje kabiny do tylnego przedziału | + Drzwi kabiny, boczne i tylne według wzorca | + Oddzielić okna kabiny i przedziału, dodać wnęki | — | + Kierowca, przegroda i widoczna podłoga | ~ Wymodelować nadkola i stopień, zachować czytelność oznaczeń | Oznaczenia, lustra i osobne okna | 9 / 0 / 0 | 24 | 5884 | Otwarty |
+| 11 | UAZ · wariant dachowy | Porównać kształt dachu i wsporników z 08–09 | + Drzwi i progi pod linią szyb | + Wyciąć boczne okna i osadzić przednią szybę | ? Ustalić pokrycie pod stelażem | + Deska, kierowca i tylne siedzenia | ~ Odseparować stelaż od dachu, zaokrąglić błotniki | Stelaż dachowy | 9 / 0 / 0 | 26 | 3696 | Otwarty |
+| 12 | Sprzęt otwarty A | Sprawdzić boczny obrys i skalę kół w galerii | — | — | — | — | ~ Rozdzielić gumę i metal, sprawdzić cień przy ziemi | Otwarta forma na kołach | 9 / 0 / 0 | 15 | 3024 | Otwarty |
+| 13 | M151 · otwarty | Zweryfikować profil maski, stopnie i wysokość ramy | — | ~ Zachować otwarte boki, poprawić ramę i przejrzystość szyby | ? Potwierdzić wariant bez pokrycia | ~ Dodać kierowcę, dopasować dłonie i pozycję do siedzenia | ~ Stonować pomarańczową tapicerkę, wydzielić maskę | Siedzenia, kierownica, deska i lustra | 9 / 0 / 0 | 26 | 7036 | Otwarty |
+| 14 | M35 · transport | Porównać profil kabiny, maskę i rozstaw burt z wzorcem | + Drzwi z grubością i zawiasami, tylna burta | + Otwory drzwi i okien, słupki, zastąpić kryjący gradient | ~ Zachować szwy, dodać brzeg, tylny płat i wiązania | + Podłoga, deska, kierownica, siedzenia i kierowca | ~ Osobna maska i burty, dopasować zabrudzenia po zmianie siatki | Próby M i K · lakier, guma, szkło, szwy, kurz | 9 / 0 / 0 | 32 | 9384 | Otwarty |
+| 15 | M35 · C2 | Sprawdzić styki kabiny i wysokiej zabudowy oraz profil maski | + Kabina i dostęp do zabudowy | + Otwory kabiny, sprawdzić okna zabudowy | — | + Kierowca i wnętrze widoczne z wejścia | ~ Poprawić jasne chlapacze i styki nadstawki z dachem | Zabudowa z nadstawką | 9 / 0 / 0 | 35 | 9408 | Otwarty |
+| 16 | M35 · serwis | Porównać boczne wnęki i linię zabudowy z 15 | + Kabina, wejście i klapy boczne według wzorca | + Okna kabiny i wnęki w obudowie | — | + Kierowca, fotele i widoczny próg modułu | ~ Oddzielić maskę i błotniki, poprawić chlapacze i boczne panele | Moduł z zaznaczonym panelem | 9 / 0 / 0 | 34 | 9664 | Otwarty |
+| 17 | Sprzęt otwarty B | Sprawdzić sylwetkę po skosie i widoczność z góry | — | — | — | — | ~ Ujednolicić cieniowanie krawędzi, sprawdzić kontakt opon z podłożem | Otwarta forma bez kabiny | 9 / 0 / 0 | 14 | 2960 | Otwarty |
+| 18 | Sprzęt otwarty C | Zweryfikować zarys podstawy i widoczne z boku prześwity | — | — | — | ? Zweryfikować widoczność obsady w grze | ~ Stonować kolor siedzisk i sprawdzić cień pod bryłą | Widoczne siedziska | 9 / 0 / 0 | 17 | 3496 | Otwarty |
+
+## Śmigłowce
+
+| Nr | Model z galerii | Wierność wyglądu · porównać | Drzwi i dostęp | Otwory i szyby | Plandeki | Wnętrze i obsada | Bryła, materiały i detale | Już jest / wykonano | Klipy pełny / L1 / L2 | Powierzchnie | Trójkąty | Odbiór |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 19 | Śmigłowiec A · dwie osłony | Porównać stopniowanie oszklenia i profil nosa | ? Ustalić podziały dostępu do kabin | ~ Oddzielić ramy obu osłon i pogłębić wnętrze | — | + Widoczne siedzenia i załoga obu kabin | ~ Zmniejszyć jaskrawość kół i sprawdzić cień w locie | Dwie bryły oszklenia | 18 / 0 / 0 | 33 | 11556 | Otwarty |
+| 20 | Mi-8 · transport | Sprawdzić długość i przekrój części pasażerskiej | + Wejście boczne i tył według wzorca | + Rząd okien bocznych, ramy i otwór kokpitu | — | + Piloci, fotele i głębia przedziału | ~ Sprawdzić połączenie kół z kadłubem i odcień opon | Zarys kokpitu | 17 / 0 / 0 | 28 | 9780 | Otwarty |
+| 21 | Mi-8 · sanitarny | Porównać obrys przedziału z 20 i rozmieszczenie oznaczeń | + Drzwi przedziału i dostęp z tyłu | + Okna boczne z podziałem przy oznaczeniu, wnęka kokpitu | — | + Piloci, podłoga i widoczny fragment przedziału | ~ Oddzielić szkło od poszycia, skorygować białe koła | Oznaczenia sanitarne | 17 / 0 / 0 | 31 | 10044 | Otwarty |
+| 22 | Śmigłowiec B · wąski | Sprawdzić obrys długiej kabiny i załamanie nosa | ? Ustalić otwierane części osłony | ~ Podzielić pas szkła ramami, dodać wnękę | — | + Widoczna załoga i oparcia | ? Sprawdzić w profilu pozornie oderwane kółko obok płóz | Zarys osłony i płozy | 18 / 0 / 0 | 32 | 8584 | Otwarty |
+| 23 | CH-47C · transport | Zweryfikować proporcje długiego boku i zakończenie kadłuba | + Wejście boczne i osobna tylna rampa | + Okna przedziału, podziały szyb z przodu, otwór rampy | — | + Piloci i podłoga widoczna przez tył | ~ Podzielić gładkie boki i sprawdzić zacienienie wnętrza | Dwuwirnikowa sylwetka | 17 / 0 / 0 | 26 | 9624 | Otwarty |
+| 24 | Śmigłowiec C · zaokrąglony | Sprawdzić obrys osłony na tle kadłuba z przodu i z boku | ? Zweryfikować drzwi i przebieg ich krawędzi | ~ Wyodrębnić przejrzystą osłonę i okna po bokach | — | + Fotele i załoga pod osłoną | ? Sprawdzić ciemne koła przy płozach i punkt pod ogonem | Zaokrąglona osłona | 17 / 0 / 0 | 23 | 6628 | Otwarty |
+| 25 | UH-60 · transport | Sprawdzić profil przodu i proporcje przedziału | + Drzwi pilotów i przesuwne boczne | + Wnęki szyb i wejścia boczne, osadzić ramy | — | + Piloci, podłoga i siedzenia w głębi | ~ Poprawić odcień kół i styki podwozia z kadłubem | Osobne bryły szkła i okna boczne | 17 / 0 / 0 | 24 | 9380 | Otwarty |
+| 26 | UH-60 · C2 | Porównać wariant dachu z 25 w skali RTS | + Drzwi kokpitu i wejście przedziału | + Otwory za szybami bocznymi, podział oszklenia nosa | — | + Piloci i widoczna zabudowa za nimi | ~ Sprawdzić cienkie detale dachowe przy oddalaniu i kolor opon | Wariant dachu i szyb | 17 / 0 / 0 | 26 | 9868 | Otwarty |
+| 27 | UH-60 · sanitarny | Sprawdzić proporcje boku i czytelność oznaczeń z góry | + Drzwi kokpitu i przedziału z zachowaniem oznaczenia | + Wyciąć wejście i ramki okienne obok oznaczeń | — | + Piloci, próg i wnętrze przedziału | ~ Sprawdzić odbicia na szybach, koła i kontrast oznaczeń w cieniu | Oznaczenia na bokach i dachu | 17 / 0 / 0 | 27 | 9644 | Otwarty |
 
 ## Jak odtworzyć pomiar
 
@@ -46,4 +55,4 @@ Audyt `assets/tools/qc_audit.py` przeszedł dla 50 z 50 zasobów, w tym 27 z tej
 
 - Porównanie w tych samych kadrach w słońcu, cieniu i z kamery RTS. Dla kabin także widok przez szybę i test otwarcia drzwi w podglądzie.
 - Krótki przejazd lub przelot oraz zmiana odległości kamery. Sprawdź kontakt z podłożem, stabilność detali, przenikanie części i widoczność obsady.
-- Wynik po zmianie dla geometrii, powierzchni i tekstur. Dołącz pomiar grupy z punktu 4.4g albo oznacz brak pomiaru GPU. Zapisz ocenę wizualną oddzielnie.
+- Wynik po zmianie dla geometrii, powierzchni i tekstur. Dołącz pomiar grupy z punktu 4.8 albo oznacz brak pomiaru GPU. Zapisz ocenę wizualną oddzielnie.
