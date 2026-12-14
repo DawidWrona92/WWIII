@@ -88,6 +88,25 @@ func _run() -> void:
 			"linde": [Vector2(940, 633), 19.0, -0.46, 0.34, 3.9],
 			"forest": SHOTS.forest,
 		}
+	var truck: Node3D
+	if args.has("--truck"):
+		for unit in scene.units:
+			unit.node.visible = unit.id == "us_m35"
+			if unit.node.visible:
+				truck = unit.node
+		if not truck:
+			printerr("Missing truck on test range")
+			quit(3)
+			return
+		var surfaces := 0
+		for part: MeshInstance3D in truck.find_children("*", "MeshInstance3D", true, false):
+			surfaces += part.mesh.get_surface_count()
+		print("Truck surfaces: ", surfaces)
+		shots = {
+			"truck_sun": [Vector2(1458, 823), 8.6, -0.85, 0.30, 1.4],
+			"truck_shade": [Vector2(944, 641.6), 8.6, -0.85, 0.30, 1.4],
+			"truck_rts": [Vector2(1458, 823), 29.0, -0.85, 0.74, 1.4],
+		}
 	var shadows := args.has("--shadow-test")
 	if shadows:
 		if zoom or DisplayServer.get_name() == "headless":
@@ -104,6 +123,8 @@ func _run() -> void:
 	for key in shots:
 		var shot: Array = shots[key]
 		var point: Vector2 = shot[0]
+		if truck:
+			scene._seat_rigid(truck, point)
 		world.focus = Vector3(point.x, world.terrain.height_at(point.x, point.y) + shot[4], point.y)
 		world.distance = shot[1]
 		world.heading = shot[2]
