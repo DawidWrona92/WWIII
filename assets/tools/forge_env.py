@@ -150,7 +150,30 @@ def build_vehicle(name_or_path: str | Path, params: dict | None = None):
     vehicle = vehicles.build_vehicle(spec)
     if vehicle.id == "us_m35":
         _truck_finishes(vehicle)
+    elif vehicle.id in ("su_bmd1", "su_bmd1k"):
+        _bmd_wheel_finishes(vehicle)
     return vehicle
+
+
+def _bmd_wheel_finishes(vehicle):
+    """D03 (01/02): replace bright default rubber on BMD-1/1K road wheels, idlers, and rollers with dark matte rubber and olive-steel discs."""
+    from dataclasses import replace
+    from mpx.materials import get_material, register_material, surface_of
+
+    finishes = [
+        ("rubber", "alpen_bmd_rubber", (36, 38, 36), 0.90, 0.0),
+        ("steel_dark", "alpen_bmd_wheel_steel", (66, 73, 56), 0.58, 0.38),
+    ]
+    names = {}
+    for source, key, rgb, roughness, metallic in finishes:
+        base = get_material(source)
+        surface = replace(surface_of(base), base_color=rgb, roughness=roughness, metallic=metallic)
+        register_material(key, _make_ramp_from_rgb(rgb), fn=base.fn, extra_ramps=base.ramps[1:],
+                          family=base.family, cloth=base.cloth, surface=surface)
+        names[source] = key
+    for node in vehicle.nodes:
+        if node.mesh is not None and node.name.startswith(("road_", "idler_", "roller_")):
+            node.mesh.materials = [names.get(name, name) for name in node.mesh.materials]
 
 
 def _truck_finishes(vehicle):

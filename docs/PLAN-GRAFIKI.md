@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.1 i 4.7.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). Pierwsza sesja to D03 na 01, kolejna to D01 na 08. Weryfikacja historyczna obu pozostaje otwarta.
+- **Teraz — 4.1 i 4.7.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). D03 na 01 i 02 wykonane ([porównanie PRZED/PO](baselines/graphics/flota-01-d03.webp), `godot/tests/bmd_wheels.gd` PASS, czeka na ocenę Dawida). Kolejna sesja to **D01 na 08 (UAZ)**. Weryfikacja historyczna obu pozostaje otwarta.
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
