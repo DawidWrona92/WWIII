@@ -314,6 +314,18 @@ def export_building(job):
     return key, {"filename": name}
 
 
+def apply_facade_profiles(buildings, profiles):
+    for building in buildings:
+        profile = profiles.get(building["name"], {})
+        for source, target in (("sign", "sign"), ("plasterRGB", "facadeRGB")):
+            if source in profile:
+                building[target] = profile[source]
+        if profile.get("weatheredFinish"):
+            building["finishWear"] = {"age": profile["age"], "moisture": profile["moisture"]}
+        else:
+            building.pop("finishWear", None)
+
+
 def building_tasks(directory, buildings, settlement, profiles, seed, changed_only=False):
     tasks = []
     for index, item in enumerate(buildings):
@@ -322,6 +334,8 @@ def building_tasks(directory, buildings, settlement, profiles, seed, changed_onl
             continue
         spec = {**settlement["buildingKits"][item["kit"]], **authored,
                 "width": item["width"], "depth": item["depth"]}
+        # Runtime finish uses the same baked textures and geometry.
+        spec.pop("weatheredFinish", None)
         tasks.append((directory, item, spec, seed + index))
     return tasks
 
@@ -492,6 +506,7 @@ def main():
                 export_tactical(models, world)
         elif args.facades_only:
             _, layout = load_inputs()
+            apply_facade_profiles(world["buildings"], character["facades"])
             tasks = building_tasks(models, world["buildings"], settlement, character["facades"], layout["seed"], changed_only=True)
             world["assets"].update(export_buildings(tasks, args.jobs))
         elif args.vegetation_only:
@@ -534,11 +549,7 @@ def main():
     terrain_mask(out, contract, layout, routes, forest, settlement, buildings)
     surface_catalog = surface_layers(out, heights, layout["cellM"], ditch_depth)
     paving_repairs(out, contract, routes, character)
-    for building in buildings:
-        profile_data = character["facades"].get(building["name"], {})
-        for key in ("sign", "plasterRGB"):
-            if key in profile_data:
-                building["facadeRGB" if key == "plasterRGB" else key] = profile_data[key]
+    apply_facade_profiles(buildings, character["facades"])
     map_layers(maps, contract, layout, heights, routes, forest, roads)
     placements = placement_points(contract, layout, heights, routes, settlement, buildings, watersheds, wetness, water_depth, original_ground, character)
     placements = [row for row in placements if all(

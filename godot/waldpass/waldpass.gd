@@ -365,7 +365,7 @@ func _combine_parts(raw_parts: Array) -> Array:
 	return combined
 
 
-func _merge_building_meshes(root: Node3D) -> void:
+func _merge_building_meshes(root: Node3D) -> ArrayMesh:
 	var by_mat: Dictionary = {}
 	var order: Array = []
 	var to_free: Array[MeshInstance3D] = []
@@ -395,7 +395,7 @@ func _merge_building_meshes(root: Node3D) -> void:
 			by_mat[key].append_from(part.mesh, s, xf)
 		to_free.append(part)
 	if order.is_empty():
-		return
+		return null
 	var merged := ArrayMesh.new()
 	for key in order:
 		by_mat[key].commit(merged)
@@ -405,6 +405,7 @@ func _merge_building_meshes(root: Node3D) -> void:
 	root.add_child(holder)
 	for part in to_free:
 		part.queue_free()
+	return merged
 
 
 func _build_props(neutral: bool) -> bool:
@@ -435,7 +436,9 @@ func _build_props(neutral: bool) -> bool:
 		if finishes != null:
 			finishes.dress(node, building, dressing_groups.size() >= 1, dressing_groups.size() >= 2)
 		if not neutral and DisplayServer.get_name() != "headless":
-			_merge_building_meshes(node)
+			var merged := _merge_building_meshes(node)
+			if merged and building.has("finishWear"):
+				finishes.weather_merged(merged, building.finishWear)
 		if building.has("access"):
 			_add_threshold(node, building)
 		var body := StaticBody3D.new()

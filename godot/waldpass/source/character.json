@@ -75,6 +75,7 @@
       "sign": "KAUFHAUS  GRUBER"
     },
     "Haus an der Linde": {
+      "weatheredFinish": true,
       "plasterRGB": [
         216,
         203,
@@ -86,6 +87,7 @@
       "moisture": 0.37
     },
     "Passmeisterhaus": {
+      "weatheredFinish": true,
       "plasterRGB": [
         183,
         197,

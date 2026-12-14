@@ -1,6 +1,7 @@
 extends RefCounted
 ## A metre-based PBR surface replaces the legacy painted atlas on selected facade parts.
 const MATERIAL_DIR := "res://godot/waldpass/materials/"
+const WEATHERED := preload("res://godot/waldpass/house_finish.gdshader")
 const WINDOWS := preload("res://godot/waldpass/window_life.gdshader")
 const HOUSE_NUMBERS := {
 	"Gasthof zur Passhöhe": "9", "Pfarrhaus": "2", "Kaufhaus Gruber": "14",
@@ -79,6 +80,37 @@ func dress(node: Node3D, building: Dictionary, civil: bool, incidents: bool) -> 
 		_attach_entry(node, building)
 	if building.has("sign"):
 		_attach_sign(node, building)
+
+
+func weather_merged(mesh: ArrayMesh, profile: Dictionary) -> void:
+	# Override after batching so the house keeps one shared plaster surface.
+	for index in mesh.get_surface_count():
+		var base := mesh.surface_get_material(index) as StandardMaterial3D
+		if base == null or base.albedo_texture == null:
+			continue
+		# Kuźnia uses the stone variant on the plinth and step, limestone on the chimney.
+		if base.resource_name.begins_with("stone:"):
+			base.albedo_color = Color("#b39979")
+			continue
+		var roof := base.resource_name.begins_with("roof_")
+		if not roof and base.albedo_texture != finishes.plaster.albedo_texture:
+			continue
+		var material := ShaderMaterial.new()
+		material.shader = WEATHERED
+		material.set_shader_parameter("finish", base.albedo_texture)
+		material.set_shader_parameter("roof", roof)
+		material.set_shader_parameter("wear", Vector2(profile.age, profile.moisture))
+		if roof:
+			var points: PackedVector3Array = mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
+			var bounds := AABB(points[0], Vector3.ZERO)
+			for point in points:
+				bounds = bounds.expand(point)
+			material.set_shader_parameter("roof_span", Vector2(bounds.position.y, bounds.end.y + 0.001))
+		else:
+			material.set_shader_parameter("paint", base.albedo_color)
+			material.set_shader_parameter("relief", base.normal_texture)
+			material.set_shader_parameter("rough_map", base.roughness_texture)
+		mesh.surface_set_material(index, material)
 
 
 func _attach_entry(node: Node3D, building: Dictionary) -> void:
