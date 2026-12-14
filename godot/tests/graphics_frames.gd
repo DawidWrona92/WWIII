@@ -6,6 +6,20 @@ const SHOTS := {
 	"squad": [Vector2(1454, 824), 15.0, -0.42, 0.36, 0.95],
 }
 
+# The same sweep can be played continuously or sampled at the LOD boundaries.
+const DISTANCES := [32, 60, 90, 120, 160, 200, 240, 280, 300, 319, 320, 321, 360, 420]
+
+
+func _zoom_shots(play: bool) -> Dictionary:
+	var shots := {}
+	var distances := range(32, 421, 2) if play else DISTANCES
+	for distance in distances:
+		var t := smoothstep(32.0, 420.0, float(distance))
+		var point := Vector2(955, 705).lerp(SHOTS.village[0], t)
+		shots["zoom_%03d" % distance] = [point, float(distance), -0.41, lerpf(0.39, 0.83, t), lerpf(1.5, 5.0, t)]
+	return shots
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -39,8 +53,12 @@ func _run() -> void:
 	var report := {}
 	if root.get_node("GameShell").graphics.show_stats:
 		root.get_node("GameShell").graphics.stats_layer.visible = false
-	for key in SHOTS:
-		var shot: Array = SHOTS[key]
+	var play := args.has("--zoom-play")
+	var zoom := args.has("--zoom") or play
+	var shots := _zoom_shots(play) if zoom else SHOTS
+	var metrics := {}
+	for key in shots:
+		var shot: Array = shots[key]
 		var point: Vector2 = shot[0]
 		world.focus = Vector3(point.x, world.terrain.height_at(point.x, point.y) + shot[4], point.y)
 		world.distance = shot[1]
@@ -60,12 +78,30 @@ func _run() -> void:
 			anchors.append([pixel.x, pixel.y])
 		report[key] = {"eye": camera.position, "focus": world.focus, "fov": camera.fov, "anchors_px": anchors}
 		if DisplayServer.get_name() != "headless":
-			for frame in 4:
+			if args.has("--without-grass"):
+				world.grass_field.visible = false
+			if play:
 				await RenderingServer.frame_post_draw
+				continue
+			for frame in (2 if zoom else 4):
+				await RenderingServer.frame_post_draw
+			if zoom:
+				metrics[key] = {
+					"grass": world.grass_field.visible,
+					"calls": root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+					"primitives": root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
+				}
 			var image := root.get_texture().get_image()
 			if image.save_png(output.path_join(key + ".png")) != OK:
 				quit(4)
 				return
+	if not metrics.is_empty():
+		var stats := FileAccess.open(output.path_join("render.json"), FileAccess.WRITE)
+		if not stats:
+			quit(5)
+			return
+		stats.store_line(JSON.stringify(metrics, "\t"))
+		stats.close()
 	var file := FileAccess.open(output.path_join("cameras.json"), FileAccess.WRITE)
 	if not file:
 		quit(5)
