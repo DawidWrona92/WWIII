@@ -62,6 +62,13 @@ func _run() -> void:
 			"overhead": [Vector2(1090, 781), 185.0, -0.25, 1.15, 1.5],
 			"forest": SHOTS.forest,
 		}
+	if args.has("--shoulder"):
+		var bend := Vector2(1477, 1009)
+		shots = {
+			"bend": [bend, 14.0, -0.75, 0.39, 0.4],
+			"bend_above": [bend, 74.0, -0.75, 1.10, 0.8],
+			"forest": SHOTS.forest,
+		}
 	var shadows := args.has("--shadow-test")
 	if shadows:
 		if zoom or DisplayServer.get_name() == "headless":
