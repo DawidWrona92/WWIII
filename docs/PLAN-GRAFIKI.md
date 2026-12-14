@@ -4,7 +4,8 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 3.3.** Przygotować wariant tynku i dachu z subtelnymi śladami zużycia. Sprawdzić go na dwóch domach bez kolejnej dużej tekstury.
+- **Teraz — 3.4.** Porównać światło nieba i ekspozycję w ujęciach jasnej fasady i jednostki w cieniu.
+- [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
 
@@ -42,7 +43,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 - [x] **3.1 Łąki.** Na jednym polu połączyć drobny wzór gruntu z większymi plamami koloru z masek Kuźni. Sprawdzić powtarzalność z góry i ostrość z bliska.
 - [x] **3.2 Pobocza.** Na jednym zakręcie dopracować przejście asfalt–żwir–trawa w materiale terenu. Porównać kadr z dwóch wysokości i potwierdzić zachowanie przebiegu drogi.
-- [ ] **3.3 Wieś.** Przygotować w przepisie jednego domu wariant tynku i dachu z subtelnym zużyciem. Sprawdzić, czy ten sam materiał działa na drugim budynku bez kolejnej dużej tekstury.
+- [x] **3.3 Wieś.** Przygotować w przepisie jednego domu wariant tynku i dachu z subtelnym zużyciem. Sprawdzić, czy ten sam materiał działa na drugim budynku bez kolejnej dużej tekstury.
 - [ ] **3.4 Światło.** Porównać dwa ustawienia ekspozycji i światła nieba przy stałej porze dnia. Wybrać wariant, w którym widać jednostkę w cieniu i detale jasnej elewacji.
 - [ ] **3.5 Głębia doliny.** Wypróbować delikatną perspektywę powietrzną na dalekim planie. Sprawdzić widok grzbietów i kontrast znaczników przy maksymalnym oddaleniu.
 
@@ -222,3 +223,7 @@ godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-dri
 python godot/tests/compare_frames.py /tmp/zakret-przed /tmp/zakret-po --sheet /tmp/zakret.webp
 python godot/waldpass/source/contract_sync.py --check
 ```
+
+### Wynik 3.3 — tynk, dachówki i gont
+
+Dawid zaakceptował etap 3.2. [Porównanie domów](baselines/graphics/houses-3-3.webp) obejmuje Haus an der Linde i Passmeisterhaus z 19 m oraz wspólny widok z 42 m. Wersje `8b3205b` i `5ba860a`. Test `house_finish.gd` potwierdził zachowanie liczby powierzchni, trójkątów i tekstur koloru scalonych modeli. Odświeżenie fasad zmieniło w manifeście wyłącznie profile wykończenia tych domów. Kontrakt, test meczu i powtórka 213 klatek przeszły. Ocena Dawida i pomiar GPU pozostają otwarte. [Dokumentacja zmian](GRAFIKA-WALDPASS.md) zawiera sposób wypieku i porównania przez `--houses`.

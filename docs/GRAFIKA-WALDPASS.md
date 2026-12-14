@@ -1,0 +1,137 @@
+# Waldpass • dokumentacja zmian graficznych
+
+**ALPENFRONT 1985** · 14 grudnia 2026 · gałąź `graphics/visual-quality-performance` · stan kodu `5ba860a`
+
+Przewodnik obejmuje wykonane etapy 1.1–1.2, 2.1–2.4 i 3.1–3.3. Dawid zaakceptował zmiany do 3.2 włącznie. Wariant dwóch domów z etapu 3.3 czeka na ocenę. Kolejność dalszych prac, szczegółowe procedury i historię pomiarów zawiera [plan grafiki](PLAN-GRAFIKI.md).
+
+## Jak czytać wyniki
+
+Każda para pokazuje ten sam kadr przed konkretną zmianą i po niej. Punkty odniesienia zmieniają się między etapami. Przykładowo porównanie poboczy zawiera już poprawione łąki po obu stronach.
+
+Użyliśmy Godota 4.6.3, trybu Compatibility, OpenGL przez Mesa llvmpipe i średnich ustawień jakości. Okno ma 1280 × 720, a zapisany obraz gry 1152 × 720. Stały krok 30 klatek na sekundę służy powtarzalności testu. **Rzeczywista płynność na sprzętowym GPU pozostaje niezmierzona.** Liczby trójkątów i prymitywów opisują tylko wskazaną warstwę obrazu.
+
+## 1. Stałe kadry i przejazd kamery
+
+Wersja `46889c9` ustala trzy punkty odniesienia. [Wieś](baselines/graphics/village.webp) służy do oceny czytelności z góry, [skraj lasu](baselines/graphics/forest.webp) pokazuje kontakt drzew z gruntem, a [drużyna z transportem](baselines/graphics/squad.webp) pokazuje skalę detalu przy zbliżeniu. Dwa uruchomienia bazowe dały identyczne obrazy. Dla każdej kamery test zapisuje też pozycje trzech punktów gruntu na ekranie.
+
+Wersja `f3a04a6` dodaje przejazd nad wioską od 32 do 420 m. Czternaście próbek pozwala sprawdzić, kiedy warstwy przestają być widoczne. W testach dystans kamery oznacza odległość od punktu skupienia.
+
+## 2. Trawa, drzewa i cienie
+
+### Trawa z bliska i z daleka
+
+Okrągły obszar wokół kamery ogranicza liczbę kępek z 12 544 do 9856. Korzenie leżą na trójkątach terenu. Obie strony źdźbła reagują podobnie na światło. Na średnich ustawieniach warstwa ma 68 992 trójkąty wobec 263 424 na początku. Na niskich ma 49 280, na wysokich i ultra 206 976.
+
+![Porównanie trawy i wilgotnej gleby w trzech kadrach](baselines/graphics/grass-2-1.webp)
+
+Od 160 do 320 m źdźbła maleją. Przy 319 m poprzednia wersja wciąż zmieniała 1105 pikseli powyżej progu 12/255, a po poprawce kadr jest zgodny z próbą bez trawy. Przy 320 m cała warstwa przestaje być rysowana.
+
+![Oddalanie kamery i maska różnic](baselines/graphics/zoom-2-2.webp)
+
+Kod obejmuje `godot/waldpass/grass_field.gd`, `grass.gdshader` i `terrain.gdshader`. Główne zmiany zapisano w `be6ba8e`, `a89d686`, `ab360b0` i `9d485fc`.
+
+### Lipy na skraju lasu
+
+Kuźnia tworzy drobniejsze skupiska liści wzdłuż gałęzi. Wersja `afe4a37` wyrównuje jasność modelu 3D, kart i atlasu. Porównaliśmy cztery kierunki przy stałej skali drzewa.
+
+| Wariant | Trójkąty na średnim dystansie | Największa różnica jasności między poziomami przy tym samym kącie |
+|---|---:|---:|
+| Lato | 7172 → 3807 | 16,8 → 6,4 |
+| Jesień | 7012 → 3587 | 22,8 → 7,6 |
+
+![Lipy w rzeczywistym kadrze lasu](baselines/graphics/forest-2-3.webp)
+
+![Dwie pory roku i trzy poziomy szczegółowości](baselines/graphics/linden-2-3.webp)
+
+Receptury są w `godot/waldpass/source/assets.py`, eksport w `source/bake.py`, a strojenie materiałów w `waldpass.gd`. Pełniejsze korony zajmują więcej pikseli. Z bliska nadal widać kanciaste skupiska liści.
+
+### Zasięg cieni
+
+Wersja `adec4ff` zmienia średni poziom cieni w Waldpass. Przy zbliżeniu do 65 m zasięg wynosi 160 m. Między 65 a 100 m rośnie płynnie do 220 m. Krótszy zasięg przy dalszej kamerze powodował widoczną utratę cieni.
+
+| Odległość kamery | Zasięg | Zmiana liczby prymitywów w przebiegu cieni |
+|---|---:|---:|
+| 62 m | 160 m | −22,1% |
+| 82,5 m | 190 m | −6,9% |
+| 100 i 145 m | 220 m | 0% |
+
+![Porównanie cieni na skraju lasu](baselines/graphics/shadows-2-4.webp)
+
+## 3. Materiały doliny
+
+### Łąki i mokry grunt
+
+W `b4a4a4f` kolor działki moduluje istniejącą fakturę trawy. Wzór w skali 31 m i drobniejsze plamy 4,2 oraz 1,8 m różnicują pasy koszenia. Na mokrej glebie trawa mniej żółknie. Na drodze gruntowej bardziej szorstkie odbicia ograniczyły liczbę chłodnych, jasnych pikseli w kontrolnym wycinku z 2344 do 706. Ten pomiar obejmuje również inne chłodne fragmenty obrazu.
+
+![Pole z dwóch odległości i leśna droga po deszczu](baselines/graphics/meadow-3-1.webp)
+
+### Pobocza
+
+W `26a1d6d` dodatkowy odczyt maski terenu wykrywa asfalt obok żwiru. Drobny wzór rozbija krawędź przy trawie i zanika z oddaleniem. Na zakręcie jasność fragmentu pobocza wzrosła z 64,6 do 75,5 w skali 0–255. Kadr kontrolny drogi gruntowej pozostał identyczny. Sumy SHA-256 potwierdziły brak zmian tras, wysokości i masek nawierzchni. Obie zmiany terenu znajdują się w `godot/waldpass/terrain.gdshader`.
+
+![Zakręt z dwóch odległości i kontrolna droga gruntowa](baselines/graphics/shoulder-3-2.webp)
+
+### Dwa domy we wsi
+
+W `5ba860a` dwa domy używają wspólnego shadera. Przy ziemi tynk ciemnieje nierównomiernie. Wzór zacieków pochodzi z rozciągniętej mapy szorstkości tynku. Na dachu pozostaje oryginalny układ dachówek lub gontów z Kuźni. Zieleń mchu jest stonowana, a przebarwienie wzdłuż okapu zależy od wysokości połaci. Cokół i kamienny stopień dostały cieplejszy odcień.
+
+| Dom | Pokrycie | Wiek / wilgotność w skali 0–1 | Powierzchnie / trójkąty scalonej siatki |
+|---|---|---|---:|
+| Haus an der Linde | dachówka | 0,39 / 0,37 | 38 / 2930 |
+| Passmeisterhaus | gont dębowy | 0,55 / 0,40 | 36 / 2240 |
+
+![Oba domy z bliska i wspólny widok dachów](baselines/graphics/houses-3-3.webp)
+
+Test potwierdził zachowanie liczby powierzchni, trójkątów i referencji do tekstur koloru na obu siatkach. Shader wykonuje dodatkowe obliczenia. W cieniu balkonu pozostają ciemne fragmenty. Do oceny ekspozycji w etapie 3.4 warto zachować ten sam kadr.
+
+#### Jak zastosować wariant na kolejnym domu
+
+1. W `godot/waldpass/source/character.json` wybierz profil w `facades`. Ustaw `weatheredFinish` na `true` i podaj parametry `age` oraz `moisture` w zakresie 0–1. Wzorem jest Haus an der Linde.
+2. Wypiek zapisze parametry w `finishWear` w pliku `world.json`. Przy istniejącej mapie wystarczy polecenie poniżej. Zmiana samego przełącznika zachowuje modele GLB.
+3. Po scaleniu siatek `facade_materials.gd` przypisuje `house_finish.gdshader` do tynku i materiałów z prefiksem `roof_`. Sprawdź zgodność materiałów w nowym modelu. Test wymaga obu rodzajów wykończenia.
+4. Aby przywrócić poprzedni wygląd, usuń przełącznik z profilu i powtórz wypiek. Zachowaj parametry wieku i wilgotności, jeśli nadal korzysta z nich generator Kuźni.
+
+```bash
+.cache/venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --facades-only
+godot --headless --path . -s godot/tests/house_finish.gd
+```
+
+## 4. Jak odtworzyć porównania
+
+Polecenia zakładają katalog główny WWIII, sąsiednie repozytorium Skills w wersji `07a90392`, Godota 4.6.3 w PATH, Python 3.11+ i Node.js 22+. Pierwszy wypiek przygotowuje środowisko Pythona i mapę. Kadry wymagają ekranu. Do odczytu obrazów, obliczania luminancji i filtrowania różnic używamy `Skills/modern-pixel/tools/check_shaders_godot.py`.
+
+```bash
+python3 bake_all.py --skills ../Skills --verify
+out=$(mktemp -d)
+render_waldpass() {
+  godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
+    --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --resolution 1280x720 \
+    -s godot/tests/graphics_frames.gd -- --graphics srednie --frames "$@"
+}
+render_waldpass "$out/A" --houses
+render_waldpass "$out/B" --houses
+.cache/venv/bin/python godot/tests/compare_frames.py "$out/A" "$out/B" --repeat --sheet "$out/dom.webp"
+```
+
+To próba powtarzalności jednej wersji. Do porównania przed i po zapisz katalog A przed zmianą, B po zmianie i pomiń `--repeat`. Oba uruchomienia muszą mieć takie same kadry i rzut punktów gruntu. Przy zmianach receptur odśwież wypiek dla każdej wersji. Dla domów parą odniesienia jest `8b3205b` i `5ba860a`.
+
+| Zakres | Wybór kadrów lub test |
+|---|---|
+| Wieś, las i drużyna | pomiń `--houses` |
+| Łąka lub pobocze | zastąp `--houses` przez `--meadow` albo `--shoulder` |
+| Oddalanie | `--zoom` oraz `--zoom --without-grass`, analiza w `check_grass_zoom.py` |
+| Cienie | `--shadow-test` i `compare_shadows.py` |
+| Drzewa | osobny skrypt `tree_views.gd` i `compare_trees.py` |
+
+### Kontrole bez okna
+
+```bash
+.cache/venv/bin/python godot/waldpass/source/contract_sync.py --check
+godot --headless --path . -s godot/tests/grass_budget.gd
+godot --headless --path . -s godot/tests/shadow_range.gd
+godot --headless --path . -s godot/tests/house_finish.gd
+godot --headless --path . res://godot/scenes/Match.tscn -- --graphics srednie --selftest
+godot --headless --path . -s godot/tests/bridge_replay_test.gd
+```
+
+Po etapie 3.3 sprawdziliśmy zgodność kontraktu, oba modele, scenę meczu i powtórkę. Godot i Lab zwróciły zgodny wynik dla 213 klatek. Na sprzętowym GPU pozostaje porównać ustawienia niskie i średnie w Forward+, zapisać czas klatek i sprawdzić migotanie przy ciągłym oddalaniu kamery.
