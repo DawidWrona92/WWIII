@@ -75,3 +75,23 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 - [ ] **7.2 Eksport.** Sprawdzić w wyeksportowanej scenie odczyt `surface-index.png` oraz `hydrology.png` z `environment_query.gd`. Godot zgłaszał ostrzeżenia przy uruchomieniu ze źródeł. Porównać próbki podłoża w tych samych punktach mapy.
 - [ ] **7.3 Mecz kontrolny.** Uruchomić test sceny Match i porównanie powtórki z Lab według [README](../README.md). Po zmianach modeli dołączyć audyt poligonu. Zapisać wyniki przy ocenianym zadaniu.
 - [ ] **7.4 Odbiór.** Zestawić trzy kadry z 1.1 i koszt klatki z 1.4. Odnotować, co zostaje, co wymaga korekty i który pojedynczy problem najbardziej przeszkadza w następnej rozgrywce.
+
+## Odtwarzanie kadrów 1.1
+
+Z katalogu WWIII po wypieku i imporcie. Ustaw `GODOT` na Godota 4.6.3, np. `export GODOT="$PWD/.cache/godot46/godot"`. Dwa przebiegi potrzebują ekranu i Vulkan. Stały krok 30 Hz stabilizuje czas animacji i nie służy do mierzenia FPS.
+
+```bash
+set -e
+out=$(mktemp -d)
+for run in A B; do
+  "$GODOT" --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 30 --disable-vsync --single-window --resolution 1280x720 \
+    -s godot/tests/graphics_frames.gd -- --graphics srednie --frames "$out/$run"
+done
+.cache/venv/bin/python godot/tests/compare_frames.py "$out/A" "$out/B" --repeat --sheet "$out/porownanie.png"
+echo "$out"
+```
+
+- Skrypt korzysta z poligonu, terenu i kamery Waldpass. Zapisuje trzy PNG i `cameras.json`. W trybie `--headless` powstaje tylko JSON. Dla każdej kamery śledzimy rzut trzech punktów gruntu w logicznych współrzędnych widoku Godota.
+- Do porównania dwóch wersji uruchom skrypt Pythona bez `--repeat`. Podaj katalogi przed zmianą i po niej. Przy celowej zmianie geometrii terenu sprawdź najpierw, czy nadal pasują punkty odniesienia.
+- Kuźnia dostarcza odczyt obrazu, luminancję i filtr różnic 3×3 z `Skills/modern-pixel/tools/check_shaders_godot.py`. Przy powtórzeniu tego samego ujęcia sygnalizujemy średnią różnicę powyżej 2/255 lub ponad 1% powierzchni z różnicą powyżej 10/255 po odfiltrowaniu cienkich krawędzi. To wstępne progi dla tej sceny.
+- Przy ocenie sprawdź, czy kontur pojazdu pozostaje czytelny na łące i pod drzewami ([WARNO](https://store.steampowered.com/app/1611600/)) i czy z góry widać odstępy w drużynie oraz ślady ruchu na gruncie ([Company of Heroes 3](https://store.steampowered.com/app/1677280/)).

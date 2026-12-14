@@ -1,0 +1,54 @@
+"""Check repeatability and lay out Waldpass frames using the Forge shader review tools."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "Skills/modern-pixel/tools"))
+from check_shaders_godot import eroded, font, load, luminance
+
+VIEWS = {"village": "Wieś", "forest": "Skraj lasu", "squad": "Drużyna i transport"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    parser.add_argument("--sheet", type=Path)
+    parser.add_argument("--repeat", action="store_true", help="Require matching images for two runs of the same version")
+    args = parser.parse_args()
+    dirs = (args.before, args.after)
+    reports = [json.loads((d / "cameras.json").read_text()) for d in dirs]
+    if reports[0] != reports[1] or set(reports[0]) != set(VIEWS):
+        sys.exit("Camera or ground projection changed")
+    sheet = Image.new("RGB", (1280, 3 * 396), "#151c21")
+    draw = ImageDraw.Draw(sheet)
+    face, clean = font()
+    failed = []
+    for row, (key, title) in enumerate(VIEWS.items()):
+        a, b = [load(d, key) for d in dirs]
+        if a.shape != b.shape or min(luminance(a).std(), luminance(b).std()) < 2:
+            sys.exit(f"{key}: size mismatch or empty frame")
+        delta = np.abs(luminance(a) - luminance(b))
+        changed = (eroded(delta) > 10).mean()
+        print(f"{key}: mean abs luminance delta {delta.mean():.3f}/255, changed areas {changed:.2%}")
+        if args.repeat and (changed > .01 or delta.mean() > 2):
+            failed.append(key)
+        for col, rgb in enumerate((a, b)):
+            label = ("A", "B")[col] if args.repeat else ("PRZED", "PO")[col]
+            x, y = col * 640, row * 396
+            draw.text((x + 12, y + 8), clean(f"{label}   /   {title}"), font=face, fill="white")
+            tile = Image.fromarray(rgb.astype(np.uint8))
+            tile.thumbnail((640, 360), Image.Resampling.LANCZOS)
+            sheet.paste(tile, (x, y + 36))
+    if args.sheet:
+        sheet.save(args.sheet)
+    if failed:
+        sys.exit(f"Non-repeatable views: {failed}")
+
+
+if __name__ == "__main__":
+    main()

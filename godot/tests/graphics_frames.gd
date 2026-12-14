@@ -67,4 +67,3 @@ func _run() -> void:
 	file.close()
 	print("Waldpass frames: ", report.keys())
 	quit()
-
