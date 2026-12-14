@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.1.** [Audyt floty](FLOTA-ETAP-4.md) obejmuje 27 modeli. Następna sesja to porównanie pierwszego wariantu z materiałem źródłowym i rozstrzygnięcie braków przed modelowaniem.
+- **Teraz — 4.1 i 4.7.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). Pierwsza sesja to D03 na 01, kolejna to D01 na 08. Weryfikacja historyczna obu pozostaje otwarta.
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
 - **Sprawdzone na bazie —** wypiek mapy, zgodność powtórki z Lab, 21 kontroli sceny meczu i osadzenie 50 jednostek. Pomiaru płynności na sprzętowym GPU jeszcze brakuje.
@@ -61,7 +61,8 @@ Każdy punkt stosujemy do wszystkich 27 wierszy. Jedna sesja to jeden model i je
 - [ ] **4.6 Burty, plandeki i zabudowa.** Wybierz wersję ze źródeł. Sprawdź podłogę, osobne burty, słupki i tył skrzyni. Dla tkanin dopasuj zwis, szwy, załamania i mocowania. Dla sztywnych zabudów oceń panele, wnęki i połączenia. Obejrzyj także od tyłu.
 - [ ] **4.7 Materiały i zużycie.** Rozdziel lakier, gumę, metal, szkło i tkaniny. Sprawdź jasne koła, detale dachu i światła. Dopasuj kurz i zużycie do powierzchni. Próby M i K pokazują metodę porównania. Po zmianie geometrii powtórz ocenę także dla 14.
 - [ ] **4.8 Ruch, LOD i koszt.** Zestaw automatyczny LOD Godota z oddzielnym GLB podczas jazdy lub lotu. W 23 zestawach obie uproszczone wersje nie mają klipów. Sprawdź ciągłość pozy i obracających się części oraz znikanie wnętrza. Scalaj nieruchome detale na eksporcie. Porównaj grupę na niskich i średnich ustawieniach według „Co porównujemy”.
-- [ ] **4.9 Odbiór.** Dla każdego numeru zapisz kadry przed i po, wynik próby ruchu, koszt i ocenę Dawida. Odśwież galerię z trzech stron. Sprawdź audyt zasobów, osadzenie, test meczu i zgodność powtórki. Odnotuj brakujące pomiary GPU. Zamknięcie etapu wymaga 27 odebranych wierszy.
+- [ ] **4.9 Detal w zbliżeniu i w RTS.** [Lista dwunastu kryteriów D01–D12](DETAL-FLOTY.md) rozwija zadania 4.1–4.8. Każde kryterium sprawdzamy osobno. Wynik wpisujemy w [macierzy floty](FLOTA-ETAP-4.md). Jedna sesja to np. D03 dla 01. Zmiana wspólnego materiału wymaga kontroli na drugim wariancie.
+- [ ] **4.10 Odbiór.** Dla każdego numeru zapisz kadry przed i po, wynik próby ruchu, koszt i ocenę Dawida. Odśwież galerię z trzech stron. Sprawdź audyt zasobów, osadzenie, test meczu i zgodność powtórki. Odnotuj brakujące pomiary GPU. Zamknięcie etapu wymaga 27 odebranych wierszy.
 
 ### Osobne zadanie graficzne poza licznikiem floty
 
