@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "Skills/modern-pixe
 from check_shaders_godot import eroded, font, load, luminance
 
 VIEWS = {"village": "Wieś", "forest": "Skraj lasu", "squad": "Drużyna i transport"}
+MEADOW = {"field": "Łąka z bliska", "overhead": "Łąka z góry", "forest": "Leśna droga"}
 
 
 def main():
@@ -22,13 +23,14 @@ def main():
     args = parser.parse_args()
     dirs = (args.before, args.after)
     reports = [json.loads((d / "cameras.json").read_text()) for d in dirs]
-    if reports[0] != reports[1] or set(reports[0]) != set(VIEWS):
+    views = MEADOW if "field" in reports[0] else VIEWS
+    if reports[0] != reports[1] or set(reports[0]) != set(views):
         sys.exit("Camera or ground projection changed")
     sheet = Image.new("RGB", (1280, 3 * 396), "#151c21")
     draw = ImageDraw.Draw(sheet)
     face, clean = font()
     failed = []
-    for row, (key, title) in enumerate(VIEWS.items()):
+    for row, (key, title) in enumerate(views.items()):
         a, b = [load(d, key) for d in dirs]
         if a.shape != b.shape or min(luminance(a).std(), luminance(b).std()) < 2:
             sys.exit(f"{key}: size mismatch or empty frame")

@@ -56,6 +56,12 @@ func _run() -> void:
 	var play := args.has("--zoom-play")
 	var zoom := args.has("--zoom") or play
 	var shots := _zoom_shots(play) if zoom else SHOTS
+	if args.has("--meadow"):
+		shots = {
+			"field": [Vector2(1090, 781), 22.0, -0.25, 0.53, 0.6],
+			"overhead": [Vector2(1090, 781), 185.0, -0.25, 1.15, 1.5],
+			"forest": SHOTS.forest,
+		}
 	var shadows := args.has("--shadow-test")
 	if shadows:
 		if zoom or DisplayServer.get_name() == "headless":
