@@ -1,0 +1,184 @@
+"""Visual shell of the game's Mi-24D in Kuźnia model space (+Z forward)."""
+from dataclasses import replace
+from math import cos, dist, radians, sin
+
+SKIN = "alpen_mi24_skin"
+GLASS = "alpen_mi24_glass"
+TRIM = "alpen_gunmetal_worn"
+DARK = "tyre"
+RED = [183, 47, 39]
+
+
+def shape_mi24(spec):
+    from forge_env import _make_ramp_from_rgb
+    from mpx.materials import get_material, register_material, surface_of
+
+    for name, base, rgb, alpha, rough in [
+        (SKIN, "alpen_heli_skin_su", (158, 154, 119), 1., .78),
+        (GLASS, "glass", (87, 124, 151), .52, .14),
+    ]:
+        source = get_material(base)
+        register_material(name, _make_ramp_from_rgb(rgb), fn=source.fn, alpha=alpha,
+                          surface=replace(surface_of(source), base_color=rgb,
+                                          metallic=.07, roughness=rough))
+    nodes = {n["name"]: n for n in spec["nodes"]}
+    parts = nodes["hull"]["parts"]
+    replace_parts = {"fuselage", "gunner_bubble", "pilot_bubble", "engine_nacelle",
+                     "tail_fin", "stabilizer", "nose_strut", "main_strut"}
+    parts[:] = [p for p in parts if p["part"] not in replace_parts]
+    for axle in spec["axles"]:
+        axle["wheel"] = {"style": "none"}
+    for part in parts:
+        if part["part"] in ("main_wheel", "nose_wheel"):
+            part.update(mat=DARK, seg=16)
+        if part["mat"] == "alpen_heli_skin_su":
+            part["mat"] = SKIN
+
+    def loft(name, stations, x=0, n=16, power=3.5):
+        # z, half-width, lower and upper silhouette
+        sections = [dict(z=z, a=w, b=(hi-lo)/2, y=(hi+lo)/2, p=power)
+                    for z, w, lo, hi in stations]
+        parts.append(dict(part=name, loft=dict(sections=sections, n=n),
+                          at=[x, 0, 0], mirror=bool(x), mat=SKIN))
+
+    def box(name, size, pos, mat=SKIN, pair=False):
+        parts.append(dict(part=name, box=size, at=pos, mat=mat, mirror=pair))
+
+    def bar(name, a, b, r, mat=TRIM, pair=False, seg=8):
+        for side in ([1, -1] if pair else [1]):
+            scale = (side, 1, 1)
+            parts.append(dict(part=name, mat=mat,
+                              at=[s*(u+v)/2 for s, u, v in zip(scale, a, b)],
+                              aim=[s*(v-u) for s, u, v in zip(scale, a, b)],
+                              cyl=dict(axis="z", r=r, len=dist(a, b), seg=seg)))
+
+    loft("boom", [(-9.78,.13,2.38,2.67), (-9.41,.295,2.23,2.86),
+                  (-8.38,.36,2.12,2.92), (-6,.48,1.88,2.98),
+                  (-3.75,.65,1.55,3.10), (-2.53,.85,1.24,3.19),
+                  (-1.68,1.04,.83,3.22), (-1.26,1.1,.71,3.23),
+                  (-.65,1.12,.69,3.23)], power=2.45)
+    loft("belly", [(-1.16,1.06,.72,1.82), (-.68,1.12,.69,1.86),
+                   (3.64,1.12,.69,1.86), (4.11,1.02,.71,1.88),
+                   (4.55,.96,.72,1.87), (5.36,.855,.76,1.85),
+                   (6.14,.79,.8,1.71), (6.96,.68,.87,1.51),
+                   (7.37,.52,.97,1.44), (7.59,.31,1.11,1.38),
+                   (7.64,.15,1.20,1.32)], power=3)
+    loft("roof", [(-1.11,1.01,2.41,3.18), (-.56,1.11,2.41,3.23),
+                  (3.41,1.11,2.41,3.26), (3.99,.98,2.39,3.21),
+                  (4.23,.83,2.41,3.02)])
+    loft("upper_sill", [(3.54,1.09,1.66,2.58), (4.15,1,1.68,2.52),
+                       (4.89,.91,1.73,2.32), (5.57,.79,1.75,2.08),
+                       (5.83,.74,1.73,1.96), (6.17,.65,1.63,1.75)])
+    # Window belt between the roof and the lower cabin.
+    box("end_wall", [2.14,.96,.32], [0,2.1,3.71])
+    for z in [-.57, .21, .99, 1.77, 2.55, 3.33]:
+        box("post", [.14,.97,.178], [1.035,2.08,z], SKIN, True)
+    for z in [-.18,.60,1.38,2.16,2.94]:
+        box("window", [.022,.641,.63], [1.025,2.131,z], GLASS, True)
+        for h in [1.835,2.42]:
+            box("beading", [.036,.036,.644], [1.064,h,z], TRIM, True)
+    box("door_post", [.165,.96,.26], [1.018,2.096,3.506], SKIN, True)
+    for z in [1.77,3.36]:
+        box("door_edge", [.024,1.72,.026], [1.112,1.77,z], TRIM, True)
+    box("grip", [.076,.048,.215], [1.13,1.63,3.135], TRIM, True)
+    box("step", [.23,.061,1.24], [1.08,.72,2.64], TRIM, True)
+    # Deep seats and panels visible through the two canopies.
+    for z, h in [(4.35,2.39),(5.97,1.86)]:
+        box("seat_back", [.56,.624,.115], [0,h+.25,z], TRIM)
+        box("headrest", [.36,.24,.14], [0,h+.62,z], DARK)
+        box("seat", [.55,.102,.48], [0,h,z+.19], DARK)
+        box("dash", [.85,.242,.22], [0,h+.061,z+.84], TRIM)
+    loft("spine", [(-3.16,.33,2.94,3.17), (-1.71,.66,2.99,3.56),
+                   (-.65,.78,3.06,3.75), (1.51,.85,3.1,3.95),
+                   (2.91,.73,3.08,3.86), (3.95,.49,3.03,3.42)], n=12)
+    loft("nacelles", [(-.56,.31,3.02,3.56), (.4,.448,2.98,3.76),
+                      (2.44,.505,2.94,3.99), (3.62,.49,3.02,3.96),
+                      (4.02,.422,3.12,3.86)], x=.553, n=12, power=2.4)
+    for x in [-.553,.553]:
+        parts.append(dict(part="intake", at=[x,3.49,4.0], axis="z", seg=16, mat=SKIN,
+                          lathe=[(.392,-.075),(.402,.052),(.356,.126),(.304,.105),(.30,.023)]))
+        parts.append(dict(part="intake_core", at=[x,3.49,4.035], axis="z", seg=12,
+                          lathe=[(.235,0),(.235,.105),(.178,.208),(.068,.27)], mat=SKIN))
+    bar("inlet", [.553,3.49,4.02], [.553,3.49,4.057], .316, DARK, True, 16)
+    bar("outlet_rim", [.73,3.38,2.27], [1.136,3.38,2.11], .301, TRIM, True, 16)
+    bar("outlet", [1.12,3.38,2.115], [1.154,3.38,2.10], .247, DARK, True, 16)
+    bar("mast_base", [0,3.86,1.55], [0,4.065,1.55], .37, SKIN, seg=12)
+    bar("mast_ring", [0,4.03,1.55], [0,4.12,1.55], .278, TRIM, seg=12)
+    bar("mast_link", [.31,3.89,1.41], [.245,4.49,1.41], .026, TRIM, True)
+    # Three ground contact points. The built-in axle meshes were duplicates.
+    bar("nose_leg", [0,1.06,5.08], [0,.49,5.17], .079)
+    bar("nose_fork", [.162,.55,5.136], [.162,.28,5.2], .038, SKIN, True)
+    bar("fork_pin", [-.19,.54,5.14], [.19,.54,5.14], .046)
+    bar("nose_hub", [-.18,.28,5.2], [.18,.28,5.2], .126, SKIN, seg=12)
+    bar("main_leg", [.909,1.44,.62], [1.412,.38,.65], .092, TRIM, True)
+    bar("main_brace", [.91,1.01,-.16], [1.39,.45,.65], .054, SKIN, True)
+    bar("main_hub", [1.32,.38,.65], [1.696,.38,.65], .197, SKIN, True, 12)
+    bar("hub_cap", [1.689,.38,.65], [1.722,.38,.65], .103, TRIM, True)
+
+    # Raised fin with a rounded crown, and a continuous connection to the rotor.
+    fin = [(2.34,8.94,.76,.237), (2.86,8.94,.72,.24), (3.4,9.34,.66,.197),
+           (4.39,10.03,.53,.158), (4.84,10.27,.418,.14), (4.98,10.32,.29,.12)]
+    parts.append(dict(part="fin", rot=[-90,0,0], mat=SKIN, loft=dict(n=12, sections=[
+        dict(z=h,y=c,a=w,b=d,p=2.6) for h,c,d,w in fin])))
+    parts.append(dict(part="stabilizer", mat=SKIN, at=[0,2.38,-7.95],
+                      wing=dict(naca="0012",chord=1.05,span=1.74,taper=.63,
+                                sweep_deg=12,n=8,segments=2,sym=True)))
+    loft("tail_cover", [(-10.74,.073,4.71,4.9),(-10.41,.2,4.59,5.033),
+                        (-10.09,.222,4.58,5.047),(-9.85,.158,4.66,4.98),
+                        (-9.8,.081,4.75,4.9)], n=12, power=2.2)
+    bar("tail_mount", [0,4.82,-10.1], [-.454,4.82,-10.1], .126, TRIM, seg=12)
+    bar("tail_boss", [0,4.82,-10.1], [-.318,4.82,-10.1], .204, SKIN, seg=12)
+    bar("skid", [.128,2.41,-8.60], [0,1.29,-9.64], .037, SKIN, True)
+    bar("skid_rear", [0,2.54,-9.49], [0,1.29,-9.64], .042, SKIN)
+    bar("skid_foot", [0,1.34,-9.56], [0,1.27,-9.84], .041)
+    bar("beacon", [0,5,-10.32], [0,5.12,-10.32], .064, RED)
+    for i in range(4):
+        box("vent", [.405,.028,.226], [0,3.54+.074*i,-9.4-.047*i], TRIM)
+    rotor = nodes["rotor_tail"]
+    rotor["pos"][0] = -.53
+    moving = rotor["parts"]
+    moving.clear()
+    moving.append(dict(part="tr_hub",mat=TRIM, axis="x",seg=12,
+                       lathe=[(.08,-.206),(.151,-.128),(.152,.054),(.091,.127)]))
+    for angle in range(0,360,120):
+        a = radians(angle)
+        for label, h, span, chord, thickness, mat in [
+            ("root",.196,.257,.142,.094,TRIM), ("blade",1.046,1.478,.246,.035,SKIN),
+            ("stripe",1.798,.046,.246,.037,RED), ("tip",1.864,.095,.246,.035,SKIN),
+            ("end",1.929,.042,.246,.036,RED)]:
+            moving.append(dict(part="tr_"+label,mat=mat,rot=[angle,0,0],
+                               at=[0,h*cos(a),h*sin(a)],box=[thickness,span,chord]))
+
+
+def fit_canopies(vehicle):
+    """Two stepped open-bottom shells with structural arches and longitudinal seals."""
+    import numpy as np
+    from mpx.mesh import Mesh, merge
+
+    hull = next(n for n in vehicle.nodes if n.name == "hull")
+    # Stations run from the rear hoop towards the nose. Alternate slim painted
+    # hoops with glass panels, leaving space for the seats below the arch.
+    for name, rings in [
+        ("rear_canopy", [(3.94,.776,2.27,3.06),(4.13,.764,2.26,3.34),
+                         (4.26,.755,2.23,3.42),(4.7,.726,2.12,3.46),
+                         (5.03,.67,2.06,3.39),(5.12,.654,2.04,3.33),
+                         (5.55,.61,1.96,2.72),(5.61,.585,1.92,2.61)]),
+        ("front_canopy", [(5.44,.656,1.853,2.61),(5.58,.671,1.806,2.73),
+                          (5.69,.67,1.787,2.8),(6.13,.669,1.6,2.82),
+                          (6.59,.602,1.488,2.69),(6.68,.584,1.465,2.627),
+                          (7.14,.471,1.36,1.68),(7.20,.421,1.33,1.408)]),
+    ]:
+        section = [(1,0),(1,.102),(.994,.38),(.91,.67),(.75,.833),
+                   (.704,.865),(.365,.972),(0,1)]
+        arch = [(-x,y) for x,y in section[:-1]] + section[::-1]
+        vertices = [(x*w, low+(high-low)*y, z) for z,w,low,high in rings for x,y in arch]
+        faces, mats = [], []
+        stride = len(arch)
+        for i in range(len(rings)-1):
+            for j in range(stride-1):
+                k = i*stride+j
+                faces.extend([(k,k+stride,k+1),(k+1,k+stride,k+stride+1)])
+                border = min(j,stride-2-j)
+                frame = i in (0,1,4,6) or border in (0,4)
+                mats.extend([int(not frame)]*2)
+        hull.mesh = merge(hull.mesh, Mesh(vertices,faces,mats,[0]*len(faces),[SKIN,GLASS],[name]))
