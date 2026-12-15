@@ -1188,7 +1188,8 @@ func _process(delta: float) -> void:
 				if rotor_main != null:
 					rotor_main.rotate_y(rotor_rpm * 26.0 * dt)
 				if rotor_tail != null:
-					rotor_tail.rotate_x(rotor_rpm * 48.0 * dt)
+					# Keep the axis fixed in the inclined hub.
+					rotor_tail.rotate_object_local(Vector3.RIGHT, rotor_rpm * 48.0 * dt)
 	if squad == null:
 		_update_turret_aim(dt)
 		return
