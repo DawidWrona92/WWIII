@@ -32,20 +32,23 @@ def shape_transport(spec):
     for axle in spec["axles"]:
         axle["wheel"] = {"style": "none"}
     parts = hull["parts"]
-    remove = {"cockpit_glass", "cabin_window", "gear_strut", "tail_strut"}
+    remove = {"cockpit_glass", "cabin_window", "gear_strut", "tail_strut", "nacelle", "exhaust"}
     parts[:] = [p for p in parts if p["part"] not in remove]
     tail = next(p["loft"] for p in parts if p["part"] == "fuselage")
     tail["sections"] = tail["sections"][:4] + [dict(z=-.91, a=1.16, b=.96, y=1.88, p=4)]
+    tail.update(n=20, subdiv=1)
     for p in parts:
         if p["part"] in ("main_wheel", "tail_wheel"):
             p["mat"] = rubber
+            p["seg"] = 16 if p["part"] == "main_wheel" else 12
 
     def box(name, size, pos, mat=skin, pair=False):
         parts.append(dict(part=name, box=size, at=pos, mat=mat, mirror=pair))
 
-    def loft(name, rings):
+    def loft(name, rings, n=20, x=0):
         sections = [dict(z=z, a=a, b=b, y=y, p=p) for z, a, b, y, p in rings]
-        parts.append(dict(part=name, loft=dict(sections=sections, n=20), mat=skin))
+        parts.append(dict(part=name, loft=dict(sections=sections, n=n), mat=skin,
+                          at=[x, 0, 0], mirror=bool(x)))
 
     def bar(name, start, end, r, mat=trim, pair=True):
         # Kuźnia mirrors Euler angles but keeps "aim" unchanged. Reflect both endpoints.
@@ -54,7 +57,7 @@ def shape_transport(spec):
             parts.append(dict(part=name, mat=mat,
                               at=[s*(a+b)/2 for s, a, b in zip(scale, start, end)],
                               aim=[s*(b-a) for s, a, b in zip(scale, start, end)],
-                              cyl=dict(axis="z", r=r, len=dist(start, end), seg=8)))
+                              cyl=dict(axis="z", r=r, len=dist(start, end), seg=5 if r < .06 else 8)))
 
     # Lower the passenger floor between two fixed frames. The cockpit stays raised.
     loft("cabin_belly", [(-1.14, 1.10, .145, 1.053, 4), (-.60, 1.18, .16, 1.03, 5),
@@ -62,6 +65,39 @@ def shape_transport(spec):
     loft("belly", [(2.03, 1.17, .49, 1.36, 5), (3.55, 1.18, .49, 1.36, 5)])
     loft("roof", [(-1.14, 1.09, .18, 2.66, 4), (-.7, 1.18, .22, 2.68, 4),
                   (3.55, 1.18, .22, 2.68, 4)])
+    # The roof rises gradually behind the skylights. Keep the centre crown
+    # separate from the shorter, outboard engine housings.
+    loft("doghouse", [
+        (-2.52, .33, .11, 2.455, 2), (-1.54, .69, .235, 2.74, 3),
+        (-.44, .78, .315, 2.91, 3), (1.34, .88, .33, 3.01, 3.6),
+        (2.42, .90, .306, 2.99, 3.8), (3.55, .81, .212, 2.93, 3.5),
+        (4.22, .65, .124, 2.914, 3), (4.43, .55, .055, 2.88, 2.5),
+    ], n=14)
+    loft("nacelle", [
+        (-.62, .28, .265, 2.91, 2.4), (-.36, .34, .345, 2.944, 2.5),
+        (.84, .36, .36, 2.99, 2.3), (1.56, .337, .347, 3.01, 2.2),
+        (1.77, .31, .315, 3.01, 2),
+    ], n=14, x=.98)
+    parts.append(dict(part="intake_lip", at=[.98, 3.01, 1.77], axis="z", seg=16,
+                      lathe=[(.31, -.04), (.312, .055), (.28, .098), (.24, .093),
+                             (.22, .057), (.212, -.016)], mat=skin, mirror=True))
+    bar("inlet_shadow", [.98, 3.01, 1.77], [.98, 3.01, 1.795], .236, rubber)
+    parts.append(dict(part="inlet_centre", at=[.98, 3.01, 1.79], axis="z", seg=10,
+                      lathe=[(.132, 0), (.119, .108), (.038, .253)], mat=trim, mirror=True))
+    loft("rear_cowl", [
+        (-1.83, .273, .27, 2.72, 3.6), (-1.53, .306, .305, 2.768, 3.4),
+        (-.82, .33, .319, 2.868, 3.5), (-.48, .29, .265, 2.915, 3),
+    ], n=10, x=.91)
+    bar("exhaust_recess", [.91, 2.72, -1.85], [.91, 2.72, -1.81], .205, rubber)
+    bar("roof_vent", [.80, 3.01, 2.97], [.879, 3.01, 2.97], .098, rubber)
+    bar("mast_foot", [0, 3.28, 1.35], [0, 3.385, 1.35], .275, skin, False)
+    for z in [1.12, 1.58]:
+        bar("mast_link", [.145, 3.306, z], [.17, 3.785, z], .016)
+    parts.append(dict(part="cowl_seam", at=[.98, 3.0, 1.29], mirror=True,
+                      cyl=dict(axis="z", r=.36, len=.022, seg=16), mat=trim))
+    box("roof_lip", [.084, .046, 1.7], [1.136, 2.598, 2.78], skin, True)
+    for y in [2.78, 2.91]:
+        bar("cowl_rib", [1.198, y-.05, -1.64], [1.236, y+.044, -.91], .021, trim)
     box("floor", [2.08, .10, 3.13], [0, 1.29, 3.6], skin)
     box("cabin_floor", [2.32, .09, 3.04], [0, 1.192, .58], trim)
     box("rear_bulkhead", [2.27, 1.40, .16], [0, 1.90, -.90])
@@ -99,18 +135,18 @@ def shape_transport(spec):
 
     box("side_skin", [.12, 1.46, 1.54], [1.11, 1.91, 2.78], skin, True)
     # The shell and glazing share contours in fit_cockpit.
-    bar("door_front", [1.181, 1.15, 4.90], [1.181, 1.85, 4.90], .014)
-    for x, z in [(.28, 6.53), (.65, 6.405)]:
-        bar("nose_latch", [x, 1.38, z+.012], [x, 1.49, z+.026], .021)
-    box("pilot_handle", [.055, .045, .18], [1.19, 1.68, 3.87], trim, True)
-    box("door_seam", [.013, 1.47, .024], [1.181, 1.90, 3.61], trim, True)
-    box("door_sill", [.015, .022, 1.22], [1.18, 1.165, 4.22], trim, True)
-    bar("wiper", [.58, 1.857, 5.97], [.39, 2.29, 5.732], .014)
-    bar("wiper_blade", [.46, 2.15, 5.81], [.28, 2.567, 5.55], .019)
+    bar("door_front", [1.181, 1.15, 5.18], [1.181, 1.85, 5.18], .014)
+    for x, z in [(.28, 6.712), (.65, 6.557)]:
+        bar("nose_latch", [x, 1.38, z], [x, 1.49, z-.019], .021)
+    box("pilot_handle", [.055, .045, .18], [1.19, 1.68, 4.10], trim, True)
+    box("door_seam", [.013, 1.47, .024], [1.181, 1.90, 3.87], trim, True)
+    box("door_sill", [.015, .022, 1.22], [1.18, 1.165, 4.52], trim, True)
+    bar("wiper", [.58, 1.857, 5.86], [.39, 2.29, 5.508], .014)
+    bar("wiper_blade", [.46, 2.15, 5.617], [.28, 2.567, 5.248], .019)
     box("bulkhead", [2.28, 1.58, .08], [0, 1.84, 3.53], skin)
     box("dash", [1.76, .17, .40], [0, 1.762, 5.23], skin)
     box("seat_base", [.47, .45, .45], [.54, 1.56, 4.37], skin, True)
-    parts.append(beveled_box_part((.53, .67, .125), bevel=.03, n=12, mat=trim,
+    parts.append(beveled_box_part((.53, .67, .125), bevel=.03, n=8, mat=trim,
                                   part="backrest", at=(.54, 2.09, 4.19), mirror=True))
     # Two facing rows against the ends of the bay. Keep the centre aisle clear.
     fabric = [111, 110, 82]
@@ -133,7 +169,7 @@ def shape_transport(spec):
     box("pilot_step", [.21, .061, 1.12], [1.20, 1.063, 4.04], trim, True)
     for z in [3.65, 4.43]:
         box("step_mount", [.22, .06, .05], [1.09, 1.064, z], trim, True)
-    parts.append(beveled_box_part((.48, .34, 1.11), bevel=.10, n=12, mat=skin,
+    parts.append(beveled_box_part((.48, .34, 1.11), bevel=.10, n=8, mat=skin,
                                   part="fairing", at=(1.09, 1.30, 2.86), mirror=True))
     for z in [2.41, 3.28]:
         box("panel_seam", [.013, .72, .024], [1.17, 1.938, z], trim, True)
@@ -155,16 +191,16 @@ def fit_cockpit(vehicle):
     # Horizontal contours (height, X/Z pairs), from the centre of the nose aft.
     # Columns delimit the centre pane, windscreen, chin and pilot door respectively.
     rows = [
-        (.88, (0, 5.11), (.16, 5.1), (.48, 5.02), (.68, 4.72), (.76, 3.65), (.76, 3.5)),
-        (.94, (0, 5.89), (.24, 5.88), (.72, 5.61), (.96, 4.87), (1.03, 3.65), (1.03, 3.5)),
-        (1.08, (0, 6.29), (.29, 6.26), (.78, 5.82), (1.14, 4.9), (1.15, 3.65), (1.15, 3.5)),
-        (1.33, (0, 6.56), (.35, 6.53), (.85, 5.93), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
-        (1.52, (0, 6.58), (.35, 6.55), (.88, 5.94), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
-        (1.72, (0, 6.41), (.34, 6.38), (.91, 5.89), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
-        (1.85, (0, 6.07), (.29, 6.05), (.98, 5.78), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
-        (2.68, (0, 5.45), (.25, 5.43), (.96, 5.18), (1.12, 4.86), (1.16, 3.65), (1.16, 3.5)),
-        (2.82, (0, 5.31), (.24, 5.29), (.92, 5.09), (1.03, 4.75), (1.08, 3.65), (1.08, 3.5)),
-        (2.9, (0, 4.55), (.23, 4.54), (.78, 4.45), (.87, 4.3), (.92, 3.65), (.92, 3.5)),
+        (.88, (0, 5.18), (.16, 5.17), (.48, 5.1), (.68, 4.93), (.76, 3.92), (.76, 3.5)),
+        (.94, (0, 5.84), (.24, 5.81), (.72, 5.61), (.96, 5.12), (1.03, 3.92), (1.03, 3.5)),
+        (1.08, (0, 6.37), (.29, 6.34), (.78, 5.91), (1.14, 5.18), (1.15, 3.92), (1.15, 3.5)),
+        (1.31, (0, 6.69), (.35, 6.66), (.85, 6.02), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
+        (1.53, (0, 6.68), (.35, 6.65), (.88, 6.01), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
+        (1.72, (0, 6.43), (.34, 6.4), (.91, 5.89), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
+        (1.85, (0, 5.94), (.29, 5.92), (.98, 5.72), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
+        (2.68, (0, 5.14), (.25, 5.12), (.96, 4.93), (1.12, 4.80), (1.16, 3.92), (1.16, 3.5)),
+        (2.82, (0, 5.02), (.24, 5.0), (.92, 4.84), (1.03, 4.68), (1.08, 3.92), (1.08, 3.5)),
+        (2.9, (0, 4.52), (.23, 4.51), (.78, 4.4), (.87, 4.29), (.92, 3.92), (.92, 3.5)),
     ]
     grid = np.array([[(x, y, z) for x, z in points] for y, *points in rows])
     vertices, triangles, materials, names, ids = [], [], [], [], []
@@ -175,12 +211,18 @@ def fit_cockpit(vehicle):
     for i in range(6):
         nose.append(grid[i,:3])
         mid = (grid[i,:3]+grid[i+1,:3])*.5
-        mid[:,2] += [0, .024, .023, .033, .027, .026][i]
+        mid[:,2] += [0, .024, .035, .055, .029, .026][i]
         mid[:,0] += [0, .004, .011, .005, .004, .006][i]
         mid[0,0] = 0
         if i < 2:
             mid[2] = (grid[i,2]+grid[i+1,2])*.5
-        nose.append(mid)
+        if i == 3:
+            # Extra samples at the leading edge keep the tip round in profile.
+            for t in (.25, .5, .75):
+                point = (1-t)*grid[i,:3] + t*grid[i+1,:3]
+                nose.append(point + 4*t*(1-t)*(mid - .5*(grid[i,:3]+grid[i+1,:3])))
+        else:
+            nose.append(mid)
     nose.append(grid[6,:3])
     shared = {}
 
@@ -236,8 +278,8 @@ def fit_cockpit(vehicle):
 
     # Round off the shoulders while keeping a flatter centre below the windscreen.
     previous = None
-    bulge = [0, .045, .081, .112, .123, .127, .131, .13, .12, .103, .08, .045, 0]
-    for row, depth in zip(nose, bulge):
+    bulge = [0, .045, .081, .112, .123, .127, .131, .131, .13, .126, .12, .103, .08, .045, 0]
+    for row, depth in zip(nose, bulge, strict=True):
         a, b, c = row
         arc = [a] + [b + t*(c-b) + 4*t*(1-t)*depth*np.array([.78, 0, 1])
                      for t in (0, .25, .5, .75, 1)]
@@ -247,7 +289,7 @@ def fit_cockpit(vehicle):
         previous = arc
 
     # Move the sloping front edge of the pilot window up to the windshield pillar.
-    post = np.array([1.13, 1.85, 5.58])
+    post = np.array([1.13, 1.85, 5.56])
     for i in range(len(rows)-1):
         for j in range(5):
             if (i < 6 and j < 2) or (2 <= i < 6 and j == 2):

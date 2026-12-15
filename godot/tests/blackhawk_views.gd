@@ -3,6 +3,8 @@ extends "res://godot/tests/vehicle_studio.gd"
 const CabinDoor := preload("res://godot/scripts/match/CabinDoor.gd")
 const SHOTS := {
 	"front": [Vector3(0, 1.94, 3.65), Vector3(-0.74, 0.32, 1), 5.0],
+	"silhouette": [Vector3(0, 2.03, 2.36), Vector3(-1, 0, 0), 6.05],
+	"roof": [Vector3(0, 2.54, 1.98), Vector3(-.86, .46, 1), 5.72],
 	"nose": [Vector3(0, 1.91, 4.93), Vector3(-0.88, 0.21, 1), 3.32],
 	"profile": [Vector3(0, 1.87, 4.44), Vector3(-1, 0.035, 0), 3.72],
 	"head": [Vector3(0, 1.85, 5), Vector3(0, 0.06, 1), 3.7],
