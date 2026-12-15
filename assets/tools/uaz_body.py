@@ -4,12 +4,15 @@ from math import atan, degrees, hypot
 
 def shape_uaz(spec):
     from alpen_geometry import rounded_tube_lathe
+    from dataclasses import replace
+    from mpx.materials import get_material, register_material, surface_of
 
     p = spec["params"]
     body = next(node for node in spec["nodes"] if node["name"] == "body")
     # Keep the original frame, running gear, rear arch and animation sockets.
     keep = {"frame", "axle", "cab", "exhaust", "handle"}
-    parts = [part for part in body["parts"] if part["part"] in keep]
+    parts = [part for part in body["parts"] if part["part"] in keep
+             and (part["part"] != "handle" or part["at"][2] < -.5)]
     body["parts"] = parts
     spec["materials"]["rim"] = [101, 105, 85]
     for part in parts:
@@ -22,7 +25,11 @@ def shape_uaz(spec):
     belt, top = p["belt"], p["roof_top"]
     canvas = "alpen_canvas_weathered"
     dark = "steel_dark"
-    glass = [57, 78, 81]
+    glass = "alpen_uaz_window"
+    base_glass = get_material("glass")
+    register_material(glass, base_glass.ramps[0], fn=base_glass.fn, alpha=.19,
+                      surface=replace(surface_of(base_glass), base_color=(104, 139, 146),
+                                      roughness=.16, metallic=0.0))
 
     def box(name, size, pos, mat="paint", pair=False, pitch=0):
         parts.append(dict(part=name, box=size, at=pos, mat=mat, mirror=pair, rot=[pitch, 0, 0]))
@@ -67,21 +74,50 @@ def shape_uaz(spec):
     box("divider", [.032, length, .05], [0, mid, base-rake/2+.006], pitch=pitch)
     box("post", [.09, length+.035, .08], [x-.104, mid, base-rake/2], "paint", True, pitch)
     box("scuttle", [2*x-.06, .08, .125], [0, belt, base-.015])
-    box("mirror_arm", [.23, .024, .027], [x-.005, belt+.13, base-.056], dark, True)
-    box("mirror", [.086, .185, .046], [x+.095, belt+.205, base-.056], dark, True)
-    parts.append(dict(part="side_window", mat=glass, mirror=True, at=[x-.11, 0, 0],
-                      prism=dict(width=.035, profile=[[-1.16, belt], [-1.16, belt+h],
-                                                      [base-rake, belt+h], [base, belt]])))
-    for z in [-1.15, -.38]:
-        box("pillar", [.085, h, .075], [x-.11, mid, z], "paint", True)
-    box("sill", [.128, .06, 1.72], [x-.105, belt+.02, -.30], "paint", True)
+    # Keep the rear arch but remove the full-width solid between the front seats.
+    jamb, hinge = -.38, front-.065
+    cab = next(part for part in parts if part["part"] == "cab")
+    for point in cab["prism"]["profile"][-2:]:
+        point[0] = jamb
+    box("floor", [2*x-.1, .075, front-jamb], [0, .565, (front+jamb)/2], dark)
+    box("threshold", [.11, .13, front-jamb], [x-.055, .565, (front+jamb)/2], "paint", True)
+    box("firewall", [2*x, .665, front-hinge], [0, .835, (front+hinge)/2])
+    box("rear_window_side", [.015, h, .77], [x-.11, mid, -.765], glass, True)
+    for z in [-1.15, jamb]:
+        box("pillar", [.085, h, .068], [x-.11, mid, z], "paint", True)
+    box("sill", [.128, .06, .78], [x-.105, belt+.02, -.765], "paint", True)
+    box("rear_seam", [.008, .305, .013], [x, 1.0175, -1.12], dark, True)
+    for y in [.70, 1.06]:
+        box("hinge", [.032, .062, .067], [x, y, -.4], "paint2", True)
+        box("hinge", [.032, .062, .05], [x, y, hinge+.018], "paint2", True)
 
-    # Narrow panel gaps follow the side profile, ending above the rear wheel opening.
-    for z, bottom in [(front-.06, .53), (-.38, .53), (-1.12, .865)]:
-        box("door_seam", [.008, belt-bottom, .013], [x, (belt+bottom)/2, z], dark, True)
-    for z in [front-.08, -.4]:
-        for y in [.70, 1.06]:
-            box("hinge", [.032, .062, .067], [x, y, z], "paint2", True)
+    # The origin sits on the outer edge, so neither the panel nor its window
+    # swings into the front wing. Both leaves use the same local Z coordinates.
+    for sign, side in [(1, "l"), (-1, "r")]:
+        leaf = []
+        spec["nodes"].append(dict(name="door_front_"+side, parent="body",
+                                  pos=[sign*x, 0, hinge], parts=leaf))
+
+        def panel(name, size, inset, y, z, pitch=0):
+            leaf.append(dict(part=name, box=size, mat="paint", rot=[pitch, 0, 0],
+                             at=[-sign*inset, y, z-hinge]))
+
+        start, end = jamb+.012, hinge-.01
+        center = (start+end)/2
+        panel("door", [.063, belt-.639, end-start], .0315, (belt+.639)/2, center)
+        panel("window_base", [.136, .063, end-start], .068, belt+.014, center)
+        panel("window_back", [.055, h-.05, .035], .085, mid, start+.024)
+        panel("window_top", [.055, .043, end-start-rake], .085, belt+h-.05, center-rake/2)
+        panel("window_front", [.055, length-.065, .04], .085, mid, end-rake/2-.022, pitch)
+        leaf.append(dict(part="side_window", mat=glass, at=[-sign*.085, 0, -hinge],
+                         prism=dict(width=.012, profile=[[start+.025, belt+.04],
+                             [start+.025, belt+h-.05], [end-rake-.01, belt+h-.05],
+                             [end-.035, belt+.04]])))
+        panel("handle", [.04, .034, .155], -.018, 1.033, jamb+.16)
+        panel("inner_pull", [.05, .038, .18], .08, .93, center)
+        panel("mirror_arm", [.23, .024, .027], -.005, belt+.13, end-.08)
+        panel("mirror", [.086, .185, .046], -.095, belt+.205, end-.08)
+
     box("step", [.13, .047, 1.21], [x-.006, .485, -.047], dark, True)
     box("bonnet_inset", [.80, .018, .82], [0, 1.177, 1.22], "paint2", pitch=1)
     for dx in [.1, .30]:
@@ -97,8 +133,13 @@ def shape_uaz(spec):
                   (base-rake, top-.104, x-.05, .079, 5), (base-rake+.06, top-.12, x-.08, .052, 4)], canvas)
     box("header", [2*x-.14, .066, 1.61], [0, belt+h-.042, -.38])
     box("canvas_side", [.088, h+.07, -1.12-rear], [x-.092, mid, (rear-1.12)/2], canvas, True)
-    box("canvas_back", [2*x-.098, h+.055, .052], [0, mid, rear+.018], canvas)
-    box("rear_seal", [.88, .34, .028], [0, mid+.024, rear-.019], dark)
+    # Four strips leave an actual opening behind the rear glazing.
+    for y in [mid+.278, mid-.23]:
+        box("canvas_back", [2*x-.098, .20, .052], [0, y, rear+.018], canvas)
+    box("canvas_back", [.421, .355, .052], [.630, mid+.024, rear+.018], canvas, True)
+    for y in [mid+.182, mid-.134]:
+        box("rear_seal", [.88, .036, .028], [0, y, rear-.019], dark)
+    box("rear_seal", [.033, .335, .028], [.423, mid+.024, rear-.019], dark, True)
     box("rear_window", [.82, .29, .022], [0, mid+.024, rear-.037], glass)
     box("strap", [.046, h+.09, .027], [.59, mid, rear-.02], dark, True)
     for z in [rear+.11, rear+.38, -1.23]:

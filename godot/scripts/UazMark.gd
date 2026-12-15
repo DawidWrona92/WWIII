@@ -6,8 +6,8 @@ const MARK := preload("res://godot/materials/uaz_sa.svg")
 static func apply(model: Node3D, id: String) -> void:
 	if id != "su_uaz" or not OS.get_cmdline_user_args().has("--uaz-sa"):
 		return
-	var body := model.find_child("body", true, false) as Node3D
-	if not body or body.has_node("DoorMark"):
+	var door := model.find_child("door_front_l", true, false) as Node3D
+	if not door or door.has_node("DoorMark"):
 		return
 	var paint := StandardMaterial3D.new()
 	paint.albedo_texture = MARK
@@ -22,5 +22,5 @@ static func apply(model: Node3D, id: String) -> void:
 	mark.mesh = quad
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mark.rotation.y = PI / 2
-	mark.position = Vector3(0.893, 0.833, 0.105)
-	body.add_child(mark)
+	mark.position = door.transform.affine_inverse() * Vector3(0.893, 0.833, 0.105)
+	door.add_child(mark)
