@@ -36,7 +36,7 @@ func run():
 			for side in ["l", "r"]:
 				doors.append(CabinDoor.new(model.find_child("cabin_door_" + side, true, false)))
 			for key in ["closed", "half", "open", "both"]:
-				views[key] = [Vector3(0, 1.76, 0.26), Vector3(1, 0.11, 0.23), 4.65]
+				views[key] = [Vector3(0, 1.76, -0.37), Vector3(1, 0.17, 0.28), 4.95]
 		for key in views:
 			if key in ["closed", "half", "open", "both"]:
 				doors[0].seek({"closed": 0.0, "half": 0.55, "open": 1.0, "both": 1.0}[key])
@@ -50,6 +50,16 @@ func run():
 			if root.get_texture().get_image().save_png(path) != OK:
 				quit(1)
 				return
+		if id == "us_uh60" and args.has("--motion"):
+			doors[0].seek(0)
+			doors[1].seek(0)
+			for i in 60:
+				doors[0].advance(i >= 5 and i < 35, 1.0 / 24)
+				await RenderingServer.frame_post_draw
+				var file := args[0].path_join("motion_%02d.png" % i)
+				if root.get_texture().get_image().save_png(file) != OK:
+					quit(1)
+					return
 		scene.remove_child(model)
 		model.free()
 	quit()

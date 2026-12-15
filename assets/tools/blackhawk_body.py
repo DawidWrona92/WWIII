@@ -109,9 +109,25 @@ def shape_transport(spec):
     bar("wiper", [.24, 1.808, 5.94], [.71, 2.238, 5.426], .015)
     bar("wiper_blade", [.57, 2.092, 5.60], [.89, 2.403, 5.228], .021)
     box("dash", [1.94, .19, .40], [0, 1.885, 5.34], trim)
-    for z in [4.19]:
-        parts.append(beveled_box_part((.53, .67, .125), bevel=.03, n=12, mat=trim,
-                                      part="backrest", at=(.54, 2.09, z), mirror=True))
+    parts.append(beveled_box_part((.53, .67, .125), bevel=.03, n=12, mat=trim,
+                                  part="backrest", at=(.54, 2.09, 4.19), mirror=True))
+    # Two facing rows against the ends of the bay. Keep the centre aisle clear.
+    fabric = [111, 110, 82]
+    for z, facing in [(-.695, 1), (1.87, -1)]:
+        box("bench_frame", [1.84, .065, .38], [0, 1.503, z+.19*facing], trim)
+        box("bench_leg", [.061, .275, .23], [.725, 1.365, z+.19*facing], trim, True)
+        for sx in [-.625, 0, .625]:
+            for name, size, y, offset in [
+                ("seat", (.558, .102, .436), 1.58, .205),
+                ("seat_back", (.518, .59, .098), 1.89, 0),
+            ]:
+                parts.append(beveled_box_part(size, bevel=.024, n=8, mat=fabric,
+                                              part=name, at=(sx, y, z+offset*facing)))
+            for side in [-1, 1]:
+                box("belt", [.046, .535, .014], [sx+side*.12, 1.891, z+.049*facing], trim)
+    box("ceiling_liner", [2.26, .066, 2.78], [0, 2.474, .58], trim)
+    for z in [-.55, .58, 1.71]:
+        box("floor_strip", [2.25, .011, .036], [0, 1.238, z], skin)
     box("headrest", [.36, .20, .13], [.54, 2.433, 4.19], trim, True)
     box("pilot_step", [.21, .061, 1.12], [1.20, 1.063, 4.04], trim, True)
     for z in [3.65, 4.43]:
