@@ -123,8 +123,13 @@ def shape_mi24(spec):
     for i in range(4):
         bar("cooling_louvre", [.985,3.26+i*.062,-.68], [1.013,3.26+i*.062,-.29], .019, TRIM, True)
     bar("inlet", [.507,3.49,4.08], [.507,3.49,4.186], .4, DARK, True, 16)
-    bar("outlet_rim", [.902,3.48,2.34], [1.23,3.48,2.13], .378, TRIM, True, 16)
-    bar("outlet", [1.212,3.48,2.14], [1.245,3.48,2.12], .318, DARK, True, 16)
+    for side in (-1, 1):
+        parts.append(dict(part="outlet_rim", at=[side*1.10,3.48,2.21],
+                          aim=[side*.84,0,-.54], axis="z", seg=16, mat=[93,88,78],
+                          lathe=[(.359,-.24),(.381,.115),(.39,.156),(.337,.162),(.319,.02)]))
+    bar("outlet", [1.124,3.48,2.195], [1.15,3.48,2.178], .337, DARK, True, 16)
+    for z in [2.12,3.16]:
+        bar("step_mount", [.914,.973,z], [1.098,.718,z], .038, TRIM, True)
     bar("mast_base", [0,3.86,1.55], [0,4.065,1.55], .37, SKIN, seg=12)
     bar("mast_ring", [0,4.03,1.55], [0,4.12,1.55], .278, TRIM, seg=12)
     bar("mast_link", [.31,3.89,1.41], [.245,4.49,1.41], .026, TRIM, True)
