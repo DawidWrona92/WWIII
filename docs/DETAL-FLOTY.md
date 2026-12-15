@@ -197,3 +197,11 @@ Po uproszczeniu siatki kół, oparć, drobnych prętów i przekrojów ogona mode
 W generatorze Kuźni 15 przekrojów określa osobno górną i dolną linię belki. Spód biegnie niemal poziomo za kabiną, grzbiet opada i wznosi się przy nasadzie statecznika. Obniżony spód zasłania większą część tylnej goleni. Belka wcześniej przechodzi w nasadę niż na ilustracji, aby zachować istniejące mocowanie podwozia.
 
 Porównanie trójkątów części z b5e2a2d wykazało zmianę tylko w sekcji `hull/fuselage`. Położenie kół, stateczniki, wirniki i 17 klipów pozostały bez zmian. Model nadal ma 9352 trójkąty i 20 powierzchni. Testy importu i drzwi przeszły, audyt Kuźni 50/50. Studio zapisuje też zbliżenia `boom` i `aft`.
+
+## 25 · Black Hawk transportowy — dolny klin belki
+
+![U góry dcc2339, na dole ea80d1d. Widok dokładnie z boku z dziobem w lewo.](baselines/graphics/uh60-25-taper.webp)
+
+Grzbiet opada o 0,22 m niżej, a jego najniższy punkt przesunął się o 0,62 m do tyłu. Spód biegnie za tylne koło i kończy się klinem pod statecznikiem. Na ilustracji załamanie grzbietu wypada tuż za osią koła. W modelu pozostało 0,59 m przed osią, aby połączyć belkę z dotychczasową nasadą statecznika.
+
+Porównanie siatek z dcc2339 wykazało zmianę belki i skrócenie schowanego końca goleni wzdłuż jej osi. Koło, stateczniki i wirniki zachowały położenie. Studio zapisuje profil w ujęciu `level` i zbliżenie w `taper`. Audyt Kuźni 50/50 i testy Godota dla importu oraz drzwi przeszły. Nadal 9352 trójkąty, 20 powierzchni i 17 niezmienionych animacji.
