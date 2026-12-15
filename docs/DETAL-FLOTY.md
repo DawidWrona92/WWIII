@@ -269,13 +269,17 @@ godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --
 
 ## 20 · Mi-8T transportowy
 
-[Porównanie z 3e31531](baselines/graphics/mi8-20-body.webp) pokazuje profil, kabinę i tył. Po lewej jest wersja wyjściowa, po prawej zmiany z b6b619d. Punktem odniesienia były trzy ilustracje od Dawida. Proporcje dopasowano wizualnie. Zmiany dotyczą wyłącznie su_mi8. Sanitarny su_mi8_med ma osobną pozycję 21.
+[Porównanie z 3e31531](baselines/graphics/mi8-20-body.webp) pokazuje profil, kabinę i tył. Po lewej jest wersja wyjściowa, po prawej wersję nieuzbrojoną. Punktem odniesienia były trzy ilustracje od Dawida. Proporcje dopasowano wizualnie. Zmiany dotyczą wyłącznie su_mi8. Sanitarny su_mi8_med ma osobną pozycję 21.
 
 Generator Kuźni w assets/tools/mi8_body.py buduje przeszklony nos, sześć otworów z obręczami na każdej burcie i wyższe połączenie tylnej części kabiny z belką. W kabinie są dwie statyczne sylwetki, fotele i ławki. Drzwi mają nieruchome podziały. Własne podwozie zastępuje zdublowane koła. Dalsza ocena powinna objąć czytelność szyb i sylwetki w locie oraz przejścia LOD.
 
 Skrypt assets/tools/bake_mi8_wear.py wypieka maskę RGB 2048 × 512. W Poligonie i meczu Mi8Finish nakłada na poszycie oliwkowo-piaskowy kamuflaż, szaroniebieski spód, gwiazdę i fikcyjny numer 82. Na zużycie składają się osad za wylotami, ślady przy wejściu i przykurzony spód. Podgląd samego GLB pokazuje bazowe kolory.
 
-Po imporcie liczba trójkątów wzrosła z 9780 do 11 024, a powierzchni spadła z 28 do 22. Brak pomiaru czasu GPU. Zachowano dane 17 klipów. Audyt Kuźni 50/50, Poligon bez błędów audytu, test meczu zaliczony, powtórka zgodna przez 213 klatek. Test modelu sprawdza między innymi rozmieszczenie szyb i pominięcie wariantu sanitarnego przez materiał.
+Po usunięciu uzbrojenia model ma 10 572 trójkąty i 14 powierzchni. LOD1 i LOD2 mają odpowiednio 9772 i 7930 trójkątów. Brak pomiaru czasu GPU. Wszystkie trzy wersje mają 14 klipów. Generator filtruje wspólny przepis po wybraniu wariantu transportowego, bez zmiany modelu sanitarnego.
+
+Karta su_mi8 zachowuje lot, załadunek, wyładunek i dostawy. Profil już wcześniej miał pustą listę uzbrojenia. Silnik odrzuca teraz wskazanie celu dla takiego profilu, a interfejs pomija te jednostki przy rozkazie ataku dla grupy. Testy obejmują Mi-8T i UH-60 w simulation/tests/i5_fire.test.js oraz kontrolę trzech modeli w godot/tests/mi8_finish.gd.
+
+Kontrola po przebudowie bryły przed usunięciem uzbrojenia. Audyt Kuźni 50/50, Poligon bez błędów audytu, test meczu zaliczony, powtórka zgodna przez 213 klatek. Test modelu sprawdza między innymi rozmieszczenie szyb i pominięcie wariantu sanitarnego przez materiał.
 
 ```sh
 godot --headless --path . -s godot/tests/mi8_finish.gd
