@@ -148,8 +148,11 @@ def resolve_vehicle_spec(name_or_path: str | Path, params: dict | None = None) -
 def build_vehicle(name_or_path: str | Path, params: dict | None = None):
     spec = resolve_vehicle_spec(name_or_path, params)
     if spec["id"] == "us_uh60":
-        from blackhawk_body import shape_transport
+        from blackhawk_body import fit_cockpit, shape_transport
         shape_transport(spec)
+        vehicle = vehicles.build_vehicle(spec)
+        fit_cockpit(vehicle)
+        return vehicle
     if spec["id"] == "su_uaz" and not params:
         # Fixed gallery dimensions. Preserve the parametric family for custom wheelbases.
         from uaz_body import expose_rims, shape_uaz

@@ -3,16 +3,30 @@ from dataclasses import replace
 from math import dist
 
 
+SKIN = "alpen_uh60_charcoal"
+GLASS = "alpen_uh60_window"
+TRIM = "alpen_gunmetal_worn"
+
+
 def shape_transport(spec):
     from alpen_geometry import beveled_box_part
     from mpx.materials import get_material, register_material, surface_of
 
-    skin, trim, rubber = "alpen_heli_skin_us", "alpen_gunmetal_worn", "tyre"
-    glass = "alpen_uh60_window"
-    source = get_material("glass")
-    register_material(glass, source.ramps[0], fn=source.fn, alpha=.30,
-                      surface=replace(surface_of(source), base_color=(54, 86, 93),
-                                      metallic=.02, roughness=.18))
+    from forge_env import _make_ramp_from_rgb
+
+    skin, trim, rubber, glass = SKIN, TRIM, "tyre", GLASS
+    for name, base, rgb, alpha, rough, metal in [
+        (skin, "alpen_heli_skin_us", (91, 92, 89), 1., .81, .10),
+        (glass, "glass", (123, 138, 150), .43, .15, .02),
+    ]:
+        source = get_material(base)
+        register_material(name, _make_ramp_from_rgb(rgb), fn=source.fn, alpha=alpha,
+                          surface=replace(surface_of(source), base_color=rgb,
+                                          metallic=metal, roughness=rough))
+    for node in spec["nodes"]:
+        for part in node.get("parts", []):
+            if part.get("mat") == "alpen_heli_skin_us":
+                part["mat"] = skin
     hull = next(node for node in spec["nodes"] if node["name"] == "hull")
     # Keep the existing axles and clip targets, suppress only their duplicate geometry.
     for axle in spec["axles"]:
@@ -45,14 +59,10 @@ def shape_transport(spec):
     # Lower the passenger floor between two fixed frames. The cockpit stays raised.
     loft("cabin_belly", [(-1.14, 1.10, .145, 1.053, 4), (-.60, 1.18, .16, 1.03, 5),
                          (2.12, 1.18, .16, 1.03, 5)])
-    loft("belly", [(2.03, 1.17, .49, 1.36, 5), (3.85, 1.18, .49, 1.36, 5),
-                   (5.36, 1.08, .46, 1.36, 4), (5.95, 1.00, .44, 1.36, 4),
-                   (6.52, .81, .36, 1.37, 3), (6.89, .46, .22, 1.37, 2.6),
-                   (7.0, .20, .09, 1.37, 2)])
+    loft("belly", [(2.03, 1.17, .49, 1.36, 5), (3.55, 1.18, .49, 1.36, 5)])
     loft("roof", [(-1.14, 1.09, .18, 2.66, 4), (-.7, 1.18, .22, 2.68, 4),
-                  (3.65, 1.18, .22, 2.68, 4), (4.72, 1.12, .17, 2.66, 4),
-                  (5.09, 1.03, .088, 2.57, 4)])
-    box("floor", [2.26, .10, 3.70], [0, 1.77, 3.88], trim)
+                  (3.55, 1.18, .22, 2.68, 4)])
+    box("floor", [2.08, .10, 3.13], [0, 1.29, 3.6], trim)
     box("cabin_floor", [2.32, .09, 3.04], [0, 1.192, .58], trim)
     box("rear_bulkhead", [2.27, 1.40, .16], [0, 1.90, -.90])
     box("header", [.13, .15, 2.98], [1.124, 2.53, .58], skin, True)
@@ -88,27 +98,15 @@ def shape_transport(spec):
             panel("edge", [.02, 1.27, .02], .036, 1.857, z, trim)
 
     box("side_skin", [.12, 1.46, 1.54], [1.11, 1.91, 2.78], skin, True)
-    box("pilot_door", [.098, .76, 1.43], [1.116, 1.52, 4.24], skin, True)
-    box("pilot_window", [.026, .74, 1.41], [1.105, 2.18, 4.24], glass, True)
-    for z in [3.56, 4.95]:
-        box("pilot_post", [.12, .91, .095], [1.09, 2.13, z], skin, True)
-    box("pilot_seal", [.11, .049, 1.43], [1.123, 1.89, 4.24], trim, True)
-    box("pilot_handle", [.055, .045, .18], [1.18, 1.74, 3.87], trim, True)
-    # Taper the divided windscreen from nose to roof.
-    parts.append(dict(part="windscreen", mat=glass, at=[0, 2.13, 5.96],
-                      frustum=dict(bottom=[1.99, .045], top=[2.09, .045],
-                                   height=.82, shift=[0, -.99])))
-    parts.append(dict(part="quarter_glass", mat=glass, mirror=True, at=[1.041, 0, 0],
-                      prism=dict(width=.035, profile=[[4.94, 1.75], [4.94, 2.54], [5.96, 1.75]])))
-    for x, r in [(0, .042), (1.035, .064)]:
-        bar("frame", [x, 1.715, 5.98], [x, 2.56, 4.95], r, skin, x != 0)
-    bar("seal", [-1.04, 1.76, 5.94], [1.04, 1.76, 5.94], .052, trim, False)
-    loft("cowling", [(4.88, 1.115, .18, 1.62, 5), (5.70, 1.09, .18, 1.61, 6),
-                     (5.98, 1.07, .17, 1.59, 5), (6.28, .96, .13, 1.57, 4),
-                     (6.59, .73, .084, 1.54, 3)])
-    bar("wiper", [.24, 1.808, 5.94], [.71, 2.238, 5.426], .015)
-    bar("wiper_blade", [.57, 2.092, 5.60], [.89, 2.403, 5.228], .021)
-    box("dash", [1.94, .19, .40], [0, 1.885, 5.34], trim)
+    # The shell and glazing share contours in fit_cockpit.
+    box("pilot_handle", [.055, .045, .18], [1.19, 1.68, 3.87], trim, True)
+    box("door_seam", [.013, 1.47, .024], [1.181, 1.90, 3.61], trim, True)
+    box("door_sill", [.015, .022, 1.22], [1.18, 1.165, 4.22], trim, True)
+    bar("wiper", [.58, 1.857, 5.97], [.39, 2.29, 5.663], .014)
+    bar("wiper_blade", [.46, 2.15, 5.77], [.28, 2.567, 5.45], .019)
+    box("bulkhead", [2.28, 1.58, .08], [0, 1.84, 3.53], trim)
+    box("dash", [1.76, .17, .40], [0, 1.762, 5.23], trim)
+    box("seat_base", [.47, .45, .45], [.54, 1.56, 4.37], trim, True)
     parts.append(beveled_box_part((.53, .67, .125), bevel=.03, n=12, mat=trim,
                                   part="backrest", at=(.54, 2.09, 4.19), mirror=True))
     # Two facing rows against the ends of the bay. Keep the centre aisle clear.
@@ -144,3 +142,107 @@ def shape_transport(spec):
     bar("tail_gear", [0, 2.24, -6.94], [0, .22, -7.55], .061, trim, False)
     bar("tail_brace", [0, 2.13, -7.91], [0, .93, -7.31], .041, trim, False)
     bar("tail_hub", [-.094, .22, -7.55], [.094, .22, -7.55], .116, "paint2", False)
+
+
+def fit_cockpit(vehicle):
+    """Wrap the pilot area with a continuous half-shell, mirrored at the centreline."""
+    import numpy as np
+    from mpx.mesh import Mesh, merge
+
+    # Horizontal contours (height, X/Z pairs), from the centre of the nose aft.
+    # Columns delimit the centre pane, windscreen, chin and pilot door respectively.
+    rows = [
+        (.88, (0, 5.11), (.16, 5.1), (.48, 5.02), (.68, 4.72), (.76, 3.65), (.76, 3.5)),
+        (.94, (0, 5.89), (.24, 5.88), (.72, 5.61), (.96, 4.87), (1.03, 3.65), (1.03, 3.5)),
+        (1.08, (0, 6.29), (.29, 6.26), (.78, 5.82), (1.14, 4.9), (1.15, 3.65), (1.15, 3.5)),
+        (1.33, (0, 6.56), (.35, 6.53), (.85, 5.93), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
+        (1.52, (0, 6.58), (.35, 6.55), (.88, 5.94), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
+        (1.72, (0, 6.41), (.34, 6.38), (.91, 5.89), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
+        (1.85, (0, 6.07), (.29, 6.05), (.98, 5.78), (1.18, 4.9), (1.18, 3.65), (1.18, 3.5)),
+        (2.68, (0, 5.29), (.25, 5.27), (.96, 5.02), (1.12, 4.55), (1.16, 3.65), (1.16, 3.5)),
+        (2.82, (0, 5.12), (.24, 5.1), (.92, 4.9), (1.03, 4.5), (1.08, 3.65), (1.08, 3.5)),
+        (2.9, (0, 4.55), (.23, 4.54), (.78, 4.45), (.87, 4.3), (.92, 3.65), (.92, 3.5)),
+    ]
+    grid = np.array([[(x, y, z) for x, z in points] for y, *points in rows])
+    vertices, triangles, materials, names, ids = [], [], [], [], []
+
+    shared = {}
+
+    def face(name, points, mat=SKIN, mirror=True):
+        if name not in names:
+            names.append(name)
+        for side in ([1, -1] if mirror else [1]):
+            indices = []
+            for point in (np.array(points) * [side, 1, 1])[::side]:
+                key = (mat, *point)
+                if key not in shared:
+                    shared[key] = len(vertices)
+                    vertices.append(point)
+                indices.append(shared[key])
+            for i in range(1, len(indices)-1):
+                triangles.append((indices[0], indices[i], indices[i+1]))
+                materials.append([SKIN, TRIM, GLASS].index(mat))
+                ids.append(names.index(name))
+
+    def window(name, corners, radius, border=.06, mirror=True):
+        # Rounded corners and a narrow gasket around a recessed single glass surface.
+        a, b, c, d = corners
+        normal = np.cross(b-a, d-a)
+        normal /= np.linalg.norm(normal)
+
+        def ring(margin, depth):
+            result = []
+            for u, v in [(0, 0), (1, 0), (1, 1), (0, 1)]:
+                for s, t in [(0, radius), (radius*.28, radius*.28), (radius, 0)][::1 if u == v else -1]:
+                    x = u + (1-2*u)*(margin+s)
+                    y = v + (1-2*v)*(margin+t)
+                    result.append((1-y)*((1-x)*a+x*b) + y*((1-x)*d+x*c) - depth*normal)
+            return result
+
+        rim = ring(border, 0)
+        pane = ring(border+.022, .018)
+        for i in range(4):
+            j = i*3
+            # Follow the curved cheek on both vertical sides of the lower window.
+            edge = [corners[i], corners[(i+1)%4]]
+            if name == "chin_window" and i in (1, 3):
+                edge = grid[2:7,3] if i == 1 else grid[2:7,2][::-1]
+            start, end = rim[j+2], rim[(j+3)%12]
+            mid = len(edge)//2
+            for k in range(len(edge)-1):
+                face("surround", [edge[k], edge[k+1], start if k < mid else end], mirror=mirror)
+            face("surround", [edge[mid], end, start], mirror=mirror)
+            for k in [j, j+1]:
+                face("surround", [corners[i], rim[k+1], rim[k]], mirror=mirror)
+        for i in range(12):
+            face("gasket", [rim[i-1], rim[i], pane[i], pane[i-1]], TRIM, mirror)
+        face(name, pane, GLASS, mirror)
+
+    # Move the sloping front edge of the pilot window up to the windshield pillar.
+    post = np.array([1.13, 1.85, 5.58])
+    for i in range(len(rows)-1):
+        for j in range(5):
+            if 2 <= i < 6 and j == 2:
+                continue
+            corners = [grid[i,j], grid[i,j+1], grid[i+1,j+1], grid[i+1,j]]
+            if i == 6 and j == 0:
+                a, b = grid[6,1], grid[7,1]
+                window("centre", [a*[-1,1,1], a, b, b*[-1,1,1]], .03, .04, False)
+            elif i == 6 and j == 2:
+                face("pillar", [corners[0], post, corners[2], corners[3]])
+                face("sill", [post, corners[0], corners[1]])
+            elif i == 6 and j == 1:
+                window("windscreen", corners, .026, .035)
+            elif i == 6 and j == 3:
+                window("pilot_window", [post, *corners[1:]], .094)
+            elif i == 8 and j == 1:
+                window("skylight", corners, .14)
+            else:
+                face("shell", corners)
+    window("chin_window", [grid[2,2], grid[2,3], grid[6,3], grid[6,2]], .24)
+    for i, sign in [(0, -1), (-1, 1)]:
+        centre = np.array([0, grid[i,0,1], 3.5])
+        for j in range(5):
+            face("cap", [centre, grid[i,j], grid[i,j+1]][::sign])
+    hull = next(n for n in vehicle.nodes if n.name == "hull")
+    hull.mesh = merge(hull.mesh, Mesh(vertices, triangles, materials, ids, [SKIN, TRIM, GLASS], names))
