@@ -68,6 +68,7 @@ func _place(entry: Dictionary, at: Vector2) -> Dictionary:
 		node = (load("res://" + entry.glb) as PackedScene).instantiate()
 		preload("res://godot/scripts/TruckFinish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/BmdFinish.gd").apply(node, entry.id)
+		preload("res://godot/scripts/UazMark.gd").apply(node, entry.id)
 	node.name = entry.id
 	add_child(node)
 	var gaps: Array = []
