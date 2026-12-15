@@ -42,27 +42,51 @@ def shape_transport(spec):
                               aim=[s*(b-a) for s, a, b in zip(scale, start, end)],
                               cyl=dict(axis="z", r=r, len=dist(start, end), seg=8)))
 
-    # Split the belly and roof so that there is open space behind the glass.
-    loft("belly", [(-1.14, 1.10, .45, 1.38, 4), (-.60, 1.18, .49, 1.36, 5),
-                   (3.85, 1.18, .49, 1.36, 5), (5.36, 1.08, .46, 1.36, 4),
-                   (5.95, 1.00, .44, 1.36, 4), (6.52, .81, .36, 1.37, 3),
-                   (6.89, .46, .22, 1.37, 2.6), (7.0, .20, .09, 1.37, 2)])
+    # Lower the passenger floor between two fixed frames. The cockpit stays raised.
+    loft("cabin_belly", [(-1.14, 1.10, .145, 1.053, 4), (-.60, 1.18, .16, 1.03, 5),
+                         (2.12, 1.18, .16, 1.03, 5)])
+    loft("belly", [(2.03, 1.17, .49, 1.36, 5), (3.85, 1.18, .49, 1.36, 5),
+                   (5.36, 1.08, .46, 1.36, 4), (5.95, 1.00, .44, 1.36, 4),
+                   (6.52, .81, .36, 1.37, 3), (6.89, .46, .22, 1.37, 2.6),
+                   (7.0, .20, .09, 1.37, 2)])
     loft("roof", [(-1.14, 1.09, .18, 2.66, 4), (-.7, 1.18, .22, 2.68, 4),
                   (3.65, 1.18, .22, 2.68, 4), (4.72, 1.12, .17, 2.66, 4),
                   (5.09, 1.03, .088, 2.57, 4)])
-    box("floor", [2.26, .10, 6.65], [0, 1.77, 2.39], trim)
-    box("rear_bulkhead", [2.24, 1.01, .16], [0, 2.14, -.90])
-    # Sliding door silhouettes with inset windows and a common upper rail.
-    box("door_lower", [.095, .72, 2.84], [1.147, 1.53, .58], skin, True)
-    box("rail", [.088, .065, 3.82], [1.19, 2.61, .65], trim, True)
-    box("sill", [.10, .075, 2.89], [1.17, 1.86, .58], trim, True)
-    for z in [-.79, .58, 1.96]:
-        box("cabin_post", [.109, .83, .107], [1.146, 2.2, z], skin, True)
-    for z in [-.108, 1.27]:
-        box("cabin_window", [.022, .67, 1.30], [1.143, 2.19, z], glass, True)
+    box("floor", [2.26, .10, 3.70], [0, 1.77, 3.88], trim)
+    box("cabin_floor", [2.32, .09, 3.04], [0, 1.192, .58], trim)
+    box("rear_bulkhead", [2.27, 1.40, .16], [0, 1.90, -.90])
+    box("header", [.13, .15, 2.98], [1.124, 2.53, .58], skin, True)
     for z in [-.82, 1.98]:
-        box("door_gap", [.025, .74, .023], [1.20, 1.54, z], trim, True)
-    box("grip", [.042, .046, .205], [1.212, 1.71, 1.69], trim, True)
+        box("cabin_jamb", [.13, 1.37, .14], [1.126, 1.85, z], skin, True)
+        box("door_seal", [.032, 1.265, .125], [1.198, 1.853, z], trim, True)
+    box("rail", [.105, .064, 3.73], [1.209, 2.568, .19], trim, True)
+    box("threshold", [.185, .091, 3.02], [1.142, 1.178, .58], skin, True)
+    box("step", [.23, .052, 1.36], [1.26, 1.04, .52], trim, True)
+    for z in [.02, 1.02]:
+        box("bracket", [.165, .16, .055], [1.146, 1.086, z], trim, True)
+
+    # Each leaf rides outside the shell. Its centre is the local origin in X/Z.
+    for sign, side in [(1, "l"), (-1, "r")]:
+        leaf = []
+        spec["nodes"].append(dict(name="cabin_door_"+side, parent="hull",
+                                  pos=[sign*1.265, 0, .58], parts=leaf))
+
+        def panel(name, size, x, y, z, mat=skin):
+            leaf.append(dict(part=name, box=size, at=[sign*x, y, z], mat=mat))
+
+        panel("lower", [.084, .664, 2.79], 0, 1.538, 0)
+        panel("upper", [.084, .106, 2.79], 0, 2.472, 0)
+        for z in [-1.34, 0, 1.34]:
+            panel("frame", [.084, .55, .11], 0, 2.144, z)
+        for z in [-.67, .67]:
+            panel("pane", [.018, .553, 1.235], 0, 2.144, z, glass)
+        panel("runner", [.105, .06, 2.785], -.031, 2.509, 0, trim)
+        panel("rub_strip", [.017, .032, 2.73], .045, 1.837, 0, trim)
+        panel("grip", [.047, .057, .217], .06, 1.703, 1.12, trim)
+        panel("inner_grip", [.042, .18, .044], -.06, 1.637, 1.215, trim)
+        for z in [-1.352, 1.352]:
+            panel("edge", [.02, 1.27, .02], .036, 1.857, z, trim)
+
     box("side_skin", [.12, 1.46, 1.54], [1.11, 1.91, 2.78], skin, True)
     box("pilot_door", [.098, .76, 1.43], [1.116, 1.52, 4.24], skin, True)
     box("pilot_window", [.026, .74, 1.41], [1.105, 2.18, 4.24], glass, True)
@@ -85,7 +109,7 @@ def shape_transport(spec):
     bar("wiper", [.24, 1.808, 5.94], [.71, 2.238, 5.426], .015)
     bar("wiper_blade", [.57, 2.092, 5.60], [.89, 2.403, 5.228], .021)
     box("dash", [1.94, .19, .40], [0, 1.885, 5.34], trim)
-    for z in [4.19, .96]:
+    for z in [4.19]:
         parts.append(beveled_box_part((.53, .67, .125), bevel=.03, n=12, mat=trim,
                                       part="backrest", at=(.54, 2.09, z), mirror=True))
     box("headrest", [.36, .20, .13], [.54, 2.433, 4.19], trim, True)

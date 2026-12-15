@@ -1,5 +1,6 @@
 extends "res://godot/tests/vehicle_studio.gd"
 ## Use -- OUTPUT_DIRECTORY to capture each variant in identical poses.
+const CabinDoor := preload("res://godot/scripts/match/CabinDoor.gd")
 const SHOTS := {
 	"front": [Vector3(0, 1.94, 3.65), Vector3(-0.74, 0.32, 1), 5.0],
 	"side": [Vector3(0, 2.45, -1), Vector3(1, 0.14, 0), 13.4],
@@ -29,8 +30,18 @@ func run():
 		print(id, " surfaces=", count, " tris=", tris)
 		for player in model.find_children("*", "AnimationPlayer", true, false):
 			player.pause()
-		for key in SHOTS:
-			var shot = SHOTS[key]
+		var views := SHOTS.duplicate()
+		var doors: Array[CabinDoor] = []
+		if id == "us_uh60":
+			for side in ["l", "r"]:
+				doors.append(CabinDoor.new(model.find_child("cabin_door_" + side, true, false)))
+			for key in ["closed", "half", "open", "both"]:
+				views[key] = [Vector3(0, 1.76, 0.26), Vector3(1, 0.11, 0.23), 4.65]
+		for key in views:
+			if key in ["closed", "half", "open", "both"]:
+				doors[0].seek({"closed": 0.0, "half": 0.55, "open": 1.0, "both": 1.0}[key])
+				doors[1].seek(1.0 if key == "both" else 0.0)
+			var shot = views[key]
 			cam.position = shot[0] + shot[1].normalized() * 40
 			cam.look_at(shot[0])
 			cam.size = shot[2]

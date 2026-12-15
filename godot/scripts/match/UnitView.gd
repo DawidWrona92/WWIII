@@ -2,6 +2,7 @@ extends Node3D
 ## One simulated unit on the map (integration stage I3): its real model (squad scene or vehicle GLB), the screen-size
 ## icon and name above it, the selection ring. Match feeds it a pose per frame; the simulation decides where it is.
 
+const CabinDoor := preload("res://godot/scripts/match/CabinDoor.gd")
 const SQUADS := "res://godot/scenes/squads/"
 const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
 const SYMBOL_FADE_FROM_M := 90.0    # closer than this the symbol is gone (the models speak)
@@ -98,6 +99,11 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 					if player.has_animation(name_):
 						player.get_animation(name_).loop_mode = Animation.LOOP_LINEAR
 			if kind == "air":
+				if entry.id == "us_uh60":
+					# door_world_pos() directs boarding to local +X.
+					var leaf := model.find_child("cabin_door_l", true, false) as Node3D
+					if leaf:
+						cabin_door = CabinDoor.new(leaf)
 				rotor_main = model.find_child("rotor_main", true, false) as Node3D
 				rotor_tail = model.find_child("rotor_tail", true, false) as Node3D
 				turret_node = model.find_child("chin_turret", true, false) as Node3D
@@ -184,6 +190,7 @@ var selected := false
 var status_bar: Sprite3D
 var cargo_badge: Label3D
 var boarding_status := ""
+var cabin_door: CabinDoor
 var _status_bar_key := ""
 var _smooth_sim_s := 0.0
 var _last_sim_s := -1.0
@@ -1161,6 +1168,8 @@ func _update_status_bar(dt: float) -> void:
 func _process(delta: float) -> void:
 	var dt := delta * maxf(game_speed, 0.0)
 	_update_status_bar(dt)
+	if cabin_door:
+		cabin_door.advance(not boarding_status.is_empty(), dt)
 	if kind == "air":
 		var airborne: bool = unit.get("phase", "") == "flying"
 		if airborne or selected or heli_alert:

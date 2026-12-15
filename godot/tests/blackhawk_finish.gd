@@ -23,7 +23,7 @@ func _initialize() -> void:
 		var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		var valid := player != null and player.has_animation("fly_forward") and player.has_animation("landing")
 		if id == "us_uh60":
-			valid = valid and windows == 1 and wheel_meshes == 0 and surfaces <= 24 and triangles <= 9380
+			valid = valid and windows == 3 and wheel_meshes == 0 and surfaces <= 24 and triangles <= 9380
 		else:
 			valid = valid and windows == 0 and wheel_meshes == 4
 		print(id, " surfaces=", surfaces, " triangles=", triangles, " windows=", windows,
