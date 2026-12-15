@@ -147,9 +147,13 @@ def resolve_vehicle_spec(name_or_path: str | Path, params: dict | None = None) -
 
 def build_vehicle(name_or_path: str | Path, params: dict | None = None):
     spec = resolve_vehicle_spec(name_or_path, params)
-    if spec["id"] == "su_uaz":
-        from uaz_body import shape_uaz
+    if spec["id"] == "su_uaz" and not params:
+        # Fixed gallery dimensions. Preserve the parametric family for custom wheelbases.
+        from uaz_body import expose_rims, shape_uaz
         shape_uaz(spec)
+        vehicle = vehicles.build_vehicle(spec)
+        expose_rims(vehicle)
+        return vehicle
     vehicle = vehicles.build_vehicle(spec)
     if vehicle.id == "us_m35":
         _truck_finishes(vehicle)
