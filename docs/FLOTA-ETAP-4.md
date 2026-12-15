@@ -19,7 +19,7 @@
 | 05 | GAZ · skrzynia | Dopasować profil kabiny i odstęp od skrzyni | + Para drzwi kabiny i tylna burta | + Otwory boczne i czołowy, osadzić podzieloną szybę | ~ Krawędź, fałdy, tylny płat i mocowania | + Fotele, deska, kierownica, kierowca | ~ Wydzielić burty i nadkola, zróżnicować płótno | Lustra, szyby, łukowy dach skrzyni | 9 / 0 / 0 | 25 | 7296 | Otwarty |
 | 06 | GAZ · zabudowa C2 | Zweryfikować linię dachu i odległość zabudowy od kabiny | + Kabina i wejście zabudowy | + Wyciąć okna kabiny, pogłębić małe okno zabudowy | — | + Kierowca, deska i widoczna część zabudowy | ~ Podzielić długi bok na panele i dodać stopień | Sztywna zabudowa z oknem | 9 / 0 / 0 | 28 | 7312 | Otwarty |
 | 07 | GAZ · serwis | Porównać zaokrąglenie dachu i wysokość modułu z 06 | + Kabina i drzwi modułu | + Osadzić szyby w ramach, pogłębić wnękę boczną | — | + Fotele, kierowca, podłoga modułu | ~ Oddzielić element dachowy od poszycia, wymodelować próg | Bryła modułu i nadstawka | 9 / 0 / 0 | 27 | 7392 | Otwarty |
-| 08 | UAZ · podstawowy | Skorygować prostokątny dach, naroża i profil maski | + Przednie i tylne skrzydła, sprawdzić tył | + Otwory zamiast ciągłego pasa szyb, słupki | + Cel z WARNO · miękki dach, pasy, fałdy i małe okno z tyłu | + Siedzenia obu rzędów, kierowca i deska | ~ Nadkola i maska, dodać zapas, lusterka na ramionach, wycieraczki i chlapacze | Zaznaczone szyby i klamki | 9 / 0 / 0 | 23 | 3272 | Otwarty |
+| 08 | UAZ · podstawowy | Zweryfikować proporcje ramy i pokrycia z epoką | + Osobne skrzydła i otwory za nimi | + Ościeża i widok przez szyby | ~ Dopracować zwis, szwy i krawędzie | + Fotele, kierowca i deska | ~ Zróżnicować połysk, dodać osad i przetłoczenia | [Obrys, dach, zapas, widoczne piasty i opcjonalne СА](DETAL-FLOTY.md) | 9 / 0 / 0 | 24 | 5268 | Otwarty |
 | 09 | UAZ · C2 | Sprawdzić wysokość dachu z nadstawką i linię okien | + Wydzielić drzwi po obu stronach | + Rozdzielić boczne szyby i ramy przedniej | ? Zweryfikować dach pod nadstawką | + Kierowca i sylwetki siedzeń za nim | ~ Nadać grubość dachowi i osadzić nadstawkę | Bryła na dachu i podział szyb | 9 / 0 / 0 | 26 | 3520 | Otwarty |
 | 10 | UAZ · sanitarny | Sprawdzić łuk dachu i proporcje kabiny do tylnego przedziału | + Drzwi kabiny, boczne i tylne według wzorca | + Oddzielić okna kabiny i przedziału, dodać wnęki | — | + Kierowca, przegroda i widoczna podłoga | ~ Wymodelować nadkola i stopień, zachować czytelność oznaczeń | Oznaczenia, lustra i osobne okna | 9 / 0 / 0 | 24 | 5884 | Otwarty |
 | 11 | UAZ · wariant dachowy | Porównać kształt dachu i wsporników z 08–09 | + Drzwi i progi pod linią szyb | + Wyciąć boczne okna i osadzić przednią szybę | ? Ustalić pokrycie pod stelażem | + Deska, kierowca i tylne siedzenia | ~ Odseparować stelaż od dachu, zaokrąglić błotniki | Stelaż dachowy | 9 / 0 / 0 | 26 | 3696 | Otwarty |
@@ -47,7 +47,7 @@
 
 ## 4.9 · macierz jakości wizualnej
 
-[Pełne kryteria i sześć ujęć porównawczych](DETAL-FLOTY.md). **P** proponowany priorytet, **?** ocenić, **—** brak pokrycia tekstylnego lub kabiny w tej konfiguracji, **M** materiał lub kurz już wypróbowany na 14, do ponownej oceny. Po sprawdzeniu wpisz wynik i commit. Żadne P nie oznacza odbioru.
+[Pełne kryteria i sześć ujęć porównawczych](DETAL-FLOTY.md). **P** proponowany priorytet, **?** ocenić, **—** brak pokrycia tekstylnego lub kabiny w tej konfiguracji, **M** materiał lub kurz już wypróbowany na 14, do ponownej oceny. Po sprawdzeniu wpisz wynik i commit. T oznacza próbę do oceny, a ~ częściowe wykonanie. Dla 08 podano bieżącą geometrię bez opcjonalnego znaku. Żadne P nie oznacza odbioru.
 
 D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt · D06 tkaniny · D07 szkło · D08 faktura · D09 oznaczenia · D10 zużycie · D11 cień · D12 ruch i RTS.
 
@@ -60,7 +60,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 05 | P | ? | ? | ? | ? | P | ? | ? | ? | ? | ? | ? |
 | 06 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 07 | ? | P | ? | ? | P | — | ? | ? | ? | ? | ? | ? |
-| 08 | P | ? | ? | ? | ? | P | P | ? | ? | ? | ? | ? |
+| 08 | T | ~ | ~ | ~ | ~ | ~ | P | ? | ~ | ? | ? | ? |
 | 09 | P | ? | ? | ? | P | ? | ? | ? | ? | ? | ? | ? |
 | 10 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
 | 11 | P | ? | ? | ? | P | ? | ? | ? | ? | ? | ? | ? |

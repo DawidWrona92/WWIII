@@ -50,3 +50,40 @@ Punktem odniesienia jest sześć kadrów WARNO przekazanych przez Dawida. Poniż
 W 27 pełnych GLB sprawdzono pola `images`, `materials[].alphaMode` i `meshes[].primitives[].attributes.TEXCOORD_0`. Wszystkie mają zero obrazów, wyłącznie materiały OPAQUE i brak pierwszego zestawu UV. Modele 01 i 08 mają po 11 materiałów. Wynik dotyczy plików wejściowych. Godot może nadal nakładać własne tekstury, jak na 14.
 
 Najpierw poprawić obrys i reakcję istniejących materiałów na światło. Geometrię przeznaczyć na części ruchome, otwory i elementy zmieniające sylwetkę. Drobne ślady i relief sprawdzić na wspólnej masce lub atlasie. Przed wypiekiem wybrać rzut lokalny albo przygotować UV. Porównać liczbę powierzchni, wywołań rysowania, pamięć i czas klatki z bazą. Koszt GPU pozostaje otwarty.
+
+## 08 · pierwsza przebudowa i znak na drzwiach
+
+**Przed zmianą po lewej, po zmianie po prawej.** Kadry studyjne Godota 4.6.3 przedstawiają model z ukosa, przód, tył, profil i oddalenie kontrolne. Ostatnie ujęcie przybliża skalę RTS. Kontrola podczas jazdy na mapie pozostaje otwarta.
+
+![Porównanie UAZ-a przed przebudową i po niej](baselines/graphics/uaz-08-d01.webp)
+
+W `091d7e6` i `97ec86a` przepis `assets/tools/uaz_body.py` przekształca rozwiązaną recepturę Kuźni dla standardowego `su_uaz`. Zachowano warianty 09 i 11 oraz parametryczne wypieki z własnymi wymiarami. Łuki błotników, maska i płócienny dach korzystają z przekrojów `loft`. Dodano pochyloną ramę, mniejsze tylne okno, pasy, stopnie, lusterka, wycieraczki i zapas. Obręcze i piasty wysunięto poza boki opon. Linie drzwi i zawiasy są na razie detalem statycznym. Szyby pozostają kryjące.
+
+### Opcjonalny wariant СА
+
+![Z lewej bez oznaczenia, z prawej z oznaczeniem СА](baselines/graphics/uaz-08-sa.webp)
+
+W `8bc6754` dodano własny rysunek wektorowy wzorowany na fotografii Dawida. Cyrylickie СА oznacza Armię Radziecką. [Katalog](../assets/asset-catalog.json) i [projekt jednostek](audits/AW-06_Unit_Design.md) wiążą pojazd z SU106. Zdjęcie i kadr WARNO pozwalają odtworzyć motyw, lecz nie potwierdzają tego malowania w 106. Dywizji WDW w 1985 r. Znak dostępny jest na lewych drzwiach po dodaniu `--uaz-sa` za separatorem `--` na poligonie lub w meczu. Domyślnie wyłączony. Przy wydzielaniu drzwi przenieść mocowanie z węzła body na drzwi.
+
+| Wariant | Powierzchnie | Trójkąty |
+|---|---:|---:|
+| Baza b19959a | 23 | 3272 |
+| Nowa bryła | 24 | 5268 |
+| Z oznaczeniem | 25 | 5270 |
+
+GLB wzrósł z 288 144 do 539 956 bajtów. Dane wejściowe i wyjściowe dziewięciu animacji porównano bajtowo z bazą. Modele 09 i 11 zachowały swoje GLB, ich ujęcia z oznaczeniem włączonym i wyłączonym są identyczne. Audyt 50 zasobów, osadzenie 50 jednostek, testy materiałów 01, 02 i 14, 21 kontroli meczu i zgodność powtórki 213 klatek przeszły. Po dodaniu znaku powtórzono poligon i test meczu z flagą. Koszt GPU i przejścia do starszych LOD pozostają do sprawdzenia.
+
+### Odtwarzanie
+
+Wypiek jak w [instrukcji dla ciężarówki](GRAFIKA-WALDPASS.md), zamieniając `us_m35` na `su_uaz`. Gotowy GLB jest w repozytorium. Do porównania z bazą użyć tego samego skryptu i starego GLB z `b19959a` w oddzielnej kopii projektu.
+
+```bash
+godot --headless --path . --import
+for mode in standard sa; do
+  flag=""
+  if [ "$mode" = sa ]; then flag="--uaz-sa"; fi
+  godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
+    --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/uaz_views.gd \
+    -- "/tmp/uaz-$mode" $flag
+done
+```
