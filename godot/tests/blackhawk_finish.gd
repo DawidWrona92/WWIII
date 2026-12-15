@@ -10,6 +10,8 @@ func _initialize() -> void:
 		var triangles := 0
 		var wheel_meshes := 0
 		var windows := 0
+		var paint := false
+		var glazing := {}
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			if part.name.begins_with("wheel_"):
 				wheel_meshes += 1
@@ -17,17 +19,35 @@ func _initialize() -> void:
 			triangles += part.mesh.get_faces().size() / 3
 			for i in part.mesh.get_surface_count():
 				var material := part.mesh.surface_get_material(i) as StandardMaterial3D
+				if material and material.resource_name == "alpen_uh60_charcoal":
+					paint = material.roughness > 0.75
 				if material and material.resource_name == "alpen_uh60_window":
 					if material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 						windows += 1
+						# Ignore sliding panes, which are local to the door nodes.
+						for v: Vector3 in part.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+							if v.z < 3.55:
+								continue
+							var side := "L" if v.x > 0 else "R"
+							if v.y > 2.71:
+								glazing["roof" + side] = true
+							elif v.y < 1.65:
+								glazing["chin" + side] = true
+							elif absf(v.x) > 1.05:
+								glazing["side" + side] = true
+							elif absf(v.x) < 0.29:
+								glazing["centre"] = true
+							elif v.z > 5.2:
+								glazing["front" + side] = true
 		var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		var valid := player != null and player.has_animation("fly_forward") and player.has_animation("landing")
 		if id == "us_uh60":
+			valid = valid and paint and glazing.size() == 9
 			valid = valid and windows == 3 and wheel_meshes == 0 and surfaces <= 24 and triangles <= 9380
 		else:
-			valid = valid and windows == 0 and wheel_meshes == 4
+			valid = valid and not paint and windows == 0 and wheel_meshes == 4
 		print(id, " surfaces=", surfaces, " triangles=", triangles, " windows=", windows,
-				" extra wheels=", wheel_meshes, " ok=", valid)
+				" cockpit zones=", glazing.size(), " extra wheels=", wheel_meshes, " ok=", valid)
 		ok = ok and valid
 		model.free()
 	quit(0 if ok else 1)
