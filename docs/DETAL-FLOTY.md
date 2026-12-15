@@ -169,3 +169,13 @@ godot --headless --path . -s godot/tests/blackhawk_doors.gd
 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
   --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60 --motion
 ```
+
+## 25 · Black Hawk transportowy — profil dziobu, szyby i kolor
+
+![Po lewej poprzednia wersja, po prawej zmiany w Godocie. Te same kamery i światło.](baselines/graphics/uh60-25-nose.webp)
+
+Z czterech zdjęć Dawida przyjęliśmy jako wskazówki krótszy, zaokrąglony nos, wysokie szyby czołowe i ciemne, słabo nasycone poszycie. Odcień grafitowy RGB (94, 95, 95) to dobór wizualny do oświetlenia gry. Historyczny wzornik farby pozostaje niezweryfikowany.
+
+Generator Kuźni w `blackhawk_body.py` łączy nos z ramami okien. W kokpicie są trzy szyby przednie oraz po dwie boczne, dolne i dachowe. Każda ma własną uszczelkę. Zmniejszyliśmy połysk deski i podłogi widocznych przez szkło. Warianty 26 i 27 pozostały bez zmian.
+
+Model 25 ma 9208 trójkątów (+352), nadal 20 powierzchni i te same dane 17 animacji. Test `blackhawk_finish.gd` sprawdza dziewięć stref szkła i matowe poszycie. Test drzwi, audyt Kuźni 50/50, Poligon i autotest meczu przeszły. Polecenie studia z poprzedniej sekcji zapisuje też ujęcia `nose`, `profile` i `head`. Do oceny pozostają kolor na mapie i widoczność przyszłej załogi.
