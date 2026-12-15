@@ -86,6 +86,7 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		preload("res://godot/scripts/UazFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/Mi24Finish.gd").apply(model, entry.id)
+		preload("res://godot/scripts/Mi8Finish.gd").apply(model, entry.id)
 	if model != null:
 		model.name = "Model"
 		add_child(model)

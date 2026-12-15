@@ -29,6 +29,7 @@ func run():
 		return
 	var model := preload("res://assets/out/air/su_mi8.glb").instantiate()
 	scene.add_child(model)
+	preload("res://godot/scripts/Mi8Finish.gd").apply(model, "su_mi8")
 	for player in model.find_children("*", "AnimationPlayer", true, false):
 		player.pause()
 	for key in SHOTS:
