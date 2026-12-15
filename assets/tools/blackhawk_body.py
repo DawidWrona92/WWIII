@@ -37,23 +37,23 @@ def shape_transport(spec):
     tail = next(p["loft"] for p in parts if p["part"] == "fuselage")
     # Profile stations from the fin root to the cabin. Specify upper and lower
     # outlines independently so the belly stays low as the dorsal line descends.
-    # The short upsweep encloses the existing rear strut and meets the fixed fin.
+    # Extend the lower edge past the wheel, then cut back under the stabilator.
     stations = [
         # Z, half width, bottom, top, superellipse exponent
-        (-8.74, .050, 2.20, 2.38, 2.0),
-        (-8.40, .106, 1.53, 2.78, 2.2),
-        (-8.12, .150, 1.30, 3.09, 2.4),
-        (-7.82, .181, 1.20, 2.92, 2.5),
-        (-7.47, .208, 1.13, 2.70, 2.5),
-        (-6.89, .247, 1.04, 2.31, 2.6),
-        (-6.49, .293,  .99, 1.96, 2.7),
-        (-6.34, .326,  .97, 1.86, 2.7),
-        (-5.53, .397,  .95, 1.96, 2.8),
-        (-3.80, .552,  .93, 2.25, 3.0),
-        (-2.62, .745,  .91, 2.47, 3.2),
-        (-1.84, .976,  .90, 2.70, 3.5),
-        (-1.40, 1.09,  .90, 2.80, 3.8),
-        (-1.18, 1.13,  .90, 2.83, 4.0),
+        (-9.35, .038, 1.17, 1.24, 2.0),
+        (-8.78, .121, 1.09, 1.62, 2.4),
+        (-8.68, .143, 1.08, 1.70, 2.6),
+        (-8.54, .157, 1.06, 2.35, 2.6),
+        (-8.04, .195,  .99, 2.46, 2.7),
+        (-7.56, .215,  .93, 2.32, 2.7),
+        (-7.10, .252,  .83, 1.69, 2.8),
+        (-6.96, .269,  .82, 1.63, 2.8),
+        (-6.48, .310,  .81, 1.69, 2.8),
+        (-5.25, .410,  .83, 1.93, 2.9),
+        (-3.65, .590,  .85, 2.25, 3.2),
+        (-2.60, .776,  .86, 2.49, 3.4),
+        (-1.84, .976,  .88, 2.70, 3.5),
+        (-1.24, 1.13,  .90, 2.83, 4.0),
         (-.91,  1.16,  .92, 2.84, 4.0),
     ]
     tail.update(n=12, subdiv=0, sections=[
@@ -201,7 +201,8 @@ def shape_transport(spec):
     bar("brace", [1.04, 1.23, 3.38], [1.35, .43, 2.82], .048)
     bar("hub", [1.24, .36, 2.82], [1.527, .36, 2.82], .185, "paint2")
     bar("center_cap", [1.516, .36, 2.82], [1.554, .36, 2.82], .081, trim)
-    bar("tail_gear", [0, 2.24, -6.94], [0, .22, -7.55], .061, trim, False)
+    # Stop inside the lower boom along the same line from the wheel centre.
+    bar("tail_gear", [0, 1.23, -7.245], [0, .22, -7.55], .061, trim, False)
     bar("tail_brace", [0, 2.13, -7.91], [0, .93, -7.31], .041, trim, False)
     bar("tail_hub", [-.094, .22, -7.55], [.094, .22, -7.55], .116, "paint2", False)
 
