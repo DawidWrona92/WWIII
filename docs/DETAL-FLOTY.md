@@ -47,7 +47,7 @@ Punktem odniesienia jest sześć kadrów WARNO przekazanych przez Dawida. Poniż
 
 ## Jak utrzymać koszt
 
-W 27 pełnych GLB sprawdzono pola `images`, `materials[].alphaMode` i `meshes[].primitives[].attributes.TEXCOORD_0`. Wszystkie mają zero obrazów, wyłącznie materiały OPAQUE i brak pierwszego zestawu UV. Modele 01 i 08 mają po 11 materiałów. Wynik dotyczy plików wejściowych. Godot może nadal nakładać własne tekstury, jak na 14.
+W 27 pełnych GLB z bazy audytu sprawdzono pola `images`, `materials[].alphaMode` i `meshes[].primitives[].attributes.TEXCOORD_0`. Wszystkie mają zero obrazów, wyłącznie materiały OPAQUE i brak pierwszego zestawu UV. Modele 01 i 08 mają po 11 materiałów. Wynik dotyczy plików wejściowych. Godot może nadal nakładać własne tekstury, jak na 14.
 
 Najpierw poprawić obrys i reakcję istniejących materiałów na światło. Geometrię przeznaczyć na części ruchome, otwory i elementy zmieniające sylwetkę. Drobne ślady i relief sprawdzić na wspólnej masce lub atlasie. Przed wypiekiem wybrać rzut lokalny albo przygotować UV. Porównać liczbę powierzchni, wywołań rysowania, pamięć i czas klatki z bazą. Koszt GPU pozostaje otwarty.
 
@@ -57,13 +57,13 @@ Najpierw poprawić obrys i reakcję istniejących materiałów na światło. Geo
 
 ![Porównanie UAZ-a przed przebudową i po niej](baselines/graphics/uaz-08-d01.webp)
 
-W `091d7e6` i `97ec86a` przepis `assets/tools/uaz_body.py` przekształca rozwiązaną recepturę Kuźni dla standardowego `su_uaz`. Zachowano warianty 09 i 11 oraz parametryczne wypieki z własnymi wymiarami. Łuki błotników, maska i płócienny dach korzystają z przekrojów `loft`. Dodano pochyloną ramę, mniejsze tylne okno, pasy, stopnie, lusterka, wycieraczki i zapas. Obręcze i piasty wysunięto poza boki opon. Linie drzwi i zawiasy są na razie detalem statycznym. Szyby pozostają kryjące.
+W `091d7e6` i `97ec86a` przepis `assets/tools/uaz_body.py` przekształca rozwiązaną recepturę Kuźni dla standardowego `su_uaz`. Zachowano warianty 09 i 11 oraz parametryczne wypieki z własnymi wymiarami. Łuki błotników, maska i płócienny dach korzystają z przekrojów `loft`. Dodano pochyloną ramę, mniejsze tylne okno, pasy, stopnie, lusterka, wycieraczki i zapas. Obręcze i piasty wysunięto poza boki opon. W tej wersji linie drzwi i zawiasy były statyczne, a szyby kryjące.
 
 ### Opcjonalny wariant СА
 
 ![Z lewej bez oznaczenia, z prawej z oznaczeniem СА](baselines/graphics/uaz-08-sa.webp)
 
-W `8bc6754` dodano własny rysunek wektorowy wzorowany na fotografii Dawida. Cyrylickie СА oznacza Armię Radziecką. [Katalog](../assets/asset-catalog.json) i [projekt jednostek](audits/AW-06_Unit_Design.md) wiążą pojazd z SU106. Zdjęcie i kadr WARNO pozwalają odtworzyć motyw, lecz nie potwierdzają tego malowania w 106. Dywizji WDW w 1985 r. Znak dostępny jest na lewych drzwiach po dodaniu `--uaz-sa` za separatorem `--` na poligonie lub w meczu. Domyślnie wyłączony. Przy wydzielaniu drzwi przenieść mocowanie z węzła body na drzwi.
+W `8bc6754` dodano własny rysunek wektorowy wzorowany na fotografii Dawida. Cyrylickie СА oznacza Armię Radziecką. [Katalog](../assets/asset-catalog.json) i [projekt jednostek](audits/AW-06_Unit_Design.md) wiążą pojazd z SU106. Zdjęcie i kadr WARNO pozwalają odtworzyć motyw, lecz nie potwierdzają tego malowania w 106. Dywizji WDW w 1985 r. Znak dostępny jest na lewych drzwiach po dodaniu `--uaz-sa` za separatorem `--` na poligonie lub w meczu. Domyślnie wyłączony. W kolejnej wersji znak przeniesiono na lewe skrzydło.
 
 | Wariant | Powierzchnie | Trójkąty |
 |---|---:|---:|
@@ -87,3 +87,29 @@ for mode in standard sa; do
     -- "/tmp/uaz-$mode" $flag
 done
 ```
+
+## 08 · otwierane przednie drzwi, przeszklenie i wnętrze
+
+**Próba 4.3–4.5, D07.** W `d785c4b` i `1e697be` Kuźnia tworzy osobne węzły `door_front_l` i `door_front_r` z początkiem na linii zawiasów. Po otwarciu widać próg, podłogę, fotele dopasowane do punktów załogi, deskę, kierownicę i dźwignię zmiany biegów. Lusterka i opcjonalny znak СА są mocowane do drzwi. Znak domyślnie pozostaje wyłączony. Materiał `alpen_uaz_window` ma przezroczystość zapisaną w GLB. Tylne okienko w plandece ma otwór.
+
+![Drzwi zamknięte, lewe skrzydło 46 stopni, oba 62 stopnie](baselines/graphics/uaz-08-doors.webp)
+
+**Porównanie z wersją 4a8f1a4.** Po lewej poprzednia kabina, po prawej aktualna. Obie kolumny pokazują wariant z oznaczeniem w świetle studyjnym.
+
+![Przeszklenie przed i po, przód, profil i oddalenie](baselines/graphics/uaz-08-windows.webp)
+
+| Wersja bez znaku | Powierzchnie | Trójkąty |
+|---|---:|---:|
+| 4a8f1a4 | 24 | 5268 |
+| Przednie drzwi i wnętrze | 29 | 6320 |
+
+Znak dodaje jedną powierzchnię i dwa trójkąty. Dane dziewięciu klipów pozostały zgodne bajtowo. Dla 09 i 11 sześć ujęć na wariant dało identyczne obrazy z flagą i bez niej. Przeszły audyt 50 zasobów, osadzenie 50 jednostek, 21 kontroli meczu i powtórka 213 klatek. Pomiar GPU i zachowanie uproszczonych siatek w ruchu pozostają otwarte.
+
+Po imporcie uruchom oba testy. Każdy sprawdza po sześć linii przechodzących przez każde skrzydło przy 0°, 31° i 62°, położenie zawiasu i materiał szyby. Wariant z oznaczeniem kontroluje także obrót znaku. Kadry odtwarza poprzednia procedura. Widoki 6–8 pokazują otwarcie drzwi.
+
+```bash
+godot --headless --path . -s godot/tests/uaz_doors.gd
+godot --headless --path . -s godot/tests/uaz_doors.gd -- --uaz-sa
+```
+
+Otwarcie jest sterowane w podglądzie. Podczas meczu drzwi pozostają zamknięte. Osadzenie kierowcy, tylny rząd, osobne tylne drzwi i połączenie ruchu skrzydeł z wsiadaniem wymagają kolejnych sesji.
