@@ -35,7 +35,7 @@
 
 | Nr | Model z galerii | Wierność wyglądu · porównać | Drzwi i dostęp | Otwory i szyby | Plandeki | Wnętrze i obsada | Bryła, materiały i detale | Już jest / wykonano | Klipy pełny / L1 / L2 | Powierzchnie | Trójkąty | Odbiór |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 19 | Mi-24D · dwie kabiny | Porównać stopniowanie oszklenia i profil nosa | ? Ustalić podziały dostępu do kabin | ~ Oddzielić ramy obu osłon i pogłębić wnętrze | — | + Widoczne siedzenia i załoga obu kabin | ~ Zmniejszyć jaskrawość kół i sprawdzić cień w locie | [Dwie bryły oszklenia](baselines/graphics/mi24-19-start.webp) | 18 / 0 / 0 | 33 | 11556 | Otwarty |
+| 19 | Mi-24D · dwie kabiny | Kadłub 17,51 m, wysoka burta, nowy profil nosa i ogona | Podział boczny, drzwi nieruchome | Dwie osłony z górnymi szybami, po cztery małe okna | — | Fotele i dwie statyczne sylwetki | Wyloty, podwozie, kamuflaż, oznaczenia i osmalenie | [Porównanie](baselines/graphics/mi24-19-body.webp) | 18 / 0 / 0 | 29 | 12728 | Otwarty |
 | 20 | Mi-8T · transport | Sprawdzić długość i przekrój części pasażerskiej | + Wejście boczne i tył według wzorca | + Rząd okien bocznych, ramy i otwór kokpitu | — | + Piloci, fotele i głębia przedziału | ~ Sprawdzić połączenie kół z kadłubem i odcień opon | Zarys kokpitu | 17 / 0 / 0 | 28 | 9780 | Otwarty |
 | 21 | Mi-8T · sanitarny | Porównać obrys przedziału z 20 i rozmieszczenie oznaczeń | + Drzwi przedziału i dostęp z tyłu | + Okna boczne z podziałem przy oznaczeniu, wnęka kokpitu | — | + Piloci, podłoga i widoczny fragment przedziału | ~ Oddzielić szkło od poszycia, skorygować białe koła | Oznaczenia sanitarne | 17 / 0 / 0 | 31 | 10044 | Otwarty |
 | 22 | Śmigłowiec B · wąski | Sprawdzić obrys długiej kabiny i załamanie nosa | ? Ustalić otwierane części osłony | ~ Podzielić pas szkła ramami, dodać wnękę | — | + Widoczna załoga i oparcia | ? Sprawdzić w profilu pozornie oderwane kółko obok płóz | Zarys osłony i płozy | 18 / 0 / 0 | 32 | 8584 | Otwarty |
@@ -71,7 +71,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 16 | ? | ? | P | ? | P | — | ? | ? | ? | ? | ? | ? |
 | 17 | ? | ? | P | ? | ? | — | — | ? | ? | ? | P | ? |
 | 18 | ? | ? | P | ? | ? | — | — | P | ? | ? | ? | ? |
-| 19 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
+| 19 | T | ~ | T | ? | ~ | — | T | T | T | T | T | ~ |
 | 20 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 21 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
 | 22 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |

@@ -246,3 +246,23 @@ godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
 Wykończenie nakłada Godot w meczu, Poligonie i studiu. Sam GLB pozostaje bez zmian. Cztery współdzielone materiały korzystają z jednej maski RGB 2048 × 512 z mipmapami. Kanały przechowują odpowiednio zmiany powierzchni farby, kurz i szablony. Trzy odczyty tekstury w shaderze. Nadal 9292 trójkąty i 22 powierzchnie. Koszt GPU i ocenę kolorów w plenerze pozostawiono do sprawdzenia.
 
 Po przygotowaniu środowiska Kuźni uruchom `python assets/tools/bake_blackhawk_wear.py`, następnie `godot --headless --path . --import` i `godot --headless --path . -s godot/tests/blackhawk_finish.gd`. Studio `blackhawk_views.gd` zapisuje m.in. ujęcia `paint_l`, `paint_r` i `serial`. Testy materiałów, drzwi, ogona, Poligonu, meczu i powtórki (213 klatek) przeszły. Po 13 ujęć wariantów 26 i 27 pozostało identycznych piksel po pikselu.
+
+## 19 · Mi-24D, próba do oceny
+
+[Porównanie ze stanem 5ed6ad2](baselines/graphics/mi24-19-body.webp). Lewa kolumna pokazuje poprzedni model. Prawa pokazuje nowy model z identycznej kamery. Dwie osłony zachodzą na siebie. Przez górną szybę przedniej kabiny widać załogę. Przebudowa objęła też spód nosa, pionowe burty z czterema małymi oknami, wspólną osłonę z ciemnymi wylotami, belkę, statecznik i podwozie.
+
+| Wymiar w metrach | Kadłub | Średnica wirnika | Długość całkowita wg źródła |
+|---|---:|---:|---:|
+| [Mi-24D, dane za Altair](https://pl.wikipedia.org/wiki/Mi-24) | 17,51 | 17,30 | 21,35 |
+| [UH-60, dane porównawcze](https://en.wikipedia.org/wiki/Sikorsky_UH-60_Black_Hawk#Specifications) | 15,27 | 16,36 | 19,76 |
+
+W Godocie mierzymy długość nieruchomej siatki hull i dwukrotny promień do najdalszego wierzchołka głównego wirnika. Mi-24D daje 17,51 i 17,315 m. UH-60 daje 17,25 i 16,375 m. Obrys siatki uwzględnia wystające detale. Różnicę długości UH-60 trzeba zweryfikować osobno. Obrys z łopatami zależy od fazy obrotu.
+
+Kuźnia buduje geometrię przez assets/tools/mi24_body.py. Skrypt assets/tools/bake_mi24_wear.py generuje wspólną maskę RGB 2048 × 512. W Poligonie i meczu Mi24Finish nakłada na poszycie oliwkowo-piaskowe plamy, niebieski spód, osad za wylotami oraz ślady przy stopniu. Gwiazda, numer 03 i pas ОПАСНО to wariant graficzny na podstawie referencji. Sam GLB zawiera kolory bazowe.
+
+Po imporcie 12 728 trójkątów i 29 powierzchni wobec 11 556 i 33 wcześniej. Dane 18 klipów pozostały identyczne. Kontrola Kuźni 50/50, audyt Poligonu bez błędów. Test meczu i porównanie 213 klatek powtórki przeszły przed ostatnią korektą bryły. Do oceny w ruchu, bez pomiaru GPU. Załoga i drzwi są nieruchome.
+
+```sh
+godot --headless --path . -s godot/tests/mi24_finish.gd
+godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi24_views.gd -- /tmp/mi24
+```

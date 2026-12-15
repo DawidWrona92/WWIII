@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Propozycja na kolejną sesję — 19 · Mi-24D.** [Profil i kabiny przed pracami](baselines/graphics/mi24-19-start.webp). Pierwsza próba obejmie sylwetkę i dwie stopniowane kabiny. Później podwozie, ogon i wykończenie D08–D10. W planie są też Mi-8T transportowy (20) i sanitarny (21).
+- **19 · Mi-24D do oceny.** [Przed i po](baselines/graphics/mi24-19-body.webp). Sprawdzić sylwetkę, przeszklenie obu kabin, burty, spód nosa i malowanie w ruchu. Kolejne propozycje to Mi-8T transportowy (20) i sanitarny (21).
 - **25 · UH-60 transportowy.** Dawid zaakceptował [malowanie, znaki i zużycie](baselines/graphics/uh60-25-paint.webp). Otwarte pozostają piloci i kokpit, szkło w locie, wysiadanie, ocena koloru na mapie i obrysu w RTS. Warianty 26 i 27 wymagają osobnego przeniesienia poprawek.
 - **08 zamknięty w uzgodnionym zakresie.** Po akceptacji wyglądu Dawid wybrał zabrudzenia jako ostatni krok. [Kadry przed i po](baselines/graphics/uaz-08-wear.webp). Kierowca, drugi rząd i tylne drzwi odłożone.
 - **Poprzednia sesja do `b19959a`.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). Przebudowa **01 BMD-1** i **02 BMD-1K** do poziomu WARNO + wykończenie materiałowe wzorowane na M35 (6 dedykowanych materiałów Kuźni, wypieczona maska `bmd_grime.png` z błotem/sadzą/2-tonowym polowym przebarwieniem, mikro-bump stali, obicia krawędzi, białe szablony WDW `900`/`901` na burtach i tyle; [PRZED/PO](baselines/graphics/flota-01-warno.webp), [Waldpass: słońce, cień domu, tył, RTS](baselines/graphics/flota-01-waldpass.webp), `bmd_wheels.gd` + `truck_finish.gd` + `Match --selftest` + `bridge_replay_test.gd` PASS, czeka na ocenę Dawida; brak pomiaru GPU).
