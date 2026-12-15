@@ -1,6 +1,6 @@
 """Visual shell for the transport variant, in the original Kuźnia model space."""
 from dataclasses import replace
-from math import dist
+from math import cos, dist, radians, sin
 
 
 SKIN = "alpen_uh60_charcoal"
@@ -32,7 +32,8 @@ def shape_transport(spec):
     for axle in spec["axles"]:
         axle["wheel"] = {"style": "none"}
     parts = hull["parts"]
-    remove = {"cockpit_glass", "cabin_window", "gear_strut", "tail_strut", "nacelle", "exhaust"}
+    remove = {"cockpit_glass", "cabin_window", "gear_strut", "tail_strut", "nacelle", "exhaust",
+              "tail_fin", "stabilator"}
     parts[:] = [p for p in parts if p["part"] not in remove]
     tail = next(p["loft"] for p in parts if p["part"] == "fuselage")
     # Profile stations from the fin root to the cabin. Specify upper and lower
@@ -41,14 +42,14 @@ def shape_transport(spec):
     stations = [
         # Z, half width, bottom, top, superellipse exponent
         (-9.35, .038, 1.17, 1.24, 2.0),
-        (-8.78, .121, 1.09, 1.62, 2.4),
-        (-8.68, .143, 1.08, 1.70, 2.6),
-        (-8.54, .157, 1.06, 2.35, 2.6),
-        (-8.04, .195,  .99, 2.46, 2.7),
-        (-7.56, .215,  .93, 2.32, 2.7),
-        (-7.10, .252,  .83, 1.69, 2.8),
-        (-6.96, .269,  .82, 1.63, 2.8),
-        (-6.48, .310,  .81, 1.69, 2.8),
+        (-8.88, .121, 1.11, 1.63, 2.4),
+        (-8.72, .154, 1.09, 1.78, 2.6),
+        (-8.36, .180, 1.05, 1.83, 2.7),
+        (-7.92, .205, 1.00, 1.70, 2.7),
+        (-7.72, .219,  .98, 1.61, 2.7),
+        (-7.55, .239,  .97, 1.59, 2.8),
+        (-6.89, .269,  .93, 1.66, 2.8),
+        (-6.48, .310,  .90, 1.71, 2.8),
         (-5.25, .410,  .83, 1.93, 2.9),
         (-3.65, .590,  .85, 2.25, 3.2),
         (-2.60, .776,  .86, 2.49, 3.4),
@@ -201,10 +202,88 @@ def shape_transport(spec):
     bar("brace", [1.04, 1.23, 3.38], [1.35, .43, 2.82], .048)
     bar("hub", [1.24, .36, 2.82], [1.527, .36, 2.82], .185, "paint2")
     bar("center_cap", [1.516, .36, 2.82], [1.554, .36, 2.82], .081, trim)
-    # Stop inside the lower boom along the same line from the wheel centre.
-    bar("tail_gear", [0, 1.23, -7.245], [0, .22, -7.55], .061, trim, False)
-    bar("tail_brace", [0, 2.13, -7.91], [0, .93, -7.31], .041, trim, False)
-    bar("tail_hub", [-.094, .22, -7.55], [.094, .22, -7.55], .116, "paint2", False)
+    # Trailing arm and fork. The tyre remains tangent to the ground plane.
+    box("tail_mount", [.22, .116, .34], [0, .9, -6.54], skin)
+    bar("tail_gear", [0, .905, -6.46], [0, .42, -7.27], .069, skin, False)
+    bar("tail_brace", [0, .98, -6.98], [0, .574, -7.02], .041, trim, False)
+    bar("tail_joint", [-.115, .425, -7.26], [.115, .425, -7.26], .074, trim, False)
+    bar("fork", [.098, .429, -7.26], [.098, .22, -7.55], .042, skin)
+    bar("tail_hub", [-.101, .22, -7.55], [.101, .22, -7.55], .115, "paint2", False)
+    bar("tail_cap", [.09, .22, -7.55], [.136, .22, -7.55], .063, trim)
+    _shape_tail(spec, parts, bar, box, loft)
+
+
+def _shape_tail(spec, parts, bar, box, loft):
+    # Vertical sections in the fin frame. Local +Z points up, +Y points aft.
+    sections = [
+        (1.36, .154, 8.16, .60), (1.68, .156, 8.29, .59),
+        (2.03, .142, 8.61, .57), (2.77, .121, 9.24, .52),
+        (3.61, .107, 9.94, .46), (3.80, .095, 10.04, .39),
+    ]
+    parts.append(dict(part="tail_fin", mat=SKIN, rot=[-90, 0, 0],
+                      loft=dict(n=10, sections=[dict(z=h, a=w, y=centre, b=depth, p=2.7)
+                                                for h, w, centre, depth in sections])))
+    parts.append(dict(part="fin_tab", mat=SKIN,
+                      prism=dict(width=.14, profile=[[-8.75, 1.91], [-9.58, 1.99],
+                                                     [-9.92, 2.54], [-9.14, 2.53]])))
+    for i in range(3):
+        box("fin_rib", [.165, .023, .43], [0, 2.07+i*.15, -9.34-i*.11])
+    # Broad, drooped horizontal surface with a visible centre hinge.
+    parts.append(dict(part="stabilator", mat=SKIN, at=[0, 1.82, -8.67], rot=[-27, 0, 0],
+                      wing=dict(naca="0012", chord=1.16, span=2.2, taper=.78,
+                                sweep_deg=3, n=8, segments=2, sym=True)))
+    bar("hinge", [-.24, 1.82, -8.67], [.24, 1.82, -8.67], .099, TRIM, False)
+    # Rounded asymmetric fairing on the side opposite the moving hub.
+    loft("tail_cover", [
+        (-10.48, .063, .056, 3.80, 2), (-10.23, .155, .155, 3.79, 2.5),
+        (-9.99, .265, .264, 3.77, 2.5), (-9.77, .316, .324, 3.73, 2.3),
+        (-9.55, .276, .277, 3.70, 2), (-9.39, .142, .154, 3.67, 2),
+        (-9.35, .054, .068, 3.66, 2),
+    ], n=12)
+    parts[-1]["at"][0] = .088
+    bar("cover_vent", [.36, 3.73, -9.77], [.408, 3.73, -9.77], .153, "tyre", False)
+    for i in [-1, 0, 1]:
+        box("vent_strip", [.012, .012, .243], [.41, 3.73+i*.062, -9.77], SKIN)
+    bar("beacon_base", [0, 3.97, -9.82], [0, 4.12, -9.82], .078, SKIN, False)
+    bar("beacon", [0, 4.11, -9.82], [0, 4.193, -9.82], .048, [207, 42, 38], False)
+    bar("aerial", [.11, 3.85, -10.14], [.62, 4.75, -10.16], .009, TRIM, False)
+
+    # Align the fixed support with the rotor's inclined local X axis.
+    rotor = next(node for node in spec["nodes"] if node["name"] == "rotor_tail")
+    tilt = radians(rotor["rot"][2])
+    rotor["pos"] = [-.67, 4.01, -9.81]
+
+    def axis(t):
+        x, y, z = rotor["pos"]
+        return [x+t*cos(tilt), y+t*sin(tilt), z]
+
+    bar("tail_support", axis(.145), axis(.69), .103, TRIM, False)
+    bar("tail_boss", axis(.31), axis(.65), .18, SKIN, False)
+    bar("tail_collar", axis(.24), axis(.34), .142, TRIM, False)
+    moving = rotor["parts"]
+    moving.clear()
+    moving.append(dict(part="tr_hub", mat=TRIM, axis="x", seg=10,
+                       lathe=[(.074, -.215), (.10, -.18), (.10, -.12), (.177, -.092),
+                              (.177, .08), (.12, .114), (.119, .181)]))
+    for angle in range(16, 360, 90):
+        # The stepped blade roots and retention plates move with the hub.
+        a = radians(angle)
+        moving.append(dict(part="tr_blade", mat=TRIM, rot=[angle, 0, 0],
+                           prism=dict(width=.032, profile=[[-.074, .2], [-.082, .53],
+                               [-.136, .63], [-.12, 1.65], [-.085, 1.68], [.099, 1.68],
+                               [.105, .58], [.074, .47], [.074, .2]])))
+        moving.append(dict(part="tr_root", mat=TRIM, rot=[angle, 0, 0],
+                           at=[0, .23*cos(a), .23*sin(a)], box=[.121, .272, .177]))
+        moving.append(dict(part="tr_pin", mat=SKIN, at=[-.077, .292*cos(a), .292*sin(a)],
+                           cyl=dict(axis="x", r=.043, len=.066, seg=6)))
+
+    # Reallocate subdivisions on the long, nearly flat main blades.
+    main = next(node for node in spec["nodes"] if node["name"] == "rotor_main")
+    for item in main["parts"]:
+        if item["part"] == "rotor_blade":
+            item["wing"].update(n=8, segments=2)
+        elif item["part"] == "rotor_tip":
+            item["wing"]["n"] = 6
 
 
 def fit_cockpit(vehicle):

@@ -40,6 +40,11 @@ func run():
 		for player in model.find_children("*", "AnimationPlayer", true, false):
 			player.pause()
 		var views := SHOTS.duplicate()
+		if id == "us_uh60":
+			views["rear"] = [Vector3(0, 2.67, -8), Vector3(0, 0, -1), 6.35]
+			views["cover"] = [Vector3(0, 3.64, -9.34), Vector3(1, .24, -.44), 2.52]
+			views["hub"] = [Vector3(0, 3.69, -9.34), Vector3(-1, .23, .42), 2.65]
+			views["wheel"] = [Vector3(0, .61, -7.21), Vector3(-1, .13, -.39), 1.80]
 		var doors: Array[CabinDoor] = []
 		if id == "us_uh60":
 			for side in ["l", "r"]:
