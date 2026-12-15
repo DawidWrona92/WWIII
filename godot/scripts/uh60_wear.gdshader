@@ -3,6 +3,7 @@ render_mode cull_disabled;
 
 uniform sampler2D wear : filter_linear_mipmap, repeat_disable;
 uniform vec3 pivot;
+uniform bool rubber;
 const vec3 DUST = vec3(.32, .254, .175);
 const vec3 INK = vec3(.018, .020, .019);
 const vec3 LABEL = vec3(.52, .45, .26);
@@ -21,25 +22,31 @@ vec2 atlas(float z, float y) {
 
 void fragment() {
 	float side = smoothstep(.34, .82, abs(local_normal.x));
-	// Slant the projection on horizontal surfaces to avoid streaks across the roof.
-	vec2 uv = atlas(rest.z, rest.y + (1.0-side)*rest.x*.28);
-	vec3 mask = texture(wear, uv).rgb;
-	float ink = mask.b;
-	if (rest.x < 0.0 && rest.z < -2.0) {
-		// Mirror only the lettering within its own field, leaving panel seams aligned.
-		float center = rest.z < -7.0 ? -8.91 : -4.42;
-		ink = texture(wear, atlas(2.0*center-rest.z, rest.y)).b;
-	}
-	float patina = mask.r - .5;
+	// Sample a second projection on curved surfaces. Mixing the samples keeps
+	// the seams straight and avoids distorting streaks around the nose.
+	vec3 mask = texture(wear, atlas(rest.z, rest.y)).rgb;
+	vec2 angled = texture(wear, atlas(rest.z + .45*rest.x, rest.y + .28*rest.x)).rg;
+	float patina = mix(angled.r, mask.r, side) - .5;
+	// Mirror only the lettering within its field, leaving panel seams aligned.
+	float center = rest.z < -7.0 ? -8.91 : -4.42;
+	float letter_z = rest.x < 0.0 && rest.z < -2.0 ? 2.0*center-rest.z : rest.z;
+	float ink = texture(wear, atlas(letter_z, rest.y)).b;
 	float fade = smoothstep(1.9, 3.35, rest.y);
 	vec3 base = COLOR.rgb * vec3(1.13, 1.15, 1.01);
 	vec3 paint = base * (1.0 + patina*1.48 + fade*.085);
-	float chips = smoothstep(.65, .92, mask.r);
+	float chips = smoothstep(.65, .92, patina + .5);
 	paint = mix(paint, vec3(.43), .42*chips);
 	float outer = smoothstep(.38, .92, abs(rest.x));
-	float lettering = ink * side * smoothstep(.02, .10, abs(rest.x)) * (rest.z > 0.0 ? outer : 1.0);
+	float lettering = (FRONT_FACING ? ink : 0.0) * side * smoothstep(.02, .10, abs(rest.x)) * (rest.z > 0.0 ? outer : 1.0);
 	paint = mix(paint, rest.z > 0.0 ? LABEL : INK, lettering);
-	ALBEDO = mix(paint, DUST, mask.g * .55);
+	float dirt = mix(angled.g, mask.g, side);
+	if (rubber) {
+		// The dark intake recesses also use tyre rubber. Keep them clean.
+		paint = COLOR.rgb;
+		dirt *= .43 * (1.0 - smoothstep(.46, .84, rest.y));
+		chips = 0.0;
+	}
+	ALBEDO = mix(paint, DUST, dirt * .55);
 	ROUGHNESS = clamp(.81 - patina*.26 + mask.g*.26, .56, .97);
-	METALLIC = .095 + .22*chips;
+	METALLIC = rubber ? 0.0 : .095 + .22*chips;
 }
