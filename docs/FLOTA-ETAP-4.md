@@ -41,7 +41,7 @@
 | 22 | Śmigłowiec B · wąski | Sprawdzić obrys długiej kabiny i załamanie nosa | ? Ustalić otwierane części osłony | ~ Podzielić pas szkła ramami, dodać wnękę | — | + Widoczna załoga i oparcia | ? Sprawdzić w profilu pozornie oderwane kółko obok płóz | Zarys osłony i płozy | 18 / 0 / 0 | 32 | 8584 | Otwarty |
 | 23 | CH-47C · transport | Zweryfikować proporcje długiego boku i zakończenie kadłuba | + Wejście boczne i osobna tylna rampa | + Okna przedziału, podziały szyb z przodu, otwór rampy | — | + Piloci i podłoga widoczna przez tył | ~ Podzielić gładkie boki i sprawdzić zacienienie wnętrza | Dwuwirnikowa sylwetka | 17 / 0 / 0 | 26 | 9624 | Otwarty |
 | 24 | Śmigłowiec C · zaokrąglony | Sprawdzić obrys osłony na tle kadłuba z przodu i z boku | ? Zweryfikować drzwi i przebieg ich krawędzi | ~ Wyodrębnić przejrzystą osłonę i okna po bokach | — | + Fotele i załoga pod osłoną | ? Sprawdzić ciemne koła przy płozach i punkt pod ogonem | Zaokrąglona osłona | 17 / 0 / 0 | 23 | 6628 | Otwarty |
-| 25 | UH-60 · transport | Sprawdzić profil przodu z epoką | + Wydzielić ruchome skrzydła | ~ Otwory drzwiowe, kontrola szkła w locie | — | + Siedziska, piloci i zabudowa wnętrza | ~ Połysk i zużycie | [65e7edf · podwozie, rama, szyby, podłoga i oparcia](baselines/graphics/uh60-25-cabin.webp) | 17 / 0 / 0 | 13 | 7636 | Otwarty |
+| 25 | UH-60 · transport | Sprawdzić profil przodu z epoką | ~ Sprawdzić wysiadanie i drzwi kokpitu | ~ Kontrola szkła w locie | — | ~ Piloci i kokpit | ~ Połysk i zużycie | [Podwozie i kabina](baselines/graphics/uh60-25-cabin.webp) · [45b60d8 i f3f540f · drzwi, otwory, stopień i siedzenia](baselines/graphics/uh60-25-doors.webp) | 17 / 0 / 0 | 20 | 8856 | Otwarty |
 | 26 | UH-60 · C2 | Porównać wariant dachu z 25 w skali RTS | + Drzwi kokpitu i wejście przedziału | + Otwory za szybami bocznymi, podział oszklenia nosa | — | + Piloci i widoczna zabudowa za nimi | ~ Usunąć podwójne koła, sprawdzić detale dachowe | Wariant dachu i szyb | 17 / 0 / 0 | 26 | 9868 | Otwarty |
 | 27 | UH-60 · sanitarny | Sprawdzić proporcje boku i czytelność oznaczeń z góry | + Drzwi kokpitu i przedziału z zachowaniem oznaczenia | + Wyciąć wejście i ramki okienne obok oznaczeń | — | + Piloci, próg i wnętrze przedziału | ~ Usunąć podwójne koła, sprawdzić odbicia i kontrast oznaczeń | Oznaczenia na bokach i dachu | 17 / 0 / 0 | 27 | 9644 | Otwarty |
 
@@ -77,7 +77,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 22 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 23 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 24 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
-| 25 | T | ~ | T | ? | ~ | — | T | ? | ? | ? | ? | ? |
+| 25 | T | T | T | ? | ~ | — | T | ? | ? | ? | ? | ~ |
 | 26 | ? | ? | ? | ? | ? | — | P | ? | ? | ? | ? | P |
 | 27 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
 

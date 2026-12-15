@@ -145,3 +145,27 @@ godot --headless --path . -s godot/tests/blackhawk_finish.gd
 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
   --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60
 ```
+
+## 25 · Black Hawk transportowy — drzwi i przedział pasażerski
+
+![Od lewej u góry kolejno zamknięte, w połowie ruchu, otwarte po stronie wejścia i otwarte obustronnie](baselines/graphics/uh60-25-doors.webp)
+
+W meczu podczas wsiadania otwiera się skrzydło po stronie wejścia. Najpierw odsuwa się od ramy, potem przesuwa ku tyłowi. Pełny ruch trwa 0,85 s czasu gry. Pauza zatrzymuje ruch. Koniec lub anulowanie wsiadania odwraca go z bieżącego położenia. Oba skrzydła otwieramy razem w studiu do kontroli prześwitu. Wysiadanie pozostaje bez animacji drzwi.
+
+W Kuźni obniżyliśmy podłogę, wycięliśmy dwa wejścia i dodaliśmy stopnie. Dwa rzędy po trzy siedzenia zostawiają przejście środkiem. Liczba siedzeń jest umowna. Pojemność i czas załadunku w symulacji pozostały bez zmian. Kolejna sesja obejmie pilotów i kokpit.
+
+| Model 25 | Powierzchnie | Trójkąty |
+|---|---:|---:|
+| Przed przebudową | 24 | 9380 |
+| Po zmianie kabiny i podwozia | 13 | 7636 |
+| Po dodaniu drzwi i siedzeń | 20 | 8856 |
+
+Zachowano dane 17 klipów. Skrypt CabinDoor steruje ruchem osobno. Pliki modeli 26 i 27 pozostały bez zmian. Kadry powstały na llvmpipe. Koszt GPU wymaga pomiaru na sprzęcie docelowym.
+
+**Kontrola zmian 45b60d8 i f3f540f.** Test widoku jednostki sprawdza zamknięcie i prześwit obu wejść na dwóch wysokościach, pauzę, anulowanie, pozycję drugiego skrzydła i powrót. Kuźnia 50/50, Poligon bez błędów audytu, autotest meczu zaliczony, powtórka zgodna przez 213 klatek. Poniższe polecenie studia zapisuje też 60 klatek do filmu 24 kl./s.
+
+```bash
+godot --headless --path . -s godot/tests/blackhawk_doors.gd
+godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
+  --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60 --motion
+```
