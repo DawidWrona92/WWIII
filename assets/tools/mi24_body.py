@@ -69,13 +69,18 @@ def shape_mi24(spec):
                   (4.01,.85,2.34,3.13), (4.18,.72,2.41,3.02)])
     # Window belt between the roof and the lower cabin.
     box("end_wall", [2.07,.96,.32], [0,2.1,3.71])
-    for z in [-.57, .21, .99, 1.77, 2.55, 3.33]:
-        box("post", [.11,.717,.178], [1.053,2.121,z], SKIN, True)
-    for z in [-.18,.60,1.38,2.16,2.94]:
-        box("window", [.022,.641,.63], [1.025,2.131,z], GLASS, True)
-        for h in [1.835,2.42]:
-            box("beading", [.036,.036,.644], [1.064,h,z], TRIM, True)
-    box("door_post", [.13,.728,.26], [1.029,2.12,3.506], SKIN, True)
+    # Four small recessed panes per side, with a solid belt above and below.
+    box("sill", [.128,.266,4.27], [1.046,1.788,1.485], SKIN, True)
+    box("lintel", [.128,.253,4.27], [1.046,2.447,1.485], SKIN, True)
+    edge = -.65
+    for z in [.49,1.31,2.21,3.01]:
+        left = z-.20
+        box("post", [.128,.4,left-edge], [1.046,2.121,(left+edge)/2], SKIN, True)
+        edge = z+.2
+        box("window", [.022,.42,.42], [1.044,2.121,z], GLASS, True)
+        for h in [1.935,2.307]:
+            box("beading", [.036,.032,.406], [1.087,h,z], TRIM, True)
+    box("door_post", [.128,.4,3.62-edge], [1.046,2.121,(edge+3.62)/2], SKIN, True)
     for z in [1.77,3.36]:
         box("door_edge", [.024,1.72,.026], [1.112,1.77,z], TRIM, True)
     box("grip", [.076,.048,.215], [1.13,1.63,3.135], TRIM, True)
@@ -100,25 +105,26 @@ def shape_mi24(spec):
         bar("strap", [.14,h+.49,z+.407], [.098,h+.17,z+.53], .029, DARK, True)
     bar("windshield_wiper", [.32,1.658,7.30], [-.269,1.729,7.277], .015)
     bar("rear_wiper", [.269,2.69,5.765], [-.239,2.749,5.732], .014)
-    loft("spine", [(-3.16,.33,2.94,3.17), (-1.71,.66,2.99,3.56),
-                   (-.65,.78,3.06,3.75), (1.51,.85,3.1,3.95),
-                   (2.91,.73,3.08,3.86), (3.95,.49,3.03,3.42)], n=12)
-    loft("nacelles", [(-.56,.31,3.02,3.56), (.4,.448,2.98,3.76),
-                      (2.44,.505,2.94,3.99), (3.62,.49,3.02,3.96),
-                      (4.02,.422,3.12,3.86)], x=.553, n=12, power=2.4)
-    for x in [-.553,.553]:
-        parts.append(dict(part="intake", at=[x,3.49,4.0], axis="z", seg=16, mat=SKIN,
-                          lathe=[(.392,-.075),(.402,.052),(.356,.126),(.304,.105),(.30,.023)]))
-        parts.append(dict(part="intake_core", at=[x,3.49,4.035], axis="z", seg=16,
-                          lathe=[(.264,0),(.261,.095),(.233,.175),(.162,.239),(.079,.275)], mat=SKIN))
-    for i in range(3):
-        bar("cooling_louvre", [1.034,3.28+i*.079,2.67], [1.047,3.28+i*.079,3.15], .022, TRIM, True)
-    bar("inlet", [.553,3.49,4.02], [.553,3.49,4.057], .316, DARK, True, 16)
-    bar("outlet_rim", [.73,3.38,2.27], [1.136,3.38,2.11], .301, TRIM, True, 16)
-    bar("outlet", [1.12,3.38,2.115], [1.154,3.38,2.10], .247, DARK, True, 16)
-    bar("cabin_rail", [1.106,2.54,1.68], [1.106,2.54,3.38], .02, TRIM, True)
-    for z in [1.98, 3.17]:
-        box("step_mount", [.2,.165,.062], [1.013,.765,z], TRIM, True)
+    # Broad, single domed cowling falling away behind the mast.
+    loft("spine", [(-3.16,.33,2.94,3.17), (-2.03,.72,2.75,3.33),
+                   (-1.49,.92,2.65,3.60), (-.80,1.01,2.63,3.92),
+                   (.27,1.07,2.62,4.095), (1.54,1.103,2.64,4.12),
+                   (2.12,1.108,2.66,4.08),(2.62,1.08,2.68,3.96),
+                   (2.93,1.038,2.76,3.83),(3.96,.707,2.91,3.39)], power=2.85)
+    loft("nacelles", [(1.74,.547,2.87,4.01), (2.58,.557,2.893,4.0),
+                      (3.19,.535,2.94,3.96), (3.89,.486,3.01,3.954),
+                      (4.11,.448,3.07,3.904)], x=.507, n=16, power=2.27)
+    for x in [-.507,.507]:
+        parts.append(dict(part="intake", at=[x,3.49,4.09], axis="z", seg=16, mat=SKIN,
+                          lathe=[(.44,-.12),(.462,.042),(.438,.119),(.396,.153),(.382,.073)]))
+        parts.append(dict(part="intake_core", at=[x,3.49,4.14], axis="z", seg=16,
+                          lathe=[(.356,0),(.368,.11),(.343,.20),(.244,.306),(.103,.355)],
+                          mat=[142,157,145]))
+    for i in range(4):
+        bar("cooling_louvre", [.985,3.26+i*.062,-.68], [1.013,3.26+i*.062,-.29], .019, TRIM, True)
+    bar("inlet", [.507,3.49,4.08], [.507,3.49,4.186], .4, DARK, True, 16)
+    bar("outlet_rim", [.902,3.48,2.34], [1.23,3.48,2.13], .378, TRIM, True, 16)
+    bar("outlet", [1.212,3.48,2.14], [1.245,3.48,2.12], .318, DARK, True, 16)
     bar("mast_base", [0,3.86,1.55], [0,4.065,1.55], .37, SKIN, seg=12)
     bar("mast_ring", [0,4.03,1.55], [0,4.12,1.55], .278, TRIM, seg=12)
     bar("mast_link", [.31,3.89,1.41], [.245,4.49,1.41], .026, TRIM, True)
@@ -155,6 +161,7 @@ def shape_mi24(spec):
         box("vent", [.405,.028,.226], [0,3.54+.074*i,-9.4-.047*i], TRIM)
     rotor = nodes["rotor_tail"]
     rotor["pos"][0] = .53
+    rotor["pos"][2] += .87
     bar("tail_light", [-.203,4.82,-10.10], [-.244,4.82,-10.10], .08, TRIM)
     bar("fin_seam", [.141,4.46,-10.06], [.149,4.75,-10.24], .013, TRIM, True)
     moving = rotor["parts"]
@@ -220,3 +227,8 @@ def fit_canopies(vehicle):
                 faces.append(tri if start == 0 else tri[::-1])
                 mats.append(0)
         hull.mesh = merge(hull.mesh, Mesh(vertices,faces,mats,[0]*len(faces),[SKIN,GLASS],[name]))
+
+    # Fit the 17.51 m fixed silhouette without scaling the wheels or the rotors.
+    # Only the straight boom section takes up the excess length.
+    z = hull.mesh.vertices[:, 2]
+    z += .87 * np.clip((-z-2.53)/(8.38-2.53), 0, 1)
