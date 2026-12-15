@@ -1,6 +1,6 @@
 extends SceneTree
 ## Inspect the imported geometry at both front door openings, without a display.
-const Mark := preload("res://godot/scripts/UazMark.gd")
+const Finish := preload("res://godot/scripts/UazFinish.gd")
 var failures := 0
 
 
@@ -32,8 +32,8 @@ func _blocked(model: Node3D, sign_x: int, y: float, z: float) -> bool:
 func _run() -> void:
 	var model := (load("res://assets/out/vehicles/su_uaz.glb") as PackedScene).instantiate() as Node3D
 	root.add_child(model)
-	Mark.apply(model, "su_uaz")
-	Mark.apply(model, "su_uaz")
+	Finish.apply(model, "su_uaz")
+	Finish.apply(model, "su_uaz")
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	_check(player != null and player.has_animation("drive"), "Missing drive animation")
 	var marked := OS.get_cmdline_user_args().has("--uaz-sa")
@@ -45,10 +45,15 @@ func _run() -> void:
 			_check(false, "Missing door " + side)
 			continue
 		var pane := false
+		var wear := false
 		for i in door.mesh.get_surface_count():
+			var paint := door.get_active_material(i) as ShaderMaterial
+			if paint and paint.shader == Finish.SHADER:
+				wear = paint.get_shader_parameter("wear") == Finish.WEAR and paint.get_shader_parameter("pivot") == door.position
 			var base := door.get_active_material(i) as StandardMaterial3D
 			if base and base.resource_name == "alpen_uaz_window":
 				pane = base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+		_check(wear, "Missing local wear mask " + side)
 		_check(pane, "Missing transparent pane " + side)
 		var sign_x := 1 if side == "l" else -1
 		var pivot := door.global_position

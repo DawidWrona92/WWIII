@@ -44,7 +44,7 @@ func run():
 	for id in ["su_uaz", "su_uaz_c2", "su_uaz_recon"]:
 		var obj = load("res://assets/out/vehicles/" + id + ".glb").instantiate()
 		scene.add_child(obj)
-		preload("res://godot/scripts/UazMark.gd").apply(obj, id)
+		preload("res://godot/scripts/UazFinish.gd").apply(obj, id)
 		var marked := obj.find_child("DoorMark", true, false) != null
 		if marked != (id == "su_uaz" and args.has("--uaz-sa")):
 			printerr("Unexpected marking state for ", id)
