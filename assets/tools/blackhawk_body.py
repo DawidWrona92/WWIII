@@ -34,10 +34,13 @@ def shape_transport(spec):
         parts.append(dict(part=name, loft=dict(sections=sections, n=20), mat=skin))
 
     def bar(name, start, end, r, mat=trim, pair=True):
-        parts.append(dict(part=name, mat=mat, mirror=pair,
-                          at=[(a+b)/2 for a, b in zip(start, end)],
-                          aim=[b-a for a, b in zip(start, end)],
-                          cyl=dict(axis="z", r=r, len=dist(start, end), seg=8)))
+        # Kuźnia mirrors Euler angles but keeps "aim" unchanged. Reflect both endpoints.
+        for sign in ([1, -1] if pair else [1]):
+            scale = (sign, 1, 1)
+            parts.append(dict(part=name, mat=mat,
+                              at=[s*(a+b)/2 for s, a, b in zip(scale, start, end)],
+                              aim=[s*(b-a) for s, a, b in zip(scale, start, end)],
+                              cyl=dict(axis="z", r=r, len=dist(start, end), seg=8)))
 
     # Split the belly and roof so that there is open space behind the glass.
     loft("belly", [(-1.14, 1.10, .45, 1.38, 4), (-.60, 1.18, .49, 1.36, 5),
@@ -76,14 +79,28 @@ def shape_transport(spec):
     for x, r in [(0, .042), (1.035, .064)]:
         bar("frame", [x, 1.715, 5.98], [x, 2.56, 4.95], r, skin, x != 0)
     bar("seal", [-1.04, 1.76, 5.94], [1.04, 1.76, 5.94], .052, trim, False)
+    loft("cowling", [(4.88, 1.115, .18, 1.62, 5), (5.70, 1.09, .18, 1.61, 6),
+                     (5.98, 1.07, .17, 1.59, 5), (6.28, .96, .13, 1.57, 4),
+                     (6.59, .73, .084, 1.54, 3)])
+    bar("wiper", [.24, 1.808, 5.94], [.71, 2.238, 5.426], .015)
+    bar("wiper_blade", [.57, 2.092, 5.60], [.89, 2.403, 5.228], .021)
     box("dash", [1.94, .19, .40], [0, 1.885, 5.34], trim)
     for z in [4.19, .96]:
         parts.append(beveled_box_part((.53, .67, .125), bevel=.03, n=12, mat=trim,
                                       part="backrest", at=(.54, 2.09, z), mirror=True))
+    box("headrest", [.36, .20, .13], [.54, 2.433, 4.19], trim, True)
+    box("pilot_step", [.21, .061, 1.12], [1.20, 1.063, 4.04], trim, True)
+    for z in [3.65, 4.43]:
+        box("step_mount", [.22, .06, .05], [1.09, 1.064, z], trim, True)
+    parts.append(beveled_box_part((.48, .34, 1.11), bevel=.10, n=12, mat=skin,
+                                  part="fairing", at=(1.09, 1.30, 2.86), mirror=True))
+    for z in [2.41, 3.28]:
+        box("panel_seam", [.013, .72, .024], [1.17, 1.938, z], trim, True)
     # Connect the visible wheels at both ends, including the tailwheel below the boom.
     bar("gear", [.99, 1.50, 2.32], [1.38, .36, 2.82], .081)
     bar("brace", [1.04, 1.23, 3.38], [1.35, .43, 2.82], .048)
     bar("hub", [1.24, .36, 2.82], [1.527, .36, 2.82], .185, "paint2")
+    bar("center_cap", [1.516, .36, 2.82], [1.554, .36, 2.82], .081, trim)
     bar("tail_gear", [0, 2.24, -6.94], [0, .22, -7.55], .061, trim, False)
     bar("tail_brace", [0, 2.13, -7.91], [0, .93, -7.31], .041, trim, False)
     bar("tail_hub", [-.094, .22, -7.55], [.094, .22, -7.55], .116, "paint2", False)
