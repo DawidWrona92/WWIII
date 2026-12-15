@@ -1,9 +1,9 @@
 """Soft-top exterior for gallery 08. Work on the resolved Kuźnia recipe only."""
-from math import atan, degrees, hypot
+from math import atan, cos, degrees, hypot, pi, radians, sin, tan
 
 
 def shape_uaz(spec):
-    from alpen_geometry import rounded_tube_lathe
+    from alpen_geometry import beveled_box_part, rounded_tube_lathe
     from dataclasses import replace
     from mpx.materials import get_material, register_material, surface_of
 
@@ -90,6 +90,41 @@ def shape_uaz(spec):
     for y in [.70, 1.06]:
         box("hinge", [.032, .062, .067], [x, y, -.4], "paint2", True)
         box("hinge", [.032, .062, .05], [x, y, hinge+.018], "paint2", True)
+
+    # Recessed stops cover the clearances without filling the entryway.
+    for z in [jamb+.015, hinge-.014]:
+        box("door_stop", [.048, .542, .052], [x-.089, .889, z], dark, True)
+    box("sill_seal", [.038, .034, hinge-jamb], [x-.092, .634, (jamb+hinge)/2], dark, True)
+
+    # Locate the seat cushions relative to the existing crew sockets.
+    seats = {s["name"]: s["pos"] for s in spec["sockets"] if s["kind"] == "seat"}
+    fabric = [105, 93, 69]
+    for name in ("driver", "passenger"):
+        sx, sy, sz = seats[name]
+        box("seat_base", [.31, .19, .33], [sx, sy-.26, sz+.065], dark)
+        parts.append(beveled_box_part((.48, .12, .46), bevel=.035, n=12, mat=fabric,
+                                      part="cushion", at=(sx, sy-.115, sz+.075)))
+        parts.append(beveled_box_part((.47, .55, .094), bevel=.03, n=12, mat=fabric,
+                                      part="backrest", at=(sx, sy+.168, sz-.15), rot=(-7, 0, 0)))
+    box("dashboard", [1.50, .214, .18], [0, belt-.104, hinge-.07], "paint2")
+    box("glovebox", [.46, .14, .02], [-.42, 1.069, hinge-.167], dark)
+    box("tunnel", [.24, .16, .89], [0, .66, .101], "paint2")
+    box("gearstick", [.022, .235, .022], [0, .83, .092], dark, pitch=-14)
+    box("knob", [.05, .048, .05], [0, .946, .064], dark)
+    # A thin open steering rim, tilted back towards the driver's seat.
+    sx = seats["driver"][0]
+    tilt = radians(28)
+    radius, segments = .184, 16
+    for i in range(segments):
+        theta = 2*pi*i/segments
+        y = radius*cos(theta)
+        parts.append(dict(part="steering_rim", mat=dark,
+                          box=[2*radius*tan(pi/segments)+.004, .022, .023],
+                          at=[sx-radius*sin(theta), 1.178+y*cos(tilt), .199+y*sin(tilt)],
+                          rot=[28, 0, degrees(theta)]))
+    box("spokes", [.36, .024, .023], [sx, 1.178, .199], dark, pitch=28)
+    box("column", [.048, .048, .29], [sx, 1.118, .318], dark, pitch=28)
+    round_part("gauge", .065, .018, [sx, 1.087, hinge-.167], dark, False)
 
     # The origin sits on the outer edge, so neither the panel nor its window
     # swings into the front wing. Both leaves use the same local Z coordinates.
