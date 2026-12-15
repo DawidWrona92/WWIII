@@ -4,6 +4,17 @@
 
 Punktem odniesienia jest sześć kadrów WARNO przekazanych przez Dawida. Poniżej są wyłącznie rendery WWIII z Godota 4.6.3, pierwotna baza z `654ccb7`, kolejne wersje opisano przy wynikach. Kierunki widoku są zbliżone. Różne projekcje, tła i oświetlenie wykluczają porównanie jasności piksel po pikselu. Kadry pokazują oczekiwany poziom wykończenia. Historyczny wygląd wariantów wymaga źródeł z epoki.
 
+## Wykończenie każdego pojazdu
+
+Dla każdego nowego lub poprawianego modelu i jego wariantów uwzględnij D08–D10 przed odbiorem. Zachowaj zdjęcia porównawcze w tym samym świetle i zapisz wynik w tabeli floty.
+
+- **D08 · Kolor, malowanie i materiały.** Sprawdź epokę, frakcję i wariant. Dobierz jednolite malowanie albo kamuflaż do referencji. Rozdziel połysk farby, gumy, szkła, metalu i tkanin. Oceń model w słońcu, cieniu i z kamery RTS.
+- **D09 · Oznaczenia.** Sprawdź numery, napisy, symbole i ich właściwe umiejscowienie. Odróżnij elementy potwierdzone od fikcyjnych. Przy braku podstaw do znaku konkretnej jednostki pomiń go. Sprawdź kierunek liter po obu stronach, ruch drzwi i stabilność przy oddalaniu.
+- **D10 · Śmigłowce.** Prowadź osad od wylotów ku tyłowi. Pył wzbijany przy lądowaniu osiada na spodzie i podwoziu. Skup otarcia przy stopniach, prowadnicach i uchwytach. Pozostaw szyby i czytelne oznaczenia.
+- **D10 · Pojazdy naziemne.** Dopasuj rozbryzgi za kołami lub gąsienicami do wysokości nadkoli, błotników i burt. Dodaj kurz na progach i tyle, mokre błoto w zagłębieniach oraz przetarcia na stopniach i uchwytach. Intensywność dobierz do nawierzchni i pogody.
+
+Przy każdym modelu oceń koszt tekstur, materiałów i geometrii. Używaj wspólnych zasobów tam, gdzie zachowują charakter wariantu.
+
 ## 01 · BMD-1
 
 ![WWIII, model 01 z dwóch stron i od góry](baselines/graphics/flota-01.webp)
