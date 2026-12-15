@@ -21,6 +21,14 @@ def shape_mi8(spec):
         register_material(name, _make_ramp_from_rgb(rgb), fn=source.fn, alpha=alpha,
                           surface=replace(surface_of(source), base_color=rgb,
                                           metallic=.07, roughness=rough))
+    # Apply the transport loadout after variant resolution. The raw Kuźnia
+    # recipe is also the parent of the separate medical asset.
+    transport_nodes = {"hull", "rotor_main", "rotor_tail", "damage_smoke_puff"}
+    spec["nodes"] = [node for node in spec["nodes"] if node["name"] in transport_nodes]
+    spec["fx"].pop("weapon_ballistics", None)
+    for clip in ("turret_track", "fire_cannon", "fire_rocket"):
+        spec["clips"].pop(clip, None)
+
     nodes = {n["name"]: n for n in spec["nodes"]}
     parts = nodes["hull"]["parts"]
     parts.clear()

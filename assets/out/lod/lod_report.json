@@ -104,16 +104,16 @@
     }
   },
   "su_mi8": {
-    "lod0_triangles": 9256,
+    "lod0_triangles": 10572,
     "lod1": {
-      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi8_lod1.glb",
-      "triangles": 8558,
-      "bytes": 1088796
+      "path": "assets/out/lod/su_mi8_lod1.glb",
+      "triangles": 9772,
+      "bytes": 1272896
     },
     "lod2": {
-      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/su_mi8_lod2.glb",
-      "triangles": 6550,
-      "bytes": 835768
+      "path": "assets/out/lod/su_mi8_lod2.glb",
+      "triangles": 7930,
+      "bytes": 1040772
     }
   },
   "su_mi8_med": {

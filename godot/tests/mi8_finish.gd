@@ -3,6 +3,19 @@ extends SceneTree
 const Finish := preload("res://godot/scripts/Mi8Finish.gd")
 
 
+func _transport_only(model: Node) -> bool:
+	for part in ["chin_turret", "chin_gun", "gun_barrels", "rocket_l", "rocket_r", "muzzle_flash"]:
+		if model.find_child(part, true, false):
+			return false
+	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not player or not player.has_animation("takeoff") or not player.has_animation("landing"):
+		return false
+	for clip in player.get_animation_list():
+		if clip.begins_with("fire_") or clip == "turret_track":
+			return false
+	return true
+
+
 func _initialize():
 	var model := preload("res://assets/out/air/su_mi8.glb").instantiate()
 	var hull := model.find_child("hull", true, false) as MeshInstance3D
@@ -37,5 +50,10 @@ func _initialize():
 			", surfaces ",surfaces,", triangles ",triangles)
 	var ok := isolated and painted == 1 and windows.size() == 12 and lower_glass and upper_glass
 	ok = ok and absf(bounds.position.y) < .01 and surfaces <= 28 and triangles <= 12000
+	ok = ok and _transport_only(model)
+	for lod in [1, 2]:
+		var variant: Node = load("res://assets/out/lod/su_mi8_lod%d.glb" % lod).instantiate()
+		ok = ok and _transport_only(variant)
+		variant.free()
 	model.free()
 	quit(0 if ok else 1)
