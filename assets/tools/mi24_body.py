@@ -58,26 +58,24 @@ def shape_mi24(spec):
                   (-1.68,1.04,.83,3.22), (-1.26,1.1,.71,3.23),
                   (-.65,1.12,.69,3.23)], power=2.45)
     loft("belly", [(-1.16,1.06,.72,1.82), (-.68,1.12,.69,1.86),
-                   (3.64,1.12,.69,1.86), (4.11,1.02,.71,1.88),
-                   (4.55,.96,.72,1.87), (5.36,.855,.76,1.85),
-                   (6.14,.79,.8,1.71), (6.96,.68,.87,1.51),
-                   (7.37,.52,.97,1.44), (7.59,.31,1.11,1.38),
-                   (7.64,.15,1.20,1.32)], power=3)
+                   (3.47,1.12,.69,1.86), (3.70,1.075,.69,2.50),
+                   (4.11,1.01,.71,2.49), (4.85,.915,.73,2.31),
+                   (5.48,.838,.76,2.09), (5.78,.803,.78,1.96),
+                   (6.14,.79,.8,1.78), (6.96,.68,.87,1.56),
+                   (7.23,.595,.93,1.49), (7.44,.496,1.00,1.445),
+                   (7.59,.31,1.11,1.38), (7.64,.15,1.20,1.32)], power=3.25)
     loft("roof", [(-1.11,1.01,2.41,3.18), (-.56,1.11,2.41,3.23),
-                  (3.41,1.11,2.41,3.26), (3.99,.98,2.39,3.21),
-                  (4.23,.83,2.41,3.02)])
-    loft("upper_sill", [(3.54,1.09,1.66,2.58), (4.15,1,1.68,2.52),
-                       (4.89,.91,1.73,2.32), (5.57,.79,1.75,2.08),
-                       (5.83,.74,1.73,1.96), (6.17,.65,1.63,1.75)])
+                  (3.41,1.11,2.41,3.26), (3.77,1.025,2.28,3.21),
+                  (4.01,.85,2.34,3.13), (4.18,.72,2.41,3.02)])
     # Window belt between the roof and the lower cabin.
-    box("end_wall", [2.14,.96,.32], [0,2.1,3.71])
+    box("end_wall", [2.07,.96,.32], [0,2.1,3.71])
     for z in [-.57, .21, .99, 1.77, 2.55, 3.33]:
-        box("post", [.14,.97,.178], [1.035,2.08,z], SKIN, True)
+        box("post", [.11,.717,.178], [1.053,2.121,z], SKIN, True)
     for z in [-.18,.60,1.38,2.16,2.94]:
         box("window", [.022,.641,.63], [1.025,2.131,z], GLASS, True)
         for h in [1.835,2.42]:
             box("beading", [.036,.036,.644], [1.064,h,z], TRIM, True)
-    box("door_post", [.165,.96,.26], [1.018,2.096,3.506], SKIN, True)
+    box("door_post", [.13,.728,.26], [1.029,2.12,3.506], SKIN, True)
     for z in [1.77,3.36]:
         box("door_edge", [.024,1.72,.026], [1.112,1.77,z], TRIM, True)
     box("grip", [.076,.048,.215], [1.13,1.63,3.135], TRIM, True)
@@ -97,15 +95,21 @@ def shape_mi24(spec):
     for x in [-.553,.553]:
         parts.append(dict(part="intake", at=[x,3.49,4.0], axis="z", seg=16, mat=SKIN,
                           lathe=[(.392,-.075),(.402,.052),(.356,.126),(.304,.105),(.30,.023)]))
-        parts.append(dict(part="intake_core", at=[x,3.49,4.035], axis="z", seg=12,
-                          lathe=[(.235,0),(.235,.105),(.178,.208),(.068,.27)], mat=SKIN))
+        parts.append(dict(part="intake_core", at=[x,3.49,4.035], axis="z", seg=16,
+                          lathe=[(.264,0),(.261,.095),(.233,.175),(.162,.239),(.079,.275)], mat=SKIN))
+    for i in range(3):
+        bar("cooling_louvre", [1.034,3.28+i*.079,2.67], [1.047,3.28+i*.079,3.15], .022, TRIM, True)
     bar("inlet", [.553,3.49,4.02], [.553,3.49,4.057], .316, DARK, True, 16)
     bar("outlet_rim", [.73,3.38,2.27], [1.136,3.38,2.11], .301, TRIM, True, 16)
     bar("outlet", [1.12,3.38,2.115], [1.154,3.38,2.10], .247, DARK, True, 16)
+    bar("cabin_rail", [1.106,2.54,1.68], [1.106,2.54,3.38], .02, TRIM, True)
+    for z in [1.98, 3.17]:
+        box("step_mount", [.2,.165,.062], [1.013,.765,z], TRIM, True)
     bar("mast_base", [0,3.86,1.55], [0,4.065,1.55], .37, SKIN, seg=12)
     bar("mast_ring", [0,4.03,1.55], [0,4.12,1.55], .278, TRIM, seg=12)
     bar("mast_link", [.31,3.89,1.41], [.245,4.49,1.41], .026, TRIM, True)
     # Three ground contact points. The built-in axle meshes were duplicates.
+    bar("nose_brace", [0,.9,5.63], [0,.47,5.166], .042)
     bar("nose_leg", [0,1.06,5.08], [0,.49,5.17], .079)
     bar("nose_fork", [.162,.55,5.136], [.162,.28,5.2], .038, SKIN, True)
     bar("fork_pin", [-.19,.54,5.14], [.19,.54,5.14], .046)
@@ -115,6 +119,7 @@ def shape_mi24(spec):
     bar("main_hub", [1.32,.38,.65], [1.696,.38,.65], .197, SKIN, True, 12)
     bar("hub_cap", [1.689,.38,.65], [1.722,.38,.65], .103, TRIM, True)
 
+    bar("nose_cap", [.175,.28,5.2], [.198,.28,5.2], .072, TRIM, True)
     # Raised fin with a rounded crown, and a continuous connection to the rotor.
     fin = [(2.34,8.94,.76,.237), (2.86,8.94,.72,.24), (3.4,9.34,.66,.197),
            (4.39,10.03,.53,.158), (4.84,10.27,.418,.14), (4.98,10.32,.29,.12)]
@@ -126,8 +131,8 @@ def shape_mi24(spec):
     loft("tail_cover", [(-10.74,.073,4.71,4.9),(-10.41,.2,4.59,5.033),
                         (-10.09,.222,4.58,5.047),(-9.85,.158,4.66,4.98),
                         (-9.8,.081,4.75,4.9)], n=12, power=2.2)
-    bar("tail_mount", [0,4.82,-10.1], [-.454,4.82,-10.1], .126, TRIM, seg=12)
-    bar("tail_boss", [0,4.82,-10.1], [-.318,4.82,-10.1], .204, SKIN, seg=12)
+    bar("tail_mount", [0,4.82,-10.1], [.454,4.82,-10.1], .126, TRIM, seg=12)
+    bar("tail_boss", [0,4.82,-10.1], [.318,4.82,-10.1], .204, SKIN, seg=12)
     bar("skid", [.128,2.41,-8.60], [0,1.29,-9.64], .037, SKIN, True)
     bar("skid_rear", [0,2.54,-9.49], [0,1.29,-9.64], .042, SKIN)
     bar("skid_foot", [0,1.34,-9.56], [0,1.27,-9.84], .041)
@@ -135,12 +140,14 @@ def shape_mi24(spec):
     for i in range(4):
         box("vent", [.405,.028,.226], [0,3.54+.074*i,-9.4-.047*i], TRIM)
     rotor = nodes["rotor_tail"]
-    rotor["pos"][0] = -.53
+    rotor["pos"][0] = .53
+    bar("tail_light", [-.203,4.82,-10.10], [-.244,4.82,-10.10], .08, TRIM)
+    bar("fin_seam", [.141,4.46,-10.06], [.149,4.75,-10.24], .013, TRIM, True)
     moving = rotor["parts"]
     moving.clear()
     moving.append(dict(part="tr_hub",mat=TRIM, axis="x",seg=12,
-                       lathe=[(.08,-.206),(.151,-.128),(.152,.054),(.091,.127)]))
-    for angle in range(0,360,120):
+                       lathe=[(.091,-.127),(.152,-.054),(.151,.128),(.08,.206)]))
+    for angle in range(15,360,120):
         a = radians(angle)
         for label, h, span, chord, thickness, mat in [
             ("root",.196,.257,.142,.094,TRIM), ("blade",1.046,1.478,.246,.035,SKIN),
@@ -166,10 +173,10 @@ def fit_canopies(vehicle):
         ("front_canopy", [(5.44,.656,1.853,2.61),(5.58,.671,1.806,2.73),
                           (5.69,.67,1.787,2.8),(6.13,.669,1.6,2.82),
                           (6.59,.602,1.488,2.69),(6.68,.584,1.465,2.627),
-                          (7.14,.471,1.36,1.68),(7.20,.421,1.33,1.408)]),
+                          (7.12,.485,1.36,1.73),(7.20,.421,1.33,1.408)]),
     ]:
         section = [(1,0),(1,.102),(.994,.38),(.91,.67),(.75,.833),
-                   (.704,.865),(.365,.972),(0,1)]
+                   (.684,.865),(.365,.975),(0,1)]
         arch = [(-x,y) for x,y in section[:-1]] + section[::-1]
         vertices = [(x*w, low+(high-low)*y, z) for z,w,low,high in rings for x,y in arch]
         faces, mats = [], []
@@ -181,4 +188,10 @@ def fit_canopies(vehicle):
                 border = min(j,stride-2-j)
                 frame = i in (0,1,4,6) or border in (0,4)
                 mats.extend([int(not frame)]*2)
+        # Glazed arches end on solid pressure frames instead of leaving open ends.
+        for start in [0, (len(rings)-1)*stride]:
+            for k in range(1, stride-1):
+                tri = (start,start+k,start+k+1)
+                faces.append(tri if start == 0 else tri[::-1])
+                mats.append(0)
         hull.mesh = merge(hull.mesh, Mesh(vertices,faces,mats,[0]*len(faces),[SKIN,GLASS],[name]))
