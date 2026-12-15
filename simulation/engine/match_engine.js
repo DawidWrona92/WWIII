@@ -756,8 +756,12 @@ class MatchEngine {
     if (o.type === 'focus_fire') {
       const u = v.units.find(x => x.id === o.unitId && x.side === side && x.status === 'active');
       if (!u) return this.#recordOrder(side, { ok: false, reason: 'NOT_ACTIVE' });
+      const targetId = typeof o.targetId === 'string' && o.targetId.length > 0 ? o.targetId : null;
+      if (targetId && !getCombatProfile(u.type).weapons.length) {
+        return this.#recordOrder(side, { ok: false, reason: 'UNSUPPORTED' });
+      }
       const ph = this.phys.get(u.id);
-      ph.focusTarget = typeof o.targetId === 'string' && o.targetId.length > 0 ? o.targetId : null;
+      ph.focusTarget = targetId;
       ph.focusPursuing = false;
       ph.focusGoal = null;
       if (ph.focusTarget && ph.fireMode === 'hold') ph.fireMode = 'free';

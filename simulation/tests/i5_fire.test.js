@@ -16,6 +16,23 @@ function test(name, fn) {
   console.log('PASS ' + name);
 }
 
+test('Mi-8T and UH-60 transports reject focus fire without acquiring a target', () => {
+  const engine = new MatchEngine({ map: MAPS.waldpass, mode: 'conquer', seed: 3 });
+  const units = engine.ledger.view().units;
+  const hip = units.find(u => u.type === 'su_mi8');
+  const hawk = units.find(u => u.type === 'us_uh60');
+  assert.ok(engine.submitOrders(hip.side, [{ type: 'call', unitId: hip.id }])[0].ok);
+  for (let i = 0; i < 80 && !engine.observe(hip.side).ownUnits.some(u => u.id === hip.id); i++) {
+    engine.tick(null, null);
+  }
+  for (const [unit, target] of [[hip, hawk], [hawk, hip]]) {
+    assert.deepEqual(getCombatProfile(unit.type).weapons, []);
+    const order = { type: 'focus_fire', unitId: unit.id, targetId: target.id };
+    assert.deepEqual(engine.submitOrders(unit.side, [order])[0], { ok: false, reason: 'UNSUPPORTED' });
+    assert.equal(engine.phys.get(unit.id).focusTarget, null);
+  }
+});
+
 const rifle = getCombatProfile('us_rifle').weapons.find(w => w.action === 'engage');
 const dragon = getCombatProfile('us_dragon').weapons.find(w => w.action === 'special');
 const base = { power: 26, infantryShooter: true, men: 6, cover: 30, weapon: rifle, distM: 100 };

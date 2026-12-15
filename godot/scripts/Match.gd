@@ -1193,6 +1193,10 @@ func _own_selected() -> Array:
 	return selected.filter(func(id): return units.has(id) and units[id].data.side == session.side)
 
 
+func _can_attack(id: String) -> bool:
+	return units.has(id) and not units[id].data.get("profile", {}).get("weapons", []).is_empty()
+
+
 ## PPM (click or drag): helicopters fly to any map point and hover (spooling up first if landed);
 ## ground units go to the site nearest `ground` and take cover slots around that point.
 func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest := false, force_reverse := false, force_hunt := false) -> void:
@@ -1393,9 +1397,11 @@ func _ability_slots() -> Array:
 	# Row 1: what the unit is set to — fire discipline, stance, movement; row 2: fire on the move, smoke; row 3: orders.
 	var any_ground := not ground.is_empty()
 	var soldiers: Array = ids.filter(func(id): return units[id].data.kind in ["infantry", "team"])
-	for setting: String in ["fire", "stance", "move"]:
-		var enabled_setting := true if setting == "fire" else (not soldiers.is_empty() if setting == "stance" else any_ground)
-		squares.append(_setting_square(setting, first, enabled_setting))
+	var armed := ids.filter(_can_attack)
+	var lead: Dictionary = units[armed[0]].data if not armed.is_empty() else first
+	squares.append(_setting_square("fire", lead, not armed.is_empty()))
+	squares.append(_setting_square("stance", first, not soldiers.is_empty()))
+	squares.append(_setting_square("move", first, any_ground))
 	squares.append(_setting_square("fire_move", first, any_ground))
 	var smokers := _smokers()
 	var smoke_caption := "Dym"
@@ -1489,7 +1495,7 @@ func _cycle_setting(setting: String) -> void:
 	var spec: Dictionary = SETTINGS[setting]
 	var ids: Array = _own_selected().filter(func(id):
 		if setting == "fire":
-			return true
+			return _can_attack(id)
 		if setting == "stance":
 			return units[id].data.kind in ["infantry", "team"]
 		return units[id].data.kind != "air"
@@ -1749,7 +1755,7 @@ func _key(event: InputEventKey) -> void:
 				tool = "reverse"
 				hud.say("Jazda wstecz dla pojazdów (LPM wskaż punkt · Esc anuluje)")
 		KEY_M:
-			if not _own_selected().is_empty():
+			if _own_selected().any(_can_attack):
 				tool = "attack_move"
 				hud.say("Atak w ruchu / polowanie (LPM wskaż cel · Esc anuluje)")
 		KEY_R:
@@ -1866,9 +1872,12 @@ func _right_button(event: InputEventMouseButton) -> void:
 		return
 	var target := _unit_under(event.position)
 	if not target.is_empty() and target.side != session.side:
-		var attackers := _own_selected()
+		var attackers := _own_selected().filter(_can_attack)
+		if attackers.is_empty():
+			hud.say("Wybrane jednostki nie mają uzbrojenia.")
+			return
 		for id: String in attackers:
-			if units.has(id) and units[id].data.get("kind") == "air":
+			if units[id].data.get("kind") == "air":
 				units[id].view.start_engine()
 			_order({"type": "focus_fire", "unitId": id, "targetId": target.id}, true)
 		hud.say("Skupienie ognia na: " + labels.get(target.type, target.type))
@@ -2091,10 +2100,14 @@ func _update_hover() -> void:
 			facing = Vector2(end.x - anchor.x, end.z - anchor.z)
 	var target := _unit_under(screen)
 	if not dragging_front and not target.is_empty() and target.side != session.side:
+		var attackers := ids.filter(_can_attack)
+		if attackers.is_empty():
+			hud.set_hint("Wybrane jednostki nie mają uzbrojenia.")
+			return
 		var best_reach := 0.0
 		var min_dist := INF
 		var t_pos := Vector2(float(target.x), float(target.y))
-		for id: String in ids:
+		for id: String in attackers:
 			var u_data: Dictionary = units[id].data
 			best_reach = maxf(best_reach, _weapon_reach(u_data))
 			min_dist = minf(min_dist, Vector2(float(u_data.x), float(u_data.y)).distance_to(t_pos))
