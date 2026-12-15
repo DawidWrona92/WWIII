@@ -205,3 +205,21 @@ Porównanie trójkątów części z b5e2a2d wykazało zmianę tylko w sekcji `hu
 Grzbiet opada o 0,22 m niżej, a jego najniższy punkt przesunął się o 0,62 m do tyłu. Spód biegnie za tylne koło i kończy się klinem pod statecznikiem. Na ilustracji załamanie grzbietu wypada tuż za osią koła. W modelu pozostało 0,59 m przed osią, aby połączyć belkę z dotychczasową nasadą statecznika.
 
 Porównanie siatek z dcc2339 wykazało zmianę belki i skrócenie schowanego końca goleni wzdłuż jej osi. Koło, stateczniki i wirniki zachowały położenie. Studio zapisuje profil w ujęciu `level` i zbliżenie w `taper`. Audyt Kuźni 50/50 i testy Godota dla importu oraz drzwi przeszły. Nadal 9352 trójkąty, 20 powierzchni i 17 niezmienionych animacji.
+
+## 25 · Black Hawk transportowy — stateczniki, wirnik i tylne koło
+
+![Po lewej stan z 30d816d, po prawej zmiany w Godocie. Widok ogólny, od tyłu i podwozie.](baselines/graphics/uh60-25-tail.webp)
+
+Grzbiet belki dochodzi teraz do osi tylnego koła. Przesunęliśmy nasadę statecznika pionowego do tyłu i obniżyliśmy statecznik poziomy, który w modelu ma stałe pochylenie. Pod belką widać ukośną goleń, tuleję, widelec i piastę. Oś koła pozostaje 0,22 m nad podłożem. Podniesienie spodu belki nad kołem zwiększa prześwit, a wszystkie trzy opony stykają się z płaszczyzną gruntu.
+
+Po prawej stronie kadłuba w widoku od tyłu osadziliśmy pochyloną piastę, po przeciwnej obłą osłonę z kratką. W meczu UnitView obraca wirniki ogonowe wokół ich lokalnej osi X. Poprzedni obrót w układzie kadłuba zmieniał kierunek osi pochylonej piasty. Dane 17 klipów GLB pozostały identyczne. Geometria wariantów 26 i 27 bez zmian.
+
+Model ma 9292 trójkąty i 22 powierzchnie (wcześniej 9352 i 20). Uprościliśmy podziały siatki głównych łopat. W pozycji eksportowej obwiednia z wirnikami ma długość 20,978 m wobec 19,86 m poprzednio. Wymiary dopasowano wizualnie do zdjęć. Warto ponownie ocenić skalę i rozmiar pierścienia zaznaczenia na mapie. Koszt GPU pozostaje niezmierzony.
+
+Test ogona sprawdza kontakt opon, prześwit łopat względem kadłuba, stałość osi przez 72 kroki pełnego obrotu oraz pauzę. Testy importu, drzwi i meczu, audyt Kuźni 50/50 i Poligon przeszły. Powtórka była zgodna przez 213 klatek. Studio zapisuje ujęcia `rear`, `hub`, `cover`, `wheel`. Opcja `--tail-motion` dodaje 96 klatek z widoku meczowego w studiu, w tempie 1/12 przy 24 kl./s.
+
+```bash
+godot --headless --path . -s godot/tests/blackhawk_tail.gd
+godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
+  --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60 --tail-motion
+```
