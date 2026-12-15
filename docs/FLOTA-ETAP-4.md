@@ -41,7 +41,7 @@
 | 22 | Śmigłowiec B · wąski | Sprawdzić obrys długiej kabiny i załamanie nosa | ? Ustalić otwierane części osłony | ~ Podzielić pas szkła ramami, dodać wnękę | — | + Widoczna załoga i oparcia | ? Sprawdzić w profilu pozornie oderwane kółko obok płóz | Zarys osłony i płozy | 18 / 0 / 0 | 32 | 8584 | Otwarty |
 | 23 | CH-47C · transport | Zweryfikować proporcje długiego boku i zakończenie kadłuba | + Wejście boczne i osobna tylna rampa | + Okna przedziału, podziały szyb z przodu, otwór rampy | — | + Piloci i podłoga widoczna przez tył | ~ Podzielić gładkie boki i sprawdzić zacienienie wnętrza | Dwuwirnikowa sylwetka | 17 / 0 / 0 | 26 | 9624 | Otwarty |
 | 24 | Śmigłowiec C · zaokrąglony | Sprawdzić obrys osłony na tle kadłuba z przodu i z boku | ? Zweryfikować drzwi i przebieg ich krawędzi | ~ Wyodrębnić przejrzystą osłonę i okna po bokach | — | + Fotele i załoga pod osłoną | ? Sprawdzić ciemne koła przy płozach i punkt pod ogonem | Zaokrąglona osłona | 17 / 0 / 0 | 23 | 6628 | Otwarty |
-| 25 | UH-60 · transport | Ocenić belkę po korekcie, tylne podwozie i kolor w plenerze | ~ Sprawdzić wysiadanie i drzwi kokpitu | ~ Kontrola szkła w locie | — | ~ Piloci i kokpit | ~ Połysk i zużycie | [Podwozie i kabina](baselines/graphics/uh60-25-cabin.webp) · [45b60d8 i f3f540f · drzwi, otwory, stopień i siedzenia](baselines/graphics/uh60-25-doors.webp) · [Dziób i szyby](baselines/graphics/uh60-25-nose.webp) · [27ad0cd · profil i dach](baselines/graphics/uh60-25-roof.webp) · [Belka](baselines/graphics/uh60-25-boom.webp) · [ea80d1d · klin](baselines/graphics/uh60-25-taper.webp) · [Ogon, wirnik i goleń](baselines/graphics/uh60-25-tail.webp) | 17 / 0 / 0 | 22 | 9292 | Otwarty |
+| 25 | UH-60 · transport | Ocenić belkę po korekcie, tylne podwozie i kolor w plenerze | ~ Sprawdzić wysiadanie i drzwi kokpitu | ~ Kontrola szkła w locie | — | ~ Piloci i kokpit | ~ Ocenić malowanie i osad na mapie | [Podwozie i kabina](baselines/graphics/uh60-25-cabin.webp) · [45b60d8 i f3f540f · drzwi, otwory, stopień i siedzenia](baselines/graphics/uh60-25-doors.webp) · [Dziób i szyby](baselines/graphics/uh60-25-nose.webp) · [27ad0cd · profil i dach](baselines/graphics/uh60-25-roof.webp) · [Belka](baselines/graphics/uh60-25-boom.webp) · [ea80d1d · klin](baselines/graphics/uh60-25-taper.webp) · [Ogon, wirnik i goleń](baselines/graphics/uh60-25-tail.webp) · [4b5d253 · malowanie i zużycie](baselines/graphics/uh60-25-paint.webp) | 17 / 0 / 0 | 22 | 9292 | Otwarty |
 | 26 | UH-60 · C2 | Porównać wariant dachu z 25 w skali RTS | + Drzwi kokpitu i wejście przedziału | + Otwory za szybami bocznymi, podział oszklenia nosa | — | + Piloci i widoczna zabudowa za nimi | ~ Usunąć podwójne koła, sprawdzić detale dachowe | Wariant dachu i szyb | 17 / 0 / 0 | 26 | 9868 | Otwarty |
 | 27 | UH-60 · sanitarny | Sprawdzić proporcje boku i czytelność oznaczeń z góry | + Drzwi kokpitu i przedziału z zachowaniem oznaczenia | + Wyciąć wejście i ramki okienne obok oznaczeń | — | + Piloci, próg i wnętrze przedziału | ~ Usunąć podwójne koła, sprawdzić odbicia i kontrast oznaczeń | Oznaczenia na bokach i dachu | 17 / 0 / 0 | 27 | 9644 | Otwarty |
 
@@ -49,7 +49,7 @@
 
 [Pełne kryteria i sześć ujęć porównawczych](DETAL-FLOTY.md). **P** proponowany priorytet, **?** ocenić, **—** brak pokrycia tekstylnego lub kabiny w tej konfiguracji, **M** materiał lub kurz już wypróbowany na 14, do ponownej oceny. Po sprawdzeniu wpisz wynik i commit. T oznacza próbę do oceny, a ~ częściowe wykonanie. Dla 08 podano bieżącą geometrię bez opcjonalnego znaku. Żadne P nie oznacza odbioru.
 
-D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt · D06 tkaniny · D07 szkło · D08 faktura · D09 oznaczenia · D10 zużycie · D11 cień · D12 ruch i RTS.
+D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt · D06 tkaniny · D07 szkło · [D08 kolor i malowanie · D09 oznaczenia · D10 zużycie według typu pojazdu](DETAL-FLOTY.md#wykończenie-każdego-pojazdu) · D11 cień · D12 ruch i RTS.
 
 | Nr | D01 | D02 | D03 | D04 | D05 | D06 | D07 | D08 | D09 | D10 | D11 | D12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -77,7 +77,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 22 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 23 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 24 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
-| 25 | T | T | T | ? | ~ | — | T | ? | ? | ? | ? | ~ |
+| 25 | T | T | T | ? | ~ | — | T | T | T | T | ? | ~ |
 | 26 | ? | ? | ? | ? | ? | — | P | ? | ? | ? | ? | P |
 | 27 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
 

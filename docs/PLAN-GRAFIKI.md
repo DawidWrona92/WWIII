@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.3–4.5, Black Hawk 25.** [Nowy ogon, wirnik i tylne podwozie](baselines/graphics/uh60-25-tail.webp) do oceny. Sprawdzić obrys z wirnikiem w skali RTS. Następnie piloci i wyposażenie kokpitu, ocena szkła w locie oraz zużycie materiałów. Sprawdzić ruch przy wysiadaniu. Warianty 26 i 27 wymagają osobnego przeniesienia poprawek.
+- **Teraz — 4.3–4.5, Black Hawk 25.** [Ogon](baselines/graphics/uh60-25-tail.webp) i [malowanie, znaki oraz zużycie](baselines/graphics/uh60-25-paint.webp) do oceny. Sprawdzić obrys z wirnikiem w skali RTS. Następnie piloci i wyposażenie kokpitu, ocena szkła w locie i koloru na mapie. Sprawdzić ruch przy wysiadaniu. Warianty 26 i 27 wymagają osobnego przeniesienia poprawek.
 - **08 zamknięty w uzgodnionym zakresie.** Po akceptacji wyglądu Dawid wybrał zabrudzenia jako ostatni krok. [Kadry przed i po](baselines/graphics/uaz-08-wear.webp). Kierowca, drugi rząd i tylne drzwi odłożone.
 - **Poprzednia sesja do `b19959a`.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). Przebudowa **01 BMD-1** i **02 BMD-1K** do poziomu WARNO + wykończenie materiałowe wzorowane na M35 (6 dedykowanych materiałów Kuźni, wypieczona maska `bmd_grime.png` z błotem/sadzą/2-tonowym polowym przebarwieniem, mikro-bump stali, obicia krawędzi, białe szablony WDW `900`/`901` na burtach i tyle; [PRZED/PO](baselines/graphics/flota-01-warno.webp), [Waldpass: słońce, cień domu, tył, RTS](baselines/graphics/flota-01-waldpass.webp), `bmd_wheels.gd` + `truck_finish.gd` + `Match --selftest` + `bridge_replay_test.gd` PASS, czeka na ocenę Dawida; brak pomiaru GPU).
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)

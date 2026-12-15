@@ -234,3 +234,15 @@ godot --headless --path . -s godot/tests/blackhawk_tail.gd
 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
   --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60 --tail-motion
 ```
+
+## 25 · Black Hawk transportowy — malowanie, oznaczenia i zużycie
+
+![Z lewej b198bc7, z prawej wykończenie po 4b5d253. Kokpit, belka i statecznik w tym samym świetle.](baselines/graphics/uh60-25-paint.webp)
+
+- **D08.** Matowy grafit z oliwkowym odcieniem, delikatnie wypłowiały dach, podziały blach i rzędy nitów. Kolor dobrany wizualnie do referencji, bez potwierdzenia historycznego wzornika.
+- **D09.** Ciemny napis „UNITED STATES ARMY” po obu stronach, fikcyjny numer gry 23187 i przygaszone znaczniki przy drzwiach. Bez przypisania do konkretnej jednostki. Wszystkie egzemplarze transportowe mają ten sam numer.
+- **D10.** Osad za wylotami, pył na spodzie i oponach, przetarcia przy uchwytach, progu i prowadnicy. Położenie wzoru na skrzydłach pozostaje stałe podczas otwierania. Ślady są statyczne.
+
+Wykończenie nakłada Godot w meczu, Poligonie i studiu. Sam GLB pozostaje bez zmian. Cztery współdzielone materiały korzystają z jednej maski RGB 2048 × 512 z mipmapami. Kanały przechowują odpowiednio zmiany powierzchni farby, kurz i szablony. Trzy odczyty tekstury w shaderze. Nadal 9292 trójkąty i 22 powierzchnie. Koszt GPU i ocenę kolorów w plenerze pozostawiono do sprawdzenia.
+
+Po przygotowaniu środowiska Kuźni uruchom `python assets/tools/bake_blackhawk_wear.py`, następnie `godot --headless --path . --import` i `godot --headless --path . -s godot/tests/blackhawk_finish.gd`. Studio `blackhawk_views.gd` zapisuje m.in. ujęcia `paint_l`, `paint_r` i `serial`. Testy materiałów, drzwi, ogona, Poligonu, meczu i powtórki (213 klatek) przeszły. Po 13 ujęć wariantów 26 i 27 pozostało identycznych piksel po pikselu.
