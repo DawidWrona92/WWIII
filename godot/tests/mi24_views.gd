@@ -4,6 +4,7 @@ const SHOTS := {
 	"side": [Vector3(0, 2.45, -1.7), Vector3(1,.06,0), 15.0],
 	"scale": [Vector3(0, 3.2, 0), Vector3(1,0,0), 15.0],
 	"engine": [Vector3(0,2.52,1.96), Vector3(1,.17,.13), 6.7],
+	"nose": [Vector3(0,1.44,6.19), Vector3(1,-.03,.49), 3.64],
 	"front": [Vector3(0, 2.45, -1.7), Vector3(-1,.38,1.14), 14.2],
 	"cabin": [Vector3(0,2.1,4.55), Vector3(-1,.21,.56), 5.2],
 	"quarter": [Vector3(0,2.27,5.25), Vector3(-.72,.058,1), 4.12],
