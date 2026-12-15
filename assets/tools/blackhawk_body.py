@@ -35,8 +35,31 @@ def shape_transport(spec):
     remove = {"cockpit_glass", "cabin_window", "gear_strut", "tail_strut", "nacelle", "exhaust"}
     parts[:] = [p for p in parts if p["part"] not in remove]
     tail = next(p["loft"] for p in parts if p["part"] == "fuselage")
-    tail["sections"] = tail["sections"][:4] + [dict(z=-.91, a=1.16, b=.96, y=1.88, p=4)]
-    tail.update(n=20, subdiv=1)
+    # Profile stations from the fin root to the cabin. Specify upper and lower
+    # outlines independently so the belly stays low as the dorsal line descends.
+    # The short upsweep encloses the existing rear strut and meets the fixed fin.
+    stations = [
+        # Z, half width, bottom, top, superellipse exponent
+        (-8.74, .050, 2.20, 2.38, 2.0),
+        (-8.40, .106, 1.53, 2.78, 2.2),
+        (-8.12, .150, 1.30, 3.09, 2.4),
+        (-7.82, .181, 1.20, 2.92, 2.5),
+        (-7.47, .208, 1.13, 2.70, 2.5),
+        (-6.89, .247, 1.04, 2.31, 2.6),
+        (-6.49, .293,  .99, 1.96, 2.7),
+        (-6.34, .326,  .97, 1.86, 2.7),
+        (-5.53, .397,  .95, 1.96, 2.8),
+        (-3.80, .552,  .93, 2.25, 3.0),
+        (-2.62, .745,  .91, 2.47, 3.2),
+        (-1.84, .976,  .90, 2.70, 3.5),
+        (-1.40, 1.09,  .90, 2.80, 3.8),
+        (-1.18, 1.13,  .90, 2.83, 4.0),
+        (-.91,  1.16,  .92, 2.84, 4.0),
+    ]
+    tail.update(n=12, subdiv=0, sections=[
+        dict(z=z, a=width, b=(top-bottom)/2, y=(top+bottom)/2, p=power)
+        for z, width, bottom, top, power in stations
+    ])
     for p in parts:
         if p["part"] in ("main_wheel", "tail_wheel"):
             p["mat"] = rubber
