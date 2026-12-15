@@ -31,6 +31,7 @@ func run():
 	for id in ["us_uh60", "us_uh60_med", "us_uh60_c2"]:
 		var model = load("res://assets/out/air/" + id + ".glb").instantiate()
 		scene.add_child(model)
+		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, id)
 		var count := 0
 		var tris := 0
 		for m in model.find_children("*", "MeshInstance3D", true, false):
@@ -45,6 +46,9 @@ func run():
 			views["cover"] = [Vector3(0, 3.64, -9.34), Vector3(1, .24, -.44), 2.52]
 			views["hub"] = [Vector3(0, 3.69, -9.34), Vector3(-1, .23, .42), 2.65]
 			views["wheel"] = [Vector3(0, .61, -7.21), Vector3(-1, .13, -.39), 1.80]
+			views["paint_l"] = [Vector3(0, 1.99, -4.34), Vector3(1, .16, -.09), 4.65]
+			views["paint_r"] = [Vector3(0, 1.99, -4.34), Vector3(-1, .16, -.09), 4.65]
+			views["serial"] = [Vector3(0, 2.69, -8.84), Vector3(1, .03, .02), 2.68]
 		var doors: Array[CabinDoor] = []
 		if id == "us_uh60":
 			for side in ["l", "r"]:
