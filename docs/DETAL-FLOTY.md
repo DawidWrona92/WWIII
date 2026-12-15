@@ -266,3 +266,18 @@ Po imporcie 12 728 trójkątów i 29 powierzchni wobec 11 556 i 33 wcześniej. D
 godot --headless --path . -s godot/tests/mi24_finish.gd
 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi24_views.gd -- /tmp/mi24
 ```
+
+## 20 · Mi-8T transportowy
+
+[Porównanie z 3e31531](baselines/graphics/mi8-20-body.webp) pokazuje profil, kabinę i tył. Po lewej jest wersja wyjściowa, po prawej zmiany z b6b619d. Punktem odniesienia były trzy ilustracje od Dawida. Proporcje dopasowano wizualnie. Zmiany dotyczą wyłącznie su_mi8. Sanitarny su_mi8_med ma osobną pozycję 21.
+
+Generator Kuźni w assets/tools/mi8_body.py buduje przeszklony nos, sześć otworów z obręczami na każdej burcie i wyższe połączenie tylnej części kabiny z belką. W kabinie są dwie statyczne sylwetki, fotele i ławki. Drzwi mają nieruchome podziały. Własne podwozie zastępuje zdublowane koła. Dalsza ocena powinna objąć czytelność szyb i sylwetki w locie oraz przejścia LOD.
+
+Skrypt assets/tools/bake_mi8_wear.py wypieka maskę RGB 2048 × 512. W Poligonie i meczu Mi8Finish nakłada na poszycie oliwkowo-piaskowy kamuflaż, szaroniebieski spód, gwiazdę i fikcyjny numer 82. Na zużycie składają się osad za wylotami, ślady przy wejściu i przykurzony spód. Podgląd samego GLB pokazuje bazowe kolory.
+
+Po imporcie liczba trójkątów wzrosła z 9780 do 11 024, a powierzchni spadła z 28 do 22. Brak pomiaru czasu GPU. Zachowano dane 17 klipów. Audyt Kuźni 50/50, Poligon bez błędów audytu, test meczu zaliczony, powtórka zgodna przez 213 klatek. Test modelu sprawdza między innymi rozmieszczenie szyb i pominięcie wariantu sanitarnego przez materiał.
+
+```sh
+godot --headless --path . -s godot/tests/mi8_finish.gd
+godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi8_views.gd -- /tmp/mi8
+```
