@@ -179,3 +179,13 @@ Z czterech zdjęć Dawida przyjęliśmy jako wskazówki krótszy, zaokrąglony n
 Generator Kuźni w `blackhawk_body.py` łączy nos z ramami okien. W kokpicie są trzy szyby przednie oraz po dwie boczne, dolne i dachowe. Każda ma własną uszczelkę. Zmniejszyliśmy połysk deski i podłogi widocznych przez szkło. Warianty 26 i 27 pozostały bez zmian.
 
 Model 25 ma 9208 trójkątów (+352), nadal 20 powierzchni i te same dane 17 animacji. Test `blackhawk_finish.gd` sprawdza dziewięć stref szkła i matowe poszycie. Test drzwi, audyt Kuźni 50/50, Poligon i autotest meczu przeszły. Polecenie studia z poprzedniej sekcji zapisuje też ujęcia `nose`, `profile` i `head`. Do oceny pozostają kolor na mapie i widoczność przyszłej załogi.
+
+## 25 · Black Hawk transportowy — korekta profilu i dachu
+
+![Po lewej a4dcd06, po prawej 27ad0cd. Profil, widok dachu i zbliżenie nosa w tym samym świetle.](baselines/graphics/uh60-25-roof.webp)
+
+Na bocznej ilustracji Alexander’s Artwork od Dawida odcinek od czubka nosa do dolnej krawędzi ramy szyby środkowej zajmuje około 15% odległości od czubka do osi głównego wirnika. W modelu było to 10%. Po wydłużeniu nosa o 14 cm i przesunięciu podstawy ramy o 13 cm w stronę kabiny uzyskaliśmy 15%. To szacunek wizualny z profilu. W studiu Godota ujęcia `silhouette` i `roof` pozwalają powtórzyć porównanie.
+
+Wprowadziliśmy wznoszącą się osłonę nad kabiną, krótsze boczne obudowy z zagłębionymi wlotami, tylnymi osłonami i podziałami oraz detale przy podstawie masztu. Do kontroli skali wykorzystaliśmy [zestawienie dla UH-60M](https://en.wikipedia.org/wiki/Sikorsky_UH-60_Black_Hawk#Specifications_\(UH-60M\)). Średnica wirnika 16,36 m odpowiada modelowi. Długość z wirnikami wynosi w zestawieniu 19,76 m, a obwiednia eksportu ma 19,86 m. Dane późniejszej wersji nie potwierdzają szczegółów maszyny z 1985 r.
+
+Po uproszczeniu siatki kół, oparć, drobnych prętów i przekrojów ogona model ma 9352 trójkąty (+144) i 20 powierzchni. Dane 17 klipów pozostały identyczne. Test importu i drzwi, audyt Kuźni 50/50, Poligon i autotest meczu przeszły. Pozostaje sprawdzić obrys ogona, długość tylnego podwozia i koszt na docelowej karcie graficznej.
