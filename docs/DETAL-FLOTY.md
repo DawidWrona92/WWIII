@@ -189,3 +189,11 @@ Na bocznej ilustracji Alexander’s Artwork od Dawida odcinek od czubka nosa do 
 Wprowadziliśmy wznoszącą się osłonę nad kabiną, krótsze boczne obudowy z zagłębionymi wlotami, tylnymi osłonami i podziałami oraz detale przy podstawie masztu. Do kontroli skali wykorzystaliśmy [zestawienie dla UH-60M](https://en.wikipedia.org/wiki/Sikorsky_UH-60_Black_Hawk#Specifications_\(UH-60M\)). Średnica wirnika 16,36 m odpowiada modelowi. Długość z wirnikami wynosi w zestawieniu 19,76 m, a obwiednia eksportu ma 19,86 m. Dane późniejszej wersji nie potwierdzają szczegółów maszyny z 1985 r.
 
 Po uproszczeniu siatki kół, oparć, drobnych prętów i przekrojów ogona model ma 9352 trójkąty (+144) i 20 powierzchni. Dane 17 klipów pozostały identyczne. Test importu i drzwi, audyt Kuźni 50/50, Poligon i autotest meczu przeszły. Pozostaje sprawdzić obrys ogona, długość tylnego podwozia i koszt na docelowej karcie graficznej.
+
+## 25 · Black Hawk transportowy — belka ogonowa
+
+![U góry profil z b5e2a2d, na dole po zmianie belki. Kamera i oświetlenie są identyczne.](baselines/graphics/uh60-25-boom.webp)
+
+W generatorze Kuźni 15 przekrojów określa osobno górną i dolną linię belki. Spód biegnie niemal poziomo za kabiną, grzbiet opada i wznosi się przy nasadzie statecznika. Obniżony spód zasłania większą część tylnej goleni. Belka wcześniej przechodzi w nasadę niż na ilustracji, aby zachować istniejące mocowanie podwozia.
+
+Porównanie trójkątów części z b5e2a2d wykazało zmianę tylko w sekcji `hull/fuselage`. Położenie kół, stateczniki, wirniki i 17 klipów pozostały bez zmian. Model nadal ma 9352 trójkąty i 20 powierzchni. Testy importu i drzwi przeszły, audyt Kuźni 50/50. Studio zapisuje też zbliżenia `boom` i `aft`.
