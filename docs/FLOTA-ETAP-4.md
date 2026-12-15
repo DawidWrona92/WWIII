@@ -1,6 +1,6 @@
 # Etap 4 · audyt wizualny floty
 
-**0 z 27 modeli odebranych.** [Plan prac](PLAN-GRAFIKI.md) · [Historia prób materiałowych](GRAFIKA-WALDPASS.md). Stan modeli z `654ccb7`, audyt 14 grudnia 2026. Numery odpowiadają galerii Godota, w kolejności alfabetycznej plików GLB z tej wersji, najpierw `assets/out/vehicles`, potem `assets/out/air`. Numery pozostają stałe.
+**1 z 27 modeli zamknięty w uzgodnionym zakresie.** [Plan prac](PLAN-GRAFIKI.md) · [Historia prób materiałowych](GRAFIKA-WALDPASS.md). Stan modeli z `654ccb7`, audyt 14 grudnia 2026. Numery odpowiadają galerii Godota, w kolejności alfabetycznej plików GLB z tej wersji, najpierw `assets/out/vehicles`, potem `assets/out/air`. Numery pozostają stałe.
 
 **Jak czytać tabelę.** **+** dodać, **~** poprawić istniejący element, **?** sprawdzić przed zmianą, **—** nie dotyczy widocznej konfiguracji. Tekst w kolumnie wierności wskazuje, co porównać ze zdjęciami właściwego wariantu z epoki. Dla wszystkich modeli ta ocena pozostaje otwarta. Podstawą oględzin były 3 widoki na model, receptury w `assets/recipes/vehicles` i generatory Kuźni w `assets/tools`. Obserwacje dotyczą osobnych modeli w galerii. Obsada dodawana przez scenę gry wymaga niezależnego sprawdzenia.
 
@@ -19,7 +19,7 @@
 | 05 | GAZ · skrzynia | Dopasować profil kabiny i odstęp od skrzyni | + Para drzwi kabiny i tylna burta | + Otwory boczne i czołowy, osadzić podzieloną szybę | ~ Krawędź, fałdy, tylny płat i mocowania | + Fotele, deska, kierownica, kierowca | ~ Wydzielić burty i nadkola, zróżnicować płótno | Lustra, szyby, łukowy dach skrzyni | 9 / 0 / 0 | 25 | 7296 | Otwarty |
 | 06 | GAZ · zabudowa C2 | Zweryfikować linię dachu i odległość zabudowy od kabiny | + Kabina i wejście zabudowy | + Wyciąć okna kabiny, pogłębić małe okno zabudowy | — | + Kierowca, deska i widoczna część zabudowy | ~ Podzielić długi bok na panele i dodać stopień | Sztywna zabudowa z oknem | 9 / 0 / 0 | 28 | 7312 | Otwarty |
 | 07 | GAZ · serwis | Porównać zaokrąglenie dachu i wysokość modułu z 06 | + Kabina i drzwi modułu | + Osadzić szyby w ramach, pogłębić wnękę boczną | — | + Fotele, kierowca, podłoga modułu | ~ Oddzielić element dachowy od poszycia, wymodelować próg | Bryła modułu i nadstawka | 9 / 0 / 0 | 27 | 7392 | Otwarty |
-| 08 | UAZ · podstawowy | Zweryfikować proporcje ramy i pokrycia z epoką | ~ Tylne drzwi i ruch przednich w meczu | ~ Sprawdzić szkło w ruchu i w cieniu | ~ Dopracować zwis, szwy i krawędzie | + Obsadzenie foteli i drugi rząd | ~ Zróżnicować połysk, dodać osad i przetłoczenia | [Obrys, dach, zapas, przednie drzwi, szyby, fotele, deska, kierownica i opcjonalne СА](DETAL-FLOTY.md) | 9 / 0 / 0 | 29 | 6320 | Otwarty |
+| 08 | UAZ · podstawowy | Osobny audyt historyczny odłożony | Przednie skrzydła w podglądzie, tylne odłożone | Przezroczyste szyby | Płótno z fakturą i mocowaniami | Fotele, kierownica, deska. Obsada i drugi rząd odłożone | [Kurz, rozbryzgi, przetarcia i opony](baselines/graphics/uaz-08-wear.webp) | 094d92b · opcjonalny znak СА | 9 / 0 / 0 | 29 | 6320 | Zamknięty w uzgodnionym zakresie |
 | 09 | UAZ · C2 | Sprawdzić wysokość dachu z nadstawką i linię okien | + Wydzielić drzwi po obu stronach | + Rozdzielić boczne szyby i ramy przedniej | ? Zweryfikować dach pod nadstawką | + Kierowca i sylwetki siedzeń za nim | ~ Nadać grubość dachowi i osadzić nadstawkę | Bryła na dachu i podział szyb | 9 / 0 / 0 | 26 | 3520 | Otwarty |
 | 10 | UAZ · sanitarny | Sprawdzić łuk dachu i proporcje kabiny do tylnego przedziału | + Drzwi kabiny, boczne i tylne według wzorca | + Oddzielić okna kabiny i przedziału, dodać wnęki | — | + Kierowca, przegroda i widoczna podłoga | ~ Wymodelować nadkola i stopień, zachować czytelność oznaczeń | Oznaczenia, lustra i osobne okna | 9 / 0 / 0 | 24 | 5884 | Otwarty |
 | 11 | UAZ · wariant dachowy | Porównać kształt dachu i wsporników z 08–09 | + Drzwi i progi pod linią szyb | + Wyciąć boczne okna i osadzić przednią szybę | ? Ustalić pokrycie pod stelażem | + Deska, kierowca i tylne siedzenia | ~ Odseparować stelaż od dachu, zaokrąglić błotniki | Stelaż dachowy | 9 / 0 / 0 | 26 | 3696 | Otwarty |
@@ -41,9 +41,9 @@
 | 22 | Śmigłowiec B · wąski | Sprawdzić obrys długiej kabiny i załamanie nosa | ? Ustalić otwierane części osłony | ~ Podzielić pas szkła ramami, dodać wnękę | — | + Widoczna załoga i oparcia | ? Sprawdzić w profilu pozornie oderwane kółko obok płóz | Zarys osłony i płozy | 18 / 0 / 0 | 32 | 8584 | Otwarty |
 | 23 | CH-47C · transport | Zweryfikować proporcje długiego boku i zakończenie kadłuba | + Wejście boczne i osobna tylna rampa | + Okna przedziału, podziały szyb z przodu, otwór rampy | — | + Piloci i podłoga widoczna przez tył | ~ Podzielić gładkie boki i sprawdzić zacienienie wnętrza | Dwuwirnikowa sylwetka | 17 / 0 / 0 | 26 | 9624 | Otwarty |
 | 24 | Śmigłowiec C · zaokrąglony | Sprawdzić obrys osłony na tle kadłuba z przodu i z boku | ? Zweryfikować drzwi i przebieg ich krawędzi | ~ Wyodrębnić przejrzystą osłonę i okna po bokach | — | + Fotele i załoga pod osłoną | ? Sprawdzić ciemne koła przy płozach i punkt pod ogonem | Zaokrąglona osłona | 17 / 0 / 0 | 23 | 6628 | Otwarty |
-| 25 | UH-60 · transport | Sprawdzić profil przodu i proporcje przedziału | + Drzwi pilotów i przesuwne boczne | + Wnęki szyb i wejścia boczne, osadzić ramy | — | + Piloci, podłoga i siedzenia w głębi | ~ Poprawić odcień kół i styki podwozia z kadłubem | Osobne bryły szkła i okna boczne | 17 / 0 / 0 | 24 | 9380 | Otwarty |
-| 26 | UH-60 · C2 | Porównać wariant dachu z 25 w skali RTS | + Drzwi kokpitu i wejście przedziału | + Otwory za szybami bocznymi, podział oszklenia nosa | — | + Piloci i widoczna zabudowa za nimi | ~ Sprawdzić cienkie detale dachowe przy oddalaniu i kolor opon | Wariant dachu i szyb | 17 / 0 / 0 | 26 | 9868 | Otwarty |
-| 27 | UH-60 · sanitarny | Sprawdzić proporcje boku i czytelność oznaczeń z góry | + Drzwi kokpitu i przedziału z zachowaniem oznaczenia | + Wyciąć wejście i ramki okienne obok oznaczeń | — | + Piloci, próg i wnętrze przedziału | ~ Sprawdzić odbicia na szybach, koła i kontrast oznaczeń w cieniu | Oznaczenia na bokach i dachu | 17 / 0 / 0 | 27 | 9644 | Otwarty |
+| 25 | UH-60 · transport | Sprawdzić profil przodu z epoką | + Wydzielić ruchome skrzydła | ~ Otwory drzwiowe, kontrola szkła w locie | — | + Siedziska, piloci i zabudowa wnętrza | ~ Połysk i zużycie | [65e7edf · podwozie, rama, szyby, podłoga i oparcia](baselines/graphics/uh60-25-cabin.webp) | 17 / 0 / 0 | 13 | 7636 | Otwarty |
+| 26 | UH-60 · C2 | Porównać wariant dachu z 25 w skali RTS | + Drzwi kokpitu i wejście przedziału | + Otwory za szybami bocznymi, podział oszklenia nosa | — | + Piloci i widoczna zabudowa za nimi | ~ Usunąć podwójne koła, sprawdzić detale dachowe | Wariant dachu i szyb | 17 / 0 / 0 | 26 | 9868 | Otwarty |
+| 27 | UH-60 · sanitarny | Sprawdzić proporcje boku i czytelność oznaczeń z góry | + Drzwi kokpitu i przedziału z zachowaniem oznaczenia | + Wyciąć wejście i ramki okienne obok oznaczeń | — | + Piloci, próg i wnętrze przedziału | ~ Usunąć podwójne koła, sprawdzić odbicia i kontrast oznaczeń | Oznaczenia na bokach i dachu | 17 / 0 / 0 | 27 | 9644 | Otwarty |
 
 ## 4.9 · macierz jakości wizualnej
 
@@ -60,7 +60,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 05 | P | ? | ? | ? | ? | P | ? | ? | ? | ? | ? | ? |
 | 06 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 07 | ? | P | ? | ? | P | — | ? | ? | ? | ? | ? | ? |
-| 08 | T | ~ | ~ | ~ | ~ | ~ | T | ? | ~ | ? | ? | ? |
+| 08 | T | ~ | T | ~ | ~ | T | T | T | ~ | T | ? | ? |
 | 09 | P | ? | ? | ? | P | ? | ? | ? | ? | ? | ? | ? |
 | 10 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
 | 11 | P | ? | ? | ? | P | ? | ? | ? | ? | ? | ? | ? |
@@ -77,7 +77,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 22 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 23 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 24 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
-| 25 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
+| 25 | T | ~ | T | ? | ~ | — | T | ? | ? | ? | ? | ? |
 | 26 | ? | ? | ? | ? | ? | — | P | ? | ? | ? | ? | P |
 | 27 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
 

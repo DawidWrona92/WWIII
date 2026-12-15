@@ -4,7 +4,8 @@
 
 ## Gdzie wrócić po przerwie
 
-- **Teraz — 4.5, UAZ 08.** [Przednie drzwi, szkło i fotele](DETAL-FLOTY.md) czekają na ocenę. Następna sesja to kierowca w fotelu po lewej. Sprawdzić stan obsady w meczu i dopasować dłonie do kierownicy. Ruch przednich drzwi przy wsiadaniu należy do 5.5. Tylne drzwi i drugi rząd pozostają otwarte w planie.
+- **Teraz — 4.3–4.5, Black Hawk 25.** [Przebudowa kabiny i podwozia](DETAL-FLOTY.md) jest gotowa do oceny. Następna sesja to wydzielenie drzwi przesuwnych i otworu za nimi. Sprawdzić ruch na prowadnicy, potem dopracować siedzenia i obsadę. Warianty 26 i 27 wymagają osobnego przeniesienia poprawek.
+- **08 zamknięty w uzgodnionym zakresie.** Po akceptacji wyglądu Dawid wybrał zabrudzenia jako ostatni krok. [Kadry przed i po](baselines/graphics/uaz-08-wear.webp). Kierowca, drugi rząd i tylne drzwi odłożone.
 - **Poprzednia sesja do `b19959a`.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). Przebudowa **01 BMD-1** i **02 BMD-1K** do poziomu WARNO + wykończenie materiałowe wzorowane na M35 (6 dedykowanych materiałów Kuźni, wypieczona maska `bmd_grime.png` z błotem/sadzą/2-tonowym polowym przebarwieniem, mikro-bump stali, obicia krawędzi, białe szablony WDW `900`/`901` na burtach i tyle; [PRZED/PO](baselines/graphics/flota-01-warno.webp), [Waldpass: słońce, cień domu, tył, RTS](baselines/graphics/flota-01-waldpass.webp), `bmd_wheels.gd` + `truck_finish.gd` + `Match --selftest` + `bridge_replay_test.gd` PASS, czeka na ocenę Dawida; brak pomiaru GPU).
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)
 - **Baza —** WWIII `1c097ad`, Skills `07a90392`, Godot 4.6.3. Gałąź `graphics/visual-quality-performance`. [Stan integracji](PLAN-INTEGRACJI.md) opisuje grę do I5c.
@@ -50,7 +51,7 @@ Jeden podpunkt to propozycja na jedną sesję. Możemy zmienić kolejność, pod
 
 ## 4. Flota · audyt i przebudowa wszystkich 27 modeli
 
-**Etap otwarty od początku. Odbiór 0/27.** [Tabela braków i wykonanych prac](FLOTA-ETAP-4.md) obejmuje 18 modeli lądowych i 9 śmigłowców. Wstępne oględziny są zapisane. Dawne prace 4.1 i 4.2 przy ciężarówce figurują jako próby M i K w wierszu 14. Nie zaliczają żadnego z poniższych punktów.
+**Etap otwarty. Zamknięto 1/27 w uzgodnionym zakresie.** [Tabela braków i wykonanych prac](FLOTA-ETAP-4.md) obejmuje 18 modeli lądowych i 9 śmigłowców. Wstępne oględziny są zapisane. Dawne prace 4.1 i 4.2 przy ciężarówce figurują jako próby M i K w wierszu 14. Nie zaliczają żadnego z poniższych punktów.
 
 Każdy punkt stosujemy do wszystkich 27 wierszy. Jedna sesja to jeden model i jeden problem, np. „05 · tylna burta”. Po sesji w odpowiedniej komórce zostaw wynik, skrót commita i następny krok. Element niepasujący do konstrukcji oznacz „—” z powodem. Kolejność zależy od wyników porównań. Przy zmianie wspólnej receptury Kuźni sprawdź drugi wariant. Punkt zamknij dopiero po rozliczeniu wszystkich wierszy.
 

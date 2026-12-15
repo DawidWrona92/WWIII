@@ -2,7 +2,7 @@
 
 [Plan grafiki](PLAN-GRAFIKI.md) · [Audyt 27 modeli](FLOTA-ETAP-4.md)
 
-Punktem odniesienia jest sześć kadrów WARNO przekazanych przez Dawida. Poniżej są wyłącznie rendery WWIII z Godota 4.6.3, stan modeli z `654ccb7`. Kierunki widoku są zbliżone. Różne projekcje, tła i oświetlenie wykluczają porównanie jasności piksel po pikselu. Kadry pokazują oczekiwany poziom wykończenia. Historyczny wygląd wariantów wymaga źródeł z epoki.
+Punktem odniesienia jest sześć kadrów WARNO przekazanych przez Dawida. Poniżej są wyłącznie rendery WWIII z Godota 4.6.3, pierwotna baza z `654ccb7`, kolejne wersje opisano przy wynikach. Kierunki widoku są zbliżone. Różne projekcje, tła i oświetlenie wykluczają porównanie jasności piksel po pikselu. Kadry pokazują oczekiwany poziom wykończenia. Historyczny wygląd wariantów wymaga źródeł z epoki.
 
 ## 01 · BMD-1
 
@@ -113,3 +113,35 @@ godot --headless --path . -s godot/tests/uaz_doors.gd -- --uaz-sa
 ```
 
 Otwarcie jest sterowane w podglądzie. Podczas meczu drzwi pozostają zamknięte. Osadzenie kierowcy, tylny rząd, osobne tylne drzwi i połączenie ruchu skrzydeł z wsiadaniem wymagają kolejnych sesji.
+
+## 08 · wykończenie i zamknięcie prac
+
+W `094d92b` dodano pył na progach, błoto przy kołach i na oponach, przetarcia na krawędziach oraz zróżnicowanie płótna. Zgodnie z decyzją Dawida zamykamy ten zakres. Kierowca, drugi rząd, tylne drzwi i automatyczne otwieranie przy wsiadaniu pozostają odłożone.
+
+![UAZ, stan 4784198 po lewej i wykończenie po prawej](baselines/graphics/uaz-08-wear.webp)
+
+Wypiek `.cache/venv/bin/python assets/tools/bake_uaz_wear.py` łączy materiał błota Kuźni, szum i rysy w jednej masce RGB 256 × 256 z mipmapami. Kolejny wypiek dał identyczny plik. Shader odczytuje maskę raz na fragment objętych materiałów. Pozycja lokalna z przesunięciem zawiasu utrzymuje ciągłość przy zamkniętych drzwiach. Na oponach użyto lokalnych współrzędnych koła. Wzór jest statyczny. Geometria bez zmian, 29 powierzchni i 6320 trójkątów bez znaku. Testy drzwi przeszły z oznaczeniem i bez. W 12 kadrach kontrolnych wariantów 09 i 11 uzyskano identyczne obrazy jak przed zmianą.
+
+## 25 · Black Hawk, kabina i podwozie
+
+Pierwsza próba D01, D03 i D07 obejmuje wyłącznie transportowy `us_uh60`. Baza `ee929f7` po lewej, wersja `65e7edf` po prawej. Zbliżenia pokazują nos, podział okien i bok kabiny. Dwa ostatnie kadry porównują profil i czytelność z oddalenia.
+
+![Black Hawk w czterech kadrach przed i po](baselines/graphics/uh60-25-cabin.webp)
+
+W `assets/tools/blackhawk_body.py` Kuźnia buduje osobny dach i dolną część kadłuba. Pomiędzy nimi znajdują się przezroczyste szyby, słupki i oparcia. Dodano obrysy drzwi, prowadnice i stopnie. Drzwi są nadal statyczne. Odłączono zdublowaną geometrię kół automatycznie dodawaną przez przepis osi. Zachowano węzły i dane ruchu. Podpory po obu stronach wyznaczono z odbitych punktów końcowych.
+
+| Transportowy UH-60 | Baza | Po zmianie |
+|---|---:|---:|
+| Powierzchnie | 24 | 13 |
+| Trójkąty | 9380 | 7636 |
+| Klipy | 17 | 17 |
+
+Dane ścieżek 17 klipów porównano bajtowo. Pliki GLB 26 i 27 pozostały bez zmian. Sześć z ośmiu kadrów tych wariantów było identycznych, w dwóch kadrach sanitarnych różnice dotyczyły pięciu i jednego piksela. Test materiałów i geometrii, audyt 50 zasobów, osadzenie 50 jednostek, 21 kontroli meczu i zgodność 213 klatek powtórki przeszły. Pomiar kosztu GPU i kontrola animacji w locie pozostają otwarte.
+
+Po imporcie uruchom poniższe polecenia. Ostatnie wymaga ekranu. Do porównań obu modeli używamy wspólnego oświetlenia z `godot/tests/vehicle_studio.gd`.
+
+```bash
+godot --headless --path . -s godot/tests/blackhawk_finish.gd
+godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
+  --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60
+```
