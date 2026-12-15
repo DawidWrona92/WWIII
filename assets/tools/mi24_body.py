@@ -15,7 +15,7 @@ def shape_mi24(spec):
 
     for name, base, rgb, alpha, rough in [
         (SKIN, "alpen_heli_skin_su", (158, 154, 119), 1., .78),
-        (GLASS, "glass", (87, 124, 151), .52, .14),
+        (GLASS, "glass", (102, 127, 139), .44, .14),
     ]:
         source = get_material(base)
         register_material(name, _make_ramp_from_rgb(rgb), fn=source.fn, alpha=alpha,
@@ -59,11 +59,11 @@ def shape_mi24(spec):
                   (-.65,1.12,.69,3.23)], power=2.45)
     loft("belly", [(-1.16,1.06,.72,1.82), (-.68,1.12,.69,1.86),
                    (3.47,1.12,.69,1.86), (3.70,1.075,.69,2.50),
-                   (4.11,1.01,.71,2.49), (4.85,.915,.73,2.31),
-                   (5.48,.838,.76,2.09), (5.78,.803,.78,1.96),
-                   (6.14,.79,.8,1.78), (6.96,.68,.87,1.56),
-                   (7.23,.595,.93,1.49), (7.44,.496,1.00,1.445),
-                   (7.59,.31,1.11,1.38), (7.64,.15,1.20,1.32)], power=3.25)
+                   (4.11,1.01,.71,2.77), (4.85,.915,.73,2.55),
+                   (5.48,.838,.76,2.30), (5.78,.803,.78,2.18),
+                   (6.14,.79,.8,1.95), (6.96,.71,.87,1.69),
+                   (7.23,.668,.93,1.67), (7.44,.558,1.00,1.62),
+                   (7.59,.396,1.08,1.54), (7.64,.204,1.19,1.42)], power=3.25)
     loft("roof", [(-1.11,1.01,2.41,3.18), (-.56,1.11,2.41,3.23),
                   (3.41,1.11,2.41,3.26), (3.77,1.025,2.28,3.21),
                   (4.01,.85,2.34,3.13), (4.18,.72,2.41,3.02)])
@@ -85,7 +85,21 @@ def shape_mi24(spec):
         box("seat_back", [.56,.624,.115], [0,h+.25,z], TRIM)
         box("headrest", [.36,.24,.14], [0,h+.62,z], DARK)
         box("seat", [.55,.102,.48], [0,h,z+.19], DARK)
-        box("dash", [.85,.242,.22], [0,h+.061,z+.84], TRIM)
+        box("dash", [.85,.466,.22], [0,h-.065,z+.84], TRIM)
+        # Static crew, merged into the existing hull, in seat-local coordinates.
+        for label, offset, profile, colour in [
+            ("jacket", .295, [(.196,.02),(.25,.41),(.204,.49),(.086,.552)], [78,84,66]),
+            ("face", .36, [(.078,.49),(.127,.587),(.124,.71)], [169,121,88]),
+            ("helmet", .325, [(.163,.618),(.17,.715),(.122,.795),(.05,.83)], [167,163,138]),
+            ("visor", .414, [(.127,.611),(.135,.688),(.129,.728)], DARK),
+        ]:
+            parts.append(dict(part=label, at=[0,h,z+offset], axis="y", seg=10,
+                              lathe=profile, mat=colour))
+        bar("earpiece", [.138,h+.63,z+.31], [.18,h+.63,z+.31], .082, TRIM, True)
+        bar("sleeve", [.193,h+.414,z+.305], [.254,h+.17,z+.545], .085, [78,84,66], True)
+        bar("strap", [.14,h+.49,z+.407], [.098,h+.17,z+.53], .029, DARK, True)
+    bar("windshield_wiper", [.32,1.658,7.30], [-.269,1.729,7.277], .015)
+    bar("rear_wiper", [.269,2.69,5.765], [-.239,2.749,5.732], .014)
     loft("spine", [(-3.16,.33,2.94,3.17), (-1.71,.66,2.99,3.56),
                    (-.65,.78,3.06,3.75), (1.51,.85,3.1,3.95),
                    (2.91,.73,3.08,3.86), (3.95,.49,3.03,3.42)], n=12)
@@ -163,22 +177,32 @@ def fit_canopies(vehicle):
     from mpx.mesh import Mesh, merge
 
     hull = next(n for n in vehicle.nodes if n.name == "hull")
-    # Stations run from the rear hoop towards the nose. Alternate slim painted
-    # hoops with glass panels, leaving space for the seats below the arch.
-    for name, rings in [
-        ("rear_canopy", [(3.94,.776,2.27,3.06),(4.13,.764,2.26,3.34),
-                         (4.26,.755,2.23,3.42),(4.7,.726,2.12,3.46),
-                         (5.03,.67,2.06,3.39),(5.12,.654,2.04,3.33),
-                         (5.55,.61,1.96,2.72),(5.61,.585,1.92,2.61)]),
-        ("front_canopy", [(5.44,.656,1.853,2.61),(5.58,.671,1.806,2.73),
-                          (5.69,.67,1.787,2.8),(6.13,.669,1.6,2.82),
-                          (6.59,.602,1.488,2.69),(6.68,.584,1.465,2.627),
-                          (7.12,.485,1.36,1.73),(7.20,.421,1.33,1.408)]),
+    # z, half width, sill and crown. The taller aft bubble overlaps the
+    # forward brow. Narrow pairs of sections carry the transverse frames.
+    for name, rings, hoops, brow in [
+        ("rear_canopy", [
+            (3.98,.665,2.48,2.99),(4.16,.727,2.44,3.18),
+            (4.31,.769,2.40,3.30),(4.60,.792,2.31,3.395),
+            (4.82,.786,2.25,3.41),(4.90,.779,2.22,3.40),
+            (5.13,.746,2.16,3.34),(5.32,.709,2.10,3.245),
+            (5.395,.691,2.09,3.18),(5.64,.598,2.07,2.87),
+            (5.74,.519,2.06,2.69),(5.78,.476,2.06,2.61)
+        ], (0,1,4,7,10), 8),
+        ("front_canopy", [
+            (5.40,.578,2.02,2.50),(5.56,.674,1.99,2.63),
+            (5.71,.718,1.94,2.684),(5.97,.746,1.789,2.74),
+            (6.28,.736,1.61,2.731),(6.56,.71,1.51,2.687),
+            (6.82,.682,1.475,2.60),(6.94,.665,1.471,2.505),
+            (7.014,.646,1.48,2.43),(7.16,.607,1.49,2.10),
+            (7.271,.561,1.51,1.70),(7.30,.53,1.52,1.61)
+        ], (0,1,7,10), 8),
     ]:
-        section = [(1,0),(1,.102),(.994,.38),(.91,.67),(.75,.833),
-                   (.684,.865),(.365,.975),(0,1)]
+        section = [(.94,0),(.971,.079),(1,.315),(.978,.545),
+                   (.911,.715),(.806,.84),(.74,.884),(.49,.96),(.25,.99),(0,1)]
         arch = [(-x,y) for x,y in section[:-1]] + section[::-1]
-        vertices = [(x*w, low+(high-low)*y, z) for z,w,low,high in rings for x,y in arch]
+        vertices = [(x*w, low+(high-low)*y,
+                     z - max(0, abs(x)-.74)*max(0,i-brow+1)*.25)
+                    for i,(z,w,low,high) in enumerate(rings) for x,y in arch]
         faces, mats = [], []
         stride = len(arch)
         for i in range(len(rings)-1):
@@ -186,7 +210,8 @@ def fit_canopies(vehicle):
                 k = i*stride+j
                 faces.extend([(k,k+stride,k+1),(k+1,k+stride,k+stride+1)])
                 border = min(j,stride-2-j)
-                frame = i in (0,1,4,6) or border in (0,4)
+                frame = (i in hoops and (i != brow-1 or border >= 5)) or border == 0 or (
+                    border == 5 and (name == "front_canopy" or i >= brow-1))
                 mats.extend([int(not frame)]*2)
         # Glazed arches end on solid pressure frames instead of leaving open ends.
         for start in [0, (len(rings)-1)*stride]:
