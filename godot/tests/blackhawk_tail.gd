@@ -20,13 +20,13 @@ func _clearance(hull: MeshInstance3D, rotor: MeshInstance3D) -> bool:
 	var radius := 0.0
 	for v in rotor.mesh.get_faces():
 		radius = maxf(radius, Vector2(v.y, v.z).length())
-		if Vector2(v.y, v.z).length() > .19 and absf(v.x) > .12:
+		if Vector2(v.y, v.z).length() > .19 and (v.x < -.16 or v.x > .12):
 			return false
 	var faces := hull.mesh.get_faces()
 	for i in range(0, faces.size(), 3):
 		var bounds := AABB(local * faces[i], Vector3.ZERO)
 		bounds = bounds.expand(local * faces[i+1]).expand(local * faces[i+2])
-		if bounds.position.x > .12 or bounds.end.x < -.12:
+		if bounds.position.x > .12 or bounds.end.x < -.16:
 			continue
 		var nearest := Vector3.ZERO.clamp(bounds.position, bounds.end)
 		if Vector2(nearest.y, nearest.z).length() <= radius:

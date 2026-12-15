@@ -206,9 +206,11 @@ def shape_transport(spec):
     box("tail_mount", [.22, .116, .34], [0, .9, -6.54], skin)
     bar("tail_gear", [0, .905, -6.46], [0, .42, -7.27], .069, skin, False)
     bar("tail_brace", [0, .98, -6.98], [0, .574, -7.02], .041, trim, False)
+    bar("strut_sleeve", [0, .738, -6.74], [0, .57, -7.02], .082, TRIM, False)
     bar("tail_joint", [-.115, .425, -7.26], [.115, .425, -7.26], .074, trim, False)
     bar("fork", [.098, .429, -7.26], [.098, .22, -7.55], .042, skin)
     bar("tail_hub", [-.101, .22, -7.55], [.101, .22, -7.55], .115, "paint2", False)
+    bar("rim", [-.11, .22, -7.55], [.11, .22, -7.55], .088, SKIN, False)
     bar("tail_cap", [.09, .22, -7.55], [.136, .22, -7.55], .063, trim)
     _shape_tail(spec, parts, bar, box, loft)
 
@@ -227,7 +229,9 @@ def _shape_tail(spec, parts, bar, box, loft):
                       prism=dict(width=.14, profile=[[-8.75, 1.91], [-9.58, 1.99],
                                                      [-9.92, 2.54], [-9.14, 2.53]])))
     for i in range(3):
-        box("fin_rib", [.165, .023, .43], [0, 2.07+i*.15, -9.34-i*.11])
+        box("fin_rib", [.183, .022, .43], [0, 2.07+i*.15, -9.34-i*.11], TRIM)
+    bar("fin_pivot", [-.145, 2.59, -9.52], [.145, 2.59, -9.52], .083, TRIM, False)
+    bar("fin_cap", [.138, 2.59, -9.52], [.158, 2.59, -9.52], .061, SKIN)
     # Broad, drooped horizontal surface with a visible centre hinge.
     parts.append(dict(part="stabilator", mat=SKIN, at=[0, 1.82, -8.67], rot=[-27, 0, 0],
                       wing=dict(naca="0012", chord=1.16, span=2.2, taper=.78,
@@ -242,8 +246,12 @@ def _shape_tail(spec, parts, bar, box, loft):
     ], n=12)
     parts[-1]["at"][0] = .088
     bar("cover_vent", [.36, 3.73, -9.77], [.408, 3.73, -9.77], .153, "tyre", False)
-    for i in [-1, 0, 1]:
-        box("vent_strip", [.012, .012, .243], [.41, 3.73+i*.062, -9.77], SKIN)
+    for i in range(-3, 4):
+        offset = i*.038
+        length = 2*(.151**2 - offset**2)**.5
+        box("vent_strip", [.009, .009, length], [.411, 3.73+offset, -9.77], SKIN)
+        box("vent_cross", [.009, length, .009], [.410, 3.73, -9.77+offset], SKIN)
+    bar("tail_light", [.088, 3.80, -10.51], [.088, 3.80, -10.46], .046, TRIM, False)
     bar("beacon_base", [0, 3.97, -9.82], [0, 4.12, -9.82], .078, SKIN, False)
     bar("beacon", [0, 4.11, -9.82], [0, 4.193, -9.82], .048, [207, 42, 38], False)
     bar("aerial", [.11, 3.85, -10.14], [.62, 4.75, -10.16], .009, TRIM, False)
@@ -265,6 +273,8 @@ def _shape_tail(spec, parts, bar, box, loft):
     moving.append(dict(part="tr_hub", mat=TRIM, axis="x", seg=10,
                        lathe=[(.074, -.215), (.10, -.18), (.10, -.12), (.177, -.092),
                               (.177, .08), (.12, .114), (.119, .181)]))
+    moving.append(dict(part="tr_cap", mat=SKIN, at=[-.218, 0, 0],
+                       cyl=dict(axis="x", r=.066, len=.032, seg=8)))
     for angle in range(16, 360, 90):
         # The stepped blade roots and retention plates move with the hub.
         a = radians(angle)
@@ -274,8 +284,10 @@ def _shape_tail(spec, parts, bar, box, loft):
                                [.105, .58], [.074, .47], [.074, .2]])))
         moving.append(dict(part="tr_root", mat=TRIM, rot=[angle, 0, 0],
                            at=[0, .23*cos(a), .23*sin(a)], box=[.121, .272, .177]))
-        moving.append(dict(part="tr_pin", mat=SKIN, at=[-.077, .292*cos(a), .292*sin(a)],
-                           cyl=dict(axis="x", r=.043, len=.066, seg=6)))
+        moving.append(dict(part="tr_link", mat=SKIN, rot=[angle, 0, 0],
+                           at=[-.137, .157*cos(a), .157*sin(a)], box=[.038, .24, .047]))
+        moving.append(dict(part="tr_pin", mat=SKIN, at=[-.10, .292*cos(a), .292*sin(a)],
+                           cyl=dict(axis="x", r=.043, len=.112, seg=6)))
 
     # Reallocate subdivisions on the long, nearly flat main blades.
     main = next(node for node in spec["nodes"] if node["name"] == "rotor_main")

@@ -76,4 +76,29 @@ func run():
 					return
 		scene.remove_child(model)
 		model.free()
+	if args.has("--tail-motion"):
+		await _tail_motion(args[0])
 	quit()
+
+
+# Render with the match animation at 1/12 speed for playback at 24 fps.
+func _tail_motion(directory: String) -> void:
+	var view := preload("res://godot/scripts/match/UnitView.gd").new()
+	scene.add_child(view)
+	view.set_process(false)
+	view.setup({"id":"studio", "type":"us_uh60", "side":"US", "phase":"flying", "kind":"air"},
+		{"id":"us_uh60", "glb":"assets/out/air/us_uh60.glb", "assetCategory":"air"}, null)
+	view.icon.visible = false
+	var focus := Vector3(0, 3.64, -9.48)
+	cam.size = 4.64
+	for i in 96:
+		var azimuth := lerpf(-1.32, 1.32, smoothstep(0, 95, i))
+		cam.position = focus + 40 * Vector3(sin(azimuth), .11, -cos(azimuth))
+		cam.look_at(focus)
+		view._process(1.0 / 288.0)
+		await RenderingServer.frame_post_draw
+		var file := directory.path_join("tail_%03d.png" % i)
+		if root.get_texture().get_image().save_png(file) != OK:
+			quit(1)
+			return
+	view.queue_free()
