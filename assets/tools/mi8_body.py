@@ -25,8 +25,10 @@ def shape_mi8(spec):
     parts = nodes["hull"]["parts"]
     parts.clear()
 
+    # The generic axle pass would duplicate the three wheel stations.
     for axle in spec["axles"]:
         axle["wheel"] = {"style": "none"}
+
     def loft(name, stations, x=0, n=16, power=3.5):
         # z, half-width, lower and upper silhouette
         sections = [dict(z=z, a=w, b=(hi-lo)/2, y=(hi+lo)/2, p=power)
@@ -129,7 +131,7 @@ def shape_mi8(spec):
         bar("clamshell",a,b,.024,TRIM,seg=6)
     for y,z in [(1.74,-.98),(2.65,-1.29)]:
         box("hinge",[.092,.083,.234],[1.208,y,z],TRIM,True)
-    box("floor",[2.28,.074,6.43],[0,1.195,2.96],TRIM)
+    box("floor",[2.12,.074,6.13],[0,1.195,2.845],TRIM)
     box("bench",[.461,.149,4.59],[.839,1.54,1.966],TRIM,True)
     box("panel",[1.46,.234,.265],[0,1.922,6.927],TRIM)
     box("back",[.531,.916,.102],[.524,1.955,5.846],DARK,True)
@@ -159,16 +161,20 @@ def fit_cabin(vehicle):
         materials.extend((material,material))
 
     # Height, transverse radius and forward reach from the cockpit bulkhead.
-    rings = [(.89,.71,.24),(.958,.978,1.121),(1.112,1.168,1.906),
-             (1.24,1.23,2.053),(1.316,1.26,2.12),(1.65,1.299,2.279),
-             (1.711,1.302,2.289),(1.99,1.31,2.23),(2.071,1.31,2.154),
-             (2.559,1.31,1.849),(2.877,1.289,1.551),(2.946,1.275,1.486),
+    rings = [(.89,.71,.24),(.958,.978,1.121),(1.112,1.145,1.817),
+             (1.24,1.192,2.007),(1.316,1.228,2.081),(1.65,1.282,2.279),
+             (1.711,1.293,2.289),(1.99,1.31,2.23),(2.071,1.31,2.154),
+             (2.559,1.31,1.849),(2.877,1.249,1.551),(2.946,1.224,1.486),
              (3.156,1.158,1.222),(3.30,.951,.701),(3.38,.67,.193)]
     angles = [0,1.54,14,26,29,44,55,59,76,87,90]
     for s in (-1,1):
         def nose(i,j):
             y,x,d = rings[i]
-            a = radians(angles[j])
+            # Splay the windscreen posts and curve the lower glazing inward.
+            angle = angles[j]
+            if j in (2,3,4,5,6,7):
+                angle += min(5, max(0, 8-i)*1.25) - max(0, min(3,i-8))*1.1
+            a = radians(angle)
             return (s*x*sin(a),y,5.48+d*cos(a))
 
         for i in range(len(rings)-1):
