@@ -304,3 +304,13 @@ godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio
 [Porównanie przed i po w Godocie](baselines/graphics/mi8-burty-przed-po.webp). Sanitarny jest w górnym rzędzie, transportowy w dolnym. Wspólna siatka łączy pas nad oknami z zaokrąglonym dachem. Za wylotami burta biegnie prawie pionowo. Na sanitarnym znaki są rzutowane na poszycie obu burt w jednym układzie współrzędnych modelu. Białe pola mieszczą się między oknami i wylotami.
 
 Pełne modele mają 10 676 trójkątów dla transportowego i 10 836 dla sanitarnego, po 104 więcej niż przed korektą. Powierzchnie pozostają na poziomie 14 i 26. Ponownie wyeksportowano oba poziomy szczegółowości, sprawdzono 14 klipów każdego z modeli i zaliczono audyt Kuźni 50/50.
+
+### Zaokrąglony tył obu Mi-8T
+
+[Ujęcia w Godocie](baselines/graphics/mi8-tyl.webp). U góry transportowy i sanitarny z zamkniętym wejściem. U dołu rampa i wnętrze sanitarnego. Ciągłe poszycie wygładza przejście od dachu i burt do belki. Zewnętrzną stronę rampy wycięto z tej samej siatki i zachowano wspólne cieniowanie przy zamknięciu. Wnętrze rampy ma płaski pokład i poprzeczne listwy. Zmniejszono kąt otwarcia do 52°, żeby krawędź znajdowała się tuż nad równym podłożem.
+
+Modele transportowy i sanitarny mają odpowiednio 11 170 i 12 052 trójkąty. Najniższe poziomy szczegółowości mają 8540 i 9214 trójkątów. Liczba powierzchni pozostała na poziomie 14 i 26. Test Godota sprawdza wysokość najniższych wierzchołków otwartej rampy na wszystkich trzech poziomach. Audyt Kuźni 50/50 i Poligon przeszły bez błędów. Praca rampy na stoku pozostaje do sprawdzenia.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi8_views.gd -- /tmp/mi8med --medical --tail-review
+```
