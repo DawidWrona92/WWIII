@@ -24,7 +24,7 @@ def add_medical_parts(spec, box, bar):
     box("cabinet_handle", [.078, .04, .23], [.693, 1.71, .2], TRIM)
     box("medical_bag", [.34, .27, .39], [.95, 1.975, .16], [137, 82, 61])
     box("medical_bag_strap", [.037, .025, .387], [.98, 2.113, .16], TRIM)
-    box("liner", [.015, .57, 3.77], [1.269, 1.53, 1.39], LINER, True)
+    box("liner", [.015, .57, 3.77], [1.15, 1.56, 1.39], LINER, True)
     box("bay_light", [.18, .043, 1.11], [0, 3.113, 1.43], [184, 188, 165])
 
     for height in (1.51, 2.13):
@@ -34,7 +34,7 @@ def add_medical_parts(spec, box, bar):
         for z in (-.118, .957, 1.66):
             box("stretcher_strap", [.552, .023, .074], [-.81, height + .031, z], [151, 123, 67])
         for z in (.12, 1.49):
-            bar("stretcher_bracket", [-1.23, height - .16, z], [-.607, height - .035, z],
+            bar("stretcher_bracket", [-1.15, height - .16, z], [-.607, height - .035, z],
                 .034, FRAME, seg=6)
 
     spec["nodes"].append(dict(name="medical_ramp", parent="hull", pos=list(HINGE),
