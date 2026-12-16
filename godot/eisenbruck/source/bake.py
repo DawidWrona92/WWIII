@@ -111,44 +111,55 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
     rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (168, 160, 144), (122, 116, 104))
 
     arr = np.asarray(ground, dtype=float) * sh_c[..., None]
+    # Add organic multi-frequency ground variation so lawns, hills & plazas never look flat-coloured
+    yy, xx = np.mgrid[0:H, 0:W]
+    wx = x0 + xx / scale
+    wz = z0 + yy / scale
+    gn = 1.0 + 0.085 * eb._fbm(wx / 68.0, wz / 68.0, 3) + 0.045 * eb._fbm(wx / 19.0, wz / 19.0, 2)
+    arr *= gn[..., None]
     contours = (np.mod(he_c, 5.0) < 0.22) & ~wa_c
-    arr[contours] *= 0.93
-    arr[wa_c] = np.array([50, 90, 126], dtype=float)
+    arr[contours] *= 0.94
+    arr[wa_c] = np.array([38, 72, 96], dtype=float)
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(img)
 
     # 2. Railway tracks
     for t in rails:
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in t["points"]]
-        draw.line(xy, fill=(108, 100, 90), width=max(2, int(round(5.0 * scale))))
-        draw.line(xy, fill=(54, 50, 48), width=max(1, int(round(1.8 * scale))))
+        draw.line(xy, fill=(98, 90, 82), width=max(2, int(round(5.2 * scale))))
+        draw.line(xy, fill=(46, 44, 42), width=max(1, int(round(1.8 * scale))))
 
-    # 3. City street hierarchy
+    # 3. City street hierarchy with sidewalks and dashed centre markings on arterials
     order = {"park_path": 0, "lane": 1, "street": 2, "collector": 3, "avenue": 4, "arterial": 5}
     colors = {
-        "park_path": (176, 168, 142),
-        "lane":      (132, 128, 118),
-        "street":    (102, 104, 102),
-        "collector": (86, 88, 88),
-        "avenue":    (74, 78, 78),
-        "arterial":  (64, 68, 70),
+        "park_path": (166, 158, 134),
+        "lane":      (124, 120, 112),
+        "street":    (92, 94, 94),
+        "collector": (78, 82, 84),
+        "avenue":    (68, 72, 74),
+        "arterial":  (58, 62, 66),
     }
     for r in sorted(roads, key=lambda x: order.get(x["class"], 2)):
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in r["points"]]
         w = max(2, int(round(r["widthM"] * scale)))
         if r["class"] != "park_path":
-            draw.line(xy, fill=(156, 154, 146), width=w + max(2, int(round(2.4 * scale))))
+            draw.line(xy, fill=(144, 142, 134), width=w + max(2, int(round(2.4 * scale))))
         draw.line(xy, fill=colors[r["class"]], width=w)
+        if r["class"] in ("arterial", "avenue") and len(xy) >= 2:
+            for k in range(0, len(xy) - 1, 2):
+                draw.line([xy[k], xy[k + 1]], fill=(198, 196, 184), width=max(1, int(round(0.6 * scale))))
 
-    # 4. Autobahn A9
+    # 4. Autobahn A9 with dashed lane dividers & shoulders
     for ramp in highways["ramps"]:
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in ramp]
-        draw.line(xy, fill=(142, 142, 136), width=max(3, int(round(9.0 * scale))))
-        draw.line(xy, fill=(68, 72, 74), width=max(2, int(round(6.6 * scale))))
+        draw.line(xy, fill=(138, 138, 132), width=max(3, int(round(9.0 * scale))))
+        draw.line(xy, fill=(60, 64, 68), width=max(2, int(round(6.6 * scale))))
     for lane in highways["lanes"]:
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in lane]
-        draw.line(xy, fill=(168, 168, 160), width=max(4, int(round(11.5 * scale))))
-        draw.line(xy, fill=(62, 66, 70), width=max(3, int(round(8.6 * scale))))
+        draw.line(xy, fill=(166, 166, 158), width=max(4, int(round(11.5 * scale))))
+        draw.line(xy, fill=(54, 58, 62), width=max(3, int(round(8.6 * scale))))
+        for k in range(0, len(xy) - 1, 2):
+            draw.line([xy[k], xy[k + 1]], fill=(214, 212, 200), width=max(1, int(round(0.7 * scale))))
 
     # 5. Bridges (3 city road bridges + Autobahn viaduct + railway truss bridge)
     for b in bridges:
@@ -157,11 +168,12 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
         bw = max(6, int(round((b["widthM"] + 3.0) * scale)))
         draw.line(xy, fill=(214, 210, 198), width=bw)
         draw.line(xy, fill=(76, 80, 84), width=max(4, bw - 4))
-    rx_r = float(eb.river_x(1018.0))
-    hw_r = float(eb.river_half_width(1018.0)) + 16.0
-    draw.line([((rx_r - hw_r - x0) * scale, (1018.0 - z0) * scale),
-               ((rx_r + hw_r - x0) * scale, (1018.0 - z0) * scale)],
-              fill=(92, 98, 102), width=max(4, int(round(10.0 * scale))))
+    if bridges:
+        rx_r = float(eb.river_x(1018.0))
+        hw_r = float(eb.river_half_width(1018.0)) + 16.0
+        draw.line([((rx_r - hw_r - x0) * scale, (1018.0 - z0) * scale),
+                   ((rx_r + hw_r - x0) * scale, (1018.0 - z0) * scale)],
+                  fill=(92, 98, 102), width=max(4, int(round(10.0 * scale))))
 
     # 6. Buildings & freight wagons with cast shadows
     for b in buildings:
@@ -180,6 +192,58 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
     return img
 
 
+def export_splat_map(target: Path, contract, heights, water, highways, rails, roads, cell=4):
+    """RGBA PBR splat map (0.5 px/m = 1100x750): R=asphalt, G=gravel/cobble/rail, B=meadow, A=riverbank/rock."""
+    scale = 0.5
+    W = int(contract["dimensions"]["widthM"] * scale)
+    H = int(contract["dimensions"]["heightM"] * scale)
+    r_img = Image.new("L", (W, H), 0)
+    g_img = Image.new("L", (W, H), 0)
+    a_img = Image.new("L", (W, H), 0)
+    rd, gd = ImageDraw.Draw(r_img), ImageDraw.Draw(g_img)
+
+    # Cobble / gravel / industrial yards in G
+    for xa, za, xb, zb, val in (
+        (755, 555, 1405, 920, 175),
+        (1425, 1040, 2020, 1245, 225),
+        (1465, 1255, 2005, 1455, 210),
+        (65, 665, 235, 855, 185),
+        (2000, 668, 2155, 852, 195),
+    ):
+        gd.rectangle((xa * scale, za * scale, xb * scale, zb * scale), fill=val)
+    g_img = g_img.filter(ImageFilter.GaussianBlur(radius=6))
+    gd = ImageDraw.Draw(g_img)
+    for t in rails:
+        gd.line([(p[0] * scale, p[1] * scale) for p in t["points"]], fill=235, width=4)
+
+    # Asphalt streets & Autobahn in R
+    for r in roads:
+        if r["class"] == "park_path":
+            gd.line([(p[0] * scale, p[1] * scale) for p in r["points"]], fill=190, width=2)
+            continue
+        xy = [(p[0] * scale, p[1] * scale) for p in r["points"]]
+        w = max(2, int(round(r["widthM"] * scale)))
+        gd.line(xy, fill=160, width=w + 3)
+        rd.line(xy, fill=245, width=w)
+    for lane in highways["lanes"] + highways["ramps"]:
+        rd.line([(p[0] * scale, p[1] * scale) for p in lane], fill=255, width=6)
+
+    # Riverbank rock/gravel in A (around water channel & steep slopes)
+    dz, dx = np.gradient(heights, cell)
+    slope = np.hypot(dx, dz)
+    gx = np.clip(np.linspace(0, heights.shape[1] - 1, W).astype(int), 0, heights.shape[1] - 1)
+    gz = np.clip(np.linspace(0, heights.shape[0] - 1, H).astype(int), 0, heights.shape[0] - 1)
+    h_s = heights[np.ix_(gz, gx)]
+    s_s = slope[np.ix_(gz, gx)]
+    bank = np.clip((302.2 - h_s) / 2.2, 0.0, 1.0)
+    steep = np.clip((s_s - 0.14) / 0.16, 0.0, 1.0)
+    a_arr = np.clip(np.maximum(bank, steep) * 235.0, 0, 255).astype(np.uint8)
+    a_img = Image.fromarray(a_arr)
+
+    b_arr = np.clip(255 - np.maximum(np.asarray(r_img), np.asarray(g_img)), 0, 255).astype(np.uint8)
+    Image.merge("RGBA", (r_img, g_img, Image.fromarray(b_arr), a_img)).save(target)
+
+
 def _assign_asset(b, idx):
     t, c = b.get("type", ""), b.get("category", "")
     if t in ("church", "water_tower", "highrise", "grain_silo", "lookout_tower",
@@ -194,7 +258,7 @@ def _assign_asset(b, idx):
     if c == "old_town":
         return f"old_town_{idx % 4}"
     if c == "blocks":
-        return f"block_{idx % 3}"
+        return f"block_{idx % 4}"
     if c == "workers":
         return f"worker_{idx % 2}"
     if c == "villas":
@@ -228,7 +292,6 @@ def main():
 
     x, z, heights, water = eb.build_terrain(contract, cell=cell)
     bridges = eb.bridge_spans()
-    # Include the railway truss bridge in the 3D bridge list
     rx_r = float(eb.river_x(1018.0))
     hw_r = float(eb.river_half_width(1018.0)) + 16.0
     bridges.append({
@@ -244,20 +307,25 @@ def main():
     roads = cl.build_road_network()
     buildings, zones, trees, recon_vantages = cl.build_city(contract, highways, rails, wagons, roads)
 
+    sample_y = lambda px, pz: _sample_height(heights, px, pz, cell)
     for idx, b in enumerate(buildings):
         b["asset"] = _assign_asset(b, idx)
-        b["y"] = round(_sample_height(heights, b["x"], b["z"], cell), 2)
-    trees_3d = [[t[0], round(_sample_height(heights, t[0], t[1], cell), 2), t[1], t[2],
+        b["y"] = round(sample_y(b["x"], b["z"]), 2)
+    trees_3d = [[t[0], round(sample_y(t[0], t[1]), 2), t[1], t[2],
                  "tree_conifer" if (t[1] < 130 or idx % 5 == 0) else "tree_broadleaf"]
                 for idx, t in enumerate(trees)]
+
+    import eb_dressing
+    dressing = eb_dressing.generate_dressing(roads, buildings, sample_y)
 
     wp.heightmap_png(heights, [290, 365], maps / "height.png")
     (args.out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
 
-    # 3D terrain albedo texture (streets, sidewalks, Autobahn, rails, sports fields, plazas — NO 2D buildings/trees!)
+    # 3D terrain albedo & PBR splat map
     ground_albedo = render_city(contract, heights, water, highways, rails, roads, [], [], zones, [],
                                 cell=cell, scale=1.0)
     ground_albedo.save(args.out / "ground_albedo.png")
+    export_splat_map(args.out / "terrain_splat.png", contract, heights, water, highways, rails, roads, cell=cell)
 
     overview = render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
                            cell=cell, scale=0.85)
@@ -301,22 +369,19 @@ def main():
         import eb_assets
         library = eb_assets.export_library(args.skills, args.out / "models", rebuild=args.rebuild_models)
 
-    counts = {}
-    for b in buildings:
-        counts[b["category"]] = counts.get(b["category"], 0) + 1
-
     world = {
-        "schema": 4, "map": contract, "bridges": bridges, "highways": highways,
+        "schema": 5, "map": contract, "bridges": bridges, "highways": highways,
         "rails": rails, "roads": roads, "buildings": buildings, "zones": zones,
-        "trees": trees_3d, "reconVantages": recon_vantages, "assets": library,
+        "trees": trees_3d, "reconVantages": recon_vantages, "assets": library, "dressing": dressing,
         "river": {**eb.RIVER, "polyline": eb.river_polyline(contract["dimensions"]).round(2).tolist()},
         "rows": heights.shape[0], "columns": heights.shape[1], "cell": cell,
         "heightEncodingM": [290, 365],
         "contractSha256": hashlib.sha256(eb.CONTRACT.read_bytes()).hexdigest(),
     }
     (args.out / "world.json").write_text(json.dumps(world))
-    print(f"Eisenbrück 3D bake: {len(roads)} streets, {len(bridges)} bridges, {len(rails)} rail tracks, "
-          f"{len(buildings)} structures, {len(trees_3d)} trees, {len(library)} GLB kits")
+    d_counts = {k: len(v) for k, v in dressing.items()}
+    print(f"Eisenbrück 3D bake (WARNO detail): {len(roads)} streets, {len(bridges)} bridges, "
+          f"{len(buildings)} structures, {len(trees_3d)} trees, {len(library)} GLB kits, dressing={d_counts}")
 
 
 if __name__ == "__main__":

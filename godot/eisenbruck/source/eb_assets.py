@@ -103,16 +103,22 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
         add(sc, "deep_plinth", box((w + 0.2, 3.0, d + 0.2), STONE), (0, -1.5, 0))
         save(f"villa_{i}", sc, (w, 9.6, d))
 
-    # --- 3. 1960s-80s Plattenbau Residential Blocks (3 variants with balconies & window bands) ---
-    for i in range(3):
+    # --- 3. 1960s-80s Plattenbau Residential Blocks (4 variants including L-shaped corner block) ---
+    for i in range(4):
         w, h, d = 42.0, 18.0, 12.0
         sc = Scene()
-        wall = PLASTERS[3 if i == 0 else (4 if i == 1 else 0)]
+        wall = PLASTERS[3 if i == 0 else (4 if i == 1 else (0 if i == 2 else 2))]
         add(sc, "plinth", box((w + 0.3, 3.2, d + 0.3), CONCRETE_DARK), (0, -1.2, 0))
         add(sc, "body", box((w, h, d), wall), (0, h * 0.5, 0))
-        add(sc, "roof_cap", box((w + 0.4, 0.7, d + 0.4), CONCRETE_DARK), (0, h + 0.35, 0))
-        add(sc, "stair_penthouse", box((5.0, 2.4, 4.5), CONCRETE_DARK), (0, h + 1.2, -1.5))
-        # Window ribbons & protruding balconies on both long facades
+        add(sc, "roof_cap", box((w + 0.5, 0.8, d + 0.5), CONCRETE_DARK), (0, h + 0.4, 0))
+        add(sc, "stair_penthouse", box((5.2, 2.5, 4.6), CONCRETE_DARK), (0, h + 1.25, -1.5))
+        add(sc, "vent_1", box((2.2, 1.4, 2.2), STEEL), (-12.0, h + 0.9, 0.0))
+        add(sc, "vent_2", box((2.2, 1.4, 2.2), STEEL), (12.0, h + 0.9, 0.0))
+        if i == 3:
+            # L-wing for visual variety in housing estates
+            add(sc, "wing_plinth", box((12.4, 3.2, 15.0), CONCRETE_DARK), (-15.0, -1.2, 11.0))
+            add(sc, "wing_body", box((12.0, h, 14.5), wall), (-15.0, h * 0.5, 11.0))
+            add(sc, "wing_cap", box((12.5, 0.8, 15.0), CONCRETE_DARK), (-15.0, h + 0.4, 11.0))
         for fl in range(5):
             y = 2.4 + fl * 3.1
             add(sc, f"win_f_{fl}", box((w - 2.4, 1.35, 0.25), GLASS), (0, y, d * 0.5 + 0.05))
@@ -158,13 +164,28 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
     save("platform", sc, (145.0, 3.8, 4.5))
 
     # --- 5. Iconic Tall Recon Vantages (clearly readable silhouettes from across the valley!) ---
-    # 5a. Parish Church St. Barbara (46m spire — cone origin is at its base y=0)
+    # 5a. Parish Church St. Barbara (46m spire, stepped pitched roof, gothic windows, clock & cross)
     sc = Scene()
-    add(sc, "plinth", box((30.4, 3.0, 15.4), STONE), (0, -1.4, 0))
-    add(sc, "nave", box((26.0, 14.0, 14.0), PLASTERS[0]), (2.0, 7.0, 0))
-    add(sc, "nave_roof", box((26.6, 4.5, 11.5), ROOF_TILE_DARK), (2.0, 16.0, 0))
+    add(sc, "plinth", box((30.6, 3.2, 15.6), STONE), (0, -1.4, 0))
+    add(sc, "nave", box((24.0, 13.5, 14.0), PLASTERS[0]), (3.0, 6.75, 0))
+    add(sc, "apse", cylinder(5.6, 12.0, 10, PLASTERS[0]), (14.5, 0.0, 0))
+    add(sc, "apse_roof", cone(6.0, 4.5, 10, ROOF_TILE_DARK), (14.5, 12.0, 0))
+    # Stepped gable roof on the nave
+    for k, (rw, rh, ry) in enumerate(((14.8, 1.6, 14.2), (11.6, 1.6, 15.8), (8.2, 1.6, 17.4), (4.6, 1.6, 19.0), (1.8, 1.2, 20.4))):
+        add(sc, f"nroof_{k}", box((24.8, rh, rw), ROOF_TILE_DARK), (3.0, ry, 0))
+    # Tall gothic windows along both sides of nave
+    for wx in (-5.0, 0.0, 5.0, 10.0):
+        add(sc, f"gwin_f_{wx}", box((1.6, 6.2, 0.35), GLASS), (wx, 7.6, 7.05))
+        add(sc, f"gwin_b_{wx}", box((1.6, 6.2, 0.35), GLASS), (wx, 7.6, -7.05))
+    add(sc, "portal", box((0.4, 4.8, 3.2), TIMBER), (-15.05, 2.4, 0))
     add(sc, "tower", box((8.2, 32.0, 8.2), PLASTERS[0]), (-11.0, 16.0, 0))
-    add(sc, "spire", cone(4.8, 14.0, 8, COPPER), (-11.0, 32.0, 0))
+    add(sc, "cornice_1", box((8.8, 0.7, 8.8), STONE), (-11.0, 18.0, 0))
+    add(sc, "cornice_2", box((8.8, 0.8, 8.8), STONE), (-11.0, 31.6, 0))
+    add(sc, "belfry_f", box((2.6, 4.2, 8.5), GLASS), (-11.0, 27.0, 0))
+    add(sc, "belfry_s", box((8.5, 4.2, 2.6), GLASS), (-11.0, 27.0, 0))
+    add(sc, "spire", cone(4.8, 13.0, 8, COPPER), (-11.0, 32.0, 0))
+    add(sc, "cross_v", box((0.35, 2.8, 0.35), COPPER), (-11.0, 45.6, 0))
+    add(sc, "cross_h", box((1.6, 0.35, 0.35), COPPER), (-11.0, 46.2, 0))
     save("church", sc, (30.0, 46.0, 15.0))
 
     # 5b. Historic Brick Water Tower (Alter Wasserturm, 38m — cylinder/cone origin is at base y=0)
