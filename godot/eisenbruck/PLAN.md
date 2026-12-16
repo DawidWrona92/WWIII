@@ -5,27 +5,25 @@ Mapa 3D dla `simulation/design/maps/eisenbruck.json` (**2200 × 1500 m**, realis
 | Krok | Zakres | Stan |
 |---|---|---|
 | 1. Blockout (v3) | Topografia doliny, otwarta rzeka Eisen, Starówka po obu brzegach z 3. mostem, autostrada A9 ze zjazdem, kolej przez centrum + railyard z 114 wagonami i fabryką, bazy Altes Werk i Ostmarkt, 11 dominant zwiadowczych | ✅ przyjęty 2026-12-16 |
-| 2–3. Produkcja 3D i Godot | 41 modeli GLB z Kuźni Assetów (`eb_assets.py`), scena Godota (`eisenbruck.tscn`, `eisenbruck.gd`), 70 kafli terenu z `ground_albedo.png`, MultiMesh 1056 drzew, 747 struktur, 5 mostów, audyt i 8 renderów 3D | 🔶 do oceny (przed merge do `main`) |
+| 2. Produkcja 3D (bazowa) | 41 modeli GLB z Kuźni Assetów (`eb_assets.py`), scena Godota (`eisenbruck.tscn`, `eisenbruck.gd`), 70 kafli terenu, 747 struktur, 5 mostów, 1056 drzew | ✅ zacommitowany (`a0d8076`) |
+| 3. Realizm WARNO / WiC (detale 1+2+3) | Teren PBR CC0 (`eb_terrain.gdshader`), alpejska woda z Fresnelem (`eb_water.gdshader`), pasy jezdni, wieloklastrowe jesienne drzewa, ulepszony kościół St. Barbara, bloki L-kształtne, 942 elementy dressingu miejskiego (`eb_dressing.py`) | 🔶 do oceny (przed merge do `main`) |
 
-## Krok 2–3 — Produkcja 3D i weryfikacja w Godocie 4.4.1
+## Krok 3 — Pass realizmu WARNO / World in Conflict
 
-### Rendery 3D (WebP w `reviews/`)
-- `reviews/krok2-01_overview_west.webp` — panorama RTS od zachodu (wieża ciśnień, wille, Starówka po obu brzegach, `Hauptbahnhof`, 3 mosty, Stadtpark, Railyard, Eisenwerk)
-- `reviews/krok2-02_overview_east.webp` — panorama RTS od wschodu (Railyard z wagonami, silos, blokowiska ze szkołą, `Hochhaus Oststadt`, Starówka)
-- `reviews/krok2-03_old_town_bridge.webp` — zbliżenie RTS na 3. most (`Alte Brücke`), Starówkę po obu brzegach i `Hochhaus`
-- `reviews/krok2-04_railyard_factory.webp` — stacja rozrządowa (114 wagonów), silos (40 m), fabryka `Eisenwerk` (kominy 64 m/56 m) i `Ostmarkt`
-- `reviews/krok2-05_villas_watertower.webp` — dzielnica willowa (`eb-west-villas`) i zabytkowa wieża ciśnień (38 m)
-- `reviews/krok2-06_stadtpark_blocks.webp` — Stadtpark ze stawem, wieża widokowa (30 m), blokowiska i boisko szkolne
-- `reviews/krok2-07_street_old_town.webp` — widok z poziomu ulicy: `Marktplatz`, kościół `St. Barbara` (46 m) i kamienice
-- `reviews/krok2-08_street_bridge.webp` — widok z poziomu ulicy na rzekę Eisen, 3. most i wschodnią Starówkę
+### Plansze porównawcze PRZED / PO (WebP w `reviews/`)
+- `reviews/porownanie-03_old_town_bridge.webp` — Starówka, rzeka Eisen, 3. most, pasy drogowe, auta, latarnie, bloki L
+- `reviews/porownanie-04_railyard_factory.webp` — Stacja kolejowa (114 wagonów), kontenery, latarnie, fabryka Eisenwerk
+- `reviews/porownanie-07_street_old_town.webp` — Poziom ulicy: nowy kościół St. Barbara (dach dwuspadowy, absyda, okna gotyckie, krzyż), latarnie, auta
 
-### Wyniki pomiarów i testów
-- **Wypiek (`bake.py --rebuild-models`):** 11,3 s — 41 kitów GLB z Kuźni Assetów, 747 struktur, 5 mostów, 1056 drzew, `ground_albedo.png` (2200×1500 px).
-- **Audyt Godota 4.4.1 (`--audit` + `--capture`, OpenGL3 / llvmpipe):** `AUDIT_OK`, 0 błędów skryptu, czas ładowania sceny **9,29 s** (70 kafli terenu, 747 budynków, 5 mostów, 1056 drzew w `MultiMeshInstance3D`, 11 dominant zwiadowczych).
-- **Testy symulacji:** `aw18` (4/4), `aw20_23` (8/8), `aw26` (3/3), `aw27` (5/5) — PASS.
+### Wszystkie 8 renderów 3D po zmianach (`reviews/krok3-warno-*.webp`)
+- `krok3-warno-01_overview_west.webp`, `02_overview_east.webp`, `03_old_town_bridge.webp`, `04_railyard_factory.webp`, `05_villas_watertower.webp`, `06_stadtpark_blocks.webp`, `07_street_old_town.webp`, `08_street_bridge.webp`
 
-### Uczciwa lista słabych stron (do dalszego dopracowania po odbiorze)
-- Drzewa w scenie używają lekkiego `MultiMeshInstance3D` z prostą geometrią pni i koron (dla szybkiego renderu na llvmpipe); na docelowym GPU można je podmienić na pełne siatki z Kuźni Drzew (`tree_broadleaf.glb` / `tree_conifer.glb` są już wyeksportowane w `baked/models/`).
-- W widoku z poziomu ulicy (`07`, `08`) tekstura podłoża `ground_albedo.png` (1 m/px) jest lekko miękka na bliskim planie — na etapie dopieszczania warto dodać shader detalu (tiling asfaltu/bruku/trawy z `godot/waldpass/materials/`).
-- Brak jeszcze drobnego „dressingu” ulicznego (latarnie, zaparkowane cywilne auta, płotki posesji) i fizycznych kolizji budynków (`StaticBody3D` jest do dodania przy integracji z rozgrywką).
-- Testy neutralności AI w Simulation Lab (`aw28..aw32`, 128 meczów) nie były jeszcze ponownie uruchamiane na nowym kontrakcie `2200 × 1500 m`.
+### Zweryfikowane wyniki
+- **Wypiek (`bake.py --rebuild-models`):** 42 kity GLB, `ground_albedo.png` + `terrain_splat.png` (PBR RGBA), 747 struktur, 5 mostów, 1056 drzew, **942 elementy dressingu** (`lamps: 394`, `cars: 239`, `hedges: 224`, `containers: 68`, `tents: 7`, `barricades: 10`).
+- **Audyt Godota 4.4.1 (`--audit` + `--capture`, OpenGL3/llvmpipe):** `AUDIT_OK`, 0 błędów skryptu i shaderów, czas ładowania **10,62 s**.
+
+### Uczciwa lista słabych stron (do ewentualnej kolejnej rundy)
+- Pierścień gór na horyzoncie (`AlpineHorizon`) w `eisenbruck.gd` ma odwrócony winding trójkątów (przy domyślnym `cull_back` nie rysuje się z góry — wymaga 1 linii `mmat.cull_mode = BaseMaterial3D.CULL_DISABLED`).
+- Na ujęciu z poziomu ulicy (`07_street_old_town`) pojedyncze skrajne latarnie/auta stoją blisko kamery, a dach kościoła ma schodkowy kształt z 5 warstw zamiast gładkiego pryzmatu `gable_roof`.
+- Auta cywilne i drzewa w `MultiMesh` są lekkimi uproszczonymi bryłami (idealnymi z kamery RTS, prostszymi z bardzo bliska); na docelowym GPU można podmienić na bogatsze siatki z Kuźni Assetów.
+- Brak jeszcze kolizji fizycznych budynków (`StaticBody3D`) i ponownego przebiegu macierzy neutralności AI w Simulation Lab (`aw28..aw32`).
