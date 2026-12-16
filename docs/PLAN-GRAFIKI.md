@@ -6,7 +6,8 @@
 
 - **20 i 21 · Mi-8T transportowy i sanitarny.** Wygląd zaakceptowany po korekcie drzwi, rampy i położenia gwiazdy. [Końcowe ujęcie transportowego](baselines/graphics/mi8-gwiazda.webp).
 - **19 · Mi-24D.** Dawid zaakceptował [wygląd](baselines/graphics/mi24-19-body.webp). Drzwi i załoga pozostają statyczne.
-- **25 · UH-60 transportowy.** Dawid zaakceptował [malowanie, znaki i zużycie](baselines/graphics/uh60-25-paint.webp). Otwarte pozostają piloci i kokpit, szkło w locie, wysiadanie, ocena koloru na mapie i obrysu w RTS. Warianty 26 i 27 wymagają osobnego przeniesienia poprawek.
+- **26 · UH-60 C2 do oceny.** [Ujęcia w Godocie](baselines/graphics/uh60-26-c2.webp). Sprawdzić czytelność osłon w locie i z kamery RTS.
+- **25 · UH-60 transportowy.** Dawid zaakceptował [malowanie, znaki i zużycie](baselines/graphics/uh60-25-paint.webp). Otwarte pozostają piloci i kokpit, szkło w locie, wysiadanie, ocena koloru na mapie i obrysu w RTS. Wariant sanitarny (27) czeka na przeniesienie poprawek.
 - **08 zamknięty w uzgodnionym zakresie.** Po akceptacji wyglądu Dawid wybrał zabrudzenia jako ostatni krok. [Kadry przed i po](baselines/graphics/uaz-08-wear.webp). Kierowca, drugi rząd i tylne drzwi odłożone.
 - **Poprzednia sesja do `b19959a`.** [Porównanie modeli 01 i 08 z WARNO](DETAL-FLOTY.md). Przebudowa **01 BMD-1** i **02 BMD-1K** do poziomu WARNO + wykończenie materiałowe wzorowane na M35 (6 dedykowanych materiałów Kuźni, wypieczona maska `bmd_grime.png` z błotem/sadzą/2-tonowym polowym przebarwieniem, mikro-bump stali, obicia krawędzi, białe szablony WDW `900`/`901` na burtach i tyle; [PRZED/PO](baselines/graphics/flota-01-warno.webp), [Waldpass: słońce, cień domu, tył, RTS](baselines/graphics/flota-01-waldpass.webp), `bmd_wheels.gd` + `truck_finish.gd` + `Match --selftest` + `bridge_replay_test.gd` PASS, czeka na ocenę Dawida; brak pomiaru GPU).
 - [Dokumentacja zmian i instrukcja testów](GRAFIKA-WALDPASS.md)

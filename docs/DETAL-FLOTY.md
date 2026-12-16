@@ -324,3 +324,17 @@ W sanitarnym krawędzie wycięcia i rampy dopasowano do zaokrąglonego prostoką
 Pełne modele zachowały 11 170 i 12 052 trójkąty. Model sanitarny ma 11 322 trójkąty na LOD1 i 9216 na LOD2. Prześwit rampy na stoku pozostaje do sprawdzenia.
 
 Na zakończenie przesunięto gwiazdę transportowego Mi-8T wyżej i w stronę kabiny, przed obrys tylnych drzwi. Zmiana dotyczy maski oznaczenia. [Obie burty po korekcie](baselines/graphics/mi8-gwiazda.webp).
+
+## 26 · UH-60 C2
+
+[Profil, kopułka dziobowa, dach i wnętrze](baselines/graphics/uh60-26-c2.webp). W katalogu jest to wariant zadaniowy UH-60A C2 o identyfikatorze us_uh60_c2. Generator Kuźni korzysta ze wspólnej geometrii transportowego Black Hawka. Wyposażenie wariantu obejmuje kopułkę na nosie, niską osłonę i anteny na dachu, osłonę pod kadłubem oraz prostą konsolę widoczną przy otwartych drzwiach. To interpretacja referencji na potrzeby modelu w grze.
+
+W Godocie wariant ma oliwkowoszarą farbę i fikcyjny numer 22381. Korzysta ze wspólnego atlasu zużycia Black Hawka. Przesuwne drzwi działają przy załadunku. Wygenerowany model ma 14 klipów lotu i uszkodzeń. Z wariantu C2 usunięto odziedziczone efekty i klipy uzbrojenia. Wyposażenie nie zmienia parametrów rozgrywki.
+
+Model ma 9516 trójkątów i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8766 i 7004 trójkąty. Sprawdzono wyposażenie, prześwit pod wirnikiem, materiały i obecność klipów na poziomach szczegółowości, a także drzwi C2 i transportowca w Godocie. Audyt Kuźni 50/50 i Poligon przeszły bez błędów. Pozostaje ocena widoczności detali na mapie i pomiar GPU.
+
+```sh
+godot --headless --path . -s godot/tests/blackhawk_finish.gd
+godot --headless --path . -s godot/tests/blackhawk_doors.gd -- --c2
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60c2 --c2-review
+```

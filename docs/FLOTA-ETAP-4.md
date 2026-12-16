@@ -42,7 +42,7 @@
 | 23 | CH-47C · transport | Zweryfikować proporcje długiego boku i zakończenie kadłuba | + Wejście boczne i osobna tylna rampa | + Okna przedziału, podziały szyb z przodu, otwór rampy | — | + Piloci i podłoga widoczna przez tył | ~ Podzielić gładkie boki i sprawdzić zacienienie wnętrza | Dwuwirnikowa sylwetka | 17 / 0 / 0 | 26 | 9624 | Otwarty |
 | 24 | Śmigłowiec C · zaokrąglony | Sprawdzić obrys osłony na tle kadłuba z przodu i z boku | ? Zweryfikować drzwi i przebieg ich krawędzi | ~ Wyodrębnić przejrzystą osłonę i okna po bokach | — | + Fotele i załoga pod osłoną | ? Sprawdzić ciemne koła przy płozach i punkt pod ogonem | Zaokrąglona osłona | 17 / 0 / 0 | 23 | 6628 | Otwarty |
 | 25 | UH-60 · transport | Ocenić belkę po korekcie, tylne podwozie i kolor w plenerze | ~ Sprawdzić wysiadanie i drzwi kokpitu | ~ Kontrola szkła w locie | — | ~ Piloci i kokpit | ~ Ocenić malowanie i osad na mapie | [Podwozie i kabina](baselines/graphics/uh60-25-cabin.webp) · [45b60d8 i f3f540f · drzwi, otwory, stopień i siedzenia](baselines/graphics/uh60-25-doors.webp) · [Dziób i szyby](baselines/graphics/uh60-25-nose.webp) · [27ad0cd · profil i dach](baselines/graphics/uh60-25-roof.webp) · [Belka](baselines/graphics/uh60-25-boom.webp) · [ea80d1d · klin](baselines/graphics/uh60-25-taper.webp) · [Ogon, wirnik i goleń](baselines/graphics/uh60-25-tail.webp) · [4b5d253 · zaakceptowane malowanie i zużycie](baselines/graphics/uh60-25-paint.webp) | 17 / 0 / 0 | 22 | 9292 | Otwarty |
-| 26 | UH-60 · C2 | Porównać wariant dachu z 25 w skali RTS | + Drzwi kokpitu i wejście przedziału | + Otwory za szybami bocznymi, podział oszklenia nosa | — | + Piloci i widoczna zabudowa za nimi | ~ Usunąć podwójne koła, sprawdzić detale dachowe | Wariant dachu i szyb | 17 / 0 / 0 | 26 | 9868 | Otwarty |
+| 26 | UH-60 · C2 | Kadłub i podwozie jak w 25, kopułka na nosie oraz dodatkowe osłony i anteny | Przesuwne drzwi przedziału, podziały drzwi kokpitu | Przeszklenie i wnęki z 25 | — | Fotele i konsola w przedziale C2 | Oliwkowoszara farba, numer 22381, przetarcia i kurz | [Ujęcia](baselines/graphics/uh60-26-c2.webp) | 14 / 14 / 14 | 24 | 9516 | Otwarty |
 | 27 | UH-60 · sanitarny | Sprawdzić proporcje boku i czytelność oznaczeń z góry | + Drzwi kokpitu i przedziału z zachowaniem oznaczenia | + Wyciąć wejście i ramki okienne obok oznaczeń | — | + Piloci, próg i wnętrze przedziału | ~ Usunąć podwójne koła, sprawdzić odbicia i kontrast oznaczeń | Oznaczenia na bokach i dachu | 17 / 0 / 0 | 27 | 9644 | Otwarty |
 
 ## 4.9 · macierz jakości wizualnej
@@ -78,7 +78,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 23 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 24 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 25 | T | T | T | ? | ~ | — | T | T | T | T | ? | ~ |
-| 26 | ? | ? | ? | ? | ? | — | P | ? | ? | ? | ? | P |
+| 26 | T | T | T | ? | T | — | T | T | T | T | ? | ~ |
 | 27 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
 
 ## Jak odtworzyć pomiar
