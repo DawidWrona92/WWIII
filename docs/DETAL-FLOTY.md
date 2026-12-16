@@ -298,3 +298,9 @@ Po imporcie model ma 10 732 trójkąty i 26 powierzchni. Poziomy szczegółowoś
 godot --headless --path . -s godot/tests/mi8_finish.gd
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi8_views.gd -- /tmp/mi8med --medical
 ```
+
+### Korekta burt obu Mi-8T
+
+[Porównanie przed i po w Godocie](baselines/graphics/mi8-burty-przed-po.webp). Sanitarny jest w górnym rzędzie, transportowy w dolnym. Wspólna siatka łączy pas nad oknami z zaokrąglonym dachem. Za wylotami burta biegnie prawie pionowo. Na sanitarnym znaki są rzutowane na poszycie obu burt w jednym układzie współrzędnych modelu. Białe pola mieszczą się między oknami i wylotami.
+
+Pełne modele mają 10 676 trójkątów dla transportowego i 10 836 dla sanitarnego, po 104 więcej niż przed korektą. Powierzchnie pozostają na poziomie 14 i 26. Ponownie wyeksportowano oba poziomy szczegółowości, sprawdzono 14 klipów każdego z modeli i zaliczono audyt Kuźni 50/50.
