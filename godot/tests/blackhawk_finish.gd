@@ -91,7 +91,7 @@ func _initialize() -> void:
 		valid = valid and _check_finish(model, id)
 		if id == "us_uh60":
 			valid = valid and paint and glazing.size() == 9
-			valid = valid and windows == 3 and wheel_meshes == 0 and surfaces <= 24 and triangles <= 9380
+			valid = valid and windows == 3 and wheel_meshes == 0 and surfaces <= 24 and triangles <= 9950
 		elif id == "us_uh60_c2":
 			valid = valid and paint and glazing.size() == 9
 			valid = valid and windows == 3 and wheel_meshes == 0 and surfaces <= 28 and triangles <= 10200

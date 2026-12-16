@@ -66,6 +66,13 @@ func run():
 			for key in views.keys():
 				if key not in ["c2_side", "c2_sensor", "c2_kit", "c2_cabin", "rts"]:
 					views.erase(key)
+		if args.has("--silhouette-review"):
+			views = {
+				"ortho_side": [Vector3(0,2.50,-1.25), Vector3(1,0,0), 12.35],
+				"ortho_front": [Vector3(0,2.0,4.35), Vector3(0,0,1), 5.85],
+				"ortho_top": [Vector3(0,2.0,-1.25), Vector3(0,1,0), 20.25],
+				"form": [Vector3(0,2.10,1.56), Vector3(.86,.43,1), 8.00],
+			}
 		for key in views:
 			if key == "c2_cabin":
 				doors[0].seek(1.0)
@@ -74,7 +81,7 @@ func run():
 				doors[1].seek(1.0 if key == "both" else 0.0)
 			var shot = views[key]
 			cam.position = shot[0] + shot[1].normalized() * 40
-			cam.look_at(shot[0])
+			cam.look_at(shot[0], Vector3.BACK if key == "ortho_top" else Vector3.UP)
 			cam.size = shot[2]
 			await RenderingServer.frame_post_draw
 			var path := args[0].path_join(id + "_" + key + ".png")
