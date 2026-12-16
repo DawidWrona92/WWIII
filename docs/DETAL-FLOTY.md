@@ -314,3 +314,11 @@ Modele transportowy i sanitarny mają odpowiednio 11 170 i 12 052 trójkąty. Na
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi8_views.gd -- /tmp/mi8med --medical --tail-review
 ```
+
+### Drzwi transportowego i rampa sanitarnego
+
+[Ujęcia tyłu i otwartej rampy](baselines/graphics/mi8-drzwi-rampa.webp). U góry transportowy po lewej i zamknięty sanitarny po prawej. U dołu dwa widoki otwartego wejścia. Shader transportowego rysuje obrys tylnych drzwi i szczelinę między skrzydłami na obłym poszyciu. Skrzydła są pokazane w pozycji zamkniętej.
+
+W sanitarnym krawędzie wycięcia i rampy dopasowano do zaokrąglonego prostokąta. Pokład z listwami ma około 2 m szerokości także przy końcu. Zamknięta rampa wpisuje się w krzywiznę tylnego poszycia. Kąt otwarcia wynosi 54°. Test sprawdza płaszczyznę pokładu, szerokość przy końcu i prześwit nad równym podłożem na wszystkich poziomach szczegółowości.
+
+Pełne modele zachowały 11 170 i 12 052 trójkąty. Model sanitarny ma 11 322 trójkąty na LOD1 i 9216 na LOD2. Montaż pod kątem na stoku pozostaje do sprawdzenia.
