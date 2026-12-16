@@ -111,6 +111,7 @@ def bake():
     draw = ImageDraw.Draw(marks)
     stencil(draw, "UNITED STATES ARMY", -4.42, 1.395, 2.62, .189)
     stencil(draw, "23187", -8.91, 2.34, .56, .158)
+    stencil(draw, "22381", .20, 4.20, .56, .158)
     # Small directional paint marks beside the cabin entry.
     draw.polygon([pixel(z0, y0) for z0, y0 in [(2.69, 1.745), (2.43, 1.745),
                  (2.43, 1.78), (2.33, 1.72), (2.43, 1.66), (2.43, 1.695), (2.69, 1.695)]], fill=205)

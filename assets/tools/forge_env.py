@@ -159,9 +159,12 @@ def build_vehicle(name_or_path: str | Path, params: dict | None = None):
         vehicle = vehicles.build_vehicle(spec)
         fit_canopies(vehicle)
         return vehicle
-    if spec["id"] == "us_uh60":
+    if spec["id"] in {"us_uh60", "us_uh60_c2"}:
         from blackhawk_body import fit_cockpit, shape_transport
         shape_transport(spec)
+        if spec["id"] == "us_uh60_c2":
+            from blackhawk_c2 import shape_c2
+            shape_c2(spec)
         vehicle = vehicles.build_vehicle(spec)
         fit_cockpit(vehicle)
         return vehicle

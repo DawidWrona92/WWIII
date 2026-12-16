@@ -174,7 +174,8 @@ def shape_transport(spec):
                                   part="backrest", at=(.54, 2.09, 4.19), mirror=True))
     # Two facing rows against the ends of the bay. Keep the centre aisle clear.
     fabric = [111, 110, 82]
-    for z, facing in [(-.695, 1), (1.87, -1)]:
+    rows = [(-.695, 1)] if spec["id"] == "us_uh60_c2" else [(-.695, 1), (1.87, -1)]
+    for z, facing in rows:
         box("bench_frame", [1.84, .065, .38], [0, 1.503, z+.19*facing], trim)
         box("bench_leg", [.061, .275, .23], [.725, 1.365, z+.19*facing], trim, True)
         for sx in [-.625, 0, .625]:

@@ -28,11 +28,12 @@ func _blocked(model: Node3D, sign_x: int, y: float, z: float) -> bool:
 
 
 func _run() -> void:
+	var id := "us_uh60_c2" if OS.get_cmdline_user_args().has("--c2") else "us_uh60"
 	var view := preload("res://godot/scripts/match/UnitView.gd").new()
 	root.add_child(view)
 	view.set_process(false)
-	view.setup({"id":"test", "type":"us_uh60", "side":"US", "phase":"stationary", "kind":"air"},
-		{"id":"us_uh60", "glb":"assets/out/air/us_uh60.glb", "assetCategory":"air"}, null)
+	view.setup({"id":"test", "type":id, "side":"US", "phase":"stationary", "kind":"air"},
+		{"id":id, "glb":"assets/out/air/" + id + ".glb", "assetCategory":"air"}, null)
 	var right := view.model.find_child("cabin_door_r", true, false) as Node3D
 	var left := view.cabin_door
 	if not right or not left:
@@ -69,5 +70,5 @@ func _run() -> void:
 	view._process(Door.SECONDS)
 	_check(left.leaf.position == left.closed, "Failed to close after boarding")
 	view.queue_free()
-	print("UH-60 door failures: ", failures)
+	print(id, " door failures: ", failures)
 	quit(int(failures > 0))

@@ -4,6 +4,7 @@ render_mode cull_disabled;
 uniform sampler2D wear : filter_linear_mipmap, repeat_disable;
 uniform vec3 pivot;
 uniform bool rubber;
+uniform bool command_variant = false;
 const vec3 DUST = vec3(.32, .254, .175);
 const vec3 INK = vec3(.018, .020, .019);
 const vec3 LABEL = vec3(.52, .45, .26);
@@ -31,8 +32,15 @@ void fragment() {
 	float center = rest.z < -7.0 ? -8.91 : -4.42;
 	float letter_z = rest.x < 0.0 && rest.z < -2.0 ? 2.0*center-rest.z : rest.z;
 	float ink = texture(wear, atlas(letter_z, rest.y)).b;
+	// The alternate serial is packed above the height of the cabin in the same atlas.
+	if (command_variant && abs(rest.z + 8.91) < .36 && abs(rest.y - 2.34) < .13) {
+		ink = texture(wear, atlas(letter_z + 9.11, rest.y + 1.86)).b;
+	}
 	float fade = smoothstep(1.9, 3.35, rest.y);
 	vec3 base = COLOR.rgb * vec3(1.13, 1.15, 1.01);
+	if (command_variant) {
+		base *= vec3(1.035, 1.125, .89);
+	}
 	vec3 paint = base * (1.0 + patina*1.48 + fade*.085);
 	float chips = smoothstep(.65, .92, patina + .5);
 	paint = mix(paint, vec3(.43), .42*chips);

@@ -28,7 +28,10 @@ func run():
 	if args.is_empty() or DirAccess.make_dir_recursive_absolute(args[0]) != OK:
 		quit(2)
 		return
-	for id in ["us_uh60", "us_uh60_med", "us_uh60_c2"]:
+	var variants := ["us_uh60", "us_uh60_med", "us_uh60_c2"]
+	if args.has("--c2-review"):
+		variants = ["us_uh60", "us_uh60_c2"]
+	for id in variants:
 		var model = load("res://assets/out/air/" + id + ".glb").instantiate()
 		scene.add_child(model)
 		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, id)
@@ -50,12 +53,22 @@ func run():
 			views["paint_r"] = [Vector3(0, 1.99, -4.34), Vector3(-1, .16, -.09), 4.65]
 			views["serial"] = [Vector3(0, 2.69, -8.84), Vector3(1, .03, .02), 2.68]
 		var doors: Array[CabinDoor] = []
-		if id == "us_uh60":
+		if id in ["us_uh60", "us_uh60_c2"]:
 			for side in ["l", "r"]:
 				doors.append(CabinDoor.new(model.find_child("cabin_door_" + side, true, false)))
 			for key in ["closed", "half", "open", "both"]:
 				views[key] = [Vector3(0, 1.76, -0.37), Vector3(1, 0.17, 0.28), 4.95]
+		if args.has("--c2-review"):
+			views["c2_side"] = [Vector3(0,2.1,-1.4),Vector3(-1,.03,0),13.3]
+			views["c2_sensor"] = [Vector3(0,1.9,5.25),Vector3(1,.24,1),3.7]
+			views["c2_kit"] = [Vector3(0,2.15,-.67),Vector3(1,.22,-.46),5.95]
+			views["c2_cabin"] = [Vector3(0,1.85,1.15),Vector3(1,.09,-.76),3.55]
+			for key in views.keys():
+				if key not in ["c2_side", "c2_sensor", "c2_kit", "c2_cabin", "rts"]:
+					views.erase(key)
 		for key in views:
+			if key == "c2_cabin":
+				doors[0].seek(1.0)
 			if key in ["closed", "half", "open", "both"]:
 				doors[0].seek({"closed": 0.0, "half": 0.55, "open": 1.0, "both": 1.0}[key])
 				doors[1].seek(1.0 if key == "both" else 0.0)
