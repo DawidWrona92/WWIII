@@ -17,7 +17,7 @@ def shape_cobra(spec):
 
     for name, base, rgb, rough, metallic, alpha in (
         (SKIN, "alpen_heli_skin_us", (99, 102, 82), .80, .07, 1.0),
-        (GLASS, "glass", (102, 127, 141), .15, .02, .44),
+        (GLASS, "glass", (110, 125, 131), .18, .02, .47),
         (STEEL, "alpen_gunmetal_worn", (112, 115, 113), .44, .68, 1.0),
         (EXHAUST, "alpen_gunmetal_worn", (101, 90, 81), .54, .62, 1.0),
         (BLADE, "steel_painted", (47, 49, 45), .79, .13, 1.0),
@@ -68,33 +68,45 @@ def shape_cobra(spec):
         (-4.20,.214,1.31,1.79), (-3.00,.259,1.25,1.84), (-2.15,.347,1.10,1.99),
         (-1.24,.519,.93,2.14), (-.34,.595,.80,2.22), (.75,.561,.755,2.16),
         (1.72,.534,.753,2.11), (3.17,.515,.769,2.055), (4.38,.471,.830,2.005),
-        (5.18,.410,.969,1.901), (5.62,.354,1.075,1.809), (6.01,.296,1.153,1.665),
-        (6.18,.263,1.220,1.557), (6.22,.184,1.282,1.509),
-    ], n=24, power=3.35)
+        (4.85,.442,.874,2.025), (5.19,.419,.954,1.974), (5.51,.382,1.037,1.908),
+        (5.84,.337,1.110,1.802), (6.08,.295,1.172,1.712),
+        (6.22,.263,1.234,1.628), (6.255,.193,1.286,1.564),
+    ], n=24, power=3.55)
     loft("engine_cowl", [
-        (-2.21,.246,1.78,2.43), (-1.86,.373,1.86,2.69), (-1.37,.482,1.91,2.94),
-        (-.83,.527,1.94,3.04), (-.24,.550,1.97,3.19), (.48,.502,1.99,3.24),
-        (1.02,.443,2.04,3.24), (1.29,.411,2.11,3.19), (1.52,.343,2.17,3.01),
-        (1.72,.210,2.25,2.69),
-    ], n=22, power=2.8)
+        (-2.73,.125,1.77,1.94), (-2.35,.221,1.81,2.17), (-2.09,.295,1.82,2.58),
+        (-1.73,.389,1.83,2.77), (-1.19,.492,1.88,2.92), (-.64,.533,1.91,3.00),
+        (-.04,.539,1.95,3.05), (.57,.497,1.98,3.075), (1.02,.452,2.04,3.085),
+        (1.38,.396,2.08,3.02), (1.63,.346,2.17,2.89), (1.78,.211,2.24,2.66),
+    ], n=20, power=2.9)
+    loft("gearbox_cover", [
+        (-.16,.11,2.86,3.025), (.18,.274,2.83,3.13), (.59,.358,2.84,3.207),
+        (.96,.379,2.85,3.25), (1.23,.368,2.84,3.256),
+        (1.46,.304,2.84,3.228), (1.67,.218,2.77,3.114), (1.79,.099,2.72,2.92),
+    ], n=16, power=3.3)
     loft("engine_side_fairing", [
-        (-1.64,.073,1.90,2.33), (-1.28,.17,1.86,2.58), (-.66,.196,1.84,2.68),
-        (.13,.163,1.94,2.65), (.58,.076,2.08,2.50),
-    ], x=.397, n=16, power=2.65)
+        (-1.83,.046,1.91,2.23), (-1.53,.125,1.88,2.44), (-1.18,.181,1.86,2.58),
+        (-.62,.196,1.87,2.66), (-.12,.174,1.94,2.65), (.32,.125,2.00,2.55),
+        (.62,.048,2.10,2.42),
+    ], x=.397, n=14, power=2.65)
     # Recessed mouth and worn metal surround on the aft end of the engine.
     lathe("exhaust_outer", [(.255,-.30),(.297,-.21),(.31,-.03),(.294,.14),(.278,.34)],
           [0,2.51,-1.98], "z", EXHAUST, seg=22)
     lathe("exhaust_return", [(0,.12),(.20,.05),(.224,-.22),(.255,-.30)],
           [0,2.51,-1.98], "z", SEAL, seg=22)
-    box("cowl_grille_recess", [.029,.254,.366], [.578,2.36,-.76], SEAL, True)
-    for z in (-.899,-.816,-.733,-.650):
-        box("cowl_grille_vane", [.029,.209,.017], [.600,2.36,z], EXHAUST, True)
+    box("cowl_grille_frame", [.031,.244,.326], [.578,2.423,-.81], SKIN, True)
+    box("cowl_grille_recess", [.039,.182,.264], [.586,2.423,-.81], SEAL, True)
+    for z in (-.912,-.844,-.776,-.708):
+        box("cowl_grille_vane", [.024,.152,.014], [.609,2.423,z], EXHAUST, True)
     loft("nose_optics_fairing", [
-        (5.96,.237,1.187,1.552), (6.143,.238,1.205,1.563),
-        (6.239,.212,1.246,1.525), (6.269,.174,1.266,1.496),
-    ], n=18, power=4.2, smooth=0)
-    box("nose_dark_panel", [.286,.166,.024], [0,1.392,6.268], SEAL)
-    box("nose_panel_glass", [.114,.119,.021], [.048,1.396,6.278], GLASS)
+        (6.035,.273,1.169,1.628), (6.145,.274,1.201,1.625),
+        (6.245,.245,1.229,1.594), (6.273,.213,1.249,1.565),
+    ], n=20, power=4.1, smooth=0)
+    box("nose_dark_panel", [.343,.208,.021], [0,1.406,6.273], SEAL)
+    box("nose_panel_glass", [.124,.148,.019], [.055,1.408,6.282], GLASS)
+    for z,y,x in ((2.79,1.951,.498),(4.20,1.869,.466)):
+        bar("canopy_handle", [x,y,z-.063], [x-.012,y-.006,z+.066], .015)
+    for z,y,x in ((1.821,1.99,.517),(3.68,1.944,.489)):
+        bar("canopy_lower_hinge", [x,y,z-.046], [x,y+.001,z+.044], .019, SKIN)
 
     # Real runners and cross tubes in place of the generic axle geometry.
     loft("skid_runners", [
@@ -138,12 +150,11 @@ def shape_cobra(spec):
 # Each station has a lower side, a roof corner, and a point on the centerline
 # of the shallow canopy roof. These are structural corners of flat panes.
 CANOPY = [
-    ((.506,2.006,1.225),(.312,2.730,1.450),(0,2.821,1.450)),
-    ((.523,2.014,1.581),(.352,2.778,1.721),(0,2.865,1.721)),
-    ((.508,1.992,3.278),(.344,2.794,3.024),(0,2.885,3.024)),
-    ((.495,1.965,3.478),(.334,2.763,3.087),(0,2.851,3.087)),
-    ((.464,1.912,4.811),(.288,2.514,4.184),(0,2.588,4.184)),
-    ((.385,1.878,5.380),(.250,2.460,4.298),(0,2.504,4.298)),
+    ((.507,2.006,1.245),(.322,2.751,1.451),(0,2.835,1.451)),
+    ((.521,2.013,1.543),(.348,2.803,1.686),(0,2.878,1.686)),
+    ((.512,1.994,3.235),(.341,2.814,2.990),(0,2.892,2.990)),
+    ((.501,1.972,3.412),(.328,2.787,3.069),(0,2.857,3.069)),
+    ((.420,1.934,5.274),(.272,2.491,4.259),(0,2.553,4.259)),
 ]
 
 
@@ -162,16 +173,33 @@ def fit_cobra(vehicle):
             materials.append(material)
 
     def cut_pane(corners, inset=.09, reverse=False):
-        # Frame and seal share a boundary with the pane, with a slight recess
-        # on the flat inner surface rather than glass laid over the outside.
-        center = tuple(sum(p[k] for p in corners)/4 for k in range(3))
-        frame = [tuple(a+(b-a)*inset for a,b in zip(p,center)) for p in corners]
-        seal = [tuple(a+(b-a)*.065 for a,b in zip(p,center)) for p in frame]
+        from numpy import asarray, cross, linalg, mean
+
+        def bevel(points, corner):
+            rim = []
+            for j, point in enumerate(points):
+                rim.append(point + (points[j-1]-point)*corner)
+                rim.append(point + (points[(j+1)%4]-point)*corner)
+            return asarray(rim)
+
+        points = asarray(corners)
+        center = mean(points, axis=0)
+        normal = cross(points[2]-points[0], points[3]-points[1])
+        normal *= (-1 if reverse else 1)/linalg.norm(normal)
+        edge = bevel(points, .064)
+        frame = bevel(points+(center-points)*inset, .100)
+        gasket = frame+(center-frame)*.041
+        glass = gasket+(center-gasket)*.016-normal*.014
+        glass_center = mean(glass, axis=0)
+
+        for j in range(len(edge)):
+            k = (j+1)%len(edge)
+            face((edge[j],edge[k],frame[k],frame[j]), reverse=reverse)
+            face((frame[j],frame[k],gasket[k],gasket[j]), 2, reverse)
+            face((gasket[j],gasket[k],glass[k],glass[j]), 2, reverse)
+            face((glass_center,glass[j],glass[k]), 1, reverse)
         for j in range(4):
-            k = (j+1)%4
-            face((corners[j],corners[k],frame[k],frame[j]), reverse=reverse)
-            face((frame[j],frame[k],seal[k],seal[j]), 2, reverse)
-        face(seal, 1, reverse)
+            face((points[j],edge[2*j+1],edge[2*j]), reverse=reverse)
 
     for side in (-1,1):
         bands = [tuple((side*x,y,z) for x,y,z in row) for row in CANOPY]
@@ -180,14 +208,12 @@ def fit_cobra(vehicle):
             next_foot, next_ridge, next_crown = b
             corners = (foot,ridge,next_ridge,next_foot)
             if i in (1,3):
-                cut_pane(corners, reverse=side < 0)
-            elif i == 4:
-                cut_pane(corners, .14, reverse=side < 0)
+                cut_pane(corners, .080 if i == 1 else .096, reverse=side < 0)
             else:
                 face(corners, reverse=side < 0)
             roof = (ridge,crown,next_crown,next_ridge)
             if i in (1,3):
-                cut_pane(roof, .22, reverse=side < 0)
+                cut_pane(roof, .265, reverse=side < 0)
             else:
                 face(roof, reverse=side < 0)
             apron_a = (foot[0]*.936,foot[1]-.35,foot[2])
@@ -195,7 +221,12 @@ def fit_cobra(vehicle):
             face((apron_a,foot,next_foot,apron_b), reverse=side < 0)
 
         foot, ridge, crown = bands[-1]
-        cut_pane(((0,foot[1]+.016,foot[2]+.025),foot,ridge,crown), .082, side < 0)
+        windshield_base = (0,foot[1]+.078,foot[2]+.016)
+        cut_pane((windshield_base,foot,ridge,crown), .094, side < 0)
+        # Bridge the lower windshield rail into the crowned nose skin.
+        outer_nose = (side*.251,1.727,5.721)
+        nose_crown = (0,1.836,5.729)
+        face((windshield_base,nose_crown,outer_nose,foot), reverse=side < 0)
         foot, ridge, crown = bands[0]
         face((foot,(0,foot[1],foot[2]),crown,ridge), reverse=side < 0)
 

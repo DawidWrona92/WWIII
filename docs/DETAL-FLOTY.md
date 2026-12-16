@@ -393,3 +393,9 @@ Pełny GLB ma 9592 trójkąty i 30 powierzchni. LOD1 i LOD2 mają odpowiednio 85
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/cobra_views.gd -- /tmp/cobra
 ```
+
+### Trzecia runda AH-1S
+
+Na zbliżeniu US Army 77-22778 widać dwie duże boczne szyby z zaokrąglonymi narożnikami oraz pełniejszy nos pod czołową szybą. Zmieniono podział oszklenia po obu bokach, zagłębiono szyby w uszczelkach, dodano klamki i wyrównano poszycie pod przednią szybą. Osłona przekładni ma osobny obrys nad obudową silnika, a tylna część osłony schodzi łagodniej do belki ogonowej. Zacieki skupiono przy łączeniach płyt, osmalenie przy wylocie, a przetarcia przy klamkach i na płozach. [Zbliżenie referencyjne](https://commons.wikimedia.org/wiki/File:Bell_AH-1S-BF_Cobra_Us_Army_0-22778_(7182106948).jpg) · [Rundy druga i trzecia w tych samych kadrach](baselines/graphics/ah1s-22-runda-3.webp).
+
+Po trzeciej rundzie model ma 11 208 trójkątów i 30 powierzchni. LOD1 i LOD2 mają odpowiednio 9960 i 7442 trójkąty. Sprawdzenie obu kabin, materiałów metalowych, osadzenia płóz i 18 klipów przeszło na trzech poziomach szczegółowości. Audyty Kuźni 50/50 i Poligonu przeszły.
