@@ -4,6 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
+- **25–27 · Nos Black Hawków.** Dawid zaakceptował wspólną korektę bryły i szyb oraz dopasowanie kopułki C2 i krzyża MEDEVAC w `ba36f4a`. [Porównanie przed korektą i po niej](baselines/graphics/uh60-nos-przed-po.webp).
 - **20 i 21 · Mi-8T transportowy i sanitarny.** Wygląd zaakceptowany po korekcie drzwi, rampy i położenia gwiazdy. [Końcowe ujęcie transportowego](baselines/graphics/mi8-gwiazda.webp).
 - **19 · Mi-24D.** Dawid zaakceptował [wygląd](baselines/graphics/mi24-19-body.webp). Drzwi i załoga pozostają statyczne.
 - **27 · UH-60 MEDEVAC do oceny.** [Wariant i nosze](baselines/graphics/uh60-27-med.webp). Ma wspólną, zaokrągloną bryłę z 25 i 26, boczne wysięgniki oraz krzyże na obu drzwiach, nosie i dachu.
