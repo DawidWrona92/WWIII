@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://eisenbruck.gd" id="1"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
-sky_top_color = Color(0.36, 0.54, 0.76, 1)
-sky_horizon_color = Color(0.76, 0.82, 0.88, 1)
-ground_bottom_color = Color(0.24, 0.28, 0.22, 1)
-ground_horizon_color = Color(0.68, 0.72, 0.68, 1)
+sky_top_color = Color(0.24, 0.44, 0.72, 1)
+sky_horizon_color = Color(0.64, 0.74, 0.84, 1)
+ground_bottom_color = Color(0.18, 0.24, 0.16, 1)
+ground_horizon_color = Color(0.46, 0.54, 0.44, 1)
 sun_angle_max = 18.0
 
 [sub_resource type="Sky" id="Sky_1"]
@@ -16,13 +16,14 @@ sky_material = SubResource("SkyMat_1")
 background_mode = 2
 sky = SubResource("Sky_1")
 ambient_light_source = 3
-ambient_light_color = Color(0.78, 0.82, 0.86, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.55, 0.62, 0.70, 1)
+ambient_light_energy = 0.28
 tonemap_mode = 2
+tonemap_exposure = 0.82
 fog_enabled = true
-fog_light_color = Color(0.75, 0.80, 0.85, 1)
-fog_density = 0.00038
-fog_sky_affect = 0.35
+fog_light_color = Color(0.68, 0.75, 0.82, 1)
+fog_density = 0.00018
+fog_sky_affect = 0.25
 
 [node name="Eisenbruck" type="Node3D"]
 script = ExtResource("1")
@@ -32,8 +33,8 @@ environment = SubResource("Env_1")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.819152, -0.362709, 0.444329, 0, 0.774645, 0.632396, -0.573576, -0.518029, 0.634552, 0, 420, 0)
-light_color = Color(1.0, 0.95, 0.86, 1)
-light_energy = 1.45
+light_color = Color(1.0, 0.94, 0.84, 1)
+light_energy = 0.88
 shadow_enabled = true
 directional_shadow_max_distance = 1400.0
 
@@ -41,4 +42,4 @@ directional_shadow_max_distance = 1400.0
 transform = Transform3D(1, 0, 0, 0, 0.766044, 0.642788, 0, -0.642788, 0.766044, 1100, 480, 1450)
 fov = 48.0
 near = 1.0
-far = 4200.0
+far = 4800.0

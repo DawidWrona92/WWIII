@@ -158,21 +158,21 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
     save("platform", sc, (145.0, 3.8, 4.5))
 
     # --- 5. Iconic Tall Recon Vantages (clearly readable silhouettes from across the valley!) ---
-    # 5a. Parish Church St. Barbara (46m spire)
+    # 5a. Parish Church St. Barbara (46m spire — cone origin is at its base y=0)
     sc = Scene()
     add(sc, "plinth", box((30.4, 3.0, 15.4), STONE), (0, -1.4, 0))
     add(sc, "nave", box((26.0, 14.0, 14.0), PLASTERS[0]), (2.0, 7.0, 0))
     add(sc, "nave_roof", box((26.6, 4.5, 11.5), ROOF_TILE_DARK), (2.0, 16.0, 0))
     add(sc, "tower", box((8.2, 32.0, 8.2), PLASTERS[0]), (-11.0, 16.0, 0))
-    add(sc, "spire", cone(4.8, 14.0, 8, COPPER), (-11.0, 39.0, 0))
+    add(sc, "spire", cone(4.8, 14.0, 8, COPPER), (-11.0, 32.0, 0))
     save("church", sc, (30.0, 46.0, 15.0))
 
-    # 5b. Historic Brick Water Tower (Alter Wasserturm, 38m)
+    # 5b. Historic Brick Water Tower (Alter Wasserturm, 38m — cylinder/cone origin is at base y=0)
     sc = Scene()
-    add(sc, "base", cylinder(6.2, 4.0, 12, STONE), (0, 0.5, 0))
-    add(sc, "shaft", cylinder(5.0, 22.0, 12, BRICK), (0, 13.0, 0))
-    add(sc, "tank", cylinder(7.6, 8.5, 14, BRICK), (0, 28.0, 0))
-    add(sc, "roof", cone(8.2, 5.5, 14, COPPER), (0, 35.0, 0))
+    add(sc, "base", cylinder(6.2, 6.0, 12, STONE), (0, -2.0, 0))
+    add(sc, "shaft", cylinder(5.0, 20.0, 12, BRICK), (0, 4.0, 0))
+    add(sc, "tank", cylinder(7.6, 8.5, 14, BRICK), (0, 24.0, 0))
+    add(sc, "roof", cone(8.2, 5.5, 14, COPPER), (0, 32.5, 0))
     save("water_tower", sc, (17.0, 38.0, 17.0))
 
     # 5c. 12-story Highrise (Hochhaus, 44m)
@@ -191,16 +191,16 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
     add(sc, "plinth", box((22.4, 3.0, 16.4), CONCRETE_DARK), (0, -1.2, 0))
     for sx in (-6.0, 0.0, 6.0):
         for sz in (-3.6, 3.6):
-            add(sc, f"tube_{sx}_{sz}", cylinder(3.2, 34.0, 12, CONCRETE), (sx, 17.0, sz))
+            add(sc, f"tube_{sx}_{sz}", cylinder(3.2, 34.0, 12, CONCRETE), (sx, 0.0, sz))
     add(sc, "headhouse", box((8.0, 8.0, 9.0), CONCRETE_DARK), (0, 36.0, 0))
     save("grain_silo", sc, (22.0, 40.0, 16.0))
 
     # 5e. Park Lookout Tower (Aussichtsturm, 30m)
     sc = Scene()
-    add(sc, "plinth", cylinder(5.2, 4.0, 10, STONE), (0, 0.5, 0))
-    add(sc, "shaft", cylinder(3.6, 23.0, 10, STONE), (0, 13.5, 0))
-    add(sc, "deck", cylinder(5.4, 1.8, 12, TIMBER), (0, 25.5, 0))
-    add(sc, "roof", cone(5.2, 3.8, 12, ROOF_TILE_DARK), (0, 28.2, 0))
+    add(sc, "plinth", cylinder(5.2, 5.5, 10, STONE), (0, -2.0, 0))
+    add(sc, "shaft", cylinder(3.6, 21.5, 10, STONE), (0, 3.5, 0))
+    add(sc, "deck", cylinder(5.4, 1.8, 12, TIMBER), (0, 25.0, 0))
+    add(sc, "roof", cone(5.2, 3.8, 12, ROOF_TILE_DARK), (0, 26.8, 0))
     save("lookout_tower", sc, (12.0, 30.0, 12.0))
 
     # 5f. Airfield Control Tower (24m) & Market Clock Tower (34m)
@@ -214,14 +214,14 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
     sc = Scene()
     add(sc, "plinth", box((11.4, 3.0, 11.4), STONE), (0, -1.2, 0))
     add(sc, "shaft", box((9.2, 26.0, 9.2), PLASTERS[1]), (0, 13.0, 0))
-    add(sc, "roof", cone(6.4, 8.0, 4, COPPER), (0, 30.0, 0))
+    add(sc, "roof", cone(6.4, 8.0, 4, COPPER), (0, 26.0, 0))
     save("clock_tower", sc, (11.0, 34.0, 11.0))
 
     # 5g. Tall Factory Chimney (60m)
     sc = Scene()
-    add(sc, "base", cylinder(4.5, 8.0, 12, BRICK), (0, 2.0, 0))
-    add(sc, "stack", cylinder(2.6, 54.0, 12, BRICK), (0, 32.0, 0))
-    add(sc, "band", cylinder(2.85, 4.0, 12, CONCRETE), (0, 52.0, 0))
+    add(sc, "base", cylinder(4.5, 10.0, 12, BRICK), (0, -2.0, 0))
+    add(sc, "stack", cylinder(2.6, 52.0, 12, BRICK), (0, 8.0, 0))
+    add(sc, "band", cylinder(2.85, 4.0, 12, CONCRETE), (0, 50.0, 0))
     save("chimney", sc, (6.8, 60.0, 6.8))
 
     # --- 6. Steelworks / Eisenwerk Industrial Assets ---
@@ -235,14 +235,14 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
     save("factory_hall", sc, (w, h + 4.0, d))
 
     sc = Scene()
-    add(sc, "base", cylinder(11.0, 16.0, 14, STEEL), (0, 7.0, 0))
-    add(sc, "stack", cylinder(7.2, 26.0, 14, CONCRETE_DARK), (0, 28.0, 0))
-    add(sc, "top", cylinder(5.0, 8.0, 12, STEEL), (0, 44.0, 0))
+    add(sc, "base", cylinder(11.0, 18.0, 14, STEEL), (0, -2.0, 0))
+    add(sc, "stack", cylinder(7.2, 24.0, 14, CONCRETE_DARK), (0, 16.0, 0))
+    add(sc, "top", cylinder(5.0, 8.0, 12, STEEL), (0, 40.0, 0))
     save("furnace", sc, (22.0, 48.0, 22.0))
 
     sc = Scene()
-    add(sc, "tank", cylinder(18.0, 28.0, 18, STEEL), (0, 13.0, 0))
-    add(sc, "cap", cone(18.4, 3.5, 18, ROOF_METAL), (0, 28.8, 0))
+    add(sc, "tank", cylinder(18.0, 28.0, 18, STEEL), (0, -1.0, 0))
+    add(sc, "cap", cone(18.4, 3.5, 18, ROOF_METAL), (0, 27.0, 0))
     save("gasometer", sc, (36.0, 30.0, 36.0))
 
     # --- 7. Freight Wagons (3 variants for dense railyard infantry cover!) ---

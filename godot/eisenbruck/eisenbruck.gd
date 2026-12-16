@@ -92,8 +92,22 @@ func _build_terrain() -> void:
 	var img := Image.load_from_file(ProjectSettings.globalize_path(BAKED_DIR.path_join("ground_albedo.png")))
 	if img != null:
 		mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.roughness = 0.92
+	mat.albedo_color = Color(0.68, 0.68, 0.65, 1.0)
+	mat.roughness = 0.94
 	mat.metallic = 0.0
+
+	# Distant valley skirt so map edges blend smoothly toward the horizon
+	var skirt := PlaneMesh.new()
+	skirt.size = Vector2(9000.0, 9000.0)
+	var smat := StandardMaterial3D.new()
+	smat.albedo_color = Color(0.24, 0.31, 0.19, 1.0)
+	smat.roughness = 0.98
+	var smi := MeshInstance3D.new()
+	smi.name = "DistantHorizon"
+	smi.mesh = skirt
+	smi.material_override = smat
+	smi.position = Vector3(width_m * 0.5, 297.0, height_m * 0.5)
+	root.add_child(smi)
 
 	var chunk_cells := 55  # 220 m chunks -> ~10x7 = 70 chunks
 	for rz in range(0, rows - 1, chunk_cells):
@@ -244,19 +258,68 @@ func _spawn_trees() -> void:
 	var root := Node3D.new()
 	root.name = "Trees"
 	add_child(root)
-	for t in world["trees"]:
-		var key := String(t[4])
-		if not glb_templates.has(key):
-			continue
-		var tpl: Dictionary = glb_templates[key]
-		var inst: Node3D = tpl["node"].duplicate()
-		var tx := float(t[0]); var ty := float(t[1]); var tz := float(t[2])
+	var list: Array = world["trees"]
+	if list.is_empty():
+		return
+
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22; trunk_mesh.bottom_radius = 0.34; trunk_mesh.height = 4.2; trunk_mesh.radial_segments = 6
+	var trunk_mat := StandardMaterial3D.new()
+	trunk_mat.albedo_color = Color(0.26, 0.19, 0.13, 1.0); trunk_mat.roughness = 0.95
+	trunk_mesh.material = trunk_mat
+
+	var broadleaf_mesh := SphereMesh.new()
+	broadleaf_mesh.radius = 3.2; broadleaf_mesh.height = 5.6; broadleaf_mesh.radial_segments = 8; broadleaf_mesh.rings = 5
+	var broadleaf_mat := StandardMaterial3D.new()
+	broadleaf_mat.albedo_color = Color(0.20, 0.33, 0.16, 1.0); broadleaf_mat.roughness = 0.92
+	broadleaf_mesh.material = broadleaf_mat
+
+	var conifer_mesh := CylinderMesh.new()
+	conifer_mesh.top_radius = 0.1; conifer_mesh.bottom_radius = 2.6; conifer_mesh.height = 8.4; conifer_mesh.radial_segments = 7
+	var conifer_mat := StandardMaterial3D.new()
+	conifer_mat.albedo_color = Color(0.13, 0.24, 0.14, 1.0); conifer_mat.roughness = 0.92
+	conifer_mesh.material = conifer_mat
+
+	var broad_list: Array = []
+	var conif_list: Array = []
+	for t in list:
+		if String(t[4]) == "tree_conifer":
+			conif_list.append(t)
+		else:
+			broad_list.append(t)
+
+	var mm_trunks := MultiMesh.new()
+	mm_trunks.transform_format = MultiMesh.TRANSFORM_3D
+	mm_trunks.instance_count = list.size()
+	mm_trunks.mesh = trunk_mesh
+	for i in range(list.size()):
+		var t: Array = list[i]
 		var sc := float(t[3]) / 3.8
-		inst.position = Vector3(tx, ty - 0.3, tz)
-		inst.rotation = Vector3(0.0, fmod(tx * 0.13 + tz * 0.07, TAU), 0.0)
-		inst.scale = Vector3(sc, sc * 0.95, sc)
-		root.add_child(inst)
-		tree_count += 1
+		var xf := Transform3D(Basis.IDENTITY.scaled(Vector3(sc, sc, sc)), Vector3(float(t[0]), float(t[1]) + 1.8 * sc, float(t[2])))
+		mm_trunks.set_instance_transform(i, xf)
+	var mmi_t := MultiMeshInstance3D.new()
+	mmi_t.multimesh = mm_trunks
+	root.add_child(mmi_t)
+
+	for pair in [[broad_list, broadleaf_mesh, 5.2], [conif_list, conifer_mesh, 6.2]]:
+		var sub: Array = pair[0]
+		if sub.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.instance_count = sub.size()
+		mm.mesh = pair[1]
+		for i in range(sub.size()):
+			var t: Array = sub[i]
+			var sc := float(t[3]) / 3.8
+			var yaw_t := fmod(float(t[0]) * 0.13 + float(t[2]) * 0.07, TAU)
+			var b := Basis(Vector3.UP, yaw_t).scaled(Vector3(sc, sc * 0.95, sc))
+			mm.set_instance_transform(i, Transform3D(b, Vector3(float(t[0]), float(t[1]) + float(pair[2]) * sc, float(t[2]))))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		root.add_child(mmi)
+
+	tree_count = list.size()
 
 
 func _write_audit(path: String, load_ms: int) -> void:
@@ -286,17 +349,25 @@ func _capture_views(out_dir: String) -> void:
 		["04_railyard_factory",   Vector3(1360, 435, 1380), Vector3(1720, 315, 1180)],
 		["05_villas_watertower",  Vector3(260, 425, 1260),  Vector3(520, 325, 960)],
 		["06_stadtpark_blocks",   Vector3(1320, 455, 860),  Vector3(1670, 318, 470)],
-		["07_street_old_town",    Vector3(978, 312, 748),   Vector3(915, 318, 728)],
-		["08_street_bridge",      Vector3(1070, 316, 790),  Vector3(1170, 308, 752)],
+		["07_street_old_town",    Vector3(978, 312, 748),   Vector3(915, 322, 728)],
+		["08_street_bridge",      Vector3(1126, 310, 795),  Vector3(1190, 306, 748)],
 	]
 	for v in views:
 		cam.look_at_from_position(v[1], v[2], Vector3.UP)
-		for _i in range(4):
+		for _i in range(2):
 			await get_tree().process_frame
 		var img := get_viewport().get_texture().get_image()
 		var fp := out_dir.path_join(String(v[0]) + ".png")
 		img.save_png(fp)
 		print("Captured: ", fp)
+
+
+func _exit_tree() -> void:
+	for k in glb_templates.keys():
+		var n: Node = glb_templates[k]["node"]
+		if is_instance_valid(n):
+			n.free()
+	glb_templates.clear()
 
 
 func _process(delta: float) -> void:
