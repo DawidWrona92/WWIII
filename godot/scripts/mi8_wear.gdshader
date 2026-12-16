@@ -29,13 +29,14 @@ void fragment() {
 	}
 	paint = mix(paint,underside,1.0-smoothstep(belly-.065,belly+.065,p.y));
 	if (medical) {
-		vec2 badge = abs(vec2(p.z - 2.53,p.y - 2.77));
+		vec2 badge = abs(vec2(p.z - 2.495,p.y - 2.86));
 		float edge = max(fwidth(length(badge)),.004);
-		float disc = 1.0-smoothstep(.57-edge,.57+edge,length(badge));
-		float cross = min(max(badge.x-.119,badge.y-.392),max(badge.x-.392,badge.y-.119));
+		float disc = 1.0-smoothstep(.51-edge,.51+edge,length(badge));
+		float cross = min(max(badge.x-.106,badge.y-.351),max(badge.x-.351,badge.y-.106));
 		float red = 1.0-smoothstep(-edge,edge,cross);
+		// Project the insignia onto the side skin, including the curved shoulder.
 		vec3 emblem = mix(vec3(.761,.746,.669),vec3(.533,.038,.024),red);
-		paint = mix(paint,emblem,disc*side*smoothstep(1.11,1.25,abs(p.x)));
+		paint = mix(paint,emblem,disc*smoothstep(.86,1.16,abs(p.x)));
 	} else {
 		float z = p.x < 0.0 && abs(p.z+6.42)<.56 ? -12.84-p.z : p.z;
 		float ink = texture(wear,atlas(z,p.y)).b;

@@ -104,29 +104,29 @@
     }
   },
   "su_mi8": {
-    "lod0_triangles": 10572,
+    "lod0_triangles": 10676,
     "lod1": {
       "path": "assets/out/lod/su_mi8_lod1.glb",
-      "triangles": 9772,
-      "bytes": 1272896
+      "triangles": 9882,
+      "bytes": 1286756
     },
     "lod2": {
       "path": "assets/out/lod/su_mi8_lod2.glb",
-      "triangles": 7930,
-      "bytes": 1040772
+      "triangles": 8034,
+      "bytes": 1053892
     }
   },
   "su_mi8_med": {
-    "lod0_triangles": 10732,
+    "lod0_triangles": 10836,
     "lod1": {
       "path": "assets/out/lod/su_mi8_med_lod1.glb",
-      "triangles": 10020,
-      "bytes": 1308596
+      "triangles": 10130,
+      "bytes": 1322456
     },
     "lod2": {
       "path": "assets/out/lod/su_mi8_med_lod2.glb",
-      "triangles": 8002,
-      "bytes": 1054292
+      "triangles": 8106,
+      "bytes": 1067404
     }
   },
   "su_uaz": {

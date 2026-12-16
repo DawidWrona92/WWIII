@@ -84,9 +84,6 @@ def shape_mi8(spec):
             tail.append(dict(part="blade",box=[.044,span,width],mat=mat,rot=[degree,0,0],
                              at=[0,y*cos(a),y*sin(a)]))
 
-    loft("gearbox", [(-1.22,.54,3.23,3.89),(-.77,.857,3.12,4.19),
-                     (-.34,.944,3.1,4.36),(2.62,.925,3.1,4.39),
-                     (2.99,.856,3.18,4.23),(3.12,.699,3.31,4.03)],power=3)
     loft("cowls", [(1.37,.461,3.13,4.06),(2.9,.525,3.09,4.079),
                    (4.4,.475,3.16,4.01),(4.99,.391,3.24,3.947)],x=.52,power=2.27)
     for x in [-.52,.52]:
@@ -97,14 +94,14 @@ def shape_mi8(spec):
     bar("upper",[0,4.07,2.92],[0,4.07,3.22],.26,SKIN,seg=12)
     bar("throat",[0,4.07,3.21],[0,4.07,3.24],.19,DARK,seg=12)
     for s in (-1,1):
-        parts.append(dict(part="rim",axis="z",aim=[s,0,-.28],at=[s*1.04,3.713,2.63],
+        parts.append(dict(part="rim",axis="z",aim=[s,0,-.28],at=[s*1.25,3.713,2.63],
                           mat=[107,103,84],seg=16,lathe=[(.32,-.24),(.349,.17),(.29,.17),(.278,.05)]))
-    bar("exhaust",[1.026,3.713,2.63],[1.113,3.713,2.61],.302,DARK,True,16)
+    bar("exhaust",[1.236,3.713,2.63],[1.323,3.713,2.61],.302,DARK,True,16)
     bar("mast",[0,4.21,2.2],[0,4.79,2.2],.155,TRIM,seg=12)
     for h in [4.42,4.57]:
         bar("collar",[0,h,2.2],[0,h+.071,2.2],.304,TRIM,seg=12)
-    for z in [-.42,-.26,-.1,.06]:
-        bar("vent",[.94,3.62,z],[.94,3.93,z-.11],.024,TRIM,True,6)
+    for z in [-.17,-.01,.15,.31]:
+        bar("vent",[1.301,3.56,z],[1.268,3.86,z-.11],.019,TRIM,True,6)
 
     # Tanks with rolled ends, two attachment bands, and tripod undercarriage.
     for s in (-1,1):
@@ -195,7 +192,7 @@ def fit_cabin(vehicle):
                 glass = (i in (8,9) and j not in (0,3,6,9)) or (
                     i in (4,6) and j in (1,2,4,5))
                 quad(nose(i,j),nose(i,j+1),nose(i+1,j+1),nose(i+1,j),int(glass))
-            if i not in (7,8):
+            if i < 9 and i not in (7,8):
                 x,y,z = nose(i,-1)
                 u,v,_ = nose(i+1,-1)
                 quad((x,y,z),(x,y,-.49),(u,v,-.49),(u,v,z))
@@ -221,8 +218,8 @@ def fit_cabin(vehicle):
 
         for i in [0,-1]:
             y,x,_ = rings[i]
-            plate = [(0,y,-.49),(s*x,y,-.49),(s*x,y,5.48),(0,y,5.48)]
-            quad(*(plate if i == 0 else plate[::-1]))
+            if i == 0:
+                quad((0,y,-.49),(s*x,y,-.49),(s*x,y,5.48),(0,y,5.48))
             for j in range(len(angles)-1):
                 k = len(points)
                 points.extend(((0,y,5.48),nose(i,j),nose(i,j+1)))
@@ -231,3 +228,47 @@ def fit_cabin(vehicle):
 
     hull.mesh = merge(hull.mesh, Mesh(points,faces,materials,[0]*len(faces),
                                       [SKIN,GLASS,TRIM],["greenhouse"]))
+
+    hull.mesh = merge(hull.mesh, _upper_cabin(rings[9:]))
+
+
+def _upper_cabin(cockpit_rings):
+    """Continuous skin from the window belt to the rounded gearbox roof."""
+    from mpx.mesh import Mesh
+
+    # Start on the cockpit silhouette and merge into the boom behind the cabin.
+    # Each section runs from one window belt across the roof to the other.
+    cockpit = [(x,y) for y,x,_ in cockpit_rings]
+    cockpit += [(.49,3.38),(.34,3.38),(.23,3.38),(.13,3.38),(0,3.38)]
+    shoulder = [(1.31,2.559),(1.31,2.877),(1.309,2.946),(1.307,3.156),
+                (1.304,3.355),(1.300,3.535),(1.277,3.80),(1.217,4.025),
+                (1.062,4.235),(.724,4.36),(0,4.39)]
+    intake = [(1.31,2.559),(1.302,2.877),(1.285,2.946),(1.182,3.156),
+              (1.094,3.265),(.958,3.36),(.754,3.428),(.586,3.46),
+              (.418,3.49),(.22,3.50),(0,3.50)]
+    forward_transition = [(1.31,2.559),(1.307,2.877),(1.302,2.946),(1.265,3.156),
+                          (1.22,3.35),(1.161,3.52),(1.077,3.723),(.954,3.926),
+                          (.82,4.072),(.57,4.22),(0,4.26)]
+    rear_transition = [(1.31,2.559),(1.309,2.85),(1.306,2.945),(1.303,3.155),
+                       (1.298,3.352),(1.288,3.531),(1.243,3.769),(1.166,3.967),
+                       (.985,4.135),(.646,4.241),(0,4.267)]
+    rear = [(1.178,2.873),(1.174,2.987),(1.167,3.077),(1.136,3.216),
+            (1.074,3.349),(.977,3.485),(.843,3.594),(.701,3.708),
+            (.551,3.80),(.351,3.866),(0,3.892)]
+    boom = [(.42,3.02),(.45,3.067),(.464,3.115),(.48,3.16),(.485,3.215),
+            (.48,3.27),(.455,3.335),(.405,3.404),(.311,3.512),(.177,3.585),(0,3.614)]
+    sections = [(5.48,cockpit),(4.36,intake),(3.36,intake),(3.02,forward_transition),
+                (2.53,shoulder),(.08,shoulder),(-.49,rear_transition),(-1.045,rear),(-1.8,boom)]
+
+    vertices, triangles = [], []
+    for z, section in sections:
+        vertices.extend((x,y,z) for x,y in section)
+        vertices.extend((-x,y,z) for x,y in reversed(section[:-1]))
+    width = 2*len(shoulder)-1
+    for ring in range(len(sections)-1):
+        for i in range(width-1):
+            a = ring*width+i
+            b = a+width
+            triangles.extend(((a,b,b+1),(a,b+1,a+1)))
+    count = len(triangles)
+    return Mesh(vertices,triangles,[0]*count,[0]*count,[SKIN],["upper_cabin"])
