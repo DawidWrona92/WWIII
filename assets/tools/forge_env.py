@@ -147,6 +147,12 @@ def resolve_vehicle_spec(name_or_path: str | Path, params: dict | None = None) -
 
 def build_vehicle(name_or_path: str | Path, params: dict | None = None):
     spec = resolve_vehicle_spec(name_or_path, params)
+    if spec["id"] == "us_ch47c":
+        from chinook_body import fit_chinook, shape_chinook
+        shape_chinook(spec)
+        vehicle = vehicles.build_vehicle(spec)
+        fit_chinook(vehicle)
+        return vehicle
     if spec["id"] in {"su_mi8", "su_mi8_med"}:
         from mi8_body import shape_mi8, fit_cabin
         shape_mi8(spec)

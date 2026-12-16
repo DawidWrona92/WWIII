@@ -14,21 +14,21 @@
    59476.625
   ],
   "wheel_load_n": {
-   "wheel_main_l": 55181.24999999999,
-   "wheel_main_r": 55181.25000000001,
+   "wheel_main_l": 55181.25,
+   "wheel_main_r": 55181.25,
    "wheel_tail_l": 18393.749999999993,
    "wheel_tail_r": 18393.749999999993
   },
   "wheel_friction_slip": 0.8,
   "suspension_stiffness_by_wheel": {
    "wheel_main_l": 56.84892135027469,
-   "wheel_main_r": 56.84892135027471,
+   "wheel_main_r": 56.84892135027469,
    "wheel_tail_l": 18.949640450091557,
    "wheel_tail_r": 18.949640450091557
   },
   "suspension_damping_by_wheel": {
-   "wheel_main_l": 3.392920065876976,
-   "wheel_main_r": 3.3929200658769774,
+   "wheel_main_l": 3.392920065876977,
+   "wheel_main_r": 3.392920065876977,
    "wheel_tail_l": 1.1309733552923251,
    "wheel_tail_r": 1.1309733552923251
   },
@@ -327,74 +327,6 @@
     }
    ]
   },
-  "turret_track": {
-   "duration": 3.2,
-   "loop": true,
-   "events": [
-    {
-     "time": 0.0,
-     "name": "turret_servo_track",
-     "node": "chin_turret"
-    }
-   ]
-  },
-  "fire_cannon": {
-   "duration": 1.6,
-   "loop": false,
-   "events": [
-    {
-     "time": 0.22,
-     "name": "cannon_target_lock_independent",
-     "node": "chin_turret"
-    },
-    {
-     "time": 0.24,
-     "name": "cannon_burst_start",
-     "node": "muzzle_flash"
-    },
-    {
-     "time": 0.26,
-     "name": "cannon_brass_and_smoke",
-     "node": "chin_gun"
-    },
-    {
-     "time": 1.08,
-     "name": "cannon_burst_end",
-     "node": "muzzle_flash"
-    }
-   ]
-  },
-  "fire_rocket": {
-   "duration": 2.4,
-   "loop": false,
-   "events": [
-    {
-     "time": 0.06,
-     "name": "rocket_booster_ignite_l",
-     "node": "hull"
-    },
-    {
-     "time": 0.1,
-     "name": "rocket_backblast_smoke_l",
-     "node": "hull"
-    },
-    {
-     "time": 0.26,
-     "name": "rocket_booster_ignite_r",
-     "node": "hull"
-    },
-    {
-     "time": 0.3,
-     "name": "rocket_backblast_smoke_r",
-     "node": "hull"
-    },
-    {
-     "time": 0.58,
-     "name": "rocket_burnout_ballistic_coast",
-     "node": "hull"
-    }
-   ]
-  },
   "hit": {
    "duration": 1.0,
    "loop": false,
@@ -522,39 +454,6 @@
    "max_turn_bank_deg": 18.0,
    "tandem_rotors": true
   },
-  "weapon_ballistics": {
-   "cannon": {
-    "independent_turret": true,
-    "turret_node": "chin_turret",
-    "gun_node": "chin_gun",
-    "barrels_node": "gun_barrels",
-    "yaw_range_deg": [
-     -60.0,
-     60.0
-    ],
-    "pitch_range_deg": [
-     -45.0,
-     20.0
-    ],
-    "rotary_gatling": false
-   },
-   "unguided_rocket": {
-    "enabled": false,
-    "guided": false,
-    "booster_burn_s": 0.0,
-    "forward_boost_accel_m_s2": 72.0,
-    "post_burnout_mode": "ballistic_gravity",
-    "gravity_m_s2": 9.81
-   },
-   "guided_atgm": {
-    "enabled": false,
-    "guided": true,
-    "booster_burn_s": 0.0,
-    "guidance_mode": "proportional_navigation_after_booster",
-    "max_turn_rate_deg_s": 28.0,
-    "los_loss_fallback": "ballistic_gravity"
-   }
-  },
   "rotor_downwash_dust": {
    "kind": "dust_ring",
    "node": "hull",
@@ -637,47 +536,6 @@
     "axis": "y"
    },
    "semantic": ""
-  },
-  {
-   "name": "chin_turret",
-   "parent": "hull",
-   "joint": {
-    "kind": "yaw",
-    "axis": "y",
-    "range": [
-     -60.0,
-     60.0
-    ]
-   },
-   "semantic": ""
-  },
-  {
-   "name": "chin_gun",
-   "parent": "chin_turret",
-   "joint": {
-    "kind": "pitch",
-    "axis": "x",
-    "range": [
-     -45.0,
-     20.0
-    ]
-   },
-   "semantic": ""
-  },
-  {
-   "name": "gun_barrels",
-   "parent": "chin_gun",
-   "joint": {
-    "kind": "spin",
-    "axis": "z"
-   },
-   "semantic": ""
-  },
-  {
-   "name": "muzzle_flash",
-   "parent": "chin_gun",
-   "joint": null,
-   "semantic": "fx"
   },
   {
    "name": "damage_smoke_puff",

@@ -3,6 +3,7 @@ extends Node3D
 ## icon and name above it, the selection ring. Match feeds it a pose per frame; the simulation decides where it is.
 
 const Mi8Finish := preload("res://godot/scripts/Mi8Finish.gd")
+const ChinookFinish := preload("res://godot/scripts/ChinookFinish.gd")
 const CabinDoor := preload("res://godot/scripts/match/CabinDoor.gd")
 const SQUADS := "res://godot/scenes/squads/"
 const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
@@ -88,6 +89,7 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/Mi24Finish.gd").apply(model, entry.id)
 		Mi8Finish.apply(model, entry.id)
+		ChinookFinish.apply(model, entry.id)
 	if model != null:
 		model.name = "Model"
 		add_child(model)
@@ -109,8 +111,16 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 					if leaf:
 						cabin_door = CabinDoor.new(leaf)
 				elif entry.id == "su_mi8_med":
-					medical_ramp = model.find_child("medical_ramp", true, false) as Node3D
-				rotor_main = model.find_child("rotor_main", true, false) as Node3D
+					loading_ramp = model.find_child("medical_ramp", true, false) as Node3D
+					ramp_open_angle = Mi8Finish.RAMP_OPEN
+					ramp_reach = 3.04
+				elif entry.id == "us_ch47c":
+					loading_ramp = model.find_child("cargo_ramp", true, false) as Node3D
+					ramp_open_angle = ChinookFinish.RAMP_OPEN
+					ramp_reach = ChinookFinish.RAMP_REACH
+					rotor_rear = model.find_child("rotor_rear", true, false) as Node3D
+				var main_name := "rotor_front" if rotor_rear else "rotor_main"
+				rotor_main = model.find_child(main_name, true, false) as Node3D
 				rotor_tail = model.find_child("rotor_tail", true, false) as Node3D
 				turret_node = model.find_child("chin_turret", true, false) as Node3D
 				cradle_node = model.find_child("chin_gun", true, false) as Node3D
@@ -197,7 +207,9 @@ var status_bar: Sprite3D
 var cargo_badge: Label3D
 var boarding_status := ""
 var cabin_door: CabinDoor
-var medical_ramp: Node3D
+var loading_ramp: Node3D
+var ramp_open_angle := 0.0
+var ramp_reach := 0.0
 var _status_bar_key := ""
 var _smooth_sim_s := 0.0
 var _last_sim_s := -1.0
@@ -205,6 +217,7 @@ var _aim_visual_t := 0.0
 static var _bar_tex_cache: Dictionary = {}
 var rotor_main: Node3D
 var rotor_tail: Node3D
+var rotor_rear: Node3D
 var turret_node: Node3D
 var cradle_node: Node3D
 var muzzle_node: Node3D
@@ -711,8 +724,8 @@ const BOARD_STEP_S := 0.28
 ## World-space boarding door: side cabin door for helicopters, rear ramp/tailgate for ground transports.
 func door_world_pos() -> Vector3:
 	var p: Vector3
-	if medical_ramp:
-		p = medical_ramp.global_position - global_basis.z * 3.04
+	if loading_ramp:
+		p = loading_ramp.global_position - global_basis.z * ramp_reach
 	elif kind == "air":
 		p = global_position + global_basis.x * 1.9 + global_basis.z * 0.4
 	else:
@@ -1181,10 +1194,10 @@ func _process(delta: float) -> void:
 		cabin_door.advance(not boarding_status.is_empty(), dt)
 	if kind == "air":
 		var airborne: bool = unit.get("phase", "") == "flying"
-		if medical_ramp:
+		if loading_ramp:
 			var opening := not airborne and not boarding_status.is_empty()
-			var angle := Mi8Finish.RAMP_OPEN if opening else 0.0
-			medical_ramp.rotation.x = move_toward(medical_ramp.rotation.x, angle, dt * 1.6)
+			var angle := ramp_open_angle if opening else 0.0
+			loading_ramp.rotation.x = move_toward(loading_ramp.rotation.x, angle, dt * 1.6)
 		if airborne or selected or heli_alert:
 			engine_on = true
 			ground_idle_s = 0.0
@@ -1200,6 +1213,8 @@ func _process(delta: float) -> void:
 			if rotor_rpm > 0.005:
 				if rotor_main != null:
 					rotor_main.rotate_y(rotor_rpm * 26.0 * dt)
+			if rotor_rear != null:
+				rotor_rear.rotate_y(-rotor_rpm * 26.0 * dt)
 				if rotor_tail != null:
 					# Keep the axis fixed in the inclined hub.
 					rotor_tail.rotate_object_local(Vector3.RIGHT, rotor_rpm * 48.0 * dt)
