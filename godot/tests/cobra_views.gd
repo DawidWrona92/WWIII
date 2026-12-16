@@ -10,6 +10,12 @@ const SHOTS := {
 	"rear": [Vector3(0, 2.36, -4.11), Vector3(.74, .24, -1), 6.6],
 	"rts": [Vector3(0, 1.97, -.5), Vector3(-.88, 1.35, 1), 24.0],
 }
+const AFT_SHOTS := {
+	"boom": [Vector3(0, 2.26, -4.85), Vector3(1, .075, -.14), 5.1],
+	"fin": [Vector3(0, 2.60, -6.75), Vector3(.94, .12, -.46), 4.12],
+	"exhaust": [Vector3(0, 2.51, -1.60), Vector3(-.84, .20, -1), 4.28],
+	"cowling": [Vector3(0, 2.30, -.67), Vector3(1, .18, -.25), 5.43],
+}
 
 
 func _initialize() -> void:
@@ -24,10 +30,13 @@ func run() -> void:
 	setup_studio()
 	cam.environment.ambient_light_energy = .66
 	var model: Node3D
-	if args.size() > 1:
+	var baseline := args[2] if args.size() > 2 and args[1] == "--aft" else ""
+	if args.size() > 1 and args[1] != "--aft":
+		baseline = args[1]
+	if not baseline.is_empty():
 		var document := GLTFDocument.new()
 		var state := GLTFState.new()
-		if document.append_from_file(args[1], state) != OK:
+		if document.append_from_file(baseline, state) != OK:
 			quit(2)
 			return
 		model = document.generate_scene(state)
@@ -38,8 +47,11 @@ func run() -> void:
 	for player in model.find_children("*", "AnimationPlayer", true, false):
 		player.stop()
 	(model.find_child("rotor_main", true, false) as Node3D).rotation_degrees.y = 25.0
-	for key in SHOTS:
-		var shot: Array = SHOTS[key]
+	var shots := AFT_SHOTS if args.has("--aft") else SHOTS
+	if args.has("--aft"):
+		(model.find_child("rotor_tail", true, false) as Node3D).rotation_degrees.x = 34.0
+	for key in shots:
+		var shot: Array = shots[key]
 		cam.position = shot[0] + shot[1].normalized() * 40
 		cam.look_at(shot[0])
 		cam.size = shot[2]

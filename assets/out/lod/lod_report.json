@@ -182,16 +182,16 @@
     }
   },
   "us_ah1s": {
-    "lod0_triangles": 11208,
+    "lod0_triangles": 12836,
     "lod1": {
       "path": "assets/out/lod/us_ah1s_lod1.glb",
-      "triangles": 9960,
-      "bytes": 1299728
+      "triangles": 11376,
+      "bytes": 1478744
     },
     "lod2": {
       "path": "assets/out/lod/us_ah1s_lod2.glb",
-      "triangles": 7442,
-      "bytes": 993552
+      "triangles": 8216,
+      "bytes": 1091852
     }
   },
   "us_art": {

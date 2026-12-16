@@ -29,9 +29,13 @@ void fragment() {
 		dust *= .64;
 	} else {
 		paint = mix(paint,vec3(.34,.341,.30),exposed*.44);
-		float anchor = rest_pos.y > 2.61 ? -7.30 : -4.16;
+		float anchor = rest_pos.y > 2.61 ? -7.065 : -4.16;
 		float stencil_z = rest_pos.x < 0.0 && rest_pos.z < -2.0 ? 2.0*anchor-rest_pos.z : rest_pos.z;
 		float ink = texture(wear,atlas(stencil_z,rest_pos.y)).b;
+		if (rest_pos.z < -2.0 && rest_pos.y < 2.61) {
+			float width = .245 + max(0.0,rest_pos.z+4.0)*.05;
+			ink *= 1.0-smoothstep(width,width+.043,abs(rest_pos.x));
+		}
 		paint = mix(paint,vec3(.45,.45,.385),ink*.88*side);
 	}
 	ALBEDO = mix(paint,vec3(.28,.225,.153),dust*.50);

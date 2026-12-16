@@ -399,3 +399,15 @@ godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio
 Na zbliżeniu US Army 77-22778 widać dwie duże boczne szyby z zaokrąglonymi narożnikami oraz pełniejszy nos pod czołową szybą. Zmieniono podział oszklenia po obu bokach, zagłębiono szyby w uszczelkach, dodano klamki i wyrównano poszycie pod przednią szybą. Osłona przekładni ma osobny obrys nad obudową silnika, a tylna część osłony schodzi łagodniej do belki ogonowej. Zacieki skupiono przy łączeniach płyt, osmalenie przy wylocie, a przetarcia przy klamkach i na płozach. [Zbliżenie referencyjne](https://commons.wikimedia.org/wiki/File:Bell_AH-1S-BF_Cobra_Us_Army_0-22778_(7182106948).jpg) · [Rundy druga i trzecia w tych samych kadrach](baselines/graphics/ah1s-22-runda-3.webp).
 
 Po trzeciej rundzie model ma 11 208 trójkątów i 30 powierzchni. LOD1 i LOD2 mają odpowiednio 9960 i 7442 trójkąty. Sprawdzenie obu kabin, materiałów metalowych, osadzenia płóz i 18 klipów przeszło na trzech poziomach szczegółowości. Audyty Kuźni 50/50 i Poligonu przeszły.
+
+### Ogon i osłona silnika AH-1S
+
+Sylwetkę porównano ze zdjęciem US Army 77-22778. Zbliżenia japońskiego AH-1S pokazują połączenie belki ze skośnym statecznikiem, obłą obudowę piasty oraz wylot z jasnym kołnierzem. [Sylwetka US Army](https://commons.wikimedia.org/wiki/File:Bell_AH-1S-BF_Cobra_Us_Army_0-22778_(7182817022).jpg) · [Belka i statecznik](https://commons.wikimedia.org/wiki/File:JGSDF_AH-1S(73465)_tail_boom_right_rear_view_at_Camp_Akeno_October_2,_2016.jpg) · [Wydech](https://commons.wikimedia.org/wiki/File:JGSDF_AH-1S(73465)_T53-K-703_turboshaft_engine_exhaust_left_rear_view_at_Camp_Akeno_October_2,_2016.jpg).
+
+W modelu zwężono tył belki, odchylono krawędź spływu statecznika i dopasowano osłonę piasty oraz podporę ogonową. Osłona pojedynczego silnika ma pełniejsze boki i zagłębione żaluzje. Wydech ma kołnierz ze szczotkowanego metalu, ciemne wnętrze i cieplejszą końcówkę. Numer 22783 dopasowano do nowego obrysu, a napis na belce podniesiono nad statecznik poziomy. [Te same kadry przed zmianą i po niej](baselines/graphics/ah1s-22-ogon-silnik.webp).
+
+Pełny model ma 12 836 trójkątów i 32 powierzchnie. LOD1 i LOD2 mają odpowiednio 11 376 i 8216 trójkątów. W źródłowej siatce sprawdzono prześwit łopat od statecznika. Kontrola eksportów dla trzech poziomów szczegółowości oraz audyty Kuźni 50/50 i Poligonu przeszły.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/cobra_views.gd -- /tmp/cobra-aft --aft
+```
