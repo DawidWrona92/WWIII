@@ -16,6 +16,35 @@ func _transport_only(model: Node) -> bool:
 	return true
 
 
+func _medical_variant() -> bool:
+	var paths := ["res://assets/out/air/su_mi8_med.glb",
+		"res://assets/out/lod/su_mi8_med_lod1.glb", "res://assets/out/lod/su_mi8_med_lod2.glb"]
+	var ok := true
+	for path in paths:
+		var model: Node3D = load(path).instantiate()
+		var ramp := model.find_child("medical_ramp", true, false) as MeshInstance3D
+		Finish.apply(model, "su_mi8_med")
+		ok = ok and _transport_only(model) and ramp != null
+		if ramp:
+			ok = ok and _painted(ramp, true)
+			var box := ramp.get_aabb()
+			ramp.rotation.x = Finish.RAMP_OPEN
+			var tip := ramp.transform * Vector3(0, box.end.y, box.position.z)
+			ok = ok and absf(tip.y) < .24 and tip.z < -2.7
+		var hull := model.find_child("hull", true, false) as MeshInstance3D
+		ok = ok and hull != null and _painted(hull, true)
+		model.free()
+	return ok
+
+
+func _painted(mesh: MeshInstance3D, medical: bool) -> bool:
+	for i in mesh.mesh.get_surface_count():
+		var material := mesh.get_surface_override_material(i) as ShaderMaterial
+		if material and material.get_shader_parameter("medical") == medical:
+			return true
+	return false
+
+
 func _initialize():
 	var model := preload("res://assets/out/air/su_mi8.glb").instantiate()
 	var hull := model.find_child("hull", true, false) as MeshInstance3D
@@ -25,8 +54,6 @@ func _initialize():
 	var triangles := 0
 	var surfaces := 0
 	var painted := 0
-	Finish.apply(model,"su_mi8_med")
-	var isolated := Finish.paint == null
 	Finish.apply(model,"su_mi8")
 	for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 		surfaces += part.mesh.get_surface_count()
@@ -48,7 +75,7 @@ func _initialize():
 	var bounds := hull.get_aabb()
 	print("Mi-8T windows ",windows.size(),", glazing ",lower_glass,"/",upper_glass,
 			", surfaces ",surfaces,", triangles ",triangles)
-	var ok := isolated and painted == 1 and windows.size() == 12 and lower_glass and upper_glass
+	var ok := _painted(hull, false) and painted == 1 and windows.size() == 12 and lower_glass and upper_glass
 	ok = ok and absf(bounds.position.y) < .01 and surfaces <= 28 and triangles <= 12000
 	ok = ok and _transport_only(model)
 	for lod in [1, 2]:
@@ -56,4 +83,6 @@ func _initialize():
 		ok = ok and _transport_only(variant)
 		variant.free()
 	model.free()
-	quit(0 if ok else 1)
+	var medical_ok := _medical_variant()
+	print("Mi-8T medical model, markings, ramp and LODs: ", medical_ok)
+	quit(0 if ok and medical_ok else 1)

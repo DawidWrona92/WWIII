@@ -2,6 +2,7 @@ extends Node3D
 ## One simulated unit on the map (integration stage I3): its real model (squad scene or vehicle GLB), the screen-size
 ## icon and name above it, the selection ring. Match feeds it a pose per frame; the simulation decides where it is.
 
+const Mi8Finish := preload("res://godot/scripts/Mi8Finish.gd")
 const CabinDoor := preload("res://godot/scripts/match/CabinDoor.gd")
 const SQUADS := "res://godot/scenes/squads/"
 const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
@@ -86,7 +87,7 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		preload("res://godot/scripts/UazFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/Mi24Finish.gd").apply(model, entry.id)
-		preload("res://godot/scripts/Mi8Finish.gd").apply(model, entry.id)
+		Mi8Finish.apply(model, entry.id)
 	if model != null:
 		model.name = "Model"
 		add_child(model)
@@ -107,6 +108,8 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 					var leaf := model.find_child("cabin_door_l", true, false) as Node3D
 					if leaf:
 						cabin_door = CabinDoor.new(leaf)
+				elif entry.id == "su_mi8_med":
+					medical_ramp = model.find_child("medical_ramp", true, false) as Node3D
 				rotor_main = model.find_child("rotor_main", true, false) as Node3D
 				rotor_tail = model.find_child("rotor_tail", true, false) as Node3D
 				turret_node = model.find_child("chin_turret", true, false) as Node3D
@@ -194,6 +197,7 @@ var status_bar: Sprite3D
 var cargo_badge: Label3D
 var boarding_status := ""
 var cabin_door: CabinDoor
+var medical_ramp: Node3D
 var _status_bar_key := ""
 var _smooth_sim_s := 0.0
 var _last_sim_s := -1.0
@@ -707,7 +711,9 @@ const BOARD_STEP_S := 0.28
 ## World-space boarding door: side cabin door for helicopters, rear ramp/tailgate for ground transports.
 func door_world_pos() -> Vector3:
 	var p: Vector3
-	if kind == "air":
+	if medical_ramp:
+		p = medical_ramp.global_position - global_basis.z * 3.04
+	elif kind == "air":
 		p = global_position + global_basis.x * 1.9 + global_basis.z * 0.4
 	else:
 		p = global_position - global_basis.z * (maxf(footprint.y * 0.5, 1.8) + 0.8)
@@ -1175,6 +1181,10 @@ func _process(delta: float) -> void:
 		cabin_door.advance(not boarding_status.is_empty(), dt)
 	if kind == "air":
 		var airborne: bool = unit.get("phase", "") == "flying"
+		if medical_ramp:
+			var opening := not airborne and not boarding_status.is_empty()
+			var angle := Mi8Finish.RAMP_OPEN if opening else 0.0
+			medical_ramp.rotation.x = move_toward(medical_ramp.rotation.x, angle, dt * 1.6)
 		if airborne or selected or heli_alert:
 			engine_on = true
 			ground_idle_s = 0.0

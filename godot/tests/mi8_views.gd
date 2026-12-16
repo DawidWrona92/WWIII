@@ -1,5 +1,7 @@
 extends "res://godot/tests/vehicle_studio.gd"
 
+const Finish := preload("res://godot/scripts/Mi8Finish.gd")
+
 const SHOTS := {
 	"side": [Vector3(0, 2.45, -1.7), Vector3(1,.06,0), 17.2],
 	"scale": [Vector3(0, 3.2, 0), Vector3(1,0,0), 17.2],
@@ -27,13 +29,22 @@ func run():
 	if args.is_empty() or DirAccess.make_dir_recursive_absolute(args[0]) != OK:
 		quit(2)
 		return
-	var model := preload("res://assets/out/air/su_mi8.glb").instantiate()
+	var medical := args.has("--medical")
+	var id := "su_mi8_med" if medical else "su_mi8"
+	var model: Node3D = load("res://assets/out/air/" + id + ".glb").instantiate()
 	scene.add_child(model)
-	preload("res://godot/scripts/Mi8Finish.gd").apply(model, "su_mi8")
+	Finish.apply(model, id)
 	for player in model.find_children("*", "AnimationPlayer", true, false):
 		player.pause()
-	for key in SHOTS:
-		var shot = SHOTS[key]
+	var shots := SHOTS.duplicate()
+	if medical:
+		shots["ramp"] = [Vector3(0,1.77,-1.10), Vector3(.71,.16,-1), 4.22]
+		shots["bay"] = [Vector3(0,1.76,-.60), Vector3(-.25,.04,-1), 3.65]
+	var ramp := model.find_child("medical_ramp", true, false) as Node3D
+	for key in shots:
+		if ramp and key in ["ramp", "bay"]:
+			ramp.rotation.x = Finish.RAMP_OPEN
+		var shot: Array = shots[key]
 		cam.position = shot[0] + 40 * shot[1].normalized()
 		cam.look_at(shot[0])
 		cam.size = shot[2]

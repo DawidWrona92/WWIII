@@ -21,8 +21,8 @@ def shape_mi8(spec):
         register_material(name, _make_ramp_from_rgb(rgb), fn=source.fn, alpha=alpha,
                           surface=replace(surface_of(source), base_color=rgb,
                                           metallic=.07, roughness=rough))
-    # Apply the transport loadout after variant resolution. The raw Kuźnia
-    # recipe is also the parent of the separate medical asset.
+    medical = spec["id"] == "su_mi8_med"
+    # Use the same unarmed airframe for both variants.
     transport_nodes = {"hull", "rotor_main", "rotor_tail", "damage_smoke_puff"}
     spec["nodes"] = [node for node in spec["nodes"] if node["name"] in transport_nodes]
     spec["fx"].pop("weapon_ballistics", None)
@@ -56,9 +56,10 @@ def shape_mi8(spec):
                               cyl=dict(axis="z", r=r, len=dist(a, b), seg=seg)))
 
     # The rear clamshell curves up into the high, tapered boom.
-    loft("aft", [(-2.97,.23,2.69,3.24),(-2.77,.57,2.12,3.32),
-                 (-2.43,.88,1.58,3.37),(-1.92,1.11,1.19,3.38),
-                 (-1.29,1.27,.97,3.38),(-.56,1.321,.89,3.38),(-.415,1.293,.896,3.37)], power=2.65)
+    if not medical:
+        loft("aft", [(-2.97,.23,2.69,3.24),(-2.77,.57,2.12,3.32),
+                     (-2.43,.88,1.58,3.37),(-1.92,1.11,1.19,3.38),
+                     (-1.29,1.27,.97,3.38),(-.56,1.321,.89,3.38),(-.415,1.293,.896,3.37)], power=2.65)
     loft("boom", [(-9.92,.18,2.83,3.37),(-9.29,.31,2.79,3.46),
                   (-6.5,.433,2.78,3.68),(-3.2,.573,2.73,3.91),
                   (-1.67,.67,2.66,4.0),(-.77,.73,2.71,3.96)], power=2.15)
@@ -133,14 +134,18 @@ def shape_mi8(spec):
     bar("door_rail",[1.297,2.857,3.18],[1.297,2.857,5.431],.028,TRIM,True,6)
     bar("wiper",[.061,2.073,7.651],[.437,2.583,7.226],.015,TRIM,True,5)
     bar("wiper_blade",[.16,2.209,7.558],[.543,2.727,7.052],.017,TRIM,True,5)
-    seam = [(0,.906,-.538),(0,.961,-1.299),(0,1.175,-1.925),
-            (0,1.566,-2.445),(0,2.12,-2.786),(0,2.724,-2.993)]
-    for a,b in zip(seam,seam[1:]):
-        bar("clamshell",a,b,.024,TRIM,seg=6)
-    for y,z in [(1.74,-.98),(2.65,-1.29)]:
-        box("hinge",[.092,.083,.234],[1.208,y,z],TRIM,True)
-    box("floor",[2.12,.074,6.13],[0,1.195,2.845],TRIM)
-    box("bench",[.461,.149,4.59],[.839,1.54,1.966],TRIM,True)
+    if medical:
+        from mi8_med_body import add_medical_parts
+        add_medical_parts(spec, box, bar)
+    else:
+        seam = [(0,.906,-.538),(0,.961,-1.299),(0,1.175,-1.925),
+                (0,1.566,-2.445),(0,2.12,-2.786),(0,2.724,-2.993)]
+        for a,b in zip(seam,seam[1:]):
+            bar("clamshell",a,b,.024,TRIM,seg=6)
+        for y,z in [(1.74,-.98),(2.65,-1.29)]:
+            box("hinge",[.092,.083,.234],[1.208,y,z],TRIM,True)
+        box("floor",[2.12,.074,6.13],[0,1.195,2.845],TRIM)
+        box("bench",[.461,.149,4.59],[.839,1.54,1.966],TRIM,True)
     box("panel",[1.46,.234,.265],[0,1.922,6.927],TRIM)
     box("back",[.531,.916,.102],[.524,1.955,5.846],DARK,True)
     for name,y,z,r,h,mat in [("suit",1.58,6.16,.237,.66,[77,79,56]),

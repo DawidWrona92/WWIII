@@ -147,11 +147,14 @@ def resolve_vehicle_spec(name_or_path: str | Path, params: dict | None = None) -
 
 def build_vehicle(name_or_path: str | Path, params: dict | None = None):
     spec = resolve_vehicle_spec(name_or_path, params)
-    if spec["id"] == "su_mi8":
+    if spec["id"] in {"su_mi8", "su_mi8_med"}:
         from mi8_body import shape_mi8, fit_cabin
         shape_mi8(spec)
         vehicle = vehicles.build_vehicle(spec)
         fit_cabin(vehicle)
+        if spec["id"] == "su_mi8_med":
+            from mi8_med_body import fit_medical_tail
+            fit_medical_tail(vehicle)
         return vehicle
     if spec["id"] == "su_mi24":
         from mi24_body import shape_mi24, fit_canopies
