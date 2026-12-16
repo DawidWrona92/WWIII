@@ -366,3 +366,16 @@ Wspólna bryła ma pełniejszy spód nosa i gładsze przejście od maski do ram 
 Kopułkę C2 dopasowano do nowej krzywizny. Na nosie MEDEVAC białe pole z czerwonym krzyżem leży na górnej powierzchni maski.
 
 Każdy wariant zyskał 64 trójkąty. Transport ma 9860, C2 ma 10 084, a MEDEVAC ma 10 260 trójkątów. Wygenerowano po dwa poziomy szczegółowości. Sprawdzono drzwi trzech wariantów, podwozie i wirnik ogonowy. Audyt Kuźni przeszedł 50/50 kontroli, a test Poligonu przeszedł dla wszystkich jednostek.
+
+## 23 · CH-47C Chinook
+
+Punktem odniesienia był ten sam egzemplarz US Army z oznaczeniem 15032 sfotografowany z trzech stron w połowie lat 70. Widok boczny pokazuje wyższy tylny pylon, osobne cylindryczne gondole, rząd okrągłych okien i długie zbiorniki nad kołami. Ujęcie od tyłu pokazuje obły okap i szeroką rampę z płaskim pokładem. Ujęcia z przodu pokazują ramy szyby czołowej i dolne szyby policzkowe. Sprawdzono też malowanie egzemplarza 68-15838 z Mildenhall z 1981 r. [Skos od przodu](https://commons.wikimedia.org/wiki/File:Boeing_Vertol_CH-47C_Chinook,_USA_-_Army_AN0141708.jpg) · [Profil](https://commons.wikimedia.org/wiki/File:Boeing_Vertol_CH-47C_Chinook,_USA_-_Army_AN0141710.jpg) · [Rampa](https://commons.wikimedia.org/wiki/File:Boeing_Vertol_CH-47C_Chinook,_USA_-_Army_AN0141709.jpg) · [Mildenhall](https://commons.wikimedia.org/wiki/File:MILDENHALL_23_MAY_1981_U.S_ARMY_CH-47C_CHINOOK_68-15838_(23756561459).jpg).
+
+Model ma po pięć okrągłych okien na burtę, podwójne przednie koła, wklęsłe wyloty silników i podłogę z tylną rampą opuszczaną przy wsiadaniu i wysiadaniu. Boczne drzwi mają obrys i stopień. Wirniki obracają się w przeciwnych kierunkach. Oliwkowa farba ma napisy UNITED STATES ARMY, numer dobrany do gry, osad przy wydechach, kurz przy spodzie i przetarcia w rejonie wejścia. [Te same kadry przed zmianami i po nich](baselines/graphics/ch47c-23-przed-po.webp).
+
+GLB ma 12 600 trójkątów i 18 powierzchni. LOD1 i LOD2 mają odpowiednio 11 188 i 9082 trójkąty. Model zachowuje 14 klipów lotu i uszkodzeń. Test w Godocie potwierdził drożny otwór i około 3 cm prześwitu otwartej rampy na płaskim podłożu na wszystkich poziomach szczegółowości. Sprawdzono reakcję rampy na załadunek, pauzę i lot oraz przeciwbieżny ruch wirników. Audyt Kuźni 50/50, osadzenie jednostek na Poligonie i test meczu przeszły. Koszt GPU i prześwit rampy na pochyłym gruncie pozostają do sprawdzenia.
+
+```sh
+godot --headless --path . -s godot/tests/chinook_finish.gd
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/chinook_views.gd -- /tmp/chinook
+```

@@ -4,6 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
+- **23 · CH-47C Chinook do oceny.** Przebudowano kadłub, oszklenie, pylony i rampę na podstawie zdjęć US Army. [Porównanie w Godocie](baselines/graphics/ch47c-23-przed-po.webp).
 - **25–27 · Nos Black Hawków.** Dawid zaakceptował wspólną korektę bryły i szyb oraz dopasowanie kopułki C2 i krzyża MEDEVAC w `ba36f4a`. [Porównanie przed korektą i po niej](baselines/graphics/uh60-nos-przed-po.webp).
 - **20 i 21 · Mi-8T transportowy i sanitarny.** Wygląd zaakceptowany po korekcie drzwi, rampy i położenia gwiazdy. [Końcowe ujęcie transportowego](baselines/graphics/mi8-gwiazda.webp).
 - **19 · Mi-24D.** Dawid zaakceptował [wygląd](baselines/graphics/mi24-19-body.webp). Drzwi i załoga pozostają statyczne.
