@@ -321,4 +321,6 @@ godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio
 
 W sanitarnym krawędzie wycięcia i rampy dopasowano do zaokrąglonego prostokąta. Pokład z listwami ma około 2 m szerokości także przy końcu. Zamknięta rampa wpisuje się w krzywiznę tylnego poszycia. Kąt otwarcia wynosi 54°. Test sprawdza płaszczyznę pokładu, szerokość przy końcu i prześwit nad równym podłożem na wszystkich poziomach szczegółowości.
 
-Pełne modele zachowały 11 170 i 12 052 trójkąty. Model sanitarny ma 11 322 trójkąty na LOD1 i 9216 na LOD2. Montaż pod kątem na stoku pozostaje do sprawdzenia.
+Pełne modele zachowały 11 170 i 12 052 trójkąty. Model sanitarny ma 11 322 trójkąty na LOD1 i 9216 na LOD2. Prześwit rampy na stoku pozostaje do sprawdzenia.
+
+Na zakończenie przesunięto gwiazdę transportowego Mi-8T wyżej i w stronę kabiny, przed obrys tylnych drzwi. Zmiana dotyczy maski oznaczenia. [Obie burty po korekcie](baselines/graphics/mi8-gwiazda.webp).

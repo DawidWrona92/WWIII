@@ -15,6 +15,7 @@ const SHOTS := {
 	"head": [Vector3(0,2.3,4), Vector3(0,.04,1), 5.65],
 	"rear": [Vector3(0,2.2,-4.5), Vector3(.84,.39,-1), 11.9],
 	"tail_root": [Vector3(0,2.44,-1.47), Vector3(.87,.15,-1), 5.35],
+	"tail_root_other": [Vector3(0,2.44,-1.47), Vector3(-.87,.15,-1), 5.35],
 	"rear_doors": [Vector3(0,2.15,-1.32), Vector3(.21,.02,-1), 4.65],
 	"tail": [Vector3(0,3.54,-9.6), Vector3(1,.12,-.15), 7.8],
 	"other": [Vector3(0,3.54,-9.6), Vector3(-1,.12,-.15), 7.8],
@@ -45,7 +46,7 @@ func run():
 		shots["bay"] = [Vector3(0,1.76,-.60), Vector3(-.25,.04,-1), 3.65]
 	if args.has("--tail-review"):
 		for key in shots.keys():
-			if key not in ["scale", "rear", "tail_root", "rear_doors", "ramp", "bay"]:
+			if key not in ["scale", "rear", "tail_root", "tail_root_other", "rear_doors", "ramp", "bay"]:
 				shots.erase(key)
 	var ramp := model.find_child("medical_ramp", true, false) as Node3D
 	for key in shots:

@@ -45,7 +45,7 @@ def bake():
     ink = Image.new("L",wear.size)
     d = ImageDraw.Draw(ink)
     for radius,colour in [(.413,114),(.364,255)]:
-        d.polygon([px(-1.284+sin(i*pi/5)*r,2.199+cos(i*pi/5)*r)
+        d.polygon([px(-.68+sin(i*pi/5)*r,3.03+cos(i*pi/5)*r)
                    for i in range(10) for r in [radius*(.4 if i%2 else 1)]],colour)
     u,v = px(-6.42,3.224)
     for colour,width in [(116,9),(255,5)]:
