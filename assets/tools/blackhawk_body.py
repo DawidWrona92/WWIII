@@ -182,14 +182,14 @@ def shape_transport(spec):
 
     box("side_skin", [.12, 1.46, 1.54], [1.11, 1.91, 2.78], skin, True)
     # The shell and glazing share contours in fit_cockpit.
-    bar("door_front", [1.181, 1.15, 5.18], [1.181, 1.85, 5.18], .014)
-    for x, z in [(.28, 6.712), (.65, 6.557)]:
+    bar("door_front", [1.179, 1.15, 5.11], [1.181, 1.885, 5.075], .014)
+    for x, z in [(.28, 6.697), (.65, 6.602)]:
         bar("nose_latch", [x, 1.38, z], [x, 1.49, z-.019], .021)
     box("pilot_handle", [.055, .045, .18], [1.19, 1.68, 4.10], trim, True)
     box("door_seam", [.013, 1.47, .024], [1.181, 1.90, 3.87], trim, True)
     box("door_sill", [.015, .022, 1.22], [1.18, 1.165, 4.52], trim, True)
-    bar("wiper", [.58, 1.857, 5.86], [.39, 2.29, 5.508], .014)
-    bar("wiper_blade", [.46, 2.15, 5.617], [.28, 2.567, 5.248], .019)
+    bar("wiper", [.58, 1.897, 6.032], [.39, 2.31, 5.68], .014)
+    bar("wiper_blade", [.46, 2.165, 5.797], [.28, 2.58, 5.432], .019)
     box("bulkhead", [2.28, 1.58, .08], [0, 1.84, 3.53], skin)
     box("dash", [1.76, .17, .40], [0, 1.762, 5.23], skin)
     box("seat_base", [.47, .45, .45], [.54, 1.56, 4.37], skin, True)
@@ -334,16 +334,16 @@ def fit_cockpit(vehicle):
     # Horizontal contours (height, X/Z pairs), from the centre of the nose aft.
     # Columns delimit the centre pane, windscreen, chin and pilot door respectively.
     rows = [
-        (.88, (0, 5.18), (.16, 5.17), (.48, 5.1), (.68, 4.93), (.76, 3.92), (.76, 3.5)),
-        (.94, (0, 5.84), (.24, 5.79), (.71, 5.58), (.935, 5.09), (1.013, 3.92), (1.013, 3.5)),
-        (1.08, (0, 6.37), (.29, 6.31), (.77, 5.88), (1.113, 5.15), (1.128, 3.92), (1.128, 3.5)),
-        (1.31, (0, 6.69), (.35, 6.605), (.85, 6.02), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
-        (1.53, (0, 6.68), (.35, 6.60), (.88, 6.01), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
-        (1.72, (0, 6.43), (.34, 6.4), (.91, 5.89), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
-        (1.85, (0, 5.94), (.29, 5.92), (.98, 5.72), (1.18, 5.18), (1.18, 3.92), (1.18, 3.5)),
-        (2.68, (0, 5.14), (.25, 5.12), (.96, 4.93), (1.12, 4.80), (1.16, 3.92), (1.16, 3.5)),
-        (2.82, (0, 5.02), (.24, 5.0), (.92, 4.84), (1.03, 4.68), (1.08, 3.92), (1.08, 3.5)),
-        (2.9, (0, 4.52), (.23, 4.51), (.78, 4.4), (.87, 4.29), (.92, 3.92), (.92, 3.5)),
+        (.855, (0, 5.42), (.20, 5.40), (.54, 5.30), (.72, 5.07), (.76, 3.92), (.76, 3.5)),
+        (.938, (0, 5.96), (.25, 5.90), (.78, 5.65), (.977, 5.15), (1.013, 3.92), (1.013, 3.5)),
+        (1.063, (0, 6.43), (.34, 6.35), (.866, 5.952), (1.129, 5.13), (1.128, 3.92), (1.128, 3.5)),
+        (1.30, (0, 6.69), (.42, 6.607), (.943, 6.08), (1.176, 5.12), (1.18, 3.92), (1.18, 3.5)),
+        (1.53, (0, 6.715), (.421, 6.62), (.966, 6.09), (1.181, 5.105), (1.18, 3.92), (1.18, 3.5)),
+        (1.735, (0, 6.562), (.397, 6.49), (.991, 5.978), (1.181, 5.09), (1.18, 3.92), (1.18, 3.5)),
+        (1.895, (0, 6.173), (.306, 6.115), (1.013, 5.789), (1.178, 5.075), (1.18, 3.92), (1.18, 3.5)),
+        (2.681, (0, 5.313), (.254, 5.286), (.984, 5.023), (1.092, 4.875), (1.16, 3.92), (1.16, 3.5)),
+        (2.837, (0, 5.122), (.247, 5.094), (.902, 4.953), (1.017, 4.714), (1.08, 3.92), (1.08, 3.5)),
+        (2.939, (0, 4.569), (.232, 4.55), (.794, 4.448), (.882, 4.343), (.92, 3.92), (.92, 3.5)),
     ]
     grid = np.array([[(x, y, z) for x, z in points] for y, *points in rows])
     vertices, triangles, materials, names, ids = [], [], [], [], []
@@ -354,7 +354,7 @@ def fit_cockpit(vehicle):
     for i in range(6):
         nose.append(grid[i,:3])
         mid = (grid[i,:3]+grid[i+1,:3])*.5
-        mid[:,2] += [0, .024, .035, .055, .029, .026][i]
+        mid[:,2] += [0, .038, .054, .026, .029, .044][i]
         mid[:,0] += [0, .004, .011, .005, .004, .006][i]
         mid[0,0] = 0
         if i < 2:
@@ -385,43 +385,53 @@ def fit_cockpit(vehicle):
                 materials.append([SKIN, TRIM, GLASS].index(mat))
                 ids.append(names.index(name))
 
-    def window(name, corners, radius, border=.06, mirror=True):
+    def window(name, corners, radius, border=.06, mirror=True, reveal=.018):
         # Rounded corners and a narrow gasket around a recessed single glass surface.
         a, b, c, d = corners
         normal = np.cross(b-a, d-a)
         normal /= np.linalg.norm(normal)
 
+        # The lower cheek panes have a larger rounded corner. Extra samples
+        # keep the outline round at the distances used by the vehicle studio.
+        corner_points = 5 if name == "chin_window" else 3
+
         def ring(margin, depth):
             result = []
-            for u, v in [(0, 0), (1, 0), (1, 1), (0, 1)]:
-                for s, t in [(0, radius), (radius*.28, radius*.28), (radius, 0)][::1 if u == v else -1]:
+            for i, (u, v) in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
+                r = radius[i] if isinstance(radius, tuple) else radius
+                if corner_points == 3:
+                    arc = [(0,r),(r*.28,r*.28),(r,0)]
+                else:
+                    angles = np.linspace(0,np.pi/2,corner_points)
+                    arc = [(r*(1-np.cos(angle)),r*(1-np.sin(angle))) for angle in angles]
+                for s,t in arc[::1 if u == v else -1]:
                     x = u + (1-2*u)*(margin+s)
                     y = v + (1-2*v)*(margin+t)
                     result.append((1-y)*((1-x)*a+x*b) + y*((1-x)*d+x*c) - depth*normal)
             return result
 
         rim = ring(border, 0)
-        pane = ring(border+.022, .018)
+        pane = ring(border+.021, reveal)
         for i in range(4):
-            j = i*3
+            j = i*corner_points
             # Follow the curved cheek on both vertical sides of the lower window.
             edge = [corners[i], corners[(i+1)%4]]
             if name == "chin_window" and i in (1, 3):
                 edge = grid[2:7,3] if i == 1 else [row[2] for row in nose[4:]][::-1]
-            start, end = rim[j+2], rim[(j+3)%12]
+            start, end = rim[j+corner_points-1], rim[(j+corner_points)%len(rim)]
             mid = len(edge)//2
             for k in range(len(edge)-1):
                 face("surround", [edge[k], edge[k+1], start if k < mid else end], mirror=mirror)
             face("surround", [edge[mid], end, start], mirror=mirror)
-            for k in [j, j+1]:
+            for k in range(j,j+corner_points-1):
                 face("surround", [corners[i], rim[k+1], rim[k]], mirror=mirror)
-        for i in range(12):
+        for i in range(len(rim)):
             face("gasket", [rim[i-1], rim[i], pane[i], pane[i-1]], TRIM, mirror)
         face(name, pane, GLASS, mirror)
 
-    # Round off the shoulders while keeping a flatter centre below the windscreen.
+    # Full nose with a rounded brow and lower lip between the two chin windows.
     previous = None
-    bulge = [0, .045, .081, .112, .123, .127, .131, .131, .13, .126, .12, .103, .08, .045, 0]
+    bulge = [0, .035, .071, .106, .14, .153, .16, .167, .17, .165, .157, .139, .104, .061, 0]
     for row, depth in zip(nose, bulge, strict=True):
         a, b, c = row
         centre_shoulder = a + .5*(b-a) + depth*np.array([0, 0, .28])
@@ -433,7 +443,7 @@ def fit_cockpit(vehicle):
         previous = arc
 
     # Move the sloping front edge of the pilot window up to the windshield pillar.
-    post = np.array([1.13, 1.85, 5.56])
+    post = np.array([1.145, 1.895, 5.65])
     for i in range(len(rows)-1):
         for j in range(5):
             if (i < 6 and j < 2) or (2 <= i < 6 and j == 2):
@@ -441,19 +451,20 @@ def fit_cockpit(vehicle):
             corners = [grid[i,j], grid[i,j+1], grid[i+1,j+1], grid[i+1,j]]
             if i == 6 and j == 0:
                 a, b = grid[6,1], grid[7,1]
-                window("centre", [a*[-1,1,1], a, b, b*[-1,1,1]], .03, .04, False)
+                window("centre", [a*[-1,1,1], a, b, b*[-1,1,1]], .051, .027, False)
             elif i == 6 and j == 2:
                 face("pillar", [corners[0], post, corners[2], corners[3]])
                 face("sill", [post, corners[0], corners[1]])
             elif i == 6 and j == 1:
-                window("windscreen", corners, .026, .035)
+                window("windscreen", corners, (.027,.049,.067,.041), .026)
             elif i == 6 and j == 3:
-                window("pilot_window", [post, *corners[1:]], .094)
+                window("pilot_window", [post, *corners[1:]], (.089,.077,.118,.123), .049)
             elif i == 8 and j == 1:
-                window("skylight", corners, .14)
+                window("skylight", corners, (.16,.183,.22,.11), .086)
             else:
                 face("shell", corners)
-    window("chin_window", [grid[2,2], grid[2,3], grid[6,3], grid[6,2]], .24)
+    window("chin_window", [grid[2,2], grid[2,3], grid[6,3], grid[6,2]],
+           (.37,.32,.24,.31), .027, reveal=.043)
     for i, sign in [(0, -1), (-1, 1)]:
         centre = np.array([0, grid[i,0,1], 3.5])
         for j in range(5):

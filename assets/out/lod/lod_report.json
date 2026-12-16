@@ -286,42 +286,42 @@
     }
   },
   "us_uh60": {
-    "lod0_triangles": 9796,
+    "lod0_triangles": 9860,
     "lod1": {
       "path": "assets/out/lod/us_uh60_lod1.glb",
-      "triangles": 9054,
-      "bytes": 1197960
+      "triangles": 9118,
+      "bytes": 1206024
     },
     "lod2": {
       "path": "assets/out/lod/us_uh60_lod2.glb",
-      "triangles": 7284,
-      "bytes": 974744
+      "triangles": 7348,
+      "bytes": 982808
     }
   },
   "us_uh60_c2": {
-    "lod0_triangles": 10020,
+    "lod0_triangles": 10084,
     "lod1": {
       "path": "assets/out/lod/us_uh60_c2_lod1.glb",
-      "triangles": 9266,
-      "bytes": 1213632
+      "triangles": 9332,
+      "bytes": 1221952
     },
     "lod2": {
       "path": "assets/out/lod/us_uh60_c2_lod2.glb",
-      "triangles": 7482,
-      "bytes": 988696
+      "triangles": 7550,
+      "bytes": 997264
     }
   },
   "us_uh60_med": {
-    "lod0_triangles": 10196,
+    "lod0_triangles": 10260,
     "lod1": {
       "path": "assets/out/lod/us_uh60_med_lod1.glb",
-      "triangles": 8868,
-      "bytes": 1163696
+      "triangles": 8932,
+      "bytes": 1171760
     },
     "lod2": {
       "path": "assets/out/lod/us_uh60_med_lod2.glb",
-      "triangles": 7338,
-      "bytes": 970768
+      "triangles": 7402,
+      "bytes": 978832
     }
   },
   "vdv_d30": {

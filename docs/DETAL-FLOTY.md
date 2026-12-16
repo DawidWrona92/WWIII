@@ -358,3 +358,11 @@ godot --headless --path . -s godot/tests/blackhawk_finish.gd
 godot --headless --path . -s godot/tests/blackhawk_doors.gd -- --med
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60med --medical-review
 ```
+
+## 25–27 · Korekta nosa Black Hawka
+
+Wspólna bryła ma pełniejszy spód nosa i gładsze przejście od maski do ram kokpitu. Dolne boczne szyby są szersze, mają zaokrąglone naroża i leżą głębiej w poszyciu. Dopasowano do nich ramy oraz położenie wycieraczek. [Porównanie MEDEVAC przed korektą i po niej](baselines/graphics/uh60-nos-przed-po.webp).
+
+Kopułkę C2 dopasowano do nowej krzywizny. Na nosie MEDEVAC białe pole z czerwonym krzyżem leży na górnej powierzchni maski.
+
+Każdy wariant zyskał 64 trójkąty. Transport ma 9860, C2 ma 10 084, a MEDEVAC ma 10 260 trójkątów. Wygenerowano po dwa poziomy szczegółowości. Sprawdzono drzwi trzech wariantów, podwozie i wirnik ogonowy. Audyt Kuźni przeszedł 50/50 kontroli, a test Poligonu przeszedł dla wszystkich jednostek.

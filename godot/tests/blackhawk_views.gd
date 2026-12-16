@@ -83,6 +83,12 @@ func run():
 				"medical_side": [Vector3(0,2.26,-1.34), Vector3(1,.08,.08), 12.35],
 				"medical_bay": [Vector3(0,1.81,.65), Vector3(1,.075,.29), 3.91],
 			}
+		if args.has("--nose-review"):
+			views = {
+				"nose_low": [Vector3(0,1.92,5.02), Vector3(.86,.06,1), 3.32],
+				"nose_high": [Vector3(0,2.01,5.05), Vector3(.85,.58,1), 3.39],
+				"nose_head": [Vector3(0,1.93,4.94), Vector3(0,.02,1), 3.48],
+			}
 		for key in views:
 			if key in ["c2_cabin", "medical_bay"]:
 				doors[0].seek(1.0)

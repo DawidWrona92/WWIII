@@ -64,14 +64,21 @@ void fragment() {
 	float outer = smoothstep(.38, .92, abs(rest.x));
 	float lettering = (FRONT_FACING ? ink : 0.0) * side * smoothstep(.02, .10, abs(rest.x)) * (rest.z > 0.0 ? outer : 1.0);
 	paint = mix(paint, rest.z > 0.0 ? LABEL : INK, lettering);
+	if (!rubber && !sliding_door) {
+		// The curved lower edge of the removable nose panel follows the cheek.
+		float panel_edge = 1.392 + .168*pow(clamp(abs(rest.x)/.85,0.0,1.0),4.0);
+		float seam = 1.0-smoothstep(.004,.015,abs(rest.y-panel_edge));
+		seam *= smoothstep(5.96,6.20,rest.z) * smoothstep(.16,.42,local_normal.z);
+		paint *= 1.0 - .28*seam;
+	}
 	if (medical && !rubber) {
 		if (sliding_door) {
 			// Rest-space coordinates keep the paint attached to the moving door.
 			vec2 door = vec2((rest.z-.58)/.298,(rest.y-1.527)/.274);
 			paint = medical_mark(paint,door,side);
 		} else {
-			vec2 nose = vec2(rest.x/.302, (.70*(rest.y-1.563)-.714*(rest.z-6.64))/.185);
-			float nose_surface = smoothstep(.16,.48,local_normal.z) * smoothstep(5.96,6.12,rest.z);
+			vec2 nose = vec2(rest.x/.320, (.67*(rest.y-1.758)-.743*(rest.z-6.487))/.183);
+			float nose_surface = smoothstep(.095,.41,local_normal.z) * smoothstep(6.02,6.17,rest.z);
 			paint = medical_mark(paint,nose,nose_surface);
 			vec2 roof = vec2(rest.x/.365,(rest.z-3.23)/.33);
 			float roof_surface = smoothstep(2.94,3.04,rest.y) * smoothstep(.28,.65,local_normal.y);

@@ -14,12 +14,12 @@ def shape_c2(spec):
         parts.append(dict(part=name, axis=axis, at=origin, lathe=profile, seg=segments, mat=material))
 
     # A small protruding nose cover with a distinct rounded forward cap.
-    lathe("nose_mount", [0, 1.423, 6.61],
+    lathe("nose_mount", [0, 1.477, 6.666],
           [(.224,-.075),(.244,0),(.227,.096),(.196,.181),(.174,.218)], fairing)
-    lathe("nose_radome", [0, 1.423, 6.795],
+    lathe("nose_radome", [0, 1.477, 6.851],
           [(.179,-.014),(.202,.044),(.207,.146),(.192,.225),
            (.144,.283),(.068,.316),(.016,.321)], radome)
-    lathe("radome_seal", [0, 1.423, 6.825],
+    lathe("radome_seal", [0, 1.477, 6.881],
           [(.190,-.016),(.202,0),(.201,.018)], TRIM)
 
     # A low rounded dorsal housing and short blades read clearly in profile.
