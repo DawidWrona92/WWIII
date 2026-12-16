@@ -180,9 +180,46 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
     return img
 
 
+def _assign_asset(b, idx):
+    t, c = b.get("type", ""), b.get("category", "")
+    if t in ("church", "water_tower", "highrise", "grain_silo", "lookout_tower",
+             "control_tower", "clock_tower", "chimney", "school", "gym", "townhall",
+             "market_hall", "stall", "office", "station", "platform", "depot",
+             "warehouse", "hangar", "furnace", "gasometer"):
+        return t
+    if t in ("hall", "old_factory"):
+        return "factory_hall"
+    if t == "utility":
+        return "office"
+    if c == "old_town":
+        return f"old_town_{idx % 4}"
+    if c == "blocks":
+        return f"block_{idx % 3}"
+    if c == "workers":
+        return f"worker_{idx % 2}"
+    if c == "villas":
+        return f"villa_{idx % 2}"
+    if c == "wagon":
+        return ["wagon_box", "wagon_green", "wagon_tank"][idx % 3]
+    return "office"
+
+
+def _sample_height(heights, x, z, cell):
+    fx, fz = x / cell, z / cell
+    ix = int(np.clip(fx, 0, heights.shape[1] - 2))
+    iz = int(np.clip(fz, 0, heights.shape[0] - 2))
+    tx, tz = np.clip(fx - ix, 0.0, 1.0), np.clip(fz - iz, 0.0, 1.0)
+    h00, h10 = heights[iz, ix], heights[iz, ix + 1]
+    h01, h11 = heights[iz + 1, ix], heights[iz + 1, ix + 1]
+    return float((1 - tz) * ((1 - tx) * h00 + tx * h10) + tz * ((1 - tx) * h01 + tx * h11))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skills", type=Path, default=eb.ROOT.parents[2] / "Skills")
     parser.add_argument("--out", type=Path, default=eb.ROOT / "baked")
+    parser.add_argument("--no-models", action="store_true", help="Skip 3D GLB export")
+    parser.add_argument("--rebuild-models", action="store_true", help="Force re-export of all GLBs")
     args = parser.parse_args()
     maps = args.out / "maps"
     maps.mkdir(parents=True, exist_ok=True)
@@ -191,19 +228,41 @@ def main():
 
     x, z, heights, water = eb.build_terrain(contract, cell=cell)
     bridges = eb.bridge_spans()
+    # Include the railway truss bridge in the 3D bridge list
+    rx_r = float(eb.river_x(1018.0))
+    hw_r = float(eb.river_half_width(1018.0)) + 16.0
+    bridges.append({
+        "id": "railway-bridge", "highway": False, "rail": True,
+        "center": [round(rx_r, 2), 1018.0],
+        "westAbutment": [round(rx_r - hw_r, 2), 1018.0],
+        "eastAbutment": [round(rx_r + hw_r, 2), 1018.0],
+        "widthM": 9.0, "deckY": 303.6, "lengthM": round(hw_r * 2.0, 1),
+    })
+
     highways = cl.build_autobahn()
     rails, wagons = cl.build_railway()
     roads = cl.build_road_network()
     buildings, zones, trees, recon_vantages = cl.build_city(contract, highways, rails, wagons, roads)
 
+    for idx, b in enumerate(buildings):
+        b["asset"] = _assign_asset(b, idx)
+        b["y"] = round(_sample_height(heights, b["x"], b["z"], cell), 2)
+    trees_3d = [[t[0], round(_sample_height(heights, t[0], t[1], cell), 2), t[1], t[2],
+                 "tree_conifer" if (t[1] < 130 or idx % 5 == 0) else "tree_broadleaf"]
+                for idx, t in enumerate(trees)]
+
     wp.heightmap_png(heights, [290, 365], maps / "height.png")
     (args.out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
+
+    # 3D terrain albedo texture (streets, sidewalks, Autobahn, rails, sports fields, plazas — NO 2D buildings/trees!)
+    ground_albedo = render_city(contract, heights, water, highways, rails, roads, [], [], zones, [],
+                                cell=cell, scale=1.0)
+    ground_albedo.save(args.out / "ground_albedo.png")
 
     overview = render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
                            cell=cell, scale=0.85)
     overview.save(maps / "city-overview.png")
 
-    # Tactical POI + Recon Vantage overlay
     sec = overview.copy().convert("RGBA")
     ov = Image.new("RGBA", sec.size, (0, 0, 0, 0))
     odraw = ImageDraw.Draw(ov)
@@ -215,7 +274,6 @@ def main():
         odraw.ellipse((sx - sr, sz - sr, sx + sr, sz + sr), fill=fill, outline=stroke, width=2)
         odraw.text((sx + 6, sz - 8), s["id"].removeprefix("eb-"), fill=(255, 255, 255, 250),
                    stroke_width=2, stroke_fill=(24, 28, 24, 240))
-    # Mark high-rise recon vantages with subtle amber diamond markers
     for rv in recon_vantages:
         rx, rz = rv["x"] * scale, rv["z"] * scale
         d = 6
@@ -225,7 +283,6 @@ def main():
                    fill=(255, 232, 160, 245), stroke_width=2, stroke_fill=(28, 24, 16, 230))
     Image.alpha_composite(sec, ov).convert("RGB").save(maps / "sectors.png")
 
-    # Close-ups: Downtown (Old Town BOTH banks + 3rd bridge) & Railyard
     render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
                 cell=cell, scale=1.5, crop=(700, 340, 1560, 1140)).save(maps / "zoom-downtown.png")
     render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
@@ -239,23 +296,29 @@ def main():
     topo[water] = [52, 92, 130]
     Image.fromarray(topo.astype(np.uint8)).save(maps / "topography.png")
 
+    library = {}
+    if not args.no_models:
+        import eb_assets
+        library = eb_assets.export_library(args.skills, args.out / "models", rebuild=args.rebuild_models)
+
     counts = {}
     for b in buildings:
         counts[b["category"]] = counts.get(b["category"], 0) + 1
 
     world = {
-        "schema": 3, "map": contract, "bridges": bridges, "highways": highways,
+        "schema": 4, "map": contract, "bridges": bridges, "highways": highways,
         "rails": rails, "roads": roads, "buildings": buildings, "zones": zones,
-        "trees": trees, "reconVantages": recon_vantages,
+        "trees": trees_3d, "reconVantages": recon_vantages, "assets": library,
         "river": {**eb.RIVER, "polyline": eb.river_polyline(contract["dimensions"]).round(2).tolist()},
         "rows": heights.shape[0], "columns": heights.shape[1], "cell": cell,
         "heightEncodingM": [290, 365],
         "contractSha256": hashlib.sha256(eb.CONTRACT.read_bytes()).hexdigest(),
     }
     (args.out / "world.json").write_text(json.dumps(world))
-    print(f"Eisenbrück v3: {len(roads)} streets, {len(bridges)} bridges, {len(rails)} rail tracks, "
-          f"{len(buildings)} structures ({counts}), {len(recon_vantages)} recon vantages, {len(trees)} trees")
+    print(f"Eisenbrück 3D bake: {len(roads)} streets, {len(bridges)} bridges, {len(rails)} rail tracks, "
+          f"{len(buildings)} structures, {len(trees_3d)} trees, {len(library)} GLB kits")
 
 
 if __name__ == "__main__":
     main()
+
