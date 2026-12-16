@@ -103,7 +103,7 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 					if player.has_animation(name_):
 						player.get_animation(name_).loop_mode = Animation.LOOP_LINEAR
 			if kind == "air":
-				if entry.id in ["us_uh60", "us_uh60_c2"]:
+				if entry.id in ["us_uh60", "us_uh60_c2", "us_uh60_med"]:
 					# door_world_pos() directs boarding to local +X.
 					var leaf := model.find_child("cabin_door_l", true, false) as Node3D
 					if leaf:

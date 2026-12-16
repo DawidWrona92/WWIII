@@ -28,7 +28,10 @@ func _blocked(model: Node3D, sign_x: int, y: float, z: float) -> bool:
 
 
 func _run() -> void:
-	var id := "us_uh60_c2" if OS.get_cmdline_user_args().has("--c2") else "us_uh60"
+	var args := OS.get_cmdline_user_args()
+	var id := "us_uh60_c2" if args.has("--c2") else "us_uh60"
+	if args.has("--med"):
+		id = "us_uh60_med"
 	var view := preload("res://godot/scripts/match/UnitView.gd").new()
 	root.add_child(view)
 	view.set_process(false)

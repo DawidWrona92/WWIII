@@ -1,5 +1,5 @@
 extends SceneTree
-## Check the shared transport and C2 finish, and isolate the medical variant.
+## Check the common finish and separate mission equipment in the imported models.
 
 
 const Finish := preload("res://godot/scripts/BlackhawkFinish.gd")
@@ -13,7 +13,7 @@ func _check_finish(model: Node3D, id: String) -> bool:
 		for i in part.mesh.get_surface_count():
 			var base := part.mesh.surface_get_material(i)
 			var active := part.get_surface_override_material(i)
-			var target := id in ["us_uh60", "us_uh60_c2"] and part.name in ["hull", "cabin_door_l", "cabin_door_r"]
+			var target := part.name in ["hull", "cabin_door_l", "cabin_door_r"]
 			if not target or base.resource_name not in ["alpen_uh60_charcoal", "tyre"]:
 				if active != null:
 					return false
@@ -27,12 +27,16 @@ func _check_finish(model: Node3D, id: String) -> bool:
 				return false
 			if mat.get_shader_parameter("command_variant") != (id == "us_uh60_c2"):
 				return false
+			if mat.get_shader_parameter("medical") != (id == "us_uh60_med"):
+				return false
+			if mat.get_shader_parameter("sliding_door") != String(part.name).begins_with("cabin_door_"):
+				return false
 			seen[mat] = true
 			expected += 1
-	return expected == (4 if id in ["us_uh60", "us_uh60_c2"] else 0) and seen.size() == expected
+	return expected == 4 and seen.size() == expected
 
 
-func _check_c2_kit(model: Node3D) -> bool:
+func _check_kit(model: Node3D, id: String) -> bool:
 	var kit := model.find_child("variant_kit", true, false) as MeshInstance3D
 	var rotor := model.find_child("rotor_main", true, false) as MeshInstance3D
 	var clips := model.find_children("*", "AnimationPlayer", true, false)
@@ -46,7 +50,22 @@ func _check_c2_kit(model: Node3D) -> bool:
 		return false
 	var bounds := kit.get_aabb()
 	var rotor_bottom := rotor.position.y + rotor.get_aabb().position.y
-	return bounds.end.z > 7.0 and bounds.position.z < -3.0 and bounds.end.y < rotor_bottom - .15
+	if bounds.end.y >= rotor_bottom - .15:
+		return false
+	if id == "us_uh60_med":
+		var hoists := {}
+		var load_platforms := {}
+		for surface in kit.mesh.get_surface_count():
+			for v: Vector3 in kit.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				if absf(v.x) > 1.56 and v.y > 2.58 and absf(v.z-1.745) < .20:
+					hoists[int(signf(v.x))] = true
+				if absf(v.x-.444) < .32 and absf(v.z-.51) < 1.0:
+					if absf(v.y-1.51) < .055:
+						load_platforms[0] = true
+					elif absf(v.y-2.035) < .055:
+						load_platforms[1] = true
+		return hoists.size() == 2 and load_platforms.size() == 2
+	return bounds.end.z > 7.0 and bounds.position.z < -3.0
 
 
 func _initialize() -> void:
@@ -95,17 +114,20 @@ func _initialize() -> void:
 		elif id == "us_uh60_c2":
 			valid = valid and paint and glazing.size() == 9
 			valid = valid and windows == 3 and wheel_meshes == 0 and surfaces <= 28 and triangles <= 10200
-			valid = valid and _check_c2_kit(model)
+			valid = valid and _check_kit(model, id)
 		else:
-			valid = valid and not paint and windows == 0 and wheel_meshes == 4
+			valid = valid and paint and glazing.size() == 9
+			valid = valid and windows == 3 and wheel_meshes == 0 and surfaces <= 34 and triangles <= 12000
+			valid = valid and _check_kit(model, id)
 		print(id, " surfaces=", surfaces, " triangles=", triangles, " windows=", windows,
 				" cockpit zones=", glazing.size(), " extra wheels=", wheel_meshes, " ok=", valid)
 		ok = ok and valid
 		model.free()
-	for lod in [1, 2]:
-		var variant: Node3D = load("res://assets/out/lod/us_uh60_c2_lod%d.glb" % lod).instantiate()
-		var valid := _check_c2_kit(variant)
-		print("us_uh60_c2 LOD", lod, " kit=", valid)
-		ok = ok and valid
-		variant.free()
+	for id in ["us_uh60_c2", "us_uh60_med"]:
+		for lod in [1, 2]:
+			var variant: Node3D = load("res://assets/out/lod/%s_lod%d.glb" % [id, lod]).instantiate()
+			var valid := _check_kit(variant, id)
+			print(id, " LOD", lod, " kit=", valid)
+			ok = ok and valid
+			variant.free()
 	quit(0 if ok else 1)

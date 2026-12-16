@@ -8,6 +8,19 @@ GLASS = "alpen_uh60_window"
 TRIM = "alpen_gunmetal_worn"
 
 
+def reset_variant_kit(spec):
+    """Clear the inherited placeholders on the unarmed mission variants."""
+    nodes = spec["nodes"]
+    inherited_combat_nodes = {"chin_turret", "chin_gun", "gun_barrels", "muzzle_flash"}
+    nodes[:] = [node for node in nodes if node["name"] not in inherited_combat_nodes]
+    for clip in ("turret_track", "fire_cannon", "fire_rocket"):
+        spec["clips"].pop(clip, None)
+    spec["fx"].pop("weapon_ballistics", None)
+    parts = next(node for node in nodes if node["name"] == "variant_kit")["parts"]
+    parts.clear()
+    return parts
+
+
 def shape_transport(spec):
     from alpen_geometry import beveled_box_part
     from mpx.materials import get_material, register_material, surface_of
@@ -184,7 +197,11 @@ def shape_transport(spec):
                                   part="backrest", at=(.54, 2.09, 4.19), mirror=True))
     # Two facing rows against the ends of the bay. Keep the centre aisle clear.
     fabric = [111, 110, 82]
-    rows = [(-.695, 1)] if spec["id"] == "us_uh60_c2" else [(-.695, 1), (1.87, -1)]
+    rows = [(-.695, 1), (1.87, -1)]
+    if spec["id"] == "us_uh60_c2":
+        rows = rows[:1]
+    elif spec["id"] == "us_uh60_med":
+        rows = []
     for z, facing in rows:
         box("bench_frame", [1.84, .065, .38], [0, 1.503, z+.19*facing], trim)
         box("bench_leg", [.061, .275, .23], [.725, 1.365, z+.19*facing], trim, True)

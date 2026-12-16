@@ -6,7 +6,7 @@ static var materials := {}
 
 
 static func apply(model: Node3D, id: String) -> void:
-	if id not in ["us_uh60", "us_uh60_c2"]:
+	if id not in ["us_uh60", "us_uh60_c2", "us_uh60_med"]:
 		return
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if part.name not in ["hull", "cabin_door_l", "cabin_door_r"]:
@@ -22,6 +22,8 @@ static func apply(model: Node3D, id: String) -> void:
 				paint.set_shader_parameter("wear", MASK)
 				paint.set_shader_parameter("pivot", part.position)
 				paint.set_shader_parameter("command_variant", id == "us_uh60_c2")
+				paint.set_shader_parameter("medical", id == "us_uh60_med")
+				paint.set_shader_parameter("sliding_door", String(part.name).begins_with("cabin_door_"))
 				paint.set_shader_parameter("rubber", base.resource_name == "tyre")
 				materials[key] = paint
 			part.set_surface_override_material(i, materials[key])

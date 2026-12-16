@@ -29,6 +29,8 @@ func run():
 		quit(2)
 		return
 	var variants := ["us_uh60", "us_uh60_med", "us_uh60_c2"]
+	if args.has("--medical-review"):
+		variants = ["us_uh60_med"]
 	if args.has("--c2-review"):
 		variants = ["us_uh60", "us_uh60_c2"]
 	for id in variants:
@@ -53,7 +55,7 @@ func run():
 			views["paint_r"] = [Vector3(0, 1.99, -4.34), Vector3(-1, .16, -.09), 4.65]
 			views["serial"] = [Vector3(0, 2.69, -8.84), Vector3(1, .03, .02), 2.68]
 		var doors: Array[CabinDoor] = []
-		if id in ["us_uh60", "us_uh60_c2"]:
+		if id in ["us_uh60", "us_uh60_c2", "us_uh60_med"]:
 			for side in ["l", "r"]:
 				doors.append(CabinDoor.new(model.find_child("cabin_door_" + side, true, false)))
 			for key in ["closed", "half", "open", "both"]:
@@ -73,8 +75,16 @@ func run():
 				"ortho_top": [Vector3(0,2.0,-1.25), Vector3(0,1,0), 20.25],
 				"form": [Vector3(0,2.10,1.56), Vector3(.86,.43,1), 8.00],
 			}
+		if args.has("--medical-review"):
+			views = {
+				"medical_front": [Vector3(0,2.13,2.75), Vector3(1,.31,1), 6.35],
+				"medical_other": [Vector3(0,2.13,2.75), Vector3(-1,.31,1), 6.35],
+				"medical_roof": [Vector3(0,2.61,2.91), Vector3(.26,1,.62), 5.32],
+				"medical_side": [Vector3(0,2.26,-1.34), Vector3(1,.08,.08), 12.35],
+				"medical_bay": [Vector3(0,1.81,.65), Vector3(1,.075,.29), 3.91],
+			}
 		for key in views:
-			if key == "c2_cabin":
+			if key in ["c2_cabin", "medical_bay"]:
 				doors[0].seek(1.0)
 			if key in ["closed", "half", "open", "both"]:
 				doors[0].seek({"closed": 0.0, "half": 0.55, "open": 1.0, "both": 1.0}[key])

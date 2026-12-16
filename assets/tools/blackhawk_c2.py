@@ -1,19 +1,11 @@
 """Art-only exterior and cabin fit for the fictional UH-60 command transport."""
-from blackhawk_body import TRIM
+from blackhawk_body import TRIM, reset_variant_kit
 
 
 def shape_c2(spec):
     from alpen_geometry import beveled_box_part
 
-    nodes = spec["nodes"]
-    inherited_combat_nodes = {"chin_turret", "chin_gun", "gun_barrels", "muzzle_flash"}
-    nodes[:] = [node for node in nodes if node["name"] not in inherited_combat_nodes]
-    for clip in ("turret_track", "fire_cannon", "fire_rocket"):
-        spec["clips"].pop(clip, None)
-    spec["fx"].pop("weapon_ballistics", None)
-
-    parts = next(node for node in nodes if node["name"] == "variant_kit")["parts"]
-    parts.clear()
+    parts = reset_variant_kit(spec)
     fairing = [73, 78, 70]
     shell = [62, 67, 63]
     radome = [42, 48, 47]
