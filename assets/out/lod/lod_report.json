@@ -120,13 +120,13 @@
     "lod0_triangles": 12052,
     "lod1": {
       "path": "assets/out/lod/su_mi8_med_lod1.glb",
-      "triangles": 11314,
-      "bytes": 1471652
+      "triangles": 11322,
+      "bytes": 1472656
     },
     "lod2": {
       "path": "assets/out/lod/su_mi8_med_lod2.glb",
-      "triangles": 9214,
-      "bytes": 1207032
+      "triangles": 9216,
+      "bytes": 1207284
     }
   },
   "su_uaz": {

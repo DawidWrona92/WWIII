@@ -118,6 +118,42 @@ def _medical_cut(shell):
     return cabin.mesh("aft_skin",SKIN), panel.mesh("ramp_skin",SKIN), list(rim.values())
 
 
+def _square_aperture(cabin, panel, opening):
+    """Widen the ramp mouth into a rounded rectangle and blend into the existing tail."""
+    edge = np.asarray(opening)
+    front = CUT_FRONT
+    rear = edge[:,2].min()
+    depth = front-rear
+    width = 1.055
+    base_y, top_y = 1.04, 2.65
+    coords = np.column_stack((edge[:,0]/width, 2*(front-edge[:,2])/depth-1))
+    # Radially project the oval edge onto a rounded rectangle in the ramp plane.
+    distances = np.sum(np.abs(coords)**5.5,axis=1)**(1/5.5)
+    rectangle = coords / distances[:,None]
+    t = np.clip((rectangle[:,1]+1)*.5,0,1)
+    target = np.column_stack((width*rectangle[:,0],base_y+(top_y-base_y)*t,front-depth*t))
+    shift = target-edge
+
+    for mesh in (cabin,panel):
+        # The fixed skin and ramp share the transformation at the cut. The
+        # radius limits the reshaping to the opening and preserves the boom.
+        near = np.flatnonzero((mesh.vertices[:,2] < front+.3) &
+                              (mesh.vertices[:,2] > rear-.62) &
+                              (mesh.vertices[:,1] < top_y+.3))
+        for vertex in near:
+            distance = np.linalg.norm(edge-mesh.vertices[vertex],axis=1)
+            closest = np.argmin(distance)
+            if distance[closest] < 1e-7:
+                mesh.vertices[vertex] += shift[closest]
+                continue
+            weights = np.maximum(1-distance/.57,0)**3 / distance**2
+            total = weights.sum()
+            if total > 0:
+                mesh.vertices[vertex] += ((weights @ shift)/total *
+                                           max(0,1-distance[closest]/.57)**2)
+    return target, (top_y-base_y)/depth
+
+
 def _aperture(rim):
     center = np.mean(rim,axis=0)
     return np.asarray(sorted(rim,key=lambda p: np.arctan2(p[2]-center[2],p[0]-center[0])))
@@ -136,11 +172,11 @@ def _trim(edge, inner, name):
     return Mesh(vertices,triangles,[0]*count,[0]*count,[FRAME],[name])
 
 
-def _ramp_interior(edge):
+def _ramp_interior(edge, slope):
     from mpx.mesh import Mesh, merge
 
     # The inner deck follows the cut contour on a plane without the shell's bulge.
-    deck = edge + np.array([0,.18,.037])
+    deck = edge + np.array([0,.105,.038])
     center = np.mean(deck,axis=0)
     vertices = [*deck,center]
     triangles = [(len(deck),(i+1)%len(deck),i) for i in range(len(deck))]
@@ -153,10 +189,10 @@ def _ramp_interior(edge):
             if (a[2] <= z < b[2]) or (b[2] <= z < a[2]):
                 coordinates.append(a[0]+(b[0]-a[0])*(z-a[2])/(b[2]-a[2]))
         width = max(coordinates)-.088
-        y = center[1] - CUT_SLOPE*(z-center[2]) + .019
+        y = center[1] - slope*(z-center[2]) + .019
         k = len(vertices)
-        vertices.extend([(-width,y,z),(width,y,z),(width,y-.013,z+.019),
-                         (-width,y-.013,z+.019)])
+        vertices.extend([(-width,y,z),(width,y,z),(width,y-.019*slope,z+.019),
+                         (-width,y-.019*slope,z+.019)])
         triangles.extend([(k,k+2,k+1),(k,k+3,k+2)])
         materials.extend((1,1))
     plate = Mesh(vertices,triangles,materials,[0]*len(triangles),[DECK,FRAME],["ramp_deck"])
@@ -172,10 +208,11 @@ def fit_aft(vehicle, hull, lower_profile):
         hull.mesh = merge(hull.mesh,shell)
         return
     cabin, panel, opening = _medical_cut(shell)
-    edge = _aperture(opening)
-    deck = _ramp_interior(edge)
+    outline, slope = _square_aperture(cabin,panel,opening)
+    edge = _aperture(outline)
+    deck = _ramp_interior(edge,slope)
     # A thin seam around the closed door makes it distinguishable from the fixed skin.
-    center = np.mean(opening,axis=0)
+    center = np.mean(outline,axis=0)
     for mesh in (panel,deck):
         mesh.vertices[:] = center + (mesh.vertices-center)*.982 - HINGE
     frame = _trim(edge,edge+np.array([0,.046,.065]),"ramp_sill")

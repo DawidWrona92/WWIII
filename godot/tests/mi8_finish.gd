@@ -16,6 +16,42 @@ func _transport_only(model: Node) -> bool:
 	return true
 
 
+func _loading_deck(ramp: MeshInstance3D) -> bool:
+	for i in ramp.mesh.get_surface_count():
+		var material := ramp.mesh.surface_get_material(i)
+		if not material or material.resource_name != "alpen_mi8_med_deck":
+			continue
+		var arrays := ramp.mesh.surface_get_arrays(i)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var deck := PackedVector3Array()
+		if arrays[Mesh.ARRAY_INDEX] == null:
+			deck = vertices
+		else:
+			for vertex: int in arrays[Mesh.ARRAY_INDEX]:
+				deck.append(vertices[vertex])
+		if deck.is_empty():
+			return false
+		var front := deck[0]
+		var rear := deck[0]
+		for point in deck:
+			if point.z > front.z:
+				front = point
+			if point.z < rear.z:
+				rear = point
+		var length := front.z - rear.z
+		if length < 2.0:
+			return false
+		var width := 0.0
+		for point in deck:
+			var t := (point.z - rear.z) / length
+			if absf(point.y - lerpf(rear.y,front.y,t)) > .035:
+				return false
+			if t >= .08 and t <= .35:
+				width = maxf(width,2.0*absf(point.x))
+		return width >= 1.8
+	return false
+
+
 func _medical_variant() -> bool:
 	var paths := ["res://assets/out/air/su_mi8_med.glb",
 		"res://assets/out/lod/su_mi8_med_lod1.glb", "res://assets/out/lod/su_mi8_med_lod2.glb"]
@@ -26,7 +62,7 @@ func _medical_variant() -> bool:
 		Finish.apply(model, "su_mi8_med")
 		ok = ok and _transport_only(model) and ramp != null
 		if ramp:
-			ok = ok and _painted(ramp, true)
+			ok = ok and _painted(ramp, true) and _loading_deck(ramp)
 			ramp.rotation.x = Finish.RAMP_OPEN
 			var ground := INF
 			var rear := INF

@@ -2,7 +2,7 @@ extends RefCounted
 
 const SHADER := preload("res://godot/scripts/mi8_wear.gdshader")
 const WEAR := preload("res://godot/materials/mi8_wear.png")
-const RAMP_OPEN := deg_to_rad(-52.0)
+const RAMP_OPEN := deg_to_rad(-54.0)
 
 static var materials: Dictionary = {}
 

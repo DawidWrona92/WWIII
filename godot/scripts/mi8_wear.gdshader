@@ -15,6 +15,26 @@ vec2 atlas(float z, float y) {
 	return vec2((8.0-z)/20.0,1.0-y/5.0);
 }
 
+float line_distance(vec2 point, vec2 start, vec2 end) {
+	vec2 segment = end - start;
+	float t = clamp(dot(point-start,segment)/dot(segment,segment),0.0,1.0);
+	return length(point-start-segment*t);
+}
+
+float transport_door_seam(vec3 point) {
+	vec2 profile = point.zy;
+	// Follow the top and the forward edge of the closed clamshell doors.
+	float top_line = line_distance(profile, vec2(-3.11,2.60), vec2(-1.54,2.60));
+	float front_line = line_distance(profile, vec2(-1.54,2.60), vec2(-.92,1.00));
+	float top_edge = min(top_line, front_line);
+	float cut = 1.0-smoothstep(.008,.025,top_edge);
+	// The aft portions of the two leaves meet on the belly and below the boom.
+	float join = (1.0-smoothstep(.009,.027,abs(point.x)))
+		* (1.0-smoothstep(2.585,2.615,point.y))
+		* (1.0-smoothstep(-.91,-.865,point.z));
+	return max(cut,join);
+}
+
 void fragment() {
 	float side = smoothstep(.34,.81,abs(n.x));
 	vec2 profile = texture(wear,atlas(p.z,p.y)).rg;
@@ -43,6 +63,7 @@ void fragment() {
 		vec3 fill = p.z < -4.0 ? vec3(.027,.031,.023) : vec3(.448,.032,.02);
 		vec3 marking = mix(vec3(.64,.564,.389),fill,smoothstep(.53,.91,ink));
 		paint = mix(paint,marking,side*smoothstep(.04,.39,ink));
+		paint *= 1.0 - .52*transport_door_seam(p);
 	}
 	paint *= .28+1.44*mask.g;
 	ALBEDO = mix(paint,vec3(.29,.215,.131),.34*(1.0-smoothstep(.47,1.47,p.y)));
