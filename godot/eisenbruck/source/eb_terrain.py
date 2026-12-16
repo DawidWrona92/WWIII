@@ -25,6 +25,7 @@ RIVER = {
     "bridges": [
         {"id": "autobahn-viaduct", "z": 145.0, "widthM": 22.0, "highway": True},
         {"id": "eb-north-bridge", "z": 420.0, "widthM": 11.0, "highway": False},
+        {"id": "old-town-bridge", "z": 755.0, "widthM": 10.5, "highway": False},
         {"id": "eb-south-bridge", "z": 1080.0, "widthM": 11.0, "highway": False},
     ],
 }

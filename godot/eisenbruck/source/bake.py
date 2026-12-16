@@ -1,14 +1,13 @@
-"""Bake the Eisenbrück 2200x1500m real-city blockout: valley topography, open river Eisen,
-Autobahn A9 + interchange, ÖBB downtown railway + Hauptbahnhof + eastern railyard with freight
-wagons + Eisenwerk factory, historic Old Town, Plattenbau housing estates with schools & sports
-fields, western Villenviertel, eastern Stadtpark with pond, and aerial review maps."""
+"""Bake the Eisenbrück 2200x1500m real-city blockout (v3): smooth Gaussian-blended district ground
+transitions, Old Town spanning both banks via a 3rd central Alte Brücke, realistic bases (Altes Werk
+West & fortified Ostmarkt East), and 9 tall Recon Vantage towers across the city."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 import city_layout as cl
 import eb_terrain as eb
@@ -16,30 +15,30 @@ import eb_terrain as eb
 wp = eb.wp
 
 BUILDING_STYLE = {
-    "old_town":   ((174, 86, 64),  (112, 48, 36)),   # terracotta Bavarian/Austrian pitched roofs
-    "civic":      ((142, 62, 54),  (88, 36, 30)),    # church & Rathaus slate/copper/deep red
-    "blocks":     ((156, 158, 152), (96, 98, 94)),   # 1960s-80s Plattenbau concrete/gravel flat roofs
-    "school":     ((168, 154, 134), (104, 92, 78)),  # school & gymnasium roofs
-    "workers":    ((168, 98, 72),  (110, 58, 42)),   # tiled gable roofs
-    "villas":     ((182, 106, 76), (118, 66, 46)),   # spacious villa roofs
-    "rail":       ((126, 120, 114), (78, 72, 68)),   # stations, depots, freight warehouses
-    "industrial": ((104, 114, 124), (62, 68, 76)),   # steelworks halls, furnaces, chimneys
-    "airfield":   ((132, 138, 144), (82, 86, 90)),   # hangars
-    "wagon":      ((136, 92, 68),  (64, 44, 34)),    # parked freight cars
+    "old_town":   ((174, 86, 64),   (112, 48, 36)),
+    "civic":      ((146, 74, 62),   (92, 42, 34)),
+    "vantage":    ((208, 178, 122), (82, 62, 36)),   # tall recon vantages: bright limestone/tower roof + long shadow
+    "blocks":     ((156, 158, 152), (96, 98, 94)),
+    "school":     ((168, 154, 134), (104, 92, 78)),
+    "workers":    ((168, 98, 72),   (110, 58, 42)),
+    "villas":     ((182, 106, 76),  (118, 66, 46)),
+    "rail":       ((126, 120, 114), (78, 72, 68)),
+    "industrial": ((104, 114, 124), (62, 68, 76)),
+    "airfield":   ((132, 138, 144), (82, 86, 90)),
+    "wagon":      ((136, 92, 68),   (64, 44, 34)),
 }
 
 
 def _draw_building(draw, b, scale, x0=0.0, z0=0.0, shadow=True):
     col, outline = BUILDING_STYLE.get(b["category"], ((150, 130, 120), (90, 80, 70)))
     if b["category"] == "wagon":
-        # Varied freight car colours (rust brown, dark green, grey, ochre)
         h = hash(b["name"]) % 4
         col = [(134, 78, 56), (74, 94, 72), (112, 116, 120), (156, 122, 68)][h]
-    sh = (46, 52, 42)
-    s_off = max(1.2, b["h"] * 0.16) * scale
+    sh = (42, 48, 38)
+    s_off = max(1.2, b["h"] * (0.24 if b.get("recon") else 0.16)) * scale
     if b.get("radius"):
         cx, cz = (b["x"] - x0) * scale, (b["z"] - z0) * scale
-        r = max(1.5, b["radius"] * scale)
+        r = max(1.8, b["radius"] * scale)
         if shadow:
             draw.ellipse((cx - r + s_off, cz - r + s_off, cx + r + s_off, cz + r + s_off), fill=sh)
         draw.ellipse((cx - r, cz - r, cx + r, cz + r), fill=col, outline=outline)
@@ -64,9 +63,30 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
     wa_c = water[np.ix_(gz, gx)]
     he_c = heights[np.ix_(gz, gx)]
 
-    # 1. Base valley ground: natural Austrian green hills transitioning to urban ground in the valley.
-    img = Image.new("RGB", (W, H), (116, 132, 86))
-    draw = ImageDraw.Draw(img)
+    # 1. Softly-blended district ground layer (Gaussian blur eliminates hard rectangular seams!)
+    ground = Image.new("RGB", (W, H), (116, 132, 86))
+    gdraw = ImageDraw.Draw(ground)
+
+    def g_rect(xa, za, xb, zb, fill):
+        gdraw.rectangle(((xa - x0) * scale, (za - z0) * scale, (xb - x0) * scale, (zb - z0) * scale), fill=fill)
+
+    g_rect(235, 540, 760, 1425, (118, 136, 86))     # Villenviertel lush garden lawns
+    g_rect(685, 225, 1055, 555, (128, 132, 112))    # Northern Plattenbau courtyards
+    g_rect(755, 555, 1405, 920, (146, 140, 128))    # Historic Old Town (BOTH sides of the river!)
+    g_rect(735, 955, 1105, 1410, (124, 132, 104))   # Southern workers' yards
+    g_rect(1220, 445, 1985, 1030, (126, 132, 110))  # Eastern housing & school blocks
+    g_rect(1220, 1075, 1405, 1420, (124, 130, 106)) # SE workers' yards
+    g_rect(1425, 1040, 2020, 1245, (118, 112, 104)) # Railyard ballast & gravel
+    g_rect(1465, 1255, 2005, 1455, (110, 112, 114)) # Eisenwerk concrete yard
+    g_rect(65, 665, 235, 855, (126, 122, 114))      # US:HOME Altes Werk West old industrial yard
+    g_rect(2000, 668, 2155, 852, (150, 144, 132))   # VDV:HOME Ostmarkt paved market square
+
+    park_poly = [(1452, 448), (1538, 278), (1742, 262), (1925, 352), (1965, 535), (1895, 655), (1655, 672), (1465, 645)]
+    gdraw.polygon([((px - x0) * scale, (pz - z0) * scale) for px, pz in park_poly], fill=(96, 132, 74))
+
+    # Smooth Gaussian blend so every district melts organically into its neighbours!
+    ground = ground.filter(ImageFilter.GaussianBlur(radius=max(6, int(round(22 * scale)))))
+    draw = ImageDraw.Draw(ground)
 
     def rect(xa, za, xb, zb, fill, outline=None):
         draw.rectangle(((xa - x0) * scale, (za - z0) * scale, (xb - x0) * scale, (zb - z0) * scale),
@@ -76,49 +96,34 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
         draw.ellipse(((cx - rx - x0) * scale, (cz - rz - z0) * scale,
                       (cx + rx - x0) * scale, (cz + rz - z0) * scale), fill=fill, outline=outline)
 
-    # District ground surfaces (real urban fabric covering the valley — not isolated circles on farmland!)
-    rect(210, 565, 750, 1425, (118, 136, 86))       # Villenviertel lush garden lawns
-    rect(725, 220, 1055, 550, (128, 132, 114))      # Northern Plattenbau courtyards & green
-    rect(755, 550, 1125, 920, (148, 142, 130))      # Old Town cobbled & courtyard ground
-    rect(755, 965, 1100, 1410, (124, 132, 104))     # Southern workers' yards
-    rect(1220, 440, 1980, 1030, (126, 132, 112))    # Eastern housing & school blocks
-    rect(1220, 1075, 1395, 1420, (124, 130, 106))   # Eastern workers' yards
-    rect(1425, 1040, 2020, 1245, (116, 110, 102))   # Railyard ballast & gravel apron
-    rect(1465, 1255, 2005, 1455, (108, 110, 112))   # Eisenwerk steelworks concrete yard
-
-    # Parks, sports fields, cemetery, Marktplatz & pond (organic Stadtpark polygon — no compass circle!)
-    park_poly = [(1452, 448), (1538, 278), (1742, 262), (1925, 352), (1965, 535), (1895, 655), (1655, 672), (1465, 645)]
-    draw.polygon([((px - x0) * scale, (pz - z0) * scale) for px, pz in park_poly], fill=(96, 132, 74))
+    # Crisp civic features on top of the smoothly blended ground
     zx, zz, zrx, zrz = zones["park_pond"]
     ell(zx, zz, zrx, zrz, (58, 98, 130), (88, 116, 82))
     zx, zz, zrx, zrz = zones["cemetery"]
     rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (98, 118, 82), (76, 88, 66))
     zx, zz, zrx, zrz = zones["helipad_field"]
     rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (108, 136, 82), (82, 102, 66))
-    # School sports fields (running track + green pitch)
     for skey in ("school_n_field", "school_e_field"):
         zx, zz, zrx, zrz = zones[skey]
         rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (162, 104, 82), (132, 82, 64))
         rect(zx - zrx + 7, zz - zrz + 6, zx + zrx - 7, zz + zrz - 6, (88, 138, 72), (225, 225, 220))
-    # Old Town Marktplatz cobbled plaza
     zx, zz, zrx, zrz = zones["marktplatz"]
     rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (168, 160, 144), (122, 116, 104))
 
-    # Apply subtle valley relief hillshade & river water
-    arr = np.asarray(img, dtype=float) * sh_c[..., None]
+    arr = np.asarray(ground, dtype=float) * sh_c[..., None]
     contours = (np.mod(he_c, 5.0) < 0.22) & ~wa_c
     arr[contours] *= 0.93
     arr[wa_c] = np.array([50, 90, 126], dtype=float)
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(img)
 
-    # 2. Railway tracks (ballast + dark steel rails + rail bridge over river)
+    # 2. Railway tracks
     for t in rails:
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in t["points"]]
         draw.line(xy, fill=(108, 100, 90), width=max(2, int(round(5.0 * scale))))
         draw.line(xy, fill=(54, 50, 48), width=max(1, int(round(1.8 * scale))))
 
-    # 3. City street hierarchy (park paths -> local streets -> collectors -> avenues -> arterials)
+    # 3. City street hierarchy
     order = {"park_path": 0, "lane": 1, "street": 2, "collector": 3, "avenue": 4, "arterial": 5}
     colors = {
         "park_path": (176, 168, 142),
@@ -132,10 +137,10 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in r["points"]]
         w = max(2, int(round(r["widthM"] * scale)))
         if r["class"] != "park_path":
-            draw.line(xy, fill=(156, 154, 146), width=w + max(2, int(round(2.4 * scale))))  # sidewalks
+            draw.line(xy, fill=(156, 154, 146), width=w + max(2, int(round(2.4 * scale))))
         draw.line(xy, fill=colors[r["class"]], width=w)
 
-    # 4. Autobahn A9 (dual carriageway + median strip + interchange ramps)
+    # 4. Autobahn A9
     for ramp in highways["ramps"]:
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in ramp]
         draw.line(xy, fill=(142, 142, 136), width=max(3, int(round(9.0 * scale))))
@@ -145,14 +150,13 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
         draw.line(xy, fill=(168, 168, 160), width=max(4, int(round(11.5 * scale))))
         draw.line(xy, fill=(62, 66, 70), width=max(3, int(round(8.6 * scale))))
 
-    # 5. Bridges (2 city road bridges + Autobahn viaduct + railway truss bridge)
+    # 5. Bridges (3 city road bridges + Autobahn viaduct + railway truss bridge)
     for b in bridges:
         wa, ea = b["westAbutment"], b["eastAbutment"]
         xy = [((wa[0] - x0) * scale, (wa[1] - z0) * scale), ((ea[0] - x0) * scale, (ea[1] - z0) * scale)]
         bw = max(6, int(round((b["widthM"] + 3.0) * scale)))
         draw.line(xy, fill=(214, 210, 198), width=bw)
         draw.line(xy, fill=(76, 80, 84), width=max(4, bw - 4))
-    # Railway bridge over the river at z=1018
     rx_r = float(eb.river_x(1018.0))
     hw_r = float(eb.river_half_width(1018.0)) + 16.0
     draw.line([((rx_r - hw_r - x0) * scale, (1018.0 - z0) * scale),
@@ -165,7 +169,7 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
             continue
         _draw_building(draw, b, scale, x0=x0, z0=z0, shadow=True)
 
-    # 7. Urban, park & riverside trees (with subtle canopy shadow)
+    # 7. Urban, park & hill trees
     for tx, tz, tr in trees:
         if tx < x0 - 15 or tx > x1 + 15 or tz < z0 - 15 or tz > z1 + 15:
             continue
@@ -190,17 +194,16 @@ def main():
     highways = cl.build_autobahn()
     rails, wagons = cl.build_railway()
     roads = cl.build_road_network()
-    buildings, zones, trees = cl.build_city(contract, highways, rails, wagons, roads)
+    buildings, zones, trees, recon_vantages = cl.build_city(contract, highways, rails, wagons, roads)
 
     wp.heightmap_png(heights, [290, 365], maps / "height.png")
     (args.out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
 
-    # 1. Clean aerial city overview (no game markers!)
     overview = render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
                            cell=cell, scale=0.85)
     overview.save(maps / "city-overview.png")
 
-    # 2. Tactical POI overlay on top of the real city (no StarCraft lines!)
+    # Tactical POI + Recon Vantage overlay
     sec = overview.copy().convert("RGBA")
     ov = Image.new("RGBA", sec.size, (0, 0, 0, 0))
     odraw = ImageDraw.Draw(ov)
@@ -212,15 +215,22 @@ def main():
         odraw.ellipse((sx - sr, sz - sr, sx + sr, sz + sr), fill=fill, outline=stroke, width=2)
         odraw.text((sx + 6, sz - 8), s["id"].removeprefix("eb-"), fill=(255, 255, 255, 250),
                    stroke_width=2, stroke_fill=(24, 28, 24, 240))
+    # Mark high-rise recon vantages with subtle amber diamond markers
+    for rv in recon_vantages:
+        rx, rz = rv["x"] * scale, rv["z"] * scale
+        d = 6
+        odraw.polygon([(rx, rz - d), (rx + d, rz), (rx, rz + d), (rx - d, rz)],
+                      fill=(255, 196, 64, 210), outline=(40, 28, 12, 240))
+        odraw.text((rx + 8, rz - 6), f"{rv['name'].replace('_', ' ')} ({int(rv['heightM'])}m)",
+                   fill=(255, 232, 160, 245), stroke_width=2, stroke_fill=(28, 24, 16, 230))
     Image.alpha_composite(sec, ov).convert("RGB").save(maps / "sectors.png")
 
-    # 3. Close-up zooms: Downtown (Old Town + Hauptbahnhof + Bridges + Blocks) & Railyard + Factory
+    # Close-ups: Downtown (Old Town BOTH banks + 3rd bridge) & Railyard
     render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
                 cell=cell, scale=1.5, crop=(700, 340, 1560, 1140)).save(maps / "zoom-downtown.png")
     render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
                 cell=cell, scale=1.5, crop=(1340, 960, 2040, 1480)).save(maps / "zoom-railyard.png")
 
-    # 4. Pure topography map
     dz, dx = np.gradient(heights, cell)
     shade = np.clip((dx + dz) * 0.65, -0.24, 0.24)
     base = np.array([124, 136, 96]) + (heights[..., None] - 310) * [0.95, 0.72, 0.48]
@@ -234,17 +244,17 @@ def main():
         counts[b["category"]] = counts.get(b["category"], 0) + 1
 
     world = {
-        "schema": 2, "map": contract, "bridges": bridges, "highways": highways,
-        "rails": rails, "roads": roads, "buildings": buildings, "zones": zones, "trees": trees,
+        "schema": 3, "map": contract, "bridges": bridges, "highways": highways,
+        "rails": rails, "roads": roads, "buildings": buildings, "zones": zones,
+        "trees": trees, "reconVantages": recon_vantages,
         "river": {**eb.RIVER, "polyline": eb.river_polyline(contract["dimensions"]).round(2).tolist()},
         "rows": heights.shape[0], "columns": heights.shape[1], "cell": cell,
         "heightEncodingM": [290, 365],
         "contractSha256": hashlib.sha256(eb.CONTRACT.read_bytes()).hexdigest(),
     }
     (args.out / "world.json").write_text(json.dumps(world))
-    print(f"Eisenbrück real-city blockout: {len(roads)} streets, {len(rails)} rail tracks, "
-          f"{len(buildings)} structures ({counts}), {len(trees)} trees, "
-          f"heights {heights.min():.1f}-{heights.max():.1f} m")
+    print(f"Eisenbrück v3: {len(roads)} streets, {len(bridges)} bridges, {len(rails)} rail tracks, "
+          f"{len(buildings)} structures ({counts}), {len(recon_vantages)} recon vantages, {len(trees)} trees")
 
 
 if __name__ == "__main__":
