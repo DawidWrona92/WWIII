@@ -18,17 +18,20 @@ test('Eisenbrück passes map contract, bridge/industrial terrain and dual-mode r
   assert.equal(report.symmetricControl, false);
   assert.equal(report.sectors, 5);
   assert.equal(report.objectives, 5);
-  // Central steelworks has equal road distance from both spawns
-  assert.equal(report.distances.vehUS.get('eb-steelworks'), report.distances.vehVDV.get('eb-steelworks'));
+  // Central old town is reachable by vehicles from both spawns with balanced road distance
+  assert(Math.abs(report.distances.vehUS.get('eb-old-town') - report.distances.vehVDV.get('eb-old-town')) <= 550);
 });
 
-test('Eisenbrück includes bridge chokepoints, industrial cover and helicopter LZs', () => {
+test('Eisenbrück includes bridge chokepoints, urban/industrial cover and helicopter LZs', () => {
   const bridges = eisenbruck.sites.filter(s => s.terrain === 'bridge');
   assert.equal(bridges.length, 2);
   assert(bridges.every(b => b.vehiclePassable && !b.landingEligible && !b.fobEligible));
-  const steelworks = eisenbruck.sites.find(s => s.id === 'eb-steelworks');
-  assert.equal(steelworks.terrain, 'industrial');
-  assert(steelworks.blocksLos && steelworks.cover >= 70);
+  const oldTown = eisenbruck.sites.find(s => s.id === 'eb-old-town');
+  assert.equal(oldTown.terrain, 'urban');
+  assert(oldTown.blocksLos && oldTown.cover >= 70);
+  const railyard = eisenbruck.sites.find(s => s.id === 'eb-railyard');
+  assert.equal(railyard.terrain, 'industrial');
+  assert(railyard.blocksLos && railyard.cover >= 70);
   const lzs = eisenbruck.sites.filter(s => s.landingEligible && s.role !== 'home');
   assert(lzs.length >= 3);
 });
