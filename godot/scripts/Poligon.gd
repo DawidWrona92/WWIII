@@ -71,6 +71,7 @@ func _place(entry: Dictionary, at: Vector2) -> Dictionary:
 		preload("res://godot/scripts/UazFinish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/BlackhawkFinish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/Mi24Finish.gd").apply(node, entry.id)
+		preload("res://godot/scripts/CobraFinish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/Mi8Finish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/ChinookFinish.gd").apply(node, entry.id)
 	node.name = entry.id

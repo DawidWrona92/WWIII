@@ -14,20 +14,20 @@
    10086.3375
   ],
   "wheel_load_n": {
-   "wheel_main_l": 16554.374999999996,
+   "wheel_main_l": 16554.375,
    "wheel_main_r": 16554.375,
-   "wheel_tail_l": 5518.124999999997,
-   "wheel_tail_r": 5518.124999999997
+   "wheel_tail_l": 5518.124999999998,
+   "wheel_tail_r": 5518.124999999998
   },
   "wheel_friction_slip": 0.8,
   "suspension_stiffness_by_wheel": {
    "wheel_main_l": 56.84892135027469,
    "wheel_main_r": 56.84892135027469,
-   "wheel_tail_l": 18.949640450091557,
-   "wheel_tail_r": 18.949640450091557
+   "wheel_tail_l": 18.94964045009156,
+   "wheel_tail_r": 18.94964045009156
   },
   "suspension_damping_by_wheel": {
-   "wheel_main_l": 3.392920065876976,
+   "wheel_main_l": 3.392920065876977,
    "wheel_main_r": 3.392920065876977,
    "wheel_tail_l": 1.1309733552923251,
    "wheel_tail_r": 1.1309733552923251

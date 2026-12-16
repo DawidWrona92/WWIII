@@ -182,16 +182,16 @@
     }
   },
   "us_ah1s": {
-    "lod0_triangles": 7908,
+    "lod0_triangles": 9592,
     "lod1": {
-      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_ah1s_lod1.glb",
-      "triangles": 7054,
-      "bytes": 899152
+      "path": "assets/out/lod/us_ah1s_lod1.glb",
+      "triangles": 8584,
+      "bytes": 1126320
     },
     "lod2": {
-      "path": "/home/antigravity/DawidWrona92/WWIII/assets/out/lod/us_ah1s_lod2.glb",
-      "triangles": 5216,
-      "bytes": 667548
+      "path": "assets/out/lod/us_ah1s_lod2.glb",
+      "triangles": 6248,
+      "bytes": 843104
     }
   },
   "us_art": {
