@@ -79,12 +79,30 @@ def make_ground(river):
         rx = river_x(z, river)
         d = np.abs(x - rx)
         # Valley floor: broad flood plain a few metres under the surrounding terraces.
-        floor = -6.0 * (1 - smoothstep((d - 70.0) / 260.0)) - 2.2 * (1 - smoothstep((d - 20.0) / 70.0))
-        terrace = 3.0 * smoothstep((d - 420.0) / 40.0) * (1 - smoothstep((d - 460.0) / 60.0))
-        # Valley walls: wooded scarp on the north, a low ridge in the south and east.
-        walls = 26.0 * smoothstep((330.0 - z) / 330.0) + 14.0 * smoothstep((z - 1960.0) / 240.0)
-        undulation = 3.2 * _fbm(x / 260.0, z / 260.0, 4) + 0.9 * _fbm(x / 55.0, z / 55.0, 3)
-        return level + floor + terrace + walls + undulation * smoothstep(d / 90.0)
+        floor = -5.0 * (1 - smoothstep((d - 70.0) / 260.0)) - 2.0 * (1 - smoothstep((d - 20.0) / 70.0))
+        terrace = 2.6 * smoothstep((d - 420.0) / 40.0) * (1 - smoothstep((d - 460.0) / 60.0))
+        # Valley walls: wooded scarp on the north, low ridge in the south.
+        walls = 24.0 * smoothstep((310.0 - z) / 310.0) + 12.0 * smoothstep((z - 1960.0) / 240.0)
+        undulation = 3.0 * _fbm(x / 260.0, z / 260.0, 4) + 0.8 * _fbm(x / 55.0, z / 55.0, 3)
+        h = level + floor + terrace + walls + undulation * smoothstep(d / 90.0)
+        # Wide, natural slope correction toward each contract site elevation (no flat pads, no 14m rings).
+        for s in contract["sites"]:
+            sx, sz = float(s["x"]), float(s["y"])
+            h_at = float(
+                regional_level(np.array([sx]), np.array([sz]), contract)[0]
+                + (-5.0 * (1 - smoothstep((abs(sx - float(river_x(sz, river))) - 70.0) / 260.0))
+                   - 2.0 * (1 - smoothstep((abs(sx - float(river_x(sz, river))) - 20.0) / 70.0)))
+                + 2.6 * smoothstep((abs(sx - float(river_x(sz, river))) - 420.0) / 40.0)
+                      * (1 - smoothstep((abs(sx - float(river_x(sz, river))) - 460.0) / 60.0))
+                + 24.0 * smoothstep((310.0 - sz) / 310.0) + 12.0 * smoothstep((sz - 1960.0) / 240.0)
+                + (3.0 * float(_fbm(np.array([sx / 260.0]), np.array([sz / 260.0]), 4)[0])
+                   + 0.8 * float(_fbm(np.array([sx / 55.0]), np.array([sz / 55.0]), 3)[0]))
+                  * float(smoothstep(abs(sx - float(river_x(sz, river))) / 90.0))
+            )
+            delta = float(s["elevationM"]) - h_at
+            dist = np.hypot(x - sx, z - sz)
+            h += delta * np.exp(-(dist / 175.0) ** 2)
+        return h
     return base_ground
 
 
@@ -105,19 +123,38 @@ def carve_river(heights, x, z, river):
 
 
 def bridge_spans(routes, river, margin=10.0):
+    """Build the two canonical road bridges (north and south) spanning the open river from west to
+    east abutment, and flag any unexpected crossing outside the two bridge zones."""
+    n_z, s_z = river["bridgeZ"]["north"], river["bridgeZ"]["south"]
     spans = []
-    for route in routes:
-        pts = np.asarray(route["points"], dtype=float)
-        over = (np.abs(pts[:, 0] - river_x(pts[:, 2], river)) < river_half_width(pts[:, 2], river) + margin) \
-            & ~culvert_mask(pts[:, 2], river)
-        idx = np.flatnonzero(over)
-        if not len(idx):
-            continue
-        start, end = idx[0], idx[-1]
+    for name, bz in (("eb-north-bridge", n_z), ("eb-south-bridge", s_z)):
+        rx = float(river_x(bz, river))
+        hw = float(river_half_width(bz, river))
+        span_half = hw + river["bankM"] * 0.45 + margin
+        # Sample deck height from the crossing routes near bz.
+        ys = []
+        for r in routes:
+            pts = np.asarray(r["points"], dtype=float)
+            near = (np.abs(pts[:, 2] - bz) < 40.0) & (np.abs(pts[:, 0] - rx) < span_half + 12.0)
+            if np.any(near):
+                ys.append(float(pts[near, 1].max()))
+        deck_y = round((max(ys) if ys else 300.0) + 0.8, 2)
         spans.append({
-            "route": f"{route['from']}->{route['to']}", "from": int(start), "to": int(end),
-            "deckY": round(float(pts[start:end + 1, 1].max()) + 0.6, 2),
-            "widthM": route["widthM"] + 1.2,
-            "lengthM": round(float(np.linalg.norm(np.diff(pts[start:end + 1][:, [0, 2]], axis=0), axis=1).sum()), 1),
+            "id": name,
+            "center": [round(rx, 2), round(float(bz), 2)],
+            "westAbutment": [round(rx - span_half, 2), round(float(bz), 2)],
+            "eastAbutment": [round(rx + span_half, 2), round(float(bz), 2)],
+            "deckY": deck_y,
+            "widthM": 9.8,
+            "lengthM": round(span_half * 2.0, 1),
         })
+    # Verify no route crosses the open river outside the two bridge corridors.
+    for r in routes:
+        pts = np.asarray(r["points"], dtype=float)
+        over = (np.abs(pts[:, 0] - river_x(pts[:, 2], river)) < river_half_width(pts[:, 2], river)) \
+            & ~culvert_mask(pts[:, 2], river) \
+            & (np.abs(pts[:, 2] - n_z) > 60.0) & (np.abs(pts[:, 2] - s_z) > 60.0)
+        if np.any(over):
+            spans.append({"id": f"UNEXPECTED:{r['from']}->{r['to']}", "unexpected": True})
     return spans
+

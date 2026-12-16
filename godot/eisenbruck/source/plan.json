@@ -1,0 +1,109 @@
+{
+  "seed": 19850918,
+  "note": "Plan urbanistyczny Eisenbrück: ulice lokalne, dzielnice, huta, kolej, lotnisko. Ulice główne to trasy kontraktu (layout.json routeCurves).",
+  "typologies": {
+    "altstadt":  {"w": [8, 14], "d": [10, 15], "setback": 0.5, "gap": [0.0, 1.2], "h": [9, 14], "roof": "gable_tile", "palette": "plaster_warm", "outbuilding": 0.15, "trees": 0.0},
+    "arbeiter":  {"w": [30, 40], "d": [10, 12], "setback": 9, "gap": [14, 22], "h": [12, 15], "roof": "gable_low", "palette": "plaster_cool", "outbuilding": 0.0, "trees": 0.5},
+    "einfamilien": {"w": [9, 12], "d": [8, 10], "setback": 7, "gap": [6, 16], "h": [6.5, 8.5], "roof": "gable_tile", "palette": "plaster_light", "outbuilding": 0.65, "trees": 1.6},
+    "dorf":      {"w": [12, 16], "d": [9, 11], "setback": 6, "gap": [10, 40], "h": [7, 9], "roof": "gable_tile", "palette": "plaster_warm", "outbuilding": 0.9, "barn": 0.7, "trees": 1.2},
+    "gewerbe":   {"w": [20, 30], "d": [12, 16], "setback": 8, "gap": [8, 18], "h": [6, 9], "roof": "gable_metal", "palette": "industrial", "outbuilding": 0.0, "trees": 0.1}
+  },
+  "streets": [
+    {"name": "Obere Gasse", "class": "local", "typology": "altstadt", "points": [[1360, 1600], [1470, 1632], [1590, 1612], [1636, 1622]]},
+    {"name": "Kirchgasse", "class": "local", "typology": "altstadt", "points": [[1470, 1632], [1472, 1690], [1470, 1738]]},
+    {"name": "Flussgasse", "class": "local", "typology": "altstadt", "points": [[1656, 1790], [1570, 1842], [1450, 1856], [1346, 1806], [1330, 1706]]},
+    {"name": "Muehlgasse", "class": "lane", "typology": "altstadt", "points": [[1566, 1741], [1568, 1842]]},
+    {"name": "Schulgasse", "class": "lane", "typology": "altstadt", "points": [[1386, 1604], [1334, 1700]]},
+    {"name": "Siedlungsstrasse Nord", "class": "local", "typology": "arbeiter", "points": [[1418, 1372], [1440, 1480], [1466, 1600]]},
+    {"name": "Siedlungsstrasse Ost", "class": "local", "typology": "arbeiter", "points": [[1520, 1360], [1536, 1480], [1556, 1590]]},
+    {"name": "Querweg 1", "class": "lane", "typology": "arbeiter", "points": [[1424, 1412], [1520, 1410], [1616, 1414]]},
+    {"name": "Querweg 2", "class": "lane", "typology": "arbeiter", "points": [[1446, 1522], [1544, 1526], [1624, 1532]]},
+    {"name": "Lindenweg", "class": "local", "typology": "einfamilien", "points": [[868, 1742], [964, 1768], [1068, 1796], [1160, 1806], [1250, 1774]]},
+    {"name": "Birkenweg", "class": "local", "typology": "einfamilien", "points": [[1000, 1682], [1012, 1790], [1004, 1890]]},
+    {"name": "Gartenweg", "class": "local", "typology": "einfamilien", "points": [[884, 1590], [872, 1684], [862, 1762]]},
+    {"name": "Wiesenweg", "class": "local", "typology": "einfamilien", "points": [[1094, 1704], [1112, 1804], [1092, 1890]]},
+    {"name": "Am Bach", "class": "local", "typology": "einfamilien", "points": [[1190, 1724], [1236, 1800], [1334, 1812]]},
+    {"name": "Kurzweg", "class": "lane", "typology": "einfamilien", "points": [[806, 1656], [868, 1684]]},
+    {"name": "Schrebergarten Nord", "class": "lane", "typology": null, "points": [[1568, 650], [1506, 790], [1486, 950]]},
+    {"name": "Muehlweg", "class": "local", "typology": "dorf", "points": [[1250, 486], [1252, 560], [1290, 640]]},
+    {"name": "Ostsiedlung 1", "class": "local", "typology": "dorf", "points": [[2056, 1740], [2090, 1650], [2142, 1580]]},
+    {"name": "Ostsiedlung 2", "class": "local", "typology": "dorf", "points": [[2206, 1744], [2230, 1836], [2200, 1900]]},
+    {"name": "Bruckenwirt", "class": "lane", "typology": "dorf", "points": [[1800, 474], [1832, 560], [1860, 640]]},
+    {"name": "Hangarweg", "class": "service", "typology": "gewerbe", "points": [[920, 460], [922, 394], [980, 374], [1090, 372]]},
+    {"name": "Werksstrasse", "class": "service", "typology": null, "points": [[1520, 1098], [1700, 1100], [1900, 1102]]},
+    {"name": "Werkshof Nord", "class": "service", "typology": null, "points": [[1700, 930], [1700, 1100]]},
+    {"name": "Werkshof Sued", "class": "service", "typology": null, "points": [[1700, 1100], [1696, 1292]]},
+    {"name": "Bahnhofstrasse", "class": "local", "typology": "gewerbe", "points": [[2300, 1752], [2330, 1840], [2420, 1900], [2560, 1900]]},
+    {"name": "Lagerweg", "class": "service", "typology": "gewerbe", "points": [[2400, 1755], [2412, 1830]]},
+    {"name": "Kaiweg West Nord", "class": "lane", "typology": null, "points": [[1655, 500], [1650, 600], [1660, 760]]},
+    {"name": "Kaiweg Sued", "class": "lane", "typology": null, "points": [[1662, 1306], [1654, 1420], [1666, 1560]]}
+  ],
+  "districts": [
+    {"id": "altstadt", "kind": "urban_old", "center": [1480, 1710], "radius": [190, 150], "rotation": 6},
+    {"id": "arbeiter", "kind": "urban_workers", "center": [1500, 1470], "radius": [150, 170], "rotation": 8},
+    {"id": "west_town", "kind": "urban_suburb", "center": [1020, 1760], "radius": [260, 190], "rotation": -4},
+    {"id": "muehle", "kind": "village", "center": [1270, 540], "radius": [110, 100], "rotation": 0},
+    {"id": "ostsiedlung", "kind": "village", "center": [2140, 1730], "radius": [130, 170], "rotation": 0},
+    {"id": "brueckenwirt", "kind": "village", "center": [1830, 560], "radius": [80, 120], "rotation": 0},
+    {"id": "gaerten", "kind": "allotments", "center": [1520, 800], "radius": [150, 190], "rotation": -10}
+  ],
+  "plant": {
+    "fence": [[1520, 930], [1900, 930], [1900, 1290], [1520, 1290]],
+    "gates": [[1520, 1098], [1900, 1102], [1700, 930], [1696, 1292]],
+    "buildings": [
+      {"name": "Walzwerk", "type": "hall", "c": [1600, 1040], "size": [112, 50], "h": 18},
+      {"name": "Warmhalle", "type": "hall", "c": [1600, 1150], "size": [108, 44], "h": 17},
+      {"name": "Giesshalle", "type": "hall", "c": [1596, 1228], "size": [96, 38], "h": 21},
+      {"name": "Stahlwerk", "type": "hall", "c": [1796, 1036], "size": [118, 58], "h": 28},
+      {"name": "Lagerhalle Ost", "type": "warehouse", "c": [1800, 1226], "size": [104, 34], "h": 11},
+      {"name": "Werkstatt", "type": "workshop", "c": [1560, 975], "size": [44, 24], "h": 9},
+      {"name": "Verwaltung", "type": "office", "c": [1618, 965], "size": [58, 20], "h": 14},
+      {"name": "Kantine", "type": "office", "c": [1664, 972], "size": [26, 18], "h": 8},
+      {"name": "Pfoertner West", "type": "gatehouse", "c": [1532, 1118], "size": [9, 7], "h": 4},
+      {"name": "Pfoertner Ost", "type": "gatehouse", "c": [1890, 1120], "size": [9, 7], "h": 4},
+      {"name": "Umspannwerk", "type": "utility", "c": [1860, 962], "size": [30, 22], "h": 8},
+      {"name": "Kompressorhaus", "type": "utility", "c": [1752, 962], "size": [28, 18], "h": 8},
+      {"name": "Hochofen 1", "type": "furnace", "c": [1770, 1148], "radius": 9, "h": 46},
+      {"name": "Hochofen 2", "type": "furnace", "c": [1806, 1148], "radius": 9, "h": 46},
+      {"name": "Gasometer", "type": "tank", "c": [1862, 1030], "radius": 17, "h": 30},
+      {"name": "Schornstein 1", "type": "chimney", "c": [1742, 1070], "radius": 2.6, "h": 62},
+      {"name": "Schornstein 2", "type": "chimney", "c": [1868, 1160], "radius": 2.2, "h": 54},
+      {"name": "Kuehlturm", "type": "tank", "c": [1656, 1268], "radius": 12, "h": 24}
+    ],
+    "yards": [
+      {"name": "Schrottplatz", "poly": [[1730, 1170], [1760, 1170], [1760, 1280], [1730, 1280]]},
+      {"name": "Kokslager", "poly": [[1650, 1100], [1690, 1100], [1690, 1140], [1650, 1140]]},
+      {"name": "Brammenlager", "poly": [[1722, 1180], [1846, 1180], [1846, 1204], [1722, 1204]]}
+    ]
+  },
+  "rails": {
+    "mainline": [[2250, 0], [2242, 400], [2246, 900], [2290, 1300], [2372, 1620], [2420, 1698], [2480, 1722], [2640, 1730], [2800, 1800], [3000, 2000], [3150, 2200]],
+    "yard": {"x0": 2336, "x1": 2650, "z0": 1708, "tracks": 7, "pitch": 12.5},
+    "spurs": [
+      {"name": "Werksanschluss", "points": [[2336, 1714], [2210, 1620], [2060, 1500], [1960, 1340], [1900, 1180], [1862, 1112], [1830, 1100]]},
+      {"name": "Ladegleis", "points": [[1900, 1180], [1880, 1230], [1840, 1260]]}
+    ],
+    "buildings": [
+      {"name": "Lokschuppen", "type": "depot", "c": [2410, 1664], "size": [84, 26], "h": 11},
+      {"name": "Empfangsgebaeude", "type": "station", "c": [2352, 1684], "size": [32, 12], "h": 9},
+      {"name": "Guterhalle 1", "type": "warehouse", "c": [2470, 1826], "size": [70, 22], "h": 8},
+      {"name": "Guterhalle 2", "type": "warehouse", "c": [2560, 1826], "size": [70, 22], "h": 8},
+      {"name": "Stellwerk", "type": "utility", "c": [2330, 1740], "size": [8, 8], "h": 9}
+    ]
+  },
+  "airfield": {
+    "strip": [[860, 322], [1160, 322]],
+    "stripWidthM": 28,
+    "apron": [[900, 340], [1010, 340], [1010, 392], [900, 392]],
+    "buildings": [
+      {"name": "Hangar 1", "type": "hangar", "c": [930, 372], "size": [26, 18], "h": 7},
+      {"name": "Hangar 2", "type": "hangar", "c": [966, 372], "size": [26, 18], "h": 7},
+      {"name": "Hangar 3", "type": "hangar", "c": [1002, 372], "size": [26, 18], "h": 7},
+      {"name": "Vereinsheim", "type": "office", "c": [968, 346], "size": [20, 12], "h": 6}
+    ]
+  },
+  "bases": [
+    {"id": "US:HOME", "kind": "military_camp", "rect": [[90, 1000], [310, 1200]]},
+    {"id": "VDV:HOME", "kind": "military_camp", "rect": [[3090, 1000], [3310, 1200]]}
+  ]
+}
