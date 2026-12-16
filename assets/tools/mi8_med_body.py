@@ -1,5 +1,5 @@
 """Medical bay and hinged rear door for the game's Mi-8T."""
-from mi8_body import SKIN, TRIM
+from mi8_body import TRIM
 
 HINGE = (0, 1.16, -.56)
 DECK = "alpen_mi8_med_deck"
@@ -38,74 +38,5 @@ def add_medical_parts(spec, box, bar):
                 .034, FRAME, seg=6)
 
     spec["nodes"].append(dict(name="medical_ramp", parent="hull", pos=list(HINGE),
-                              parts=[dict(part="hinge", axis="x", at=[0, 0, 0], mat=TRIM,
-                                          cyl=dict(axis="x", r=.058, len=1.98, seg=10))]))
-
-
-def fit_medical_tail(vehicle):
-    from mpx.mesh import Mesh, merge
-
-    hull = next(node for node in vehicle.nodes if node.name == "hull")
-    ramp = next(node for node in vehicle.nodes if node.name == "medical_ramp")
-
-    # Corresponding points on the cabin and the sloped opening, viewed from the rear.
-    # x, height, z. The floor at the hinge continues straight into the bay.
-    front = [(-.72,.89,-.46),(.72,.89,-.46),(1.13,1.13,-.46),(1.31,1.72,-.46),
-             (1.31,2.553,-.46),(1.16,3.156,-.46),(.67,3.38,-.46),
-             (-.67,3.38,-.46),(-1.16,3.156,-.46),(-1.31,2.553,-.46),
-             (-1.31,1.72,-.46),(-1.13,1.13,-.46)]
-    opening = [(-.85,1.16,-.56),(.85,1.16,-.56),(1.023,1.331,-.803),
-               (1.095,1.726,-1.364),(1.105,2.19,-2.023),(.969,2.61,-2.62),
-               (.773,2.78,-2.862),(-.773,2.78,-2.862),(-.969,2.61,-2.62),
-               (-1.105,2.19,-2.023),(-1.095,1.726,-1.364),(-1.023,1.331,-.803)]
-    middle = [((a[0]+b[0])*.515, (a[1]+b[1])*.5+.047, (a[2]+b[2])*.5)
-              for a,b in zip(front,opening)]
-    # Retain the rounded upper shoulder under the boom at the rear.
-    for j in (5,6,7,8):
-        x,y,z = middle[j]
-        middle[j] = (x,y+.12,z-.16)
-    inner = [(x*.937, y*.947+.104, z+.043) for x,y,z in opening]
-
-    def mesh_from_quads(quads, materials, name):
-        vertices, triangles, indices = [], [], []
-        for quad, material in quads:
-            i = len(vertices)
-            vertices.extend(quad)
-            triangles.extend(((i,i+1,i+2),(i,i+2,i+3)))
-            indices.extend((material,material))
-        return Mesh(vertices,triangles,indices,[0]*len(triangles),materials,[name])
-
-    def ring_strip(a,b,material):
-        return [((a[i],b[i],b[j],a[j]),material)
-                for i in range(len(a)) for j in [(i+1)%len(a)]]
-
-    hull.mesh = merge(hull.mesh, mesh_from_quads(
-        ring_strip(front,middle,0)+ring_strip(middle,opening,0)+ring_strip(opening,inner,1),
-        [SKIN,FRAME], "rear_frame"))
-
-    # Two faces joined at the rim. A shallow bulge gives the closed door its
-    # curved silhouette. Structural strips sit on the interior surface.
-    panel = [(x*.923, y*.936+.125, z+.056) for x,y,z in opening]
-    outer = [(x*.955, y*.968+.059, z-.04) for x,y,z in opening]
-
-    def across(x,t,depth):
-        return (x, 1.16+1.62*t+depth*.82, -.56-2.302*t+depth*.57)
-
-    quads = ring_strip(panel,outer,1)
-    def across_center(point):
-        x,y,z = point
-        return (-x,y,z)
-
-    for i in range(1,6):
-        a,b = panel[i],panel[i+1]
-        quads.append(((a,b,across_center(b),across_center(a)),0))
-        a,b = outer[i],outer[i+1]
-        quads.append(((a,across_center(a),across_center(b),b),2))
-    for k in range(12):
-        t = .085 + .07*k
-        width = .77 if t < .22 or t > .82 else .915
-        quads.append((tuple(across(x,u,.145) for x,u in
-                            [(-width,t),(width,t),(width,t+.011),(-width,t+.011)]),1))
-    local_quads = [(tuple(tuple(v-p for v,p in zip(point,HINGE)) for point in quad),m)
-                   for quad,m in quads]
-    ramp.mesh = merge(ramp.mesh, mesh_from_quads(local_quads,[DECK,FRAME,SKIN],"ramp_skin"))
+                              parts=[dict(part="hinge", axis="x", at=[0, -.035, 0], mat=TRIM,
+                                          cyl=dict(axis="x", r=.038, len=1.98, seg=10))]))

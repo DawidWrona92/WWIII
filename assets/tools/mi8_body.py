@@ -55,14 +55,6 @@ def shape_mi8(spec):
                               aim=[s*(v-u) for s, u, v in zip(scale, a, b)],
                               cyl=dict(axis="z", r=r, len=dist(a, b), seg=seg)))
 
-    # The rear clamshell curves up into the high, tapered boom.
-    if not medical:
-        loft("aft", [(-2.97,.23,2.69,3.24),(-2.77,.57,2.12,3.32),
-                     (-2.43,.88,1.58,3.37),(-1.92,1.11,1.19,3.38),
-                     (-1.29,1.27,.97,3.38),(-.56,1.321,.89,3.38),(-.415,1.293,.896,3.37)], power=2.65)
-    loft("boom", [(-9.92,.18,2.83,3.37),(-9.29,.31,2.79,3.46),
-                  (-6.5,.433,2.78,3.68),(-3.2,.573,2.73,3.91),
-                  (-1.67,.67,2.66,4.0),(-.77,.73,2.71,3.96)], power=2.15)
     parts.append(dict(part="fin", rot=[-90,0,0], mat=SKIN, loft=dict(n=12, sections=[
         dict(z=h,y=c,a=w,b=d,p=2.4) for h,c,d,w in [
             (2.84,9.45,.38,.16),(3.17,9.62,.52,.264),(3.5,9.91,.54,.24),
@@ -135,12 +127,6 @@ def shape_mi8(spec):
         from mi8_med_body import add_medical_parts
         add_medical_parts(spec, box, bar)
     else:
-        seam = [(0,.906,-.538),(0,.961,-1.299),(0,1.175,-1.925),
-                (0,1.566,-2.445),(0,2.12,-2.786),(0,2.724,-2.993)]
-        for a,b in zip(seam,seam[1:]):
-            bar("clamshell",a,b,.024,TRIM,seg=6)
-        for y,z in [(1.74,-.98),(2.65,-1.29)]:
-            box("hinge",[.092,.083,.234],[1.208,y,z],TRIM,True)
         box("floor",[2.12,.074,6.13],[0,1.195,2.845],TRIM)
         box("bench",[.461,.149,4.59],[.839,1.54,1.966],TRIM,True)
     box("panel",[1.46,.234,.265],[0,1.922,6.927],TRIM)
@@ -229,7 +215,10 @@ def fit_cabin(vehicle):
     hull.mesh = merge(hull.mesh, Mesh(points,faces,materials,[0]*len(faces),
                                       [SKIN,GLASS,TRIM],["greenhouse"]))
 
+    from mi8_aft import fit_aft
+
     hull.mesh = merge(hull.mesh, _upper_cabin(rings[9:]))
+    fit_aft(vehicle, hull, [(0, rings[0][0])] + [(x,y) for y,x,_ in rings[:9]])
 
 
 def _upper_cabin(cockpit_rings):
@@ -249,16 +238,10 @@ def _upper_cabin(cockpit_rings):
     forward_transition = [(1.31,2.559),(1.307,2.877),(1.302,2.946),(1.265,3.156),
                           (1.22,3.35),(1.161,3.52),(1.077,3.723),(.954,3.926),
                           (.82,4.072),(.57,4.22),(0,4.26)]
-    rear_transition = [(1.31,2.559),(1.309,2.85),(1.306,2.945),(1.303,3.155),
-                       (1.298,3.352),(1.288,3.531),(1.243,3.769),(1.166,3.967),
-                       (.985,4.135),(.646,4.241),(0,4.267)]
-    rear = [(1.178,2.873),(1.174,2.987),(1.167,3.077),(1.136,3.216),
-            (1.074,3.349),(.977,3.485),(.843,3.594),(.701,3.708),
-            (.551,3.80),(.351,3.866),(0,3.892)]
-    boom = [(.42,3.02),(.45,3.067),(.464,3.115),(.48,3.16),(.485,3.215),
-            (.48,3.27),(.455,3.335),(.405,3.404),(.311,3.512),(.177,3.585),(0,3.614)]
+    from mi8_aft import ROOT_Z, SHOULDER
+
     sections = [(5.48,cockpit),(4.36,intake),(3.36,intake),(3.02,forward_transition),
-                (2.53,shoulder),(.08,shoulder),(-.49,rear_transition),(-1.045,rear),(-1.8,boom)]
+                (2.53,shoulder),(.08,shoulder),(ROOT_Z,SHOULDER)]
 
     vertices, triangles = [], []
     for z, section in sections:

@@ -27,10 +27,15 @@ func _medical_variant() -> bool:
 		ok = ok and _transport_only(model) and ramp != null
 		if ramp:
 			ok = ok and _painted(ramp, true)
-			var box := ramp.get_aabb()
 			ramp.rotation.x = Finish.RAMP_OPEN
-			var tip := ramp.transform * Vector3(0, box.end.y, box.position.z)
-			ok = ok and absf(tip.y) < .24 and tip.z < -2.7
+			var ground := INF
+			var rear := INF
+			for i in ramp.mesh.get_surface_count():
+				for vertex: Vector3 in ramp.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					var point := ramp.transform * vertex
+					ground = minf(ground, point.y)
+					rear = minf(rear, point.z)
+			ok = ok and ground > -.08 and ground < .16 and rear < -3.0
 		var hull := model.find_child("hull", true, false) as MeshInstance3D
 		ok = ok and hull != null and _painted(hull, true)
 		model.free()

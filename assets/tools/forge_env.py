@@ -152,9 +152,6 @@ def build_vehicle(name_or_path: str | Path, params: dict | None = None):
         shape_mi8(spec)
         vehicle = vehicles.build_vehicle(spec)
         fit_cabin(vehicle)
-        if spec["id"] == "su_mi8_med":
-            from mi8_med_body import fit_medical_tail
-            fit_medical_tail(vehicle)
         return vehicle
     if spec["id"] == "su_mi24":
         from mi24_body import shape_mi24, fit_canopies
