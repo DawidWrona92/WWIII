@@ -4,7 +4,8 @@
 
 ## Gdzie wrócić po przerwie
 
-- **20 · Mi-8T transportowy do oceny.** [Przed i po](baselines/graphics/mi8-20-body.webp). Do obejrzenia nos, przeszklenie, burty, podwozie i ogon w ruchu. Sanitarny 21 pozostaje osobno.
+- **21 · Mi-8T sanitarny do oceny.** [Ujęcia modelu i rampy](baselines/graphics/mi8-21-med.webp). Sprawdzić czytelność krzyży z kamery RTS, kąt rampy na stokach i przejście żołnierzy do wejścia.
+- **20 · Mi-8T transportowy do oceny.** [Przed i po](baselines/graphics/mi8-20-body.webp). Do obejrzenia nos, przeszklenie, burty, podwozie i ogon w ruchu.
 - **19 · Mi-24D.** Dawid zaakceptował [wygląd](baselines/graphics/mi24-19-body.webp). Drzwi i załoga pozostają statyczne.
 - **25 · UH-60 transportowy.** Dawid zaakceptował [malowanie, znaki i zużycie](baselines/graphics/uh60-25-paint.webp). Otwarte pozostają piloci i kokpit, szkło w locie, wysiadanie, ocena koloru na mapie i obrysu w RTS. Warianty 26 i 27 wymagają osobnego przeniesienia poprawek.
 - **08 zamknięty w uzgodnionym zakresie.** Po akceptacji wyglądu Dawid wybrał zabrudzenia jako ostatni krok. [Kadry przed i po](baselines/graphics/uaz-08-wear.webp). Kierowca, drugi rząd i tylne drzwi odłożone.

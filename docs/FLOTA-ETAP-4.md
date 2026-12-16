@@ -37,7 +37,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 19 | Mi-24D · dwie kabiny | Kadłub 17,51 m, wysoka burta, nowy profil nosa i ogona | Podział boczny, drzwi nieruchome | Dwie osłony z górnymi szybami, po cztery małe okna | — | Fotele i dwie statyczne sylwetki | Wyloty, podwozie, kamuflaż, oznaczenia i osmalenie | [Porównanie](baselines/graphics/mi24-19-body.webp) | 18 / 0 / 0 | 29 | 12728 | Wygląd zaakceptowany |
 | 20 | Mi-8T · transport nieuzbrojony | Obły nos, wysoko osadzona belka, zaokrąglony tył | Nieruchome drzwi boczne i podział tylnych, stopnie | Dwa rzędy szyb kokpitu i po sześć okrągłych okien | — | Dwaj piloci, fotele, ławki | Podwozie, zbiorniki, oznaczenia, osad i przetarcia | [Przed i po](baselines/graphics/mi8-20-body.webp) | 14 / 14 / 14 | 14 | 10572 | Otwarty |
-| 21 | Mi-8T · sanitarny | Porównać obrys przedziału z 20 i rozmieszczenie oznaczeń | + Drzwi przedziału i dostęp z tyłu | + Okna boczne z podziałem przy oznaczeniu, wnęka kokpitu | — | + Piloci, podłoga i widoczny fragment przedziału | ~ Oddzielić szkło od poszycia, skorygować białe koła | Oznaczenia sanitarne | 17 / 0 / 0 | 31 | 10044 | Otwarty |
+| 21 | Mi-8T · sanitarny | Wspólny kadłub z 20, osobny tył pod rampę | Tylna rampa otwierana przy załadunku, nieruchome drzwi boczne | Oszklenie dziobu i po sześć okien na burtę | — | Piloci, dwa poziomy noszy, ławka i wyposażenie sanitarne | Szarozielona farba, krzyże, kurz i osad | [Ujęcia z Godota](baselines/graphics/mi8-21-med.webp) | 14 / 14 / 14 | 26 | 10732 | Otwarty |
 | 22 | Śmigłowiec B · wąski | Sprawdzić obrys długiej kabiny i załamanie nosa | ? Ustalić otwierane części osłony | ~ Podzielić pas szkła ramami, dodać wnękę | — | + Widoczna załoga i oparcia | ? Sprawdzić w profilu pozornie oderwane kółko obok płóz | Zarys osłony i płozy | 18 / 0 / 0 | 32 | 8584 | Otwarty |
 | 23 | CH-47C · transport | Zweryfikować proporcje długiego boku i zakończenie kadłuba | + Wejście boczne i osobna tylna rampa | + Okna przedziału, podziały szyb z przodu, otwór rampy | — | + Piloci i podłoga widoczna przez tył | ~ Podzielić gładkie boki i sprawdzić zacienienie wnętrza | Dwuwirnikowa sylwetka | 17 / 0 / 0 | 26 | 9624 | Otwarty |
 | 24 | Śmigłowiec C · zaokrąglony | Sprawdzić obrys osłony na tle kadłuba z przodu i z boku | ? Zweryfikować drzwi i przebieg ich krawędzi | ~ Wyodrębnić przejrzystą osłonę i okna po bokach | — | + Fotele i załoga pod osłoną | ? Sprawdzić ciemne koła przy płozach i punkt pod ogonem | Zaokrąglona osłona | 17 / 0 / 0 | 23 | 6628 | Otwarty |
@@ -73,7 +73,7 @@ D01 obrys · D02 podziały · D03 koła i podłoże · D04 lampy · D05 osprzęt
 | 18 | ? | ? | P | ? | ? | — | — | P | ? | ? | ? | ? |
 | 19 | T | ~ | T | ? | ~ | — | T | T | T | T | T | ~ |
 | 20 | T | ~ | T | ? | ~ | — | T | T | T | T | T | ~ |
-| 21 | ? | ? | ? | ? | ? | — | P | ? | P | ? | ? | ? |
+| 21 | T | T | T | ? | ~ | — | T | T | T | T | T | ~ |
 | 22 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 23 | ? | P | ? | ? | ? | — | P | ? | ? | ? | ? | ? |
 | 24 | ? | ? | P | ? | ? | — | P | ? | ? | ? | ? | ? |

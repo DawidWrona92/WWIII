@@ -285,3 +285,16 @@ Kontrola po przebudowie bryły przed usunięciem uzbrojenia. Audyt Kuźni 50/50,
 godot --headless --path . -s godot/tests/mi8_finish.gd
 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi8_views.gd -- /tmp/mi8
 ```
+
+## 21 · Mi-8T sanitarny
+
+[Profil, przód i rampa otwarta w Godocie](baselines/graphics/mi8-21-med.webp). Wspólny generator daje obu wariantom Mi-8T ten sam przeszklony kokpit, sześć okien na każdej burcie i podwozie. Model sanitarny otrzymał osobną tylną ramę, rampę z listwami, dwa poziomy noszy, szafkę i torbę. Malowanie odwołuje się do przesłanych zdjęć. Wspólna tekstura zużycia dodaje osad za wylotami i kurz na spodzie. Shader wariantu sanitarnego rysuje białe pola z czerwonymi krzyżami.
+
+Rampa opuszcza się podczas załadunku na ziemi, a punkt wejścia znajduje się przy jej końcu. Punkt podąża za śmigłowcem. Mechanizm korzysta ze stanu trwającego załadunku. Działanie na pochyłym gruncie pozostaje do sprawdzenia.
+
+Po imporcie model ma 10 732 trójkąty i 26 powierzchni. Poziomy szczegółowości LOD1 i LOD2 mają odpowiednio 10 020 i 8002 trójkąty oraz 26 powierzchni każdy. Na wszystkich trzech poziomach sprawdzono rampę, materiał i klipy lotu. Audyt Kuźni przeszedł dla 50 zasobów. Poligon i test meczu zaliczyły kontrolę wariantu przed korektą położenia paneli. Powtórny eksport transportowca dał identyczny GLB. Koszt GPU pozostaje do zmierzenia.
+
+```sh
+godot --headless --path . -s godot/tests/mi8_finish.gd
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/mi8_views.gd -- /tmp/mi8med --medical
+```
