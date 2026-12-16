@@ -338,3 +338,23 @@ godot --headless --path . -s godot/tests/blackhawk_finish.gd
 godot --headless --path . -s godot/tests/blackhawk_doors.gd -- --c2
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60c2 --c2-review
 ```
+
+## 25 i 26 · Korekta przekroju Black Hawka
+
+[Profil, przód i góra przed korektą i po niej](baselines/graphics/uh60-25-26-bryla.webp). Górny rząd pokazuje model sprzed zmian. Porównanie z rysunkiem użytkownika ujawniło zbyt płaski spód nosa i kanciaste przejścia przy krawędzi dachu oraz u nasady belki. W Kuźni dodano ciągły profil spodu, oblejsze przekroje dachu i belki oraz dodatkowe punkty na zaokrągleniu nosa. Szyby czołowe nadal są płaskie zgodnie z referencją, a rozmieszczenie głównych elementów w profilu zostało zachowane.
+
+Po imporcie 25 ma 9796 trójkątów i 22 powierzchnie, a 26 ma 10 020 i 24. Oba zyskały po 504 trójkąty. Ponownie wyeksportowano oba poziomy szczegółowości. Sprawdzono drzwi, podwozie i odstęp tylnego wirnika.
+
+## 27 · UH-60 MEDEVAC
+
+[Poprzedni model, obie burty i nosze w Godocie](baselines/graphics/uh60-27-med.webp). Wariant sanitarny przejął zaokrąglone poszycie, podwozie i kabinę z 25. Ma cztery nosze na dwóch wysokościach, centralny stojak, torby oraz po jednym wysięgniku z liną i zabezpieczonym hakiem na burtę. Wyciągarki są wyposażeniem wizualnym w położeniu spoczynkowym.
+
+Czerwone krzyże są na nosie, dachu i drzwiach. Oznaczenia korzystają ze współrzędnych zamkniętego modelu i przesuwają się razem z drzwiami. Wariant ma fikcyjny numer 21873, korzysta ze wspólnego atlasu zużycia i odtwarza 14 klipów lotu i uszkodzeń. Model ma 10 196 trójkątów i 25 powierzchni. LOD1 i LOD2 mają odpowiednio 8868 i 7338 trójkątów.
+
+Kontrole modelu, poziomów szczegółowości, drzwi MEDEVAC, Poligonu i audyt Kuźni 50/50 przeszły. Do oceny w grze pozostała czytelność krzyży z kamery RTS. Koszt GPU nie był mierzony.
+
+```sh
+godot --headless --path . -s godot/tests/blackhawk_finish.gd
+godot --headless --path . -s godot/tests/blackhawk_doors.gd -- --med
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/blackhawk_views.gd -- /tmp/uh60med --medical-review
+```
