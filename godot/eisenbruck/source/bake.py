@@ -1,6 +1,7 @@
-"""Bake the Eisenbrück blockout (Step 1) using Kuźnia Map (Skills/modern-pixel/mpx) for audited urban
-and village districts, combined with the 3400x2200m valley terrain, river + vaulted steelworks culvert,
-two road bridges, rail yard, and WARNO-style agricultural strip patchwork."""
+"""Bake the Eisenbrück 2200x1500m real-city blockout: valley topography, open river Eisen,
+Autobahn A9 + interchange, ÖBB downtown railway + Hauptbahnhof + eastern railyard with freight
+wagons + Eisenwerk factory, historic Old Town, Plattenbau housing estates with schools & sports
+fields, western Villenviertel, eastern Stadtpark with pond, and aerial review maps."""
 import argparse
 import hashlib
 import json
@@ -9,313 +10,241 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+import city_layout as cl
 import eb_terrain as eb
-import mapforge_districts as mfd
-import urban
 
 wp = eb.wp
-PLAN = Path(__file__).with_name("plan.json")
 
-BUILDING_COLOR = {
-    "altstadt":    (176, 94, 72),
-    "civic":       (148, 66, 56),
-    "arbeiter":    (162, 114, 96),
-    "einfamilien": (186, 108, 78),
-    "dorf":        (178, 100, 74),
-    "gewerbe":     (128, 134, 142),
-    "industrial":  (102, 108, 116),
-    "rail":        (118, 110, 104),
-    "airfield":    (132, 138, 144),
-    "outbuilding": (144, 118, 96),
-    "allotment":   (156, 118, 84),
-}
-
-PARCEL_COLOR = {
-    "yard":    (134, 132, 112),
-    "square":  (154, 150, 138),
-    "green":   (104, 128, 78),
-    "meadow":  (118, 136, 84),
-    "pasture": (128, 140, 88),
-    "field":   (156, 144, 92),
-    "orchard": (98, 122, 74),
-    "forest":  (58, 84, 54),
-    "grove":   (72, 98, 62),
-    "nursery": (84, 112, 68),
-    "waste":   (126, 120, 102),
-    "wetland": (88, 114, 92),
+BUILDING_STYLE = {
+    "old_town":   ((174, 86, 64),  (112, 48, 36)),   # terracotta Bavarian/Austrian pitched roofs
+    "civic":      ((142, 62, 54),  (88, 36, 30)),    # church & Rathaus slate/copper/deep red
+    "blocks":     ((156, 158, 152), (96, 98, 94)),   # 1960s-80s Plattenbau concrete/gravel flat roofs
+    "school":     ((168, 154, 134), (104, 92, 78)),  # school & gymnasium roofs
+    "workers":    ((168, 98, 72),  (110, 58, 42)),   # tiled gable roofs
+    "villas":     ((182, 106, 76), (118, 66, 46)),   # spacious villa roofs
+    "rail":       ((126, 120, 114), (78, 72, 68)),   # stations, depots, freight warehouses
+    "industrial": ((104, 114, 124), (62, 68, 76)),   # steelworks halls, furnaces, chimneys
+    "airfield":   ((132, 138, 144), (82, 86, 90)),   # hangars
+    "wagon":      ((136, 92, 68),  (64, 44, 34)),    # parked freight cars
 }
 
 
-def _draw_building(draw, b, scale, shadow=True):
-    col = BUILDING_COLOR.get(b["category"], (150, 130, 120))
-    outline = tuple(max(0, c - 48) for c in col)
-    sh = (42, 48, 38)
-    s_off = max(1.2, b["h"] * 0.14) * scale
+def _draw_building(draw, b, scale, x0=0.0, z0=0.0, shadow=True):
+    col, outline = BUILDING_STYLE.get(b["category"], ((150, 130, 120), (90, 80, 70)))
+    if b["category"] == "wagon":
+        # Varied freight car colours (rust brown, dark green, grey, ochre)
+        h = hash(b["name"]) % 4
+        col = [(134, 78, 56), (74, 94, 72), (112, 116, 120), (156, 122, 68)][h]
+    sh = (46, 52, 42)
+    s_off = max(1.2, b["h"] * 0.16) * scale
     if b.get("radius"):
-        cx, cz = b["x"] * scale, b["z"] * scale
+        cx, cz = (b["x"] - x0) * scale, (b["z"] - z0) * scale
         r = max(1.5, b["radius"] * scale)
         if shadow:
             draw.ellipse((cx - r + s_off, cz - r + s_off, cx + r + s_off, cz + r + s_off), fill=sh)
         draw.ellipse((cx - r, cz - r, cx + r, cz + r), fill=col, outline=outline)
     else:
-        corners = urban._obb_corners(b["x"], b["z"], b["w"], b["d"], b["angle"])
+        corners = cl._obb_corners(b["x"] - x0, b["z"] - z0, b["w"], b["d"], b["angle"])
         if shadow:
-            sp = [(p[0] * scale + s_off, p[1] * scale + s_off) for p in corners]
-            draw.polygon(sp, fill=sh)
-        pts = [(p[0] * scale, p[1] * scale) for p in corners]
-        draw.polygon(pts, fill=col, outline=outline)
+            draw.polygon([(p[0] * scale + s_off, p[1] * scale + s_off) for p in corners], fill=sh)
+        draw.polygon([(p[0] * scale, p[1] * scale) for p in corners], fill=col, outline=outline)
 
 
-def render_urban_canvas(contract, layout, plan, heights, routes, streets, rails, bridges,
-                        buildings, fields, forests, water, mf_districts, scale=0.5, crop=None):
-    """Render a WARNO-style aerial overview (scale = px per metre). Optional crop=(x0,z0,x1,z1) in metres."""
-    cell = layout["cellM"]
+def render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
+                cell=4, scale=1.0, crop=None):
     W_m, H_m = contract["dimensions"]["widthM"], contract["dimensions"]["heightM"]
     x0, z0, x1, z1 = (0.0, 0.0, float(W_m), float(H_m)) if crop is None else crop
-    W = int(round((x1 - x0) * scale))
-    H = int(round((z1 - z0) * scale))
+    W, H = int(round((x1 - x0) * scale)), int(round((z1 - z0) * scale))
 
     dz, dx = np.gradient(heights, cell)
-    shade = np.clip(1.0 + (dx + dz) * 0.55, 0.72, 1.24)
+    shade = np.clip(1.0 + (dx + dz) * 0.65, 0.72, 1.24)
     gx = np.clip(np.linspace(x0 / cell, x1 / cell, W, endpoint=False).astype(int), 0, heights.shape[1] - 1)
     gz = np.clip(np.linspace(z0 / cell, z1 / cell, H, endpoint=False).astype(int), 0, heights.shape[0] - 1)
     sh_c = shade[np.ix_(gz, gx)]
-    fo_c = forests[np.ix_(gz, gx)]
     wa_c = water[np.ix_(gz, gx)]
     he_c = heights[np.ix_(gz, gx)]
 
-    # 1. Agricultural strip field patchwork.
-    field_img = Image.new("RGB", (W, H), (118, 130, 86))
-    fdraw = ImageDraw.Draw(field_img)
-    for f in fields:
-        poly = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in f["poly"]]
-        fdraw.polygon(poly, fill=f["color"], outline=(82, 92, 62))
-        if f["hedgerow"]:
-            fdraw.line([poly[0], poly[1]], fill=(54, 72, 44), width=max(1, int(round(2.4 * scale))))
+    # 1. Base valley ground: natural Austrian green hills transitioning to urban ground in the valley.
+    img = Image.new("RGB", (W, H), (116, 132, 86))
+    draw = ImageDraw.Draw(img)
 
-    # 2. Real Kuźnia Map urban parcel polygons (yards, squares, greens, orchards — outer fields blend with valley).
-    urban_uses = {"yard", "square", "green", "orchard", "grove", "nursery"}
-    for d in mf_districts:
-        for p in d["parcels"]:
-            if p["use"] not in urban_uses:
-                continue
-            poly = [((pt[0] - x0) * scale, (pt[1] - z0) * scale) for pt in p["polygon"]]
-            if len(poly) >= 3:
-                col = PARCEL_COLOR.get(p["use"], (124, 130, 96))
-                fdraw.polygon(poly, fill=col, outline=(88, 94, 72))
+    def rect(xa, za, xb, zb, fill, outline=None):
+        draw.rectangle(((xa - x0) * scale, (za - z0) * scale, (xb - x0) * scale, (zb - z0) * scale),
+                       fill=fill, outline=outline)
 
-    # 3. Industrial plant yard & airfield apron/strip.
-    plant_poly = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in plan["plant"]["fence"]]
-    fdraw.polygon(plant_poly, fill=(108, 110, 108), outline=(66, 68, 66))
-    for y in plan["plant"]["yards"]:
-        yp = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in y["poly"]]
-        fdraw.polygon(yp, fill=(84, 82, 78))
-    apron = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in plan["airfield"]["apron"]]
-    fdraw.polygon(apron, fill=(138, 140, 136))
-    strip = plan["airfield"]["strip"]
-    fdraw.line([((strip[0][0] - x0) * scale, (strip[0][1] - z0) * scale),
-                ((strip[1][0] - x0) * scale, (strip[1][1] - z0) * scale)],
-               fill=(104, 124, 84), width=max(2, int(round(plan["airfield"]["stripWidthM"] * scale))))
+    def ell(cx, cz, rx, rz, fill, outline=None):
+        draw.ellipse(((cx - rx - x0) * scale, (cz - rz - z0) * scale,
+                      (cx + rx - x0) * scale, (cz + rz - z0) * scale), fill=fill, outline=outline)
 
-    arr = np.asarray(field_img, dtype=float)
-    arr *= sh_c[..., None]
-    forest_rgb = np.array([44, 68, 46], dtype=float) * sh_c[..., None]
-    pm_img = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(pm_img).polygon(plant_poly, fill=255)
-    fo_eff = np.where(np.asarray(pm_img) > 0, 0.0, fo_c)
-    arr = arr * (1.0 - fo_eff[..., None] * 0.82) + forest_rgb * (fo_eff[..., None] * 0.82)
+    # District ground surfaces (real urban fabric covering the valley — not isolated circles on farmland!)
+    rect(210, 565, 750, 1425, (118, 136, 86))       # Villenviertel lush garden lawns
+    rect(725, 220, 1055, 550, (128, 132, 114))      # Northern Plattenbau courtyards & green
+    rect(755, 550, 1125, 920, (148, 142, 130))      # Old Town cobbled & courtyard ground
+    rect(755, 965, 1100, 1410, (124, 132, 104))     # Southern workers' yards
+    rect(1220, 440, 1980, 1030, (126, 132, 112))    # Eastern housing & school blocks
+    rect(1220, 1075, 1395, 1420, (124, 130, 106))   # Eastern workers' yards
+    rect(1425, 1040, 2020, 1245, (116, 110, 102))   # Railyard ballast & gravel apron
+    rect(1465, 1255, 2005, 1455, (108, 110, 112))   # Eisenwerk steelworks concrete yard
+
+    # Parks, sports fields, cemetery, Marktplatz & pond (organic Stadtpark polygon — no compass circle!)
+    park_poly = [(1452, 448), (1538, 278), (1742, 262), (1925, 352), (1965, 535), (1895, 655), (1655, 672), (1465, 645)]
+    draw.polygon([((px - x0) * scale, (pz - z0) * scale) for px, pz in park_poly], fill=(96, 132, 74))
+    zx, zz, zrx, zrz = zones["park_pond"]
+    ell(zx, zz, zrx, zrz, (58, 98, 130), (88, 116, 82))
+    zx, zz, zrx, zrz = zones["cemetery"]
+    rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (98, 118, 82), (76, 88, 66))
+    zx, zz, zrx, zrz = zones["helipad_field"]
+    rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (108, 136, 82), (82, 102, 66))
+    # School sports fields (running track + green pitch)
+    for skey in ("school_n_field", "school_e_field"):
+        zx, zz, zrx, zrz = zones[skey]
+        rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (162, 104, 82), (132, 82, 64))
+        rect(zx - zrx + 7, zz - zrz + 6, zx + zrx - 7, zz + zrz - 6, (88, 138, 72), (225, 225, 220))
+    # Old Town Marktplatz cobbled plaza
+    zx, zz, zrx, zrz = zones["marktplatz"]
+    rect(zx - zrx, zz - zrz, zx + zrx, zz + zrz, (168, 160, 144), (122, 116, 104))
+
+    # Apply subtle valley relief hillshade & river water
+    arr = np.asarray(img, dtype=float) * sh_c[..., None]
     contours = (np.mod(he_c, 5.0) < 0.22) & ~wa_c
-    arr[contours] *= 0.91
-    arr[wa_c] = np.array([52, 88, 122], dtype=float)
-
+    arr[contours] *= 0.93
+    arr[wa_c] = np.array([50, 90, 126], dtype=float)
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(img)
 
-    # 4. Vaulted river culvert portals under steelworks.
-    cz0, cz1 = layout["river"]["culvertZ"]
-    for cz in (cz0, cz1):
-        rx = float(eb.river_x(cz, layout["river"]))
-        hw = float(eb.river_half_width(cz, layout["river"]))
-        draw.line([((rx - hw - 4 - x0) * scale, (cz - z0) * scale),
-                   ((rx + hw + 4 - x0) * scale, (cz - z0) * scale)],
-                  fill=(72, 74, 72), width=max(2, int(round(5 * scale))))
-
-    # 5. Rail network: gravel ballast + dark steel tracks.
+    # 2. Railway tracks (ballast + dark steel rails + rail bridge over river)
     for t in rails:
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in t["points"]]
-        draw.line(xy, fill=(112, 104, 94), width=max(2, int(round(5.2 * scale))))
-        draw.line(xy, fill=(58, 54, 52), width=max(1, int(round(1.8 * scale))))
+        draw.line(xy, fill=(108, 100, 90), width=max(2, int(round(5.0 * scale))))
+        draw.line(xy, fill=(54, 50, 48), width=max(1, int(round(1.8 * scale))))
 
-    # 6. Kuźnia Map district roads, footpaths, fences, and gates.
-    for d in mf_districts:
-        for r in d["roads"]:
-            xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in r["points"]]
-            if len(xy) < 2:
-                continue
-            cls = r["class"]
-            w = 6.4 if cls in ("highway", "road") else (4.8 if cls == "street" else 2.2)
-            col = (84, 86, 84) if cls in ("highway", "road", "street") else (152, 142, 120)
-            draw.line(xy, fill=col, width=max(1, int(round(w * scale))))
-        for b in d["boundaries"]:
-            xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in b["points"]]
-            if len(xy) >= 2:
-                col = (56, 78, 46) if "hedge" in b["kind"] else (92, 76, 56)
-                draw.line(xy, fill=col, width=max(1, int(round(1.6 * scale))))
-            for gx_g, gz_g in b.get("gates", []):
-                px, pz = (gx_g - x0) * scale, (gz_g - z0) * scale
-                draw.ellipse((px - 1.8, pz - 1.8, px + 1.8, pz + 1.8), fill=(224, 198, 128))
-
-    # 7. Service streets and contract main arteries.
-    for st in streets:
-        if st["class"] == "service" or st["typology"] == "gewerbe":
-            xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in st["points"]]
-            col = urban.STREET_COLOR.get(st["class"], "#646765")
-            draw.line(xy, fill=col, width=max(1, int(round(st["widthM"] * scale))))
-    for r in routes:
-        xy = [((p[0] - x0) * scale, (p[2] - z0) * scale) for p in r["points"]]
+    # 3. City street hierarchy (park paths -> local streets -> collectors -> avenues -> arterials)
+    order = {"park_path": 0, "lane": 1, "street": 2, "collector": 3, "avenue": 4, "arterial": 5}
+    colors = {
+        "park_path": (176, 168, 142),
+        "lane":      (132, 128, 118),
+        "street":    (102, 104, 102),
+        "collector": (86, 88, 88),
+        "avenue":    (74, 78, 78),
+        "arterial":  (64, 68, 70),
+    }
+    for r in sorted(roads, key=lambda x: order.get(x["class"], 2)):
+        xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in r["points"]]
         w = max(2, int(round(r["widthM"] * scale)))
-        draw.line(xy, fill=(92, 90, 82), width=w + 2)
-        draw.line(xy, fill=r["mapColor"], width=w)
+        if r["class"] != "park_path":
+            draw.line(xy, fill=(156, 154, 146), width=w + max(2, int(round(2.4 * scale))))  # sidewalks
+        draw.line(xy, fill=colors[r["class"]], width=w)
 
-    # 8. Two canonical road bridges (west abutment -> east abutment).
-    for span in bridges:
-        if span.get("unexpected"):
-            continue
-        wa, ea = span["westAbutment"], span["eastAbutment"]
-        xy = [((wa[0] - x0) * scale, (wa[1] - z0) * scale),
-              ((ea[0] - x0) * scale, (ea[1] - z0) * scale)]
-        bw = max(5, int(round((span["widthM"] + 2.5) * scale)))
-        draw.line(xy, fill=(216, 212, 198), width=bw)
-        draw.line(xy, fill=(84, 88, 90), width=max(3, bw - 3))
+    # 4. Autobahn A9 (dual carriageway + median strip + interchange ramps)
+    for ramp in highways["ramps"]:
+        xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in ramp]
+        draw.line(xy, fill=(142, 142, 136), width=max(3, int(round(9.0 * scale))))
+        draw.line(xy, fill=(68, 72, 74), width=max(2, int(round(6.6 * scale))))
+    for lane in highways["lanes"]:
+        xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in lane]
+        draw.line(xy, fill=(168, 168, 160), width=max(4, int(round(11.5 * scale))))
+        draw.line(xy, fill=(62, 66, 70), width=max(3, int(round(8.6 * scale))))
 
-    # 9. Buildings with cast shadows.
+    # 5. Bridges (2 city road bridges + Autobahn viaduct + railway truss bridge)
+    for b in bridges:
+        wa, ea = b["westAbutment"], b["eastAbutment"]
+        xy = [((wa[0] - x0) * scale, (wa[1] - z0) * scale), ((ea[0] - x0) * scale, (ea[1] - z0) * scale)]
+        bw = max(6, int(round((b["widthM"] + 3.0) * scale)))
+        draw.line(xy, fill=(214, 210, 198), width=bw)
+        draw.line(xy, fill=(76, 80, 84), width=max(4, bw - 4))
+    # Railway bridge over the river at z=1018
+    rx_r = float(eb.river_x(1018.0))
+    hw_r = float(eb.river_half_width(1018.0)) + 16.0
+    draw.line([((rx_r - hw_r - x0) * scale, (1018.0 - z0) * scale),
+               ((rx_r + hw_r - x0) * scale, (1018.0 - z0) * scale)],
+              fill=(92, 98, 102), width=max(4, int(round(10.0 * scale))))
+
+    # 6. Buildings & freight wagons with cast shadows
     for b in buildings:
-        if b["x"] < x0 - 80 or b["x"] > x1 + 80 or b["z"] < z0 - 80 or b["z"] > z1 + 80:
+        if b["x"] < x0 - 90 or b["x"] > x1 + 90 or b["z"] < z0 - 90 or b["z"] > z1 + 90:
             continue
-        shifted = dict(b, x=b["x"] - x0, z=b["z"] - z0)
-        _draw_building(draw, shifted, scale, shadow=True)
+        _draw_building(draw, b, scale, x0=x0, z0=z0, shadow=True)
+
+    # 7. Urban, park & riverside trees (with subtle canopy shadow)
+    for tx, tz, tr in trees:
+        if tx < x0 - 15 or tx > x1 + 15 or tz < z0 - 15 or tz > z1 + 15:
+            continue
+        px, pz, pr = (tx - x0) * scale, (tz - z0) * scale, max(1.6, tr * scale)
+        draw.ellipse((px - pr + 1.5, pz - pr + 1.5, px + pr + 1.5, pz + pr + 1.5), fill=(42, 54, 38))
+        draw.ellipse((px - pr, pz - pr, px + pr, pz + pr), fill=(62, 92, 52), outline=(44, 68, 38))
 
     return img
 
 
-def paint_maps(maps, contract, layout, plan, heights, routes, streets, rails, bridges,
-               buildings, fields, forests, road_mask, water, mf_districts):
-    cell = layout["cellM"]
-    blockout = render_urban_canvas(
-        contract, layout, plan, heights, routes, streets, rails, bridges,
-        buildings, fields, forests, water, mf_districts, scale=0.5,
-    )
-    blockout.save(maps / "urban-blockout.png")
-
-    sec = blockout.copy().convert("RGBA")
-    ov = Image.new("RGBA", sec.size, (0, 0, 0, 0))
-    odraw = ImageDraw.Draw(ov)
-    scale = 0.5
-    for s in contract["sites"]:
-        x, z, r = s["x"] * scale, s["y"] * scale, s["radiusM"] * scale
-        fill = (242, 213, 165, 28) if s["role"] == "sector" else (180, 210, 235, 22)
-        stroke = (245, 222, 168, 210) if s["role"] == "sector" else (210, 230, 245, 190)
-        odraw.ellipse((x - r, z - r, x + r, z + r), fill=fill, outline=stroke, width=2)
-        odraw.text((x + 6, z - 8), s["id"].removeprefix("eb-"), fill=(255, 255, 255, 245),
-                   stroke_width=2, stroke_fill=(32, 38, 30, 230))
-    Image.alpha_composite(sec, ov).convert("RGB").save(maps / "sectors.png")
-
-    zoom = render_urban_canvas(
-        contract, layout, plan, heights, routes, streets, rails, bridges,
-        buildings, fields, forests, water, mf_districts, scale=1.0, crop=(780, 380, 2680, 1960),
-    )
-    zoom.save(maps / "zoom-city.png")
-
-    dz, dx = np.gradient(heights, cell)
-    shade = np.clip((dx + dz) * 0.55, -0.24, 0.24)
-    base = np.array([124, 134, 98]) + (heights[..., None] - 310) * [0.85, 0.65, 0.45]
-    base = (1 - forests[..., None] * 0.68) * base + forests[..., None] * 0.68 * [49, 77, 60]
-    topo = np.clip(base * (1 + shade[..., None]), 0, 255)
-    topo[np.mod(heights, 5) < (np.hypot(dx, dz) * cell + 0.2)] *= 0.78
-    topo[water] = [56, 98, 138]
-    Image.fromarray(topo.astype(np.uint8)).save(maps / "topography.png")
-
-    rr = Image.fromarray((topo * 0.65 + 45).astype(np.uint8))
-    rdraw = ImageDraw.Draw(rr)
-    s_cell = 1.0 / cell
-    for t in rails:
-        rdraw.line([(p[0] * s_cell, p[1] * s_cell) for p in t["points"]], fill="#2e2624", width=2)
-    for d in mf_districts:
-        for r in d["roads"]:
-            rdraw.line([(p[0] * s_cell, p[1] * s_cell) for p in r["points"]], fill="#b8aa8f", width=1)
-    for r in routes:
-        rdraw.line([(p[0] * s_cell, p[2] * s_cell) for p in r["points"]], fill="#f2e6c8", width=2)
-    for span in bridges:
-        if span.get("unexpected"):
-            continue
-        wa, ea = span["westAbutment"], span["eastAbutment"]
-        rdraw.line([(wa[0] * s_cell, wa[1] * s_cell), (ea[0] * s_cell, ea[1] * s_cell)], fill="#ff5533", width=4)
-    rr.save(maps / "roads-rail.png")
-
-    walkable = np.degrees(np.arctan(np.hypot(dx, dz))) <= 32
-    colors = np.where(walkable[..., None], [80, 107, 81], [116, 68, 51])
-    colors = np.where(water[..., None], [52, 90, 130], colors)
-    colors = np.where((road_mask > 0.85)[..., None], [182, 170, 123], colors)
-    nav = Image.fromarray(colors.astype(np.uint8))
-    ndraw = ImageDraw.Draw(nav)
-    for b in buildings:
-        _draw_building(ndraw, b, s_cell, shadow=False)
-    nav.save(maps / "navigation-grade.png")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--skills", type=Path, default=eb.ROOT.parents[2] / "Skills")
     parser.add_argument("--out", type=Path, default=eb.ROOT / "baked")
-    parser.add_argument("--rebuild-plans", action="store_true", help="Re-run Kuźnia Map district generation instead of using cached plans")
     args = parser.parse_args()
     maps = args.out / "maps"
     maps.mkdir(parents=True, exist_ok=True)
-    contract, layout = eb.load_inputs()
-    plan = json.loads(PLAN.read_text())
-    river = layout["river"]
+    contract = eb.load_contract()
+    cell = 4
 
-    wp.base_ground = eb.make_ground(river)
-    routes = list(wp.route_specs(contract, layout))
-    heights, roads, ditch = wp.grade_terrain(contract, layout, routes)
-    x, z = wp.grid(contract, layout["cellM"])
-    heights, water = eb.carve_river(heights, x, z, river)
-    bridges = eb.bridge_spans(routes, river)
-    wp.heightmap_png(heights, layout["heightEncodingM"], maps / "height.png")
-    forests = wp.forest_cover(x, z, layout)
+    x, z, heights, water = eb.build_terrain(contract, cell=cell)
+    bridges = eb.bridge_spans()
+    highways = cl.build_autobahn()
+    rails, wagons = cl.build_railway()
+    roads = cl.build_road_network()
+    buildings, zones, trees = cl.build_city(contract, highways, rails, wagons, roads)
+
+    wp.heightmap_png(heights, [290, 365], maps / "height.png")
     (args.out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
 
-    mf_districts, mf_audit = mfd.generate_districts(args.skills, args.out / "plans", rebuild=args.rebuild_plans)
-    streets = urban.build_streets(plan)
-    rails = urban.build_rails(plan)
-    buildings = urban.build_buildings(plan, routes, streets, rails, river, contract["dimensions"], mf_districts=mf_districts)
-    fields = urban.build_fields(contract["dimensions"], plan["seed"])
-    audit = urban.audit_blockout(contract, routes, bridges, buildings, rails, river, mf_audit=mf_audit)
+    # 1. Clean aerial city overview (no game markers!)
+    overview = render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
+                           cell=cell, scale=0.85)
+    overview.save(maps / "city-overview.png")
 
-    paint_maps(maps, contract, layout, plan, heights, routes, streets, rails, bridges,
-               buildings, fields, forests, roads, water, mf_districts)
+    # 2. Tactical POI overlay on top of the real city (no StarCraft lines!)
+    sec = overview.copy().convert("RGBA")
+    ov = Image.new("RGBA", sec.size, (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(ov)
+    scale = 0.85
+    for s in contract["sites"]:
+        sx, sz, sr = s["x"] * scale, s["y"] * scale, s["radiusM"] * scale
+        fill = (245, 218, 152, 34) if s["role"] == "sector" else (168, 210, 240, 26)
+        stroke = (250, 224, 156, 220) if s["role"] == "sector" else (200, 228, 248, 200)
+        odraw.ellipse((sx - sr, sz - sr, sx + sr, sz + sr), fill=fill, outline=stroke, width=2)
+        odraw.text((sx + 6, sz - 8), s["id"].removeprefix("eb-"), fill=(255, 255, 255, 250),
+                   stroke_width=2, stroke_fill=(24, 28, 24, 240))
+    Image.alpha_composite(sec, ov).convert("RGB").save(maps / "sectors.png")
+
+    # 3. Close-up zooms: Downtown (Old Town + Hauptbahnhof + Bridges + Blocks) & Railyard + Factory
+    render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
+                cell=cell, scale=1.5, crop=(700, 340, 1560, 1140)).save(maps / "zoom-downtown.png")
+    render_city(contract, heights, water, highways, rails, roads, bridges, buildings, zones, trees,
+                cell=cell, scale=1.5, crop=(1340, 960, 2040, 1480)).save(maps / "zoom-railyard.png")
+
+    # 4. Pure topography map
+    dz, dx = np.gradient(heights, cell)
+    shade = np.clip((dx + dz) * 0.65, -0.24, 0.24)
+    base = np.array([124, 136, 96]) + (heights[..., None] - 310) * [0.95, 0.72, 0.48]
+    topo = np.clip(base * (1 + shade[..., None]), 0, 255)
+    topo[np.mod(heights, 5) < (np.hypot(dx, dz) * cell + 0.2)] *= 0.78
+    topo[water] = [52, 92, 130]
+    Image.fromarray(topo.astype(np.uint8)).save(maps / "topography.png")
+
+    counts = {}
+    for b in buildings:
+        counts[b["category"]] = counts.get(b["category"], 0) + 1
+
     world = {
-        "schema": 1, "map": contract, "routes": routes, "bridges": bridges,
-        "river": {**river, "polyline": eb.river_polyline(river, contract["dimensions"]).round(2).tolist()},
-        "streets": streets, "rails": rails, "buildings": buildings,
-        "kuzniaMapDistricts": mf_districts, "districts": plan["districts"],
-        "plant": plan["plant"], "airfield": plan["airfield"], "audit": audit,
-        "rows": heights.shape[0], "columns": heights.shape[1], "cell": layout["cellM"],
-        "heightEncodingM": layout["heightEncodingM"],
+        "schema": 2, "map": contract, "bridges": bridges, "highways": highways,
+        "rails": rails, "roads": roads, "buildings": buildings, "zones": zones, "trees": trees,
+        "river": {**eb.RIVER, "polyline": eb.river_polyline(contract["dimensions"]).round(2).tolist()},
+        "rows": heights.shape[0], "columns": heights.shape[1], "cell": cell,
+        "heightEncodingM": [290, 365],
         "contractSha256": hashlib.sha256(eb.CONTRACT.read_bytes()).hexdigest(),
     }
     (args.out / "world.json").write_text(json.dumps(world))
-    steep = max(r["maxAxisGrade"] for r in routes)
-    tot_parcels = sum(len(d["parcels"]) for d in mf_districts)
-    tot_bounds = sum(len(d["boundaries"]) for d in mf_districts)
-    print(f"Eisenbrück blockout (Kuźnia Map): {len(mf_districts)} audited districts "
-          f"({tot_parcels} parcels, {tot_bounds} fences/hedges), {len(routes)} routes, "
-          f"{len(rails)} rail tracks, {audit['bridges']} bridges, {len(buildings)} buildings, "
-          f"max grade {steep:.3f}, heights {heights.min():.1f}-{heights.max():.1f} m")
-    print(f"Audit ok={audit['ok']}: {audit['buildingsByCategory']}")
-    if audit["issues"]:
-        for issue in audit["issues"]:
-            print(f"  ISSUE: {issue}")
+    print(f"Eisenbrück real-city blockout: {len(roads)} streets, {len(rails)} rail tracks, "
+          f"{len(buildings)} structures ({counts}), {len(trees)} trees, "
+          f"heights {heights.min():.1f}-{heights.max():.1f} m")
 
 
 if __name__ == "__main__":
