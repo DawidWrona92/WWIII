@@ -4,6 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
+- **22 · AH-1S Cobra do oceny.** Dwie rundy modelowania i porównania z fotografiami. [Model wyjściowy i oba rendery](baselines/graphics/ah1s-22-dwie-rundy.webp).
 - **23 · CH-47C Chinook.** Dawid zaakceptował wygląd po przebudowie kadłuba, oszklenia, pylonów i rampy na podstawie zdjęć US Army. [Porównanie w Godocie](baselines/graphics/ch47c-23-przed-po.webp).
 - **25–27 · Nos Black Hawków.** Dawid zaakceptował wspólną korektę bryły i szyb oraz dopasowanie kopułki C2 i krzyża MEDEVAC w `ba36f4a`. [Porównanie przed korektą i po niej](baselines/graphics/uh60-nos-przed-po.webp).
 - **20 i 21 · Mi-8T transportowy i sanitarny.** Wygląd zaakceptowany po korekcie drzwi, rampy i położenia gwiazdy. [Końcowe ujęcie transportowego](baselines/graphics/mi8-gwiazda.webp).

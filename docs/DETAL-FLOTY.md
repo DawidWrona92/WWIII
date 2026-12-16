@@ -379,3 +379,17 @@ GLB ma 12 600 trójkątów i 18 powierzchni. LOD1 i LOD2 mają odpowiednio 11 18
 godot --headless --path . -s godot/tests/chinook_finish.gd
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/chinook_views.gd -- /tmp/chinook
 ```
+
+## 22 · AH-1S Cobra
+
+Punktem odniesienia był kadłub z płaskimi szybami widoczny na zdjęciach egzemplarza US Army 77-22778, pokazanego na kilku zdjęciach muzealnych. Fotografię z ćwiczeń Team Spirit ’87 wykorzystano do sprawdzenia sylwetki i matowej oliwkowej farby. [Kabina](https://commons.wikimedia.org/wiki/File:Bell_AH-1S-BF_Cobra_Us_Army_0-22778_(7182106948).jpg) · [Sylwetka i napisy](https://commons.wikimedia.org/wiki/File:Bell_AH-1S-BF_Cobra_Us_Army_0-22778_(7182817022).jpg) · [Team Spirit ’87](https://commons.wikimedia.org/wiki/File:An_AH-1_Cobra_helicopter_stands_by_to_take_on_fuel_at_a_refueling_point_during_the_joint_US_South_Korean_Exercise_TEAM_SPIRIT_%2787_DA-ST-87-12922.jpg).
+
+W pierwszej rundzie powstały wąski kadłub, kabina z osobnymi szybami obu stanowisk, płozy z podgiętymi końcami, osłona silnika, wylot i wnętrze z załogą. Usunięto nadmiarowe koła generowane z szablonu pojazdu. Pierwszą wersję wyrenderowano z tych samych kamer co model wyjściowy.
+
+Po ponownym porównaniu ze zdjęciami skrócono i zaokrąglono obrys statecznika pionowego, dopasowano osadzenie wirnika ogonowego, masztu i statecznika poziomego oraz zmieniono kształt osłony nosa. Oliwkowa farba ma numer 22783 dobrany do gry, napisy UNITED STATES ARMY, nity, osmalenie przy wylocie, kurz na spodzie i otarcia płóz. Metal masztu, wydechu i okuć ma osobne materiały o różnej szorstkości. [Model wyjściowy i obie rundy](baselines/graphics/ah1s-22-dwie-rundy.webp).
+
+Pełny GLB ma 9592 trójkąty i 30 powierzchni. LOD1 i LOD2 mają odpowiednio 8584 i 6248 trójkątów. W Godocie sprawdzono szyby obu stanowisk, materiały, kontakt płóz z płaszczyzną i obecność 18 klipów na każdym poziomie szczegółowości. Audyty Kuźni 50/50 i Poligonu przeszły. Ocena w ruchu na mapie i pomiar GPU pozostają otwarte.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/cobra_views.gd -- /tmp/cobra
+```
