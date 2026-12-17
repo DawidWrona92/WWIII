@@ -1,0 +1,332 @@
+"""OH-58A scout airframe in Kuźnia model space, with +Z towards the nose."""
+from dataclasses import replace
+from math import cos, dist, pi, radians, sin
+
+SKIN = "alpen_kiowa_olive"
+GLASS = "alpen_kiowa_glass"
+STEEL = "alpen_kiowa_steel"
+EXHAUST = "alpen_kiowa_exhaust"
+RUNNER = "alpen_kiowa_skid"
+BLADE = "alpen_kiowa_rotor"
+SEAL = "tyre"
+ROOF = "alpen_kiowa_antiglare"
+TAIL_PIVOT = (-.168, 1.878, -5.43)
+
+# Half-section of the cabin, from the floor centerline to the roof crown.
+CABIN = [
+    (0,.675), (.388,.674), (.573,.708), (.680,.776), (.745,.878),
+    (.776,1.05), (.781,1.274), (.779,1.487), (.752,1.787), (.727,2.025),
+    (.672,2.184), (.553,2.291), (.371,2.328), (0,2.344),
+]
+NOSE_ROOT = 2.64
+NOSE_DEPTH = [.27,.38,.66,.97,1.265,1.474,1.539,1.439,
+              1.237,.963,.718,.497,.292,.217]
+NOSE_CAMBER = [0,0,0,0,-.018,-.033,-.036,-.018,.012,.046,.069,.056,.031,0]
+NOSE_ANGLES = [0, 1.25, 13, 23, 36, 51, 63, 74, 81.5, 83.1, 90]
+
+
+def shape_kiowa(spec):
+    from forge_env import _make_ramp_from_rgb
+    from mpx.materials import get_material, register_material, surface_of
+
+    for name, base, rgb, rough, metallic, alpha in (
+        (SKIN, "alpen_heli_skin_us", (105, 107, 86), .80, .075, 1.0),
+        (GLASS, "glass", (129, 152, 163), .15, .02, .44),
+        (STEEL, "alpen_gunmetal_worn", (134, 133, 119), .52, .55, 1.0),
+        (EXHAUST, "alpen_gunmetal_worn", (125, 102, 79), .57, .60, 1.0),
+        (RUNNER, "alpen_gunmetal_worn", (74, 77, 65), .67, .30, 1.0),
+        (BLADE, "steel_painted", (46, 49, 44), .82, .15, 1.0),
+        (ROOF, "steel_painted", (64, 66, 54), .86, .04, 1.0),
+    ):
+        source = get_material(base)
+        surface = replace(surface_of(source), base_color=rgb, roughness=rough, metallic=metallic)
+        register_material(name, _make_ramp_from_rgb(rgb), fn=source.fn, alpha=alpha, surface=surface)
+
+    # The catalog's scout carries no weapons. The legacy visuals came from
+    # a shared helicopter recipe and had no matching capability in the game.
+    retained = {"hull", "rotor_main", "rotor_tail", "damage_smoke_puff"}
+    spec["nodes"] = [node for node in spec["nodes"] if node["name"] in retained]
+    for clip in ("turret_track", "fire_cannon", "fire_rocket"):
+        spec["clips"].pop(clip, None)
+    spec["fx"].pop("weapon_ballistics", None)
+    for axle in spec["axles"]:
+        axle["wheel"] = {"style": "none"}
+
+    nodes = {node["name"]: node for node in spec["nodes"]}
+    parts = nodes["hull"]["parts"]
+    stabilizer = next(part for part in parts if part["part"] == "stabilizer")
+    stabilizer["at"] = [0,1.855,-3.50]
+    stabilizer["wing"].update(span=.65, chord=.52, taper=.66, sweep_deg=8)
+    parts[:] = [stabilizer]
+    stabilizer["mat"] = SKIN
+
+    def loft(name, stations, x=0, n=18, power=3.0, material=SKIN, smooth=1):
+        sections = [dict(z=z, a=w, y=(lo+hi)/2, b=(hi-lo)/2, p=power)
+                    for z,w,lo,hi in stations]
+        parts.append(dict(part=name, loft=dict(sections=sections, n=n, subdiv=smooth),
+                          at=[x,0,0], mirror=bool(x), mat=material))
+
+    def lathe(name, profile, position, axis, material, pair=False, seg=16, tilt=None):
+        part = dict(part=name, lathe=profile, axis=axis, at=position,
+                    mat=material, mirror=pair, seg=seg)
+        if tilt is not None:
+            part["rot"] = tilt
+        parts.append(part)
+
+    def bar(name, start, end, radius, material=STEEL, pair=False):
+        for side in (-1, 1) if pair else (1,):
+            a = (side*start[0], *start[1:])
+            b = (side*end[0], *end[1:])
+            parts.append(dict(part=name, mat=material,
+                              at=[(p+q)/2 for p,q in zip(a,b)], aim=[q-p for p,q in zip(a,b)],
+                              cyl=dict(axis="z", r=radius, len=dist(a,b), seg=8)))
+
+    def box(name, size, pos, material, pair=False):
+        parts.append(dict(part=name, box=size, at=pos, mat=material, mirror=pair))
+
+    # Cowling tapers into the root of the boom and overhangs the upper frame.
+    loft("powerplant_cowling", [
+        (-1.35,.17,2.007,2.208), (-1.09,.301,2.082,2.359), (-.68,.388,2.163,2.583),
+        (-.31,.424,2.193,2.677), (.14,.438,2.234,2.715), (.61,.468,2.238,2.693),
+        (1.20,.504,2.217,2.625), (1.79,.477,2.216,2.563), (2.226,.387,2.222,2.523),
+        (2.457,.256,2.236,2.461), (2.569,.108,2.252,2.367),
+    ], n=20, power=2.84)
+    loft("intake_shrouds", [
+        (-.12,.069,2.397,2.567), (.12,.136,2.407,2.628), (.61,.143,2.396,2.639),
+        (.954,.134,2.398,2.613), (1.121,.109,2.422,2.570),
+    ], x=.342, n=14, power=3.36)
+    for z in (.17,.318,.466,.614,.762,.91):
+        box("cowl_louvres", [.021,.096,.073], [.475,2.51,z], ROOF, True)
+    lathe("exhaust_mount", [(.10,-.072),(.122,-.031),(.119,.017),(.105,.058),(.087,.062)],
+          [.248,2.612,-.490], "y", STEEL, True, 14, [-33,0,0])
+    lathe("exhaust_lip", [(.094,0),(.097,.107),(.095,.145),(.073,.145),(.068,.102),(0,.075)],
+          [.248,2.612,-.501], "y", EXHAUST, True, 14, [-33,0,0])
+
+    # The curved two-tube undercarriage follows the height of the actual belly.
+    loft("skid_runners", [
+        (-.62,.032,.019,.084), (-.41,.054,.006,.117), (.79,.055,.003,.114),
+        (2.47,.056,.003,.114), (2.90,.055,.022,.132), (3.15,.049,.090,.193),
+        (3.31,.037,.199,.279),
+    ], x=.900, n=14, power=2.15, material=RUNNER)
+    for z in (.24,2.214):
+        bar("cross_tube", [0,.710,z], [.435,.691,z], .048, RUNNER, True)
+        bar("cross_tube_shoulder", [.435,.691,z], [.666,.550,z], .047, RUNNER, True)
+        bar("cross_tube_leg", [.666,.550,z], [.859,.212,z+.014], .046, RUNNER, True)
+        bar("skid_mount", [.859,.212,z+.014], [.902,.100,z+.024], .045, STEEL, True)
+    for z in (.24,2.22):
+        box("skid_shoe", [.102,.030,.37], [.900,.026,z], STEEL, True)
+
+    # External fittings visible against the otherwise clean reconnaissance airframe.
+    bar("boom_bumper", [0,1.777,-5.17], [0,1.595,-5.53], .018, RUNNER)
+    bar("boom_bumper_tip", [0,1.595,-5.53], [0,1.624,-5.80], .018, RUNNER)
+    loft("tail_gearbox_shoulder", [
+        (-5.703,.025,1.830,1.907),(-5.583,.10,1.762,1.988),
+        (-5.344,.128,1.754,2.018),(-5.176,.068,1.806,1.966),
+    ], n=14, power=2.7)
+    lathe("tail_gearbox_cover", [(0,-.183),(.087,-.173),(.103,-.129),(.081,-.057),(0,-.053)],
+          [0,TAIL_PIVOT[1],TAIL_PIVOT[2]], "x", STEEL, seg=14)
+    lathe("fin_navigation_lamp", [(0,-.022),(.041,-.020),(.045,.002),(.030,.029),(0,.034)],
+          [0,2.598,-5.68], "y", [128,42,36], seg=12)
+    bar("roof_aerial", [0,2.402,2.511], [0,2.658,2.67], .018, RUNNER)
+    bar("tail_aerial", [0,1.945,-3.90], [0,2.026,-4.29], .010, RUNNER)
+
+    nodes["rotor_tail"]["pos"] = list(TAIL_PIVOT)
+    nodes["rotor_tail"]["parts"].append(dict(part="hub_cap", axis="x", seg=12, mat=STEEL,
+        lathe=[(0,-.16),(.034,-.159),(.061,-.136),(.063,-.112)]))
+    nodes["rotor_main"]["pos"] = [0,2.758,1.10]
+    lathe("mast_sleeve", [(.143,0),(.139,.061),(.085,.069),(.067,.135),(.057,.215)],
+          [0,2.56,1.10], "y", STEEL)
+    bar("main_hub_link", [.112,2.624,1.18], [.178,2.806,1.18], .015, STEEL, True)
+    for rotor in ("rotor_main", "rotor_tail"):
+        for part in nodes[rotor]["parts"]:
+            if part["part"] in ("rotor_blade","tr_blade"):
+                part["mat"] = BLADE
+            elif part["part"] in ("rotor_hub","tr_hub"):
+                part["mat"] = STEEL
+            if part["part"] == "rotor_hub":
+                part["lathe"] = [(0,-.046),(.122,-.046),(.183,.022),(.195,.072),
+                                 (.151,.122),(.075,.143),(0,.143)]
+
+    box("cabin_floor", [1.124,.079,2.74], [0,1.042,1.64], ROOF)
+    box("rear_bench_pad", [1.174,.158,.509], [0,1.203,1.10], [89,90,68])
+    box("rear_bench_back", [1.165,.418,.113], [0,1.419,.866], [84,83,65])
+    box("instrument_shroud", [1.03,.185,.438], [0,1.439,2.944], ROOF)
+    box("pilot_seat_pad", [.421,.139,.427], [.360,1.272,2.154], [83,84,66], True)
+    box("pilot_seat_back", [.440,.461,.117], [.360,1.466,1.970], [80,81,62], True)
+    box("crew_suit", [.362,.350,.239], [.360,1.474,2.146], [93,91,67], True)
+    lathe("crew_helmet", [(0,0),(.107,.020),(.135,.075),(.130,.185),(.085,.226),(0,.243)],
+          [.360,1.645,2.187], "y", [143,136,102], True, 12)
+    box("crew_visor", [.167,.079,.047], [.361,1.769,2.283], SEAL, True)
+    bar("crew_sleeve", [.492,1.523,2.162], [.469,1.398,2.491], .044, [92,89,63], True)
+    bar("crew_sleeve", [.229,1.513,2.177], [.267,1.386,2.475], .045, [92,89,63], True)
+    for z in (.834,1.953):
+        bar("door_handle", [.788,1.411,z-.049], [.788,1.417,z+.048], .015, STEEL, True)
+
+
+class PanelMesh:
+    """Indexed panels share normals along the curved outer skin."""
+    palette = [SKIN, GLASS, SEAL, ROOF]
+
+    def __init__(self):
+        self.vertices = []
+        self.vertex_ids = {}
+        self.triangles = []
+        self.materials = []
+
+    def face(self, corners, material=0, flip=False):
+        points = list(reversed(corners)) if flip else corners
+        indices = []
+        for point in points:
+            key = tuple(round(v,6) for v in point)
+            if key not in self.vertex_ids:
+                self.vertex_ids[key] = len(self.vertices)
+                self.vertices.append(point)
+            indices.append(self.vertex_ids[key])
+        for i in range(1,len(indices)-1):
+            self.triangles.append((indices[0],indices[i],indices[i+1]))
+            self.materials.append(material)
+
+    def mesh(self, name):
+        from mpx.mesh import Mesh
+
+        return Mesh(self.vertices, self.triangles, self.materials,
+                    [0]*len(self.triangles), self.palette, [name])
+
+
+def _cabin_shell():
+    body = PanelMesh()
+    root = .60
+    # Aft doors, front doors, and the structural posts between them.
+    stations = [root,.732,1.675,1.814,2.529,NOSE_ROOT]
+    # The aft cabin shoulder rises into the almost horizontal taper of the boom.
+    aft_stations = [(root,.781,.674,2.344),(.30,.774,.682,2.349),
+        (-.11,.718,.753,2.349),(-.49,.632,.894,2.323),
+        (-.87,.506,1.099,2.258),(-1.22,.366,1.370,2.148),
+        (-1.58,.266,1.594,2.051),(-1.94,.229,1.666,2.017),
+        (-2.46,.200,1.714,1.990),(-3.29,.170,1.750,1.971),
+        (-4.17,.142,1.774,1.953),(-5.02,.113,1.776,1.931),
+        (-5.46,.102,1.794,1.937),(-5.63,.080,1.829,1.918)]
+
+    for side in (-1,1):
+        def wall(i, z):
+            x,y = CABIN[i]
+            return (side*x,y,z)
+
+        def nose(i, j):
+            x,y = CABIN[i]
+            if i == 0:
+                x = .259
+            a = radians(NOSE_ANGLES[j])
+            c = cos(a)
+            return (side*x*sin(a),y+NOSE_CAMBER[i]*c,NOSE_ROOT+NOSE_DEPTH[i]*c)
+
+        def aft(i, station):
+            z,width,low,high = station
+            x,y = CABIN[i]
+            return (side*x*width/.781, low+(y-.674)*(high-low)/1.67, z)
+
+        for i in range(len(CABIN)-1):
+            for j in range(len(NOSE_ANGLES)-1):
+                windshield = 6 <= i <= 9
+                glass = (windshield and 1 <= j <= 7) or (2 <= i <= 3 and 2 <= j <= 6)
+                antiglare = i in (4,5) and j <= 6
+                outer_seal = windshield and j in (0,8)
+                material = 1 if glass else 2 if outer_seal else 3 if antiglare else 0
+                body.face((nose(i,j+1),nose(i,j),nose(i+1,j),nose(i+1,j+1)),
+                          material, flip=side > 0)
+
+            if i in (7,8,9):
+                # The windows replace the whole band across each door. Splitting
+                # at the band corners keeps the panes flush with the sloped wall.
+                if i == 7:
+                    for k,(a,b) in enumerate(zip(stations,stations[1:])):
+                        if k in (1,3):
+                            _door_glass(body, side, a, b, k == 1)
+                        else:
+                            for j in (7,8,9):
+                                body.face((wall(j,b),wall(j,a),wall(j+1,a),wall(j+1,b)),flip=side < 0)
+            else:
+                for a,b in zip(stations,stations[1:]):
+                    body.face((wall(i,b),wall(i,a),wall(i+1,a),wall(i+1,b)),flip=side < 0)
+            for a,b in zip(aft_stations,aft_stations[1:]):
+                body.face((aft(i,a),aft(i,b),aft(i+1,b),aft(i+1,a)),flip=side < 0)
+
+        for j in range(len(NOSE_ANGLES)-1):
+            body.face(((0,CABIN[0][1],NOSE_ROOT),nose(0,j),nose(0,j+1)),flip=side > 0)
+        for i in range(len(CABIN)-1):
+            a,b = aft(i,aft_stations[-1]),aft(i+1,aft_stations[-1])
+            body.face(((0,1.875,a[2]),a,b),flip=side > 0)
+    return body.mesh("kiowa_cabin")
+
+
+def _door_glass(body, side, rear, front, wide):
+    # Follow the same three vertical sections as the surrounding wall.
+    lower_x, lower_y = CABIN[7]
+    top_x, top_y = CABIN[10]
+    center = (rear+front)/2
+    reaches = (front-rear)/2
+    outside = [
+        (lower_x,lower_y,front),(lower_x,lower_y,center),(lower_x,lower_y,rear),
+        (*CABIN[8],rear),(*CABIN[9],rear),(top_x,top_y,rear),
+        (top_x,top_y,center),(top_x,top_y,front),(*CABIN[9],front),(*CABIN[8],front),
+    ]
+    rim_profile = [
+        (1.546,.72 if wide else .59),(1.538,0),(1.556,-.83),
+        (1.727,-.92),(1.939,-.92),(2.081,-.76),
+        (2.100,0),(2.090,.80),(1.939,.90),(1.743,.87 if wide else .74),
+    ]
+
+    def width_at(y):
+        for (x0,y0),(x1,y1) in zip(CABIN[7:10],CABIN[8:11]):
+            if y <= y1:
+                return x0+(x1-x0)*(y-y0)/(y1-y0)
+        return top_x
+
+    rim = [(width_at(y)+.004,y,center+t*reaches) for y,t in rim_profile]
+
+    def reflect(row):
+        return [(side*x,y,z) for x,y,z in row]
+
+    outer = reflect(outside)
+    frame = reflect(rim)
+    inner = reflect([(x-.009,1.820+(y-1.820)*.956,center+(z-center)*.951) for x,y,z in rim])
+    for i in range(len(frame)):
+        j = (i+1)%len(frame)
+        body.face((outer[i],outer[j],frame[j],frame[i]),flip=side < 0)
+        body.face((frame[i],frame[j],inner[j],inner[i]),2,flip=side < 0)
+        body.face(((side*.741,1.820,center),inner[i],inner[j]),1,flip=side < 0)
+
+
+def _tail_fin():
+    from mpx.mesh import Mesh
+
+    # The A model uses both a swept upper fin and a ventral fin below the hub.
+    stations = [
+        (1.179,-5.527,-5.741,.024),(1.241,-5.482,-5.772,.043),
+        (1.475,-5.362,-5.702,.064),(1.678,-5.270,-5.641,.078),
+        (1.862,-5.266,-5.611,.090),(2.035,-5.306,-5.646,.072),
+        (2.239,-5.392,-5.704,.061),(2.447,-5.479,-5.766,.052),
+        (2.579,-5.520,-5.790,.045),(2.615,-5.572,-5.780,.025),
+    ]
+    n = 14
+    vertices, faces = [], []
+    for y,front,rear,width in stations:
+        for i in range(n):
+            angle = 2*pi*i/n
+            vertices.append((width*sin(angle),y,(front+rear)/2+(front-rear)/2*cos(angle)))
+    for k in range(len(stations)-1):
+        for i in range(n):
+            a,b = k*n+i,k*n+(i+1)%n
+            faces.extend(((a,b+n,a+n),(a,b,b+n)))
+    last = (len(stations)-1)*n
+    for i in range(1,n-1):
+        faces.extend(((0,i+1,i),(last,last+i,last+i+1)))
+    count = len(faces)
+    return Mesh(vertices,faces,[0]*count,[0]*count,[SKIN],["kiowa_fin"])
+
+
+def fit_kiowa(vehicle):
+    from mpx.mesh import merge
+
+    hull = next(node for node in vehicle.nodes if node.name == "hull")
+    hull.mesh = merge(hull.mesh, _cabin_shell(), _tail_fin())

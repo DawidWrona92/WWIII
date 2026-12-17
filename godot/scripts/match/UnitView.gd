@@ -89,6 +89,7 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/Mi24Finish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/CobraFinish.gd").apply(model, entry.id)
+		preload("res://godot/scripts/KiowaFinish.gd").apply(model, entry.id)
 		Mi8Finish.apply(model, entry.id)
 		ChinookFinish.apply(model, entry.id)
 	if model != null:
