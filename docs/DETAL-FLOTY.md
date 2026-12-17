@@ -465,3 +465,9 @@ godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio
 Po obniżeniu kabiny nasada belki tworzyła łuk widoczny z boku. Odtworzono prostą linię grzbietu od kadłuba do przekładni ogonowej i stopniowe zwężenie od spodu. Osłona silnika ma dłuższy, prawie poziomy grzbiet, łagodniejsze przejście w belkę i wspólną oprawę żaluzji. Sprawdzono prześwit przy obu wirnikach. [Rysunek boczny, rys. 2-1](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Porównanie przed zmianą i po niej](baselines/graphics/oh58a-24-profil-silnik-ogon.webp).
 
 Pełny GLB ma 10 776 trójkątów i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8466 i 5078 trójkątów.
+
+### Wlot przed masztem OH-58A
+
+Na zdjęciach egzemplarzy 68-16687 i 69-16112 wlot jest cofnięty pod zaokrąglonym daszkiem przed osią wirnika. W modelu odtworzono ciemne wnętrze wlotu i podniesiono łopaty wraz z głowicą o 21 cm. Wysokość szczytu głowicy w tej korekcie sylwetki wynosi około 3,13 m nad płozami. [Zdjęcie w locie](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Zbliżenie osłony](https://commons.wikimedia.org/wiki/File:69-16112_Bell_OH-58A_Kiowa_United_States_Army_(8747617284).jpg) · [Porównanie przed zmianą i po niej](baselines/graphics/oh58a-24-wlot-i-wirnik.webp).
+
+Pełny GLB ma 11 196 trójkątów i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8880 i 5370 trójkątów.

@@ -1,6 +1,6 @@
 """OH-58A scout airframe in Kuźnia model space, with +Z towards the nose."""
 from dataclasses import replace
-from math import cos, dist, pi, radians, sin
+from math import copysign, cos, dist, pi, radians, sin
 
 SKIN = "alpen_kiowa_olive"
 GLASS = "alpen_kiowa_glass"
@@ -27,8 +27,10 @@ CABIN = [
 NOSE_ROOT = 2.64
 MAIN_ROTOR_Z = 1.10
 # TM 55-1520-228-10, figure 2-5 item 4: 9 ft 7 in. to reservoir tops on standard skids.
-MAIN_ROTOR_HUB_TOP = 9*.3048 + 7*.0254
-MAIN_ROTOR_Y = MAIN_ROTOR_HUB_TOP - .085
+STANDARD_HUB_TOP = 9*.3048 + 7*.0254
+# The game model favors the mast proportions visible in photographs of 68-16687 and 69-16112.
+MAIN_ROTOR_Y = STANDARD_HUB_TOP + .21 - .085
+MAST_SEAT_Y = 2.413
 # TM 55-1520-228-10, figure 2-5 item 16: 8 ft 10.1 in. from nose to mast.
 NOSE_TIP_Z = MAIN_ROTOR_Z + 8*.3048 + 10.1*.0254
 NOSE_DEPTH = [.27,.43,.65,.922,1.096,NOSE_TIP_Z-NOSE_ROOT,1.085,.697,
@@ -104,7 +106,7 @@ def shape_kiowa(spec):
     def box(name, size, pos, material, pair=False):
         parts.append(dict(part=name, box=size, at=pos, mat=material, mirror=pair))
 
-    # The two covers step down around the base of the exposed mast.
+    # The low forward fairing forms the sill below the engine inlet.
     loft("transmission_fairing", [
         (.89,.367,2.204,2.474), (1.14,.466,2.196,2.496), (1.63,.515,2.201,2.529),
         (2.03,.453,2.209,2.513), (2.31,.351,2.215,2.472),
@@ -116,8 +118,8 @@ def shape_kiowa(spec):
         (-1.34,.293,1.966,2.229), (-1.035,.356,1.973,2.349),
         (-.745,.405,1.980,2.406), (-.39,.440,1.982,2.430),
         (.14,.453,1.982,2.442), (.47,.449,1.978,2.438),
-        (.71,.420,1.974,2.404), (.88,.392,1.967,2.307),
-        (1.04,.332,1.963,2.197), (1.19,.247,1.958,2.154),
+        (.71,.420,1.974,2.416), (.88,.390,1.967,2.365),
+        (1.03,.348,1.963,2.225), (1.17,.264,1.958,2.144),
     ], n=24, power=3.12)
     loft("intake_shrouds", [
         (-.340,.053,2.130,2.264), (-.170,.104,2.127,2.302),
@@ -184,15 +186,16 @@ def shape_kiowa(spec):
     nodes["rotor_tail"]["parts"].append(dict(part="hub_cap", axis="x", seg=12, mat=STEEL,
         lathe=[(0,-.16),(.034,-.159),(.065,-.135),(.067,-.109)]))
     nodes["rotor_main"]["pos"] = [0,MAIN_ROTOR_Y,MAIN_ROTOR_Z]
-    lathe("mast_base", [(0,-.045),(.125,-.045),(.125,.016),(.108,.025),(.065,.033),(0,.033)],
-          [0,2.513-CABIN_DROP,MAIN_ROTOR_Z], "y", RUNNER)
-    lathe("mast_shaft", [(0,-.047),(.064,-.047),(.064,-.002),(.050,.012),
-                         (.050,.188+CABIN_DROP),(.064,.217+CABIN_DROP),
-                         (.064,.286+CABIN_DROP),(0,.286+CABIN_DROP)],
-          [0,2.548-CABIN_DROP,MAIN_ROTOR_Z], "y", STEEL)
+    lathe("mast_base", [(0,-.036),(.139,-.036),(.139,.010),(.121,.024),(.065,.031),(0,.031)],
+          [0,MAST_SEAT_Y,MAIN_ROTOR_Z], "y", RUNNER)
+    mast_height = MAIN_ROTOR_Y - MAST_SEAT_Y
+    lathe("mast_shaft", [(0,.010),(.060,.010),(.061,.039),(.047,.054),
+                         (.047,mast_height-.113),(.064,mast_height-.080),
+                         (.064,mast_height),(0,mast_height)],
+          [0,MAST_SEAT_Y,MAIN_ROTOR_Z], "y", STEEL)
     lathe("mast_collar", [(.052,0),(.092,0),(.102,.019),(.086,.042),(.050,.042)],
-          [0,2.475,MAIN_ROTOR_Z], "y", RUNNER)
-    bar("main_hub_link", [.079,2.497,MAIN_ROTOR_Z+.040],
+          [0,MAST_SEAT_Y+.22,MAIN_ROTOR_Z], "y", RUNNER)
+    bar("main_hub_link", [.079,MAST_SEAT_Y+.242,MAIN_ROTOR_Z+.040],
         [.104,MAIN_ROTOR_Y-.018,MAIN_ROTOR_Z+.048], .011, STEEL, True)
     for rotor in ("rotor_main", "rotor_tail"):
         for part in nodes[rotor]["parts"]:
@@ -391,6 +394,42 @@ def _door_glass(body, side, rear, front, wide):
         body.face(((side*.741,1.820-CABIN_DROP,center),inner[i],inner[j]),1,flip=side < 0)
 
 
+def _engine_intake():
+    intake = PanelMesh()
+    intake.palette = [SKIN, SEAL]
+    # Each ring runs around the same rounded opening. The front rim sweeps back
+    # at the sides, exposing the recess ahead of the mast in the side elevation.
+    rings = []
+    segments = 28
+    for z, half_width, mid_y, half_height, sweep in [
+        (.61,.414,2.241,.180,.032),
+        (.88,.392,2.270,.149,.061),
+        (1.28,.393,2.287,.139,.140),
+        (1.475,.375,2.285,.129,.234),
+        (1.514,.366,2.285,.120,.232),
+        (1.497,.350,2.285,.105,.224),
+        (1.359,.323,2.285,.090,.182),
+        (1.178,.271,2.289,.071,.109),
+    ]:
+        ring = []
+        for i in range(segments):
+            angle = 2*pi*i/segments
+            x, y = cos(angle), sin(angle)
+            ring.append((half_width*copysign(abs(x)**.79,x),
+                         mid_y+half_height*copysign(abs(y)**.84,y),
+                         z-sweep*x*x+.025*y))
+        rings.append(ring)
+
+    for k,(rear,front) in enumerate(zip(rings,rings[1:])):
+        material = int(k >= len(rings)-3)
+        for i in range(segments):
+            j = (i+1)%segments
+            intake.face((rear[i],rear[j],front[j],front[i]),material)
+    for i in range(segments):
+        intake.face(((0,2.289,1.15),rings[-1][i],rings[-1][(i+1)%segments]),1)
+    return intake.mesh("engine_intake")
+
+
 def _tail_fin():
     from mpx.mesh import Mesh
 
@@ -423,4 +462,4 @@ def fit_kiowa(vehicle):
     from mpx.mesh import merge
 
     hull = next(node for node in vehicle.nodes if node.name == "hull")
-    hull.mesh = merge(hull.mesh, _cabin_shell(), _tail_fin())
+    hull.mesh = merge(hull.mesh, _cabin_shell(), _engine_intake(), _tail_fin())

@@ -23,8 +23,8 @@ const AFT_SHOTS := {
 	"exhaust": [Vector3(0, 2.33, -.03), Vector3(-.69, .39, -.78), 3.19],
 }
 const MAST_SHOTS := {
-	"profile": [Vector3(0, 2.45, .97), Vector3(1, .035, .01), 2.20],
-	"quarter": [Vector3(0, 2.46, 1.06), Vector3(.66, .20, 1), 2.20],
+	"profile": [Vector3(0, 2.56, 1.04), Vector3(1, .035, .01), 2.24],
+	"quarter": [Vector3(0, 2.54, 1.13), Vector3(.76, .23, 1), 2.24],
 	"airframe": [Vector3(0, 1.55, -.89), Vector3(1, .045, 0), 6.40],
 	"flight_angle": [Vector3(0, 1.65, -.92), Vector3(-1, .19, .16), 6.40],
 }

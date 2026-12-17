@@ -273,16 +273,16 @@
     }
   },
   "us_oh58a": {
-    "lod0_triangles": 10776,
+    "lod0_triangles": 11196,
     "lod1": {
       "path": "assets/out/lod/us_oh58a_lod1.glb",
-      "triangles": 8466,
-      "bytes": 1111960
+      "triangles": 8880,
+      "bytes": 1164128
     },
     "lod2": {
       "path": "assets/out/lod/us_oh58a_lod2.glb",
-      "triangles": 5078,
-      "bytes": 684932
+      "triangles": 5370,
+      "bytes": 721724
     }
   },
   "us_uh60": {
