@@ -4,7 +4,7 @@
 
 ## Gdzie wrócić po przerwie
 
-- **24 · OH-58A Kiowa do oceny.** Dopracowano dziób, osłonę silnika, wlot przed masztem, belkę i stateczniki według zdjęć i rysunków OH-58A. [Porównanie dziobu](baselines/graphics/oh58a-24-dziob.webp) · [Profil osłony i belki](baselines/graphics/oh58a-24-profil-silnik-ogon.webp) · [Wlot i wirnik](baselines/graphics/oh58a-24-wlot-i-wirnik.webp).
+- **24 · OH-58A Kiowa zaakceptowana.** Dopracowano dziób, osłonę silnika, wlot przed masztem, belkę i stateczniki według zdjęć i rysunków OH-58A. [Porównanie dziobu](baselines/graphics/oh58a-24-dziob.webp) · [Profil osłony i belki](baselines/graphics/oh58a-24-profil-silnik-ogon.webp) · [Wlot i wirnik](baselines/graphics/oh58a-24-wlot-i-wirnik.webp).
 - **22 · AH-1S Cobra do oceny.** Po korekcie nosa i kabiny dopracowano nasadę statecznika, piastę, osłonę silnika i wydech. [Porównanie ogona i wydechu](baselines/graphics/ah1s-22-ogon-silnik.webp).
 - **23 · CH-47C Chinook.** Dawid zaakceptował wygląd po przebudowie kadłuba, oszklenia, pylonów i rampy na podstawie zdjęć US Army. [Porównanie w Godocie](baselines/graphics/ch47c-23-przed-po.webp).
 - **25–27 · Nos Black Hawków.** Dawid zaakceptował wspólną korektę bryły i szyb oraz dopasowanie kopułki C2 i krzyża MEDEVAC w `ba36f4a`. [Porównanie przed korektą i po niej](baselines/graphics/uh60-nos-przed-po.webp).
