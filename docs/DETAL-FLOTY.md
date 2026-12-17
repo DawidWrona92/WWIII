@@ -411,3 +411,15 @@ Pełny model ma 12 836 trójkątów i 32 powierzchnie. LOD1 i LOD2 mają odpowie
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/cobra_views.gd -- /tmp/cobra-aft --aft
 ```
+
+## 24 · OH-58A Kiowa
+
+Porównano sylwetkę US Army 68-16687 w locie, profil 72-21375, zbliżenie kabiny 69-16112 oraz rysunek trzech rzutów. Zdjęcia pokazują obły nos z dzieloną szybą czołową, dwa okna drzwi na każdej burcie, płozy na wygiętych wspornikach i statecznik sięgający nad i pod piastę wirnika. [Ujęcie w locie](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Profil](https://commons.wikimedia.org/wiki/File:0-21375_Bell_206_OH-58A_Kiowa_United_States_Army_(_72-21375_)_(7515757496).jpg) · [Kabina](https://commons.wikimedia.org/wiki/File:69-16112_Bell_OH-58A_Kiowa_United_States_Army_(8747617284).jpg) · [Trzy rzuty](https://commons.wikimedia.org/wiki/File:Bell_OH-58A_Kiowa_3-view_line_drawing.png).
+
+Przebudowana kabina ma panoramiczną szybę, dolne szyby policzkowe i cztery oszklone drzwi z zaznaczonym obrysem oraz klamkami. W środku są pilot, obserwator i tylna ławka. Zmieniono przekrój belki, obudowę silnika, podparcie płóz i osadzenie wirnika ogonowego. Oczyszczono model zwiadowczy z kół i części uzbrojenia odziedziczonych z ogólnego szablonu. Oliwkowa farba ma numer 16827 dobrany do gry, napis UNITED STATES ARMY, kurz przy spodzie, przetarcia na płozach i osad przy wylotach. [Porównanie w tych samych kadrach](baselines/graphics/oh58a-24-przed-po.webp).
+
+Pełny GLB ma 8074 trójkąty i 21 powierzchni. LOD1 i LOD2 mają odpowiednio 6558 i 4130 trójkątów. W Godocie sprawdzono oszklenie, materiały, kontakt płóz z podłożem i 14 klipów na wszystkich poziomach szczegółowości. Sprawdzono też prześwit łopat od statecznika w źródłowej siatce. Audyty Kuźni 50/50 i Poligonu przeszły. Ocena w ruchu na mapie i pomiar GPU pozostają otwarte.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa
+```
