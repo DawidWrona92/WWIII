@@ -21,6 +21,11 @@ const AFT_SHOTS := {
 	"cowling": [Vector3(0, 2.29, .47), Vector3(.82, .40, -.51), 3.46],
 	"exhaust": [Vector3(0, 2.33, -.03), Vector3(-.69, .39, -.78), 3.19],
 }
+const MAST_SHOTS := {
+	"profile": [Vector3(0, 2.45, .97), Vector3(1, .035, .01), 2.20],
+	"quarter": [Vector3(0, 2.46, 1.06), Vector3(.66, .20, 1), 2.20],
+	"airframe": [Vector3(0, 1.55, -.89), Vector3(1, .045, 0), 6.40],
+}
 
 
 func _initialize() -> void:
@@ -42,6 +47,9 @@ func run() -> void:
 		index = 2
 	elif args.has("--aft"):
 		shots = AFT_SHOTS
+		index = 2
+	elif args.has("--mast"):
+		shots = MAST_SHOTS
 		index = 2
 	var baseline := args[index] if args.size() > index else ""
 	if not baseline.is_empty():

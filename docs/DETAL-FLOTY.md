@@ -447,3 +447,13 @@ Pełny GLB ma 10 244 trójkąty i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-aft --aft
 ```
+
+### Maszt wirnika głównego OH-58A
+
+Przy standardowych płozach instrukcja US Army podaje 9 stóp i 7 cali (2,921 m) od podłoża do szczytu zbiorniczków głowicy. W modelu podniesiono łopaty o 5,5 cm, spłaszczono głowicę i obniżono osłonę przy nasadzie masztu. Odstęp między osłoną a spodem głowicy na osi masztu wzrósł z 14 do 28 cm. [Instrukcja, rys. 2-5, poz. 4](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Te same kadry przed zmianą i po niej](baselines/graphics/oh58a-24-maszt.webp).
+
+Pełny GLB ma 10 644 trójkąty i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8424 i 5122 trójkąty. Sprawdzono prześwit łopat nad wydechami, import wszystkich poziomów szczegółowości, 14 animacji, audyt Kuźni 50/50 i Poligon.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-mast --mast
+```

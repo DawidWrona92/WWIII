@@ -23,6 +23,9 @@ CABIN = [
 ]
 NOSE_ROOT = 2.64
 MAIN_ROTOR_Z = 1.10
+# TM 55-1520-228-10, figure 2-5 item 4: 9 ft 7 in. to reservoir tops on standard skids.
+MAIN_ROTOR_HUB_TOP = 9*.3048 + 7*.0254
+MAIN_ROTOR_Y = MAIN_ROTOR_HUB_TOP - .085
 # TM 55-1520-228-10, figure 2-5 item 16: 8 ft 10.1 in. from nose to mast.
 NOSE_TIP_Z = MAIN_ROTOR_Z + 8*.3048 + 10.1*.0254
 NOSE_DEPTH = [.27,.43,.65,.922,1.096,NOSE_TIP_Z-NOSE_ROOT,1.085,.697,
@@ -92,10 +95,9 @@ def shape_kiowa(spec):
     def box(name, size, pos, material, pair=False):
         parts.append(dict(part=name, box=size, at=pos, mat=material, mirror=pair))
 
-    # The gearbox fairing ahead of the mast has its own shoulder. The
-    # aft cowling holds a flatter crown before tapering into the boom.
+    # The two covers step down around the base of the exposed mast.
     loft("transmission_fairing", [
-        (.89,.367,2.204,2.486), (1.14,.466,2.196,2.517), (1.63,.515,2.201,2.529),
+        (.89,.367,2.204,2.474), (1.14,.466,2.196,2.496), (1.63,.515,2.201,2.529),
         (2.03,.453,2.209,2.513), (2.31,.351,2.215,2.472),
         (2.455,.250,2.229,2.419), (2.560,.106,2.253,2.363),
     ], n=18, power=3.12)
@@ -103,9 +105,9 @@ def shape_kiowa(spec):
         (-1.651,.132,1.986,2.084), (-1.38,.257,2.014,2.226),
         (-1.09,.341,2.077,2.434), (-.834,.391,2.134,2.645),
         (-.631,.429,2.187,2.714), (-.286,.453,2.200,2.733),
-        (.28,.460,2.215,2.738), (.694,.450,2.215,2.719),
-        (.962,.423,2.219,2.688), (1.151,.366,2.243,2.583),
-        (1.289,.260,2.279,2.513),
+        (.28,.460,2.215,2.738), (.694,.450,2.215,2.663),
+        (.962,.423,2.219,2.562), (1.151,.366,2.243,2.502),
+        (1.289,.260,2.279,2.488),
     ], n=22, power=3.47)
     loft("intake_shrouds", [
         (-.252,.068,2.386,2.572), (-.137,.128,2.382,2.615),
@@ -172,10 +174,16 @@ def shape_kiowa(spec):
     nodes["rotor_tail"]["pos"] = list(TAIL_PIVOT)
     nodes["rotor_tail"]["parts"].append(dict(part="hub_cap", axis="x", seg=12, mat=STEEL,
         lathe=[(0,-.16),(.034,-.159),(.065,-.135),(.067,-.109)]))
-    nodes["rotor_main"]["pos"] = [0,2.758,MAIN_ROTOR_Z]
-    lathe("mast_sleeve", [(.143,0),(.139,.061),(.085,.069),(.067,.135),(.057,.215)],
-          [0,2.56,1.10], "y", STEEL)
-    bar("main_hub_link", [.112,2.624,1.18], [.178,2.806,1.18], .015, STEEL, True)
+    nodes["rotor_main"]["pos"] = [0,MAIN_ROTOR_Y,MAIN_ROTOR_Z]
+    lathe("mast_base", [(0,-.045),(.125,-.045),(.125,.016),(.108,.025),(.065,.033),(0,.033)],
+          [0,2.513,MAIN_ROTOR_Z], "y", RUNNER)
+    lathe("mast_shaft", [(0,-.047),(.064,-.047),(.064,-.002),(.050,.012),
+                         (.050,.188),(.064,.217),(.064,.286),(0,.286)],
+          [0,2.548,MAIN_ROTOR_Z], "y", STEEL)
+    lathe("mast_collar", [(.052,0),(.092,0),(.102,.019),(.086,.042),(.050,.042)],
+          [0,2.602,MAIN_ROTOR_Z], "y", RUNNER)
+    bar("main_hub_link", [.079,2.622,MAIN_ROTOR_Z+.040],
+        [.104,MAIN_ROTOR_Y-.018,MAIN_ROTOR_Z+.048], .011, STEEL, True)
     for rotor in ("rotor_main", "rotor_tail"):
         for part in nodes[rotor]["parts"]:
             if part["part"] in ("rotor_blade","tr_blade"):
@@ -183,8 +191,11 @@ def shape_kiowa(spec):
             elif part["part"] in ("rotor_hub","tr_hub"):
                 part["mat"] = STEEL
             if part["part"] == "rotor_hub":
-                part["lathe"] = [(0,-.046),(.122,-.046),(.183,.022),(.195,.072),
-                                 (.151,.122),(.075,.143),(0,.143)]
+                part["at"] = [0,0,0]
+                part["lathe"] = [(0,-.037),(.091,-.037),(.125,-.008),(.149,.015),
+                                 (.155,.042),(.127,.058),(.070,.065),(.064,.085),(0,.085)]
+            elif part["part"] in ("rotor_blade","rotor_tip"):
+                part["at"][1] = .057
 
     box("cabin_floor", [1.124,.079,2.74], [0,1.042,1.64], ROOF)
     box("rear_bench_pad", [1.174,.158,.509], [0,1.203,1.10], [89,90,68])
