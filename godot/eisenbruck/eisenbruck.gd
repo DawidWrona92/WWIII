@@ -23,12 +23,15 @@ var tree_count: int = 0
 var bridge_count: int = 0
 var terrain_chunks: int = 0
 var dressing_count: int = 0
+var tactical_veg_count: int = 0
+var tactical_cover_count: int = 0
 
 @onready var cam: Camera3D = $Camera3D
 var move_speed: float = 140.0
 
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
 	var t0 := Time.get_ticks_msec()
 	_load_world_data()
 	_build_terrain()
@@ -39,12 +42,13 @@ func _ready() -> void:
 	_spawn_buildings()
 	_spawn_trees()
 	_spawn_dressing()
+	if not args.has("--no-tactical"):
+		_spawn_tactical()
 	var load_ms := Time.get_ticks_msec() - t0
-	print("Eisenbruck loaded in %d ms: %d chunks, %d buildings, %d bridges, %d trees, %d dressing, %d GLB kits" % [
-		load_ms, terrain_chunks, building_count, bridge_count, tree_count, dressing_count, glb_templates.size()
+	print("Eisenbruck loaded in %d ms: %d chunks, %d buildings, %d bridges, %d trees, %d dressing, %d tac_veg, %d tac_cover, %d GLB kits" % [
+		load_ms, terrain_chunks, building_count, bridge_count, tree_count, dressing_count, tactical_veg_count, tactical_cover_count, glb_templates.size()
 	])
 
-	var args := OS.get_cmdline_user_args()
 	if args.has("--audit"):
 		_write_audit(_arg_val(args, "--audit"), load_ms)
 		if not args.has("--capture"):
@@ -534,6 +538,66 @@ func _spawn_dressing() -> void:
 			dressing_count += 1
 
 
+func _first_mesh(node: Node) -> Mesh:
+	if node is MeshInstance3D and node.mesh != null:
+		return node.mesh
+	for c in node.get_children():
+		var m := _first_mesh(c)
+		if m != null:
+			return m
+	return null
+
+
+func _spawn_tactical() -> void:
+	## Prompt 4 Iteration I: 3D volumetric concealment vegetation (MultiMesh with distance culling)
+	## and natural urban/industrial physical cover clusters.
+	var tac: Dictionary = world.get("tactical", {})
+	if tac.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = "TacticalLayer"
+	add_child(root)
+
+	var veg_ranges := {
+		"tac_grass_tall": 280.0,
+		"tac_fern_colony": 280.0,
+		"tac_reed_tall": 420.0,
+		"tac_bramble": 460.0,
+		"tac_sapling": 620.0,
+	}
+	var veg_dict: Dictionary = tac.get("vegetation", {})
+	for vkey in veg_dict.keys():
+		var list: Array = veg_dict[vkey]
+		if list.is_empty() or not glb_templates.has(vkey):
+			continue
+		var mesh := _first_mesh(glb_templates[vkey]["node"])
+		if mesh == null:
+			continue
+		var xfs: Array = []
+		for it in list:
+			var sc := float(it[4])
+			var bas := Basis(Vector3.UP, float(it[3])).scaled(Vector3(sc, sc, sc))
+			xfs.append(Transform3D(bas, Vector3(float(it[0]), float(it[1]), float(it[2]))))
+		var mmi := _make_mm(mesh, xfs)
+		mmi.name = "Veg_" + String(vkey)
+		mmi.visibility_range_end = float(veg_ranges.get(vkey, 400.0))
+		root.add_child(mmi)
+		tactical_veg_count += list.size()
+
+	var cover_grp := Node3D.new()
+	cover_grp.name = "TacticalCover"
+	root.add_child(cover_grp)
+	for cp in tac.get("coverProps", []):
+		var key := String(cp[4])
+		if not glb_templates.has(key):
+			continue
+		var inst: Node3D = glb_templates[key]["node"].duplicate()
+		inst.position = Vector3(float(cp[0]), float(cp[1]), float(cp[2]))
+		inst.rotation = Vector3(0.0, float(cp[3]), 0.0)
+		cover_grp.add_child(inst)
+		tactical_cover_count += 1
+
+
 func _write_audit(path: String, load_ms: int) -> void:
 	var data := {
 		"map": "eisenbruck",
@@ -543,6 +607,8 @@ func _write_audit(path: String, load_ms: int) -> void:
 		"bridges": bridge_count,
 		"trees": tree_count,
 		"dressing": dressing_count,
+		"tacticalVeg": tactical_veg_count,
+		"tacticalCover": tactical_cover_count,
 		"glbKits": glb_templates.size(),
 		"reconVantages": world.get("reconVantages", []).size(),
 		"loadMs": load_ms,
@@ -566,6 +632,8 @@ func _capture_views(out_dir: String) -> void:
 		["08_street_bridge",         Vector3(1118, 311, 796),  Vector3(1185, 306, 746)],
 		["09_street_marktplatz",     Vector3(968, 311, 758),   Vector3(928, 308, 732)],
 		["10_street_bahnhof_bus",    Vector3(914, 311, 916),   Vector3(876, 307, 898)],
+		["11_tactical_riverbank",    Vector3(1195, 345, 515),  Vector3(1140, 304, 340)],
+		["12_tactical_railyard",     Vector3(1410, 338, 1045), Vector3(1535, 314, 1145)],
 	]
 	for v in views:
 		cam.look_at_from_position(v[1], v[2], Vector3.UP)

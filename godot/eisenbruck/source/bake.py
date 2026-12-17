@@ -376,6 +376,9 @@ def main():
     import eb_dressing
     dressing = eb_dressing.generate_dressing(roads, buildings, sample_y)
 
+    import eb_tactical
+    tactical = eb_tactical.generate_tactical_layer(roads, highways, rails, buildings, zones, sample_y)
+
     wp.heightmap_png(heights, [290, 365], maps / "height.png")
     (args.out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
 
@@ -429,9 +432,10 @@ def main():
         library = eb_assets.export_library(args.skills, args.out / "models", rebuild=args.rebuild_models)
 
     world = {
-        "schema": 5, "map": contract, "bridges": bridges, "highways": highways,
+        "schema": 6, "map": contract, "bridges": bridges, "highways": highways,
         "rails": rails, "roads": roads, "buildings": buildings, "zones": zones,
         "trees": trees_3d, "reconVantages": recon_vantages, "assets": library, "dressing": dressing,
+        "tactical": tactical,
         "river": {**eb.RIVER, "polyline": eb.river_polyline(contract["dimensions"]).round(2).tolist()},
         "rows": heights.shape[0], "columns": heights.shape[1], "cell": cell,
         "heightEncodingM": [290, 365],
@@ -439,8 +443,9 @@ def main():
     }
     (args.out / "world.json").write_text(json.dumps(world))
     d_counts = {k: len(v) for k, v in dressing.items()}
-    print(f"Eisenbrück 3D bake (WARNO detail): {len(roads)} streets, {len(bridges)} bridges, "
-          f"{len(buildings)} structures, {len(trees_3d)} trees, {len(library)} GLB kits, dressing={d_counts}")
+    print(f"Eisenbrück 3D bake: {len(roads)} streets, {len(bridges)} bridges, "
+          f"{len(buildings)} structures, {len(trees_3d)} trees, {len(library)} GLB kits, "
+          f"dressing={d_counts}, tactical_veg={tactical['totalVegetation']}, tactical_cover={tactical['totalCoverProps']}")
 
 
 if __name__ == "__main__":

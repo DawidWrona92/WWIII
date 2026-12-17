@@ -417,5 +417,24 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
     ck.board("canopy_stripe", (12.95, 0.28, 7.75), (0, 4.95, 0), "paint_red")
     save("prop_canopy_tankstelle", ck.scene, (1.0, 1.0, 1.0))
 
+    # --- 11. Shared Tactical Concealment Vegetation, Urban Cover & Incident Props (reused from Waldpass) ---
+    import tactical_assets as wp_tac
+    for tkey in ("grass_tall", "reed_tall", "fern_colony", "bramble", "sapling", "concrete_kerb", "fallenwood"):
+        save(f"tac_{tkey}", wp_tac.model(tkey), (1.0, 1.0, 1.0))
+
+    # Individual vehicle states (evacuation, ditch, service, burnt) for natural cover & storytelling
+    for vkey, wp_key in (
+        ("veh_w123_evac", "veh__w123__evacuation"),
+        ("veh_golf1_ditch", "veh__golf1__ditch"),
+        ("veh_t3_service", "veh__t3__service"),
+        ("veh_golf2_burnt", "veh__golf2__burnt"),
+    ):
+        save(vkey, wp_veh.vehicle(wp_key, detailed=False), (1.0, 1.0, 1.0))
+
+    # Incident props & luggage
+    save("prop_luggage", wp_dress.civil("luggage"), (1.0, 1.0, 1.0))
+    for ikey in ("fence_broken", "sign_bent", "spill_crate"):
+        save(f"inc_{ikey}", wp_dress.incident(ikey), (1.0, 1.0, 1.0))
+
     manifest_path.write_text(json.dumps(lib, indent=2))
     return lib
