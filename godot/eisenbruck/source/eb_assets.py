@@ -308,5 +308,114 @@ def export_library(skills_dir: Path, models_dir: Path, rebuild: bool = False) ->
         sc = build_tree({"species": species, "height": 11.0}, seed=seed)
         save(tkey, sc, (7.0, 11.0, 7.0))
 
+    # --- 10. Shared 1985 Austrian Civilian Vehicles & Street Props (reused from Waldpass + urban extensions) ---
+    waldpass_src = str(Path(__file__).resolve().parents[2] / "waldpass" / "source")
+    if waldpass_src not in sys.path:
+        sys.path.append(waldpass_src)
+    import civil_vehicles as wp_veh
+    import dressing_assets as wp_dress
+
+    # Authentic 1985 civilian vehicles (Golf I/II, Mercedes W123, VW T3, yellow ÖBB/Post Postbus)
+    veh_specs = [
+        ("veh_golf1", "veh__golf1__parked"),
+        ("veh_golf2", "veh__golf2__parked"),
+        ("veh_golf2_forest", "veh__golf2__forest"),
+        ("veh_w123", "veh__w123__parked"),
+        ("veh_w123_forest", "veh__w123__forest"),
+        ("veh_t3", "veh__t3__parked"),
+        ("veh_t3_beige", "veh__t3__beige"),
+        ("veh_postbus", "veh__postbus__parked"),
+    ]
+    for vkey, wp_key in veh_specs:
+        sc = wp_veh.vehicle(wp_key, detailed=False)
+        save(vkey, sc, (1.0, 1.0, 1.0))
+
+    # Urban/industrial extension: 1985 Steyr 91 municipal/delivery flatbed truck with canvas tilt
+    tk = wp_dress.Kit()
+    cab_col = variant("car_paint", (62, 92, 118))
+    canvas_col = variant("plaster", (134, 138, 122))
+    for s in (-1, 1):
+        for z in (-2.0, 1.9):
+            tk.rod("tyre", (s * 0.82, 0.48, z), (s * 1.15, 0.48, z), 0.48, wp_dress.BLACK, 12)
+            tk.rod("hub", (s * 1.15, 0.48, z), (s * 1.18, 0.48, z), 0.24, "metal", 8)
+    tk.board("chassis", (2.1, 0.32, 6.4), (0, 0.78, -0.1), wp_dress.IRON)
+    tk.board("cab", (2.15, 1.65, 1.95), (0, 1.72, 2.05), cab_col)
+    tk.board("windshield", (1.96, 0.68, 0.08), (0, 2.02, 3.01), "glass")
+    tk.board("grille", (1.45, 0.48, 0.08), (0, 1.25, 3.02), wp_dress.IRON)
+    tk.board("bed", (2.26, 0.48, 4.15), (0, 1.18, -1.12), wp_dress.WOOD)
+    tk.board("canvas", (2.22, 1.55, 4.05), (0, 2.18, -1.12), canvas_col)
+    tk.board("plate_f", (0.36, 0.12, 0.03), (0, 0.92, 3.06), wp_dress.IRON)
+    save("veh_truck_steyr", tk.scene, (1.0, 1.0, 1.0))
+
+    # Shared 1985 Austrian street furniture & everyday life props from Waldpass
+    prop_specs = [
+        ("prop_bus_shelter", "bus_shelter"),
+        ("prop_phone_box", "phone_box"),
+        ("prop_post_box", "post_box"),
+        ("prop_hydrant", "hydrant"),
+        ("prop_bench", "bench_iron"),
+        ("prop_litter_bin", "litter_bin"),
+        ("prop_bike_stand", "bike_stand"),
+        ("prop_bike", "bike"),
+        ("prop_play_swing", "play_swing"),
+        ("prop_kiosk", "kiosk"),
+        ("prop_pump_island", "pump_island"),
+        ("prop_greenhouse", "greenhouse"),
+        ("prop_picnic", "picnic"),
+        ("prop_sign_speed", "civil_speed"),
+        ("prop_sign_street", "civil_street"),
+        ("prop_sign_crossing", "crossing_sign"),
+        ("prop_sign_direction", "civil_direction"),
+        ("prop_produce", "produce"),
+        ("prop_delivery", "delivery"),
+        ("prop_tools", "tools"),
+        ("prop_utility_pole", "utility_pole"),
+    ]
+    for pkey, wp_kind in prop_specs:
+        sc = wp_dress.civil(wp_kind)
+        save(pkey, sc, (1.0, 1.0, 1.0))
+
+    # Urban extension: 1985 Austrian 3-aspect intersection traffic light (Ampel)
+    tl = wp_dress.Kit()
+    tl.rod("post", (0, -0.1, 0), (0, 5.2, 0), 0.08, wp_dress.IRON, 8)
+    tl.rod("arm", (0, 5.05, 0), (2.4, 5.05, 0), 0.06, wp_dress.IRON, 8)
+    for hx, hy in ((0.18, 3.1), (2.1, 4.7)):
+        tl.board("housing", (0.34, 0.92, 0.30), (hx, hy, 0.0), wp_dress.IRON)
+        tl.board("red", (0.20, 0.20, 0.04), (hx, hy + 0.28, 0.16), "paint_red")
+        tl.board("amber", (0.20, 0.20, 0.04), (hx, hy, 0.16), wp_dress.YELLOW)
+        tl.board("green", (0.20, 0.20, 0.04), (hx, hy - 0.28, 0.16), wp_dress.GREEN)
+    save("prop_traffic_light", tl.scene, (1.0, 1.0, 1.0))
+
+    # Urban extension: Period shopfront awnings & signage (Bäckerei, Apotheke, Gasthof, Postamt)
+    shop_styles = [
+        ("prop_shop_bakery", variant("paint_white", (184, 62, 48)), wp_dress.CREAM),
+        ("prop_shop_apotheke", variant("steel_painted", (46, 118, 68)), wp_dress.CREAM),
+        ("prop_shop_gasthof", variant("paint_white", (128, 44, 42)), wp_dress.YELLOW),
+        ("prop_shop_post", wp_dress.YELLOW, wp_dress.IRON),
+    ]
+    for skey, main_col, trim_col in shop_styles:
+        sk = wp_dress.Kit()
+        # Ground-seated shopfront frame + glazing + door so every shop stands solidly on the sidewalk
+        sk.board("plinth", (4.7, 0.45, 0.35), (0, 0.225, 0.08), STONE)
+        sk.board("frame_back", (4.7, 3.3, 0.26), (0, 1.85, 0.04), trim_col)
+        sk.board("shop_window", (2.6, 1.85, 0.08), (-0.75, 1.48, 0.16), wp_dress.GLAZE)
+        sk.board("shop_door", (1.05, 2.25, 0.08), (1.35, 1.18, 0.16), wp_dress.WOOD)
+        sk.board("signboard", (4.7, 0.65, 0.18), (0, 3.35, 0.14), trim_col)
+        sk.board("sign_band", (4.25, 0.36, 0.06), (0, 3.35, 0.25), main_col)
+        sk.board("awning", (4.8, 0.22, 1.65), (0, 2.78, 0.90), main_col)
+        sk.board("valance", (4.8, 0.26, 0.06), (0, 2.58, 1.70), trim_col)
+        for sx in (-2.2, 2.2):
+            sk.rod("bracket", (sx, 2.2, 0.12), (sx, 2.70, 1.50), 0.03, wp_dress.IRON, 6)
+        save(skey, sk.scene, (1.0, 1.0, 1.0))
+
+    # Urban extension: 1985 Tankstelle (fuel station steel canopy)
+    ck = wp_dress.Kit()
+    for sx in (-4.8, 4.8):
+        for sz in (-2.6, 2.6):
+            ck.board("pillar", (0.38, 4.6, 0.38), (sx, 2.3, sz), wp_dress.CREAM)
+    ck.board("canopy_roof", (12.8, 0.72, 7.6), (0, 4.85, 0), wp_dress.CREAM)
+    ck.board("canopy_stripe", (12.95, 0.28, 7.75), (0, 4.95, 0), "paint_red")
+    save("prop_canopy_tankstelle", ck.scene, (1.0, 1.0, 1.0))
+
     manifest_path.write_text(json.dumps(lib, indent=2))
     return lib

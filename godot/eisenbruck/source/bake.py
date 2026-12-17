@@ -4,6 +4,7 @@ West & fortified Ostmarkt East), and 9 tall Recon Vantage towers across the city
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -143,11 +144,57 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
         xy = [((p[0] - x0) * scale, (p[1] - z0) * scale) for p in r["points"]]
         w = max(2, int(round(r["widthM"] * scale)))
         if r["class"] != "park_path":
-            draw.line(xy, fill=(144, 142, 134), width=w + max(2, int(round(2.4 * scale))))
+            # Sidewalk + granite curb border
+            draw.line(xy, fill=(154, 150, 140), width=w + max(3, int(round(3.2 * scale))))
+            draw.line(xy, fill=(116, 114, 108), width=w + max(1, int(round(1.0 * scale))))
         draw.line(xy, fill=colors[r["class"]], width=w)
-        if r["class"] in ("arterial", "avenue") and len(xy) >= 2:
-            for k in range(0, len(xy) - 1, 2):
-                draw.line([xy[k], xy[k + 1]], fill=(198, 196, 184), width=max(1, int(round(0.6 * scale))))
+        # Authentic 1985 Austrian StVO (BGBl. 226/1963): YELLOW dashed urban centerlines (3m dash / 3m gap)
+        if r["class"] in ("arterial", "avenue") and len(r["points"]) >= 2:
+            pts_m = np.asarray(r["points"], dtype=float)
+            for k in range(len(pts_m) - 1):
+                p0, p1 = pts_m[k], pts_m[k + 1]
+                seg_l = float(np.linalg.norm(p1 - p0))
+                if seg_l < 1.0:
+                    continue
+                d_vec = (p1 - p0) / seg_l
+                cur = 2.0
+                while cur + 2.5 < seg_l - 2.0:
+                    a = p0 + d_vec * cur
+                    b = p0 + d_vec * min(cur + 3.0, seg_l - 1.5)
+                    draw.line([((a[0] - x0) * scale, (a[1] - z0) * scale),
+                               ((b[0] - x0) * scale, (b[1] - z0) * scale)],
+                              fill=(218, 184, 62), width=max(1, int(round(0.65 * scale))))
+                    cur += 6.0
+
+    # 3b. Authentic 1985 Austrian white zebra pedestrian crossings (BGBl. 226/1963: 53cm stripes) & parking bays
+    zebras = [
+        (948, 754, 0.0, 10.0),   # Marktplatz / Hauptstrasse
+        (1008, 754, 0.0, 10.0),  # East of Rathaus
+        (1108, 754, 0.0, 10.0),  # West approach to Alte Bruecke
+        (1235, 754, 0.0, 10.0),  # East approach to Alte Bruecke
+        (886, 908, 0.0, 10.5),   # Hauptbahnhof forecourt
+        (845, 340, 0.0, 8.0),    # Gymnasium Nord school crossing
+        (1470, 752, 0.0, 9.5),   # Volksschule Ost school crossing
+        (1062, 420, 0.0, 10.0),  # Nordbruecke west approach
+        (1102, 1080, 0.0, 10.0), # Suedbruecke west approach
+        (1992, 754, 0.0, 10.0),  # Ostmarkt entrance
+    ]
+    for zx, zz, zang, zw in zebras:
+        ca, sa = math.cos(zang), math.sin(zang)
+        for off in np.linspace(-zw * 0.42, zw * 0.42, 6):
+            p0 = (zx - 2.0 * ca - off * sa, zz - 2.0 * sa + off * ca)
+            p1 = (zx + 2.0 * ca - off * sa, zz + 2.0 * sa + off * ca)
+            draw.line([((p0[0] - x0) * scale, (p0[1] - z0) * scale),
+                       ((p1[0] - x0) * scale, (p1[1] - z0) * scale)],
+                      fill=(228, 226, 218), width=max(1, int(round(0.7 * scale))))
+
+    # White parking bay lines at Hauptbahnhof forecourt & Marktplatz
+    for px0, pz0, count, step_x in ((855, 900, 8, 3.2), (924, 712, 7, 3.4), (620, 392, 5, 3.4)):
+        for i in range(count + 1):
+            lx = px0 + i * step_x
+            draw.line([((lx - x0) * scale, (pz0 - z0) * scale),
+                       ((lx - x0) * scale, (pz0 + 4.8 - z0) * scale)],
+                      fill=(216, 214, 206), width=max(1, int(round(0.45 * scale))))
 
     # 4. Autobahn A9 with dashed lane dividers & shoulders
     for ramp in highways["ramps"]:

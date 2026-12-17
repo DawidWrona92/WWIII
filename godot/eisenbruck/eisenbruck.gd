@@ -515,6 +515,24 @@ func _spawn_dressing() -> void:
 		root.add_child(_make_mm(bmesh, xfs))
 		dressing_count += bars.size()
 
+	# 5. Authentic 1985 Austrian GLB civilian vehicles & street furniture props (reused from Waldpass + urban kits)
+	for list_key in ["glb_vehicles", "glb_props"]:
+		var items: Array = d.get(list_key, [])
+		if items.is_empty():
+			continue
+		var grp := Node3D.new()
+		grp.name = "CivilianVehicles" if list_key == "glb_vehicles" else "StreetFurniture"
+		root.add_child(grp)
+		for it in items:
+			var key := String(it[4])
+			if not glb_templates.has(key):
+				continue
+			var inst: Node3D = glb_templates[key]["node"].duplicate()
+			inst.position = Vector3(float(it[0]), float(it[1]), float(it[2]))
+			inst.rotation = Vector3(0.0, float(it[3]), 0.0)
+			grp.add_child(inst)
+			dressing_count += 1
+
 
 func _write_audit(path: String, load_ms: int) -> void:
 	var data := {
@@ -538,14 +556,16 @@ func _write_audit(path: String, load_ms: int) -> void:
 func _capture_views(out_dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var views := [
-		["01_overview_west",      Vector3(240, 560, 1280),  Vector3(1140, 305, 740)],
-		["02_overview_east",      Vector3(2040, 560, 1260), Vector3(1140, 305, 740)],
-		["03_old_town_bridge",    Vector3(1060, 445, 1020), Vector3(1110, 310, 745)],
-		["04_railyard_factory",   Vector3(1360, 435, 1380), Vector3(1720, 315, 1180)],
-		["05_villas_watertower",  Vector3(260, 425, 1260),  Vector3(520, 325, 960)],
-		["06_stadtpark_blocks",   Vector3(1320, 455, 860),  Vector3(1670, 318, 470)],
-		["07_street_old_town",    Vector3(978, 312, 748),   Vector3(915, 320, 728)],
-		["08_street_bridge",      Vector3(1118, 311, 796),  Vector3(1185, 306, 746)],
+		["01_overview_west",         Vector3(240, 560, 1280),  Vector3(1140, 305, 740)],
+		["02_overview_east",         Vector3(2040, 560, 1260), Vector3(1140, 305, 740)],
+		["03_old_town_bridge",       Vector3(1060, 445, 1020), Vector3(1110, 310, 745)],
+		["04_railyard_factory",      Vector3(1360, 435, 1380), Vector3(1720, 315, 1180)],
+		["05_villas_watertower",     Vector3(260, 425, 1260),  Vector3(520, 325, 960)],
+		["06_stadtpark_blocks",      Vector3(1320, 455, 860),  Vector3(1670, 318, 470)],
+		["07_street_old_town",       Vector3(978, 312, 748),   Vector3(915, 320, 728)],
+		["08_street_bridge",         Vector3(1118, 311, 796),  Vector3(1185, 306, 746)],
+		["09_street_marktplatz",     Vector3(968, 311, 758),   Vector3(928, 308, 732)],
+		["10_street_bahnhof_bus",    Vector3(914, 311, 916),   Vector3(876, 307, 898)],
 	]
 	for v in views:
 		cam.look_at_from_position(v[1], v[2], Vector3.UP)
