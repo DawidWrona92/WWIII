@@ -276,13 +276,13 @@
     "lod0_triangles": 10644,
     "lod1": {
       "path": "assets/out/lod/us_oh58a_lod1.glb",
-      "triangles": 8424,
-      "bytes": 1106668
+      "triangles": 8426,
+      "bytes": 1106920
     },
     "lod2": {
       "path": "assets/out/lod/us_oh58a_lod2.glb",
-      "triangles": 5122,
-      "bytes": 690476
+      "triangles": 5132,
+      "bytes": 691736
     }
   },
   "us_uh60": {

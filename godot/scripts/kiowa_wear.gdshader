@@ -7,6 +7,10 @@ varying vec3 rest_normal;
 
 void vertex() {
 	rest_pos = VERTEX;
+	if (!skid) {
+		// Inverse of the cabin offset in kiowa_body.py, in paint atlas space.
+		rest_pos.y += .32 * smoothstep(-3.70, -1.05, rest_pos.z);
+	}
 	rest_normal = NORMAL;
 }
 

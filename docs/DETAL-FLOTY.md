@@ -454,6 +454,8 @@ Przy standardowych płozach instrukcja US Army podaje 9 stóp i 7 cali (2,921 m)
 
 Pełny GLB ma 10 644 trójkąty i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8424 i 5122 trójkąty. Sprawdzono prześwit łopat nad wydechami, import wszystkich poziomów szczegółowości, 14 animacji, audyt Kuźni 50/50 i Poligon.
 
+Po porównaniu ze zdjęciem egzemplarza 68-16687 w locie i rys. 2-1 obniżono kabinę i osłony o 32 cm w rejonie masztu. Odstęp od osłony do spodu głowicy wynosi teraz 60 cm, a prześwit pod kabiną 35 cm. Oznaczenia i linie paneli przesunięto razem z poszyciem. LOD1 i LOD2 po tej korekcie mają odpowiednio 8426 i 5132 trójkąty. [Fotografia US Army, domena publiczna](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Zdjęcie i rendery](baselines/graphics/oh58a-24-maszt-proporcje.webp).
+
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-mast --mast
 ```

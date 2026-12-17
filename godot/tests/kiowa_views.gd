@@ -25,6 +25,7 @@ const MAST_SHOTS := {
 	"profile": [Vector3(0, 2.45, .97), Vector3(1, .035, .01), 2.20],
 	"quarter": [Vector3(0, 2.46, 1.06), Vector3(.66, .20, 1), 2.20],
 	"airframe": [Vector3(0, 1.55, -.89), Vector3(1, .045, 0), 6.40],
+	"flight_angle": [Vector3(0, 1.65, -.92), Vector3(-1, .19, .16), 6.40],
 }
 
 
@@ -65,13 +66,17 @@ func run() -> void:
 	Finish.apply(model,"us_oh58a")
 	for player in model.find_children("*", "AnimationPlayer", true, false):
 		player.stop()
-	(model.find_child("rotor_main", true, false) as Node3D).rotation_degrees.y = 25.0
+	var main_rotor := model.find_child("rotor_main", true, false) as Node3D
 	(model.find_child("rotor_tail", true, false) as Node3D).rotation_degrees.x = 34.0
 	for key in shots:
 		var shot: Array = shots[key]
 		cam.position = shot[0] + shot[1].normalized() * 40
 		cam.look_at(shot[0])
 		cam.size = shot[2]
+		main_rotor.rotation_degrees.y = 25.0
+		if key == "flight_angle":
+			main_rotor.rotation_degrees.y = 80.0
+			cam.rotate_object_local(Vector3.BACK, deg_to_rad(5.5))
 		await RenderingServer.frame_post_draw
 		if root.get_texture().get_image().save_png(args[0].path_join(key + ".png")) != OK:
 			quit(1)

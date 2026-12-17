@@ -14,6 +14,9 @@ ROOF = "alpen_kiowa_antiglare"
 TAIL_PIVOT = (-.168, 1.878, -5.43)
 STABILIZER_HALF_SPAN = (6*.3048 + 5.2*.0254)/2
 FIN_TIP_HEIGHT = 8*.3048 + 1.5*.0254
+# Lower the cabin on the standard skids and blend the offset out along the boom.
+# kiowa_wear.gdshader applies the inverse offset for the paint atlas.
+CABIN_DROP = .32
 
 # Half-section of the cabin, from the floor centerline to the roof crown.
 CABIN = [
@@ -33,6 +36,11 @@ NOSE_DEPTH = [.27,.43,.65,.922,1.096,NOSE_TIP_Z-NOSE_ROOT,1.085,.697,
 NOSE_RAKE = [0,0,.019,.027,.039,0,.024,.009,-.038,-.064,-.092,-.088,-.076,-.073]
 NOSE_CAMBER = [0,0,.008,.015,.013,-.012,-.027,-.035,.010,.038,.057,.048,.029,0]
 NOSE_ANGLES = [0, 1.20, 15, 24, 35, 46, 57, 68, 77, 80.4, 83, 90]
+
+
+def cabin_drop(z):
+    t = min(1.0, max(0.0, (z+3.70)/2.65))
+    return CABIN_DROP*t*t*(3-2*t)
 
 
 def shape_kiowa(spec):
@@ -71,9 +79,11 @@ def shape_kiowa(spec):
     parts[:] = [stabilizer]
     stabilizer["mat"] = SKIN
 
-    def loft(name, stations, x=0, n=18, power=3.0, material=SKIN, smooth=1):
-        sections = [dict(z=z, a=w, y=(lo+hi)/2, b=(hi-lo)/2, p=power)
-                    for z,w,lo,hi in stations]
+    def loft(name, stations, x=0, n=18, power=3.0, material=SKIN, smooth=1, on_cabin=False):
+        sections = []
+        for z,w,lo,hi in stations:
+            drop = cabin_drop(z) if on_cabin else 0
+            sections.append(dict(z=z, a=w, y=(lo+hi)/2-drop, b=(hi-lo)/2, p=power))
         parts.append(dict(part=name, loft=dict(sections=sections, n=n, subdiv=smooth),
                           at=[x,0,0], mirror=bool(x), mat=material))
 
@@ -100,7 +110,7 @@ def shape_kiowa(spec):
         (.89,.367,2.204,2.474), (1.14,.466,2.196,2.496), (1.63,.515,2.201,2.529),
         (2.03,.453,2.209,2.513), (2.31,.351,2.215,2.472),
         (2.455,.250,2.229,2.419), (2.560,.106,2.253,2.363),
-    ], n=18, power=3.12)
+    ], n=18, power=3.12, on_cabin=True)
     loft("powerplant_cowling", [
         (-1.651,.132,1.986,2.084), (-1.38,.257,2.014,2.226),
         (-1.09,.341,2.077,2.434), (-.834,.391,2.134,2.645),
@@ -108,21 +118,21 @@ def shape_kiowa(spec):
         (.28,.460,2.215,2.738), (.694,.450,2.215,2.663),
         (.962,.423,2.219,2.562), (1.151,.366,2.243,2.502),
         (1.289,.260,2.279,2.488),
-    ], n=22, power=3.47)
+    ], n=22, power=3.47, on_cabin=True)
     loft("intake_shrouds", [
         (-.252,.068,2.386,2.572), (-.137,.128,2.382,2.615),
         (.129,.143,2.378,2.619), (.430,.140,2.379,2.611),
         (.594,.105,2.398,2.582), (.684,.068,2.410,2.557),
-    ], x=.344, n=14, power=3.30)
+    ], x=.344, n=14, power=3.30, on_cabin=True)
     for z in (-.078,.139,.357):
-        box("cowl_vent_rim", [.030,.155,.166], [.479,2.497,z], SKIN, True)
-        box("cowl_vent_recess", [.027,.117,.127], [.493,2.497,z], SEAL, True)
-        box("cowl_vent_vane", [.016,.101,.017], [.510,2.497,z], ROOF, True)
+        box("cowl_vent_rim", [.030,.155,.166], [.479,2.497-CABIN_DROP,z], SKIN, True)
+        box("cowl_vent_recess", [.027,.117,.127], [.493,2.497-CABIN_DROP,z], SEAL, True)
+        box("cowl_vent_vane", [.016,.101,.017], [.510,2.497-CABIN_DROP,z], ROOF, True)
     for z,x in ((-1.012,.320),(-.923,.346),(-.834,.368)):
-        box("aft_cowl_slots", [.020,.084,.024], [x,2.404,z], SEAL, True)
+        box("aft_cowl_slots", [.020,.084,.024], [x,2.404-CABIN_DROP,z], SEAL, True)
 
     # Exterior stacks have steel seats, heat-tinted rims and dark interiors.
-    exhaust_at = [.262,2.649,-.533]
+    exhaust_at = [.262,2.649-CABIN_DROP,-.533]
     exhaust_tilt = [-29,0,0]
     lathe("exhaust_mount", [(.085,-.073),(.126,-.035),(.127,.002),(.118,.031),(.096,.042)],
           exhaust_at, "y", STEEL, True, 18, exhaust_tilt)
@@ -138,9 +148,9 @@ def shape_kiowa(spec):
         (3.31,.037,.199,.279),
     ], x=.900, n=14, power=2.15, material=RUNNER)
     for z in (.24,2.214):
-        bar("cross_tube", [0,.710,z], [.435,.691,z], .048, RUNNER, True)
-        bar("cross_tube_shoulder", [.435,.691,z], [.666,.550,z], .047, RUNNER, True)
-        bar("cross_tube_leg", [.666,.550,z], [.859,.212,z+.014], .046, RUNNER, True)
+        bar("cross_tube", [0,.710-CABIN_DROP,z], [.435,.691-CABIN_DROP,z], .048, RUNNER, True)
+        bar("cross_tube_shoulder", [.435,.691-CABIN_DROP,z], [.666,.337,z], .047, RUNNER, True)
+        bar("cross_tube_leg", [.666,.337,z], [.859,.212,z+.014], .046, RUNNER, True)
         bar("skid_mount", [.859,.212,z+.014], [.902,.100,z+.024], .045, STEEL, True)
     for z in (.24,2.22):
         box("skid_shoe", [.102,.030,.37], [.900,.026,z], STEEL, True)
@@ -151,7 +161,7 @@ def shape_kiowa(spec):
         (-3.267,.067,1.952,2.017), (-2.370,.081,1.963,2.041),
         (-1.891,.093,1.995,2.059), (-1.640,.091,2.019,2.071),
         (-1.416,.056,2.028,2.065),
-    ], n=12, power=3.35)
+    ], n=12, power=3.35, on_cabin=True)
     bar("boom_bumper", [0,1.701,-5.43], [0,1.384,-5.648], .018, RUNNER)
     bar("boom_bumper_tip", [0,1.384,-5.648], [0,1.354,-5.860], .018, RUNNER)
     loft("tail_gearbox_shoulder", [
@@ -168,7 +178,7 @@ def shape_kiowa(spec):
     for side,color in ((-1,[147,48,38]),(1,[57,119,72])):
         lathe("stabilizer_position_light", [(0,-.017),(.023,-.010),(.023,.007),(0,.017)],
               [side*(STABILIZER_HALF_SPAN-.015),1.868,-3.656], "x", color, seg=10)
-    bar("roof_aerial", [0,2.402,2.511], [0,2.658,2.67], .018, RUNNER)
+    bar("roof_aerial", [0,2.402-CABIN_DROP,2.511], [0,2.658-CABIN_DROP,2.67], .018, RUNNER)
     bar("tail_aerial", [0,1.945,-3.90], [0,2.026,-4.29], .010, RUNNER)
 
     nodes["rotor_tail"]["pos"] = list(TAIL_PIVOT)
@@ -176,13 +186,14 @@ def shape_kiowa(spec):
         lathe=[(0,-.16),(.034,-.159),(.065,-.135),(.067,-.109)]))
     nodes["rotor_main"]["pos"] = [0,MAIN_ROTOR_Y,MAIN_ROTOR_Z]
     lathe("mast_base", [(0,-.045),(.125,-.045),(.125,.016),(.108,.025),(.065,.033),(0,.033)],
-          [0,2.513,MAIN_ROTOR_Z], "y", RUNNER)
+          [0,2.513-CABIN_DROP,MAIN_ROTOR_Z], "y", RUNNER)
     lathe("mast_shaft", [(0,-.047),(.064,-.047),(.064,-.002),(.050,.012),
-                         (.050,.188),(.064,.217),(.064,.286),(0,.286)],
-          [0,2.548,MAIN_ROTOR_Z], "y", STEEL)
+                         (.050,.188+CABIN_DROP),(.064,.217+CABIN_DROP),
+                         (.064,.286+CABIN_DROP),(0,.286+CABIN_DROP)],
+          [0,2.548-CABIN_DROP,MAIN_ROTOR_Z], "y", STEEL)
     lathe("mast_collar", [(.052,0),(.092,0),(.102,.019),(.086,.042),(.050,.042)],
-          [0,2.602,MAIN_ROTOR_Z], "y", RUNNER)
-    bar("main_hub_link", [.079,2.622,MAIN_ROTOR_Z+.040],
+          [0,2.475,MAIN_ROTOR_Z], "y", RUNNER)
+    bar("main_hub_link", [.079,2.497,MAIN_ROTOR_Z+.040],
         [.104,MAIN_ROTOR_Y-.018,MAIN_ROTOR_Z+.048], .011, STEEL, True)
     for rotor in ("rotor_main", "rotor_tail"):
         for part in nodes[rotor]["parts"]:
@@ -197,13 +208,14 @@ def shape_kiowa(spec):
             elif part["part"] in ("rotor_blade","rotor_tip"):
                 part["at"][1] = .057
 
-    box("cabin_floor", [1.124,.079,2.74], [0,1.042,1.64], ROOF)
-    box("rear_bench_pad", [1.174,.158,.509], [0,1.203,1.10], [89,90,68])
-    box("rear_bench_back", [1.165,.418,.113], [0,1.419,.866], [84,83,65])
     loft("instrument_shroud", [
         (2.68,.481,1.288,1.469), (2.83,.507,1.258,1.474),
         (3.018,.474,1.237,1.441), (3.106,.330,1.237,1.376),
-    ], n=16, power=4.0, material=ROOF, smooth=0)
+    ], n=16, power=4.0, material=ROOF, smooth=0, on_cabin=True)
+    cabin_details_start = len(parts)
+    box("cabin_floor", [1.124,.079,2.74], [0,1.042,1.64], ROOF)
+    box("rear_bench_pad", [1.174,.158,.509], [0,1.203,1.10], [89,90,68])
+    box("rear_bench_back", [1.165,.418,.113], [0,1.419,.866], [84,83,65])
     box("pilot_seat_pad", [.421,.139,.427], [.360,1.272,2.154], [83,84,66], True)
     box("pilot_seat_back", [.440,.461,.117], [.360,1.466,1.970], [80,81,62], True)
     box("crew_suit", [.362,.350,.239], [.360,1.474,2.146], [93,91,67], True)
@@ -214,6 +226,8 @@ def shape_kiowa(spec):
     bar("crew_sleeve", [.229,1.513,2.177], [.267,1.386,2.475], .045, [92,89,63], True)
     for z in (.834,1.953):
         bar("door_handle", [.788,1.411,z-.049], [.788,1.417,z+.048], .015, STEEL, True)
+    for part in parts[cabin_details_start:]:
+        part["at"][1] -= CABIN_DROP
 
 
 class PanelMesh:
@@ -337,6 +351,7 @@ def _cabin_shell():
         for i in range(len(CABIN)-1):
             a,b = aft(i,aft_stations[-1]),aft(i+1,aft_stations[-1])
             body.face(((0,1.875,a[2]),a,b),flip=side > 0)
+    body.vertices[:] = [(x,y-cabin_drop(z),z) for x,y,z in body.vertices]
     return body.mesh("kiowa_cabin")
 
 
