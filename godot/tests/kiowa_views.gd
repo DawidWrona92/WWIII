@@ -16,6 +16,7 @@ const NOSE_SHOTS := {
 	"head": [Vector3(0, 1.47, 2.71), Vector3(0, .055, 1), 3.14],
 }
 const AFT_SHOTS := {
+	"profile": [Vector3(0, 1.80, -.93), Vector3(1, .025, 0), 6.45],
 	"boom": [Vector3(0, 1.94, -3.27), Vector3(1, .075, -.12), 4.65],
 	"fin": [Vector3(0, 1.94, -5.05), Vector3(-1, .14, -.39), 2.92],
 	"cowling": [Vector3(0, 2.29, .47), Vector3(.82, .40, -.51), 3.46],

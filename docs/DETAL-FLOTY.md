@@ -459,3 +459,9 @@ Po porównaniu ze zdjęciem egzemplarza 68-16687 w locie i rys. 2-1 obniżono ka
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-mast --mast
 ```
+
+### Profil osłony i belki OH-58A
+
+Po obniżeniu kabiny nasada belki tworzyła łuk widoczny z boku. Odtworzono prostą linię grzbietu od kadłuba do przekładni ogonowej i stopniowe zwężenie od spodu. Osłona silnika ma dłuższy, prawie poziomy grzbiet, łagodniejsze przejście w belkę i wspólną oprawę żaluzji. Sprawdzono prześwit przy obu wirnikach. [Rysunek boczny, rys. 2-1](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Porównanie przed zmianą i po niej](baselines/graphics/oh58a-24-profil-silnik-ogon.webp).
+
+Pełny GLB ma 10 776 trójkątów i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8466 i 5078 trójkątów.

@@ -14,7 +14,7 @@ ROOF = "alpen_kiowa_antiglare"
 TAIL_PIVOT = (-.168, 1.878, -5.43)
 STABILIZER_HALF_SPAN = (6*.3048 + 5.2*.0254)/2
 FIN_TIP_HEIGHT = 8*.3048 + 1.5*.0254
-# Lower the cabin on the standard skids and blend the offset out along the boom.
+# Lower the forward cabin on the standard skids.
 # kiowa_wear.gdshader applies the inverse offset for the paint atlas.
 CABIN_DROP = .32
 
@@ -38,9 +38,9 @@ NOSE_CAMBER = [0,0,.008,.015,.013,-.012,-.027,-.035,.010,.038,.057,.048,.029,0]
 NOSE_ANGLES = [0, 1.20, 15, 24, 35, 46, 57, 68, 77, 80.4, 83, 90]
 
 
-def cabin_drop(z):
-    t = min(1.0, max(0.0, (z+3.70)/2.65))
-    return CABIN_DROP*t*t*(3-2*t)
+def boom_crown(z):
+    # A straight run from the aft cabin shoulder to the tail gearbox.
+    return 1.955 + .016*(z+5.25)
 
 
 def shape_kiowa(spec):
@@ -80,10 +80,9 @@ def shape_kiowa(spec):
     stabilizer["mat"] = SKIN
 
     def loft(name, stations, x=0, n=18, power=3.0, material=SKIN, smooth=1, on_cabin=False):
-        sections = []
-        for z,w,lo,hi in stations:
-            drop = cabin_drop(z) if on_cabin else 0
-            sections.append(dict(z=z, a=w, y=(lo+hi)/2-drop, b=(hi-lo)/2, p=power))
+        drop = CABIN_DROP if on_cabin else 0
+        sections = [dict(z=z, a=w, y=(lo+hi)/2-drop, b=(hi-lo)/2, p=power)
+                    for z,w,lo,hi in stations]
         parts.append(dict(part=name, loft=dict(sections=sections, n=n, subdiv=smooth),
                           at=[x,0,0], mirror=bool(x), mat=material))
 
@@ -111,25 +110,26 @@ def shape_kiowa(spec):
         (2.03,.453,2.209,2.513), (2.31,.351,2.215,2.472),
         (2.455,.250,2.229,2.419), (2.560,.106,2.253,2.363),
     ], n=18, power=3.12, on_cabin=True)
+    # Level engine housing with a long rear fairing and a short front shoulder.
     loft("powerplant_cowling", [
-        (-1.651,.132,1.986,2.084), (-1.38,.257,2.014,2.226),
-        (-1.09,.341,2.077,2.434), (-.834,.391,2.134,2.645),
-        (-.631,.429,2.187,2.714), (-.286,.453,2.200,2.733),
-        (.28,.460,2.215,2.738), (.694,.450,2.215,2.663),
-        (.962,.423,2.219,2.562), (1.151,.366,2.243,2.502),
-        (1.289,.260,2.279,2.488),
-    ], n=22, power=3.47, on_cabin=True)
+        (-1.90,.109,1.960,2.039), (-1.61,.205,1.961,2.117),
+        (-1.34,.293,1.966,2.229), (-1.035,.356,1.973,2.349),
+        (-.745,.405,1.980,2.406), (-.39,.440,1.982,2.430),
+        (.14,.453,1.982,2.442), (.47,.449,1.978,2.438),
+        (.71,.420,1.974,2.404), (.88,.392,1.967,2.307),
+        (1.04,.332,1.963,2.197), (1.19,.247,1.958,2.154),
+    ], n=24, power=3.12)
     loft("intake_shrouds", [
-        (-.252,.068,2.386,2.572), (-.137,.128,2.382,2.615),
-        (.129,.143,2.378,2.619), (.430,.140,2.379,2.611),
-        (.594,.105,2.398,2.582), (.684,.068,2.410,2.557),
-    ], x=.344, n=14, power=3.30, on_cabin=True)
-    for z in (-.078,.139,.357):
-        box("cowl_vent_rim", [.030,.155,.166], [.479,2.497-CABIN_DROP,z], SKIN, True)
-        box("cowl_vent_recess", [.027,.117,.127], [.493,2.497-CABIN_DROP,z], SEAL, True)
-        box("cowl_vent_vane", [.016,.101,.017], [.510,2.497-CABIN_DROP,z], ROOF, True)
-    for z,x in ((-1.012,.320),(-.923,.346),(-.834,.368)):
-        box("aft_cowl_slots", [.020,.084,.024], [x,2.404-CABIN_DROP,z], SEAL, True)
+        (-.340,.053,2.130,2.264), (-.170,.104,2.127,2.302),
+        (.165,.120,2.129,2.316), (.467,.115,2.130,2.312),
+        (.644,.084,2.138,2.284), (.731,.050,2.152,2.249),
+    ], x=.347, n=14, power=2.75)
+    box("cowl_vent_rim", [.026,.136,.452], [.454,2.212,.105], SKIN, True)
+    box("cowl_vent_recess", [.020,.096,.399], [.463,2.212,.105], SEAL, True)
+    for z in (-.032,.034,.100,.166,.232):
+        box("cowl_vent_vane", [.014,.096,.018], [.475,2.212,z], ROOF, True)
+    for z,x in ((-1.016,.350),(-.929,.368),(-.842,.383)):
+        box("aft_cowl_slots", [.018,.089,.023], [x,2.188,z], SEAL, True)
 
     # Exterior stacks have steel seats, heat-tinted rims and dark interiors.
     exhaust_at = [.262,2.649-CABIN_DROP,-.533]
@@ -155,18 +155,17 @@ def shape_kiowa(spec):
     for z in (.24,2.22):
         box("skid_shoe", [.102,.030,.37], [.900,.026,z], STEEL, True)
 
-    # A thin upper cover follows the boom without interrupting its taper.
-    loft("boom_cover", [
-        (-5.355,.024,1.924,1.959), (-5.205,.045,1.925,1.978), (-4.25,.057,1.938,1.997),
-        (-3.267,.067,1.952,2.017), (-2.370,.081,1.963,2.041),
-        (-1.891,.093,1.995,2.059), (-1.640,.091,2.019,2.071),
-        (-1.416,.056,2.028,2.065),
-    ], n=12, power=3.35, on_cabin=True)
+    # The upper cover follows the same line as the shell from root to gearbox.
+    loft("boom_cover", [(z,w,boom_crown(z)-.027,boom_crown(z)+h)
+                       for z,w,h in [(-5.36,.026,.004),(-5.19,.046,.017),(-4.27,.055,.021),
+                                     (-3.30,.068,.024),(-2.39,.081,.027),(-1.88,.089,.027),
+                                     (-1.64,.077,.022),(-1.44,.047,.009)]],
+         n=12, power=2.80)
     bar("boom_bumper", [0,1.701,-5.43], [0,1.384,-5.648], .018, RUNNER)
     bar("boom_bumper_tip", [0,1.384,-5.648], [0,1.354,-5.860], .018, RUNNER)
     loft("tail_gearbox_shoulder", [
-        (-5.751,.029,1.819,1.903),(-5.641,.078,1.774,1.961),
-        (-5.457,.114,1.741,2.002),(-5.273,.106,1.767,1.998),(-5.105,.075,1.812,1.965),
+        (-5.751,.028,1.824,1.907),(-5.641,.072,1.793,1.945),
+        (-5.457,.105,1.772,1.968),(-5.273,.099,1.787,1.975),(-5.105,.069,1.824,1.967),
     ], n=16, power=2.86)
     lathe("tail_gearbox_skin", [(0,-.153),(.073,-.147),(.109,-.106),(.112,-.047),
                                (.083,.004),(0,.026)],
@@ -179,7 +178,7 @@ def shape_kiowa(spec):
         lathe("stabilizer_position_light", [(0,-.017),(.023,-.010),(.023,.007),(0,.017)],
               [side*(STABILIZER_HALF_SPAN-.015),1.868,-3.656], "x", color, seg=10)
     bar("roof_aerial", [0,2.402-CABIN_DROP,2.511], [0,2.658-CABIN_DROP,2.67], .018, RUNNER)
-    bar("tail_aerial", [0,1.945,-3.90], [0,2.026,-4.29], .010, RUNNER)
+    bar("tail_aerial", [0,boom_crown(-3.90)+.012,-3.90], [0,2.066,-4.29], .010, RUNNER)
 
     nodes["rotor_tail"]["pos"] = list(TAIL_PIVOT)
     nodes["rotor_tail"]["parts"].append(dict(part="hub_cap", axis="x", seg=12, mat=STEEL,
@@ -278,28 +277,28 @@ def _cabin_shell():
     root = .60
     # Aft doors, front doors, and the structural posts between them.
     stations = [root,.732,1.675,1.814,2.529,NOSE_ROOT]
-    # The aft cabin shoulder rises into the almost horizontal taper of the boom.
-    aft_stations = [(root,.781,.674,2.344),(.30,.774,.682,2.349),
-        (-.11,.718,.753,2.349),(-.49,.632,.894,2.323),
-        (-.87,.516,1.089,2.264),(-1.19,.409,1.309,2.169),
-        (-1.43,.317,1.485,2.072),(-1.68,.272,1.627,2.044),(-1.98,.239,1.676,2.022),
-        (-2.46,.211,1.713,2.004),(-3.29,.174,1.752,1.987),
-        (-4.17,.141,1.780,1.968),(-5.02,.111,1.787,1.947),
-        (-5.46,.098,1.806,1.934),(-5.64,.077,1.824,1.917)]
+    # Keep the shoulder high and allow the underside to rise into the taper.
+    aft_stations = [(root,.781,.674-CABIN_DROP,2.344-CABIN_DROP),
+        (.30,.774,.362,2.029),(-.11,.718,.433,2.029),(-.49,.632,.574,2.025),
+        (-.87,.516,.793,2.023),(-1.19,.409,1.077,2.022),(-1.43,.317,1.336,2.019)]
+    aft_stations.extend((z,width,low,boom_crown(z)) for z,width,low in [
+        (-1.68,.272,1.502),(-1.98,.239,1.560),(-2.46,.211,1.601),(-3.29,.174,1.672),
+        (-4.17,.141,1.747),(-5.02,.111,1.794),(-5.46,.098,1.809),(-5.64,.077,1.824),
+    ])
 
     for side in (-1,1):
         def wall(i, z):
             x,y = CABIN[i]
             if z == NOSE_ROOT:
                 z += NOSE_RAKE[i]
-            return (side*x,y,z)
+            return (side*x,y-CABIN_DROP,z)
 
         def nose(i, j):
             x,y = CABIN[i]
             if i == 0:
                 x = .259
             if j == len(NOSE_ANGLES)-1:
-                return (side*x,y,NOSE_ROOT+NOSE_RAKE[i])
+                return (side*x,y-CABIN_DROP,NOSE_ROOT+NOSE_RAKE[i])
             angle = NOSE_ANGLES[j]
             if j in (8,9,10) and i >= 10:
                 angle -= {8: 3.8, 9: 2.4, 10: 1.1}[j] * (1.45 if i == 11 else 1.0)
@@ -307,7 +306,7 @@ def _cabin_shell():
             c = cos(a)
             # A broad, crowned nose below a steeper and narrower windscreen.
             projection = c**(.78 if i <= 6 else .98)
-            return (side*x*sin(a),y+NOSE_CAMBER[i]*c,
+            return (side*x*sin(a),y-CABIN_DROP+NOSE_CAMBER[i]*c,
                     NOSE_ROOT+NOSE_RAKE[i]+NOSE_DEPTH[i]*projection)
 
         def aft(i, station):
@@ -347,11 +346,10 @@ def _cabin_shell():
                 body.face((aft(i,a),aft(i,b),aft(i+1,b),aft(i+1,a)),flip=side < 0)
 
         for j in range(len(NOSE_ANGLES)-1):
-            body.face(((0,CABIN[0][1],NOSE_ROOT),nose(0,j),nose(0,j+1)),flip=side > 0)
+            body.face(((0,CABIN[0][1]-CABIN_DROP,NOSE_ROOT),nose(0,j),nose(0,j+1)),flip=side > 0)
         for i in range(len(CABIN)-1):
             a,b = aft(i,aft_stations[-1]),aft(i+1,aft_stations[-1])
             body.face(((0,1.875,a[2]),a,b),flip=side > 0)
-    body.vertices[:] = [(x,y-cabin_drop(z),z) for x,y,z in body.vertices]
     return body.mesh("kiowa_cabin")
 
 
@@ -381,7 +379,7 @@ def _door_glass(body, side, rear, front, wide):
     rim = [(width_at(y)+.004,y,center+t*reaches) for y,t in rim_profile]
 
     def reflect(row):
-        return [(side*x,y,z) for x,y,z in row]
+        return [(side*x,y-CABIN_DROP,z) for x,y,z in row]
 
     outer = reflect(outside)
     frame = reflect(rim)
@@ -390,7 +388,7 @@ def _door_glass(body, side, rear, front, wide):
         j = (i+1)%len(frame)
         body.face((outer[i],outer[j],frame[j],frame[i]),flip=side < 0)
         body.face((frame[i],frame[j],inner[j],inner[i]),2,flip=side < 0)
-        body.face(((side*.741,1.820,center),inner[i],inner[j]),1,flip=side < 0)
+        body.face(((side*.741,1.820-CABIN_DROP,center),inner[i],inner[j]),1,flip=side < 0)
 
 
 def _tail_fin():
