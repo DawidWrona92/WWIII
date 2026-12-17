@@ -201,6 +201,7 @@ func _build_distant_mountains() -> void:
 
 	var mmat := StandardMaterial3D.new()
 	mmat.vertex_color_use_as_albedo = true
+	mmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mmat.roughness = 0.96
 	var mi := MeshInstance3D.new()
 	mi.name = "AlpineHorizon"

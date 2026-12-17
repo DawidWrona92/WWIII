@@ -6,7 +6,9 @@ Mapa 3D dla `simulation/design/maps/eisenbruck.json` (**2200 × 1500 m**, realis
 |---|---|---|
 | 1. Blockout (v3) | Topografia doliny, otwarta rzeka Eisen, Starówka po obu brzegach z 3. mostem, autostrada A9 ze zjazdem, kolej przez centrum + railyard z 114 wagonami i fabryką, bazy Altes Werk i Ostmarkt, 11 dominant zwiadowczych | ✅ przyjęty 2026-12-16 |
 | 2. Produkcja 3D (bazowa) | 41 modeli GLB z Kuźni Assetów (`eb_assets.py`), scena Godota (`eisenbruck.tscn`, `eisenbruck.gd`), 70 kafli terenu, 747 struktur, 5 mostów, 1056 drzew | ✅ zacommitowany (`a0d8076`) |
-| 3. Realizm WARNO / WiC (detale 1+2+3) | Teren PBR CC0 (`eb_terrain.gdshader`), alpejska woda z Fresnelem (`eb_water.gdshader`), pasy jezdni, wieloklastrowe jesienne drzewa, ulepszony kościół St. Barbara, bloki L-kształtne, 942 elementy dressingu miejskiego (`eb_dressing.py`) | 🔶 do oceny (przed merge do `main`) |
+| 3. Realizm WARNO / WiC (detale 1+2+3) | Teren PBR CC0 (`eb_terrain.gdshader`), alpejska woda z Fresnelem (`eb_water.gdshader`), pasy jezdni, wieloklastrowe jesienne drzewa, ulepszony kościół St. Barbara, bloki L-kształtne, 942 elementy dressingu miejskiego (`eb_dressing.py`) | ✅ zacommitowany (`0201aa7`) |
+| 4. Iteracja I (PROMPT 2) — Urbanistyka i dostępność | Audyt działek (`audit_city.py`: 81 → **0** błędów), usunięcie kolizji 9 landmarków z drogami, ulice dojazdowe (`Hangarweg`, `Werksstrasse_Sued`, `Westwerk`, `Ostmarkt_Ring`), pierzeje uliczne + podjazdy + garaże w Villenviertel i Arbeitersiedlung (1086 struktur), czyste żywopłoty, widoczny `AlpineHorizon`. Raport: `reviews/iter1-urbanistyka.md` | 🔶 do oceny (przed Iteracją II) |
+| 5. Iteracje II–IV (PROMPT 2) | II: rzeźba terenu, rzeka, huta, kolej; III: audyt geometrii (neutralne światło), PBR, wielowarstwowa zieleń; IV: audyt komórkowy 100% mapy i krawędzi, kolizje, regresja Waldpass | ⬜ oczekuje po odbiorze Iteracji I |
 
 ## Krok 3 — Pass realizmu WARNO / World in Conflict
 

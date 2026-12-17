@@ -1,0 +1,20 @@
+{
+  "buildingsChecked": 972,
+  "hedgesChecked": 168,
+  "streetsChecked": 66,
+  "summary": {
+    "building_road_overlap": 0,
+    "building_no_access": 0,
+    "building_building_overlap": 0,
+    "hedge_blocks_access": 0,
+    "monotonous_grid_rows": 0
+  },
+  "totalIssues": 0,
+  "issues": {
+    "building_road_overlap": [],
+    "building_no_access": [],
+    "building_building_overlap": [],
+    "hedge_blocks_access": [],
+    "monotonous_grid_rows": []
+  }
+}

@@ -175,8 +175,19 @@ def render_city(contract, heights, water, highways, rails, roads, bridges, build
                    ((rx_r + hw_r - x0) * scale, (1018.0 - z0) * scale)],
                   fill=(92, 98, 102), width=max(4, int(round(10.0 * scale))))
 
+    # 5b. Street-to-door driveways & walkways (drawn on ground_albedo so every house connects visually to its street)
+    for b in buildings:
+        drv = b.get("driveway")
+        if drv:
+            p0, p1 = drv[0], drv[1]
+            draw.line([((p0[0] - x0) * scale, (p0[1] - z0) * scale),
+                       ((p1[0] - x0) * scale, (p1[1] - z0) * scale)],
+                      fill=(150, 146, 136), width=max(2, int(round(3.0 * scale))))
+
     # 6. Buildings & freight wagons with cast shadows
     for b in buildings:
+        if b.get("_driveway_only"):
+            continue
         if b["x"] < x0 - 90 or b["x"] > x1 + 90 or b["z"] < z0 - 90 or b["z"] > z1 + 90:
             continue
         _draw_building(draw, b, scale, x0=x0, z0=z0, shadow=True)
@@ -321,8 +332,9 @@ def main():
     wp.heightmap_png(heights, [290, 365], maps / "height.png")
     (args.out / "heights.f32").write_bytes(np.asarray(heights, dtype="<f4").tobytes())
 
-    # 3D terrain albedo & PBR splat map
-    ground_albedo = render_city(contract, heights, water, highways, rails, roads, [], [], zones, [],
+    # 3D terrain albedo & PBR splat map (includes street-to-door driveways, no 2D building footprints)
+    drv_only = [{"driveway": b["driveway"], "_driveway_only": True} for b in buildings if b.get("driveway")]
+    ground_albedo = render_city(contract, heights, water, highways, rails, roads, [], drv_only, zones, [],
                                 cell=cell, scale=1.0)
     ground_albedo.save(args.out / "ground_albedo.png")
     export_splat_map(args.out / "terrain_splat.png", contract, heights, water, highways, rails, roads, cell=cell)

@@ -77,33 +77,58 @@ def generate_dressing(roads, buildings, sample_y, seed=198509):
                                      round(yaw, 3), int(rng.integers(0, 6))])
                 cur += float(rng.uniform(28.0, 68.0))
 
-    # 2. Property hedges & garden walls around villas and worker houses (organic urban scale!)
+    # 2. Property hedges & garden walls around villas and worker houses (never crossing roads or driveways!)
+    import city_layout as cl
+    road_lines = [(r["points"], r["widthM"] * 0.5 + 1.4) for r in roads if r["class"] != "park_path"]
+    road_segs, road_half = cl._segs_from_lines(road_lines)
+
+    def _hedge_clear(hx, hz, hyaw, hlen):
+        ca, sa = math.cos(hyaw), math.sin(hyaw)
+        for u in np.linspace(-hlen * 0.48, hlen * 0.48, max(3, int(hlen / 5.0))):
+            px, pz = hx + u * ca, hz + u * sa
+            if len(road_segs):
+                ax, az, bxx, bzz = road_segs[:, 0], road_segs[:, 1], road_segs[:, 2], road_segs[:, 3]
+                dx, dz = bxx - ax, bzz - az
+                t = np.clip(((px - ax) * dx + (pz - az) * dz) / np.maximum(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+                if np.any((px - (ax + t * dx)) ** 2 + (pz - (az + t * dz)) ** 2 < road_half ** 2):
+                    return False
+        return True
+
     for b in buildings:
         cat = b.get("category")
-        if cat not in ("villas", "workers") or b.get("radius"):
+        if cat not in ("villas", "workers") or b.get("radius") or b.get("type") == "outbuilding":
             continue
-        if rng.random() > (0.72 if cat == "villas" else 0.42):
+        if rng.random() > (0.72 if cat == "villas" else 0.45):
             continue
         bx, bz, bw, bd, ang = b["x"], b["z"], b["w"], b["d"], b["angle"]
         ca, sa = math.cos(ang), math.sin(ang)
-        # Place a neat hedge or low stone wall framing one or two sides of the lot
+        drv = b.get("driveway")
+        # Place hedge/wall on rear or side of the lot (never across the front driveway or carriageway)
         for side_s in (-1.0, 1.0):
-            if rng.random() > 0.58:
+            if rng.random() > 0.62:
                 continue
-            off = bd * 0.5 + float(rng.uniform(4.5, 7.5))
+            off = bd * 0.5 + float(rng.uniform(4.2, 6.8))
             hx = bx - sa * off * side_s
             hz = bz + ca * off * side_s
-            hlen = bw + float(rng.uniform(4.0, 9.0))
+            if drv:
+                # Skip the side facing the driveway so gates/entries remain open
+                mx, mz = (drv[0][0] + drv[1][0]) * 0.5, (drv[0][1] + drv[1][1]) * 0.5
+                if (hx - mx) ** 2 + (hz - mz) ** 2 < (bw * 0.55) ** 2:
+                    continue
+            hlen = bw + float(rng.uniform(3.0, 7.0))
+            if not _hedge_clear(hx, hz, ang, hlen):
+                continue
             kind = 1 if (cat == "villas" and rng.random() < 0.35) else 0
             hedges.append([round(hx, 2), round(sample_y(hx, hz), 2), round(hz, 2),
                            round(ang, 3), round(hlen, 1), kind])
 
-    # Cemetery perimeter stone wall (x=108..252, z=384..536)
+    # Cemetery perimeter stone wall (checked against nearby roads)
     for (wx, wz, wang, wlen) in (
-        (180.0, 384.0, 0.0, 144.0), (180.0, 536.0, 0.0, 144.0),
-        (108.0, 460.0, math.pi * 0.5, 152.0), (252.0, 460.0, math.pi * 0.5, 152.0),
+        (180.0, 384.0, 0.0, 136.0), (180.0, 536.0, 0.0, 136.0),
+        (108.0, 460.0, math.pi * 0.5, 144.0), (242.0, 460.0, math.pi * 0.5, 144.0),
     ):
-        hedges.append([wx, round(sample_y(wx, wz), 2), wz, round(wang, 3), wlen, 1])
+        if _hedge_clear(wx, wz, wang, wlen):
+            hedges.append([wx, round(sample_y(wx, wz), 2), wz, round(wang, 3), wlen, 1])
 
     # 3. Industrial shipping containers & cargo stacks (Railyard, Eisenwerk, Altes Werk West)
     container_zones = [

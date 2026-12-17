@@ -158,9 +158,15 @@ def build_road_network():
     add("Westrandstrasse", "avenue", [[255, 358], [258, 550], [255, 752], [258, 950], [255, 1125], [252, 1390]])
     add("Nordbrueckenstrasse", "arterial", [[0, 358], [255, 358], [540, 360], [740, 388], [940, 412], [1110, 420], [1300, 430], [1445, 445], [1455, 585], [1460, 750]])
     add("Parkrandstrasse", "avenue", [[1445, 445], [1540, 272], [1740, 260], [1925, 335], [1985, 510], [1995, 755]])
-    add("Suedbrueckenstrasse", "arterial", [[0, 1125], [255, 1125], [540, 1120], [760, 1105], [980, 1088], [1150, 1080], [1340, 1085], [1520, 1048], [1760, 1035], [1988, 1025], [2200, 1020]])
-    add("Ostrandstrasse", "avenue", [[1995, 510], [1995, 755], [1988, 1025], [1985, 1245], [1985, 1480]])
-    add("Industriestrasse", "avenue", [[1340, 1085], [1375, 1235], [1540, 1252], [1780, 1255], [1985, 1245], [2200, 1240]])
+    add("Suedbrueckenstrasse", "arterial", [[0, 1125], [255, 1125], [540, 1120], [760, 1105], [980, 1088], [1150, 1080], [1340, 1072], [1520, 1026], [1760, 1022], [1988, 1022], [2200, 1020]])
+    add("Ostrandstrasse", "avenue", [[1995, 510], [1995, 755], [1988, 1022], [1985, 1245], [1985, 1480]])
+    add("Industriestrasse", "avenue", [[1340, 1072], [1375, 1235], [1540, 1252], [1780, 1255], [1985, 1245], [2200, 1240]])
+    # Internal service roads for Eisenwerk factory, airfield hangars, and both military bases
+    add("Werksstrasse_Sued", "street", [[1375, 1368], [1560, 1372], [1780, 1374], [1985, 1368]])
+    add("Hangarweg", "street", [[540, 310], [470, 310], [415, 310]])
+    add("Westwerk_Nord", "lane", [[255, 712], [125, 712]])
+    add("Westwerk_Sued", "lane", [[255, 804], [125, 804]])
+    add("Ostmarkt_Ring", "lane", [[1995, 712], [2122, 712], [2122, 804], [1995, 804]])
     add("Uferpromenade_West", "avenue", [[1045, 200], [1058, 420], [1095, 590], [1128, 755], [1112, 920], [1096, 1080], [1105, 1300], [1120, 1500]])
     add("Uferpromenade_Ost", "avenue", [[1155, 200], [1165, 420], [1205, 590], [1228, 755], [1214, 920], [1202, 1080], [1215, 1300], [1225, 1500]])
 
@@ -299,107 +305,140 @@ def build_city(contract, highways, rails, wagons, roads, seed=19850918):
 
     # 1. Iconic Landmarks, Bases (Old West Sawmill Depot + East Fortified Market), and Tall Recon Vantages!
     landmarks = [
-        # --- US:HOME Base: Altes Sägewerk / Depot West (old brick factory & timber yard) ---
+        # --- US:HOME Base: Altes Sägewerk / Depot West ---
         {"name": "Altes_Werk_Halle_N", "category": "industrial", "type": "old_factory", "x": 125, "z": 686, "w": 68, "d": 22, "h": 12, "angle": 0.0},
         {"name": "Altes_Werk_Halle_S", "category": "industrial", "type": "old_factory", "x": 135, "z": 834, "w": 56, "d": 20, "h": 10, "angle": 0.0},
-        {"name": "Altes_Werk_Buero", "category": "industrial", "type": "office", "x": 205, "z": 706, "w": 24, "d": 14, "h": 9, "angle": 0.0},
+        {"name": "Altes_Werk_Buero", "category": "industrial", "type": "office", "x": 208, "z": 686, "w": 24, "d": 14, "h": 9, "angle": 0.0},
         {"name": "Altes_Werk_Kamin", "category": "vantage", "type": "chimney", "x": 80, "z": 698, "radius": 3.2, "h": 42, "angle": 0.0, "recon": True},
 
-        # --- VDV:HOME Base: Ostmarkt / Großmarkt (fortified eastern market square & market halls) ---
+        # --- VDV:HOME Base: Ostmarkt / Großmarkt (clock tower moved cleanly north of Ostallee!) ---
         {"name": "Markthalle_Nord", "category": "civic", "type": "market_hall", "x": 2075, "z": 684, "w": 64, "d": 22, "h": 10, "angle": 0.0},
         {"name": "Markthalle_Sued", "category": "civic", "type": "market_hall", "x": 2075, "z": 830, "w": 60, "d": 20, "h": 10, "angle": 0.0},
-        {"name": "Markt_Stand_1", "category": "workers", "type": "stall", "x": 2048, "z": 726, "w": 24, "d": 6, "h": 4, "angle": 0.0},
-        {"name": "Markt_Stand_2", "category": "workers", "type": "stall", "x": 2102, "z": 726, "w": 24, "d": 6, "h": 4, "angle": 0.0},
-        {"name": "Markt_Stand_3", "category": "workers", "type": "stall", "x": 2048, "z": 790, "w": 24, "d": 6, "h": 4, "angle": 0.0},
-        {"name": "Markt_Stand_4", "category": "workers", "type": "stall", "x": 2102, "z": 790, "w": 24, "d": 6, "h": 4, "angle": 0.0},
-        {"name": "Ostmarkt_Uhrturm", "category": "vantage", "type": "clock_tower", "x": 2138, "z": 756, "w": 11, "d": 11, "h": 34, "angle": 0.0, "recon": True},
+        {"name": "Markt_Stand_1", "category": "workers", "type": "stall", "x": 2048, "z": 730, "w": 24, "d": 6, "h": 4, "angle": 0.0},
+        {"name": "Markt_Stand_2", "category": "workers", "type": "stall", "x": 2096, "z": 730, "w": 24, "d": 6, "h": 4, "angle": 0.0},
+        {"name": "Markt_Stand_3", "category": "workers", "type": "stall", "x": 2048, "z": 786, "w": 24, "d": 6, "h": 4, "angle": 0.0},
+        {"name": "Markt_Stand_4", "category": "workers", "type": "stall", "x": 2096, "z": 786, "w": 24, "d": 6, "h": 4, "angle": 0.0},
+        {"name": "Ostmarkt_Uhrturm", "category": "vantage", "type": "clock_tower", "x": 2142, "z": 726, "w": 11, "d": 11, "h": 34, "angle": 0.0, "recon": True},
 
-        # --- Strategic Recon Vantage Towers across the whole city (unobstructed LOS for recon teams!) ---
+        # --- Strategic Recon Vantage Towers (all clear of streets!) ---
         {"name": "Alter_Wasserturm_West", "category": "vantage", "type": "water_tower", "x": 455, "z": 935, "radius": 8.5, "h": 38, "angle": 0.0, "recon": True},
-        {"name": "Hochhaus_Oststadt", "category": "vantage", "type": "highrise", "x": 1365, "z": 696, "w": 24, "d": 22, "h": 44, "angle": 0.0, "recon": True},
+        {"name": "Hochhaus_Oststadt", "category": "vantage", "type": "highrise", "x": 1365, "z": 666, "w": 24, "d": 22, "h": 44, "angle": 0.0, "recon": True},
         {"name": "Hochhaus_Nordstadt", "category": "vantage", "type": "highrise", "x": 790, "z": 455, "w": 22, "d": 20, "h": 38, "angle": 0.0, "recon": True},
         {"name": "Aussichtsturm_Stadtpark", "category": "vantage", "type": "lookout_tower", "x": 1765, "z": 330, "radius": 6.0, "h": 30, "angle": 0.0, "recon": True},
-        {"name": "Getreidesilo_Bahnhof", "category": "vantage", "type": "grain_silo", "x": 1605, "z": 1050, "w": 22, "d": 16, "h": 40, "angle": 0.0, "recon": True},
+        {"name": "Getreidesilo_Bahnhof", "category": "vantage", "type": "grain_silo", "x": 1605, "z": 1054, "w": 22, "d": 16, "h": 40, "angle": 0.0, "recon": True},
 
-        # --- Old Town civic landmarks framing Marktplatz (Church spire = central recon vantage!) ---
+        # --- Old Town civic landmarks framing Marktplatz ---
         {"name": "Pfarrkirche_St_Barbara", "category": "vantage", "type": "church", "x": 910, "z": 728, "w": 30, "d": 15, "h": 46, "angle": 0.04, "recon": True},
-        {"name": "Rathaus_Eisenbrueck", "category": "civic", "type": "townhall", "x": 988, "z": 725, "w": 26, "d": 14, "h": 18, "angle": -0.02},
+        {"name": "Rathaus_Eisenbrueck", "category": "civic", "type": "townhall", "x": 978, "z": 722, "w": 24, "d": 13, "h": 18, "angle": -0.02},
 
-        # --- Downtown Passenger Railway Station (Hauptbahnhof) ---
-        {"name": "Hauptbahnhof", "category": "rail", "type": "station", "x": 865, "z": 902, "w": 58, "d": 16, "h": 12, "angle": 0.02},
+        # --- Downtown Passenger Railway Station (Hauptbahnhof — clear of Ringstrasse & side streets) ---
+        {"name": "Hauptbahnhof", "category": "rail", "type": "station", "x": 886, "z": 889, "w": 46, "d": 13, "h": 12, "angle": 0.02},
         {"name": "Bahnsteig_1", "category": "rail", "type": "platform", "x": 865, "z": 931, "w": 145, "d": 4.5, "h": 3.5, "angle": 0.02},
         {"name": "Bahnsteig_2", "category": "rail", "type": "platform", "x": 865, "z": 946, "w": 145, "d": 4.5, "h": 3.5, "angle": 0.02},
 
-        # --- Two Schools (Gymnasium Nord & Volksschule Ost) ---
+        # --- Two Schools (Gymnasium Nord & Volksschule Ost — clear of Ostallee!) ---
         {"name": "Gymnasium_Nord", "category": "school", "type": "school", "x": 815, "z": 300, "w": 44, "d": 16, "h": 13, "angle": 0.0},
         {"name": "Gymnasium_Turnhalle", "category": "school", "type": "gym", "x": 815, "z": 324, "w": 26, "d": 16, "h": 9, "angle": 0.0},
-        {"name": "Volksschule_Ost", "category": "school", "type": "school", "x": 1470, "z": 758, "w": 46, "d": 15, "h": 12, "angle": 0.0},
+        {"name": "Volksschule_Ost", "category": "school", "type": "school", "x": 1470, "z": 768, "w": 44, "d": 14, "h": 12, "angle": 0.0},
 
-        # --- Helipad / Aeroclub Hangars + Control Tower ---
+        # --- Helipad / Aeroclub Hangars + Control Tower (served by Hangarweg) ---
         {"name": "Hangar_1", "category": "airfield", "type": "hangar", "x": 465, "z": 285, "w": 26, "d": 18, "h": 8, "angle": 0.0},
         {"name": "Hangar_2", "category": "airfield", "type": "hangar", "x": 502, "z": 285, "w": 26, "d": 18, "h": 8, "angle": 0.0},
         {"name": "Flugplatz_Turm", "category": "vantage", "type": "control_tower", "x": 430, "z": 288, "w": 12, "d": 12, "h": 24, "angle": 0.0, "recon": True},
 
-        # --- Railyard depot, signal box & freight warehouses ---
-        {"name": "Lokschuppen", "category": "rail", "type": "depot", "x": 1525, "z": 1052, "w": 72, "d": 22, "h": 11, "angle": 0.0},
-        {"name": "Gueterhalle_1", "category": "rail", "type": "warehouse", "x": 1685, "z": 1052, "w": 66, "d": 20, "h": 9, "angle": 0.0},
-        {"name": "Gueterhalle_2", "category": "rail", "type": "warehouse", "x": 1775, "z": 1052, "w": 66, "d": 20, "h": 9, "angle": 0.0},
+        # --- Railyard depot, signal box & freight warehouses (clear of Suedbrueckenstrasse!) ---
+        {"name": "Lokschuppen", "category": "rail", "type": "depot", "x": 1525, "z": 1054, "w": 72, "d": 20, "h": 11, "angle": 0.0},
+        {"name": "Gueterhalle_1", "category": "rail", "type": "warehouse", "x": 1685, "z": 1054, "w": 66, "d": 20, "h": 9, "angle": 0.0},
+        {"name": "Gueterhalle_2", "category": "rail", "type": "warehouse", "x": 1775, "z": 1054, "w": 66, "d": 20, "h": 9, "angle": 0.0},
         {"name": "Stellwerk", "category": "rail", "type": "utility", "x": 1435, "z": 1150, "w": 12, "d": 10, "h": 12, "angle": 0.0},
 
-        # --- Great Factory / Steelworks (Eisenwerk) beside the railyard ---
+        # --- Great Factory / Steelworks (Eisenwerk — served by Werksstrasse_Sued!) ---
         {"name": "Walzwerk_Halle", "category": "industrial", "type": "hall", "x": 1630, "z": 1326, "w": 130, "d": 44, "h": 20, "angle": 0.0},
         {"name": "Stahlwerk_Halle", "category": "industrial", "type": "hall", "x": 1790, "z": 1328, "w": 124, "d": 46, "h": 26, "angle": 0.0},
-        {"name": "Giesserei", "category": "industrial", "type": "hall", "x": 1645, "z": 1412, "w": 110, "d": 38, "h": 18, "angle": 0.0},
-        {"name": "Lager_Ost", "category": "industrial", "type": "warehouse", "x": 1825, "z": 1412, "w": 100, "d": 32, "h": 12, "angle": 0.0},
+        {"name": "Giesserei", "category": "industrial", "type": "hall", "x": 1645, "z": 1418, "w": 110, "d": 38, "h": 18, "angle": 0.0},
+        {"name": "Lager_Ost", "category": "industrial", "type": "warehouse", "x": 1825, "z": 1418, "w": 100, "d": 32, "h": 12, "angle": 0.0},
         {"name": "Werksverwaltung", "category": "industrial", "type": "office", "x": 1500, "z": 1272, "w": 46, "d": 16, "h": 14, "angle": 0.0},
         {"name": "Hochofen_1", "category": "industrial", "type": "furnace", "x": 1915, "z": 1330, "radius": 11, "h": 48, "angle": 0.0},
         {"name": "Hochofen_2", "category": "industrial", "type": "furnace", "x": 1950, "z": 1330, "radius": 11, "h": 48, "angle": 0.0},
-        {"name": "Gasometer", "category": "industrial", "type": "tank", "x": 1935, "z": 1405, "radius": 18, "h": 30, "angle": 0.0},
-        {"name": "Schornstein_1", "category": "vantage", "type": "chimney", "x": 1882, "z": 1365, "radius": 3.4, "h": 64, "angle": 0.0, "recon": True},
-        {"name": "Schornstein_2", "category": "vantage", "type": "chimney", "x": 1715, "z": 1372, "radius": 3.0, "h": 56, "angle": 0.0, "recon": True},
+        {"name": "Gasometer", "category": "industrial", "type": "tank", "x": 1935, "z": 1412, "radius": 18, "h": 30, "angle": 0.0},
+        {"name": "Schornstein_1", "category": "vantage", "type": "chimney", "x": 1882, "z": 1358, "radius": 3.4, "h": 64, "angle": 0.0, "recon": True},
+        {"name": "Schornstein_2", "category": "vantage", "type": "chimney", "x": 1715, "z": 1356, "radius": 3.0, "h": 56, "angle": 0.0, "recon": True},
     ]
     for lm in landmarks:
         register(lm)
 
-    # 2. Historic Old Town (Altstadt — BOTH west and east banks of the river Eisen!)
-    old_town_roads = [r for r in roads if r["name"].startswith(("Altstadt_", "Ringstrasse_", "Westallee"))]
-    for r in old_town_roads:
-        pts = np.asarray(r["points"], dtype=float)
-        seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
-        s = np.r_[0.0, np.cumsum(seg)]
-        for side in (-1, 1):
-            cur = 8.0
-            while cur < s[-1] - 8.0:
-                i = min(int(np.searchsorted(s, cur, side="right")) - 1, len(pts) - 2)
-                frac = (cur - s[i]) / max(seg[i], 1e-6)
-                pos = pts[i] + frac * (pts[i + 1] - pts[i])
-                in_west = (755 <= pos[0] <= 1125 and 552 <= pos[1] <= 908)
-                in_east = (1215 <= pos[0] <= 1395 and 575 <= pos[1] <= 905)
-                if not (in_west or in_east):
-                    cur += 14.0
-                    continue
-                t = pts[i + 1] - pts[i]
-                tl = max(float(np.linalg.norm(t)), 1e-6)
-                tx, tz = t[0] / tl, t[1] / tl
-                nx, nz = -tz * side, tx * side
-                ang = math.atan2(tz, tx)
-                w, d = float(rng.uniform(11.0, 17.0)), float(rng.uniform(9.5, 12.5))
-                off = r["widthM"] * 0.5 + 3.4 + d * 0.5
-                cx, cz = float(pos[0] + nx * off), float(pos[1] + nz * off)
-                if clear(cx, cz, w, d, ang, pad=0.4):
-                    register({
-                        "name": f"Altstadt_{len(buildings)}", "category": "old_town", "type": "townhouse",
-                        "x": round(cx, 2), "z": round(cz, 2), "w": round(w, 2), "d": round(d, 2),
-                        "h": round(float(rng.uniform(11.0, 16.5)), 2), "angle": round(ang, 4),
-                    })
-                cur += w + float(rng.uniform(0.3, 1.4))
+    def _populate_street_frontage(road_list, region_fn, category, btype, w_rng, d_rng, h_rng,
+                                  setback_rng, gap_rng, pad, outbuilding_prob=0.0):
+        """Place buildings naturally aligned to real streets with explicit street-to-door driveways
+        and optional rear garages/sheds — eliminates artificial cookie-cutter grids!"""
+        for r in road_list:
+            pts = np.asarray(r["points"], dtype=float)
+            if len(pts) < 2:
+                continue
+            seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+            s = np.r_[0.0, np.cumsum(seg)]
+            total = float(s[-1])
+            for side in (-1, 1):
+                cur = float(rng.uniform(8.0, 16.0))
+                while cur < total - 10.0:
+                    i = min(int(np.searchsorted(s, cur, side="right")) - 1, len(pts) - 2)
+                    frac = (cur - s[i]) / max(seg[i], 1e-6)
+                    pos = pts[i] + frac * (pts[i + 1] - pts[i])
+                    if not region_fn(pos[0], pos[1]):
+                        cur += 14.0
+                        continue
+                    t = pts[i + 1] - pts[i]
+                    tl = max(float(np.linalg.norm(t)), 1e-6)
+                    tx, tz = t[0] / tl, t[1] / tl
+                    nx, nz = -tz * side, tx * side
+                    ang = math.atan2(tz, tx)
+                    w = float(rng.uniform(*w_rng))
+                    d = float(rng.uniform(*d_rng))
+                    h = float(rng.uniform(*h_rng))
+                    setback = float(rng.uniform(*setback_rng))
+                    off = r["widthM"] * 0.5 + setback + d * 0.5
+                    cx, cz = float(pos[0] + nx * off), float(pos[1] + nz * off)
+                    if clear(cx, cz, w, d, ang, pad=pad):
+                        # Record exact street-to-door driveway for rendering & fence-gate clearance
+                        st_x = float(pos[0] + nx * (r["widthM"] * 0.5))
+                        st_z = float(pos[1] + nz * (r["widthM"] * 0.5))
+                        dr_x = float(pos[0] + nx * (r["widthM"] * 0.5 + setback))
+                        dr_z = float(pos[1] + nz * (r["widthM"] * 0.5 + setback))
+                        register({
+                            "name": f"{category}_{len(buildings)}", "category": category, "type": btype,
+                            "x": round(cx, 2), "z": round(cz, 2), "w": round(w, 2), "d": round(d, 2),
+                            "h": round(h, 2), "angle": round(ang, 4),
+                            "driveway": [[round(st_x, 1), round(st_z, 1)], [round(dr_x, 1), round(dr_z, 1)]],
+                        })
+                        # Optional rear garage / shed / courtyard outbuilding
+                        if rng.random() < outbuilding_prob:
+                            ow, od = float(rng.uniform(4.8, 7.2)), float(rng.uniform(3.8, 5.4))
+                            back = off + d * 0.5 + od * 0.5 + float(rng.uniform(3.5, 6.5))
+                            shift = float(rng.uniform(-w * 0.35, w * 0.35))
+                            ox = float(pos[0] + nx * back + tx * shift)
+                            oz = float(pos[1] + nz * back + tz * shift)
+                            if clear(ox, oz, ow, od, ang, pad=1.2):
+                                register({
+                                    "name": f"{category}_out_{len(buildings)}", "category": "workers", "type": "outbuilding",
+                                    "x": round(ox, 2), "z": round(oz, 2), "w": round(ow, 2), "d": round(od, 2),
+                                    "h": round(float(rng.uniform(3.4, 4.8)), 2), "angle": round(ang, 4),
+                                })
+                    cur += w + float(rng.uniform(*gap_rng))
 
-    # 3. Plattenbau / 1960s-80s Residential Blocks (seamlessly framing Old Town East & North)
+    # 2. Historic Old Town (Altstadt — BOTH west and east banks, dense perimeter frontage!)
+    _populate_street_frontage(
+        [r for r in roads if r["name"].startswith(("Altstadt_", "Ringstrasse_", "Westallee"))],
+        lambda px, pz: (755 <= px <= 1125 and 552 <= pz <= 908) or (1215 <= px <= 1395 and 575 <= pz <= 905),
+        "old_town", "townhouse", (11.0, 17.5), (9.5, 13.0), (11.0, 17.0), (3.3, 4.2), (0.3, 1.5),
+        pad=0.4, outbuilding_prob=0.14,
+    )
+
+    # 3. Plattenbau / 1960s-80s Residential Blocks (with explicit street-to-entrance footpaths)
     block_zones = [
         (680, 1035, 225, 540, 0.0),
-        (1230, 1445, 455, 575, 0.0),    # North of Altstadt Ost
-        (1405, 1945, 685, 1015, 0.02),  # East of Altstadt Ost & south of Stadtpark
-        (1230, 1405, 915, 1035, 0.0),   # South of Altstadt Ost toward south bridge
+        (1230, 1445, 455, 575, 0.0),
+        (1405, 1945, 685, 1015, 0.02),
+        (1230, 1405, 915, 1035, 0.0),
     ]
     for x0, x1, z0, z1, base_ang in block_zones:
         bx = x0 + 18.0
@@ -420,46 +459,24 @@ def build_city(contract, highways, rails, wagons, roads, seed=19850918):
                 bz += float(rng.uniform(36.0, 50.0))
             bx += float(rng.uniform(48.0, 66.0))
 
-    # 4. Workers' Settlement + transitional infill along district borders (gradual density blend!)
-    worker_zones = [
-        (735, 1090, 965, 1395),
-        (1225, 1395, 1090, 1410),
-        (1885, 2005, 680, 1010),
-        (625, 745, 420, 620),    # transition between Nordstadt blocks and West Villenviertel
-    ]
-    for x0, x1, z0, z1 in worker_zones:
-        for gx in np.arange(x0 + 14.0, x1 - 14.0, 25.0):
-            for gz in np.arange(z0 + 14.0, z1 - 14.0, 23.0):
-                # Soften outer edges probabilistically so districts fade into each other organically
-                edge_dist = min(gx - x0, x1 - gx, gz - z0, z1 - gz)
-                if edge_dist < 28.0 and rng.random() < 0.35:
-                    continue
-                cx = float(gx + rng.uniform(-3.5, 3.5))
-                cz = float(gz + rng.uniform(-3.5, 3.5))
-                w, d = float(rng.uniform(11.0, 16.0)), float(rng.uniform(8.5, 10.5))
-                ang = float(rng.choice([0.0, 0.04, -0.04]))
-                if clear(cx, cz, w, d, ang, pad=3.2):
-                    register({
-                        "name": f"Arbeiter_{len(buildings)}", "category": "workers", "type": "worker_house",
-                        "x": round(cx, 2), "z": round(cz, 2), "w": round(w, 2), "d": round(d, 2),
-                        "h": round(float(rng.uniform(8.0, 10.5)), 2), "angle": round(ang, 4),
-                    })
+    # 4. Workers' Settlement (street-aligned plots with driveways & backyard sheds — zero grid monotony!)
+    _populate_street_frontage(
+        [r for r in roads if r["name"].startswith(("Villen_EW_", "Sued_NS_", "Suedbruecken", "Arbeiter_O_", "Oststadt_", "Ostrand"))],
+        lambda px, pz: (735 <= px <= 1095 and 965 <= pz <= 1395)
+            or (1215 <= px <= 1390 and 1090 <= pz <= 1410)
+            or (1860 <= px <= 2005 and 680 <= pz <= 1010)
+            or (625 <= px <= 745 and 420 <= pz <= 620),
+        "workers", "worker_house", (11.0, 16.5), (8.5, 10.8), (7.8, 10.8), (4.5, 8.0), (5.0, 12.0),
+        pad=2.8, outbuilding_prob=0.45,
+    )
 
-    # 5. Western Villenviertel (Rich district — wide avenues, large plots, smooth fade into west hills)
-    for gx in np.arange(265.0, 745.0, 46.0):
-        for gz in np.arange(555.0, 1410.0, 44.0):
-            if rng.random() < 0.14:
-                continue
-            cx = float(gx + rng.uniform(-8.0, 8.0))
-            cz = float(gz + rng.uniform(-8.0, 8.0))
-            w, d = float(rng.uniform(13.0, 19.0)), float(rng.uniform(10.0, 14.0))
-            ang = float(rng.uniform(-0.12, 0.12))
-            if clear(cx, cz, w, d, ang, pad=8.5):
-                register({
-                    "name": f"Villa_{len(buildings)}", "category": "villas", "type": "villa",
-                    "x": round(cx, 2), "z": round(cz, 2), "w": round(w, 2), "d": round(d, 2),
-                    "h": round(float(rng.uniform(7.5, 10.5)), 2), "angle": round(ang, 4),
-                })
+    # 5. Western Villenviertel (street-aligned spacious villa plots with driveways & garages — zero grid monotony!)
+    _populate_street_frontage(
+        [r for r in roads if r["name"].startswith(("Villen_", "Westallee", "Westrand", "Nordzubringer", "Suedbruecken"))],
+        lambda px, pz: (250 <= px <= 742 and 545 <= pz <= 1410),
+        "villas", "villa", (13.0, 19.5), (10.0, 14.0), (7.5, 10.8), (7.5, 14.0), (14.0, 28.0),
+        pad=7.0, outbuilding_prob=0.55,
+    )
 
     # 6. Trees: Stadtpark groves, tree-lined boulevards, green buffer belts between districts,
     #    riverbanks, villa gardens, and wooded valley hills!

@@ -1,0 +1,659 @@
+{
+  "buildingsChecked": 633,
+  "hedgesChecked": 224,
+  "streetsChecked": 61,
+  "summary": {
+    "building_road_overlap": 9,
+    "building_no_access": 35,
+    "building_building_overlap": 0,
+    "hedge_blocks_access": 35,
+    "monotonous_grid_rows": 2
+  },
+  "totalIssues": 81,
+  "issues": {
+    "building_road_overlap": [
+      {
+        "name": "Ostmarkt_Uhrturm",
+        "at": [
+          2138,
+          756
+        ]
+      },
+      {
+        "name": "Hochhaus_Oststadt",
+        "at": [
+          1365,
+          696
+        ]
+      },
+      {
+        "name": "Getreidesilo_Bahnhof",
+        "at": [
+          1605,
+          1050
+        ]
+      },
+      {
+        "name": "Rathaus_Eisenbrueck",
+        "at": [
+          988,
+          725
+        ]
+      },
+      {
+        "name": "Hauptbahnhof",
+        "at": [
+          865,
+          902
+        ]
+      },
+      {
+        "name": "Volksschule_Ost",
+        "at": [
+          1470,
+          758
+        ]
+      },
+      {
+        "name": "Lokschuppen",
+        "at": [
+          1525,
+          1052
+        ]
+      },
+      {
+        "name": "Gueterhalle_1",
+        "at": [
+          1685,
+          1052
+        ]
+      },
+      {
+        "name": "Gueterhalle_2",
+        "at": [
+          1775,
+          1052
+        ]
+      }
+    ],
+    "building_no_access": [
+      {
+        "name": "Flugplatz_Turm",
+        "category": "vantage",
+        "at": [
+          430,
+          288
+        ],
+        "distM": 63.2
+      },
+      {
+        "name": "Giesserei",
+        "category": "industrial",
+        "at": [
+          1645,
+          1412
+        ],
+        "distM": 102.0
+      },
+      {
+        "name": "Lager_Ost",
+        "category": "industrial",
+        "at": [
+          1825,
+          1412
+        ],
+        "distM": 108.2
+      },
+      {
+        "name": "Schornstein_1",
+        "category": "vantage",
+        "at": [
+          1882,
+          1365
+        ],
+        "distM": 99.4
+      },
+      {
+        "name": "Schornstein_2",
+        "category": "vantage",
+        "at": [
+          1715,
+          1372
+        ],
+        "distM": 113.5
+      },
+      {
+        "name": "Arbeiter_422",
+        "category": "workers",
+        "at": [
+          749.47,
+          1160.85
+        ],
+        "distM": 47.0
+      },
+      {
+        "name": "Arbeiter_424",
+        "category": "workers",
+        "at": [
+          748.45,
+          1299.0
+        ],
+        "distM": 49.8
+      },
+      {
+        "name": "Arbeiter_428",
+        "category": "workers",
+        "at": [
+          777.44,
+          1051.05
+        ],
+        "distM": 41.5
+      },
+      {
+        "name": "Arbeiter_431",
+        "category": "workers",
+        "at": [
+          776.2,
+          1159.68
+        ],
+        "distM": 45.2
+      },
+      {
+        "name": "Arbeiter_432",
+        "category": "workers",
+        "at": [
+          771.13,
+          1183.05
+        ],
+        "distM": 48.9
+      },
+      {
+        "name": "Arbeiter_435",
+        "category": "workers",
+        "at": [
+          771.28,
+          1299.51
+        ],
+        "distM": 46.2
+      },
+      {
+        "name": "Arbeiter_467",
+        "category": "workers",
+        "at": [
+          875.3,
+          1048.38
+        ],
+        "distM": 39.3
+      },
+      {
+        "name": "Arbeiter_471",
+        "category": "workers",
+        "at": [
+          872.6,
+          1160.84
+        ],
+        "distM": 38.3
+      },
+      {
+        "name": "Arbeiter_472",
+        "category": "workers",
+        "at": [
+          873.55,
+          1189.22
+        ],
+        "distM": 38.1
+      },
+      {
+        "name": "Arbeiter_477",
+        "category": "workers",
+        "at": [
+          870.61,
+          1302.61
+        ],
+        "distM": 39.1
+      },
+      {
+        "name": "Arbeiter_515",
+        "category": "workers",
+        "at": [
+          971.05,
+          1139.34
+        ],
+        "distM": 39.2
+      },
+      {
+        "name": "Arbeiter_516",
+        "category": "workers",
+        "at": [
+          971.95,
+          1164.26
+        ],
+        "distM": 38.1
+      },
+      {
+        "name": "Arbeiter_517",
+        "category": "workers",
+        "at": [
+          972.9,
+          1185.86
+        ],
+        "distM": 39.3
+      },
+      {
+        "name": "Arbeiter_604",
+        "category": "workers",
+        "at": [
+          1926.84,
+          691.88
+        ],
+        "distM": 54.3
+      },
+      {
+        "name": "Arbeiter_611",
+        "category": "workers",
+        "at": [
+          1925.87,
+          900.13
+        ],
+        "distM": 39.9
+      },
+      {
+        "name": "Arbeiter_615",
+        "category": "workers",
+        "at": [
+          1949.46,
+          693.23
+        ],
+        "distM": 38.6
+      },
+      {
+        "name": "Villa_651",
+        "category": "villas",
+        "at": [
+          305.06,
+          560.75
+        ],
+        "distM": 39.5
+      },
+      {
+        "name": "Villa_652",
+        "category": "villas",
+        "at": [
+          313.98,
+          687.84
+        ],
+        "distM": 47.0
+      },
+      {
+        "name": "Villa_655",
+        "category": "villas",
+        "at": [
+          305.39,
+          819.37
+        ],
+        "distM": 42.5
+      },
+      {
+        "name": "Villa_658",
+        "category": "villas",
+        "at": [
+          309.34,
+          955.55
+        ],
+        "distM": 42.9
+      },
+      {
+        "name": "Villa_686",
+        "category": "villas",
+        "at": [
+          455.09,
+          548.82
+        ],
+        "distM": 56.2
+      },
+      {
+        "name": "Villa_688",
+        "category": "villas",
+        "at": [
+          451.36,
+          689.27
+        ],
+        "distM": 46.1
+      },
+      {
+        "name": "Villa_690",
+        "category": "villas",
+        "at": [
+          449.06,
+          824.97
+        ],
+        "distM": 49.1
+      },
+      {
+        "name": "Villa_698",
+        "category": "villas",
+        "at": [
+          491.55,
+          557.21
+        ],
+        "distM": 47.4
+      },
+      {
+        "name": "Villa_708",
+        "category": "villas",
+        "at": [
+          487.17,
+          1175.02
+        ],
+        "distM": 44.6
+      },
+      {
+        "name": "Villa_714",
+        "category": "villas",
+        "at": [
+          589.64,
+          683.73
+        ],
+        "distM": 38.5
+      },
+      {
+        "name": "Villa_716",
+        "category": "villas",
+        "at": [
+          589.8,
+          821.49
+        ],
+        "distM": 41.3
+      },
+      {
+        "name": "Villa_721",
+        "category": "villas",
+        "at": [
+          589.08,
+          1176.94
+        ],
+        "distM": 41.8
+      },
+      {
+        "name": "Villa_724",
+        "category": "villas",
+        "at": [
+          593.66,
+          1299.96
+        ],
+        "distM": 50.6
+      },
+      {
+        "name": "Villa_732",
+        "category": "villas",
+        "at": [
+          630.49,
+          1178.58
+        ],
+        "distM": 38.7
+      }
+    ],
+    "building_building_overlap": [],
+    "hedge_blocks_access": [
+      {
+        "hedgeIdx": 16,
+        "at": [
+          849.3,
+          305.4
+        ]
+      },
+      {
+        "hedgeIdx": 17,
+        "at": [
+          849.8,
+          305.8
+        ]
+      },
+      {
+        "hedgeIdx": 18,
+        "at": [
+          849.8,
+          306.1
+        ]
+      },
+      {
+        "hedgeIdx": 19,
+        "at": [
+          850.0,
+          306.5
+        ]
+      },
+      {
+        "hedgeIdx": 20,
+        "at": [
+          849.1,
+          306.2
+        ]
+      },
+      {
+        "hedgeIdx": 21,
+        "at": [
+          849.1,
+          306.2
+        ]
+      },
+      {
+        "hedgeIdx": 22,
+        "at": [
+          848.2,
+          306.0
+        ]
+      },
+      {
+        "hedgeIdx": 23,
+        "at": [
+          848.6,
+          305.7
+        ]
+      },
+      {
+        "hedgeIdx": 24,
+        "at": [
+          845.8,
+          303.6
+        ]
+      },
+      {
+        "hedgeIdx": 45,
+        "at": [
+          946.3,
+          302.8
+        ]
+      },
+      {
+        "hedgeIdx": 46,
+        "at": [
+          946.3,
+          302.8
+        ]
+      },
+      {
+        "hedgeIdx": 47,
+        "at": [
+          946.6,
+          302.8
+        ]
+      },
+      {
+        "hedgeIdx": 48,
+        "at": [
+          948.6,
+          302.6
+        ]
+      },
+      {
+        "hedgeIdx": 49,
+        "at": [
+          948.6,
+          302.5
+        ]
+      },
+      {
+        "hedgeIdx": 50,
+        "at": [
+          947.5,
+          302.3
+        ]
+      },
+      {
+        "hedgeIdx": 51,
+        "at": [
+          946.6,
+          302.3
+        ]
+      },
+      {
+        "hedgeIdx": 52,
+        "at": [
+          946.6,
+          302.3
+        ]
+      },
+      {
+        "hedgeIdx": 53,
+        "at": [
+          946.6,
+          302.4
+        ]
+      },
+      {
+        "hedgeIdx": 65,
+        "at": [
+          1051.1,
+          302.5
+        ]
+      },
+      {
+        "hedgeIdx": 66,
+        "at": [
+          1050.2,
+          302.5
+        ]
+      },
+      {
+        "hedgeIdx": 67,
+        "at": [
+          1051.7,
+          302.4
+        ]
+      },
+      {
+        "hedgeIdx": 68,
+        "at": [
+          1051.7,
+          302.4
+        ]
+      },
+      {
+        "hedgeIdx": 86,
+        "at": [
+          1910.5,
+          321.7
+        ]
+      },
+      {
+        "hedgeIdx": 87,
+        "at": [
+          1907.3,
+          320.8
+        ]
+      },
+      {
+        "hedgeIdx": 88,
+        "at": [
+          1910.2,
+          322.0
+        ]
+      },
+      {
+        "hedgeIdx": 89,
+        "at": [
+          1909.5,
+          322.2
+        ]
+      },
+      {
+        "hedgeIdx": 90,
+        "at": [
+          1906.2,
+          322.5
+        ]
+      },
+      {
+        "hedgeIdx": 91,
+        "at": [
+          1906.9,
+          322.7
+        ]
+      },
+      {
+        "hedgeIdx": 92,
+        "at": [
+          1905.3,
+          322.5
+        ]
+      },
+      {
+        "hedgeIdx": 94,
+        "at": [
+          1913.1,
+          323.9
+        ]
+      },
+      {
+        "hedgeIdx": 95,
+        "at": [
+          1914.6,
+          324.2
+        ]
+      },
+      {
+        "hedgeIdx": 96,
+        "at": [
+          1915.3,
+          324.9
+        ]
+      },
+      {
+        "hedgeIdx": 97,
+        "at": [
+          1916.4,
+          324.1
+        ]
+      },
+      {
+        "hedgeIdx": 222,
+        "at": [
+          108.0,
+          354.0
+        ]
+      },
+      {
+        "hedgeIdx": 223,
+        "at": [
+          252.0,
+          359.1
+        ]
+      }
+    ],
+    "monotonous_grid_rows": [
+      {
+        "category": "villas",
+        "count": 97,
+        "alignedZeroFraction": 0.37,
+        "withoutDrivewayFraction": 1.0
+      },
+      {
+        "category": "workers",
+        "count": 236,
+        "alignedZeroFraction": 1.0,
+        "withoutDrivewayFraction": 1.0
+      }
+    ]
+  }
+}
