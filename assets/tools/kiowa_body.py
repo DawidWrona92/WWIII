@@ -4,6 +4,7 @@ from math import cos, dist, pi, radians, sin
 
 SKIN = "alpen_kiowa_olive"
 GLASS = "alpen_kiowa_glass"
+CHIN_GLASS = "alpen_kiowa_chin_glass"
 STEEL = "alpen_kiowa_steel"
 EXHAUST = "alpen_kiowa_exhaust"
 RUNNER = "alpen_kiowa_skid"
@@ -19,10 +20,14 @@ CABIN = [
     (.672,2.184), (.553,2.291), (.371,2.328), (0,2.344),
 ]
 NOSE_ROOT = 2.64
-NOSE_DEPTH = [.27,.38,.66,.97,1.265,1.474,1.539,1.439,
-              1.237,.963,.718,.497,.292,.217]
-NOSE_CAMBER = [0,0,0,0,-.018,-.033,-.036,-.018,.012,.046,.069,.056,.031,0]
-NOSE_ANGLES = [0, 1.25, 13, 23, 36, 51, 63, 74, 81.5, 83.1, 90]
+MAIN_ROTOR_Z = 1.10
+# TM 55-1520-228-10, figure 2-5 item 16: 8 ft 10.1 in. from nose to mast.
+NOSE_TIP_Z = MAIN_ROTOR_Z + 8*.3048 + 10.1*.0254
+NOSE_DEPTH = [.27,.43,.65,.922,1.096,NOSE_TIP_Z-NOSE_ROOT,1.085,.697,
+              .501,.304,.200,.091,.068,.053]
+NOSE_RAKE = [0,0,.019,.027,.039,0,.024,.009,-.038,-.064,-.092,-.088,-.076,-.073]
+NOSE_CAMBER = [0,0,.008,.015,.013,-.012,-.027,-.035,.010,.038,.057,.048,.029,0]
+NOSE_ANGLES = [0, 1.20, 15, 24, 35, 46, 57, 68, 77, 80.4, 83, 90]
 
 
 def shape_kiowa(spec):
@@ -32,6 +37,7 @@ def shape_kiowa(spec):
     for name, base, rgb, rough, metallic, alpha in (
         (SKIN, "alpen_heli_skin_us", (105, 107, 86), .80, .075, 1.0),
         (GLASS, "glass", (129, 152, 163), .15, .02, .44),
+        (CHIN_GLASS, "glass", (93, 112, 121), .22, .02, .59),
         (STEEL, "alpen_gunmetal_worn", (134, 133, 119), .52, .55, 1.0),
         (EXHAUST, "alpen_gunmetal_worn", (125, 102, 79), .57, .60, 1.0),
         (RUNNER, "alpen_gunmetal_worn", (74, 77, 65), .67, .30, 1.0),
@@ -133,7 +139,7 @@ def shape_kiowa(spec):
     nodes["rotor_tail"]["pos"] = list(TAIL_PIVOT)
     nodes["rotor_tail"]["parts"].append(dict(part="hub_cap", axis="x", seg=12, mat=STEEL,
         lathe=[(0,-.16),(.034,-.159),(.061,-.136),(.063,-.112)]))
-    nodes["rotor_main"]["pos"] = [0,2.758,1.10]
+    nodes["rotor_main"]["pos"] = [0,2.758,MAIN_ROTOR_Z]
     lathe("mast_sleeve", [(.143,0),(.139,.061),(.085,.069),(.067,.135),(.057,.215)],
           [0,2.56,1.10], "y", STEEL)
     bar("main_hub_link", [.112,2.624,1.18], [.178,2.806,1.18], .015, STEEL, True)
@@ -150,7 +156,10 @@ def shape_kiowa(spec):
     box("cabin_floor", [1.124,.079,2.74], [0,1.042,1.64], ROOF)
     box("rear_bench_pad", [1.174,.158,.509], [0,1.203,1.10], [89,90,68])
     box("rear_bench_back", [1.165,.418,.113], [0,1.419,.866], [84,83,65])
-    box("instrument_shroud", [1.03,.185,.438], [0,1.439,2.944], ROOF)
+    loft("instrument_shroud", [
+        (2.68,.481,1.288,1.469), (2.83,.507,1.258,1.474),
+        (3.018,.474,1.237,1.441), (3.106,.330,1.237,1.376),
+    ], n=16, power=4.0, material=ROOF, smooth=0)
     box("pilot_seat_pad", [.421,.139,.427], [.360,1.272,2.154], [83,84,66], True)
     box("pilot_seat_back", [.440,.461,.117], [.360,1.466,1.970], [80,81,62], True)
     box("crew_suit", [.362,.350,.239], [.360,1.474,2.146], [93,91,67], True)
@@ -165,7 +174,7 @@ def shape_kiowa(spec):
 
 class PanelMesh:
     """Indexed panels share normals along the curved outer skin."""
-    palette = [SKIN, GLASS, SEAL, ROOF]
+    palette = [SKIN, GLASS, SEAL, ROOF, CHIN_GLASS]
 
     def __init__(self):
         self.vertices = []
@@ -185,6 +194,19 @@ class PanelMesh:
         for i in range(1,len(indices)-1):
             self.triangles.append((indices[0],indices[i],indices[i+1]))
             self.materials.append(material)
+
+    def glazed_corner(self, corners, corner, material, flip):
+        # Split the outer corner off the pane, keeping its edge on the shell.
+        pivot = corners[corner]
+        previous = corners[corner-1]
+        following = corners[(corner+1)%4]
+        cut_a = tuple(a+(b-a)*.64 for a,b in zip(pivot,previous))
+        cut_b = tuple(a+(b-a)*.64 for a,b in zip(pivot,following))
+        self.face((cut_a,pivot,cut_b),flip=flip)
+        pane = [cut_b]
+        pane.extend(corners[(corner+i)%4] for i in range(1,4))
+        pane.append(cut_a)
+        self.face(pane,material,flip)
 
     def mesh(self, name):
         from mpx.mesh import Mesh
@@ -210,15 +232,25 @@ def _cabin_shell():
     for side in (-1,1):
         def wall(i, z):
             x,y = CABIN[i]
+            if z == NOSE_ROOT:
+                z += NOSE_RAKE[i]
             return (side*x,y,z)
 
         def nose(i, j):
             x,y = CABIN[i]
             if i == 0:
                 x = .259
-            a = radians(NOSE_ANGLES[j])
+            if j == len(NOSE_ANGLES)-1:
+                return (side*x,y,NOSE_ROOT+NOSE_RAKE[i])
+            angle = NOSE_ANGLES[j]
+            if j in (8,9,10) and i >= 10:
+                angle -= {8: 3.8, 9: 2.4, 10: 1.1}[j] * (1.45 if i == 11 else 1.0)
+            a = radians(angle)
             c = cos(a)
-            return (side*x*sin(a),y+NOSE_CAMBER[i]*c,NOSE_ROOT+NOSE_DEPTH[i]*c)
+            # A broad, crowned nose below a steeper and narrower windscreen.
+            projection = c**(.78 if i <= 6 else .98)
+            return (side*x*sin(a),y+NOSE_CAMBER[i]*c,
+                    NOSE_ROOT+NOSE_RAKE[i]+NOSE_DEPTH[i]*projection)
 
         def aft(i, station):
             z,width,low,high = station
@@ -227,13 +259,18 @@ def _cabin_shell():
 
         for i in range(len(CABIN)-1):
             for j in range(len(NOSE_ANGLES)-1):
-                windshield = 6 <= i <= 9
-                glass = (windshield and 1 <= j <= 7) or (2 <= i <= 3 and 2 <= j <= 6)
-                antiglare = i in (4,5) and j <= 6
-                outer_seal = windshield and j in (0,8)
-                material = 1 if glass else 2 if outer_seal else 3 if antiglare else 0
-                body.face((nose(i,j+1),nose(i,j),nose(i+1,j),nose(i+1,j+1)),
-                          material, flip=side > 0)
+                windshield = 7 <= i <= 10
+                chin = 3 <= i <= 4 and 3 <= j <= 7
+                outer_seal = windshield and j in (0,9)
+                material = 4 if chin else 1 if windshield and 1 <= j <= 8 else 2 if outer_seal else 0
+                corners = (nose(i,j+1),nose(i,j),nose(i+1,j),nose(i+1,j+1))
+                if chin and j in (3,7):
+                    corner = (1 if j == 3 else 0) if i == 3 else (2 if j == 3 else 3)
+                    body.glazed_corner(corners,corner,material,flip=side > 0)
+                elif windshield and i == 10 and j == 8:
+                    body.glazed_corner(corners,3,material,flip=side > 0)
+                else:
+                    body.face(corners,material,flip=side > 0)
 
             if i in (7,8,9):
                 # The windows replace the whole band across each door. Splitting

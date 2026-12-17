@@ -40,6 +40,9 @@ void fragment() {
 		float seam = 1.0-smoothstep(.009,.021,door);
 		float door_surface = smoothstep(.53,.71,abs(rest_pos.x))*side;
 		paint *= 1.0-.51*seam*door_surface;
+		float bonnet = smoothstep(3.43,3.69,rest_pos.z)*smoothstep(1.02,1.22,rest_pos.y);
+		bonnet *= smoothstep(.08,.51,rest_normal.y);
+		paint *= 1.0-.41*bonnet;
 
 		bool tail = rest_pos.z < -1.54;
 		bool serial = rest_pos.y > 2.23 && rest_pos.z > 1.61;

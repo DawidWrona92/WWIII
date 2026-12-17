@@ -423,3 +423,15 @@ Pełny GLB ma 8074 trójkąty i 21 powierzchni. LOD1 i LOD2 mają odpowiednio 65
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa
 ```
+
+### Korekta dziobu OH-58A
+
+Instrukcja US Army TM 55-1520-228-10, rys. 2-5, poz. 16, podaje 8 stóp i 10,1 cala od czubka nosa do osi wirnika głównego, czyli 2,695 m. W poprzednim modelu było to 3,079 m. Instrukcja mierzy też 9,804 m od nosa do końca płozy ogonowej. Pima Air & Space Museum podaje 9,500 m jako długość kadłuba. Do ustawienia czubka w modelu wykorzystano odległość od osi wirnika. [Instrukcja US Army, strony 2-11–2-12](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Dane Pima Air & Space Museum](https://pimaair.org/museum-aircraft/bell-oh-58a/).
+
+Zdjęcia 69-16168 i 68-16687 pokazują wypukły dziób wysunięty przed panoramiczną szybę oraz wąskie, ciemniejsze dolne szyby po bokach. Obniżono i cofnięto czubek, odtworzono pas poszycia przed dolną krawędzią szyby czołowej i zaokrąglono dolne szyby. Osłona tablicy przyrządów jest niższa i dopasowana do łuku szyby. [Ujęcie 69-16168](https://commons.wikimedia.org/wiki/File:69-16168_Bell_Kiowa_OH-58A.jpg) · [Ujęcie 68-16687](https://commons.wikimedia.org/wiki/File:Bell_OH-58A-BF_(c-n_40001,_s-n_68-16687)_1995-01-02_Andre_Gerwing_Collection_ID_032167.jpg) · [Profil i dwa ujęcia przed zmianą i po niej](baselines/graphics/oh58a-24-dziob.webp).
+
+Pełny GLB ma 8264 trójkąty i 22 powierzchnie. LOD1 i LOD2 mają odpowiednio 6734 i 4280 trójkątów. W Godocie potwierdzono odległość 2,695 m i widoczność obu połówek szyby czołowej na wszystkich trzech poziomach szczegółowości.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-nose --nose
+```
