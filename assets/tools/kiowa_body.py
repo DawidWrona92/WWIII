@@ -12,6 +12,8 @@ BLADE = "alpen_kiowa_rotor"
 SEAL = "tyre"
 ROOF = "alpen_kiowa_antiglare"
 TAIL_PIVOT = (-.168, 1.878, -5.43)
+STABILIZER_HALF_SPAN = (6*.3048 + 5.2*.0254)/2
+FIN_TIP_HEIGHT = 8*.3048 + 1.5*.0254
 
 # Half-section of the cabin, from the floor centerline to the roof crown.
 CABIN = [
@@ -61,8 +63,8 @@ def shape_kiowa(spec):
     nodes = {node["name"]: node for node in spec["nodes"]}
     parts = nodes["hull"]["parts"]
     stabilizer = next(part for part in parts if part["part"] == "stabilizer")
-    stabilizer["at"] = [0,1.855,-3.50]
-    stabilizer["wing"].update(span=.65, chord=.52, taper=.66, sweep_deg=8)
+    stabilizer["at"] = [0,1.865,-3.50]
+    stabilizer["wing"].update(span=STABILIZER_HALF_SPAN, chord=.58, taper=.72, sweep_deg=5)
     parts[:] = [stabilizer]
     stabilizer["mat"] = SKIN
 
@@ -90,23 +92,42 @@ def shape_kiowa(spec):
     def box(name, size, pos, material, pair=False):
         parts.append(dict(part=name, box=size, at=pos, mat=material, mirror=pair))
 
-    # Cowling tapers into the root of the boom and overhangs the upper frame.
+    # The gearbox fairing ahead of the mast has its own shoulder. The
+    # aft cowling holds a flatter crown before tapering into the boom.
+    loft("transmission_fairing", [
+        (.89,.367,2.204,2.486), (1.14,.466,2.196,2.517), (1.63,.515,2.201,2.529),
+        (2.03,.453,2.209,2.513), (2.31,.351,2.215,2.472),
+        (2.455,.250,2.229,2.419), (2.560,.106,2.253,2.363),
+    ], n=18, power=3.12)
     loft("powerplant_cowling", [
-        (-1.35,.17,2.007,2.208), (-1.09,.301,2.082,2.359), (-.68,.388,2.163,2.583),
-        (-.31,.424,2.193,2.677), (.14,.438,2.234,2.715), (.61,.468,2.238,2.693),
-        (1.20,.504,2.217,2.625), (1.79,.477,2.216,2.563), (2.226,.387,2.222,2.523),
-        (2.457,.256,2.236,2.461), (2.569,.108,2.252,2.367),
-    ], n=20, power=2.84)
+        (-1.651,.132,1.986,2.084), (-1.38,.257,2.014,2.226),
+        (-1.09,.341,2.077,2.434), (-.834,.391,2.134,2.645),
+        (-.631,.429,2.187,2.714), (-.286,.453,2.200,2.733),
+        (.28,.460,2.215,2.738), (.694,.450,2.215,2.719),
+        (.962,.423,2.219,2.688), (1.151,.366,2.243,2.583),
+        (1.289,.260,2.279,2.513),
+    ], n=22, power=3.47)
     loft("intake_shrouds", [
-        (-.12,.069,2.397,2.567), (.12,.136,2.407,2.628), (.61,.143,2.396,2.639),
-        (.954,.134,2.398,2.613), (1.121,.109,2.422,2.570),
-    ], x=.342, n=14, power=3.36)
-    for z in (.17,.318,.466,.614,.762,.91):
-        box("cowl_louvres", [.021,.096,.073], [.475,2.51,z], ROOF, True)
-    lathe("exhaust_mount", [(.10,-.072),(.122,-.031),(.119,.017),(.105,.058),(.087,.062)],
-          [.248,2.612,-.490], "y", STEEL, True, 14, [-33,0,0])
-    lathe("exhaust_lip", [(.094,0),(.097,.107),(.095,.145),(.073,.145),(.068,.102),(0,.075)],
-          [.248,2.612,-.501], "y", EXHAUST, True, 14, [-33,0,0])
+        (-.252,.068,2.386,2.572), (-.137,.128,2.382,2.615),
+        (.129,.143,2.378,2.619), (.430,.140,2.379,2.611),
+        (.594,.105,2.398,2.582), (.684,.068,2.410,2.557),
+    ], x=.344, n=14, power=3.30)
+    for z in (-.078,.139,.357):
+        box("cowl_vent_rim", [.030,.155,.166], [.479,2.497,z], SKIN, True)
+        box("cowl_vent_recess", [.027,.117,.127], [.493,2.497,z], SEAL, True)
+        box("cowl_vent_vane", [.016,.101,.017], [.510,2.497,z], ROOF, True)
+    for z,x in ((-1.012,.320),(-.923,.346),(-.834,.368)):
+        box("aft_cowl_slots", [.020,.084,.024], [x,2.404,z], SEAL, True)
+
+    # Exterior stacks have steel seats, heat-tinted rims and dark interiors.
+    exhaust_at = [.262,2.649,-.533]
+    exhaust_tilt = [-29,0,0]
+    lathe("exhaust_mount", [(.085,-.073),(.126,-.035),(.127,.002),(.118,.031),(.096,.042)],
+          exhaust_at, "y", STEEL, True, 18, exhaust_tilt)
+    lathe("exhaust_stack", [(.094,.012),(.100,.042),(.103,.078),(.104,.108),(.097,.116),(.087,.116)],
+          exhaust_at, "y", EXHAUST, True, 18, exhaust_tilt)
+    lathe("exhaust_interior", [(.087,.116),(.079,.084),(.061,.041),(0,.024)],
+          exhaust_at, "y", SEAL, True, 18, exhaust_tilt)
 
     # The curved two-tube undercarriage follows the height of the actual belly.
     loft("skid_runners", [
@@ -122,23 +143,35 @@ def shape_kiowa(spec):
     for z in (.24,2.22):
         box("skid_shoe", [.102,.030,.37], [.900,.026,z], STEEL, True)
 
-    # External fittings visible against the otherwise clean reconnaissance airframe.
-    bar("boom_bumper", [0,1.777,-5.17], [0,1.595,-5.53], .018, RUNNER)
-    bar("boom_bumper_tip", [0,1.595,-5.53], [0,1.624,-5.80], .018, RUNNER)
+    # A thin upper cover follows the boom without interrupting its taper.
+    loft("boom_cover", [
+        (-5.355,.024,1.924,1.959), (-5.205,.045,1.925,1.978), (-4.25,.057,1.938,1.997),
+        (-3.267,.067,1.952,2.017), (-2.370,.081,1.963,2.041),
+        (-1.891,.093,1.995,2.059), (-1.640,.091,2.019,2.071),
+        (-1.416,.056,2.028,2.065),
+    ], n=12, power=3.35)
+    bar("boom_bumper", [0,1.701,-5.43], [0,1.384,-5.648], .018, RUNNER)
+    bar("boom_bumper_tip", [0,1.384,-5.648], [0,1.354,-5.860], .018, RUNNER)
     loft("tail_gearbox_shoulder", [
-        (-5.703,.025,1.830,1.907),(-5.583,.10,1.762,1.988),
-        (-5.344,.128,1.754,2.018),(-5.176,.068,1.806,1.966),
-    ], n=14, power=2.7)
-    lathe("tail_gearbox_cover", [(0,-.183),(.087,-.173),(.103,-.129),(.081,-.057),(0,-.053)],
-          [0,TAIL_PIVOT[1],TAIL_PIVOT[2]], "x", STEEL, seg=14)
-    lathe("fin_navigation_lamp", [(0,-.022),(.041,-.020),(.045,.002),(.030,.029),(0,.034)],
-          [0,2.598,-5.68], "y", [128,42,36], seg=12)
+        (-5.751,.029,1.819,1.903),(-5.641,.078,1.774,1.961),
+        (-5.457,.114,1.741,2.002),(-5.273,.106,1.767,1.998),(-5.105,.075,1.812,1.965),
+    ], n=16, power=2.86)
+    lathe("tail_gearbox_skin", [(0,-.153),(.073,-.147),(.109,-.106),(.112,-.047),
+                               (.083,.004),(0,.026)],
+          [0,TAIL_PIVOT[1],TAIL_PIVOT[2]], "x", SKIN, seg=16)
+    lathe("tail_gearbox_rim", [(0,-.179),(.065,-.178),(.073,-.159),(.080,-.122)],
+          [0,TAIL_PIVOT[1],TAIL_PIVOT[2]], "x", STEEL, seg=16)
+    lathe("rear_position_light", [(0,-.036),(.026,-.036),(.033,-.027),(.032,.009),(0,.021)],
+          [0,1.864,-5.751], "z", "lamp_glass", seg=12)
+    for side,color in ((-1,[147,48,38]),(1,[57,119,72])):
+        lathe("stabilizer_position_light", [(0,-.017),(.023,-.010),(.023,.007),(0,.017)],
+              [side*(STABILIZER_HALF_SPAN-.015),1.868,-3.656], "x", color, seg=10)
     bar("roof_aerial", [0,2.402,2.511], [0,2.658,2.67], .018, RUNNER)
     bar("tail_aerial", [0,1.945,-3.90], [0,2.026,-4.29], .010, RUNNER)
 
     nodes["rotor_tail"]["pos"] = list(TAIL_PIVOT)
     nodes["rotor_tail"]["parts"].append(dict(part="hub_cap", axis="x", seg=12, mat=STEEL,
-        lathe=[(0,-.16),(.034,-.159),(.061,-.136),(.063,-.112)]))
+        lathe=[(0,-.16),(.034,-.159),(.065,-.135),(.067,-.109)]))
     nodes["rotor_main"]["pos"] = [0,2.758,MAIN_ROTOR_Z]
     lathe("mast_sleeve", [(.143,0),(.139,.061),(.085,.069),(.067,.135),(.057,.215)],
           [0,2.56,1.10], "y", STEEL)
@@ -223,11 +256,11 @@ def _cabin_shell():
     # The aft cabin shoulder rises into the almost horizontal taper of the boom.
     aft_stations = [(root,.781,.674,2.344),(.30,.774,.682,2.349),
         (-.11,.718,.753,2.349),(-.49,.632,.894,2.323),
-        (-.87,.506,1.099,2.258),(-1.22,.366,1.370,2.148),
-        (-1.58,.266,1.594,2.051),(-1.94,.229,1.666,2.017),
-        (-2.46,.200,1.714,1.990),(-3.29,.170,1.750,1.971),
-        (-4.17,.142,1.774,1.953),(-5.02,.113,1.776,1.931),
-        (-5.46,.102,1.794,1.937),(-5.63,.080,1.829,1.918)]
+        (-.87,.516,1.089,2.264),(-1.19,.409,1.309,2.169),
+        (-1.43,.317,1.485,2.072),(-1.68,.272,1.627,2.044),(-1.98,.239,1.676,2.022),
+        (-2.46,.211,1.713,2.004),(-3.29,.174,1.752,1.987),
+        (-4.17,.141,1.780,1.968),(-5.02,.111,1.787,1.947),
+        (-5.46,.098,1.806,1.934),(-5.64,.077,1.824,1.917)]
 
     for side in (-1,1):
         def wall(i, z):
@@ -339,11 +372,11 @@ def _tail_fin():
 
     # The A model uses both a swept upper fin and a ventral fin below the hub.
     stations = [
-        (1.179,-5.527,-5.741,.024),(1.241,-5.482,-5.772,.043),
-        (1.475,-5.362,-5.702,.064),(1.678,-5.270,-5.641,.078),
-        (1.862,-5.266,-5.611,.090),(2.035,-5.306,-5.646,.072),
-        (2.239,-5.392,-5.704,.061),(2.447,-5.479,-5.766,.052),
-        (2.579,-5.520,-5.790,.045),(2.615,-5.572,-5.780,.025),
+        (1.249,-5.554,-5.749,.022),(1.296,-5.509,-5.788,.040),
+        (1.463,-5.391,-5.729,.052),(1.677,-5.275,-5.641,.073),
+        (1.847,-5.228,-5.615,.091),(1.948,-5.255,-5.637,.083),
+        (2.074,-5.315,-5.665,.068),(2.259,-5.414,-5.724,.061),
+        (2.425,-5.509,-5.772,.050),(FIN_TIP_HEIGHT,-5.548,-5.763,.040),
     ]
     n = 14
     vertices, faces = [], []

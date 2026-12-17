@@ -435,3 +435,15 @@ Pełny GLB ma 8264 trójkąty i 22 powierzchnie. LOD1 i LOD2 mają odpowiednio 6
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-nose --nose
 ```
+
+### Osłona silnika i ogon OH-58A
+
+Sylwetkę sprawdzono na rys. 2-1 instrukcji US Army TM 55-1520-228-10 i zdjęciach egzemplarzy 68-16687 oraz 69-16112. Rozdzielono osłonę przekładni od tylnej osłony silnika, odtworzono grupę żaluzji i dwa wyloty z metalowymi kołnierzami. Dodano ciemne wnętrza wylotów, ślady osmalenia i podziały paneli. [Instrukcja, rys. 2-1 i 2-5](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Zdjęcie boczne w locie](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Zdjęcie osłony z bliska](https://commons.wikimedia.org/wiki/File:69-16112_Bell_OH-58A_Kiowa_United_States_Army_(8747617284).jpg).
+
+Dopasowano przejście tylnej osłony do belki, pokrywę na jej grzbiecie, dwuczęściowy statecznik pionowy, piastę, podporę ogonową i światła pozycyjne. Według rys. 2-5 statecznik poziomy ma 6 stóp i 5,2 cala rozpiętości, a szczyt statecznika pionowego jest 8 stóp i 1,5 cala nad podłożem przy standardowych płozach. W siatce zmierzono odpowiednio 1,961 i 2,477 m. [Te same kadry przed zmianą i po niej](baselines/graphics/oh58a-24-silnik-ogon.webp).
+
+Pełny GLB ma 10 244 trójkąty i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8238 i 5134 trójkąty. Sprawdzono w siatce prześwit łopat nad wydechami i przy ogonie. Import modeli na wszystkich poziomach szczegółowości, audyt Kuźni 50/50 i Poligon przeszły.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-aft --aft
+```

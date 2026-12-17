@@ -44,13 +44,14 @@ void fragment() {
 		bonnet *= smoothstep(.08,.51,rest_normal.y);
 		paint *= 1.0-.41*bonnet;
 
-		bool tail = rest_pos.z < -1.54;
+		bool tail = rest_pos.z < -1.18;
 		bool serial = rest_pos.y > 2.23 && rest_pos.z > 1.61;
-		float anchor = tail ? -2.84 : 1.886;
+		float anchor = tail ? -2.28 : 1.886;
 		float stencil_z = rest_pos.x < 0.0 && (tail || serial) ? 2.0*anchor-rest_pos.z : rest_pos.z;
 		float ink = texture(wear,atlas(stencil_z,rest_pos.y)).b;
 		if (tail) {
-			float width = .183+max(0.0,rest_pos.z+2.6)*.035;
+			float width = .188+max(0.0,rest_pos.z+2.75)*.077;
+			width += .11*smoothstep(-1.85,-1.19,rest_pos.z);
 			ink *= 1.0-smoothstep(width,width+.035,abs(rest_pos.x));
 		}
 		vec3 stencil = tail ? vec3(.026,.026,.021) : vec3(.045,.044,.035);

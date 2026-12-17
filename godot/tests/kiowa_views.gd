@@ -15,6 +15,12 @@ const NOSE_SHOTS := {
 	"profile": [Vector3(0, 1.50, 2.69), Vector3(1, .015, 0), 3.45],
 	"head": [Vector3(0, 1.47, 2.71), Vector3(0, .055, 1), 3.14],
 }
+const AFT_SHOTS := {
+	"boom": [Vector3(0, 1.94, -3.27), Vector3(1, .075, -.12), 4.65],
+	"fin": [Vector3(0, 1.94, -5.05), Vector3(-1, .14, -.39), 2.92],
+	"cowling": [Vector3(0, 2.29, .47), Vector3(.82, .40, -.51), 3.46],
+	"exhaust": [Vector3(0, 2.33, -.03), Vector3(-.69, .39, -.78), 3.19],
+}
 
 
 func _initialize() -> void:
@@ -29,10 +35,15 @@ func run() -> void:
 	setup_studio()
 	cam.environment.ambient_light_energy = .66
 	var model: Node3D
-	var nose_review := args.has("--nose")
-	var baseline := args[2] if args.size() > 2 and nose_review else ""
-	if args.size() > 1 and not nose_review:
-		baseline = args[1]
+	var shots := SHOTS
+	var index := 1
+	if args.has("--nose"):
+		shots = NOSE_SHOTS
+		index = 2
+	elif args.has("--aft"):
+		shots = AFT_SHOTS
+		index = 2
+	var baseline := args[index] if args.size() > index else ""
 	if not baseline.is_empty():
 		var document := GLTFDocument.new()
 		var state := GLTFState.new()
@@ -48,7 +59,6 @@ func run() -> void:
 		player.stop()
 	(model.find_child("rotor_main", true, false) as Node3D).rotation_degrees.y = 25.0
 	(model.find_child("rotor_tail", true, false) as Node3D).rotation_degrees.x = 34.0
-	var shots := NOSE_SHOTS if nose_review else SHOTS
 	for key in shots:
 		var shot: Array = shots[key]
 		cam.position = shot[0] + shot[1].normalized() * 40
