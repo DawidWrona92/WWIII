@@ -2,7 +2,7 @@
 trees and cover. The scene script, shaders and model kits are those of ../waldpass; only the data are its own.
 
     python bake.py --skills ../../../../Skills            # everything
-    python bake.py --data-only                            # terrain, contract and placements, models as they are
+    python bake.py --data-only --write                    # terrain, contract and placements, models as they are
 """
 import argparse
 import hashlib
@@ -72,14 +72,10 @@ def contract_points(L, spec):
     """Where each site of the contract stands: on the road that serves its place."""
     from forge.gen.terrain_roads import nearest_on_road, road_path
     places, at = {s.id: s for s in L.sites}, {}
-    on = lambda r, s: [float(np.interp(s, r.s, r.points[:, i])) for i in (0, 1)]
+    on = lambda r, s: [round(float(np.interp(s, r.s, r.points[:, i]))) for i in (0, 1)]      # the contract counts whole metres
     homes = [s for s in spec["sites"] if s["role"] == "home"]
-    for s in sorted(spec["sites"], key=lambda s: (not (s["role"] == "home"), bool(s.get("between")), "route" in s)):
-        if "route" in s:
-            path = road_path(L.roads, *(at[i] for i in s["route"]))["points"]
-            run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
-            at[s["id"]] = [float(np.interp(s["share"] * run[-1], run, path[:, i])) for i in (0, 2)]
-        elif "road" in s:
+    for s in sorted(spec["sites"], key=lambda s: (s["role"] != "home", bool(s.get("between")))):
+        if "road" in s:
             r = next(r for r in L.roads.roads if r.id == s["road"])
             at[s["id"]] = on(r, s["share"] * r.length)
         else:
@@ -118,7 +114,7 @@ def contract(L, spec, at, levels, ground, decks):
     sites, vehicle = [], {}
     for s in spec["sites"]:
         vehicle[s["id"]] = s.get("vehicle", True)
-        row = {"id": s["id"], "x": round(at[s["id"]][0], 1), "y": round(at[s["id"]][1], 1), "elevationM": levels[s["id"]],
+        row = {"id": s["id"], "x": at[s["id"]][0], "y": at[s["id"]][1], "elevationM": levels[s["id"]],
                "radiusM": s["radiusM"], "terrain": s["terrain"], "cover": 0, "concealment": 0, "vehiclePassable": vehicle[s["id"]],
                "landingEligible": s.get("landingEligible", False), "fobEligible": s.get("fobEligible", False),
                "blocksLos": s.get("blocksLos", False), "role": s["role"]}
@@ -142,7 +138,7 @@ def contract(L, spec, at, levels, ground, decks):
                "vehiclePassable": wheels and vehicle[r["from"]] and vehicle[r["to"]], "infantryPassable": True}
         if {r["from"], r["to"]} & local:
             q = P[8:-8:10] if len(P) > 30 else P[len(P) // 2:len(P) // 2 + 1]
-            row["via"] = [[round(float(a), 1), round(float(c), 1), round(float(b), 1)] for a, b, c in q]
+            row["via"] = [[round(float(v)) for v in (a, c, b)] for a, b, c in q]
         routes.append(row)
         drawn.append({**{k: v for k, v in row.items() if k != "via"}, **spec["surfaces"][r["surface"]], "roads": found["roads"],
                       "points": P.round(3).tolist()})
@@ -449,6 +445,7 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "baked")
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--data-only", action="store_true", help="Terrain, contract and placements; keep the models of the last bake")
+    parser.add_argument("--write", action="store_true", help="Write the simulation's contract and visibility grid of this map")
     args = parser.parse_args()
     SKILLS = args.skills.resolve()
     sys.path.insert(0, str(SKILLS / "asset-forge"))
@@ -523,15 +520,19 @@ def main():
     if bad:
         raise SystemExit("Terrain does not match contract elevations: " + ", ".join(bad))
     target = MAPS / f"{spec['id']}.json"
-    write_json(target, world["map"], indent=2)
-    world["contractSha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+    if args.write:
+        write_json(target, world["map"], indent=2)
+    elif not target.exists() or json.loads(target.read_text(encoding="utf-8")) != world["map"]:
+        raise SystemExit(f"{target.name} differs from the bake; run bake.py --write and commit it if the map was changed on purpose")
+    world["contractSha256"] = hashlib.sha256(target.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     if args.data_only:
         old = out / "world.json"
         world["assets"] = json.loads(old.read_text(encoding="utf-8"))["assets"] if old.exists() else {}
     else:
         export_assets(out / "models", world, args.jobs, bridge_models, kits)
     write_json(out / "world.json", world, separators=(",", ":"))
-    (MAPS / f"{spec['id']}.visibility.json").write_text(json.dumps(visibility.bake(world, grid), indent=1) + "\n", encoding="utf-8")
+    if args.write:
+        (MAPS / f"{spec['id']}.visibility.json").write_text(json.dumps(visibility.bake(world, grid), indent=1) + "\n", encoding="utf-8")
     from collections import Counter
     print(f"{spec['name']}: {len(placed)} buildings, {len(stand)} trees, {len(G.rows)} plants and stones, {len(built)} pieces of cover, "
           f"{len(decks)} bridges, {len(world['assets'])} assets. Bake: {time.monotonic() - start:.0f} s")

@@ -4,7 +4,6 @@ extends Control
 
 const SCENES := {
 	"poligon": "res://godot/scenes/Poligon.tscn",
-	"waldpass": "res://godot/waldpass/waldpass.tscn",
 	"armory": "res://godot/scenes/SquadArmoryViewer.tscn",
 }
 const MATCH_SCENE := "res://godot/scenes/Match.tscn"
@@ -12,8 +11,10 @@ const MATCH_SCENE := "res://godot/scenes/Match.tscn"
 const BRIDGE_READY := true
 
 var side_choice: OptionButton
+var single_map: OptionButton
 var single_mode: OptionButton
 var single_seed: SpinBox
+var ai_map: OptionButton
 var ai_mode: OptionButton
 var ai_seed: SpinBox
 
@@ -49,11 +50,13 @@ func _ready() -> void:
 
 	var single := _section(column, "Gra pojedyncza")
 	side_choice = _options(single, "Strona", ["US (101. Dywizja Powietrznodesantowa)", "VDV (Wojska Powietrznodesantowe ZSRR)"])
+	single_map = _options(single, "Mapa", _map_titles())
 	single_mode = _options(single, "Tryb", ["Conquer", "Extraction"])
 	single_seed = _seed(single)
 	_start_button(single, "Rozpocznij", _start_single)
 
 	var watch := _section(column, "AI kontra AI")
+	ai_map = _options(watch, "Mapa", _map_titles())
 	ai_mode = _options(watch, "Tryb", ["Conquer", "Extraction"])
 	ai_seed = _seed(watch)
 	_start_button(watch, "Obserwuj mecz", _start_ai)
@@ -64,7 +67,7 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	tools.add_child(row)
-	for entry: Array in [["Poligon: wszystkie jednostki", "poligon"], ["Mapa Waldpass", "waldpass"], ["Zbrojownia drużyn", "armory"]]:
+	for entry: Array in [["Poligon: wszystkie jednostki", "poligon"], ["Zbrojownia drużyn", "armory"]] + GameShell.MAPS.keys().map(func(id: String) -> Array: return ["Mapa " + GameShell.MAPS[id].title, id]):
 		var button := Button.new()
 		button.text = entry[0]
 		button.name = "Open_" + entry[1]
@@ -184,16 +187,20 @@ func _start_button(parent: Control, text: String, action: Callable) -> void:
 	parent.add_child(button)
 
 
+func _map_titles() -> Array:
+	return GameShell.MAPS.values().map(func(map: Dictionary) -> String: return map.title)
+
+
 func _start_single() -> void:
-	GameShell.start_session("single", GameShell.SIDES[side_choice.selected],
+	GameShell.start_session("single", GameShell.SIDES[side_choice.selected], GameShell.MAPS.keys()[single_map.selected],
 		GameShell.MAP_MODES[single_mode.selected], int(single_seed.value))
 	get_tree().change_scene_to_file(MATCH_SCENE)
 
 
 func _start_ai() -> void:
-	GameShell.start_session("ai_vs_ai", "", GameShell.MAP_MODES[ai_mode.selected], int(ai_seed.value))
+	GameShell.start_session("ai_vs_ai", "", GameShell.MAPS.keys()[ai_map.selected], GameShell.MAP_MODES[ai_mode.selected], int(ai_seed.value))
 	get_tree().change_scene_to_file(MATCH_SCENE)
 
 
 func _open(key: String) -> void:
-	get_tree().change_scene_to_file(SCENES[key])
+	get_tree().change_scene_to_file(SCENES[key] if SCENES.has(key) else GameShell.MAPS[key].scene)

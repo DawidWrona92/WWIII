@@ -505,7 +505,8 @@
     "id": "ridge_east",
     "class": "path",
     "from": "north_ridge",
-    "to": "east_field"
+    "to": "east_field",
+    "apart_m": 45
    }
   ],
   "streets": [

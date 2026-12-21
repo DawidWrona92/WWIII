@@ -1,5 +1,5 @@
 extends Node3D
-## Match on Waldpass: MatchEngine runs in Node (SimBridge), this scene draws it and sends the player's orders.
+## Match on a map of GameShell.MAPS: MatchEngine runs in Node (SimBridge), this scene draws it and sends the player's orders.
 ## Kinds (GameShell.session.kind): "single" (the player commands one side under fog of war, the doctrinal AI the other)
 ## and "ai_vs_ai" (both sides AI, the whole field visible). Every rule (movement, fire, losses, score) is the simulation's.
 ##
@@ -17,7 +17,6 @@ extends Node3D
 ## Review arguments after `--`: --kind --side --mode --seed --steps N --demo-orders SITE --match-shot FILE
 ## --focus SITE --distance M --follow --hover-cover SITE --reserve --front-drag --sight --dump-units
 
-const WALDPASS := preload("res://godot/waldpass/waldpass.tscn")
 const ROUTES := preload("res://godot/scripts/match/RouteGeometry.gd")
 const COVER := preload("res://godot/scripts/match/CoverPoints.gd")
 const UNIT_VIEW := preload("res://godot/scripts/match/UnitView.gd")
@@ -97,7 +96,7 @@ var cursor_override := Vector2.INF
 func _ready() -> void:
 	session = GameShell.session.duplicate()
 	_apply_arguments()
-	map = WALDPASS.instantiate()
+	map = (load(GameShell.MAPS[session.map].scene) as PackedScene).instantiate()
 	add_child(map)
 	if map.terrain == null:
 		return
@@ -295,7 +294,7 @@ func _exit_tree() -> void:
 
 func _apply_arguments() -> void:
 	var args := OS.get_cmdline_user_args()
-	for key: String in ["kind", "side", "mode"]:
+	for key: String in ["kind", "side", "map", "mode"]:
 		if args.has("--" + key):
 			session[key] = _argument(args, "--" + key, session[key])
 	if args.has("--seed"):

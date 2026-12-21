@@ -1,5 +1,5 @@
 {
- "about": "Kontrakt mapy z krajobrazu landscape.json. sites: place = miejsce krajobrazu (punkt kontraktu leży na najbliższej drodze; between = punkt tej drogi równo odległy od obu baz), albo road + share = punkt w ułamku długości drogi, albo route + share = punkt na trasie między dwoma punktami. routes: trasa po sieci dróg, vehicle = tylko drogi dla kół.",
+ "about": "Kontrakt mapy z krajobrazu landscape.json. sites: place = miejsce krajobrazu (punkt kontraktu leży na najbliższej drodze; between = punkt tej drogi równo odległy od obu baz), albo road + share = punkt w ułamku długości drogi. routes: trasa po sieci dróg, vehicle = tylko drogi dla kół.",
  "id": "waldpass-next",
  "name": "Waldpass (nowy układ)",
  "stage": "AW-17",
@@ -20,7 +20,7 @@
   {"id": "wp-east-staging", "place": "east_field", "radiusM": 79, "terrain": "road", "role": "staging", "landingEligible": true, "fobEligible": true, "extractionObjectiveId": "obj:wp06"},
   {"id": "wp-seeweg", "road": "meadow_path_west", "share": 0.42, "radiusM": 28, "terrain": "open", "role": "chokepoint", "vehicle": false},
   {"id": "wp-sattelweg", "road": "meadow_path_east", "share": 0.5, "radiusM": 28, "terrain": "open", "role": "chokepoint", "vehicle": false},
-  {"id": "wp-holzweg", "route": ["wp-south-forest", "wp-east-depot"], "share": 0.5, "radiusM": 28, "terrain": "forest", "role": "chokepoint", "blocksLos": true}
+  {"id": "wp-holzweg", "road": "slope_road", "share": 0.76, "radiusM": 28, "terrain": "forest", "role": "chokepoint", "blocksLos": true}
  ],
  "routes": [
   {"from": "US:HOME", "to": "wp-west-lz", "surface": "dirt"},
@@ -36,10 +36,10 @@
   {"from": "wp-west-staging", "to": "wp-pass-village", "surface": "dirt"},
   {"from": "wp-west-staging", "to": "wp-south-forest", "surface": "dirt"},
   {"from": "wp-pass-village", "to": "wp-east-depot", "surface": "road"},
+  {"from": "wp-holzweg", "to": "VDV:HOME", "surface": "dirt"},
   {"from": "wp-pass-village", "to": "VDV:HOME", "surface": "road"},
   {"from": "wp-east-staging", "to": "VDV:HOME", "surface": "dirt"},
   {"from": "wp-east-depot", "to": "VDV:HOME", "surface": "road"},
-  {"from": "wp-south-forest", "to": "VDV:HOME", "surface": "dirt"},
   {"from": "wp-west-lz", "to": "wp-seeweg", "surface": "mountain_trail"},
   {"from": "wp-seeweg", "to": "wp-pass-village", "surface": "mountain_trail"},
   {"from": "wp-pass-village", "to": "wp-sattelweg", "surface": "mountain_trail"},

@@ -6,6 +6,12 @@ const MENU_SCENE := "res://godot/scenes/MainMenu.tscn"
 const SIDES := ["US", "VDV"]
 const MAP_MODES := ["conquer", "extraction"]
 
+## Playable maps: contract id -> title and scene.
+const MAPS := {
+	"waldpass": {"title": "Waldpass", "scene": "res://godot/waldpass/waldpass.tscn"},
+	"waldpass-next": {"title": "Waldpass (nowy układ)", "scene": "res://godot/waldpass_next/waldpass_next.tscn"},
+}
+
 ## kind: "single" (player commands `side`, AI the other side) or "ai_vs_ai" (both sides AI, player watches).
 var session := {"kind": "single", "side": "US", "map": "waldpass", "mode": "conquer", "seed": 1985}
 ## Graphics presets and the performance readout (menu "Grafika", F9).
@@ -32,8 +38,8 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func start_session(kind: String, side: String, mode: String, seed: int) -> void:
-	session = {"kind": kind, "side": side, "map": "waldpass", "mode": mode, "seed": seed}
+func start_session(kind: String, side: String, map: String, mode: String, seed: int) -> void:
+	session = {"kind": kind, "side": side, "map": map, "mode": mode, "seed": seed}
 
 
 func _unhandled_input(event: InputEvent) -> void:

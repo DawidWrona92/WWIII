@@ -30,8 +30,8 @@
       "elevationM": 681,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 54,
-      "concealment": 21,
+      "cover": 53,
+      "concealment": 22,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": false,
@@ -45,7 +45,7 @@
       "elevationM": 697,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 58,
+      "cover": 54,
       "concealment": 29,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -60,8 +60,8 @@
       "elevationM": 700,
       "radiusM": 86,
       "terrain": "open",
-      "cover": 54,
-      "concealment": 21,
+      "cover": 51,
+      "concealment": 22,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -76,13 +76,13 @@
     },
     {
       "id": "wp-north-ridge",
-      "x": 966.0,
-      "y": 154.0,
-      "elevationM": 982,
+      "x": 955.3,
+      "y": 141.1,
+      "elevationM": 987,
       "radiusM": 94,
       "terrain": "alpine_ridge",
       "cover": 78,
-      "concealment": 59,
+      "concealment": 64,
       "vehiclePassable": false,
       "landingEligible": true,
       "fobEligible": false,
@@ -143,8 +143,8 @@
       "elevationM": 733,
       "radiusM": 94,
       "terrain": "industrial",
-      "cover": 79,
-      "concealment": 70,
+      "cover": 82,
+      "concealment": 71,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -165,7 +165,7 @@
       "radiusM": 79,
       "terrain": "road",
       "cover": 69,
-      "concealment": 52,
+      "concealment": 51,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -180,7 +180,7 @@
       "elevationM": 719,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 51,
+      "cover": 52,
       "concealment": 16,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -196,8 +196,8 @@
       "elevationM": 716,
       "radiusM": 28,
       "terrain": "open",
-      "cover": 70,
-      "concealment": 26,
+      "cover": 67,
+      "concealment": 22,
       "vehiclePassable": false,
       "landingEligible": false,
       "fobEligible": false,
@@ -223,13 +223,13 @@
     },
     {
       "id": "wp-holzweg",
-      "x": 990.8,
-      "y": 758.0,
-      "elevationM": 761,
+      "x": 1297.6,
+      "y": 982.0,
+      "elevationM": 770,
       "radiusM": 28,
       "terrain": "forest",
       "cover": 90,
-      "concealment": 90,
+      "concealment": 81,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": false,
@@ -258,7 +258,7 @@
     {
       "from": "US:HOME",
       "to": "wp-west-staging",
-      "distanceM": 995,
+      "distanceM": 991,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -274,7 +274,7 @@
     {
       "from": "wp-west-lz",
       "to": "wp-north-ridge",
-      "distanceM": 2608,
+      "distanceM": 1824,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -282,7 +282,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-pass-village",
-      "distanceM": 2081,
+      "distanceM": 1668,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -290,7 +290,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-east-staging",
-      "distanceM": 1457,
+      "distanceM": 1605,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -322,7 +322,7 @@
     {
       "from": "wp-west-staging",
       "to": "wp-pass-village",
-      "distanceM": 494,
+      "distanceM": 500,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -330,7 +330,7 @@
     {
       "from": "wp-west-staging",
       "to": "wp-south-forest",
-      "distanceM": 840,
+      "distanceM": 847,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -342,6 +342,206 @@
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
+    },
+    {
+      "from": "wp-holzweg",
+      "to": "VDV:HOME",
+      "distanceM": 780,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true,
+      "via": [
+        [
+          1313.5,
+          982.0,
+          768.3
+        ],
+        [
+          1333.4,
+          982.0,
+          767.5
+        ],
+        [
+          1353.3,
+          982.0,
+          768.4
+        ],
+        [
+          1373.2,
+          982.3,
+          766.9
+        ],
+        [
+          1392.8,
+          985.6,
+          765.9
+        ],
+        [
+          1409.8,
+          995.8,
+          764.1
+        ],
+        [
+          1422.7,
+          1010.9,
+          761.4
+        ],
+        [
+          1435.8,
+          1025.8,
+          758.7
+        ],
+        [
+          1452.4,
+          1036.7,
+          759.2
+        ],
+        [
+          1470.8,
+          1044.3,
+          758.3
+        ],
+        [
+          1489.9,
+          1049.8,
+          755.6
+        ],
+        [
+          1509.6,
+          1051.7,
+          753.4
+        ],
+        [
+          1528.1,
+          1044.9,
+          751.5
+        ],
+        [
+          1543.5,
+          1032.3,
+          750.8
+        ],
+        [
+          1558.3,
+          1019.0,
+          750.9
+        ],
+        [
+          1575.1,
+          1008.4,
+          749.2
+        ],
+        [
+          1594.3,
+          1003.0,
+          747.1
+        ],
+        [
+          1614.3,
+          1001.7,
+          744.3
+        ],
+        [
+          1633.9,
+          998.4,
+          742.0
+        ],
+        [
+          1652.4,
+          990.7,
+          740.6
+        ],
+        [
+          1670.3,
+          981.8,
+          738.6
+        ],
+        [
+          1688.2,
+          972.9,
+          736.6
+        ],
+        [
+          1706.1,
+          964.0,
+          734.5
+        ],
+        [
+          1724.0,
+          955.0,
+          732.1
+        ],
+        [
+          1741.8,
+          946.1,
+          729.0
+        ],
+        [
+          1759.7,
+          937.1,
+          726.1
+        ],
+        [
+          1777.6,
+          928.1,
+          723.5
+        ],
+        [
+          1794.9,
+          918.1,
+          720.6
+        ],
+        [
+          1810.2,
+          905.3,
+          717.6
+        ],
+        [
+          1825.7,
+          900.0,
+          716.1
+        ],
+        [
+          1843.2,
+          908.6,
+          716.7
+        ],
+        [
+          1859.9,
+          912.7,
+          717.4
+        ],
+        [
+          1873.6,
+          898.4,
+          713.8
+        ],
+        [
+          1887.6,
+          884.4,
+          710.3
+        ],
+        [
+          1901.7,
+          870.3,
+          707.0
+        ],
+        [
+          1915.5,
+          856.2,
+          704.0
+        ],
+        [
+          1926.9,
+          840.0,
+          701.0
+        ],
+        [
+          1935.8,
+          822.3,
+          699.0
+        ]
+      ]
     },
     {
       "from": "wp-pass-village",
@@ -364,14 +564,6 @@
       "to": "VDV:HOME",
       "distanceM": 657,
       "surface": "road",
-      "vehiclePassable": true,
-      "infantryPassable": true
-    },
-    {
-      "from": "wp-south-forest",
-      "to": "VDV:HOME",
-      "distanceM": 1463,
-      "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
     },
@@ -514,39 +706,39 @@
           743.5
         ],
         [
-          798.3,
+          798.5,
           793.8,
           744.0
         ],
         [
-          815.5,
-          785.3,
-          746.1
+          816.1,
+          785.0,
+          746.2
         ],
         [
-          833.3,
-          776.4,
-          748.1
+          833.7,
+          776.2,
+          748.2
         ],
         [
-          851.4,
+          851.5,
           767.8,
-          750.0
+          750.1
         ],
         [
-          870.3,
-          761.3,
+          870.0,
+          761.4,
           752.1
         ],
         [
-          890.0,
-          758.5,
-          754.2
+          889.2,
+          758.6,
+          754.1
         ],
         [
-          910.0,
+          908.7,
           758.0,
-          755.4
+          755.3
         ]
       ]
     },
@@ -571,12 +763,12 @@
         [
           990.0,
           758.0,
-          761.0
+          760.8
         ],
         [
           1010.0,
           758.0,
-          761.3
+          761.2
         ],
         [
           1030.0,
@@ -708,7 +900,7 @@
     {
       "from": "wp-south-forest",
       "to": "wp-holzweg",
-      "distanceM": 403,
+      "distanceM": 335,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true,
@@ -734,184 +926,214 @@
           778.2
         ],
         [
-          1088.7,
-          901.4,
+          1094.7,
+          906.6,
+          777.2
+        ],
+        [
+          1110.4,
+          918.9,
+          778.0
+        ],
+        [
+          1127.4,
+          929.2,
+          777.9
+        ],
+        [
+          1142.9,
+          941.7,
           776.6
         ],
         [
-          1072.5,
-          889.9,
-          774.3
+          1154.1,
+          958.2,
+          773.5
         ],
         [
-          1055.0,
-          880.5,
-          771.9
+          1165.1,
+          974.8,
+          770.4
         ],
         [
-          1037.2,
-          871.6,
-          769.9
+          1180.3,
+          987.4,
+          769.2
         ],
         [
-          1019.5,
-          862.7,
-          768.2
+          1199.3,
+          993.1,
+          771.0
         ],
         [
-          1001.7,
-          853.8,
-          766.5
+          1219.2,
+          993.9,
+          770.5
         ],
         [
-          983.8,
-          845.3,
-          764.7
+          1239.0,
+          992.1,
+          770.5
         ],
         [
-          965.2,
-          839.5,
-          762.8
+          1258.2,
+          986.7,
+          771.5
         ],
         [
-          945.7,
-          838.1,
-          760.9
-        ],
-        [
-          934.0,
-          830.5,
-          759.3
-        ],
-        [
-          934.0,
-          810.9,
-          758.6
-        ],
-        [
-          934.0,
-          791.3,
-          758.1
-        ],
-        [
-          934.0,
-          771.7,
-          757.6
-        ],
-        [
-          940.0,
-          758.0,
-          758.0
-        ],
-        [
-          960.0,
-          758.0,
-          759.5
+          1277.7,
+          982.7,
+          771.8
         ]
       ]
     },
     {
       "from": "wp-holzweg",
       "to": "wp-east-depot",
-      "distanceM": 403,
+      "distanceM": 574,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true,
       "via": [
         [
-          1006.6,
-          758.0,
-          761.3
+          1313.5,
+          982.0,
+          768.3
         ],
         [
-          1026.2,
-          758.1,
-          761.3
+          1333.4,
+          982.0,
+          767.5
         ],
         [
-          1045.8,
-          758.8,
-          761.2
+          1353.3,
+          982.0,
+          768.4
         ],
         [
-          1064.8,
-          762.1,
-          760.5
+          1373.2,
+          982.3,
+          766.9
         ],
         [
-          1082.9,
-          768.8,
-          759.6
+          1392.8,
+          985.6,
+          765.9
         ],
         [
-          1100.7,
-          777.4,
-          758.1
+          1409.8,
+          995.8,
+          764.1
         ],
         [
-          1118.3,
-          786.1,
-          756.2
+          1422.7,
+          1010.9,
+          761.4
         ],
         [
-          1135.7,
-          794.9,
-          754.1
+          1435.8,
+          1025.8,
+          758.7
         ],
         [
-          1153.2,
-          803.6,
-          751.8
+          1452.4,
+          1036.7,
+          759.2
         ],
         [
-          1171.1,
-          812.5,
-          749.5
+          1470.8,
+          1044.3,
+          758.3
         ],
         [
-          1188.9,
-          821.5,
-          747.2
+          1489.9,
+          1049.8,
+          755.6
         ],
         [
-          1206.8,
-          830.4,
-          745.1
+          1509.6,
+          1051.7,
+          753.4
         ],
         [
-          1224.7,
-          839.3,
-          743.2
+          1528.1,
+          1044.9,
+          751.5
         ],
         [
-          1242.6,
-          848.3,
-          741.3
+          1543.5,
+          1032.3,
+          750.8
         ],
         [
-          1260.4,
-          857.2,
-          739.5
+          1558.3,
+          1019.0,
+          750.9
         ],
         [
-          1278.3,
-          866.2,
-          738.5
+          1575.1,
+          1008.4,
+          749.2
         ],
         [
-          1296.2,
-          875.1,
+          1557.5,
+          999.1,
+          746.1
+        ],
+        [
+          1538.2,
+          994.3,
+          743.9
+        ],
+        [
+          1518.6,
+          990.6,
+          742.1
+        ],
+        [
+          1500.3,
+          982.6,
+          739.9
+        ],
+        [
+          1484.2,
+          970.9,
+          739.1
+        ],
+        [
+          1471.6,
+          955.5,
+          738.4
+        ],
+        [
+          1460.5,
+          938.8,
           737.8
         ],
         [
-          1314.1,
-          883.9,
-          737.2
+          1447.6,
+          923.7,
+          736.3
         ],
         [
-          1332.5,
-          891.8,
-          735.8
+          1434.0,
+          909.0,
+          734.7
+        ],
+        [
+          1418.6,
+          898.9,
+          735.1
+        ],
+        [
+          1399.0,
+          898.1,
+          735.9
+        ],
+        [
+          1379.4,
+          898.0,
+          734.0
         ]
       ]
     }

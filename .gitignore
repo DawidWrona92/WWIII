@@ -32,3 +32,7 @@ Thumbs.db
 # bake_all.py: forge clone and private Python environment
 /.cache/
 /__pycache__/
+godot/waldpass_next/baked/
+godot/waldpass_next/**/__pycache__/
+godot/waldpass_next/**/*.uid
+godot/waldpass_next/**/*.import

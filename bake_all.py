@@ -33,9 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache"
 WALDPASS = ROOT / "godot" / "waldpass"
-SOURCE = WALDPASS / "source"
-BAKED = WALDPASS / "baked"
-STAMP = BAKED / ".bake-stamp.json"
+MAPS = (WALDPASS, ROOT / "godot" / "waldpass_next")   # each with source/ and baked/; the second bakes with the kits of the first
 
 SKILLS_URL = "https://github.com/DawidWrona92/Skills.git"
 SKILLS_PIN = "f51e460886cb10d4afc6bf20867ca67721aaf1f1"  # the forge the map bake is pinned to (godot/waldpass/README.md)
@@ -183,41 +181,43 @@ def prepare_venv(args):
 
 
 # ---------------------------------------------------------------------------------------------------------- map
-def source_digest():
-    """What the bake depends on in this repository: the map sources and the generators."""
+def source_digest(place):
+    """What a map's bake depends on in this repository: its sources and the shared kits."""
     h = hashlib.sha256(SKILLS_PIN.encode())
-    for p in sorted(SOURCE.rglob("*")):
-        if p.is_file() and "__pycache__" not in p.parts:
-            h.update(str(p.relative_to(SOURCE)).encode())
-            h.update(p.read_bytes().replace(b"\r\n", b"\n"))
+    for source in dict.fromkeys((WALDPASS / "source", place / "source")):
+        for p in sorted(source.rglob("*")):
+            if p.is_file() and "__pycache__" not in p.parts:
+                h.update(str(p.relative_to(source)).encode())
+                h.update(p.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
 
-def bake_map(py, skills, args):
-    digest = source_digest()
-    if not args.force and (BAKED / "world.json").exists() and STAMP.exists():
-        if json.loads(STAMP.read_text()).get("source") == digest:
-            say("mapa Waldpass jest aktualna (pomijam wypiek; --force wymusza)")
+def bake_map(py, skills, args, place):
+    digest, baked = source_digest(place), place / "baked"
+    stamp = baked / ".bake-stamp.json"
+    if not args.force and (baked / "world.json").exists() and stamp.exists():
+        if json.loads(stamp.read_text()).get("source") == digest:
+            say(f"mapa {place.name} jest aktualna (pomijam wypiek; --force wymusza)")
             return
     jobs = args.jobs or max(1, min(8, (os.cpu_count() or 2) - 1))
-    say(f"wypiek mapy Waldpass ({jobs} procesów, kilka do kilkunastu minut)...")
+    say(f"wypiek mapy {place.name} ({jobs} procesów, kilka do kilkunastu minut)...")
     started = time.time()
     env = {**os.environ, **PY_ENV, "OPENBLAS_NUM_THREADS": "1"}
-    run([py, SOURCE / "bake.py", "--skills", skills, "--jobs", jobs], env=env, cwd=ROOT)
-    STAMP.write_text(json.dumps({"source": digest, "skills": SKILLS_PIN, "seconds": round(time.time() - started)}, indent=2))
+    run([py, place / "source" / "bake.py", "--skills", skills, "--jobs", jobs], env=env, cwd=ROOT)
+    stamp.write_text(json.dumps({"source": digest, "skills": SKILLS_PIN, "seconds": round(time.time() - started)}, indent=2))
     say(f"wypiek gotowy w {round(time.time() - started)} s")
 
 
-def check_contract(py):
+def check_contract(py, place):
     # The simulation's map contract and visibility grid are committed; the fresh bake must agree with them.
     for script in ("contract_sync.py", "visibility.py"):
-        r = subprocess.run([str(py), str(SOURCE / script), "--check"], cwd=ROOT, capture_output=True, text=True,
-                           env={**os.environ, **PY_ENV}, encoding="utf-8", errors="replace")
+        r = subprocess.run([str(py), str(WALDPASS / "source" / script), "--check", "--bake", str(place / "baked")], cwd=ROOT,
+                           capture_output=True, text=True, env={**os.environ, **PY_ENV}, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             print(r.stdout + r.stderr, file=sys.stderr)
-            fail(f"{script}: wypiek różni się od kontraktu symulacji (simulation/design/maps). "
+            fail(f"{script}: wypiek {place.name} różni się od kontraktu symulacji (simulation/design/maps). "
                  "Jeśli zmieniono mapę celowo: uruchom go z --write i zatwierdź zmianę.")
-    say("wypiek zgodny z kontraktem mapy i siatką widoczności symulacji")
+    say(f"wypiek {place.name} zgodny z kontraktem mapy i siatką widoczności symulacji")
 
 
 # -------------------------------------------------------------------------------------------------------- godot
@@ -257,8 +257,9 @@ def main():
     godot = check_tools(args)
     skills = prepare_skills(args)
     py = prepare_venv(args)
-    bake_map(py, skills, args)
-    check_contract(py)
+    for place in MAPS:
+        bake_map(py, skills, args, place)
+        check_contract(py, place)
     if not args.skip_import:
         godot_import(godot)
     if args.verify:
