@@ -4,18 +4,14 @@ extends Node3D
 const INNER_REACH := 940.0
 const FRINGE_STEPS := [0.0, 4.0, 12.0, 24.0, 43.0, 68.0, 100.0, 144.0, 195.0,
 	252.0, 315.0, 392.0, 480.0, 578.0, 687.0, 808.0, INNER_REACH]
-const WEST_ROAD := [[80,650],[45,652],[0,652],[-110,654],[-235,668],[-375,698],
-	[-540,745],[-695,795],[-860,842],[-1020,865],[-1190,850],[-1340,805],[-1500,765]]
-const EAST_ROAD := [[1920,650],[1955,651],[2000,652],[2130,664],[2270,695],[2415,745],
-	[2550,792],[2700,820],[2860,824],[3010,796],[3160,764],[3340,770],[3490,818]]
-const WEST_STREAM := [[0,586],[-135,598],[-280,612],[-420,640],[-560,692],[-710,722],[-855,750],
-	[-1030,765],[-1180,790],[-1440,825],[-1610,822]]
-const EAST_STREAM := [[2000,632],[2105,634],[2240,640],[2350,664],[2480,702],[2605,724],[2790,728],
-	[2945,716],[3100,694],[3300,685],[3470,682]]
-const FARM_GROUPS := [[-560,855,-10],[-590,852,5],[-555,895,-15],[-780,880,32],
-	[2680,870,6],[2735,875,8],[2710,848,14],[2960,842,-12]]
 const TREELINE_M := 1550.0
 var terrain: RefCounted
+## Ways that go on beyond the map: polylines [x, z] from its edge outwards, and farms [x, z, yaw].
+var west_road: Array
+var east_road: Array
+var west_stream: Array
+var east_stream: Array
+var farm_groups: Array
 var half: Vector2
 var reach_m: float
 var maximum_seam_error := 0.0
@@ -24,8 +20,13 @@ var render_tiles := 0
 var tree_count := 0
 
 
-func build(field: RefCounted, base_material: Material, camera_far: float, camera_offset: float) -> void:
+func build(field: RefCounted, base_material: Material, camera_far: float, camera_offset: float, layout: Dictionary) -> void:
 	terrain = field
+	west_road = layout.west_road
+	east_road = layout.east_road
+	west_stream = layout.west_stream
+	east_stream = layout.east_stream
+	farm_groups = layout.farm_groups
 	half = Vector2(field.width, field.length) * 0.5
 	reach_m = camera_far + camera_offset
 	var material: ShaderMaterial
@@ -76,18 +77,28 @@ func elevation(p: Vector2) -> float:
 	# Split the saddle into two valleys with a graded road and adjacent stream floodplain.
 	if radial < 1620.0:
 		var west := p.x < half.x
-		var river_path: Array = WEST_STREAM if west else EAST_STREAM
-		var road_path: Array = WEST_ROAD if west else EAST_ROAD
+		var river_path: Array = west_stream if west else east_stream
+		var road_path: Array = west_road if west else east_road
 		var river := _distance(p, river_path)
 		var highway := _distance(p, road_path)
 		var road_edge := 0.0 if west else float(terrain.width)
-		var valley_y: float = terrain.height_at(road_edge, 652.0) - radial * 0.020 + 9.5 * sin(radial / 525.0)
+		var valley_y: float = terrain.height_at(road_edge, _edge_crossing(road_path)) - radial * 0.020 + 9.5 * sin(radial / 525.0)
 		var even := smoothstep(0.0, 95.0, radial)
 		var channel := minf(river, highway)
 		var floodplain := (1.0 - smoothstep(34.0, 360.0, channel)) * (1.0 - smoothstep(1170.0, 1740.0, radial))
 		height = lerpf(height, valley_y, even * floodplain)
 		height -= (1.0 - smoothstep(2.4, 17.0, river)) * even * 1.15
 	return height
+
+
+## Where a way leaves the map: its last point on the map's edge or inside it.
+func _edge_crossing(path: Array) -> float:
+	var z: float = path[0][1]
+	for point: Array in path:
+		if point[0] < 0.0 or point[0] > terrain.width:
+			break
+		z = point[1]
+	return z
 
 
 func _alpine(p: Vector2) -> float:
@@ -197,7 +208,7 @@ func _tile(side: int, start: int, stop: int, cells: int, step: int, rings: Packe
 
 func _segments() -> PackedVector4Array:
 	var result := PackedVector4Array()
-	for path: Array in [WEST_ROAD, EAST_ROAD, WEST_STREAM, EAST_STREAM]:
+	for path: Array in [west_road, east_road, west_stream, east_stream]:
 		for i in range(1, path.size()):
 			var a: Array = path[i-1]
 			var b: Array = path[i]
@@ -227,12 +238,12 @@ func _groves(mask: Image) -> void:
 			density *= 1.0 - smoothstep(440.0, 800.0, radial + 68.0 * sin(p.x/170.0+p.y/265.0))
 			if rng.randf() > density:
 				continue
-			if _distance(p, WEST_ROAD) < 14 or _distance(p, EAST_ROAD) < 14:
+			if _distance(p, west_road) < 14 or _distance(p, east_road) < 14:
 				continue
-			if _distance(p, WEST_STREAM) < 12 or _distance(p, EAST_STREAM) < 12:
+			if _distance(p, west_stream) < 12 or _distance(p, east_stream) < 12:
 				continue
 			var near_farm := false
-			for farm: Array in FARM_GROUPS:
+			for farm: Array in farm_groups:
 				near_farm = near_farm or p.distance_to(Vector2(farm[0], farm[1])) < 64
 			if near_farm:
 				continue
@@ -281,8 +292,8 @@ func _spruce() -> ArrayMesh:
 
 
 func _farms() -> void:
-	for i in FARM_GROUPS.size():
-		var record: Array = FARM_GROUPS[i]
+	for i in farm_groups.size():
+		var record: Array = farm_groups[i]
 		var p := Vector2(record[0], record[1])
 		var root := Node3D.new()
 		root.rotation.y = deg_to_rad(record[2])

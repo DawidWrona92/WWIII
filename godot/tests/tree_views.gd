@@ -19,7 +19,7 @@ func _review() -> void:
 		quit(2)
 		return
 	var world := Map.new()
-	world.manifest = JSON.parse_string(FileAccess.get_file_as_string(Map.BAKE + "world.json"))
+	world.manifest = JSON.parse_string(FileAccess.get_file_as_string(world.bake_dir + "/world.json"))
 	world._build_lighting(false)
 	for child in world.get_children():
 		world.remove_child(child)

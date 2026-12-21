@@ -23,6 +23,7 @@ from terrain import (CONTRACT, DITCH, ROOT, distance_field, ditch_lines, forest_
 
 SETTLEMENT = Path(__file__).with_name("settlement.json")
 WATERSHEDS = Path(__file__).with_name("watersheds.json")
+SCENE = Path(__file__).with_name("scene.json")  # title, camera views and the ways beyond the map's edge
 CHARACTER = Path(__file__).with_name("character.json")
 
 
@@ -568,7 +569,7 @@ def main():
         "cell": layout["cellM"], "chunkCells": layout["chunkCells"],
         "contractSha256": contract_sha256(),
         "heightEncodingM": layout["heightEncodingM"], "water": water, "surfaceCatalog": surface_catalog,
-        "propertyLanes": lanes, "ditches": ditches,
+        "propertyLanes": lanes, "ditches": ditches, "scene": json.loads(SCENE.read_text()),
     }
     world["dressing"], world["dressingBoxes"] = assemble(world, lambda x, z: sample(heights, x, z, world["cell"]))
     if not args.terrain_only:

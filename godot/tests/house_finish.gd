@@ -11,7 +11,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var map := Map.new()
 	var finishes := Finishes.new()
-	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Map.BAKE + "world.json"))
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(map.bake_dir + "/world.json"))
 	var checked := 0
 	for building in manifest.buildings:
 		if not building.has("finishWear"):

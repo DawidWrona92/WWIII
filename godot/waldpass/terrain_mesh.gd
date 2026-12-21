@@ -7,6 +7,9 @@ var rows: int
 var cell: float
 var width: float
 var length: float
+## Bridge decks above the ground: {"a": [x, y, z], "b": [x, y, z], "widthM"}.
+var decks: Array[Dictionary] = []
+var deck_areas: Array[Rect2] = []
 
 func _init(config: Dictionary, heights: PackedFloat32Array) -> void:
 	columns = int(config.columns)
@@ -15,13 +18,36 @@ func _init(config: Dictionary, heights: PackedFloat32Array) -> void:
 	width = (columns - 1) * cell
 	length = (rows - 1) * cell
 	values = heights
+	for deck: Dictionary in config.get("decks", []):
+		decks.append(deck)
+		var a := Vector2(deck.a[0], deck.a[2])
+		var b := Vector2(deck.b[0], deck.b[2])
+		var reach := Vector2.ONE * float(deck.widthM) / 2.0
+		var area := Rect2(a, Vector2.ZERO).expand(b)
+		deck_areas.append(Rect2(area.position - reach, area.size + reach * 2.0))
 
 
 func vertex_height(ix: int, iz: int) -> float:
 	return values[clampi(iz, 0, rows - 1) * columns + clampi(ix, 0, columns - 1)]
 
 
+## Height a unit stands at: a bridge deck where there is one, the ground elsewhere.
 func height_at(x: float, z: float) -> float:
+	var point := Vector2(x, z)
+	for i in decks.size():
+		if not deck_areas[i].has_point(point):
+			continue
+		var a := Vector3(decks[i].a[0], decks[i].a[1], decks[i].a[2])
+		var b := Vector3(decks[i].b[0], decks[i].b[1], decks[i].b[2])
+		var along := Vector2(b.x - a.x, b.z - a.z)
+		var offset := point - Vector2(a.x, a.z)
+		var t := offset.dot(along) / along.length_squared()
+		if t >= 0.0 and t <= 1.0 and absf(offset.cross(along)) / along.length() <= float(decks[i].widthM) / 2.0:
+			return lerpf(a.y, b.y, t)
+	return ground_at(x, z)
+
+
+func ground_at(x: float, z: float) -> float:
 	var p := Vector2(clampf(x, 0, width), clampf(z, 0, length)) / cell
 	var ix := mini(floori(p.x), columns - 2)
 	var iz := mini(floori(p.y), rows - 2)

@@ -377,13 +377,13 @@
    "kind": "timber_yard",
    "id": "depot",
    "zone": [
-    0.62,
-    0.685,
-    0.78,
-    0.8
+    0.68,
+    0.66,
+    0.79,
+    0.86
    ],
-   "slope_deg": 18,
-   "share": 0.65
+   "slope_deg": 20,
+   "share": 0.6
   },
   {
    "kind": "clearing",
@@ -474,9 +474,53 @@
     "class": "forest_road",
     "from": "depot",
     "to": "slope_road"
+   },
+   {
+    "id": "depot_down",
+    "class": "forest_road",
+    "from": "depot",
+    "to": "valley_road"
+   },
+   {
+    "id": "meadow_path_west",
+    "class": "path",
+    "from": "west_field",
+    "to": "village",
+    "apart_m": 45
+   },
+   {
+    "id": "meadow_path_east",
+    "class": "path",
+    "from": "village",
+    "to": "east_field",
+    "apart_m": 45
+   },
+   {
+    "id": "ridge_west",
+    "class": "path",
+    "from": "north_ridge",
+    "to": "west_field"
+   },
+   {
+    "id": "ridge_east",
+    "class": "path",
+    "from": "north_ridge",
+    "to": "east_field"
    }
   ],
   "streets": [
+   {
+    "site": "west_base",
+    "class": "road",
+    "count": 1,
+    "apart_m": 30
+   },
+   {
+    "site": "east_base",
+    "class": "road",
+    "count": 1,
+    "apart_m": 30
+   },
    {
     "site": "village",
     "class": "road",

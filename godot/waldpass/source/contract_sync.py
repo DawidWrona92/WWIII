@@ -1,6 +1,6 @@
 """Derive the simulation's map numbers from the baked terrain: one source of truth.
 
-The contract (simulation/design/maps/waldpass.json) keeps authored *inputs* (site positions,
+The contract (simulation/design/maps/<map id>.json) keeps authored *inputs* (site positions,
 roles, elevations the terrain is pinned to, route topology). The bake owns the *measurements*:
 
 - route ``distanceM``: length of the graded route polyline;
@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT = ROOT.parents[1] / "simulation/design/maps/waldpass.json"
+MAPS = ROOT.parents[1] / "simulation/design/maps"
 GRID_M = 2.0
 DITCH_COVER = 0.5
 COVER_REACH_M = 12.0      # a bound to the nearest wall, log pile, ditch, vehicle or building
@@ -153,7 +153,8 @@ def main():
     args = parser.parse_args()
     world = json.loads((args.bake / "world.json").read_text())
     heights = np.fromfile(args.bake / "heights.f32", "<f4").reshape(world["rows"], world["columns"])
-    contract = json.loads(CONTRACT.read_text())
+    path = MAPS / f"{world['map']['id']}.json"
+    contract = json.loads(path.read_text())
     sites, routes = measure(world)
     updated, changes = apply(contract, sites, routes)
     for site_id, row in sites.items():
@@ -162,7 +163,7 @@ def main():
     if bad:
         raise SystemExit("Terrain does not match contract elevations: " + ", ".join(bad))
     if args.write and changes:
-        CONTRACT.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n")
+        path.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n")
     print("\n".join(changes) or "Kontrakt zgodny z wypiekiem")
     if args.check and changes:
         raise SystemExit(f"{len(changes)} measured fields differ from the bake; run contract_sync.py --write")

@@ -13,7 +13,7 @@ One cell per CELL_M metres over the whole map. Each cell stores:
 The simulation (``engine/visibility_grid.js``) traces sight lines through these cells and
 reads the target cell's kind for concealment; the game screen draws the same answers.
 
-``python visibility.py --write`` writes simulation/design/maps/waldpass.visibility.json;
+``python visibility.py --write`` writes simulation/design/maps/<map id>.visibility.json;
 ``--check`` fails when the file differs from what the bake gives.
 """
 import argparse
@@ -24,10 +24,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from contract_sync import layers, GRID_M
+from contract_sync import layers, GRID_M, MAPS
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT.parents[1] / "simulation/design/maps/waldpass.visibility.json"
 CELL_M = 8
 COURSE_STEP_M = 16
 CANOPY_M = 16           # a mature stand's canopy blocks sight up to this height
@@ -134,10 +133,11 @@ def main():
     grid = bake(world, heights)
     text = json.dumps(grid, indent=1) + "\n"
     print(f"Siatka widoczności {grid['columns']}×{grid['rows']} po {CELL_M} m: {grid['counts']}")
+    output = MAPS / f"{world['map']['id']}.visibility.json"
     if args.write:
-        OUTPUT.write_text(text)
-    elif not OUTPUT.exists() or OUTPUT.read_text() != text:
-        raise SystemExit("waldpass.visibility.json differs from the bake; run visibility.py --write")
+        output.write_text(text)
+    elif not output.exists() or output.read_text() != text:
+        raise SystemExit(f"{output.name} differs from the bake; run visibility.py --write")
 
 
 if __name__ == "__main__":

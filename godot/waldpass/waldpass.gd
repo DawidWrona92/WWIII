@@ -1,7 +1,6 @@
 extends Node3D
 ## Standalone visual scene. The simulation remains authoritative for rules and orders.
 
-const BAKE := "res://godot/waldpass/baked/"
 const TERRAIN_MESH := preload("res://godot/waldpass/terrain_mesh.gd")
 const ROUTES := preload("res://godot/waldpass/route_network.gd")
 const MAT := preload("res://godot/waldpass/terrain.gdshader")
@@ -28,6 +27,9 @@ const PROP_COLLISIONS := {
 	"road_post": Vector3(0.12, 0.95, 0.14), "road_warning": Vector3(0.085, 2.4, 0.085),
 	"road_town": Vector3(0.085, 2.4, 0.085)
 }
+
+## Directory written by the map's bake: world.json, heights, masks and models.
+@export_dir var bake_dir := "res://godot/waldpass/baked"
 
 var manifest: Dictionary
 var dressing_groups: Array
@@ -64,17 +66,17 @@ var counters := {"terrainChunks": 0, "buildingBodies": 0, "obstacleShapes": 0,
 
 func _ready() -> void:
 	var started := Time.get_ticks_msec()
-	if not FileAccess.file_exists(BAKE + "world.json"):
-		push_error("Missing Waldpass bake. Run godot/waldpass/source/bake.py.")
+	if not FileAccess.file_exists(bake_dir + "/world.json"):
+		push_error("Missing map bake in %s. Run the map's source/bake.py." % bake_dir)
 		get_tree().quit(2)
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BAKE + "world.json"))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(bake_dir + "/world.json"))
 	if not parsed is Dictionary or parsed.get("schema") != 1:
 		push_error("Invalid Waldpass bake")
 		get_tree().quit(2)
 		return
 	manifest = parsed
-	var heights := FileAccess.get_file_as_bytes(BAKE + "heights.f32").to_float32_array()
+	var heights := FileAccess.get_file_as_bytes(bake_dir + "/heights.f32").to_float32_array()
 	if heights.size() != int(manifest.rows) * int(manifest.columns):
 		push_error("Waldpass heightfield size differs from manifest")
 		get_tree().quit(2)
@@ -91,7 +93,7 @@ func _ready() -> void:
 		manifest.props.append_array(manifest.get("tactical", {}).get("props", []))
 		local_collision_boxes.merge(manifest.get("tactical", {}).get("collisionBoxes", {}))
 	terrain = TERRAIN_MESH.new(manifest, heights)
-	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, BAKE)
+	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, bake_dir + "/")
 	survey_enabled = args.has("--survey")
 	route_network = ROUTES.new(manifest)
 	_build_lighting(args.has("--neutral"))
@@ -100,7 +102,7 @@ func _ready() -> void:
 		surroundings = SURROUNDINGS.new()
 		surroundings.name = "VisibleCountryside"
 		add_child(surroundings)
-		surroundings.build(terrain, ground_material, CAMERA_FAR_M, CAMERA_MAX_DISTANCE_M)
+		surroundings.build(terrain, ground_material, CAMERA_FAR_M, CAMERA_MAX_DISTANCE_M, manifest.scene.surroundings)
 	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
 		_build_water()
 	if not _build_props(args.has("--neutral")):
@@ -216,15 +218,15 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = MAT
 	mat.set_shader_parameter("neutral", neutral)
-	if FileAccess.file_exists(BAKE + "maps/surfaces.png"):
-		mat.set_shader_parameter("surface_colors", _texture(BAKE + "maps/surfaces.png"))
+	if FileAccess.file_exists(bake_dir + "/maps/surfaces.png"):
+		mat.set_shader_parameter("surface_colors", _texture(bake_dir + "/maps/surfaces.png"))
 		mat.set_shader_parameter("survey", survey_enabled)
 	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
-	mat.set_shader_parameter("land_use", _texture(BAKE + "terrain-mask.png"))
-	if FileAccess.file_exists(BAKE + "paving-repairs.png"):
-		mat.set_shader_parameter("paving_repairs", _texture(BAKE + "paving-repairs.png"))
-	if FileAccess.file_exists(BAKE + "hydrology.png"):
-		mat.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
+	mat.set_shader_parameter("land_use", _texture(bake_dir + "/terrain-mask.png"))
+	if FileAccess.file_exists(bake_dir + "/paving-repairs.png"):
+		mat.set_shader_parameter("paving_repairs", _texture(bake_dir + "/paving-repairs.png"))
+	if FileAccess.file_exists(bake_dir + "/hydrology.png"):
+		mat.set_shader_parameter("hydrology", _texture(bake_dir + "/hydrology.png"))
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
 		mat.set_shader_parameter(name, _texture("res://godot/waldpass/materials/" + name + "-color.jpg"))
 	for name in ["meadow", "rock", "asphalt", "gravel"]:
@@ -273,7 +275,7 @@ func _build_water() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = WATER
 	material.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
-	material.set_shader_parameter("hydrology", _texture(BAKE + "hydrology.png"))
+	material.set_shader_parameter("hydrology", _texture(bake_dir + "/hydrology.png"))
 	for feature: Dictionary in features:
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -291,7 +293,7 @@ func _build_water() -> void:
 func _import_asset(file: String) -> Node3D:
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
-	var error := document.append_from_file(ProjectSettings.globalize_path(BAKE + "models/" + file), state)
+	var error := document.append_from_file(ProjectSettings.globalize_path(bake_dir + "/models/" + file), state)
 	if error != OK:
 		push_error("Cannot import " + file + ": " + error_string(error))
 		return null
@@ -503,7 +505,7 @@ func _build_props(neutral: bool) -> bool:
 				var factor := float(row[5])
 				if key == "road_town" and DisplayServer.get_name() != "headless":
 					var label := Label3D.new()
-					label.text = "WALDPASS"
+					label.text = manifest.scene.sign
 					label.font_size = 30
 					label.pixel_size = 0.0075
 					label.outline_size = 0
@@ -815,7 +817,7 @@ func _build_controls() -> void:
 	var stack := VBoxContainer.new()
 	margin.add_child(stack)
 	view_name = Label.new()
-	view_name.text = "WALDPASS   /   ALPENFRONT: 1985"
+	view_name.text = manifest.scene.title
 	view_name.add_theme_font_size_override("font_size", 22)
 	view_name.add_theme_color_override("font_shadow_color", Color("#232b27"))
 	view_name.add_theme_constant_override("shadow_offset_x", 1)
@@ -896,7 +898,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				var entry: Vector3 = focus
 				var ray := PhysicsRayQueryParameters3D.create(entry + Vector3.UP * 30, entry - Vector3.UP * 30, 2)
 				if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-					entry = Vector3(1011, terrain.height_at(1011, 654), 654)
+					var open: Array = manifest.scene.entry
+					entry = Vector3(open[0], terrain.height_at(open[0], open[1]), open[1])
 				inspector.enter(camera, terrain, Vector2(entry.x, entry.z), heading)
 				if ground_material != null:
 					ground_material.set_shader_parameter("survey", false)
@@ -955,33 +958,13 @@ func _update_camera() -> void:
 
 
 func _preset(index: int) -> void:
-	var views := [
-		[Vector2(1000, 650), 2250.0, 0.0, 1.558],
-		[Vector2(985, 645), 420.0, -0.41, 0.83],
-		[Vector2(994, 635), 110.0, 0.27, 0.30],
-		[Vector2(1010, 220), 420.0, 0.68, 0.52],
-		[Vector2(1483, 943), 166.0, 0.24, 0.47],
-		[Vector2(920, 1115), 240.0, 1.21, 0.43],
-		[Vector2(280, 465), 148.0, 0.77, 0.56],
-		[Vector2(840, 1200), 86.0, -0.65, 1.33],
-		[Vector2(1015, 637), 24.0, 0.18, 0.64],
-		[Vector2(1082, 237), 37.0, -0.75, 0.41],
-		[],
-		[Vector2(90, 645), 480.0, 1.50, 0.41],
-		[Vector2(1910, 645), 450.0, -1.60, 0.39],
-		[Vector2(1010, 680), CAMERA_MAX_DISTANCE_M, -0.34, 1.18],
-		[Vector2(1930, 645), 28.0, -1.74, 0.17],
-		[Vector2(700, 1210), 420.0, 3.09, 0.37],
-		[Vector2(160, 652), 210.0, -0.49, 1.24],
-		[Vector2(1840, 648), 210.0, 0.55, 1.24]
-	]
-	var view: Array = views[index]
+	var view: Array = manifest.scene.views.values()[index]
 	if view.is_empty():
 		return
-	focus = Vector3(view[0].x, terrain.height_at(view[0].x, view[0].y) + 5.0, view[0].y)
-	distance = view[1]
-	heading = view[2]
-	pitch = view[3]
+	focus = Vector3(view[0], terrain.height_at(view[0], view[1]) + 5.0, view[1])
+	distance = minf(view[2], CAMERA_MAX_DISTANCE_M)
+	heading = view[3]
+	pitch = view[4]
 	_update_camera()
 
 
@@ -992,7 +975,7 @@ func _capture_all(output: String, selection: String) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(output)
 	var reports: Array = []
-	var views := ["overview", "rts", "village", "ridge", "depot", "forest", "stream", "pond", "close_rts", "watchtower", "watchpoint", "west_edge", "east_edge", "max_zoom", "east_close", "south_edge", "west_junction", "east_junction"]
+	var views: Array = manifest.scene.views.keys()
 	var filters := selection.split(",", false)
 	for filter in filters:
 		if not views.has(filter):
