@@ -292,10 +292,14 @@ def _cover_chains(config, world, clear, sampled_height):
 
 def _hull(points):
     points = sorted(map(tuple, points))
+
+    def turn(o, a, b):                   # z of the 2D cross (a - o) x (b - o); NumPy 2.5 no longer crosses 2D vectors
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
     def half(seq):
         out = []
         for p in seq:
-            while len(out) >= 2 and np.cross(np.subtract(out[-1], out[-2]), np.subtract(p, out[-2])) <= 0:
+            while len(out) >= 2 and turn(out[-2], out[-1], p) <= 0:
                 out.pop()
             out.append(p)
         return out

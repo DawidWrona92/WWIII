@@ -13,14 +13,14 @@ from PIL import Image, ImageDraw
 WWIII_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_ROOT = WWIII_ROOT / "assets"
 SKILLS_ROOT = WWIII_ROOT.parent / "Skills"
-MPX_ROOT = SKILLS_ROOT / "modern-pixel"
+FORGE_ROOT = SKILLS_ROOT / "asset-forge"
 
-if str(MPX_ROOT) not in sys.path:
-    sys.path.insert(0, str(MPX_ROOT))
+if str(FORGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(FORGE_ROOT))
 
-from mpx import OrthoCamera, Scene, SceneObject, box, iso2to1, render_scene, translate  # noqa: E402
-from mpx import material_library, vehicle_spec  # noqa: E402
-from mpx.gen import equipment, vehicles  # noqa: E402
+from forge import OrthoCamera, Scene, SceneObject, box, iso2to1, render_scene, translate  # noqa: E402
+from forge import material_library, vehicle_spec  # noqa: E402
+from forge.gen import equipment, vehicles  # noqa: E402
 
 MATERIALS_DIR = ASSETS_ROOT / "materials"
 WEAPONS_DIR = ASSETS_ROOT / "recipes" / "weapons"
@@ -39,7 +39,7 @@ def _make_ramp_from_rgb(rgb: tuple[int, int, int]) -> list[tuple[int, int, int]]
 
 def _register_image_camo_materials() -> None:
     """Register real seamless image-backed triplanar camo textures from assets/textures/camo/."""
-    from mpx.materials import register_material
+    from forge.materials import register_material
 
     # (material_name, filename, palette_centroids_rgb, tile_m)
     specs = [
@@ -202,8 +202,8 @@ def _bmd_wheel_finishes(vehicle):
     """D03/D08 (01/02): dedicated Forge PBR finishes (semi-matte 4BO armor, gunmetal, glass, rubber, olive-steel) + sculpted dished wheels."""
     from dataclasses import replace
     import math
-    from mpx import box, cylinder, lathe, merge, rotate_z, translate
-    from mpx.materials import get_material, register_material, surface_of
+    from forge import box, cylinder, lathe, merge, rotate_z, translate
+    from forge.materials import get_material, register_material, surface_of
 
     # Source, local finish key, sRGB, roughness, metallic (matching WARNO 4BO + us_m35 material separation)
     finishes = [
@@ -266,7 +266,7 @@ def _bmd_wheel_finishes(vehicle):
 def _truck_finishes(vehicle):
     """Give the cargo truck its own PBR surfaces without replacing shared Forge recipes."""
     from dataclasses import replace
-    from mpx.materials import get_material, register_material, surface_of
+    from forge.materials import get_material, register_material, surface_of
 
     # Source, local finish, sRGB, roughness, metallic.
     finishes = [
@@ -313,7 +313,7 @@ def render_character_qc(
     include_clay: bool = True,
 ) -> dict:
     """Render 6-view (front, right, back, left, iso textured, iso clay) high-res smooth-shaded QC sheet."""
-    from mpx.gen.humanoid import animation_poses, pose_scene
+    from forge.gen.humanoid import animation_poses, pose_scene
     from alpen_geometry import CLAY_STYLE, HIGHRES_REALISM_STYLE, clay_scene
 
     scene = pose_scene(skeleton, parts, animation_poses(skeleton, parts, "idle", times_sec=[0.0])[0])

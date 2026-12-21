@@ -97,7 +97,7 @@ func update_center(world_pos: Vector3, camera_distance: float) -> void:
 		shader_material.set_shader_parameter("center_xz", snapped)
 
 
-## Forge-style grass clump (inspired by mpx.gen.vegetation.build_tuft):
+## Forge-style grass clump (inspired by forge.gen.vegetation.build_tuft):
 ## Keep the same roots and tips on medium, dropping the intermediate bend.
 static func _build_tuft_mesh(detail: int) -> ArrayMesh:
 	var st := SurfaceTool.new()

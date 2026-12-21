@@ -314,8 +314,8 @@ func _mesh_parts(node: Node3D, transform: Transform3D, result: Array) -> void:
 		_fix_vertex_colors(node.mesh)
 		var part := {"mesh": node.mesh, "transform": local}
 		var extras: Variant = node.get_meta("extras", {})
-		if extras is Dictionary and extras.has("mpx_impostor"):
-			var info: Dictionary = extras.mpx_impostor
+		if extras is Dictionary and extras.has("forge_impostor"):
+			var info: Dictionary = extras.forge_impostor
 			var material := ShaderMaterial.new()
 			material.shader = IMPOSTOR
 			var source: BaseMaterial3D = node.mesh.surface_get_material(0)

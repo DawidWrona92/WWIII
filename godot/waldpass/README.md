@@ -4,11 +4,11 @@ Waldpass to scena środowiskowa w skali **3200 × 2000 m**. Jeden metr w kontrak
 
 ## Wypiek i uruchomienie
 
-Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźnia Assetów, sprawdzona z repozytorium Skills na `07a90392fe75df093708f4141d826b16a789ac8d`.
+Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźnia Assetów, sprawdzona z repozytorium Skills na `f51e460886cb10d4afc6bf20867ca67721aaf1f1`.
 
 ```bash
 python3 -m venv /tmp/waldpass-venv
-/tmp/waldpass-venv/bin/python -m pip install -r ../Skills/modern-pixel/tests/requirements.txt
+/tmp/waldpass-venv/bin/python -m pip install -r ../Skills/asset-forge/tests/requirements.txt
 OPENBLAS_NUM_THREADS=1 /tmp/waldpass-venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --jobs 4
 python3 godot/waldpass/source/contract_sync.py --write   # osłona, ukrycie i długości dróg w kontrakcie
 python3 godot/waldpass/source/visibility.py --write      # siatka widoczności dla symulacji i stref w grze

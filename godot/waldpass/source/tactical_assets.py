@@ -3,10 +3,10 @@ import math
 
 import numpy as np
 
-from mpx.gen.vegetation import build_tuft, grass_field
-from mpx.materials import variant
-from mpx.mesh import box, cylinder_between, merge, translate
-from mpx.scene import Scene, SceneObject
+from forge.gen.vegetation import build_tuft, grass_field
+from forge.materials import variant
+from forge.mesh import box, cylinder_between, merge, translate
+from forge.scene import Scene, SceneObject
 
 
 def model(key):

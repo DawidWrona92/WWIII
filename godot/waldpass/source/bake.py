@@ -390,7 +390,7 @@ UNPATTERNED_PROPS = {"stonewall"}
 
 
 def export_props(directory, library, settlement, rebuild=False):
-    from mpx.scene import Scene, SceneObject
+    from forge.scene import Scene, SceneObject
     from assets import export, prop
     # A prop is rebuilt when the code that models it changes, not only when its file is missing.
     source = hashlib.sha256((ROOT / "source/assets.py").read_bytes()).hexdigest()
@@ -479,7 +479,7 @@ def main():
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     start = time.monotonic()
-    sys.path[:0] = [str(args.skills / module) for module in ("modern-pixel", "terrain-forge")]
+    sys.path[:0] = [str(args.skills / module) for module in ("asset-forge", "terrain-forge")]
     from heightmap import read_heightmap
 
     out = args.out

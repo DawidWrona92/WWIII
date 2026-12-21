@@ -1,10 +1,10 @@
 """Original 1985 civilian meshes, in metres with noses facing positive Z."""
 import math
 
-from mpx.mesh import box, rotate_x, translate
-from mpx.scene import SceneObject
-from mpx.gen.solids import frustum, loft
-from mpx.materials import variant
+from forge.mesh import box, rotate_x, translate
+from forge.scene import SceneObject
+from forge.gen.solids import frustum, loft
+from forge.materials import variant
 
 from dressing_assets import BLACK, CREAM, IRON, Kit, WOOD
 

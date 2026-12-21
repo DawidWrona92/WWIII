@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "Skills/modern-pixel/tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "Skills/asset-forge/tools"))
 from check_shaders_godot import load, luminance
 
 

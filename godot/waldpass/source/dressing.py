@@ -83,7 +83,7 @@ def export_dressing(directory, world):
 
 
 def export_kind(directory, world, kind):
-    from mpx.scene import Scene, SceneObject
+    from forge.scene import Scene, SceneObject
 
     from assets import export
     from civil_vehicles import vehicle

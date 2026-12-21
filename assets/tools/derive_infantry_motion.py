@@ -1,6 +1,6 @@
 """Przepisy ruchu piechoty z karabinem wyprowadzone z biblioteki Kuźni Animacji.
 
-Biblioteka (`Skills/modern-pixel/recipes/motion/library`) układa chód, zwroty, trafienie i śmierć bez broni: ręce
+Biblioteka (`Skills/asset-forge/recipes/motion/library`) układa chód, zwroty, trafienie i śmierć bez broni: ręce
 mają własne klucze `arm_l/arm_r`. Żołnierz Alpenfront zawsze trzyma broń, więc tu klucze rąk znikają, broń jest
 w niskiej gotowości (`weapon_base: clip:run`), a zmiany potrzebne do przejścia bramki z karabinem są zapisane jako dane:
 
@@ -16,7 +16,7 @@ import json
 
 from forge_env import ASSETS_ROOT, SKILLS_ROOT
 
-LIBRARY = SKILLS_ROOT / "modern-pixel" / "recipes" / "motion" / "library"
+LIBRARY = SKILLS_ROOT / "asset-forge" / "recipes" / "motion" / "library"
 OUT = ASSETS_ROOT / "recipes" / "motion"
 READY = {"aim": 0.0, "offset_m": [0.0, -0.03, -0.02], "rot_deg": [0.0, 0.0, 0.0]}
 

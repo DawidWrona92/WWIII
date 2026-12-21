@@ -2,15 +2,15 @@
 
 import numpy as np
 
-from mpx.gen.architecture import build_house
-from mpx.gen.buildings import build_bench
-from mpx.gen.solids import loft, frustum, prism
-from mpx.gen.rocks import build_boulder, build_outcrop
-from mpx.gen.vegetation import build_bush, build_tree, build_tuft
-from mpx.materials import variant
-from mpx.mesh import box, cone, cylinder, cylinder_between, icosphere, merge, rotate_y, scale, translate
-from mpx.scene import Scene, SceneObject
-from mpx.scene_glb import export_scene_glb
+from forge.gen.architecture import build_house
+from forge.gen.buildings import build_bench
+from forge.gen.solids import loft, frustum, prism
+from forge.gen.rocks import build_boulder, build_outcrop
+from forge.gen.vegetation import build_bush, build_tree, build_tuft
+from forge.materials import variant
+from forge.mesh import box, cone, cylinder, cylinder_between, icosphere, merge, rotate_y, scale, translate
+from forge.scene import Scene, SceneObject
+from forge.scene_glb import export_scene_glb
 
 PLASTER = variant("plaster", (203, 199, 183))
 TIMBER = variant("wood", (105, 78, 57))

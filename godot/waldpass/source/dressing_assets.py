@@ -1,10 +1,10 @@
 """Small-scale Waldpass fittings built and exported through Kuźnia."""
 import math
 
-from mpx.gen.solids import frustum, loft
-from mpx.materials import variant
-from mpx.mesh import box, cylinder, cylinder_between, rotate_y, translate
-from mpx.scene import Scene, SceneObject
+from forge.gen.solids import frustum, loft
+from forge.materials import variant
+from forge.mesh import box, cylinder, cylinder_between, rotate_y, translate
+from forge.scene import Scene, SceneObject
 
 
 WOOD = "wood_pine_aged"
@@ -148,7 +148,7 @@ def civil(kind):
                 k.rod("frame",a,b,0.026,BLUE)
             k.board("saddle",(0.18,0.06,0.23),(0,.82,-.24),BLACK)
             if kind=="bike_fallen":
-                from mpx.mesh import rotate_z
+                from forge.mesh import rotate_z
                 folded = Scene()
                 folded.add_scene(k.scene, transform=translate(0,0.24,0) @ rotate_z(82))
                 return folded
@@ -255,7 +255,7 @@ def incident(kind):
         for a,b in [((-.16,.06,0),(.17,.33,0)),((.16,.06,0),(-.17,.33,0)),((.13,.14,0),(.56,.39,.22))]:
             k.rod("lift_arm",a,b,.021,IRON,8)
     elif kind == "car_scraps":
-        from mpx.gen.solids import prism
+        from forge.gen.solids import prism
         for i in range(9):
             x = ((41*i)%37-18)*.045
             z = ((17*i)%43-21)*.056
@@ -317,7 +317,7 @@ def rural(kind):
         for i in range(-12,13):
             k.board("deck_plank",(1.48,.083,.194),(0,.267,i*.203),WOOD,((-1)**i)*.16)
         for z in (-2.73,2.73):
-            from mpx.mesh import rotate_x
+            from forge.mesh import rotate_x
             k.scene.add(SceneObject(f"entry_ramp_{z}",box((1.48,.095,.75),WOOD),
                                     translate(0,.15,z) @ rotate_x(12 if z>0 else -12)))
     elif kind in ("trail_board", "trail_marker"):
@@ -352,7 +352,7 @@ def rural(kind):
             k.rod("branch",a,b,.036+(i%3)*.008,"tree_bark",7)
             k.rod("twig",((a[0]+b[0])/2,h+.06,z),(x+.18,h+.25,z-.56),.021,WOOD,6)
     elif kind=="hay_stack":
-        from mpx.mesh import cone
+        from forge.mesh import cone
         hay = variant("ground",(166,137,68))
         k.round("tied_stack",.83,.88,(0,0,0),hay,15)
         k.add(cone(.85,.67,segments=16,material=hay),"crowned_top",(0,.82,0))

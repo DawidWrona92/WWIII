@@ -38,8 +38,8 @@ BAKED = WALDPASS / "baked"
 STAMP = BAKED / ".bake-stamp.json"
 
 SKILLS_URL = "https://github.com/DawidWrona92/Skills.git"
-SKILLS_PIN = "07a90392fe75df093708f4141d826b16a789ac8d"  # the forge the map bake is pinned to (godot/waldpass/README.md)
-PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: modern-pixel/tests/requirements.txt at the pin
+SKILLS_PIN = "f51e460886cb10d4afc6bf20867ca67721aaf1f1"  # the forge the map bake is pinned to (godot/waldpass/README.md)
+PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: asset-forge/tests/requirements.txt at the pin
 GODOT_SERIES = "4.6"
 NODE_MAJOR = 22
 # The map sources are UTF-8; Windows would read them as cp1250 without Python's UTF-8 mode.
@@ -111,8 +111,8 @@ def check_tools(args):
 def prepare_skills(args):
     if args.skills:
         skills = Path(args.skills).resolve()
-        if not (skills / "modern-pixel").is_dir():
-            fail(f"{skills} nie wygląda na repozytorium Skills (brak modern-pixel/)")
+        if not (skills / "asset-forge").is_dir():
+            fail(f"{skills} nie wygląda na repozytorium Skills (brak asset-forge/)")
         head = subprocess.run(["git", "-C", skills, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         if head and head != SKILLS_PIN:
             say(f"UWAGA: Skills w {skills} jest na {head[:8]}, wypiek mapy jest przypięty do {SKILLS_PIN[:8]}")

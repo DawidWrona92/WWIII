@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "assets" / "tools"))
 from forge_env import ASSETS_ROOT, CHARACTERS_DIR, SKILLS_ROOT, WWIII_ROOT, bootstrap  # noqa: E402
 
 LOCAL = ASSETS_ROOT / "recipes" / "motion"
-FORGE = SKILLS_ROOT / "modern-pixel" / "recipes" / "motion"
+FORGE = SKILLS_ROOT / "asset-forge" / "recipes" / "motion"
 CLIPS = {
     "idle": LOCAL / "rifle_idle.json",
     "walk": LOCAL / "rifle_walk.json",
