@@ -1,0 +1,511 @@
+{
+ "schema": "forge.landscape.v1",
+ "name": "Waldpass: wyimaginowana przełęcz w Alpach Wapiennych",
+ "reference": "alpine_pass",
+ "seed": 11,
+ "extent": [
+  0,
+  0,
+  2000,
+  1300
+ ],
+ "cell_m": 4,
+ "mass": {
+  "base_m": 1060,
+  "peaks": [
+   {
+    "at": [
+     1300,
+     60
+    ],
+    "height_m": 1260,
+    "radius_m": 520
+   },
+   {
+    "at": [
+     350,
+     40
+    ],
+    "height_m": 1180,
+    "radius_m": 420
+   },
+   {
+    "at": [
+     450,
+     1290
+    ],
+    "height_m": 1120,
+    "radius_m": 480
+   },
+   {
+    "at": [
+     1750,
+     1280
+    ],
+    "height_m": 1090,
+    "radius_m": 420
+   }
+  ]
+ },
+ "valleys": [
+  {
+   "id": "przelecz",
+   "kind": "glacial",
+   "points": [
+    [
+     -60,
+     720
+    ],
+    [
+     480,
+     690
+    ],
+    [
+     1000,
+     640
+    ],
+    [
+     1500,
+     670
+    ],
+    [
+     2060,
+     740
+    ]
+   ],
+   "floor_m": [
+    674,
+    700,
+    760,
+    712,
+    690
+   ],
+   "floor_half_m": [
+    140,
+    105,
+    150,
+    100,
+    70
+   ],
+   "profile": {
+    "wall_height_m": 150,
+    "wall_width_m": 230,
+    "shoulder_width_m": 110,
+    "shoulder_rise_m": 25,
+    "sides": {
+     "south": {
+      "wall_width_m": 330,
+      "wall_height_m": 105,
+      "shoulder_width_m": 90,
+      "upper_slope": 0.5
+     }
+    }
+   },
+   "terraces": [
+    {
+     "level_m": 7,
+     "tread_m": 6,
+     "riser_m": 5,
+     "reach_m": 260,
+     "span": [
+      0.0,
+      0.35
+     ]
+    }
+   ],
+   "tributaries": {
+    "spacing_m": 300,
+    "length_m": 420,
+    "rise": 0.5
+   }
+  },
+  {
+   "id": "dolina_wiszaca",
+   "kind": "glacial",
+   "points": [
+    [
+     700,
+     -80
+    ],
+    [
+     640,
+     200
+    ],
+    [
+     600,
+     420
+    ]
+   ],
+   "floor_m": [
+    1000,
+    905,
+    862
+   ],
+   "floor_half_m": [
+    30,
+    45,
+    40
+   ],
+   "profile": {
+    "wall_height_m": 110,
+    "wall_width_m": 150,
+    "shoulder_width_m": 60,
+    "shoulder_rise_m": 15
+   },
+   "tributaries": {
+    "spacing_m": 220,
+    "length_m": 260,
+    "rise": 0.55
+   }
+  },
+  {
+   "id": "potok_poludniowy",
+   "kind": "fluvial",
+   "points": [
+    [
+     1620,
+     1380
+    ],
+    [
+     1500,
+     1050
+    ],
+    [
+     1380,
+     760
+    ]
+   ],
+   "floor_m": [
+    930,
+    800,
+    735
+   ],
+   "floor_half_m": [
+    6,
+    10,
+    14
+   ]
+  }
+ ],
+ "landforms": [
+  {
+   "kind": "gorge",
+   "points": [
+    [
+     600,
+     420
+    ],
+    [
+     592,
+     520
+    ],
+    [
+     575,
+     640
+    ]
+   ],
+   "half_width_m": 26
+  },
+  {
+   "kind": "moraine",
+   "points": [
+    [
+     300,
+     560
+    ],
+    [
+     370,
+     690
+    ],
+    [
+     330,
+     830
+    ]
+   ],
+   "height_m": 13,
+   "half_width_m": 40
+  },
+  {
+   "kind": "moraine",
+   "points": [
+    [
+     520,
+     830
+    ],
+    [
+     760,
+     800
+    ],
+    [
+     920,
+     770
+    ]
+   ],
+   "height_m": 9,
+   "half_width_m": 35
+  }
+ ],
+ "water": {
+  "inflows": [
+   {
+    "valley": "dolina_wiszaca",
+    "catchment_m2": 1800000
+   },
+   {
+    "valley": "potok_poludniowy",
+    "catchment_m2": 1300000
+   }
+  ],
+  "lakes": [
+   {
+    "at": [
+     1010,
+     650
+    ],
+    "radius_m": 42,
+    "depth_m": 4
+   },
+   {
+    "at": [
+     430,
+     690
+    ],
+    "radius_m": 30,
+    "depth_m": 3
+   }
+  ]
+ },
+ "sites": [
+  {
+   "kind": "base",
+   "id": "west_base",
+   "zone": [
+    0,
+    0,
+    0.12,
+    1
+   ]
+  },
+  {
+   "kind": "base",
+   "id": "east_base",
+   "zone": [
+    0.93,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "village",
+   "zone": [
+    0.4,
+    0.54,
+    0.48,
+    1
+   ]
+  },
+  {
+   "kind": "church",
+   "near": {
+    "id": "village",
+    "within_m": 130
+   }
+  },
+  {
+   "kind": "clearing",
+   "id": "west_field",
+   "zone": [
+    0.18,
+    0.36,
+    0.38,
+    0.5
+   ],
+   "slope_deg": 11,
+   "relief": [
+    0.0,
+    0.6
+   ],
+   "weights": {
+    "high": 0.5
+   }
+  },
+  {
+   "kind": "clearing",
+   "id": "east_field",
+   "zone": [
+    0.64,
+    0.36,
+    0.8,
+    0.5
+   ],
+   "slope_deg": 11,
+   "relief": [
+    0.0,
+    0.6
+   ],
+   "weights": {
+    "high": 0.5
+   }
+  },
+  {
+   "kind": "clearing",
+   "id": "south_clearing",
+   "zone": [
+    0.4,
+    0.7,
+    0.55,
+    0.82
+   ],
+   "slope_deg": 23
+  },
+  {
+   "kind": "clearing",
+   "id": "west_slope",
+   "zone": [
+    0.18,
+    0.66,
+    0.36,
+    0.8
+   ],
+   "relief": [
+    0.0,
+    0.6
+   ]
+  },
+  {
+   "kind": "timber_yard",
+   "id": "depot",
+   "zone": [
+    0.62,
+    0.685,
+    0.78,
+    0.8
+   ],
+   "slope_deg": 18,
+   "share": 0.65
+  },
+  {
+   "kind": "clearing",
+   "id": "north_ridge",
+   "zone": [
+    0.4,
+    0.03,
+    0.62,
+    0.3
+   ]
+  },
+  {
+   "kind": "farm",
+   "count": 8,
+   "fair": [
+    "west_base",
+    "east_base"
+   ]
+  },
+  {
+   "kind": "hut",
+   "count": 5
+  }
+ ],
+ "roads": {
+  "links": [
+   {
+    "id": "valley_road",
+    "class": "pass_road",
+    "from": "edge:west",
+    "to": "edge:east",
+    "via": [
+     "west_base",
+     "village",
+     "east_base"
+    ]
+   },
+   {
+    "id": "side_road",
+    "class": "forest_road",
+    "from": "west_base",
+    "to": "east_base",
+    "via": [
+     "west_field",
+     "east_field"
+    ],
+    "apart_m": 60
+   },
+   {
+    "id": "slope_road",
+    "class": "forest_road",
+    "from": "west_base",
+    "to": "east_base",
+    "via": [
+     "south_clearing"
+    ],
+    "apart_m": 75
+   },
+   {
+    "id": "village_north",
+    "class": "forest_road",
+    "from": "village",
+    "to": "side_road"
+   },
+   {
+    "id": "village_south",
+    "class": "forest_road",
+    "from": "valley_road",
+    "to": "slope_road",
+    "via": [
+     "village"
+    ]
+   },
+   {
+    "id": "west_slope_down",
+    "class": "forest_road",
+    "from": "west_slope",
+    "to": "valley_road"
+   },
+   {
+    "id": "west_slope_up",
+    "class": "forest_road",
+    "from": "west_slope",
+    "to": "slope_road"
+   },
+   {
+    "id": "depot_up",
+    "class": "forest_road",
+    "from": "depot",
+    "to": "slope_road"
+   }
+  ],
+  "streets": [
+   {
+    "site": "village",
+    "class": "road",
+    "count": 5,
+    "apart_m": 38
+   }
+  ],
+  "access": [
+   {
+    "sites": [
+     "church",
+     "farm",
+     "west_field",
+     "east_field",
+     "south_clearing",
+     "west_slope"
+    ],
+    "class": "forest_road"
+   },
+   {
+    "sites": [
+     "hut",
+     "north_ridge"
+    ],
+    "class": "path"
+   }
+  ]
+ },
+ "vegetation": {},
+ "buildings": {},
+ "fields": {}
+}
