@@ -7,7 +7,7 @@ Kierunek wizualny to alpejska dolina pod koniec września. Z góry powinno być 
 ## Kolejność wdrożeń
 
 1. **Światło i cienie w Godocie.** Oświetlenie dzienne przy stałej ekspozycji. Etap wykonany w `c4df6f8` i zaakceptowany przez Dawida.
-2. **Gęstość roślinności.** Dogęszczenie trawy w Godocie wdrożone do oceny. Następna próba obejmuje dekoracyjne krzewy przy skraju lasu i potoku.
+2. **Gęstość roślinności.** Dogęszczenie trawy w Godocie wykonane w `4dbd136` i zaakceptowane przez Dawida. Następna próba obejmuje dekoracyjne krzewy przy skraju lasu i potoku.
 3. **Kolor i głębia.** Ujednolicić odcień gruntu i trawy, po czym dostroić perspektywę atmosferyczną na dalekim planie.
 4. **Pola uprawne we współpracy z Kuźnią.** Opracować trzy próbne działki na dnie doliny. Po sprawdzeniu ich wyglądu z kilku odległości rozszerzyć regułę rozmieszczenia.
 5. **Otoczenie doliny.** Dopracować podszyt, brzegi, drogę i wodę. W osobnych próbach sprawdzić niebo, wiatr i przejścia szczegółowości lasu.
