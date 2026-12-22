@@ -827,7 +827,7 @@ func _placement(row: Array) -> Transform3D:
 static func _no_shadow_prop(key: String) -> bool:
 	return key.begins_with("understory") or key.begins_with("scree") or key.begins_with("fence") or key in [
 		"mesh_fence", "picket_fence", "tuft", "cutstump", "branch_pile", "woodpile", "pallets", "barrels", "guardrail", "trough",
-		"crop_potatoes", "crop_stubble", "crop_plough",
+		"crop_potatoes", "crop_stubble", "crop_plough", "crop_potatoes_edge", "crop_stubble_edge", "crop_plough_edge",
 	]
 
 
