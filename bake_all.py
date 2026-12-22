@@ -35,7 +35,7 @@ CACHE = ROOT / ".cache"
 WALDPASS = ROOT / "godot" / "waldpass"
 
 SKILLS_URL = "https://github.com/DawidWrona92/Skills.git"
-SKILLS_PIN = "e315a0a02c454a1c5e6300f8bb1af6dceac98a0f"  # the forge the map bake is pinned to (godot/waldpass/README.md)
+SKILLS_PIN = "41f900eafb0d0ada216321f620820a800d2791e4"  # the forge the map bake is pinned to (godot/waldpass/README.md)
 PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: asset-forge/tests/requirements.txt at the pin
 GODOT_SERIES = "4.6"
 NODE_MAJOR = 22

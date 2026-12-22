@@ -36,6 +36,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 					checks.errors.append("Unreachable Extraction objective " + site.id)
 	if not scene.route_network.path(contract.spawns.US.homeSite, "wp-north-ridge", true).is_empty():
 		checks.errors.append("Vehicle reached infantry-only ridge")
+	var steepest := {}
 	for route: Dictionary in scene.manifest.routes:
 		var last := Vector3.INF             # the last height taken; grades over at least one cell of the terrain
 		for i in route.points.size():
@@ -60,7 +61,10 @@ static func run(scene: Node3D, report_path: String) -> void:
 			var here: Vector3 = ray.position
 			var run := Vector2(here.x - last.x, here.z - last.z).length() if last.is_finite() else 0.0
 			if run >= scene.terrain.cell:
-				checks.maxRouteGrade[route.surface] = maxf(absf(here.y - last.y) / run, checks.maxRouteGrade[route.surface])
+				var grade := absf(here.y - last.y) / run
+				if grade > checks.maxRouteGrade[route.surface]:
+					checks.maxRouteGrade[route.surface] = grade
+					steepest[route.surface] = "%s to %s at %.0f, %.0f" % [route.from, route.to, here.x, here.z]
 			if run >= scene.terrain.cell or not last.is_finite():
 				last = here
 	for building: Dictionary in scene.manifest.buildings:
@@ -94,7 +98,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	for surface in checks.maxRouteGrade:
 		var limit := 0.65 if surface in ["mountain_trail", "offroad"] else 0.265
 		if checks.maxRouteGrade[surface] > limit:
-			checks.errors.append("Grade limit exceeded on " + surface)
+			checks.errors.append("Grade limit exceeded on %s: %s" % [surface, steepest[surface]])
 	if not scene.manifest.get("surfaceCatalog", []).is_empty():
 		var land: RefCounted = scene.environment_query
 		var mesh_route: Dictionary = scene.manifest.routes.filter(func(r): return r.surface == "road")[0]
@@ -256,7 +260,7 @@ static func _check_tactical(scene: Node3D, space: PhysicsDirectSpaceState3D, err
 	for row: Array in scene.manifest.props:
 		if not scene._follows_slope(row[0]):
 			continue
-		var gap: float = scene.seat_clearance(row[0], Vector3(row[1], row[2], row[3]), row[4])
+		var gap: float = scene.seat_clearance(row[0], Vector3(row[1], row[2], row[3]), row[4], row[5])
 		seated += 1
 		if gap > worst_seat:
 			worst_seat = gap

@@ -194,7 +194,6 @@ def main():
     from tactical import BOXES, FOLIAGE, PHYSICAL
     from heightmap import read_heightmap
     from forge.gen import landscape_dress as dress, landscape_world as lw
-    from forge.gen.terrain_buildings import corners
 
     start = time.monotonic()
     out = args.out
@@ -207,7 +206,7 @@ def main():
     grid, cell = np.asarray(L.height, float).copy(), L.cell
     at = contract_points(L, spec)
     landing = {s["id"]: at[s["id"]] for s in spec["sites"] if s.get("landingEligible")}
-    levels = lw.level_points(grid, cell, at, world_rules, landing, [corners(b.at, b.yaw_deg, b.size) for b in L.buildings])
+    levels = lw.level_points(L, grid, at, world_rules, landing)
     limits = [math.floor(grid.min() / 50) * 50 - 50, math.ceil(grid.max() / 50) * 50 + 50]
     lw.height_image(grid, limits).save(out / "maps/height.png")
     grid = read_heightmap(out / "maps/height.png", *limits).astype("<f4")      # the picture and the grid hold the same ground

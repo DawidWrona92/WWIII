@@ -557,10 +557,11 @@ func _build_props(neutral: bool) -> bool:
 				obstruction.size = PROP_COLLISIONS.get(key, Vector3.ZERO)
 				if obstruction.size.is_zero_approx():
 					obstruction.size = _as_vector(local_collision_boxes[key])
+				obstruction.size *= row[5]
 				var shape_node := _add_shape(obstacles, obstruction,
 					origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
 				if _follows_slope(key):
-					var seat := _ground_fit(key, origin, row[4])
+					var seat := _ground_fit(key, origin, row[4], row[5])
 					shape_node.basis = seat.basis
 					shape_node.position = seat.origin + seat.basis.y * obstruction.size.y * 0.45
 	return true
@@ -802,7 +803,7 @@ func _placement(row: Array) -> Transform3D:
 	var origin := Vector3(row[1], row[2], row[3])
 	var basis := Basis(Vector3.UP, deg_to_rad(row[4]))
 	if _follows_slope(row[0]):
-		var seat := _ground_fit(row[0], origin, row[4])
+		var seat := _ground_fit(row[0], origin, row[4], row[5])
 		basis = seat.basis
 		origin = seat.origin
 	if row[0] == "ladder":
@@ -824,19 +825,19 @@ func _follows_slope(key: String) -> bool:
 	]
 
 
-func _footprint(key: String) -> Vector2:
+func _footprint(key: String, scale_by: float) -> Vector2:
 	var size := PROP_COLLISIONS.get(key, Vector3.ZERO) as Vector3
 	if size.is_zero_approx() and local_collision_boxes.has(key):
 		size = _as_vector(local_collision_boxes[key])
 	if size.is_zero_approx():
-		return Vector2(1.0, 1.0)
-	return Vector2(maxf(size.x, 0.2), maxf(size.z, 0.2)) * 0.5
+		return Vector2(1.0, 1.0) * scale_by
+	return Vector2(maxf(size.x, 0.2), maxf(size.z, 0.2)) * 0.5 * scale_by
 
 
 ## Seats a prop on the plane through the terrain under the four corners of its footprint,
 ## so wheels, wall ends and log butts touch the ground instead of following one point's normal.
-func _ground_fit(key: String, origin: Vector3, yaw: float) -> Transform3D:
-	var half := _footprint(key)
+func _ground_fit(key: String, origin: Vector3, yaw: float, scale_by: float) -> Transform3D:
+	var half := _footprint(key, scale_by)
 	var turn := Basis(Vector3.UP, deg_to_rad(yaw))
 	var h := {}
 	for su in [-1, 1]:
@@ -848,19 +849,24 @@ func _ground_fit(key: String, origin: Vector3, yaw: float) -> Transform3D:
 	var up := (turn * Vector3(-along_x, 1.0, -along_z)).normalized()
 	var forward := (turn * Vector3.BACK).slide(up).normalized()
 	var mean: float = (h[Vector2i(-1, -1)] + h[Vector2i(1, -1)] + h[Vector2i(-1, 1)] + h[Vector2i(1, 1)]) / 4.0
-	return Transform3D(Basis(up.cross(forward), up, forward), Vector3(origin.x, mean, origin.z))
+	var seat := Transform3D(Basis(up.cross(forward), up, forward), Vector3(origin.x, mean, origin.z))
+	# On twisted or broken ground some corner hangs over the plane: the piece goes down until none hangs more than 8 cm.
+	seat.origin.y -= maxf(0.0, _hang(seat, half) - 0.08)
+	return seat
 
 
-## Largest gap between a seated footprint corner and the terrain below it (metres).
-func seat_clearance(key: String, origin: Vector3, yaw: float) -> float:
-	var seat := _ground_fit(key, origin, yaw)
-	var half := _footprint(key)
+func _hang(seat: Transform3D, half: Vector2) -> float:
 	var worst := 0.0
 	for su in [-1, 1]:
 		for sv in [-1, 1]:
 			var corner := seat * Vector3(su * half.x, 0, sv * half.y)
 			worst = maxf(worst, corner.y - terrain.height_at(corner.x, corner.z))
 	return worst
+
+
+## Largest gap between a seated footprint corner and the terrain below it (metres).
+func seat_clearance(key: String, origin: Vector3, yaw: float, scale_by: float) -> float:
+	return _hang(_ground_fit(key, origin, yaw, scale_by), _footprint(key, scale_by))
 
 
 func _add_shape(body: StaticBody3D, shape: Shape3D, position_m: Vector3, yaw := 0.0, category := "obstacle") -> CollisionShape3D:

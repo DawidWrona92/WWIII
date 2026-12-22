@@ -10,7 +10,9 @@
 - Wydajność: rekwizyty i drzewa w pulach idących za kamerą (`prop_field.gd`), tekstury domu na wspólnych kartach, okna domu w jednej siatce.
 - Krawężniki nie falują, a domy na pochyłej ulicy mają podmurówkę do samego gruntu.
 - Lądowiska śmigłowców są wyrównane.
-- Krok od krajobrazu do gry (woda, maski, mosty, drogi, budynki, osłony i rekwizyty) liczy Kuźnia z reguł w `dressing.json`; mapa się nie zmienia, a gra ma o 480 linii mniej kodu wypieku.
+- Krok od krajobrazu do gry (woda, maski, mosty, drogi, budynki, osłony i rekwizyty) liczy Kuźnia z reguł w `dressing.json`; gra ma o ok. 680 linii mniej kodu wypieku.
+- Potoki leżą w korytach (wcześniej lustro wisiało do 0,7 m nad brzegiem, a przy lądowisku woda ginęła pod nasypem do 8 m), drzwi są przy gruncie, dojazdy do stodół omijają rogi domów, a ścieżki kończą się przy szałasach. Kilka domów i stodół stoi przez to w innym miejscu.
+- Mosty obejmują całe koryto, a gra sadza płoty i mury według ich prawdziwej długości: skrócone kawałki nie mają już kolizji pełnej długości i nie wiszą na skarpach.
 - AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
 
 ## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07
