@@ -11,8 +11,9 @@ Rzeźbę, wodę, drogi, wieś, pola, las i szczegóły ulic robi z przepisu Kuź
 | `landscape.json` | krajobraz: doliny, woda, miejsca, drogi, budynki, styl ulic (`streets`), roślinność |
 | `map.json` | co z tego jest w grze: sektory, bazy, trasy, wygląd domów, wieże, kadry |
 | `building_kits.json` | bryły budynków według rodzaju |
-| `dressing.json` | reguły osłon i rekwizytów, płoty, bramy i auta w miejscach z Kuźni (`courts`: podwórza, parkingi, ogrody, zagrody), gęstość drzew, zasięg lasu za granicą mapy (`wood_beyond_m`) |
-| `bake.py`, `dress.py`, `kits.py`, `tactical*.py` | wypiek |
+| `dressing.json` | drzewa tej gry i ich wysokości (`world`), reguły osłon i rekwizytów (`dress`: płoty, bramy i auta miejsc, granice pól, rzeczy przy budynkach i drogach), osłony punktów kontraktu (`sites`, `chokepoints`), rośliny i kamienie (`scatter`), gęstość drzew, zasięg lasu za granicą mapy (`wood_beyond_m`) |
+| `bake.py` | wypiek: kontrakt, trasy, wieże i zapis; wodę, maski, mosty, drogi, budynki i rozstawianie liczy Kuźnia (`forge.gen.landscape_world`, `landscape_dress`) |
+| `dressing.py`, `kits.py`, `tactical*.py` | rekwizyty tej gry, ich obrysy (`pieces()`) i modele |
 
 ## Wypiek i uruchomienie
 
@@ -42,6 +43,8 @@ godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/waldpass-spacer
 - `heights.f32`: siatka wysokości little endian, wiersze od północy; `terrain-mask.png`, `hydrology.png` (wilgotność, głębokość, bruk), `surface-index.png`: maski podłoża, piksel `i` to metr `i`;
 - `carriageways.f32`: wszystkie drogi jako siatka na terenie (trójkąty, float32: x, y, z, metry od osi, pół szerokości, rodzaj: 1 asfalt, 2 droga gruntowa, 3 ścieżka, 4 pobocze, 5 dojazd i plac żwirowy), rysowane materiałem gruntu;
 - `models/`: GLB z materiałami Kuźni, tekstury jednego materiału na wspólnej karcie (`pack=True`); `streets.glb` to chodniki, przejścia i wpusty wsi. [Materiały terenu i licencje](materials/README.md) są w repozytorium.
+
+- `audit/`: plan świata i grunt dla ścisłego audytu Kuźni: `python ../Skills/asset-forge/tools/audit_world.py godot/waldpass/baked/audit/plan.json --height godot/waldpass/baked/audit/ground.npz --out /tmp/audyt`.
 
 ## Integracja
 

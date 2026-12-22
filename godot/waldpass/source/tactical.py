@@ -1,8 +1,4 @@
 """What cover is worth, how large its pieces are and how they sit on the ground."""
-import numpy as np
-
-from dressing import VEHICLE_BOXES
-
 FOLIAGE = {
     "reed_tall": [0.98, 1.65], "grass_tall": [1.01, 1.37],
     "bramble": [1.46, 1.58], "fern_colony": [1.02, 0.86],
@@ -22,24 +18,3 @@ SEATED = {"hatchback": (1.7, 3.9), "fence": (4.0, 0.2), "logs": (2.56, 4.4), "pa
           "stonewall": (4.0, 0.52), "mesh_fence": (4.0, 0.12), "picket_fence": (4.0, 0.14), "concrete_kerb": (3.15, 0.64), "fallenwood": (0.58, 6.4),
           "fence_broken": (2.78, 0.38), "timber_trailer": (1.6, 3.2), "woodpile": (2.0, 2.0),
           "ladder": (2.0, 2.0)}
-MAX_SEAT_GRADE = {"vehicle": 0.25, "other": 0.45}  # wheels hold to 25%; walls, logs and stacks to 45%
-
-
-def seat_gap(kind, x, z, yaw, sampled_height):
-    """Seating error of a footprint as Godot seats it: the corner gap of the least-squares ground
-    plane, plus any grade beyond what the object could rest on (a car does not park on a cliff)."""
-    if kind.startswith("vehicle__"):
-        sx, _, sz = VEHICLE_BOXES[kind.split("__")[1]]
-    elif kind in SEATED:
-        sx, sz = SEATED[kind]
-    else:
-        return 0.0
-    a = np.radians(yaw)
-    ux, uz = np.cos(a), -np.sin(a)      # local X in world XZ
-    vx, vz = np.sin(a), np.cos(a)       # local Z in world XZ
-    h = [float(sampled_height(x + i * sx / 2 * ux + j * sz / 2 * vx, z + i * sx / 2 * uz + j * sz / 2 * vz))
-         for i in (-1, 1) for j in (-1, 1)]
-    grade = np.hypot((h[2] + h[3] - h[0] - h[1]) / (2 * sx), (h[1] + h[3] - h[0] - h[2]) / (2 * sz))
-    limit = MAX_SEAT_GRADE["vehicle" if kind.startswith("vehicle__") or kind == "hatchback" else "other"]
-    return abs(h[0] + h[3] - h[1] - h[2]) / 4 + max(0.0, grade - limit)
-

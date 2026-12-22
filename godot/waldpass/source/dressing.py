@@ -20,6 +20,34 @@ VEHICLE_BOXES = {
     "t3": [1.84, 1.95, 4.57], "postbus": [2.48, 3.02, 10.45], "tractor": [1.72, 2.23, 3.34],
 }
 
+# Footprints (x, z) of what has no collision box here; the length of LONG_Z runs along local z.
+SIZES = {"woodpile": (1.7, 0.9), "barrels": (1.1, 1.2), "spill_crate": (1.0, 1.0), "branch_pile": (3.0, 1.6), "bench": (1.9, 0.6),
+         "gardenbed": (1.1, 2.5), "washline": (4.8, 0.4), "rainbarrel": (0.8, 0.8), "outcrop": (5.2, 2.8), "scree0": (1.3, 1.1),
+         "scree1": (2.2, 1.3), "lightpole": (0.4, 0.4), "road_post": (0.2, 0.2), "road_town": (1.7, 0.2), "cutstump": (0.8, 0.8), "fountain": (2.6, 2.6)}
+LONG_Z = {"logs", "fallenwood", "timber_trailer"}
+PLANTS = ("understory0", "understory1", "tuft")
+
+
+def pieces():
+    """What the pieces of this game are, for forge.gen.landscape_dress."""
+    from tactical import FOLIAGE, SEATED
+    boxes = {k: (b[0], b[2]) for k, b in BOXES.items()}
+    table = {"any": {"size": (0.8, 0.8)}, **{k: {"size": s} for k, s in {**boxes, **SEATED, **SIZES}.items()}}
+    for k, seat in SEATED.items():
+        table[k]["seat"] = seat
+    for k in LONG_Z:
+        table[k]["long"] = "z"
+    for k, (w, _, d) in VEHICLE_BOXES.items():            # wheels hold to 25%, walls, logs and stacks to 45%
+        table[f"vehicle__{k}"] = {"size": (w, d), "seat": (w, d), "long": "z", "max_grade": 0.25}
+    for k in (*FOLIAGE, *PLANTS):
+        table[k] = {"size": (0.8, 0.8), "plant": True}
+    table["hatchback"]["max_grade"] = 0.25
+    for k in ("scree0", "scree1", "outcrop"):
+        table[k]["vary"] = (0.85, 1.15)
+    table["outcrop"]["sink"] = 0.2
+    table["lightpole"]["face"], table["road_post"]["face"] = "road", "traffic"
+    return table
+
 
 def export_kind(directory, world, kind):
     from forge.scene import Scene, SceneObject

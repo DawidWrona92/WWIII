@@ -10,6 +10,7 @@
 - Wydajność: rekwizyty i drzewa w pulach idących za kamerą (`prop_field.gd`), tekstury domu na wspólnych kartach, okna domu w jednej siatce.
 - Krawężniki nie falują, a domy na pochyłej ulicy mają podmurówkę do samego gruntu.
 - Lądowiska śmigłowców są wyrównane.
+- Krok od krajobrazu do gry (woda, maski, mosty, drogi, budynki, osłony i rekwizyty) liczy Kuźnia z reguł w `dressing.json`; mapa się nie zmienia, a gra ma o 480 linii mniej kodu wypieku.
 - AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
 
 ## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07
