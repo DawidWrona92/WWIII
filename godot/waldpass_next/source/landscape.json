@@ -336,7 +336,7 @@
    "zone": [
     0.64,
     0.36,
-    0.8,
+    0.7,
     0.5
    ],
    "slope_deg": 11,
@@ -357,7 +357,11 @@
     0.55,
     0.82
    ],
-   "slope_deg": 23
+   "slope_deg": 23,
+   "fair": [
+    "west_base",
+    "east_base"
+   ]
   },
   {
    "kind": "clearing",

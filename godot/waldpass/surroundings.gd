@@ -77,7 +77,7 @@ func elevation(p: Vector2) -> float:
 	var y: float = terrain.height_at(edge.x, edge.y)
 	var inside: float = terrain.height_at(edge.x - inwards.x, edge.y - inwards.y)
 	var tangency := clampf((y - inside) / 12.0, -0.62, 0.62)
-	var foreland := _rim_height(edge, radial) + tangency * radial * exp(-radial / 49.0)
+	var foreland := _rim_height(edge, radial) + tangency * radial * exp(-radial / 20.0)
 	foreland += smoothstep(25.0, 355.0, radial) * (57.0 * sin(p.x / 550.0 + p.y / 460.0)
 		+ 28.0 * sin(p.x / 145.0 - p.y / 211.0) + 32.0 * sin(p.x / 760.0 - p.y / 580.0))
 	var alpine := _alpine(p)
@@ -129,7 +129,7 @@ func _read_rim() -> void:
 		var p: Vector2 = corners[side].move_toward(corners[(side + 1) % 4], s - passed)
 		row.append(terrain.height_at(p.x, p.y))
 	_rim = [row]
-	for level in range(1, 8):
+	for level in range(1, 10):
 		var step := 1 << (level - 1)
 		var wider := PackedFloat32Array()
 		for i in count:
@@ -140,7 +140,7 @@ func _read_rim() -> void:
 ## The edge's height as the ground beyond it continues it: exact at the edge, its gullies and ribs dissolving with distance.
 func _rim_height(edge: Vector2, radial: float) -> float:
 	var at: float = _along_rim(edge) / terrain.cell
-	var level := clampf(log(1.0 + radial / 14.0) / log(2.0), 0.0, _rim.size() - 1.001)
+	var level := clampf(log(1.0 + radial / 4.0) / log(2.0), 0.0, _rim.size() - 1.001)
 	var count := _rim[0].size()
 	var i := int(at) % count
 	var j := (i + 1) % count
@@ -282,9 +282,9 @@ func _groves(mask: Image) -> void:
 	rng.seed = 198509
 	var trees: Array[Transform3D] = []
 	var colors := PackedColorArray()
-	for z in range(-820, int(terrain.length) + 821, 16):
-		for x in range(-820, int(terrain.width) + 821, 16):
-			var p := Vector2(x + rng.randf_range(-7,7), z + rng.randf_range(-7,7))
+	for z in range(-820, int(terrain.length) + 821, 8):
+		for x in range(-820, int(terrain.width) + 821, 8):
+			var p := Vector2(x + rng.randf_range(-3.6,3.6), z + rng.randf_range(-3.6,3.6))
 			var radial := outside_distance(p)
 			if radial <= 4 or radial > 800:
 				continue
@@ -294,7 +294,8 @@ func _groves(mask: Image) -> void:
 				+ 0.18 * cos(p.x / 67.0 - p.y / 272.0), 0, 0.85)
 			var density := lerpf(inherited, standalone, smoothstep(12.0,250.0,radial))
 			density *= 1.0 - smoothstep(440.0, 800.0, radial + 68.0 * sin(p.x/170.0+p.y/265.0))
-			if rng.randf() > density:
+			# A wood that reaches the edge goes on beyond it as thick as inside, and thins out with distance.
+			if rng.randf() > density * lerpf(1.0, 0.25, smoothstep(40.0, 260.0, radial)):
 				continue
 			if _distance(p, west_road) < 14 or _distance(p, east_road) < 14:
 				continue

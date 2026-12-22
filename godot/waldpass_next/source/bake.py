@@ -410,6 +410,8 @@ def signs(L, G):
         T = np.gradient(r.points, axis=0)
         T /= np.hypot(*T.T)[:, None]
         for k, way in ((inside[0], 1), (inside[-1], -1)) if len(inside) else ():
+            if k in (0, len(T) - 1):                  # a street that begins in the village: nobody drives in there
+                continue
             for j in range(0, 60, 3):                 # the first free spot on the way out
                 q = int(np.clip(k - way * j, 0, len(T) - 1))
                 t = T[q] * way

@@ -108,7 +108,11 @@ void fragment() {
 		float exposed = smoothstep(0.17, 0.49, slope + 0.11 * detail);
 		float stone = exposed * (0.63 + 0.37 * smoothstep(755.0, 935.0, ground_position.y));
 		vec2 grass_uv = (xz + vec2(0.35, 0.81) * detail) / 15.0;
-		vec2 rock_uv = vec2(xz.x + 0.08 * xz.y, ground_position.y * 0.72 + xz.y * 0.68) / 2.7;
+		// Two turned scales of the same rock: one 2.7 m tile over a whole face reads as a ploughed field.
+		vec2 face = vec2(xz.x + 0.08 * xz.y, ground_position.y * 0.72 + xz.y * 0.68);
+		vec2 rock_uv = face / 13.0;
+		vec2 rock_fine_uv = mat2(vec2(0.83, 0.56), vec2(-0.56, 0.83)) * face / 5.3 + 0.41;
+		float rock_mix = 0.25 + 0.5 * variation(xz / 9.0);
 		vec2 road_uv = xz / 2.1;
 		float pixel_span = max(length(dFdx(xz)), length(dFdy(xz)));
 		float distinct = 1.0 - smoothstep(0.12, 1.4, pixel_span);
@@ -151,7 +155,11 @@ void fragment() {
 		}
 		vec3 rock_col = vec3(0.45, 0.43, 0.39);
 		if (stone > 0.005 || exterior > 0.0) {
-			rock_col = texture(rock, rock_uv).rgb * vec3(0.99, 0.94, 0.85);
+			rock_col = mix(texture(rock, rock_uv).rgb, texture(rock, rock_fine_uv).rgb, rock_mix);
+			// Alpine limestone: grey, darker and browner in patches where water and soil run over it.
+			float rock_grey = dot(rock_col, vec3(0.2126, 0.7152, 0.0722));
+			float stain = smoothstep(0.42, 0.80, variation(vec2(xz.x / 7.0, ground_position.y / 31.0) + xz.y / 23.0));
+			rock_col = mix(vec3(rock_grey), rock_col, 0.22 + 0.34 * stain) * mix(1.55, 0.98, stain);
 			ground = mix(ground, rock_col, stone);
 		}
 		float gravel_cover = mask.g;
@@ -234,7 +242,7 @@ void fragment() {
 		if (distinct > 0.01) {
 			vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
 			if (stone > 0.005) {
-				detail_normal = mix(detail_normal, texture(rock_normal, rock_uv).rgb, stone);
+				detail_normal = mix(detail_normal, mix(texture(rock_normal, rock_uv).rgb, texture(rock_normal, rock_fine_uv).rgb, rock_mix), stone);
 			}
 			if (mask.g > 0.005) {
 				detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, gravel_cover);

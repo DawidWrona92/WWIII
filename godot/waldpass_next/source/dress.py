@@ -53,15 +53,20 @@ class Ground:
         px = (xx[on] + int(round(x))).clip(0, self.free.shape[1] - 1)
         self.free[pz, px] = False
 
-    def put(self, kind, x, z, yaw, scale=1.0, margin=0.3, soft=False, sink=0.0):
-        """Place a piece if its footprint is free and its ground carries it; soft: it may share cells with later pieces."""
+    def put(self, kind, x, z, yaw, scale=1.0, margin=0.3, soft=False, sink=0.0, run=None):
+        """Place a piece if its footprint is free and its ground carries it; soft: it may share cells with later pieces.
+        run: the cells of the wall or fence it goes on with (a set, filled here): pieces of one run meet end to end."""
         w, d = size_of(kind)
         cells = self._cells(x, z, yaw, w * scale, d * scale, margin)
-        if cells is None or not self.free[cells].all() or seat_gap(kind, x, z, yaw, self.height) > SEAT_LIMIT_M:
+        flat = None if cells is None else cells[0] * self.free.shape[1] + cells[1]
+        free = cells is not None and (self.free[cells] if run is None else self.free[cells] | np.isin(flat, list(run))).all()
+        if not free or seat_gap(kind, x, z, yaw, self.height) > SEAT_LIMIT_M:
             self.dropped[kind] = self.dropped.get(kind, 0) + 1
             return False
         if not soft:
             self.free[cells] = False
+        if run is not None:
+            run.update(flat.tolist())
         self.rows.append([kind, round(float(x), 2), round(float(self.height(x, z)) - sink, 3), round(float(z), 2),
                           round(float(yaw) % 360, 1), round(float(scale), 3)])
         return True
@@ -78,12 +83,12 @@ def boundaries(ground, fields, rules, rng):
         rule, P = rules[line.kind], np.asarray(line.points, float)
         s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
         at = lambda q: np.array([np.interp(q, s, P[:, i]) for i in (0, 1)])
-        q = 0.0
+        q, joined = 0.0, set()
         while q + rule["step_m"] <= s[-1]:
             a, b = at(q), at(q + rule["step_m"])
             c, t = (a + b) / 2, (b - a) / max(np.hypot(*(b - a)), 1e-6)
             if "piece" in rule:
-                ground.put(rule["piece"], *c, along_yaw(rule["piece"], t), margin=-0.05)
+                ground.put(rule["piece"], *c, along_yaw(rule["piece"], t), margin=-0.05, run=joined)
             else:
                 for _ in range(2):
                     off = rng.normal(0, 0.45, 2)
@@ -130,6 +135,7 @@ def by_building(ground, b, items, rng):
             else:                                     # garden: a U of pieces behind the building
                 half = w / 2 + 3.0
                 run = [((-half, -d / 2 + 2), (-half, -d / 2 - off)), ((-half, -d / 2 - off), (half, -d / 2 - off)), ((half, -d / 2 - off), (half, -d / 2 + 2))]
+                joined = set()
                 for (a0, b0), (a1, b1) in run:
                     length = math.hypot(a1 - a0, b1 - b0)
                     n = max(1, int(length / 4.0))
@@ -137,7 +143,7 @@ def by_building(ground, b, items, rng):
                         f = (i + 0.5) * 4.0 / length if n * 4.0 <= length else 0.5
                         q = np.array([x, z]) + u * (a0 + (a1 - a0) * f) + v * (b0 + (b1 - b0) * f)
                         t = u * (a1 - a0) + v * (b1 - b0)
-                        ground.put(kind, *q, along_yaw(kind, t / np.hypot(*t)), margin=-0.05)
+                        ground.put(kind, *q, along_yaw(kind, t / np.hypot(*t)), margin=-0.05, run=joined)
                 break
             if ground.put(kind, *p, yaw):
                 break
