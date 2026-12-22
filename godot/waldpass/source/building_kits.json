@@ -1,0 +1,18 @@
+{
+  "school": {"width": 23, "depth": 14, "storeys": 2, "ground_h": 3.3, "upper_h": 3, "pitch_deg": 31},
+  "hall": {"width": 21, "depth": 13, "storeys": 2, "ground_h": 3.1, "upper_h": 2.85, "pitch_deg": 33},
+  "hotel": {"width": 28, "depth": 16, "storeys": 3, "ground_h": 3.1, "upper_h": 2.8, "pitch_deg": 28},
+  "house": {"width": 9.0, "depth": 10.1, "storeys": 2, "pitch_deg": 29},
+  "cottage": {"width": 7.2, "depth": 9.3, "storeys": 2, "pitch_deg": 32},
+  "inn": {"width": 17, "depth": 12.5, "storeys": 3, "pitch_deg": 27},
+  "church": {"width": 9.5, "depth": 16.5, "storeys": 1, "ground_h": 5.3, "pitch_deg": 45},
+  "shop": {"width": 10.0, "depth": 11.6, "storeys": 2, "pitch_deg": 34},
+  "farm": {"width": 12.8, "depth": 15, "storeys": 2, "pitch_deg": 25},
+  "barn": {"width": 11, "depth": 17, "storeys": 1, "ground_h": 4.0, "pitch_deg": 29},
+  "shed": {"width": 4.8, "depth": 7.6, "storeys": 1, "ground_h": 2.45, "pitch_deg": 20},
+  "workshop": {"width": 8.6, "depth": 10.6, "storeys": 1, "ground_h": 3.25, "pitch_deg": 28},
+  "warehouse": {"width": 37, "depth": 19, "storeys": 1, "ground_h": 6.3, "pitch_deg": 13},
+  "garage": {"width": 15, "depth": 10, "storeys": 1, "ground_h": 4.2, "pitch_deg": 16},
+  "office": {"width": 12, "depth": 8.6, "storeys": 2, "pitch_deg": 18},
+  "shelter": {"width": 3.1, "depth": 2.3, "storeys": 1, "ground_h": 2.35, "pitch_deg": 11}
+}

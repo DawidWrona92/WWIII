@@ -8,7 +8,6 @@ const FACADE_MATERIALS := preload("res://godot/waldpass/facade_materials.gd")
 const SURROUNDINGS := preload("res://godot/waldpass/surroundings.gd")
 const CAMERA_FAR_M := 7800.0
 const CAMERA_MAX_DISTANCE_M := 4350.0
-const DRESSING := preload("res://godot/waldpass/dressing.gd")
 const OBSERVATION := preload("res://godot/waldpass/observation.gd")
 const INSPECTION := preload("res://godot/waldpass/inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
@@ -32,7 +31,6 @@ const PROP_COLLISIONS := {
 @export_dir var bake_dir := "res://godot/waldpass/baked"
 
 var manifest: Dictionary
-var dressing_groups: Array
 var local_collision_boxes: Dictionary
 var tactical_readout: Label
 var surroundings: Node3D
@@ -83,15 +81,9 @@ func _ready() -> void:
 		return
 
 	var args := OS.get_cmdline_user_args()
-	var dressing_limit := 3
-	if args.has("--dressing-through"):
-		dressing_limit = clampi(int(_argument(args, "--dressing-through")), 0, 3)
-	dressing_groups = DRESSING.select(manifest, dressing_limit)
-	manifest.props = DRESSING.props(manifest.props, dressing_groups)
-	local_collision_boxes = manifest.get("dressingBoxes", {}).duplicate()
 	if not args.has("--no-tactical"):
-		manifest.props.append_array(manifest.get("tactical", {}).get("props", []))
-		local_collision_boxes.merge(manifest.get("tactical", {}).get("collisionBoxes", {}))
+		manifest.props.append_array(manifest.tactical.props)
+		local_collision_boxes = manifest.tactical.collisionBoxes
 	terrain = TERRAIN_MESH.new(manifest, heights)
 	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, bake_dir + "/")
 	survey_enabled = args.has("--survey")
@@ -108,8 +100,6 @@ func _ready() -> void:
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
 		return
-	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
-		DRESSING.build(self, terrain, dressing_groups)
 	observation = OBSERVATION.new()
 	observation.name = "ObservationStructures"
 	add_child(observation)
@@ -125,7 +115,7 @@ func _ready() -> void:
 	if args.has("--audit"):
 		await preload("res://godot/waldpass/tests/scene_audit.gd").run(self, _argument(args, "--audit"))
 	elif args.has("--tour"):
-		await INSPECTION.capture_tour(self, _argument(args, "--tour"), args.has("--tour-focus"), _argument(args, "--tour-views"))
+		await INSPECTION.capture_tour(self, _argument(args, "--tour"), _argument(args, "--tour-views"))
 	elif args.has("--capture"):
 		await _capture_all(_argument(args, "--capture"), _argument(args, "--views"))
 
@@ -223,8 +213,6 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 		mat.set_shader_parameter("survey", survey_enabled)
 	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 	mat.set_shader_parameter("land_use", _texture(bake_dir + "/terrain-mask.png"))
-	if FileAccess.file_exists(bake_dir + "/paving-repairs.png"):
-		mat.set_shader_parameter("paving_repairs", _texture(bake_dir + "/paving-repairs.png"))
 	if FileAccess.file_exists(bake_dir + "/hydrology.png"):
 		mat.set_shader_parameter("hydrology", _texture(bake_dir + "/hydrology.png"))
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
@@ -437,7 +425,7 @@ func _build_props(neutral: bool) -> bool:
 				part.material_override = mat
 		building_root.add_child(node)
 		if finishes != null:
-			finishes.dress(node, building, dressing_groups.size() >= 1, dressing_groups.size() >= 2)
+			finishes.dress(node, building)
 		if not neutral and DisplayServer.get_name() != "headless":
 			var merged := _merge_building_meshes(node)
 			if merged and building.has("finishWear"):
@@ -577,7 +565,7 @@ func _far_distance(key: String) -> float:
 		return 540.0 if key in ["bramble", "sapling"] else 310.0
 	if key.begins_with("vehicle__"):
 		return 1050.0
-	if not PROP_COLLISIONS.has(key) and manifest.get("dressingBoxes", {}).has(key):
+	if not PROP_COLLISIONS.has(key) and local_collision_boxes.has(key):
 		return 440.0
 	if key == "tuft":
 		return 135.0

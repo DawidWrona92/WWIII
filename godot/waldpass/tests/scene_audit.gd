@@ -82,7 +82,9 @@ static func run(scene: Node3D, report_path: String) -> void:
 				if not _vertical_ray(space, access_point, 2).is_empty():
 					checks.errors.append("Approach blocked at " + building.name)
 
-	var area := Vector3(1016, scene.terrain.height_at(1016, 622) + 2.0, 620)
+	# Across the first building of the village, eye height above its floor.
+	var church: Dictionary = scene.manifest.buildings.filter(func(b): return b.kit == "church")[0]
+	var area := Vector3(church.at[0], float(church.at[1]) + 2.0, church.at[2])
 	var obstacle_ray := space.intersect_ray(PhysicsRayQueryParameters3D.create(
 		area + Vector3(-23, 0, 0), area + Vector3(24, 0, 0), 2))
 	checks["villageBuildingBlocksRay"] = not obstacle_ray.is_empty()
@@ -94,11 +96,12 @@ static func run(scene: Node3D, report_path: String) -> void:
 			checks.errors.append("Grade limit exceeded on " + surface)
 	if not scene.manifest.get("surfaceCatalog", []).is_empty():
 		var land: RefCounted = scene.environment_query
-		var road: Dictionary = contract.routes[0]
-		var mesh_route: Dictionary = scene.manifest.routes[0]
+		var mesh_route: Dictionary = scene.manifest.routes.filter(func(r): return r.surface == "road")[0]
 		var mid: Array = mesh_route.points[mesh_route.points.size() / 2]
 		var road_sample: Dictionary = land.ground_at(mid[0], mid[2])
-		var pond: Dictionary = land.ground_at(840.0, 1200.0)
+		var basin: Array = scene.manifest.water.filter(func(w): return w.kind == "pool")[0].mesh
+		var pool := (_point(basin[0]) + _point(basin[5])) / 2.0
+		var pond: Dictionary = land.ground_at(pool.x, pool.z)
 		var physical: Dictionary = land.obstruction(space, area + Vector3(-23, 0, 0), area + Vector3(24, 0, 0))
 		var soft := false
 		for row: Array in scene.manifest.props:
@@ -110,7 +113,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 				break
 		checks["environment"] = {"road": road_sample, "pond": pond,
 			"buildingRay": physical.get("class", ""), "softCoverWithoutCollider": soft}
-		if road.surface == "road" and road_sample.get("surface") != "asphalt":
+		if road_sample.get("surface") != "asphalt":
 			checks.errors.append("Surface map did not classify the reference asphalt")
 		if pond.get("surface") not in ["shallow_water", "deeper_water"] or pond.get("waterDepthSampleM", 0) <= 0.1:
 			checks.errors.append("Surface map did not classify the reference pool")
@@ -118,7 +121,6 @@ static func run(scene: Node3D, report_path: String) -> void:
 			checks.errors.append("Environmental query conflated visible concealment with physical geometry")
 
 	# Exercise the same capsule used by the human-height inspection.
-	var church: Dictionary = scene.manifest.buildings[1]
 	var outside: Array = church.access.points[0]
 	var observer := Vector3(outside[0], float(church.at[1]) + 1.52, outside[2])
 	var inside := Vector3(church.at[0], observer.y, church.at[2])
@@ -133,21 +135,6 @@ static func run(scene: Node3D, report_path: String) -> void:
 	checks["inspectionCapsule"] = {"supportedByGround": has_support, "blockedByWall": wall_blocks}
 	if not has_support or not wall_blocks:
 		checks.errors.append("Inspection capsule did not make expected contacts")
-
-	# Local lanes are scenery connectors, separate from the AW-17 graph.
-	var lane_grades := {}
-	for lane: Dictionary in scene.manifest.get("propertyLanes", []):
-		var maximum := 0.0
-		for i in range(1, lane.points.size()):
-			var from := Vector2(lane.points[i - 1][0], lane.points[i - 1][1])
-			var to := Vector2(lane.points[i][0], lane.points[i][1])
-			var distance := from.distance_to(to)
-			if distance < 0.01:
-				continue
-			var grade := absf(scene.terrain.height_at(to.x, to.y) - scene.terrain.height_at(from.x, from.y)) / distance
-			maximum = maxf(maximum, grade)
-		lane_grades[lane.name] = maximum
-	checks["localLaneMaxChordGrades"] = lane_grades
 
 	# Check the actual deck collision and the intended outlook from eye level.
 	var lookouts := {}
@@ -168,17 +155,12 @@ static func run(scene: Node3D, report_path: String) -> void:
 			checks.errors.append("Observation platform failed at " + tower.name)
 	checks["lookouts"] = lookouts
 
-	var bridge_checks := 0
-	for group: Dictionary in scene.dressing_groups:
-		for row: Array in group.props:
-			if row[0] != "wood_bridge":
-				continue
-			var deck_pos := Vector3(row[1], row[2], row[3])
-			var deck_ray := _vertical_ray(space, deck_pos, 2)
-			if deck_ray.is_empty() or absf(deck_ray.position.y - deck_pos.y - 0.305) > 0.025:
-				checks.errors.append("Bridge deck lacks physical support")
-			bridge_checks += 1
-	checks["bridgeDecks"] = bridge_checks
+	for deck: Dictionary in scene.manifest.decks:
+		var middle := (_point(deck.a) + _point(deck.b)) / 2.0
+		var top := _vertical_ray(space, middle, 1)
+		if top.is_empty() or absf(top.position.y - middle.y) > 0.12:
+			checks.errors.append("Bridge deck does not carry traffic at %.0f, %.0f" % [middle.x, middle.z])
+	checks["bridgeDecks"] = scene.manifest.decks.size()
 
 	if is_instance_valid(scene.surroundings):
 		var surroundings: Node3D = scene.surroundings
@@ -232,6 +214,10 @@ static func run(scene: Node3D, report_path: String) -> void:
 	scene.get_tree().quit(0 if checks.passed else 1)
 
 
+static func _point(p: Array) -> Vector3:
+	return Vector3(p[0], p[1], p[2])
+
+
 static func _vertical_ray(space: PhysicsDirectSpaceState3D, point: Vector3, mask: int) -> Dictionary:
 	return space.intersect_ray(PhysicsRayQueryParameters3D.create(
 		point + Vector3.UP * 120, point - Vector3.UP * 120, mask))
@@ -273,7 +259,7 @@ static func _check_tactical(scene: Node3D, space: PhysicsDirectSpaceState3D, err
 		var tangents: Array[Vector2] = []
 		var through := Vector2.ZERO
 		for route: Dictionary in scene.manifest.routes:
-			if route.has("via") or home not in [route.from,route.to]:
+			if home not in [route.from,route.to]:
 				continue
 			var start: Array = route.points[0 if route.from == home else -1]
 			var next: Array = route.points[1 if route.from == home else -2]

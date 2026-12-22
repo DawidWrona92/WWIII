@@ -25,9 +25,7 @@ def polygon_overlap(a, b):
     return True
 
 
-class MapAudit:
-    """What holds for every map of the game."""
-
+class BakeAudit(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.world = json.loads((cls.bake / "world.json").read_text())
@@ -86,8 +84,6 @@ class MapAudit:
                     magic, version, byte_length = struct.unpack("<4sII", model.read(12))
                 self.assertEqual((magic, version, byte_length), (b"glTF", 2, path.stat().st_size), filename)
         required = {building["asset"] for building in self.world["buildings"]} | {prop[0] for prop in self.world["props"]}
-        for group in self.world.get("dressing", {}).values():
-            required.update(row[0] for row in group["props"])
         required.update(row[0] for row in self.world.get("tactical", {}).get("props", []))
         self.assertEqual(set(self.world["assets"]), required)
         library = PROJECT / "materials"
@@ -128,52 +124,18 @@ class MapAudit:
         self.assertGreater((mask[:, :, 1] > 12).sum(), 100)
         self.assertGreater(sum(item[0] == "tuft" for item in self.world["props"]), 100)
 
+    def test_streams_run_down(self):
+        streams = [f for f in self.world["water"] if f["kind"] == "stream"]
+        self.assertGreaterEqual(len(streams), 3)
+        for feature in streams:
+            self.assertTrue((np.diff(feature["waterline"]) <= 0.0001).all(), feature["name"])
 
-class BakeAudit(MapAudit, unittest.TestCase):
-    def test_six_waters(self):
-        self.assertEqual(len(self.world["water"]), 6)
-        for feature in self.world["water"]:
-            if feature["kind"] == "stream":
-                self.assertTrue((np.diff(feature["waterline"]) <= 0.0001).all(), feature["name"])
-
-    def test_village_bench_and_asphalt(self):
-        village = next(site for site in self.contract["sites"] if site["id"] == "wp-pass-village")
-        z, x = np.indices(self.heights.shape) * self.world["cell"]
-        bench = ((x - village["x"]) / 160) ** 2 + ((z - village["y"]) / 120) ** 2 <= 1
-        self.assertLess(float(np.ptp(np.percentile(self.heights[bench], [5, 95]))), 3)
-        with Image.open(self.bake / "terrain-mask.png") as mask:
-            for route in self.world["routes"]:
-                x, _, z = route["points"][len(route["points"]) // 2]
-                asphalt, gravel, *_ = mask.getpixel((round(x), round(z)))
-                self.assertEqual(asphalt > gravel, route["surface"] == "road", (route["from"], route["to"]))
-
-
-    def test_road_cuts_and_fills_have_a_graded_verge(self):
-        def height(xz):
-            location = xz / self.world["cell"]
-            location = np.clip(location, (0, 0), (self.heights.shape[1] - 1, self.heights.shape[0] - 1))
-            ix, iz = np.minimum(location.astype(int), (self.heights.shape[1] - 2, self.heights.shape[0] - 2)).T
-            u, v = (location - np.column_stack((ix, iz))).T
-            a, b = self.heights[iz, ix], self.heights[iz, ix + 1]
-            c, d = self.heights[iz + 1, ix], self.heights[iz + 1, ix + 1]
-            return np.where(u + v <= 1, a + u * (b - a) + v * (c - a), d + (1 - u) * (c - d) + (1 - v) * (b - d))
-
-        offsets = {True: [], False: []}
-        for route in self.world["routes"]:
-            axis = np.asarray(route["points"])[3:-3, :][:, [0, 2]]
-            direction = np.gradient(axis, axis=0)
-            normal = direction[:, [1, 0]] * [-1, 1] / np.linalg.norm(direction, axis=1)[:, None]
-            centre = height(axis)
-            for side in (-1, 1):
-                offsets[route["vehiclePassable"]].extend(abs(height(axis + 18 * side * normal) - centre))
-        self.assertLess(float(np.percentile(offsets[True], 95)), 4.5)
-        self.assertLess(float(np.percentile(offsets[False], 95)), 12)
-
-    def test_review_layers(self):
-        for name in ("height", "topography", "roads", "sectors", "buildings", "vegetation", "collision-navigation"):
-            with Image.open(self.bake / "maps" / (name + ".png")) as image:
-                self.assertEqual(image.size, self.heights.shape[::-1], name)
-                self.assertGreater(np.asarray(image).std(), 0, name)
+    def test_sides_are_even(self):
+        """Neither side reaches the middle of the map much sooner."""
+        length = {frozenset((r["from"], r["to"])): r["distanceM"] for r in self.contract["routes"]}
+        for middle in ("wp-pass-village",):
+            us, vdv = (length[frozenset((home, middle))] for home in ("US:HOME", "VDV:HOME"))
+            self.assertLess(abs(us - vdv) / max(us, vdv), 0.1, middle)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,6 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
-uniform sampler2D paving_repairs : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
@@ -193,10 +192,9 @@ void fragment() {
 			ground = mix(ground, dirt_col, gravel_cover);
 		}
 		if (mask.r > 0.005) {
-			float repair = texture(paving_repairs, xz / extent).r;
 			vec3 bitumen = texture(asphalt, road_uv).rgb;
 			float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
-			vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail) * (1.0 - repair * 0.41);
+			vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail);
 			ground = mix(ground, road_col, asphalt_cover);
 		}
 		if (mud > 0.005) {

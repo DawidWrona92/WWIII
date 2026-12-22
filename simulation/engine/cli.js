@@ -12,7 +12,6 @@ const { PERSONALITIES, COMPETENCES } = require('../ai/personalities');
 
 const MAPS = {
   waldpass: require('../design/maps/waldpass.json'),
-  'waldpass-next': require('../design/maps/waldpass-next.json'),
   eisenbruck: require('../design/maps/eisenbruck.json'),
   'lab-conquer': require('../design/maps/lab-conquer.json'),
   'lab-extraction': require('../design/maps/lab-extraction.json')

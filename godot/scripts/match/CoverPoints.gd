@@ -59,7 +59,6 @@ func _init(manifest: Dictionary, land: RefCounted) -> void:
 	terrain = land
 	var classes: Dictionary = manifest.get("tactical", {}).get("coverClasses", {})
 	var boxes: Dictionary = DEFAULT_PROP_BOXES.duplicate()
-	boxes.merge(manifest.get("dressingBoxes", {}), true)
 	boxes.merge(manifest.get("tactical", {}).get("collisionBoxes", {}), true)
 	for site: Dictionary in manifest.map.sites:
 		sites[site.id] = Vector2(site.x, site.y)

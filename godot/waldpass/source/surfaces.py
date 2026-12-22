@@ -1,4 +1,4 @@
-"""Bake surface classification of the visible map, separate from game rules."""
+"""Pictures of the ground: height, moisture and the surface classes, separate from game rules."""
 import numpy as np
 from PIL import Image
 
@@ -37,3 +37,16 @@ def surface_layers(out, heights, cell, ditch=None):
     palette = np.asarray([tuple(bytes.fromhex(color[1:])) for _, color in SURFACES], dtype=np.uint8)
     Image.fromarray(palette[ids]).save(out / "maps/surfaces.png")
     return [dict(id=name, color=color) for name, color in SURFACES]
+
+
+def save_masks(output, wetness, water_depth):
+    data = np.uint8(np.clip(np.stack((wetness, water_depth / 1.2, np.zeros_like(wetness)), axis=-1), 0, 1) * 255)
+    Image.fromarray(data).save(output)
+
+
+def heightmap_png(heights, limits, target):
+    low, high = limits
+    scaled = (heights - low) / (high - low)
+    if np.min(scaled) < 0 or np.max(scaled) > 1:
+        raise ValueError(f"Terrain elevation outside PNG range: {heights.min():.2f}–{heights.max():.2f} m")
+    Image.fromarray(np.rint(scaled * 65535).astype(np.uint16)).save(target)

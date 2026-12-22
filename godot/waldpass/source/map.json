@@ -1,7 +1,7 @@
 {
  "about": "Kontrakt mapy z krajobrazu landscape.json. sites: place = miejsce krajobrazu (punkt kontraktu leży na najbliższej drodze; between = punkt tej drogi równo odległy od obu baz), albo road + share = punkt w ułamku długości drogi. routes: trasa po sieci dróg, vehicle = tylko drogi dla kół.",
- "id": "waldpass-next",
- "name": "Waldpass (nowy układ)",
+ "id": "waldpass",
+ "name": "Waldpass",
  "stage": "AW-17",
  "sites": [
   {"id": "US:HOME", "place": "west_base", "radiusM": 115, "terrain": "base", "role": "home", "landingEligible": true},
@@ -52,12 +52,19 @@
   "dirt": {"widthM": 3.6, "mapColor": "#8b6b48"},
   "mountain_trail": {"widthM": 1.4, "mapColor": "#d7c08a"}
  },
+ "buildings": {
+  "about": "Wygląd budynków według rodzaju: nazwy i szyldy, kolory tynku, postarzone tynki i dachy (age, moisture 0..1).",
+  "names": {"inn": "Gasthof zum Sattel", "shop": "Kaufhaus", "hall": "Gemeindeamt und Post", "school": "Volksschule", "church": "Dorfkirche"},
+  "signs": {"inn": "GASTHOF  ZUM  SATTEL", "shop": "KAUFHAUS", "hall": "GEMEINDEAMT  ·  POST", "school": "VOLKSSCHULE"},
+  "plaster": [[218, 198, 155], [222, 214, 196], [206, 196, 172], [213, 203, 174], [210, 218, 198], [226, 206, 178], [198, 190, 178]],
+  "weathered": {"farm": {"age": 0.55, "moisture": 0.4}, "cottage": {"age": 0.39, "moisture": 0.37}}
+ },
  "lookouts": [
   {"id": "feuerwacht", "title": "Feuerwacht am Grat", "near": "wp-north-ridge", "height": 13.6, "width": 4.4, "view": "wp-pass-village"},
   {"id": "forstwarte", "title": "Forstwarte Waldpass", "near": "wp-south-forest", "height": 12.0, "width": 3.4, "view": "wp-pass-village"},
   {"id": "lagerwache", "title": "Lagerwache", "near": "wp-east-depot", "height": 7.5, "width": 3.1, "view": "wp-east-staging"}
  ],
- "scene": {"title": "WALDPASS   /   NOWY UKŁAD", "sign": "WALDPASS",
+ "scene": {"title": "WALDPASS   /   1985", "sign": "WALDPASS",
   "views": {
    "overview": {"at": [1000, 650], "distance": 1900, "heading": 0.0, "pitch": 1.25},
    "rts": {"site": "wp-pass-village", "distance": 300, "heading": -0.41, "pitch": 0.75},

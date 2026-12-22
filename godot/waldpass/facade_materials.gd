@@ -3,14 +3,6 @@ extends RefCounted
 const MATERIAL_DIR := "res://godot/waldpass/materials/"
 const WEATHERED := preload("res://godot/waldpass/house_finish.gdshader")
 const WINDOWS := preload("res://godot/waldpass/window_life.gdshader")
-const HOUSE_NUMBERS := {
-	"Gasthof zur Passhöhe": "9", "Pfarrhaus": "2", "Kaufhaus Gruber": "14",
-	"Alte Schmiede": "10", "Haus an der Linde": "7", "Passmeisterhaus": "5",
-	"Feuerwehrdepot": "18", "Sattlerhaus": "12", "Haus Winkler": "16",
-	"Haus Moser": "19", "Oberhof": "3", "Wagnerhof": "4", "Bachlerhof": "8",
-	"Forsthaus": "1", "Volksschule Waldpass": "16a", "Gemeindeamt und Post": "6",
-	"Alpenhotel Passblick": "24",
-}
 const CURTAINS := [Color("#d0bd9b"), Color("#b09e8a"), Color("#b2b69a"), Color("#d6c6a9")]
 
 
@@ -63,13 +55,12 @@ func _import_texture(filename: String) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
-func dress(node: Node3D, building: Dictionary, civil: bool, incidents: bool) -> void:
+func dress(node: Node3D, building: Dictionary) -> void:
 	var color: Array = building.get("facadeRGB", [207, 202, 189])
 	var plaster: StandardMaterial3D = finishes.plaster.duplicate()
 	plaster.albedo_color = _paint(color)
 	var wood: StandardMaterial3D = finishes.wood.duplicate()
 	wood.albedo_color = Color("#ada090")
-	var cracked := false
 	for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for index in part.mesh.get_surface_count():
 			var base := part.mesh.surface_get_material(index)
@@ -82,19 +73,15 @@ func dress(node: Node3D, building: Dictionary, civil: bool, incidents: bool) -> 
 			elif base.resource_name.begins_with("window_dark"):
 				var bounds := part.get_aabb()
 				var seed := absi((str(building.asset) + str(part.name)).hash())
-				var front: String = str(part.name)
-				var broken: bool = incidents and building.kit == "shop" and front.contains("win_1_") and not cracked
-				if broken or (civil and building.kit in ["house", "cottage", "inn", "hotel", "farm"] and seed % 3 != 0):
+				if building.kit in ["house", "cottage", "inn", "hotel", "farm"] and seed % 3 != 0:
 					var pane := ShaderMaterial.new()
 					pane.shader = WINDOWS
 					pane.set_shader_parameter("pane_min", Vector2(bounds.position.x, bounds.position.y))
 					pane.set_shader_parameter("pane_size", Vector2(maxf(bounds.size.x,0.05), maxf(bounds.size.y,0.05)))
 					pane.set_shader_parameter("cloth", CURTAINS[seed % CURTAINS.size()])
 					pane.set_shader_parameter("parted", seed % 2 == 0)
-					pane.set_shader_parameter("damaged", broken)
 					part.set_surface_override_material(index, pane)
-					cracked = cracked or broken
-	if civil and HOUSE_NUMBERS.has(building.name):
+	if building.has("number"):
 		_attach_entry(node, building)
 	if building.has("sign"):
 		_attach_sign(node, building)
@@ -135,7 +122,7 @@ func _attach_entry(node: Node3D, building: Dictionary) -> void:
 	var position_z := float(building.depth) * 0.5 + 0.092
 	var number := Label3D.new()
 	number.name = "Hausnummer"
-	number.text = HOUSE_NUMBERS[building.name]
+	number.text = building.number
 	number.font_size = 27
 	number.pixel_size = 0.005
 	number.modulate = Color("#e8e3cc")

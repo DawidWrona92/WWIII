@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "waldpass",
-  "name": "Waldpass (Alpine Mountain Pass)",
+  "name": "Waldpass",
   "stage": "AW-17",
   "modes": [
     "conquer",
@@ -25,13 +25,13 @@
   "sites": [
     {
       "id": "US:HOME",
-      "x": 80,
-      "y": 650,
-      "elevationM": 620,
+      "x": 63,
+      "y": 818,
+      "elevationM": 681,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 31,
-      "concealment": 13,
+      "cover": 56,
+      "concealment": 21,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": false,
@@ -40,13 +40,13 @@
     },
     {
       "id": "VDV:HOME",
-      "x": 1920,
-      "y": 650,
-      "elevationM": 610,
+      "x": 1946,
+      "y": 803,
+      "elevationM": 697,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 31,
-      "concealment": 11,
+      "cover": 56,
+      "concealment": 29,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": false,
@@ -55,13 +55,13 @@
     },
     {
       "id": "wp-west-lz",
-      "x": 540,
-      "y": 320,
-      "elevationM": 710,
+      "x": 360,
+      "y": 641,
+      "elevationM": 700,
       "radiusM": 86,
       "terrain": "open",
-      "cover": 34,
-      "concealment": 12,
+      "cover": 53,
+      "concealment": 22,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -76,13 +76,13 @@
     },
     {
       "id": "wp-north-ridge",
-      "x": 1000,
-      "y": 180,
-      "elevationM": 960,
+      "x": 955,
+      "y": 141,
+      "elevationM": 987,
       "radiusM": 94,
       "terrain": "alpine_ridge",
-      "cover": 47,
-      "concealment": 25,
+      "cover": 73,
+      "concealment": 64,
       "vehiclePassable": false,
       "landingEligible": true,
       "fobEligible": false,
@@ -96,13 +96,13 @@
     },
     {
       "id": "wp-pass-village",
-      "x": 1000,
-      "y": 650,
-      "elevationM": 780,
+      "x": 937,
+      "y": 758,
+      "elevationM": 758,
       "radiusM": 108,
       "terrain": "urban",
-      "cover": 66,
-      "concealment": 52,
+      "cover": 85,
+      "concealment": 81,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": true,
@@ -117,13 +117,13 @@
     },
     {
       "id": "wp-south-forest",
-      "x": 1000,
-      "y": 1090,
-      "elevationM": 700,
+      "x": 1086,
+      "y": 934,
+      "elevationM": 786,
       "radiusM": 101,
       "terrain": "forest",
-      "cover": 69,
-      "concealment": 80,
+      "cover": 80,
+      "concealment": 69,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": true,
@@ -133,18 +133,17 @@
         "id": "sec:wp_forest",
         "sectorFunction": "supply",
         "vpRate": 2
-      },
-      "extractionObjectiveId": "obj:wp03"
+      }
     },
     {
       "id": "wp-east-depot",
-      "x": 1480,
-      "y": 960,
-      "elevationM": 660,
+      "x": 1362,
+      "y": 897,
+      "elevationM": 733,
       "radiusM": 94,
       "terrain": "industrial",
-      "cover": 61,
-      "concealment": 35,
+      "cover": 78,
+      "concealment": 68,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -159,13 +158,13 @@
     },
     {
       "id": "wp-west-staging",
-      "x": 560,
-      "y": 940,
-      "elevationM": 650,
+      "x": 506,
+      "y": 910,
+      "elevationM": 724,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 40,
-      "concealment": 14,
+      "cover": 67,
+      "concealment": 52,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -175,13 +174,13 @@
     },
     {
       "id": "wp-east-staging",
-      "x": 1460,
-      "y": 340,
-      "elevationM": 690,
+      "x": 1290,
+      "y": 536,
+      "elevationM": 739,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 42,
-      "concealment": 18,
+      "cover": 52,
+      "concealment": 14,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -190,14 +189,14 @@
       "extractionObjectiveId": "obj:wp06"
     },
     {
-      "id": "wp-riedweg-edge",
-      "x": 608,
-      "y": 495,
-      "elevationM": 772,
+      "id": "wp-seeweg",
+      "x": 600,
+      "y": 670,
+      "elevationM": 716,
       "radiusM": 28,
       "terrain": "open",
-      "cover": 32,
-      "concealment": 21,
+      "cover": 68,
+      "concealment": 25,
       "vehiclePassable": false,
       "landingEligible": false,
       "fobEligible": false,
@@ -206,46 +205,30 @@
       "local": true
     },
     {
-      "id": "wp-oberhof-orchard",
-      "x": 895,
-      "y": 543,
-      "elevationM": 779,
+      "id": "wp-sattelweg",
+      "x": 1194,
+      "y": 614,
+      "elevationM": 749,
       "radiusM": 28,
-      "terrain": "forest",
-      "cover": 41,
-      "concealment": 30,
+      "terrain": "open",
+      "cover": 63,
+      "concealment": 8,
       "vehiclePassable": false,
       "landingEligible": false,
       "fobEligible": false,
-      "blocksLos": true,
+      "blocksLos": false,
       "role": "chokepoint",
       "local": true
     },
     {
-      "id": "wp-sattel-hedge",
-      "x": 1260,
-      "y": 595,
-      "elevationM": 756,
+      "id": "wp-holzweg",
+      "x": 1298,
+      "y": 982,
+      "elevationM": 770,
       "radiusM": 28,
       "terrain": "forest",
-      "cover": 72,
-      "concealment": 56,
-      "vehiclePassable": false,
-      "landingEligible": false,
-      "fobEligible": false,
-      "blocksLos": true,
-      "role": "chokepoint",
-      "local": true
-    },
-    {
-      "id": "wp-holzplatz",
-      "x": 1250,
-      "y": 1075,
-      "elevationM": 691,
-      "radiusM": 28,
-      "terrain": "industrial",
-      "cover": 75,
-      "concealment": 75,
+      "cover": 90,
+      "concealment": 84,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": false,
@@ -258,15 +241,15 @@
     {
       "from": "US:HOME",
       "to": "wp-west-lz",
-      "distanceM": 597,
-      "surface": "road",
+      "distanceM": 505,
+      "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
     },
     {
       "from": "US:HOME",
       "to": "wp-pass-village",
-      "distanceM": 962,
+      "distanceM": 1123,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -274,47 +257,55 @@
     {
       "from": "US:HOME",
       "to": "wp-west-staging",
-      "distanceM": 616,
-      "surface": "road",
+      "distanceM": 991,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-west-lz",
+      "to": "wp-pass-village",
+      "distanceM": 1324,
+      "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
     },
     {
       "from": "wp-west-lz",
       "to": "wp-north-ridge",
-      "distanceM": 560,
+      "distanceM": 1824,
+      "surface": "mountain_trail",
+      "vehiclePassable": false,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-north-ridge",
+      "to": "wp-pass-village",
+      "distanceM": 1620,
+      "surface": "mountain_trail",
+      "vehiclePassable": false,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-north-ridge",
+      "to": "wp-east-staging",
+      "distanceM": 1433,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
     },
     {
       "from": "wp-west-lz",
-      "to": "wp-pass-village",
-      "distanceM": 684,
+      "to": "wp-east-staging",
+      "distanceM": 1002,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
     },
     {
-      "from": "wp-north-ridge",
-      "to": "wp-pass-village",
-      "distanceM": 707,
-      "surface": "mountain_trail",
-      "vehiclePassable": false,
-      "infantryPassable": true
-    },
-    {
-      "from": "wp-north-ridge",
-      "to": "wp-east-staging",
-      "distanceM": 603,
-      "surface": "mountain_trail",
-      "vehiclePassable": false,
-      "infantryPassable": true
-    },
-    {
       "from": "wp-pass-village",
       "to": "wp-east-staging",
-      "distanceM": 609,
+      "distanceM": 556,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -322,7 +313,15 @@
     {
       "from": "wp-pass-village",
       "to": "wp-south-forest",
-      "distanceM": 480,
+      "distanceM": 349,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-west-staging",
+      "to": "wp-pass-village",
+      "distanceM": 503,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -330,23 +329,223 @@
     {
       "from": "wp-west-staging",
       "to": "wp-south-forest",
-      "distanceM": 483,
-      "surface": "road",
-      "vehiclePassable": true,
-      "infantryPassable": true
-    },
-    {
-      "from": "wp-south-forest",
-      "to": "wp-east-depot",
-      "distanceM": 506,
-      "surface": "road",
+      "distanceM": 847,
+      "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
     },
     {
       "from": "wp-pass-village",
+      "to": "wp-east-depot",
+      "distanceM": 457,
+      "surface": "road",
+      "vehiclePassable": true,
+      "infantryPassable": true
+    },
+    {
+      "from": "wp-holzweg",
       "to": "VDV:HOME",
-      "distanceM": 958,
+      "distanceM": 779,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true,
+      "via": [
+        [
+          1314,
+          982,
+          768
+        ],
+        [
+          1334,
+          982,
+          768
+        ],
+        [
+          1354,
+          982,
+          768
+        ],
+        [
+          1374,
+          982,
+          767
+        ],
+        [
+          1393,
+          986,
+          766
+        ],
+        [
+          1410,
+          996,
+          764
+        ],
+        [
+          1423,
+          1011,
+          761
+        ],
+        [
+          1436,
+          1026,
+          759
+        ],
+        [
+          1453,
+          1037,
+          759
+        ],
+        [
+          1471,
+          1044,
+          758
+        ],
+        [
+          1490,
+          1050,
+          756
+        ],
+        [
+          1510,
+          1052,
+          753
+        ],
+        [
+          1528,
+          1045,
+          751
+        ],
+        [
+          1544,
+          1032,
+          751
+        ],
+        [
+          1558,
+          1019,
+          751
+        ],
+        [
+          1575,
+          1008,
+          749
+        ],
+        [
+          1594,
+          1003,
+          747
+        ],
+        [
+          1614,
+          1002,
+          744
+        ],
+        [
+          1634,
+          998,
+          742
+        ],
+        [
+          1652,
+          991,
+          741
+        ],
+        [
+          1670,
+          982,
+          739
+        ],
+        [
+          1688,
+          973,
+          737
+        ],
+        [
+          1706,
+          964,
+          734
+        ],
+        [
+          1724,
+          955,
+          732
+        ],
+        [
+          1742,
+          946,
+          729
+        ],
+        [
+          1760,
+          937,
+          726
+        ],
+        [
+          1778,
+          928,
+          723
+        ],
+        [
+          1795,
+          918,
+          721
+        ],
+        [
+          1810,
+          905,
+          718
+        ],
+        [
+          1826,
+          900,
+          716
+        ],
+        [
+          1843,
+          909,
+          717
+        ],
+        [
+          1860,
+          913,
+          717
+        ],
+        [
+          1874,
+          898,
+          714
+        ],
+        [
+          1888,
+          884,
+          710
+        ],
+        [
+          1902,
+          870,
+          707
+        ],
+        [
+          1916,
+          856,
+          704
+        ],
+        [
+          1927,
+          840,
+          701
+        ],
+        [
+          1936,
+          822,
+          699
+        ]
+      ]
+    },
+    {
+      "from": "wp-pass-village",
+      "to": "VDV:HOME",
+      "distanceM": 1114,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -354,376 +553,566 @@
     {
       "from": "wp-east-staging",
       "to": "VDV:HOME",
-      "distanceM": 578,
-      "surface": "road",
+      "distanceM": 859,
+      "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
     },
     {
       "from": "wp-east-depot",
       "to": "VDV:HOME",
-      "distanceM": 646,
+      "distanceM": 657,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
     },
     {
       "from": "wp-west-lz",
-      "to": "wp-riedweg-edge",
-      "distanceM": 209,
+      "to": "wp-seeweg",
+      "distanceM": 257,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true,
       "via": [
         [
-          541,
-          344,
-          873
+          374,
+          648,
+          699
         ],
         [
-          547,
-          365,
-          858
+          393,
+          652,
+          696
         ],
         [
-          559,
-          380,
-          849
+          411,
+          645,
+          697
         ],
         [
-          574,
-          398,
-          838
+          429,
+          636,
+          699
         ],
         [
-          590,
-          417,
-          826
+          445,
+          649,
+          699
         ],
         [
-          600,
-          436,
-          814
+          462,
+          658,
+          701
         ],
         [
-          607,
-          453,
-          804
+          480,
+          667,
+          703
         ],
         [
-          611,
-          469,
-          792
+          500,
+          670,
+          705
         ],
         [
-          610,
-          486,
-          779
+          520,
+          670,
+          707
+        ],
+        [
+          540,
+          670,
+          710
+        ],
+        [
+          560,
+          670,
+          712
+        ],
+        [
+          580,
+          670,
+          714
         ]
       ]
     },
     {
-      "from": "wp-riedweg-edge",
-      "to": "wp-oberhof-orchard",
-      "distanceM": 458,
-      "surface": "offroad",
+      "from": "wp-seeweg",
+      "to": "wp-pass-village",
+      "distanceM": 404,
+      "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true,
       "via": [
+        [
+          616,
+          670,
+          718
+        ],
+        [
+          635,
+          673,
+          720
+        ],
         [
           652,
-          522,
-          763
+          685,
+          722
         ],
         [
-          628,
-          477,
-          787
+          663,
+          701,
+          723
         ],
         [
-          670,
-          488,
-          782
+          678,
+          714,
+          725
         ],
         [
-          731,
-          506,
-          776
+          694,
+          726,
+          727
         ],
         [
-          792,
-          534,
-          772
+          711,
+          736,
+          729
         ],
         [
-          766,
-          501,
-          781
+          729,
+          744,
+          731
         ],
         [
-          830,
-          522,
-          779
+          749,
+          746,
+          734
         ],
         [
-          884,
-          539,
-          776
-        ]
-      ]
-    },
-    {
-      "from": "wp-oberhof-orchard",
-      "to": "wp-pass-village",
-      "distanceM": 191,
-      "surface": "offroad",
-      "vehiclePassable": false,
-      "infantryPassable": true,
-      "via": [
-        [
-          912,
-          546,
-          778
+          768,
+          751,
+          736
         ],
         [
-          935,
-          546,
-          780
+          782,
+          765,
+          738
         ],
         [
-          958,
-          547,
-          781
+          790,
+          783,
+          744
         ],
         [
-          980,
-          561,
-          778
+          798,
+          794,
+          744
         ],
         [
-          1000,
-          576,
-          774
+          816,
+          785,
+          746
         ],
         [
-          1008,
-          592,
-          770
+          834,
+          776,
+          748
         ],
         [
-          1003,
-          608,
-          768
+          851,
+          768,
+          750
         ],
         [
-          1000,
-          628,
-          766
+          870,
+          761,
+          752
         ],
         [
-          1000,
-          643,
-          763
+          889,
+          759,
+          754
+        ],
+        [
+          909,
+          758,
+          755
         ]
       ]
     },
     {
       "from": "wp-pass-village",
-      "to": "wp-sattel-hedge",
-      "distanceM": 409,
-      "surface": "offroad",
+      "to": "wp-sattelweg",
+      "distanceM": 347,
+      "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true,
       "via": [
         [
-          1056,
-          655,
-          758
+          953,
+          758,
+          759
         ],
         [
-          1118,
-          652,
-          750
-        ],
-        [
-          1167,
-          634,
-          741
-        ],
-        [
-          1216,
-          608,
-          731
-        ],
-        [
-          1275,
-          590,
-          729
-        ],
-        [
-          1211,
-          606,
-          732
-        ],
-        [
-          1241,
-          598,
-          728
-        ]
-      ]
-    },
-    {
-      "from": "wp-sattel-hedge",
-      "to": "VDV:HOME",
-      "distanceM": 737,
-      "surface": "offroad",
-      "vehiclePassable": false,
-      "infantryPassable": true,
-      "via": [
-        [
-          1293,
-          548,
-          740
-        ],
-        [
-          1376,
-          504,
-          735
-        ],
-        [
-          1454,
-          516,
-          705
-        ],
-        [
-          1541,
-          554,
-          683
-        ],
-        [
-          1658,
-          585,
-          660
-        ],
-        [
-          1768,
-          611,
-          645
-        ],
-        [
-          1834,
-          626,
-          637
-        ],
-        [
-          1871,
-          647,
-          631
-        ]
-      ]
-    },
-    {
-      "from": "wp-south-forest",
-      "to": "wp-holzplatz",
-      "distanceM": 277,
-      "surface": "dirt",
-      "vehiclePassable": true,
-      "infantryPassable": true,
-      "via": [
-        [
-          1018,
-          1099,
-          771
-        ],
-        [
-          1038,
-          1110,
-          770
-        ],
-        [
-          1062,
-          1121,
-          768
-        ],
-        [
-          1091,
-          1129,
-          767
-        ],
-        [
-          1120,
-          1132,
-          768
-        ],
-        [
-          1150,
-          1128,
-          763
-        ],
-        [
-          1181,
-          1115,
+          972,
+          758,
           760
         ],
         [
-          1211,
-          1101,
+          992,
+          758,
+          761
+        ],
+        [
+          1012,
+          758,
+          761
+        ],
+        [
+          1032,
+          758,
+          761
+        ],
+        [
+          1052,
+          759,
+          761
+        ],
+        [
+          1070,
+          764,
+          760
+        ],
+        [
+          1085,
+          761,
+          759
+        ],
+        [
+          1094,
+          743,
+          758
+        ],
+        [
+          1102,
+          725,
+          758
+        ],
+        [
+          1111,
+          707,
           757
         ],
         [
-          1240,
-          1086,
+          1117,
+          688,
+          756
+        ],
+        [
+          1120,
+          669,
+          756
+        ],
+        [
+          1138,
+          660,
+          755
+        ],
+        [
+          1155,
+          651,
+          753
+        ],
+        [
+          1170,
+          638,
           751
         ]
       ]
     },
     {
-      "from": "wp-holzplatz",
-      "to": "wp-east-depot",
-      "distanceM": 270,
+      "from": "wp-sattelweg",
+      "to": "wp-east-staging",
+      "distanceM": 161,
+      "surface": "mountain_trail",
+      "vehiclePassable": false,
+      "infantryPassable": true,
+      "via": [
+        [
+          1205,
+          603,
+          748
+        ],
+        [
+          1219,
+          589,
+          747
+        ],
+        [
+          1230,
+          573,
+          745
+        ],
+        [
+          1234,
+          554,
+          745
+        ],
+        [
+          1233,
+          534,
+          746
+        ],
+        [
+          1249,
+          525,
+          745
+        ],
+        [
+          1268,
+          520,
+          742
+        ]
+      ]
+    },
+    {
+      "from": "wp-south-forest",
+      "to": "wp-holzweg",
+      "distanceM": 336,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true,
       "via": [
         [
-          1281,
-          1069,
-          738
+          1072,
+          927,
+          785
         ],
         [
-          1319,
-          1060,
-          730
+          1054,
+          918,
+          782
+        ],
+        [
+          1057,
+          903,
+          779
+        ],
+        [
+          1076,
+          905,
+          778
+        ],
+        [
+          1095,
+          907,
+          777
+        ],
+        [
+          1110,
+          919,
+          778
+        ],
+        [
+          1127,
+          929,
+          778
+        ],
+        [
+          1143,
+          942,
+          777
+        ],
+        [
+          1154,
+          958,
+          773
+        ],
+        [
+          1165,
+          975,
+          770
+        ],
+        [
+          1181,
+          987,
+          769
+        ],
+        [
+          1200,
+          993,
+          771
+        ],
+        [
+          1219,
+          994,
+          770
+        ],
+        [
+          1239,
+          992,
+          771
+        ],
+        [
+          1259,
+          987,
+          772
+        ],
+        [
+          1278,
+          983,
+          772
+        ]
+      ]
+    },
+    {
+      "from": "wp-holzweg",
+      "to": "wp-east-depot",
+      "distanceM": 574,
+      "surface": "dirt",
+      "vehiclePassable": true,
+      "infantryPassable": true,
+      "via": [
+        [
+          1314,
+          982,
+          768
+        ],
+        [
+          1334,
+          982,
+          768
         ],
         [
           1354,
-          1043,
-          719
+          982,
+          768
         ],
         [
-          1386,
-          1023,
-          708
+          1374,
+          982,
+          767
         ],
         [
-          1407,
-          1005,
-          703
+          1393,
+          986,
+          766
         ],
         [
-          1439,
-          993,
-          697
+          1410,
+          996,
+          764
         ],
         [
-          1464,
+          1423,
+          1011,
+          761
+        ],
+        [
+          1436,
+          1026,
+          759
+        ],
+        [
+          1453,
+          1037,
+          759
+        ],
+        [
+          1471,
+          1044,
+          758
+        ],
+        [
+          1490,
+          1050,
+          756
+        ],
+        [
+          1510,
+          1052,
+          753
+        ],
+        [
+          1528,
+          1045,
+          751
+        ],
+        [
+          1544,
+          1032,
+          751
+        ],
+        [
+          1558,
+          1019,
+          751
+        ],
+        [
+          1575,
+          1008,
+          749
+        ],
+        [
+          1558,
+          999,
+          746
+        ],
+        [
+          1538,
+          994,
+          744
+        ],
+        [
+          1519,
+          991,
+          742
+        ],
+        [
+          1500,
           983,
-          690
+          740
         ],
         [
-          1469,
-          966,
-          686
+          1484,
+          971,
+          739
+        ],
+        [
+          1472,
+          955,
+          738
+        ],
+        [
+          1461,
+          939,
+          738
+        ],
+        [
+          1448,
+          924,
+          736
+        ],
+        [
+          1434,
+          909,
+          735
+        ],
+        [
+          1419,
+          899,
+          735
+        ],
+        [
+          1399,
+          898,
+          736
+        ],
+        [
+          1380,
+          898,
+          734
         ]
       ]
     }

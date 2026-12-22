@@ -21,8 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT.parents[1] / "simulation/design/maps"
 GRID_M = 2.0
-DITCH_COVER = 0.5
-COVER_REACH_M = 12.0      # a bound to the nearest wall, log pile, ditch, vehicle or building
+COVER_REACH_M = 12.0      # a bound to the nearest wall, log pile, vehicle or building
 FOREST_REACH_M = 12.0
 FOREST_TRUNKS = 3
 FOLIAGE_REACH_M = 4.0
@@ -60,8 +59,6 @@ def layers(world):
     tactical = world.get("tactical", {})
     grades = tactical.get("coverClasses", {})
     props = list(world["props"])
-    for group in world.get("dressing", {}).values():
-        props += group["props"]
     props += tactical.get("props", [])
     pen_hard, pen_foliage, pen_built = (ImageDraw.Draw(i) for i in (hard, foliage, built))
     for key, x, _, z, *_ in props:
@@ -79,14 +76,8 @@ def layers(world):
         outline = [(x / GRID_M, z / GRID_M) for x, z in building["footprint"]]
         pen_hard.polygon(outline, 255)
         pen_built.polygon(outline, 255)
-    ditch = _raster(width, height)
-    pen_ditch = ImageDraw.Draw(ditch)
-    for line in world.get("ditches", []):
-        pen_ditch.line([(x / GRID_M, z / GRID_M) for x, z in line], 255, 1)
-    # A roadside ditch shelters a prone rifleman only: it counts as half of a hard bound.
-    hard_near = _dilate(hard, COVER_REACH_M)
     return {
-        "hard": np.maximum(hard_near, DITCH_COVER * _dilate(ditch, COVER_REACH_M)),
+        "hard": _dilate(hard, COVER_REACH_M),
         "forest": _box_sum(trunks, FOREST_REACH_M) >= FOREST_TRUNKS,
         "foliage": _dilate(foliage, FOLIAGE_REACH_M),
         "built": _dilate(built, BUILDING_REACH_M),

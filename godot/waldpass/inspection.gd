@@ -75,7 +75,7 @@ func _update_view() -> void:
 	camera.rotation = Vector3(tilt, yaw, 0)
 
 
-static func capture_tour(scene: Node3D, output: String, focus_only: bool, selection: String) -> void:
+static func capture_tour(scene: Node3D, output: String, selection: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		push_error("A display is required for the inspection tour")
 		scene.get_tree().quit(2)
@@ -85,53 +85,30 @@ static func capture_tour(scene: Node3D, output: String, focus_only: bool, select
 	scene.camera.fov = 66
 	scene.camera.near = 0.12
 	for i in scene.manifest.buildings.size():
-		if focus_only and i not in [0, 1, 11, 25]:
-			continue
 		var b: Dictionary = scene.manifest.buildings[i]
 		var points: Array = b.access.points
 		var from: Array = points[mini(points.size() - 1, 4)]
 		var door: Array = b.access.door
 		checkpoints.append({"file": "posesja-%02d" % (i + 1), "name": b.name, "x": from[0], "z": from[2],
 			"target": Vector3(door[0], door[1] + 1.68, door[2]), "through": points.size()})
-	if not focus_only:
-		var lanes: Array = scene.manifest.get("propertyLanes", [])
-		for i in lanes.size():
-			var lane: Dictionary = lanes[i]
-			var from: Array = lane.points[0]
-			var next: Array = lane.points[mini(lane.points.size() - 1, 2)]
-			checkpoints.append({"file": "ulica-%02d" % (i + 1), "name": lane.name, "x": from[0], "z": from[1],
-				"target": Vector3(next[0], scene.terrain.height_at(next[0], next[1]) + EYE_M, next[1])})
-		for sign: Array in scene.manifest.props:
-			if sign[0] != "road_town":
-				continue
-			var target := Vector3(sign[1], sign[2] + 1.65, sign[3])
-			var heading := deg_to_rad(float(sign[4]))
-			var front := Vector3(sin(heading), 0, cos(heading))
-			var approach := target + front * 22 + front.cross(Vector3.UP) * 5.5
-			checkpoints.append({"file": "wjazd", "name": "Wjazd do Waldpass", "x": approach.x, "z": approach.z,
-				"target": target - front * 8 + front.cross(Vector3.UP) * 2.5})
-			break
-
-		for group: Dictionary in scene.manifest.get("dressing", {}).values():
-			for spot: Array in group.get("cases", []):
-				checkpoints.append({"file": spot[0], "name": spot[1], "x": spot[2], "z": spot[3],
-					"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + EYE_M * 0.72, spot[5])})
-
-		for spot: Array in scene.manifest.get("tactical", {}).get("views", []):
-			# An optional seventh value lifts the camera for an RTS-height reading of the scene.
-			var lift: float = spot[6] if spot.size() > 6 else EYE_M
-			var aim_lift: float = 0.0 if spot.size() > 6 else EYE_M * 0.67
-			checkpoints.append({"file": spot[0], "name": spot[1], "x": spot[2], "z": spot[3], "lift": lift,
-				"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + aim_lift, spot[5])})
-
-	for spot in [
-		["plac", "Plac przy kościele", 1011, 654, 1017, 621],
-		["las", "Wnętrze lasu", 870, 1196, 840, 1200],
-		["grzbiet", "Przejście na grani", 997, 196, 860, 411],
-		["wschod", "Dojazd do magazynu", 1467, 956, 1504, 918]
-	]:
-		checkpoints.append({"file": spot[0], "name": spot[1], "x": spot[2], "z": spot[3],
-			"target": Vector3(spot[4], scene.terrain.height_at(spot[4], spot[5]) + EYE_M, spot[5])})
+	for sign: Array in scene.manifest.props:
+		if sign[0] != "road_town":
+			continue
+		var target := Vector3(sign[1], sign[2] + 1.65, sign[3])
+		var heading := deg_to_rad(float(sign[4]))
+		var front := Vector3(sin(heading), 0, cos(heading))
+		var approach := target + front * 22 + front.cross(Vector3.UP) * 5.5
+		checkpoints.append({"file": "wjazd-%d" % sign[1], "name": "Wjazd do wsi", "x": approach.x, "z": approach.z,
+			"target": target - front * 8 + front.cross(Vector3.UP) * 2.5})
+	# From the way into each site of the contract, looking at its centre.
+	for route: Dictionary in scene.manifest.routes:
+		var spot := "punkt-" + String(route.to).replace(":", "-").to_lower()
+		if checkpoints.any(func(item): return item.file == spot):
+			continue
+		var stand: Array = route.points[maxi(route.points.size() - 8, 0)]
+		var centre: Array = route.points[-1]
+		checkpoints.append({"file": spot, "name": route.to, "x": stand[0], "z": stand[2],
+			"target": Vector3(centre[0], centre[1] + EYE_M, centre[2])})
 	var report: Array = []
 	var filters := selection.split(",", false)
 	for filter in filters:
@@ -143,7 +120,7 @@ static func capture_tour(scene: Node3D, output: String, focus_only: bool, select
 		if not filters.is_empty() and not filters.has(checkpoint.file):
 			continue
 		var y: float = scene.terrain.height_at(checkpoint.x, checkpoint.z)
-		var eye := Vector3(checkpoint.x, y + checkpoint.get("lift", EYE_M), checkpoint.z)
+		var eye := Vector3(checkpoint.x, y + EYE_M, checkpoint.z)
 		scene.camera.global_position = eye
 		var aim: Vector3 = checkpoint.target
 		if eye.distance_to(aim) < 0.25:
