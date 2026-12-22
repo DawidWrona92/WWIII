@@ -122,7 +122,7 @@
       "elevationM": 786,
       "radiusM": 101,
       "terrain": "forest",
-      "cover": 79,
+      "cover": 80,
       "concealment": 69,
       "vehiclePassable": true,
       "landingEligible": false,
@@ -313,7 +313,7 @@
     {
       "from": "wp-pass-village",
       "to": "wp-south-forest",
-      "distanceM": 349,
+      "distanceM": 350,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true

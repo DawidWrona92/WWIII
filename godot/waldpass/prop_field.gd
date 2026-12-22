@@ -176,5 +176,22 @@ func _fill(layer: Layer, multi: MultiMesh, cells: Array) -> void:
 	rebuilt += 1
 
 
+## `mesh` with as few triangles as keep it within `error_m` of itself.
+static func plain(mesh: Mesh, error_m: float) -> Mesh:
+	var importer := ImporterMesh.new()
+	for i in mesh.get_surface_count():
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(i), [], {}, mesh.surface_get_material(i))
+	importer.generate_lods(60.0, 25.0, [])
+	var result := ArrayMesh.new()
+	for i in importer.get_surface_count():
+		var arrays := importer.get_surface_arrays(i)
+		for level in importer.get_surface_lod_count(i):
+			if importer.get_surface_lod_size(i, level) <= error_m:
+				arrays[Mesh.ARRAY_INDEX] = importer.get_surface_lod_indices(i, level)
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		result.surface_set_material(i, importer.get_surface_material(i))
+	return result
+
+
 func batch_count() -> int:
 	return get_child_count()

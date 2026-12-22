@@ -55,7 +55,10 @@ def building(kit, spec, seed):
         add(scene, "roof", box((w + 0.45, 0.18, d + 0.55), SHEET), (0, 2.32, 0))
         add(scene, "seat", box((w - 0.25, 0.12, 0.38), TIMBER), (0, 0.5, -0.65))
         return scene
+    footing = params.pop("footing", 0.0)
     scene = build_house(params, seed)
+    if footing > 0:                                 # on a slope the plinth goes on down to the ground
+        add(scene, "footing", box((w, footing, d), STONE), (0, -footing / 2, 0))
     if residential and spec.get("balcony", True):
         balcony_y, front = params.get("ground_h", 2.7) + 0.18, d / 2
         add(scene, "balcony_floor", box((w * 0.74, 0.16, 1.24), TIMBER), (0, balcony_y, front + 0.58))

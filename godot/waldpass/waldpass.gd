@@ -19,6 +19,8 @@ const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one
 const TREE_LOD_M := 105.0
 const TREE_MID_M := 320.0
 const VEHICLE_LOD_M := 165.0
+const PLAIN_M := 170.0              # props without a far model of their own: beyond this a plainer mesh without a shadow
+const PLAIN_ERROR_M := 0.09         # what the plainer mesh may be off, under a pixel at that distance
 const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
@@ -620,7 +622,12 @@ func _add_layers(key: String) -> bool:
 				_far_trees[key] = {"part": part, "rows": []}
 				continue
 			var shadows: bool = level[1] <= 0.0 and not _no_shadow_prop(key)
-			found.append([prop_field.add_layer(part.mesh, level[1], level[2], shadows, is_tree), part])
+			var whole: bool = part.mesh.get_aabb().get_longest_axis_size() > PROP_FIELD.CELL_M      # wider than a cell: never switched
+			if not whole and level[1] <= 0.0 and (level[2] <= 0.0 or level[2] > PLAIN_M * 1.3):
+				found.append([prop_field.add_layer(part.mesh, 0.0, PLAIN_M, shadows, is_tree), part])
+				found.append([prop_field.add_layer(PROP_FIELD.plain(part.mesh, PLAIN_ERROR_M), PLAIN_M, level[2], false, is_tree), part])
+			else:
+				found.append([prop_field.add_layer(part.mesh, level[1], level[2], shadows, is_tree), part])
 	_prop_layers[key] = found
 	return true
 

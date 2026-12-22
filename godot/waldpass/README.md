@@ -40,14 +40,14 @@ godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/waldpass-spacer
 
 - `world.json`: kontrakt z SHA-256, trasy, budynki z dojściami, rekwizyty, chodniki (`walks`), przeprawy (`decks`), woda, las za granicą mapy;
 - `heights.f32`: siatka wysokości little endian, wiersze od północy; `terrain-mask.png`, `hydrology.png` (wilgotność, głębokość, bruk), `surface-index.png`: maski podłoża, piksel `i` to metr `i`;
-- `carriageways.f32`: jezdnie asfaltowe jako siatka na terenie (trójkąty, float32), rysowane materiałem gruntu;
-- `models/`: GLB z materiałami Kuźni; `streets.glb` to chodniki, przejścia i wpusty wsi. [Materiały terenu i licencje](materials/README.md) są w repozytorium.
+- `carriageways.f32`: wszystkie drogi jako siatka na terenie (trójkąty, float32: x, y, z, metry od osi, pół szerokości, rodzaj: 1 asfalt, 2 droga gruntowa, 3 ścieżka, 4 pobocze, 5 dojazd), rysowane materiałem gruntu; `yards.png`: podwórza, czyli żwir, który nie jest drogą;
+- `models/`: GLB z materiałami Kuźni, tekstury jednego materiału na wspólnej karcie (`pack=True`); `streets.glb` to chodniki, przejścia i wpusty wsi. [Materiały terenu i licencje](materials/README.md) są w repozytorium.
 
 ## Integracja
 
 Scena udostępnia `terrain.height_at(x, z)` (z mostami i chodnikami), markery z metryką kontraktu i `route_network.path(from, to, vehicle)`. Warstwa kolizji 1 to grunt, warstwa 2 to przeszkody. O widoczności i osłonach rozstrzyga symulacja; promienie sceny służą kontroli.
 
-Za granicą mapy teren, droga i las ciągną się dalej tylko do oglądania (`surroundings.gd`). Przy krawędzi las jest taki sam jak wewnątrz, z tych samych modeli drzew.
+Za granicą mapy teren, droga i las ciągną się dalej tylko do oglądania (`surroundings.gd`). Przy krawędzi las jest taki sam jak wewnątrz, z tych samych modeli drzew, a dalekie gospodarstwa to budynki z tej mapy.
 
 ## Weryfikacja
 
@@ -67,7 +67,7 @@ godot --headless --path . -s res://godot/tests/bridge_replay_test.gd
   - LOD0 (`0–105 m`): zoptymalizowana siatka 3D (`~7,6k` trójkątów dla świerku, `9391–9511` dla lipy), bezteksturowe powierzchnie scalone w 1 draw call (`_combine_parts`), `backlight` na liściach i spójny odcień per drzewo w `MultiMesh`.
   - LOD1 (`105–320 m`): karty koron 3D `foliage_cards` (`~1,3k` trójkątów dla świerku, `3587–3807` dla lipy) w stylu `painted-rts`.
   - LOD2 (`> 320 m`): oświetlony PBR impostor (`8 kierunków × 128 px`, `painted-rts` bez czarnego konturu pixel-artowego, sferyczna normalna korony, `filter_linear_mipmap`, `BACKLIGHT`).
-  - Strefy przestrzenne `180 × 180 m` (zamiast `500 × 650 m`) eliminują błędne przełączanie LOD i redukują liczbę trójkątów w kadrze 2,4–4,5×; drobnica (`understory`, `tuft`, `scree`, `fence`, `woodpile`) nie rzuca cieni.
+  - Wszystko, co stoi na mapie w wielu sztukach, rysuje `prop_field.gd`: jedna grupa na siatkę i zasięg odległości, wypełniana z komórek 40 m, gdy kamera przejdzie 6 m albo się obróci; komórki poza kadrem są pomijane. Przedmiot bez własnego dalekiego modelu dostaje od 170 m prostszą siatkę bez cienia. Dalekie drzewa wszystkich gatunków to jedna warstwa kart z tablicą tekstur. Poziomy zmieniają się skokiem, bez przenikania. Drobnica (`understory`, `tuft`, `scree`, `fence`, `woodpile`) nie rzuca cieni.
 - **Żywa trawa 3D na GPU** (`grass_field.gd`, `grass.gdshader`). Jeden MultiMesh, 9856 kępek rozstawionych co 1,85 m z losowym przesunięciem w komórce. Shader odtwarza wysokość z trójkątów terenu i wygasza kępki w pasie około 58–102 m od środka. Oddalanie kamery od punktu skupienia od 160 do 320 m dodatkowo zmniejsza źdźbła. Od 320 m MultiMesh jest ukryty. Ustawienie zasięgu widoku dobiera 5 trójkątów na kępkę na niskich ustawieniach, 7 na średnich i 21 na wysokich oraz ultra.
 - **Kałuże i mokre powierzchnie** (`terrain.gdshader`). Maska hydrologiczna z wypieku wyznacza wilgotne miejsca na łąkach. Na drogach zatrzymywanie deszczu zależy też od maski nawierzchni. W oddali rośnie szorstkość kałuż, żeby ograniczyć jaskrawe refleksy.
 - **Rekomendacje do przeniesienia do Kuźni Assetów (`Skills`):**

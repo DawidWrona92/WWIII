@@ -130,6 +130,26 @@ class BakeAudit(unittest.TestCase):
         for part in np.array_split(found[found[:, 0].argsort()], 4):          # a wrong scale grows across the map
             self.assertLess(np.abs(np.linalg.lstsq(part[:, 1:3], part[:, 3], rcond=None)[0]).max(), 0.2)
 
+    def test_ways_lie_on_the_ground(self):
+        """The sheet of the ways: every kind is there, faces up, lies just over the ground's own triangles, nothing wider than its way."""
+        rows = np.fromfile(self.bake / self.world["carriageways"]["file"], "<f4").reshape(-1, 3, 6)
+        self.assertEqual(len(rows), self.world["carriageways"]["triangles"])
+        self.assertEqual(set(rows[:, 0, 5].astype(int)), {1, 2, 3, 4, 5})
+        self.assertTrue((rows[:, :, 5] == rows[:, :1, 5]).all())
+        P = rows[:, :, :3].astype(float)
+        self.assertLess(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])[:, 1].max(), 1e-3)       # clockwise from above, as Godot draws
+        middle, cell = P.mean(1), self.world["cell"]
+        x, z = middle[:, 0] / cell, middle[:, 2] / cell
+        i, j = np.clip(x.astype(int), 0, self.world["columns"] - 2), np.clip(z.astype(int), 0, self.world["rows"] - 2)
+        u, v, H = x - i, z - j, self.heights
+        a, b, c, d = H[j, i], H[j, i + 1], H[j + 1, i], H[j + 1, i + 1]
+        ground = np.where(u + v < 1, a + (b - a) * u + (c - a) * v, d + (c - d) * (1 - u) + (b - d) * (1 - v))
+        over = middle[:, 1] - ground
+        self.assertGreater(over.min(), -0.15)         # only the edge slopes into the ground
+        self.assertLess(over.max(), 0.06)
+        corner = rows[:, :, 4] == 0
+        self.assertLessEqual((np.abs(rows[:, :, 3]) - rows[:, :, 4])[~corner].max(), 0.5)
+
     def test_hydrology_and_wetland_layers(self):
         features = self.world["water"]
         for feature in features:

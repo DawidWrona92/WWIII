@@ -313,7 +313,7 @@ def buildings(L, ground, kits, looks):
         number += 1
         home = b.kind in ("house", "cottage", "farm", "inn", "shop", "hall", "school")
         row = {"name": looks["names"].get(b.kind, f"{b.kind} {number}"), "kit": b.kind if b.kind in kits else "shed", "asset": f"{b.kind}_{b.variant}",
-               "at": [x, round(level - 0.08, 3), z], "yaw": b.yaw_deg, "footprint": foot, "width": w, "depth": d,
+               "at": [x, round(level - 0.08, 3), z], "footingM": round(level - min(float(ground(*p)) for p in foot) + 0.2, 1), "yaw": b.yaw_deg, "footprint": foot, "width": w, "depth": d,
                "wallHeight": spec.get("ground_h", 2.7) + (spec["storeys"] - 1) * spec.get("upper_h", 2.45),
                "access": {"kind": b.access, "widthM": 3.4 if b.access == "vehicle" else 1.2, "thresholdY": sill,
                           "door": [round(float(door[0]), 3), sill, round(float(door[1]), 3)],
@@ -545,7 +545,10 @@ def export_assets(models, world, jobs, own_models, building_kits):
     from tactical_assets import model
     models.mkdir(parents=True, exist_ok=True)
     kinds = {b["asset"]: b for b in world["buildings"]}
-    library = kits.export_buildings(models, {k: (b["kit"], {**building_kits[b["kit"]], "width": b["width"], "depth": b["depth"]},
+    footing = {}                                  # one model stands in several places: its foundation reaches the lowest ground of them all
+    for b in world["buildings"]:
+        footing[b["asset"]] = max(footing.get(b["asset"], 0.0), b["footingM"])
+    library = kits.export_buildings(models, {k: (b["kit"], {**building_kits[b["kit"]], "width": b["width"], "depth": b["depth"], "footing": footing[b["asset"]]},
                                                  1985 + sum(map(ord, k)) * 7 + int(k[-1])) for k, b in kinds.items()}, jobs)
     used = {p[0] for p in world["props"] + world["tactical"]["props"]}
     library |= kits.export_vegetation(models, used) | kits.export_props(models, used & (kits.PROPS | kits.STREET_KITS))
