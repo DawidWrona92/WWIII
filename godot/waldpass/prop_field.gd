@@ -17,6 +17,7 @@ class Layer:
 	var begin: float
 	var end: float
 	var shadows: bool
+	var only_shadow := false            # a plain body that is not drawn, only its shadow
 	var tinted: bool
 	var custom: bool
 	var cull_margin: float
@@ -87,7 +88,9 @@ func build() -> void:
 			batch.multimesh = multi
 			batch.material_override = layer.material
 			batch.extra_cull_margin = layer.cull_margin
-			if not layer.shadows:
+			if layer.only_shadow:
+				batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			elif not layer.shadows:
 				batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(batch)
 			layer.batches[region] = batch

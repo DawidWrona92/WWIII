@@ -16,6 +16,7 @@
 - Dolina jest podzielona jak prawdziwa: niwy i zagony ze wspólnymi miedzami, zboże, kukurydza, ziemniaki, rżysko, orka, łąki koszone, siano i pastwiska; na miedzach żywopłoty, rzędy drzew, murki i płoty. Rośliny stoją do 300 m od kamery, dalej barwa łanu jest w gruncie.
 - Przy drogach rosną kępy krzewów, jeżyn i wysokich traw, w których kryje się piechota; siatka widoczności liczy je i wysokie uprawy jako ukrycie.
 - Brama bazy jest dwuskrzydłowa i szeroka na 7 m: korytarz pojazdów (5 m) mieści się w niej cały.
+- Nowy wygląd krajobrazu: niebo z chmurami, błękitna głębia dali, wrześniowe barwy, gęsta darń, cienie lasu do 320 m i pola ciągnące się za granicą mapy. Drzewa z bliska nie zmieniają już koloru.
 - AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
 
 ## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07

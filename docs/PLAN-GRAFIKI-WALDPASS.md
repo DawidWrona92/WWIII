@@ -64,3 +64,41 @@ Na wysokich ustawieniach warstwa trawy w zbliżeniu zgłasza 251 097 trójkątó
 Sprawdzono cztery ustawienia jakości, przełączanie ich przy nieruchomej kamerze, zakończenie zagęszczania przy 140 m i wygaszenie całej warstwy przy 320 m. Kadry z 22 i 62 m wykonano w Forward+ na wysokich ustawieniach przy zatrzymanym wietrze.
 
 [Porównanie przed i po](baselines/graphics/waldpass-grass-density-before-after.webp)
+
+## Etap 3 · wygląd krajobrazu (gałąź `claude/magical-fermat-xym88s`)
+
+Podstawą są działki z `wip/pola-zarosla` i Kuźnia przypięta do `c27480eb`. Wygląd jest w `godot/landscape_look/` i nie zależy od mapy:
+
+| Plik | Zawartość |
+|---|---|
+| `landscape_look.gd` | światło, mgła liczona od punktu skupienia kamery, tony roślin i skał, odcień drzew w kępach, bryła cienia |
+| `sky.gdshader` | niebo z nieruchomymi chmurami |
+| `crown.gdshader` | korony z bliska: postrzępiony brzeg i miękkie światło |
+| `ground_look.gdshaderinc` | wrześniowe barwy wspólne dla terenu i trawy, mozaika pól za granicą mapy |
+
+Drzewa bliżej niż 105 m miały barwę rozjechaną z kartami koron (lipa ×2,07, świerk ×1,42). Karty wchodzą teraz od 48 m, a cień dalszych drzew rzuca bryła do 70 trójkątów. Kępa trawy ma 34 cienkie źdźbła zamiast 7 szerokich.
+
+| Kadr | Obraz, mln prymitywów przed → po | Cienie, mln prymitywów przed → po |
+|---|---:|---:|
+| horizon | 8,01 → 7,01 | 10,17 → 0,72 |
+| forest | 4,75 → 4,39 | 7,19 → 1,88 |
+| fields | 6,56 → 8,57 | 5,76 → 1,00 |
+| valley | 4,66 → 5,12 | 0,43 → 0,95 |
+| village | 3,07 → 4,90 | 0,25 → 0,45 |
+
+Wzrost obrazu w trzech ostatnich kadrach pochodzi z łanów i zarośli. W zbliżeniu na łany (`meadow`) cienie nadal kosztują 12,8 mln, głównie przez rośliny uprawne. Render na programowym Vulkanie; czas klatki na GPU niezmierzony.
+
+```bash
+godot --path . --rendering-driver vulkan --resolution 1280x720 -s godot/tests/tactical_views.gd -- --graphics wysokie --frames KATALOG
+```
+
+[Porównanie przed i po](baselines/graphics/waldpass-krajobraz-przed-po.webp)
+
+## Co dalej, według wpływu na obraz
+
+1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta.
+2. Kuźnia: rzędy wysokich drzew na miedzach, gęstszy las (`trees_density` 0,5), cień łanów z prostej bryły.
+3. Kuźnia: karty koron świerków w wyższej rozdzielczości (teraz 96 px na kafel), wtedy próg 48 m można obniżyć.
+4. Skały: pionowe smugi na dużych ścianach.
+5. Efekty walki: dym, wybuchy, smugacze, kurz za pojazdami.
+6. Interfejs: symbole jednostek, minimapa, panel rozkazów i komunikaty jak na ujęciach referencyjnych.

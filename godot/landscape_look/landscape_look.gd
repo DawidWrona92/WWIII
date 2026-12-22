@@ -62,6 +62,30 @@ static func crown(broadleaf: bool) -> ShaderMaterial:
 	return material
 
 
+## Uproszczona bryła drzewa tylko do rzucania cienia: pień i trzy stożki albo dwie kule, do 70 trójkątów
+static func shadow_body(box: AABB, broadleaf: bool) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tall := box.end.y
+	var wide := minf(box.size.x, box.size.z) * 0.5
+	var rings: Array = [[0.0, 0.02], [0.30, 0.03], [0.34, 0.62], [0.55, 0.86], [0.78, 0.66], [0.98, 0.0]] if broadleaf else [
+		[0.0, 0.05], [0.16, 0.05], [0.18, 0.80], [0.46, 0.34], [0.48, 0.56], [0.99, 0.0]]
+	var sides := 7
+	for ring in rings.size() - 1:
+		for side in sides:
+			var corners: Array[Vector3] = []
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var level: Array = rings[ring + corner.x]
+				var around := TAU * (side + corner.y) / sides
+				corners.append(Vector3(cos(around) * wide * level[1], tall * level[0], sin(around) * wide * level[1]))
+			for point in corners:
+				surface.add_vertex(point)
+	var material := StandardMaterial3D.new()
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	surface.set_material(material)
+	return surface.commit()
+
+
 static func card_tone(broadleaf: bool) -> Color:
 	return BROADLEAF_CARD_TONE if broadleaf else CONIFER_CARD_TONE
 

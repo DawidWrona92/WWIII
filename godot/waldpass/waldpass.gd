@@ -17,6 +17,7 @@ const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
+const BROADLEAVES := ["tree6", "tree7"]
 const TREE_LOD_M := 48.0
 const TREE_MID_M := 320.0
 const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
@@ -634,13 +635,17 @@ func _add_layers(key: String) -> bool:
 			if part.has("impostor"):
 				_far_trees[key] = {"part": part, "rows": []}
 				continue
-			var shadows: bool = (level[1] <= 0.0 or is_tree) and not _no_shadow_prop(key)
+			var shadows: bool = level[1] <= 0.0 and not _no_shadow_prop(key)
 			var whole: bool = part.mesh.get_aabb().get_longest_axis_size() > PROP_FIELD.CELL_M      # wider than a cell: never switched
 			if not whole and level[1] <= 0.0 and (level[2] <= 0.0 or level[2] > PLAIN_M * 1.3):
 				found.append([prop_field.add_layer(part.mesh, 0.0, PLAIN_M, shadows, is_tree), part])
 				found.append([prop_field.add_layer(PROP_FIELD.plain(part.mesh, PLAIN_ERROR_M), PLAIN_M, level[2], false, is_tree), part])
 			else:
 				found.append([prop_field.add_layer(part.mesh, level[1], level[2], shadows, is_tree), part])
+				if is_tree and level[1] > 0.0:
+					var body: RefCounted = prop_field.add_layer(LOOK.shadow_body(part.mesh.get_aabb(), key in BROADLEAVES), level[1], level[2], true)
+					body.only_shadow = true
+					found.append([body, part])
 	_prop_layers[key] = found
 	return true
 
@@ -752,7 +757,7 @@ func _tune_tree_materials(parts: Array, is_mid: bool, key: String) -> void:
 				mat.backlight_enabled = true
 				mat.roughness = maxf(mat.roughness, 0.88)
 				mat.vertex_color_use_as_albedo = true
-				var broadleaf := key in ["tree6", "tree7"]
+				var broadleaf := key in BROADLEAVES
 				if is_mid:
 					mat.albedo_color = LOOK.card_tone(broadleaf)
 					mat.backlight = Color(0.16, 0.17, 0.06)
