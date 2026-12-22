@@ -7,8 +7,8 @@ const VIEWS := {                       # środek kadru, odległość, obrót, po
 	"horizon": [Vector2(937, 758), 330.0, -0.75, 0.24, 8.0],
 	"fields": [Vector2(1180, 800), 260.0, -0.41, 0.55, 4.0],
 	"village": [Vector2(937, 758), 420.0, -0.41, 0.83, 5.0],
-	"forest": [Vector2(1086, 934), 62.0, -0.55, 0.44, 1.5],
-	"meadow": [Vector2(1240, 760), 22.0, -0.25, 0.53, 0.6],
+	"forest": [Vector2(1040, 905), 85.0, 2.2, 0.42, 3.0],
+	"meadow": [Vector2(1210, 790), 26.0, -0.25, 0.53, 0.6],
 	"strategic": [Vector2(1000, 650), 1500.0, 0.0, 0.80, 0.0],
 }
 
@@ -50,6 +50,8 @@ func _run() -> void:
 		report[key] = {
 			"calls": root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 			"primitives": root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
+			"shadow_calls": root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			"shadow_primitives": root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 		}
 		print(key, " ", report[key])
 		if root.get_texture().get_image().save_png(output.path_join(key + ".png")) != OK:

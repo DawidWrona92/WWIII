@@ -15,8 +15,9 @@ const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
+const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
-const TREE_LOD_M := 105.0
+const TREE_LOD_M := 48.0
 const TREE_MID_M := 320.0
 const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
 const VEHICLE_LOD_M := 165.0
@@ -192,6 +193,8 @@ func _build_lighting(neutral: bool) -> void:
 	sun.directional_shadow_max_distance = 320.0
 	sun.directional_shadow_fade_start = 0.85
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	if not neutral:
+		LOOK.light(env, sun)
 	add_child(sun)
 	if is_inside_tree():
 		var graphics := get_node_or_null("/root/GameShell/Graphics")
@@ -605,7 +608,7 @@ func _plant(rows: Array) -> bool:
 		if not _prop_layers.has(key) and not _add_layers(key):
 			return false
 		var placement := _placement(row)
-		var tint := _tree_tint(row[1], row[3]) if key.begins_with("tree") else Color.WHITE
+		var tint := LOOK.tree_tint(row[1], row[3]) if key.begins_with("tree") else Color.WHITE
 		for pair: Array in _prop_layers[key]:
 			prop_field.put(pair[0], placement * pair[1].transform, tint)
 		if _far_trees.has(key):
@@ -631,7 +634,7 @@ func _add_layers(key: String) -> bool:
 			if part.has("impostor"):
 				_far_trees[key] = {"part": part, "rows": []}
 				continue
-			var shadows: bool = level[1] <= 0.0 and not _no_shadow_prop(key)
+			var shadows: bool = (level[1] <= 0.0 or is_tree) and not _no_shadow_prop(key)
 			var whole: bool = part.mesh.get_aabb().get_longest_axis_size() > PROP_FIELD.CELL_M      # wider than a cell: never switched
 			if not whole and level[1] <= 0.0 and (level[2] <= 0.0 or level[2] > PLAIN_M * 1.3):
 				found.append([prop_field.add_layer(part.mesh, 0.0, PLAIN_M, shadows, is_tree), part])
@@ -749,22 +752,12 @@ func _tune_tree_materials(parts: Array, is_mid: bool, key: String) -> void:
 				mat.backlight_enabled = true
 				mat.roughness = maxf(mat.roughness, 0.88)
 				mat.vertex_color_use_as_albedo = true
-				if key in ["tree6", "tree7"]:
-					# Summer and autumn linden, calibrated against the far atlas in tree_views.gd.
-					var summer := key == "tree6"
-					mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-					if is_mid:
-						mat.albedo_color = Color(0.84, 0.84, 0.84) if summer else Color(0.92, 0.92, 0.92)
-					else:
-						mat.albedo_color = Color(2.07, 2.07, 1.98) if summer else Color(1.76, 1.76, 1.68)
-					mat.backlight = Color(0.48, 0.50, 0.24)
-				elif is_mid:
-					# painted-rts cards bake with exposure 1.24; attenuate to match 3D foliage luminance.
-					mat.albedo_color = Color(0.66, 0.70, 0.64)
-					mat.backlight = Color(0.18, 0.22, 0.11)
-				else:
-					mat.albedo_color = Color(1.42, 1.44, 1.36)
-					mat.backlight = Color(0.45, 0.54, 0.26)
+				var broadleaf := key in ["tree6", "tree7"]
+				if is_mid:
+					mat.albedo_color = LOOK.card_tone(broadleaf)
+					mat.backlight = Color(0.16, 0.17, 0.06)
+				elif mat.albedo_texture == null:
+					mesh.surface_set_material(s, LOOK.crown(broadleaf))
 
 
 ## Paving at the brightness of the ground it lies in (terrain.gdshader darkens the asphalt and gravel alike).
@@ -797,18 +790,11 @@ func _prepare_batch(key: String) -> bool:
 			_tune_tree_materials(parts[type], type == "mid", key)
 		if key == "streets":
 			_tone_streets(parts[type])
+		LOOK.tone_plants(key, parts[type])
 		model.free()
 		counters.models += 1
 	assets[key] = parts
 	return true
-
-
-static func _tree_tint(x: float, z: float) -> Color:
-	var h := fmod(absf(sin(x * 12.9898 + z * 78.233) * 43758.5453), 1.0)
-	var h2 := fmod(absf(sin(x * 39.346 + z * 11.135) * 24634.6345), 1.0)
-	var luma := lerpf(0.90, 1.08, h)
-	var warmth := lerpf(-0.04, 0.04, h2)
-	return Color(luma + warmth, luma + 0.01, luma - warmth, 1.0)
 
 
 func _placement(row: Array) -> Transform3D:
@@ -1081,7 +1067,7 @@ func _update_camera() -> void:
 	_update_shadow_range()
 	var offset := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, heading)
 	camera.position = focus + offset * distance
-	landscape_environment.fog_density = lerpf(0.00014, 0.000045, smoothstep(1200.0, 3000.0, distance))
+	LOOK.follow(landscape_environment, distance)
 	var camera_ground: float = terrain.height_at(camera.position.x, camera.position.z)
 	if is_instance_valid(surroundings):
 		camera_ground = surroundings.elevation(Vector2(camera.position.x, camera.position.z))

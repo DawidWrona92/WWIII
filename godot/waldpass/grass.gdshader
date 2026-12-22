@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
+#include "res://godot/landscape_look/ground_look.gdshaderinc"
+
 uniform sampler2D heightmap : filter_linear, repeat_disable;
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : filter_linear, repeat_disable;
@@ -124,7 +126,9 @@ void vertex() {
 	vec3 dry_tip = vec3(0.27, 0.24, 0.085);
 	vec3 ground_blend = vec3(0.19, 0.24, 0.10);
 	vec3 col = mix(lush, dry_tip, h3 * 0.38) * mix(1.0, 0.76, mask.a);
-	blade_tint = mix(ground_blend, col, smoothstep(0.0, 0.55, dist_fade));
+	// Skoszona trawa ma barwę ścierniska z terenu, dzika zostaje ciemniejsza.
+	col = mix(col, mix(vec3(0.105, 0.165, 0.045), vec3(0.330, 0.345, 0.130), 1.0 - field.a) * mix(0.85, 1.1, h3), smoothstep(0.02, 0.2, 1.0 - field.a) * 0.85);
+	blade_tint = look_grade(mix(ground_blend, col, smoothstep(0.0, 0.55, dist_fade)));
 }
 
 void fragment() {
@@ -135,5 +139,5 @@ void fragment() {
 	ALBEDO = mix(root_col, tip_col, smoothstep(0.0, 0.9, blade_h));
 	ROUGHNESS = mix(0.92, 0.74, blade_h);
 	SPECULAR = 0.12;
-	BACKLIGHT = vec3(0.20, 0.28, 0.10) * blade_h;
+	BACKLIGHT = blade_tint * 0.7 * blade_h;
 }

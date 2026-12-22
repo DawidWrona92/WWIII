@@ -41,11 +41,11 @@ void fragment() {
 	}
 	// Unpremultiply edge alpha cleanly; compensate painted-rts bake exposure (1.24) to match 3D LODs.
 	vec3 clean = min(color.rgb / max(color.a, 0.65), vec3(1.0));
-	ALBEDO = clean * inst_tint * vec3(0.64, 0.68, 0.62);
+	ALBEDO = clean * inst_tint * vec3(0.90, 0.74, 0.50);
 	// Soft spherical normal across the crown so the billboard responds smoothly to sun and sky light.
 	vec2 centered = vec2((cell_uv.x - 0.5) * 1.15, (0.48 - cell_uv.y) * 1.15);
 	NORMAL = normalize(vec3(centered.x, centered.y, 0.72));
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.08;
-	BACKLIGHT = vec3(0.16, 0.20, 0.10);
+	BACKLIGHT = vec3(0.12, 0.13, 0.05);
 }

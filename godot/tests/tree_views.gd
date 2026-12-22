@@ -2,6 +2,7 @@ extends SceneTree
 ## Inspect the three actual Waldpass batches at equal apparent scale.
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const Map := preload("res://godot/waldpass/waldpass.gd")
+const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
 const LEVELS := ["near", "mid", "lod"]
 const ANGLES := [0, 45, 90, 135]
 
@@ -49,9 +50,9 @@ func _review() -> void:
 			world._far_trees = {}
 			for part: Dictionary in parts:
 				if part.has("impostor"):
-					world._far_trees[key] = {"part": part, "rows": [[Transform3D.IDENTITY, world._tree_tint(0, 0)]]}
+					world._far_trees[key] = {"part": part, "rows": [[Transform3D.IDENTITY, LOOK.tree_tint(0, 0)]]}
 				else:
-					field.put(field.add_layer(part.mesh, 0, 0, false, true), part.transform, world._tree_tint(0, 0))
+					field.put(field.add_layer(part.mesh, 0, 0, false, true), part.transform, LOOK.tree_tint(0, 0))
 			world._build_far_trees()
 			field.build()
 			var triangles := 0

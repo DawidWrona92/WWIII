@@ -9,6 +9,7 @@ const HIDE_AT_M := 320.0
 const CELL_M := 1.85
 const GRID_SIDE := 112
 const RADIUS_M := GRID_SIDE * CELL_M * 0.5
+const BLADES := [8, 14, 34]             # źdźbeł w kępie: niskie, średnie, wysokie i ultra
 const FILL_RADIUS_M := 48.0
 const FILL_CELL_OFFSET := Vector2(0.5, 0.5)
 const FILL_FADE_FROM_M := 42.0
@@ -127,43 +128,24 @@ func update_center(world_pos: Vector3, camera_distance: float) -> void:
 		shader_material.set_shader_parameter("center_xz", snapped)
 
 
-## Forge-style grass clump (inspired by forge.gen.vegetation.build_tuft):
-## Keep the same roots and tips on medium, dropping the intermediate bend.
+## Kępa pokrywa całą komórkę siatki cienkimi źdźbłami: jeden trójkąt na źdźbło, więc darń jest gęsta przy podobnym koszcie
 static func _build_tuft_mesh(detail: int) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 198505
-	var blade_count := 5 if detail == 0 else 7
-	for i in blade_count:
-		var ang := (TAU * float(i) / float(blade_count)) + rng.randf_range(-0.32, 0.32)
-		var radial := rng.randf_range(0.06, 0.34)
-		var spread_ang := ang + rng.randf_range(-0.5, 0.5)
-		var ca := cos(ang)
-		var sa := sin(ang)
-		var dir := Vector3(-sa, 0.0, ca)
-		var out_dir := Vector3(cos(spread_ang), 0.0, sin(spread_ang))
-		var base := Vector3(out_dir.x * radial, -0.05, out_dir.z * radial)
-		var w := rng.randf_range(0.065, 0.105)
-		var h := rng.randf_range(0.28, 0.54)
-		var lean := out_dir * (h * rng.randf_range(0.20, 0.46))
-		var bl := base - dir * w
-		var br := base + dir * w
-		var ml := base - dir * (w * 0.58) + Vector3.UP * (h * 0.56) + lean * 0.32
-		var mr := base + dir * (w * 0.58) + Vector3.UP * (h * 0.56) + lean * 0.32
-		var tip := base + Vector3.UP * h + lean
-		st.set_normal(Vector3.UP)
-		st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(bl)
-		st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(br)
-		if detail < 2:
-			st.set_uv(Vector2(0.5, 1.0)); st.add_vertex(tip)
-			continue
-		st.set_uv(Vector2(0.0, 0.56)); st.add_vertex(ml)
-		st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(br)
-		st.set_uv(Vector2(1.0, 0.56)); st.add_vertex(mr)
-		st.set_uv(Vector2(0.0, 0.56)); st.add_vertex(ml)
-		st.set_uv(Vector2(0.0, 0.56)); st.add_vertex(ml)
-		st.set_uv(Vector2(1.0, 0.56)); st.add_vertex(mr)
-		st.set_uv(Vector2(0.5, 1.0)); st.add_vertex(tip)
-	st.index()
-	return st.commit()
+	var blade_count: int = BLADES[detail]
+	for blade in blade_count:
+		var around := TAU * (blade * 0.618034 + rng.randf_range(-0.04, 0.04))
+		var base := Vector3(cos(around), 0.0, sin(around)) * CELL_M * 0.74 * sqrt((blade + 0.5) / blade_count)
+		var turn := rng.randf_range(0.0, TAU)
+		var side := Vector3(cos(turn), 0.0, sin(turn)) * rng.randf_range(0.022, 0.042) * (1.0 if detail == 2 else 1.5)
+		var tall := rng.randf_range(0.16, 0.44)
+		var lean := Vector3(-sin(turn), 0.0, cos(turn)) * tall * rng.randf_range(-0.55, 0.55)
+		base.y = -0.04
+		surface.set_normal(Vector3.UP)
+		surface.set_uv(Vector2(0.0, 0.0)); surface.add_vertex(base - side)
+		surface.set_uv(Vector2(1.0, 0.0)); surface.add_vertex(base + side)
+		surface.set_uv(Vector2(0.5, 1.0)); surface.add_vertex(base + lean + Vector3.UP * tall)
+	surface.index()
+	return surface.commit()

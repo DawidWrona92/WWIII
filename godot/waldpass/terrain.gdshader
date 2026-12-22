@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://godot/landscape_look/ground_look.gdshaderinc"
+
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D crops : hint_default_black, filter_linear_mipmap, repeat_disable;     // bare soil, rows: cos and sin of twice their angle, how tall the grass stands
@@ -271,12 +273,19 @@ void fragment() {
 		if (exterior > 0.0) {
 			float scree = smoothstep(1250.0, 1790.0, ground_position.y) * smoothstep(0.02, 0.44, slope + 0.14);
 			ground = mix(ground, rock_col * vec3(0.88, 0.92, 0.98), scree * 0.86);
+			float hedge;
+			vec3 parcels = look_parcels(xz, pixel_span, hedge);
+			float farmed = smoothstep(60.0, 260.0, exterior) * (1.0 - smoothstep(0.35, 0.65, mask.a)) * (1.0 - smoothstep(0.03, 0.12, slope))
+				* (1.0 - smoothstep(820.0, 980.0, ground_position.y)) * (1.0 - road_out) * (1.0 - road_shoulder);
+			ground = mix(ground, mix(parcels, vec3(0.030, 0.042, 0.016), hedge) * 1.15, farmed);
 			float snow = smoothstep(1830.0, 2010.0, ground_position.y + 110.0 * detail)
 				* (1.0 - smoothstep(0.15, 0.52, slope)) * smoothstep(1250.0, 3300.0, exterior);
 			ground = mix(ground, vec3(0.56, 0.64, 0.68), snow);
 			ground = mix(ground, mix(vec3(0.060, 0.101, 0.098), vec3(0.091, 0.142, 0.140),
 				variation(xz / 4.0)), river_out * 0.94);
 		}
+		ground = look_grade(ground);
+		ground = mix(ground, ground * vec3(1.42, 1.32, 1.18), asphalt_cover);
 		// Rain puddles & wet surfaces: localized 2-5 m puddles on flat ground (slope < 0.06),
 		// concentrated in dirt track ruts, road shoulders, and hydrological depressions.
 		float flat_ground = 1.0 - smoothstep(0.015, 0.06, slope);
