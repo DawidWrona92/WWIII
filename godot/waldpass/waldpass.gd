@@ -151,15 +151,15 @@ func _build_lighting(neutral: bool) -> void:
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	# Keep neutral review frames stable. In play, fill shaded walls with more diffuse light.
+	# Diffuse skylight keeps walls and ground readable in shadow at gameplay exposure.
 	env.ambient_light_sky_contribution = 0.78 if neutral else 0.36
 	env.ambient_light_color = Color("#c8daea")
-	env.ambient_light_energy = 0.65 if neutral else 0.90
+	env.ambient_light_energy = 0.65 if neutral else 1.08
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.05 if neutral else 1.0
 	env.ssao_enabled = not neutral
 	env.ssao_radius = 1.6
-	env.ssao_intensity = 1.35
+	env.ssao_intensity = 1.12
 	env.ssao_power = 1.5
 	env.ssao_horizon = 0.06
 	env.ssr_enabled = not neutral
@@ -185,7 +185,7 @@ func _build_lighting(neutral: bool) -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, -126, 0)
 	sun.light_color = Color("#fff2e2")
-	sun.light_energy = 1.35
+	sun.light_energy = 1.35 if neutral else 1.27
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.5
 	sun.directional_shadow_max_distance = 320.0
