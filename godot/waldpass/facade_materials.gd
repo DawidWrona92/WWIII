@@ -6,11 +6,15 @@ const WINDOWS := preload("res://godot/waldpass/window_life.gdshader")
 const CURTAINS := [Color("#d0bd9b"), Color("#b09e8a"), Color("#b2b69a"), Color("#d6c6a9")]
 
 
+const SMALL_M := 140.0            # beyond this a house number and a bell are less than a pixel
+const SIGN_M := 420.0
 var finishes: Dictionary
+var window_life := ShaderMaterial.new()
 var plaster_mean := Color.WHITE  # linear mean of the plaster texture: the paint is divided by it, so a wall gets the colour it was given
 
 
 func _init() -> void:
+	window_life.shader = WINDOWS
 	finishes["plaster"] = _finish("facade-plaster", 0.53)
 	plaster_mean = _mean_colour("facade-plaster-color.jpg")
 	finishes["wood"] = _finish("facade-wood", 0.51)
@@ -61,6 +65,8 @@ func dress(node: Node3D, building: Dictionary) -> void:
 	plaster.albedo_color = _paint(color)
 	var wood: StandardMaterial3D = finishes.wood.duplicate()
 	wood.albedo_color = Color("#ada090")
+	var panes := SurfaceTool.new()
+	panes.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for index in part.mesh.get_surface_count():
 			var base := part.mesh.surface_get_material(index)
@@ -74,17 +80,42 @@ func dress(node: Node3D, building: Dictionary) -> void:
 				var bounds := part.get_aabb()
 				var seed := absi((str(building.asset) + str(part.name)).hash())
 				if building.kit in ["house", "cottage", "inn", "hotel", "farm"] and seed % 3 != 0:
-					var pane := ShaderMaterial.new()
-					pane.shader = WINDOWS
-					pane.set_shader_parameter("pane_min", Vector2(bounds.position.x, bounds.position.y))
-					pane.set_shader_parameter("pane_size", Vector2(maxf(bounds.size.x,0.05), maxf(bounds.size.y,0.05)))
-					pane.set_shader_parameter("cloth", CURTAINS[seed % CURTAINS.size()])
-					pane.set_shader_parameter("parted", seed % 2 == 0)
-					part.set_surface_override_material(index, pane)
+					var cloth: Color = CURTAINS[seed % CURTAINS.size()].srgb_to_linear()
+					cloth.a = float(seed % 2 == 0)
+					_add_panes(panes, part, node, bounds, cloth)
+					part.queue_free()
+	var windows := MeshInstance3D.new()
+	windows.name = "Windows"
+	windows.mesh = panes.commit()
+	if windows.mesh.get_surface_count() > 0:
+		windows.material_override = window_life
+		windows.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(windows)
+	else:
+		windows.free()
 	if building.has("number"):
 		_attach_entry(node, building)
 	if building.has("sign"):
 		_attach_sign(node, building)
+
+
+## The window of a part into the one mesh of the house's windows: UV its place in the pane, colour its curtain (alpha: parted).
+func _add_panes(panes: SurfaceTool, part: MeshInstance3D, node: Node3D, bounds: AABB, cloth: Color) -> void:
+	var at := Transform3D.IDENTITY
+	var up: Node = part
+	while up != node:
+		at = up.transform * at
+		up = up.get_parent()
+	for index in part.mesh.get_surface_count():
+		var arrays := part.mesh.surface_get_arrays(index)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for i: int in arrays[Mesh.ARRAY_INDEX]:
+			var p := points[i]
+			panes.set_uv(Vector2((p.x - bounds.position.x) / maxf(bounds.size.x, 0.05), (p.y - bounds.position.y) / maxf(bounds.size.y, 0.05)))
+			panes.set_color(cloth)
+			panes.set_normal(at.basis * normals[i])
+			panes.add_vertex(at * p)
 
 
 func weather_merged(mesh: ArrayMesh, profile: Dictionary) -> void:
@@ -130,6 +161,7 @@ func _attach_entry(node: Node3D, building: Dictionary) -> void:
 	number.outline_modulate = Color("#20364b")
 	number.shaded = true
 	number.position = Vector3(0.90, 1.67, position_z)
+	number.visibility_range_end = SMALL_M
 	node.add_child(number)
 	var bell := BoxMesh.new()
 	bell.size = Vector3(0.079, 0.135, 0.033)
@@ -141,6 +173,8 @@ func _attach_entry(node: Node3D, building: Dictionary) -> void:
 	brass.roughness = 0.62
 	plate.material_override = brass
 	plate.position = Vector3(0.80, 1.22, position_z - 0.012)
+	plate.visibility_range_end = SMALL_M
+	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(plate)
 
 
@@ -158,6 +192,7 @@ func _attach_sign(node: Node3D, building: Dictionary) -> void:
 	board.mesh = plank
 	board.material_override = paint
 	board.position = Vector3(0, y, front + 0.13)
+	board.visibility_range_end = SIGN_M
 	node.add_child(board)
 	sign.name = "HouseSign"
 	sign.text = text
@@ -167,4 +202,5 @@ func _attach_sign(node: Node3D, building: Dictionary) -> void:
 	sign.outline_size = 0
 	sign.shaded = true
 	sign.position = Vector3(0, y + 0.015, front + 0.177)
+	sign.visibility_range_end = SIGN_M
 	node.add_child(sign)

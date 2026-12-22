@@ -1,5 +1,6 @@
 extends SceneTree
 ## Inspect the three actual Waldpass batches at equal apparent scale.
+const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const Map := preload("res://godot/waldpass/waldpass.gd")
 const LEVELS := ["near", "mid", "lod"]
 const ANGLES := [0, 45, 90, 135]
@@ -41,10 +42,21 @@ func _review() -> void:
 			var group := Node3D.new()
 			root.add_child(group)
 			var parts: Array = world.assets[key][level]
-			world._add_batch(group, parts, [[key, 0, 0, 0, 0, 1]], 0, 0, true)
+			var field: Node3D = PROP_FIELD.new()
+			group.add_child(field)
+			field.set_process(false)                      # one tree, whatever its distance
+			world.prop_field = field
+			world._far_trees = {}
+			for part: Dictionary in parts:
+				if part.has("impostor"):
+					world._far_trees[key] = {"part": part, "rows": [[Transform3D.IDENTITY, world._tree_tint(0, 0)]]}
+				else:
+					field.put(field.add_layer(part.mesh, 0, 0, false, true), part.transform, world._tree_tint(0, 0))
+			world._build_far_trees()
+			field.build()
 			var triangles := 0
 			for part in parts:
-				triangles += part.mesh.get_faces().size() / 3
+				triangles += 2 if part.has("impostor") else part.mesh.get_faces().size() / 3
 			print(key, " ", level, ": ", triangles, " triangles")
 			for angle in ANGLES:
 				var aim := Vector3(0, 10, 0)

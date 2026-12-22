@@ -88,6 +88,7 @@ def contract_points(L, spec):
     return at
 
 
+LANDING_EASE_M = 60.0                         # from the pad back to the slope: long enough that no path to it gets steeper than its class
 LANDING_PAD_M, LANDING_GRADE = 17.0, 0.10      # a helicopter with its rotor and room round it, on ground no steeper than this
 
 
@@ -113,7 +114,7 @@ def level_sites(grid, cell, at, landing=(), keep=()):
             fall = np.linalg.lstsq(np.column_stack((X[on] - x, Z[on] - z, np.ones(on.sum()))), grid[on], rcond=None)[0][:2]
             fall *= min(1.0, LANDING_GRADE / max(float(np.hypot(*fall)), 1e-9))
             pad = level + (X - x) * fall[0] + (Z - z) * fall[1]
-            grid += (pad - grid) * ease(1 - (away - LANDING_PAD_M) / 30.0) * free
+            grid += (pad - grid) * ease(1 - (away - LANDING_PAD_M) / LANDING_EASE_M) * free
         col, row = int(x // cell), int(z // cell)
         gap = np.hypot(np.maximum(np.maximum(col * cell - X, X - (col + 1) * cell), 0), np.maximum(np.maximum(row * cell - Z, Z - (row + 1) * cell), 0))
         grid -= (grid[row:row + 2, col:col + 2].mean() - level) * ease(1 - gap / 26.0) * free
@@ -328,23 +329,40 @@ def buildings(L, ground, kits, looks):
     return rows
 
 
-def carriageways(L, ground, target):
-    """The asphalt roads as geometry on the game's ground (forge.gen.way_mesh.road_sheet): triangles, three points each, as
-    float32. The painted asphalt stays under them."""
+VERGE_M = 2.2                                  # gravel beside an asphalt road, both sides together
+
+
+def carriageways(L, placed, ground, target):
+    """Every way as geometry on the game's ground (forge.gen.way_mesh.road_sheet): triangles, three points each, as float32 (x, y, z,
+    metres from the centre line, half the width, kind as in terrain.gdshader). The lower lie under the higher where they meet:
+    verges, paths, drives, tracks, asphalt. The painted asphalt stays under them."""
     from forge.gen.way_mesh import GroundGrid, road_sheet
-    ways = [{"points": r.points, "width": r.width, "gaps": [(c["a"], c["b"]) for c in r.crossings if c.get("a") is not None and c["kind"] != "ford"]}
-            for r in L.roads.roads if r.kind in ASPHALT]
-    v, t = road_sheet(ways, GroundGrid(ground, L.cell, diagonal=1), [[*w["inner"], w["mouth"]] for w in L.streets["walks"] if "mouth" in w])
-    target.write_bytes(v[t[:, ::-1]].astype("<f4").tobytes())        # the game's front faces are clockwise
-    return {"file": target.name, "triangles": len(t)}
+    dry = lambda r: [(c["a"], c["b"]) for c in r.crossings if c.get("a") is not None and c["kind"] != "ford"]
+    way = lambda r, wider=0.0: {"points": r.points, "width": r.width + wider, "gaps": dry(r)}
+    roads, tracks, paths = ([r for r in L.roads.roads if test(r)] for test in (
+        lambda r: r.kind in ASPHALT, lambda r: r.kind not in ASPHALT and r.width >= 3, lambda r: r.width < 3 and r.kind not in ASPHALT))
+    access = {k: [{"points": np.array(b["access"]["points"])[:, [0, 2]], "width": b["access"]["widthM"]} for b in placed
+                  if b["access"]["kind"] == k and len(b["access"]["points"]) > 1] for k in ("foot", "vehicle")}
+    kerbs = [[*w["inner"], w["mouth"]] for w in L.streets["walks"] if "mouth" in w]
+    grid, sheets, count = GroundGrid(ground, L.cell, diagonal=1), [], 0
+    for kind, ways, corners, lift, margin in ((4, [way(r, VERGE_M) for r in roads], (), 0.012, 0.4), (3, [way(r) for r in paths] + access["foot"], (), 0.016, 0.4),
+                                              (5, access["vehicle"], (), 0.020, 0.4), (2, [way(r) for r in tracks], (), 0.026, 0.4), (1, [way(r) for r in roads], kerbs, 0.035, 0.05)):
+        v, t, across = road_sheet(ways, grid, corners, lift, margin)
+        t = t[:, ::-1]                                # the game's front faces are clockwise
+        sheets.append(np.concatenate((v[t], across[t], np.full((*t.shape, 1), kind)), -1))
+        count += len(t)
+    target.write_bytes(np.concatenate(sheets).astype("<f4").tobytes())
+    return {"file": target.name, "triangles": count}
 
 
 def ground_masks(L, spec, placed, depth, X, Z):
-    """The painted ground (asphalt, gravel, cultivated, wood) and what may not be built on, one cell per metre."""
+    """The painted ground (asphalt, gravel, cultivated, wood), what may not be built on, the wood and the yards (gravel that is no way),
+    one cell per metre."""
     ss, (h, w) = 4, X.shape
     colour = Image.new("RGB", (w * ss, h * ss))
     blocked = Image.new("L", (w, h))
-    pen, block = ImageDraw.Draw(colour), ImageDraw.Draw(blocked)
+    yards = Image.new("L", colour.size)
+    pen, block, yard = ImageDraw.Draw(colour), ImageDraw.Draw(blocked), ImageDraw.Draw(yards)
     S = lambda P: [tuple((float(v) + 0.5) * ss - 0.5 for v in p[:2]) for p in P]      # the cell i is centred on the metre i
     for r in L.roads.roads:                           # all verges before any carriageway: none lies across the mouth of a side street
         if r.width >= 3:
@@ -359,6 +377,8 @@ def ground_masks(L, spec, placed, depth, X, Z):
             P = np.array(hull([(p[0], p[2]) for p in doors]))
             pen.polygon(S(P), fill=(0, 138, 0))
             pen.line(S([*P, P[0]]), fill=(0, 138, 0), width=9 * ss, joint="curve")
+            yard.polygon(S(P), fill=138)
+            yard.line(S([*P, P[0]]), fill=138, width=9 * ss, joint="curve")
     for b in placed:
         P = [(p[0], p[2]) for p in b["access"]["points"]]
         if len(P) > 1:
@@ -377,7 +397,8 @@ def ground_masks(L, spec, placed, depth, X, Z):
     r, g, b = (c.filter(ImageFilter.GaussianBlur(s)).resize((w, h), Image.Resampling.LANCZOS) for c, s in ((r, 1.1), (g, 1.4), (b, 1.2)))
     forest = upsample(L.layers["forest"], L.cell, X, Z)
     mask = Image.merge("RGBA", (r, g, b, Image.fromarray(np.uint8(np.clip(forest, 0, 1) * 255))))
-    return mask, (np.asarray(blocked) > 0) | (depth > 0.02), forest
+    yards = yards.filter(ImageFilter.GaussianBlur(1.4)).resize((w, h), Image.Resampling.LANCZOS)
+    return mask, (np.asarray(blocked) > 0) | (depth > 0.02), forest, yards
 
 
 def tilled(mask, rows):
@@ -414,10 +435,12 @@ def beyond(L):
         ends = [st.points[-1] for st in L.water.streams if st.mouth == "map_edge" and abs(st.points[-1][0] - edge) < 12]
         z = float(ends[0][1]) if ends else found["west_road" if side < 0 else "east_road"][2][1] - 60
         found[name] = on([[edge, z]], side, 420.0, 80.0, 0.5)
+    assets = sorted({f"{b.kind}_{b.variant}" for b in L.buildings})      # the map's own houses and barns
+    kinds = [[a for a in assets if a.startswith(k)] or assets for k in ("farm", "barn", "house")]
     farms = []
     for name, d in (("west_road", 5), ("east_road", 6)):
         x, z = found[name][3 + d]
-        farms += [[x + dx, z + dz, yaw] for dx, dz, yaw in ((0, 46, -10), (34, 52, 6), (-30, 58, 18), (190, 60, 30))]
+        farms += [[x + dx, z + dz, yaw, kinds[k][len(farms) % len(kinds[k])]] for dx, dz, yaw, k in ((0, 46, -10, 0), (34, 52, 6, 1), (-30, 58, 18, 2), (190, 60, 30, 0))]
     return {**found, "farm_groups": farms}
 
 
@@ -577,7 +600,7 @@ def main():
     X, Z = metres(L)
     depth, wet, features = water(L, ground)
     placed = buildings(L, ground, building_kits, spec["buildings"])
-    mask, blocked, forest = ground_masks(L, spec, placed, depth, X, Z)
+    mask, blocked, forest, yards = ground_masks(L, spec, placed, depth, X, Z)
     street_models, walks, street_rows, blocked, paved = streets(L, ground, blocked)
     save_masks(out / "hydrology.png", wet, depth, paved)
 
@@ -600,6 +623,7 @@ def main():
     built = G.rows
     G.rows = []
     tilled(mask, built).save(out / "terrain-mask.png")
+    yards.save(out / "yards.png")
     catalog = surface_layers(out, grid, cell)
     dress.scatter(G, rules["scatter"], cover_layers(L, spec, X, Z, forest, depth, wet, blocked), rng)
     clear = lambda x, z: any(math.hypot(x - a, z - b) < 24 for a, b in landing) or any(
@@ -607,7 +631,7 @@ def main():
     stand = trees(L.vegetation.trees(None, rules["trees_density"]), ground, clear)
     outside = trees(L.vegetation.trees(None, rules["trees_density"], rules["wood_beyond_m"]))
 
-    world = {"schema": 1, "map": contract_, "routes": routes, "buildings": placed, "props": stand + G.rows + bridge_rows + street_rows, "decks": decks, "walks": walks, "carriageways": carriageways(L, ground, out / "carriageways.f32"),
+    world = {"schema": 1, "map": contract_, "routes": routes, "buildings": placed, "props": stand + G.rows + bridge_rows + street_rows, "decks": decks, "walks": walks, "carriageways": carriageways(L, placed, ground, out / "carriageways.f32"),
              "lookouts": towers, "assets": {}, "rows": grid.shape[0], "columns": grid.shape[1], "cell": int(cell), "chunkCells": 50,
              "heightEncodingM": limits, "water": features, "surfaceCatalog": catalog,
              "scene": {"title": spec["scene"]["title"], "sign": spec["scene"]["sign"], "entry": [round(v, 1) for v in at["wp-pass-village"]],

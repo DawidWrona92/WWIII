@@ -6,7 +6,7 @@ const FRINGE_STEPS := [0.0, 4.0, 12.0, 24.0, 43.0, 68.0, 100.0, 144.0, 195.0,
 	252.0, 315.0, 392.0, 480.0, 578.0, 687.0, 808.0, INNER_REACH]
 const TREELINE_M := 1550.0
 var terrain: RefCounted
-## Ways that go on beyond the map: polylines [x, z] from its edge outwards, and farms [x, z, yaw].
+## Ways that go on beyond the map: polylines [x, z] from its edge outwards, and farms [x, z, yaw, asset of the map].
 var west_road: Array
 var east_road: Array
 var west_stream: Array
@@ -56,8 +56,6 @@ func build(field: RefCounted, base_material: Material, camera_far: float, camera
 			var stop := mini(cells, start + 100)
 			_tile(side, start, stop, cells, 1, near_steps, material)
 			_tile(side, start, stop, cells, 1, far_steps, material)
-	if material != null:
-		_farms()
 
 
 func outside_distance(p: Vector2) -> float:
@@ -295,36 +293,14 @@ func wood(rows: Array) -> Array:
 	return out
 
 
-func _farms() -> void:
-	for i in farm_groups.size():
-		var record: Array = farm_groups[i]
-		var p := Vector2(record[0], record[1])
-		var root := Node3D.new()
-		root.rotation.y = deg_to_rad(record[2])
-		root.position = Vector3(p.x,elevation(p),p.y)
-		add_child(root)
-		var w := 8.7 + float(i % 3) * 2.2
-		var h := 4.0 + float(i % 2) * 1.6
-		var depth := 7.8 + float(i % 3) * 1.05
-		_box(root,Vector3(w,h+1.6,depth),Vector3(0,h*0.5-0.8,0),Color("#aaa591"))
-		for side in [-1,1]:
-			var slope := _box(root,Vector3(w*.58,.17,depth+1.2),Vector3(side*w*.25,h+w*.13,0),Color("#654b3f"))
-			slope.rotation.z = deg_to_rad(side*-27.0)
-		_box(root,Vector3(.58,2.1,.60),Vector3(w*.16,h+1.5,depth*.24),Color("#a19d92"))
-		for j in [-1,0,1]:
-			_box(root,Vector3(.87,1.04,.035),Vector3(j*w*.26,h*.55,depth*.505),Color("#3a4039"))
-
-
-func _box(root: Node3D, size: Vector3, at: Vector3, color: Color) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.92
-	var item := MeshInstance3D.new()
-	item.mesh = mesh
-	item.material_override = material
-	item.position = at
-	item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(item)
-	return item
+## Where the farms beyond the edge stand: [asset, place on the ground]; sunk to the lowest corner of `size` metres.
+func farms(size := 9.0) -> Array:
+	var out: Array = []
+	for farm: Array in farm_groups:
+		var turn := Basis(Vector3.UP, deg_to_rad(farm[2]))
+		var low := INF
+		for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+			var p := turn * corner * size * 0.5
+			low = minf(low, elevation(Vector2(farm[0] + p.x, farm[1] + p.z)))
+		out.append([farm[3], Transform3D(turn, Vector3(farm[0], low, farm[1]))])
+	return out

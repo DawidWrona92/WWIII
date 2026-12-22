@@ -122,6 +122,8 @@ func _tune(node: Node) -> void:
 			var level: Dictionary = SHADOW_LEVELS[values.shadows]
 			env.ssao_enabled = base_ssao and bool(level.ssao)
 			env.ssr_enabled = base_ssr and bool(level.ssr)
+	elif node.has_method("set_view_distance"):
+		node.set_view_distance(values.view_distance)
 	elif node is GeometryInstance3D:
 		var geometry := node as GeometryInstance3D
 		if geometry.visibility_range_end <= 0.0 and not geometry.has_meta("gfx_range"):

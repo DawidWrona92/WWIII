@@ -323,7 +323,7 @@ def vegetation_variants():
 
 def export(scene, filename, patterns):
     return export_scene_glb(scene, filename, patterns=patterns, impostors=False,
-                            navigation=None, audit="off")
+                            navigation=None, audit="off", pack=True)
 
 
 def export_cards(scene, filename):

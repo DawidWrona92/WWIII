@@ -187,7 +187,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	for key: String in scene.assets:
 		for lod_kind in ["near", "lod"]:
 			for part: Dictionary in scene.assets[key][lod_kind]:
-				if part.has("material"):
+				if part.has("impostor"):
 					continue
 				var m: Mesh = part.mesh
 				for s in m.get_surface_count():

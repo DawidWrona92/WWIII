@@ -60,7 +60,7 @@
       "elevationM": 700,
       "radiusM": 86,
       "terrain": "open",
-      "cover": 50,
+      "cover": 54,
       "concealment": 22,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -78,7 +78,7 @@
       "id": "wp-north-ridge",
       "x": 955,
       "y": 141,
-      "elevationM": 987,
+      "elevationM": 986,
       "radiusM": 94,
       "terrain": "alpine_ridge",
       "cover": 75,
@@ -102,7 +102,7 @@
       "radiusM": 108,
       "terrain": "urban",
       "cover": 84,
-      "concealment": 80,
+      "concealment": 81,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": true,
@@ -122,7 +122,7 @@
       "elevationM": 786,
       "radiusM": 101,
       "terrain": "forest",
-      "cover": 78,
+      "cover": 79,
       "concealment": 69,
       "vehiclePassable": true,
       "landingEligible": false,
@@ -143,7 +143,7 @@
       "radiusM": 94,
       "terrain": "industrial",
       "cover": 79,
-      "concealment": 70,
+      "concealment": 69,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -163,8 +163,8 @@
       "elevationM": 724,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 69,
-      "concealment": 52,
+      "cover": 72,
+      "concealment": 51,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -179,8 +179,8 @@
       "elevationM": 739,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 53,
-      "concealment": 14,
+      "cover": 50,
+      "concealment": 15,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -195,8 +195,8 @@
       "elevationM": 716,
       "radiusM": 28,
       "terrain": "open",
-      "cover": 67,
-      "concealment": 22,
+      "cover": 69,
+      "concealment": 23,
       "vehiclePassable": false,
       "landingEligible": false,
       "fobEligible": false,
@@ -228,7 +228,7 @@
       "radiusM": 28,
       "terrain": "forest",
       "cover": 90,
-      "concealment": 86,
+      "concealment": 83,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": false,
@@ -273,7 +273,7 @@
     {
       "from": "wp-west-lz",
       "to": "wp-north-ridge",
-      "distanceM": 1824,
+      "distanceM": 1810,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -281,7 +281,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-pass-village",
-      "distanceM": 1621,
+      "distanceM": 1607,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -289,7 +289,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-east-staging",
-      "distanceM": 1434,
+      "distanceM": 1420,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -528,12 +528,12 @@
         [
           1916,
           856,
-          704
+          703
         ],
         [
           1927,
           840,
-          701
+          700
         ],
         [
           1936,
@@ -553,7 +553,7 @@
     {
       "from": "wp-east-staging",
       "to": "VDV:HOME",
-      "distanceM": 859,
+      "distanceM": 860,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -569,7 +569,7 @@
     {
       "from": "wp-west-lz",
       "to": "wp-seeweg",
-      "distanceM": 257,
+      "distanceM": 256,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true,
@@ -582,12 +582,12 @@
         [
           393,
           652,
-          697
+          699
         ],
         [
           411,
           645,
-          697
+          698
         ],
         [
           429,
@@ -597,7 +597,7 @@
         [
           445,
           649,
-          699
+          700
         ],
         [
           462,
@@ -969,7 +969,7 @@
     {
       "from": "wp-holzweg",
       "to": "wp-east-depot",
-      "distanceM": 574,
+      "distanceM": 573,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true,
@@ -1102,12 +1102,12 @@
         [
           1419,
           899,
-          735
+          734
         ],
         [
           1399,
           898,
-          735
+          733
         ],
         [
           1380,

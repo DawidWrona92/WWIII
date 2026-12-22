@@ -1,18 +1,21 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
-// Kuźnia's GLB quad is already scaled to the tree and cropped to the first atlas cell.
-uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+// One card for all species: per instance (custom data) the layer of its atlas, the card's width, its foot and its height in metres.
+uniform sampler2DArray atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform int directions = 8;
 uniform int rows = 3;
 uniform float elevations[4];
 
 varying vec2 cell_uv;
 varying vec3 inst_tint;
+varying flat float species;
 
 void vertex() {
 	cell_uv = vec2(UV.x * float(directions), UV.y * float(rows));
 	inst_tint = COLOR.rgb;
+	species = INSTANCE_CUSTOM.x;
+	VERTEX = vec3(VERTEX.x * INSTANCE_CUSTOM.y, INSTANCE_CUSTOM.z + VERTEX.y * INSTANCE_CUSTOM.w, 0.0);
 	vec3 local_camera = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 	float azimuth = degrees(atan(local_camera.x, local_camera.z));
 	float index = mod(round(azimuth * float(directions) / 360.0), float(directions));
@@ -32,7 +35,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 color = texture(atlas, UV);
+	vec4 color = texture(atlas, vec3(UV, species));
 	if (color.a < 0.52) {
 		discard;
 	}

@@ -14,6 +14,8 @@ const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
+const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
+const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
 const TREE_LOD_M := 105.0
 const TREE_MID_M := 320.0
 const VEHICLE_LOD_M := 165.0
@@ -52,6 +54,9 @@ var sun: DirectionalLight3D
 var overlay: Node3D
 var overlay_labels: Dictionary
 var assets: Dictionary
+var prop_field: Node3D
+var _far_trees: Dictionary                 # tree -> {part, rows}
+var _prop_layers: Dictionary               # asset -> [[its layer in prop_field, the part it draws]]
 var chunks: Dictionary
 var focus := Vector3(1000, 780, 650)
 var distance := 770.0
@@ -218,6 +223,7 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 		mat.set_shader_parameter("survey", survey_enabled)
 	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 	mat.set_shader_parameter("land_use", _texture(bake_dir + "/terrain-mask.png"))
+	mat.set_shader_parameter("yards", _texture(bake_dir + "/yards.png"))
 	if FileAccess.file_exists(bake_dir + "/hydrology.png"):
 		mat.set_shader_parameter("hydrology", _texture(bake_dir + "/hydrology.png"))
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
@@ -264,7 +270,8 @@ func _show_survey(on: bool) -> void:
 			material.set_shader_parameter("survey", on)
 
 
-## The asphalt roads: a sheet of their own on the ground, in the ground's material, so their edge is a line and not a texel.
+## The roads, tracks, paths and verges: a sheet of their own on the ground, in the ground's material, so that their edge is drawn at
+## the resolution of the screen and not of the ground's map. Per point: place, metres from the centre line, half the width, kind (bake.py).
 func _build_carriageways() -> void:
 	var record: Dictionary = manifest.get("carriageways", {})
 	if record.is_empty() or DisplayServer.get_name() == "headless":
@@ -272,10 +279,12 @@ func _build_carriageways() -> void:
 	var raw := FileAccess.get_file_as_bytes(bake_dir + "/" + String(record.file)).to_float32_array()
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(0, raw.size(), 3):
+	for i in range(0, raw.size(), 6):
 		var normal: Vector3 = terrain.normal_at(raw[i], raw[i + 2])
 		surface.set_normal(normal)
 		surface.set_tangent(Plane(Vector3(normal.y, -normal.x, 0).normalized(), -1.0))
+		surface.set_uv(Vector2(raw[i + 3], raw[i + 4]))
+		surface.set_uv2(Vector2(raw[i + 5], 0))
 		surface.add_vertex(Vector3(raw[i], raw[i + 1], raw[i + 2]))
 	surface.index()
 	carriageway_material = ground_material.duplicate()
@@ -341,17 +350,20 @@ func _mesh_parts(node: Node3D, transform: Transform3D, result: Array) -> void:
 		var extras: Variant = node.get_meta("extras", {})
 		if extras is Dictionary and extras.has("forge_impostor"):
 			var info: Dictionary = extras.forge_impostor
-			var material := ShaderMaterial.new()
-			material.shader = IMPOSTOR
 			var source: BaseMaterial3D = node.mesh.surface_get_material(0)
-			material.set_shader_parameter("atlas", source.albedo_texture)
-			material.set_shader_parameter("directions", int(info.directions))
+			var image := source.albedo_texture.get_image()
+			if image.is_compressed():
+				image.decompress()
+			image.convert(Image.FORMAT_RGBA8)
+			image.clear_mipmaps()
+			image.resize(FAR_ATLAS_PX.x, FAR_ATLAS_PX.y, Image.INTERPOLATE_LANCZOS)
+			image.generate_mipmaps()
 			var elevations := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 			for i in info.elevations_deg.size():
 				elevations[i] = info.elevations_deg[i]
-			material.set_shader_parameter("rows", info.elevations_deg.size())
-			material.set_shader_parameter("elevations", elevations)
-			part["material"] = material
+			var box: AABB = node.mesh.get_aabb()
+			part["impostor"] = {"image": image, "directions": int(info.directions), "rows": info.elevations_deg.size(), "elevations": elevations,
+				"card": Rect2(box.position.x, box.position.y, box.size.x, box.size.y)}
 		result.append(part)
 	for child in node.get_children():
 		if child is Node3D:
@@ -363,7 +375,7 @@ func _combine_parts(raw_parts: Array) -> Array:
 	var by_mat: Dictionary = {}
 	var order: Array = []
 	for part: Dictionary in raw_parts:
-		if part.has("material"):
+		if part.has("impostor"):
 			combined.append(part)
 			continue
 		var m: Mesh = part.mesh
@@ -396,7 +408,7 @@ func _merge_building_meshes(root: Node3D) -> ArrayMesh:
 	var order: Array = []
 	var to_free: Array[MeshInstance3D] = []
 	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if part.mesh == null:
+		if part.mesh == null or part.is_queued_for_deletion() or part.material_override != null:
 			continue
 		_fix_vertex_colors(part.mesh)
 		var has_custom_shader := false
@@ -477,25 +489,32 @@ func _build_props(neutral: bool) -> bool:
 		counters.models += 1
 	if neutral:
 		return true
+	if is_instance_valid(surroundings) and not _build_farms_beyond(building_root):
+		return false
 
-	# Spatial zones (~140 m) keep per-zone LOD switching accurate and prevent millions of distant
-	# high-poly trees from staying active whenever one edge of a huge zone is near the camera.
-	var zone_w := 180.0
-	var zone_l := 180.0
-	var max_zx := maxi(ceili(terrain.width / zone_w) - 1, 0)
-	var max_zz := maxi(ceili(terrain.length / zone_l) - 1, 0)
 	var prop_root := Node3D.new()
-	prop_root.name = "PropZones"
+	prop_root.name = "Props"
 	add_child(prop_root)
-	var batches: Dictionary = {}
+	prop_field = PROP_FIELD.new()
+	prop_field.name = "PropField"
+	prop_root.add_child(prop_field)
+	if not _plant(manifest.props):
+		return false
+	if is_instance_valid(surroundings) and not _plant(surroundings.wood(manifest.scene.surroundings.wood)):
+		return false
+	_build_far_trees()
+	prop_field.build()
+	counters.multiMeshes = prop_field.batch_count()
+	counters.instances = manifest.props.size()
+
+	# What stops units and shots stands in zones, one body each.
+	var zones: Dictionary = {}
 	for row: Array in manifest.props:
-		var id := Vector2i(clampi(floori(row[1] / zone_w), 0, max_zx), clampi(floori(row[3] / zone_l), 0, max_zz))
-		if not batches.has(id):
-			batches[id] = {}
-		if not batches[id].has(row[0]):
-			batches[id][row[0]] = []
-		batches[id][row[0]].append(row)
-	for id: Vector2i in batches:
+		var id := Vector2i(floori(row[1] / 180.0), floori(row[3] / 180.0))
+		if not zones.has(id):
+			zones[id] = []
+		zones[id].append(row)
+	for id: Vector2i in zones:
 		var node := Node3D.new()
 		node.name = "Zone_%d_%d" % [id.x, id.y]
 		prop_root.add_child(node)
@@ -503,97 +522,138 @@ func _build_props(neutral: bool) -> bool:
 		obstacles.name = "Obstacles"
 		obstacles.collision_layer = 2
 		node.add_child(obstacles)
-		for key: String in batches[id]:
-			var rows: Array = batches[id][key]
-			if not _add_lods(node, key, rows):
+		for row: Array in zones[id]:
+			var key: String = row[0]
+			var origin := Vector3(row[1], row[2], row[3])
+			var factor := float(row[5])
+			if key == "road_town" and DisplayServer.get_name() != "headless":
+				var label := Label3D.new()
+				label.text = manifest.scene.sign
+				label.font_size = 30
+				label.pixel_size = 0.0075
+				label.outline_size = 0
+				label.modulate = Color("#183662")
+				label.shaded = true
+				label.rotation.y = deg_to_rad(row[4])
+				label.position = origin + Vector3(0, 2.15, 0.050).rotated(Vector3.UP, label.rotation.y)
+				node.add_child(label)
+			if key.begins_with("tree"):
+				var trunk := CylinderShape3D.new()
+				trunk.radius = 0.35 * factor
+				trunk.height = 3.8 * factor
+				_add_shape(obstacles, trunk, origin + Vector3.UP * trunk.height * 0.43, 0.0, "trunk")
+			elif key.begins_with("scree") or key == "outcrop":
+				var obstruction := BoxShape3D.new()
+				var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
+				obstruction.size = extent * factor
+				_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4], "rock")
+			elif key == "wood_bridge":
+				var deck := BoxShape3D.new()
+				deck.size = Vector3(1.48, 0.19, 5.2)
+				_add_shape(obstacles, deck, origin + Vector3.UP * 0.21, row[4], "bridge_deck")
+			elif PROP_COLLISIONS.has(key) or local_collision_boxes.has(key):
+				var obstruction := BoxShape3D.new()
+				obstruction.size = PROP_COLLISIONS.get(key, Vector3.ZERO)
+				if obstruction.size.is_zero_approx():
+					obstruction.size = _as_vector(local_collision_boxes[key])
+				var shape_node := _add_shape(obstacles, obstruction,
+					origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
+				if _follows_slope(key):
+					var seat := _ground_fit(key, origin, row[4])
+					shape_node.basis = seat.basis
+					shape_node.position = seat.origin + seat.basis.y * obstruction.size.y * 0.45
+	return true
+
+
+## The farms beyond the edge: the map's own buildings, seen only.
+func _build_farms_beyond(root: Node3D) -> bool:
+	var meshes: Dictionary = {}
+	for farm: Array in surroundings.farms():
+		if not meshes.has(farm[0]):
+			var model := _import_asset(manifest.assets[farm[0]].filename)
+			if model == null:
 				return false
-			counters.instances += rows.size()
-			for row: Array in rows:
-				var origin := Vector3(row[1], row[2], row[3])
-				var factor := float(row[5])
-				if key == "road_town" and DisplayServer.get_name() != "headless":
-					var label := Label3D.new()
-					label.text = manifest.scene.sign
-					label.font_size = 30
-					label.pixel_size = 0.0075
-					label.outline_size = 0
-					label.modulate = Color("#183662")
-					label.shaded = true
-					label.rotation.y = deg_to_rad(row[4])
-					label.position = origin + Vector3(0, 2.15, 0.050).rotated(Vector3.UP, label.rotation.y)
-					node.add_child(label)
-				if key.begins_with("tree"):
-					var trunk := CylinderShape3D.new()
-					trunk.radius = 0.35 * factor
-					trunk.height = 3.8 * factor
-					_add_shape(obstacles, trunk, origin + Vector3.UP * trunk.height * 0.43, 0.0, "trunk")
-				elif key.begins_with("scree") or key == "outcrop":
-					var obstruction := BoxShape3D.new()
-					var extent := Vector3(5.2, 1.5, 2.8) if key == "outcrop" else Vector3(1.2, 0.6, 0.9)
-					obstruction.size = extent * factor
-					_add_shape(obstacles, obstruction, origin + Vector3.UP * obstruction.size.y * 0.34, row[4], "rock")
-				elif key == "wood_bridge":
-					var deck := BoxShape3D.new()
-					deck.size = Vector3(1.48, 0.19, 5.2)
-					_add_shape(obstacles, deck, origin + Vector3.UP * 0.21, row[4], "bridge_deck")
-				elif PROP_COLLISIONS.has(key) or local_collision_boxes.has(key):
-					var obstruction := BoxShape3D.new()
-					obstruction.size = PROP_COLLISIONS.get(key, Vector3.ZERO)
-					if obstruction.size.is_zero_approx():
-						obstruction.size = _as_vector(local_collision_boxes[key])
-					var shape_node := _add_shape(obstacles, obstruction,
-						origin + Vector3.UP * obstruction.size.y * 0.45, row[4], key)
-					if _follows_slope(key):
-						var seat := _ground_fit(key, origin, row[4])
-						shape_node.basis = seat.basis
-						shape_node.position = seat.origin + seat.basis.y * obstruction.size.y * 0.45
-	return not is_instance_valid(surroundings) or _add_wood_beyond(prop_root, zone_w * 1.5)
+			var raw := []
+			_mesh_parts(model, Transform3D.IDENTITY, raw)
+			meshes[farm[0]] = _combine_parts(raw)[0].mesh
+			model.free()
+		var house := MeshInstance3D.new()
+		house.name = "FarmBeyond"
+		house.mesh = meshes[farm[0]]
+		house.transform = farm[1]
+		house.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(house)
+	return true
 
 
-## The rows of one asset in a zone, a batch per level of detail.
-func _add_lods(node: Node3D, key: String, rows: Array) -> bool:
-	if not assets.has(key):
-		if not _prepare_batch(key):
+## Rows [asset, x, y, z, yaw, scale] into the layers of their assets.
+func _plant(rows: Array) -> bool:
+	for row: Array in rows:
+		var key: String = row[0]
+		if not _prop_layers.has(key) and not _add_layers(key):
 			return false
-	var lod_near := VEHICLE_LOD_M if key.begins_with("vehicle__") else TREE_LOD_M
-	var far: float = _far_distance(key)
-	var mid: Array = assets[key].mid
-	var distant: Array = assets[key].lod
+		var placement := _placement(row)
+		var tint := _tree_tint(row[1], row[3]) if key.begins_with("tree") else Color.WHITE
+		for pair: Array in _prop_layers[key]:
+			prop_field.put(pair[0], placement * pair[1].transform, tint)
+		if _far_trees.has(key):
+			_far_trees[key].rows.append([placement, tint])
+	return true
+
+
+## The layers of an asset: a level of detail each.
+func _add_layers(key: String) -> bool:
+	if not assets.has(key) and not _prepare_batch(key):
+		return false
+	var found: Array = []
+	var near := VEHICLE_LOD_M if key.begins_with("vehicle__") else TREE_LOD_M
+	var far := _far_distance(key)
 	var is_tree := key.begins_with("tree")
-	if not mid.is_empty() and not distant.is_empty():
-		_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
-		_add_batch(node, mid, rows, lod_near, TREE_MID_M, is_tree)
-		_add_batch(node, distant, rows, TREE_MID_M, far, is_tree)
-	elif not distant.is_empty():
-		_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
-		_add_batch(node, distant, rows, lod_near, far, is_tree)
-	else:
-		_add_batch(node, assets[key].near, rows, 0, far, is_tree)
+	var levels: Array = [[assets[key].near, 0.0, far]]
+	if not assets[key].mid.is_empty() and not assets[key].lod.is_empty():
+		levels = [[assets[key].near, 0.0, near], [assets[key].mid, near, TREE_MID_M], [assets[key].lod, TREE_MID_M, far]]
+	elif not assets[key].lod.is_empty():
+		levels = [[assets[key].near, 0.0, near], [assets[key].lod, near, far]]
+	for level: Array in levels:
+		for part: Dictionary in level[0]:
+			if part.has("impostor"):
+				_far_trees[key] = {"part": part, "rows": []}
+				continue
+			var shadows: bool = level[1] <= 0.0 and not _no_shadow_prop(key)
+			found.append([prop_field.add_layer(part.mesh, level[1], level[2], shadows, is_tree), part])
+	_prop_layers[key] = found
 	return true
 
 
-## The trees beyond the map's edge: the map's own models, seen only, without obstacles.
-func _add_wood_beyond(root: Node3D, zone_m: float) -> bool:
-	var zones: Dictionary = {}
-	for row: Array in surroundings.wood(manifest.scene.surroundings.wood):
-		# Farther than the middle level of detail reaches, only the far one is ever seen: fewer, larger zones.
-		var far: bool = surroundings.outside_distance(Vector2(row[1], row[3])) > TREE_MID_M
-		var size := zone_m * (3.0 if far else 1.0)
-		var id := [floori(row[1] / size), floori(row[3] / size), row[0], far]
-		if not zones.has(id):
-			zones[id] = []
-		zones[id].append(row)
-	var node := Node3D.new()
-	node.name = "WoodBeyond"
-	root.add_child(node)
-	for id: Array in zones:
-		if not assets.has(id[2]) and not _prepare_batch(id[2]):
-			return false
-		if id[3] and not assets[id[2]].lod.is_empty():
-			_add_batch(node, assets[id[2]].lod, zones[id], 0, 0, true)
-		elif not _add_lods(node, id[2], zones[id]):
-			return false
-	return true
+## All far trees of all species in one layer: a card each, its picture a layer of one texture.
+func _build_far_trees() -> void:
+	if _far_trees.is_empty():
+		return
+	var images: Array[Image] = []
+	for key: String in _far_trees:
+		images.append(_far_trees[key].part.impostor.image)
+	var atlas := Texture2DArray.new()
+	atlas.create_from_images(images)
+	var info: Dictionary = _far_trees.values()[0].part.impostor
+	var material := ShaderMaterial.new()
+	material.shader = IMPOSTOR
+	material.set_shader_parameter("atlas", atlas)
+	material.set_shader_parameter("directions", info.directions)
+	material.set_shader_parameter("rows", info.rows)
+	material.set_shader_parameter("elevations", info.elevations)
+	var card := SurfaceTool.new()
+	card.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for corner: Vector2 in [Vector2(-0.5, 0), Vector2(-0.5, 1), Vector2(0.5, 1), Vector2(-0.5, 0), Vector2(0.5, 1), Vector2(0.5, 0)]:
+		card.set_uv(Vector2((corner.x + 0.5) / info.directions, (1.0 - corner.y) / info.rows))
+		card.set_normal(Vector3.BACK)
+		card.add_vertex(Vector3(corner.x, corner.y, 0))
+	var layer: RefCounted = prop_field.add_layer(card.commit(), TREE_MID_M, 0.0, false, true, material, true)
+	var index := 0
+	for key: String in _far_trees:
+		var size: Rect2 = _far_trees[key].part.impostor.card
+		for row: Array in _far_trees[key].rows:
+			prop_field.put(layer, row[0], row[1], Color(index, size.size.x, size.position.y, size.size.y))
+		index += 1
 
 
 ## The decks of the bridges carry who walks on them (layer 1, as the ground).
@@ -659,7 +719,7 @@ func _far_distance(key: String) -> float:
 
 func _tune_tree_materials(parts: Array, is_mid: bool, key: String) -> void:
 	for part: Dictionary in parts:
-		if part.has("material"):
+		if part.has("impostor"):
 			continue
 		var mesh: Mesh = part.mesh
 		if mesh == null:
@@ -732,44 +792,17 @@ static func _tree_tint(x: float, z: float) -> Color:
 	return Color(luma + warmth, luma + 0.01, luma - warmth, 1.0)
 
 
-func _add_batch(node: Node3D, parts: Array, rows: Array, begin: float, end: float, tint_trees := false) -> void:
-	for part: Dictionary in parts:
-		var multi := MultiMesh.new()
-		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.use_colors = tint_trees
-		multi.mesh = part.mesh
-		multi.instance_count = rows.size()
-		for i in rows.size():
-			var row: Array = rows[i]
-			var origin := Vector3(row[1], row[2], row[3])
-			var basis := Basis(Vector3.UP, deg_to_rad(row[4]))
-			if _follows_slope(row[0]):
-				var seat := _ground_fit(row[0], origin, row[4])
-				basis = seat.basis
-				origin = seat.origin
-			if row[0] == "ladder":
-				basis = basis * Basis(Vector3.RIGHT, -deg_to_rad(71.3))
-				origin += Vector3.UP * 0.14
-			basis = basis.scaled(Vector3.ONE * row[5])
-			var placement := Transform3D(basis, origin)
-			multi.set_instance_transform(i, placement * part.transform)
-			if tint_trees:
-				multi.set_instance_color(i, _tree_tint(row[1], row[3]))
-		var batch := MultiMeshInstance3D.new()
-		batch.multimesh = multi
-		if part.has("material"):
-			batch.material_override = part.material
-			batch.extra_cull_margin = 24.0
-		batch.visibility_range_begin = begin
-		batch.visibility_range_end = end
-		batch.visibility_range_begin_margin = 20.0 if begin > 0 else 0.0
-		batch.visibility_range_end_margin = 20.0 if end > 0 else 0.0
-		if begin > 0 or end > 0:
-			batch.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		if begin > 0 or (not rows.is_empty() and _no_shadow_prop(rows[0][0])):
-			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.add_child(batch)
-		counters.multiMeshes += 1
+func _placement(row: Array) -> Transform3D:
+	var origin := Vector3(row[1], row[2], row[3])
+	var basis := Basis(Vector3.UP, deg_to_rad(row[4]))
+	if _follows_slope(row[0]):
+		var seat := _ground_fit(row[0], origin, row[4])
+		basis = seat.basis
+		origin = seat.origin
+	if row[0] == "ladder":
+		basis = basis * Basis(Vector3.RIGHT, -deg_to_rad(71.3))
+		origin += Vector3.UP * 0.14
+	return Transform3D(basis.scaled(Vector3.ONE * row[5]), origin)
 
 
 static func _no_shadow_prop(key: String) -> bool:
