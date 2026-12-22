@@ -73,10 +73,11 @@ void vertex() {
 	float wet = water.r;
 
 	// Keep grass off asphalt (mask.r), gravel tracks (mask.g), paving, standing water/mud, and steep cliffs.
+	vec4 field = texture(crops, ground_uv(world_xz));
 	float surface_ok = (1.0 - smoothstep(0.08, 0.22, mask.r))
 		* (1.0 - smoothstep(0.35, 0.6, water.b))
 		* (1.0 - smoothstep(0.18, 0.42, mask.g))
-		* (1.0 - smoothstep(0.10, 0.30, texture(crops, ground_uv(world_xz)).r))
+		* (1.0 - smoothstep(0.10, 0.30, field.r))
 		* (1.0 - smoothstep(0.42, 0.65, wet))
 		* (1.0 - smoothstep(0.32, 0.52, slope));
 
@@ -91,7 +92,7 @@ void vertex() {
 	float dist_fade = 1.0 - smoothstep(fade_start, fade_end, dist);
 
 	float height_var = mix(0.68, 1.32, h3) * clump_scale * mix(1.0, 0.76, mask.a);
-	float scale_y = in_bounds * surface_ok * dist_fade * height_var * zoom_scale;
+	float scale_y = in_bounds * surface_ok * dist_fade * height_var * zoom_scale * mix(0.32, 1.0, field.a);   // short where it is mown
 	float width_var = mix(0.95, 1.55, h4) * mix(0.85, 1.22, clump) * smoothstep(0.02, 0.16, scale_y);
 
 	// Random Y rotation per tuft.

@@ -18,6 +18,7 @@ const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
 const TREE_LOD_M := 105.0
 const TREE_MID_M := 320.0
+const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
 const VEHICLE_LOD_M := 165.0
 const PLAIN_M := 170.0              # props without a far model of their own: beyond this a plainer mesh without a shadow
 const PLAIN_ERROR_M := 0.09         # what the plainer mesh may be off, under a pixel at that distance
@@ -216,9 +217,9 @@ func _texture(path: String) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
-## The arable fields: r how bare the soil lies, g and b the cosine and sine of twice the angle of its rows. A map without any has no picture.
-func _crops() -> Texture2D:
-	return _texture(bake_dir + "/crops.png") if FileAccess.file_exists(bake_dir + "/crops.png") else null
+## The parcels: r how bare the soil lies, g and b the cosine and sine of twice the angle of the rows, a how tall the grass stands. A map without any has no picture.
+func _crops(picture := "/crops.png") -> Texture2D:
+	return _texture(bake_dir + picture) if FileAccess.file_exists(bake_dir + picture) else null
 
 
 func _ground_material(neutral: bool) -> ShaderMaterial:
@@ -233,6 +234,8 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 	if FileAccess.file_exists(bake_dir + "/hydrology.png"):
 		mat.set_shader_parameter("hydrology", _texture(bake_dir + "/hydrology.png"))
 	mat.set_shader_parameter("crops", _crops())
+	mat.set_shader_parameter("canopy", _crops("/canopy.png"))
+	mat.set_shader_parameter("canopy_m", CROPS_M)
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
 		mat.set_shader_parameter(name, _texture("res://godot/waldpass/materials/" + name + "-color.jpg"))
 	for name in ["meadow", "rock", "asphalt", "gravel"]:
@@ -717,7 +720,7 @@ func _add_threshold(node: Node3D, building: Dictionary) -> void:
 
 func _far_distance(key: String) -> float:
 	if key.begins_with("crop_"):
-		return 0.0
+		return CROPS_M                                 # farther the ground is painted with them
 	if manifest.get("tactical", {}).get("visualConcealment", {}).has(key):
 		return 540.0 if key in ["bramble", "sapling"] else 310.0
 	if key.begins_with("vehicle__"):

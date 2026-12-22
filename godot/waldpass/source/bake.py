@@ -5,6 +5,7 @@
 """
 import argparse
 import hashlib
+import itertools
 import json
 import math
 from pathlib import Path
@@ -47,8 +48,12 @@ def landscape(recipe, skills, cache):
     return L
 
 
+LANDING_ROOM_M = 17.5        # from the middle of a landing place to the nearest wall
+LANDING_RISE_M = 2.0          # and how far the ground there may stay off its level
+
+
 # ---- contract -----------------------------------------------------------------------------------------------------
-def contract_points(L, spec):
+def contract_points(L, spec, rules):
     """Where each site of the contract stands: on the road that serves its place."""
     from forge.gen.terrain_roads import nearest_on_road, road_path
     places, at = {s.id: s for s in L.sites}, {}
@@ -66,8 +71,23 @@ def contract_points(L, spec):
                 inside = np.flatnonzero(distance_to(place, r.points[:, 0], r.points[:, 1]) == 0)[::4]
                 far = lambda k: [road_path(L.roads, at[h["id"]], r.points[k])["length_m"] for h in homes]
                 d = float(r.s[min(inside, key=lambda k: abs(np.subtract(*far(k))))])
+            elif s.get("landingEligible"):            # nearest to the place with room for a helicopter
+                near = np.flatnonzero(np.hypot(*(r.points - place.at).T) < s["radiusM"] / 2)
+                if len(near):
+                    short = landing_faults(L, r.points[near], rules)
+                    d = float(r.s[near[min(range(len(near)), key=lambda i: (round(short[i], 1), abs(r.s[near[i]] - d)))]])
             at[s["id"]] = on(r, d)
     return at
+
+
+def landing_faults(L, points, rules):
+    """Metres each of the points on a road lacks to be a landing place: to the nearest wall, and of ground that cannot be made level for it."""
+    from forge.gen._geo import Poly, sample_height_grid
+    from forge.gen.landscape_world import may_move
+    room = np.min([np.full(len(points), np.inf), *(Poly(np.vstack([b.outline, b.outline[:1]])).field(points[:, 0], points[:, 1])[0] for b in L.buildings)], axis=0)
+    height = lambda P: sample_height_grid(L.height, L.extent, P[:, 0], P[:, 1])
+    off = np.max([np.abs(height(points + q) - height(points)) - may_move(L, *(points + q).T, rules) for q in itertools.product((-12, 0, 12), repeat=2)], axis=0)
+    return np.maximum(LANDING_ROOM_M - room, 0) + np.maximum(off - LANDING_RISE_M, 0)
 
 
 def contract(L, spec, at, levels, ground, decks):
@@ -194,7 +214,7 @@ def main():
     from tactical import BOXES, FOLIAGE, FOLIAGE_CROPS, PHYSICAL
     from heightmap import read_heightmap
     from forge.gen import landscape_dress as dress, landscape_world as lw
-    from forge.gen.terrain_crops import crop_image
+    from forge.gen.terrain_crops import canopy_image, crop_image
 
     start = time.monotonic()
     out = args.out
@@ -205,7 +225,7 @@ def main():
 
     world_rules = lw.load_world(rules["world"])
     grid, cell = np.asarray(L.height, float).copy(), L.cell
-    at = contract_points(L, spec)
+    at = contract_points(L, spec, world_rules)
     landing = {s["id"]: at[s["id"]] for s in spec["sites"] if s.get("landingEligible")}
     levels = lw.level_points(L, grid, at, world_rules, landing)
     limits = [math.floor(grid.min() / 50) * 50 - 50, math.ceil(grid.max() / 50) * 50 + 50]
@@ -239,6 +259,7 @@ def main():
     mask.save(out / "terrain-mask.png")
     fields = crop_image(L)
     fields.save(out / "crops.png")
+    canopy_image(L).save(out / "canopy.png")
     surfaces, coloured = lw.surface_index(grid, cell, mask, moisture, fields)
     surfaces.save(out / "surface-index.png")
     coloured.save(out / "maps/surfaces.png")
