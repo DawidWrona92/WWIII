@@ -17,6 +17,7 @@ uniform sampler2D meadow_roughness : filter_linear_mipmap_anisotropic;
 uniform sampler2D asphalt_roughness : filter_linear_mipmap_anisotropic;
 uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform bool neutral = false;
+uniform bool carriageway = false;                 // the asphalt roads' own sheet, not the ground
 uniform bool surroundings_enabled = false;
 uniform vec4 outer_segments[64];
 uniform vec2 outer_ways = vec2(0.0);              // north and south limit of the ways that leave the map
@@ -97,6 +98,11 @@ void fragment() {
 		mask = mix(vec4(0.0, 0.0, fields, wooded), mask, match_edge);
 	}
 	mask.rg *= 1.0 - smoothstep(0.0, 6.0, exterior);  // a way ends at the edge or goes on as an outer one, never as a smear
+	// The sheets of the roads carry the asphalt to its edge; the paint only backs them up from the inside.
+	mask.r = smoothstep(0.55, 0.9, mask.r);
+	if (carriageway) {
+		mask = vec4(1.0, 0.0, 0.0, 0.0);
+	}
 	mask.r = max(mask.r, road_out);
 	mask.g = max(mask.g, road_shoulder * 0.36 * (1.0 - road_out));
 	if (survey) {

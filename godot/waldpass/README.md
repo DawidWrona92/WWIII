@@ -39,7 +39,8 @@ godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/waldpass-spacer
 ## Co powstaje w `baked/` (poza gitem)
 
 - `world.json`: kontrakt z SHA-256, trasy, budynki z dojściami, rekwizyty, chodniki (`walks`), przeprawy (`decks`), woda, las za granicą mapy;
-- `heights.f32`: siatka wysokości little endian, wiersze od północy; `terrain-mask.png`, `hydrology.png`, `surface-index.png`: maski podłoża;
+- `heights.f32`: siatka wysokości little endian, wiersze od północy; `terrain-mask.png`, `hydrology.png` (wilgotność, głębokość, bruk), `surface-index.png`: maski podłoża, piksel `i` to metr `i`;
+- `carriageways.f32`: jezdnie asfaltowe jako siatka na terenie (trójkąty, float32), rysowane materiałem gruntu;
 - `models/`: GLB z materiałami Kuźni; `streets.glb` to chodniki, przejścia i wpusty wsi. [Materiały terenu i licencje](materials/README.md) są w repozytorium.
 
 ## Integracja

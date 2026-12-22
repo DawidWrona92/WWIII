@@ -40,6 +40,7 @@ var boundary_hint: Label
 var terrain: RefCounted
 var environment_query: RefCounted
 var ground_material: ShaderMaterial
+var carriageway_material: ShaderMaterial
 var survey_enabled := false
 var route_network: RefCounted
 var camera: Camera3D
@@ -99,6 +100,7 @@ func _ready() -> void:
 		surroundings.build(terrain, ground_material, CAMERA_FAR_M, CAMERA_MAX_DISTANCE_M, manifest.scene.surroundings)
 	if not args.has("--neutral") and DisplayServer.get_name() != "headless":
 		_build_water()
+		_build_carriageways()
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
 		return
@@ -254,6 +256,36 @@ func _build_ground(neutral: bool) -> void:
 			chunk.add_child(instance)
 			instance.create_trimesh_collision()
 			counters.terrainChunks += 1
+
+
+func _show_survey(on: bool) -> void:
+	for material: ShaderMaterial in [ground_material, carriageway_material]:
+		if material != null:
+			material.set_shader_parameter("survey", on)
+
+
+## The asphalt roads: a sheet of their own on the ground, in the ground's material, so their edge is a line and not a texel.
+func _build_carriageways() -> void:
+	var record: Dictionary = manifest.get("carriageways", {})
+	if record.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	var raw := FileAccess.get_file_as_bytes(bake_dir + "/" + String(record.file)).to_float32_array()
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, raw.size(), 3):
+		var normal: Vector3 = terrain.normal_at(raw[i], raw[i + 2])
+		surface.set_normal(normal)
+		surface.set_tangent(Plane(Vector3(normal.y, -normal.x, 0).normalized(), -1.0))
+		surface.add_vertex(Vector3(raw[i], raw[i + 1], raw[i + 2]))
+	surface.index()
+	carriageway_material = ground_material.duplicate()
+	carriageway_material.set_shader_parameter("carriageway", true)
+	var sheet := MeshInstance3D.new()
+	sheet.name = "Carriageways"
+	sheet.mesh = surface.commit()
+	sheet.material_override = carriageway_material
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sheet)
 
 
 func _build_water() -> void:
@@ -921,8 +953,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_G:
 			survey_enabled = not survey_enabled
-			if ground_material != null:
-				ground_material.set_shader_parameter("survey", survey_enabled and not inspector.active)
+			_show_survey(survey_enabled and not inspector.active)
 			return
 		if event.physical_keycode == KEY_T and not observation.points.is_empty():
 			observation_index = (observation_index + 1) % observation.points.size()
@@ -931,16 +962,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			var target: Vector2 = marker.get_meta("target")
 			var facing := atan2(p.x - target.x, p.z - target.y)
 			inspector.enter(camera, terrain, Vector2(p.x, p.z), facing, p.y - 1.68)
-			if ground_material != null:
-				ground_material.set_shader_parameter("survey", false)
+			_show_survey(false)
 			return
 		if event.physical_keycode == KEY_F or (inspector.active and event.physical_keycode == KEY_ESCAPE):
 			if inspector.active:
 				focus = Vector3(inspector.position.x, 0, inspector.position.z)
 				focus.y = terrain.height_at(focus.x, focus.z)
 				inspector.leave()
-				if ground_material != null:
-					ground_material.set_shader_parameter("survey", survey_enabled)
+				_show_survey(survey_enabled)
 				_update_camera()
 			else:
 				var entry: Vector3 = focus
@@ -949,8 +978,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					var open: Array = manifest.scene.entry
 					entry = Vector3(open[0], terrain.height_at(open[0], open[1]), open[1])
 				inspector.enter(camera, terrain, Vector2(entry.x, entry.z), heading)
-				if ground_material != null:
-					ground_material.set_shader_parameter("survey", false)
+				_show_survey(false)
 			return
 	if inspector.active:
 		if event is InputEventMouseMotion:

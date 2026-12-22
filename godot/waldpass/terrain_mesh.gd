@@ -74,6 +74,21 @@ func height_at(x: float, z: float) -> float:
 	return ground_at(x, z)
 
 
+## The ground's normal as its mesh is lit: between the normals of the grid's points.
+func normal_at(x: float, z: float) -> Vector3:
+	var p := Vector2(clampf(x, 0, width), clampf(z, 0, length)) / cell
+	var ix := mini(floori(p.x), columns - 2)
+	var iz := mini(floori(p.y), rows - 2)
+	var u := p.x - ix
+	var v := p.y - iz
+	return _grid_normal(ix, iz).lerp(_grid_normal(ix + 1, iz), u).lerp(
+		_grid_normal(ix, iz + 1).lerp(_grid_normal(ix + 1, iz + 1), u), v).normalized()
+
+
+func _grid_normal(x: int, z: int) -> Vector3:
+	return Vector3(vertex_height(x - 1, z) - vertex_height(x + 1, z), 2 * cell, vertex_height(x, z - 1) - vertex_height(x, z + 1)).normalized()
+
+
 func ground_at(x: float, z: float) -> float:
 	var p := Vector2(clampf(x, 0, width), clampf(z, 0, length)) / cell
 	var ix := mini(floori(p.x), columns - 2)

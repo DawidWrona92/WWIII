@@ -328,6 +328,22 @@ def buildings(L, ground, kits, looks):
     return rows
 
 
+def carriageways(L, ground, target):
+    """The asphalt roads as geometry on the game's ground (forge.gen.way_mesh.road_sheet): triangles, three points each, as
+    float32. The painted asphalt stays under them."""
+    from forge.gen.way_mesh import GroundGrid, road_sheet
+    ways = [{"points": r.points, "width": r.width, "gaps": [(c["a"], c["b"]) for c in r.crossings if c.get("a") is not None and c["kind"] != "ford"]}
+            for r in L.roads.roads if r.kind in ASPHALT]
+    v, t = road_sheet(ways, GroundGrid(ground, L.cell, diagonal=1), [kerb_corner(np.array(w["inner"])) for w in L.streets["walks"] if "to" in w])
+    target.write_bytes(v[t[:, ::-1]].astype("<f4").tobytes())        # the game's front faces are clockwise
+    return {"file": target.name, "triangles": len(t)}
+
+
+def kerb_corner(a):
+    """The ground between a rounded kerb and the corner its two streets would make."""
+    return np.vstack((a, 2 * a[len(a) // 2] - (a[0] + a[-1]) / 2))
+
+
 def ground_masks(L, spec, placed, depth, X, Z):
     """The painted ground (asphalt, gravel, cultivated, wood) and what may not be built on, one cell per metre."""
     ss, (h, w) = 4, X.shape
@@ -357,7 +373,7 @@ def ground_masks(L, spec, placed, depth, X, Z):
         block.polygon([tuple(p) for p in b["footprint"]], fill=255)
     for a, _, corner in walks:                        # the carriageway reaches the round kerb of a corner
         if corner:
-            pen.polygon(S([*a, 2 * a[len(a) // 2] - (a[0] + a[-1]) / 2]), fill=(255, 0, 0), outline=(255, 0, 0), width=2 * ss)
+            pen.polygon(S(kerb_corner(a)), fill=(255, 0, 0), outline=(255, 0, 0), width=2 * ss)
     for r in sorted(L.roads.roads, key=lambda r: (r.kind in ASPHALT, r.width)):
         wheels = r.width >= 3
         pen.line(S(r.points), fill=(255, 0, 0) if r.kind in ASPHALT else ((0, 220, 0) if wheels else (0, 152, 0)), width=round(max(r.width, 1.5) * ss), joint="curve")
@@ -596,7 +612,7 @@ def main():
     stand = trees(L.vegetation.trees(None, rules["trees_density"]), ground, clear)
     outside = trees(L.vegetation.trees(None, rules["trees_density"], rules["wood_beyond_m"]))
 
-    world = {"schema": 1, "map": contract_, "routes": routes, "buildings": placed, "props": stand + G.rows + bridge_rows + street_rows, "decks": decks, "walks": walks,
+    world = {"schema": 1, "map": contract_, "routes": routes, "buildings": placed, "props": stand + G.rows + bridge_rows + street_rows, "decks": decks, "walks": walks, "carriageways": carriageways(L, ground, out / "carriageways.f32"),
              "lookouts": towers, "assets": {}, "rows": grid.shape[0], "columns": grid.shape[1], "cell": int(cell), "chunkCells": 50,
              "heightEncodingM": limits, "water": features, "surfaceCatalog": catalog,
              "scene": {"title": spec["scene"]["title"], "sign": spec["scene"]["sign"], "entry": [round(v, 1) for v in at["wp-pass-village"]],

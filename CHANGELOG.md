@@ -3,6 +3,7 @@
 ## Waldpass od nowa — 2026-12-22
 - Stara mapa zastąpiona układem z generatora krajobrazu Kuźni (te same identyfikatory sektorów, nowe położenia, trasy, osłony i siatka widoczności). Źródła: `godot/waldpass/source/landscape.json` i `map.json`.
 - Wieś ma chodniki (jednostki stoją na nich, nie w nich), przejścia ze znakami, latarnie, kosze, ławki i słupki. Las za granicą mapy to te same drzewa co wewnątrz.
+- Jezdnie asfaltowe są siatką z ostrą krawędzią zamiast rozmytej tekstury, chodniki łączą się na rogach. Mapa gruntu była przesunięta względem dróg do 0,8 m; leży teraz dokładnie pod nimi.
 - Lądowiska śmigłowców są wyrównane.
 - AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
 
