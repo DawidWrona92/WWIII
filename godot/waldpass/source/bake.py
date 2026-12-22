@@ -334,14 +334,9 @@ def carriageways(L, ground, target):
     from forge.gen.way_mesh import GroundGrid, road_sheet
     ways = [{"points": r.points, "width": r.width, "gaps": [(c["a"], c["b"]) for c in r.crossings if c.get("a") is not None and c["kind"] != "ford"]}
             for r in L.roads.roads if r.kind in ASPHALT]
-    v, t = road_sheet(ways, GroundGrid(ground, L.cell, diagonal=1), [kerb_corner(np.array(w["inner"])) for w in L.streets["walks"] if "to" in w])
+    v, t = road_sheet(ways, GroundGrid(ground, L.cell, diagonal=1), [[*w["inner"], w["mouth"]] for w in L.streets["walks"] if "mouth" in w])
     target.write_bytes(v[t[:, ::-1]].astype("<f4").tobytes())        # the game's front faces are clockwise
     return {"file": target.name, "triangles": len(t)}
-
-
-def kerb_corner(a):
-    """The ground between a rounded kerb and the corner its two streets would make."""
-    return np.vstack((a, 2 * a[len(a) // 2] - (a[0] + a[-1]) / 2))
 
 
 def ground_masks(L, spec, placed, depth, X, Z):
@@ -354,7 +349,7 @@ def ground_masks(L, spec, placed, depth, X, Z):
     for r in L.roads.roads:                           # all verges before any carriageway: none lies across the mouth of a side street
         if r.width >= 3:
             pen.line(S(r.points), fill=(0, 118, 0), width=round((r.width + (2.6 if r.kind in ASPHALT else 0.8)) * ss), joint="curve")
-    walks = [(np.array(w["inner"]), np.array(w["outer"]), "to" in w) for w in L.streets["walks"]]
+    walks = [(np.array(w["inner"]), np.array(w["outer"]), w.get("mouth")) for w in L.streets["walks"]]
     for a, b, _ in walks:                             # a sidewalk takes the place of the verge
         pen.polygon(S([*a, *(b + 2 * (b - a))[::-1]]), fill=(0, 0, 0))
     for site in L.sites:                              # the yard between the buildings of a base, a farm or a depot
@@ -371,9 +366,9 @@ def ground_masks(L, spec, placed, depth, X, Z):
             pen.line(S(P), fill=(0, 172, 0) if b["access"]["kind"] == "vehicle" else (0, 116, 0), width=round(wide * ss), joint="curve")
             block.line(P, fill=255, width=max(2, round(wide + 1)), joint="curve")
         block.polygon([tuple(p) for p in b["footprint"]], fill=255)
-    for a, _, corner in walks:                        # the carriageway reaches the round kerb of a corner
-        if corner:
-            pen.polygon(S(kerb_corner(a)), fill=(255, 0, 0), outline=(255, 0, 0), width=2 * ss)
+    for a, _, mouth in walks:                         # the carriageway reaches the round kerb of a corner
+        if mouth:
+            pen.polygon(S([*a, mouth]), fill=(255, 0, 0), outline=(255, 0, 0), width=2 * ss)
     for r in sorted(L.roads.roads, key=lambda r: (r.kind in ASPHALT, r.width)):
         wheels = r.width >= 3
         pen.line(S(r.points), fill=(255, 0, 0) if r.kind in ASPHALT else ((0, 220, 0) if wheels else (0, 152, 0)), width=round(max(r.width, 1.5) * ss), joint="curve")
