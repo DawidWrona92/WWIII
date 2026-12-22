@@ -5,6 +5,7 @@
 """
 import argparse
 import hashlib
+import itertools
 import json
 import math
 from pathlib import Path
@@ -47,8 +48,12 @@ def landscape(recipe, skills, cache):
     return L
 
 
+LANDING_ROOM_M = 17.5        # from the middle of a landing place to the nearest wall
+LANDING_RISE_M = 2.0          # and how far the ground there may stay off its level
+
+
 # ---- contract -----------------------------------------------------------------------------------------------------
-def contract_points(L, spec):
+def contract_points(L, spec, rules):
     """Where each site of the contract stands: on the road that serves its place."""
     from forge.gen.terrain_roads import nearest_on_road, road_path
     places, at = {s.id: s for s in L.sites}, {}
@@ -66,8 +71,23 @@ def contract_points(L, spec):
                 inside = np.flatnonzero(distance_to(place, r.points[:, 0], r.points[:, 1]) == 0)[::4]
                 far = lambda k: [road_path(L.roads, at[h["id"]], r.points[k])["length_m"] for h in homes]
                 d = float(r.s[min(inside, key=lambda k: abs(np.subtract(*far(k))))])
+            elif s.get("landingEligible"):            # nearest to the place with room for a helicopter
+                near = np.flatnonzero(np.hypot(*(r.points - place.at).T) < s["radiusM"] / 2)
+                if len(near):
+                    short = landing_faults(L, r.points[near], rules)
+                    d = float(r.s[near[min(range(len(near)), key=lambda i: (round(short[i], 1), abs(r.s[near[i]] - d)))]])
             at[s["id"]] = on(r, d)
     return at
+
+
+def landing_faults(L, points, rules):
+    """Metres each of the points on a road lacks to be a landing place: to the nearest wall, and of ground that cannot be made level for it."""
+    from forge.gen._geo import Poly, sample_height_grid
+    from forge.gen.landscape_world import may_move
+    room = np.min([np.full(len(points), np.inf), *(Poly(np.vstack([b.outline, b.outline[:1]])).field(points[:, 0], points[:, 1])[0] for b in L.buildings)], axis=0)
+    height = lambda P: sample_height_grid(L.height, L.extent, P[:, 0], P[:, 1])
+    off = np.max([np.abs(height(points + q) - height(points)) - may_move(L, *(points + q).T, rules) for q in itertools.product((-12, 0, 12), repeat=2)], axis=0)
+    return np.maximum(LANDING_ROOM_M - room, 0) + np.maximum(off - LANDING_RISE_M, 0)
 
 
 def contract(L, spec, at, levels, ground, decks):
@@ -158,7 +178,7 @@ def export_assets(models, world, jobs, own_models, building_kits):
     import dressing
     import kits
     from assets import export
-    from tactical import BOXES, FOLIAGE
+    from tactical import BOXES, CROPS, FOLIAGE
     from tactical_assets import model
     models.mkdir(parents=True, exist_ok=True)
     kinds = {b["asset"]: b for b in world["buildings"]}
@@ -172,7 +192,7 @@ def export_assets(models, world, jobs, own_models, building_kits):
     for key in sorted(FOLIAGE.keys() | BOXES.keys()):
         export(model(key), models / f"{key}.glb", patterns=False)
         library[key] = {"filename": f"{key}.glb"}
-    library |= export_own(models, own_models)
+    library |= kits.export_crops(models, {k: v for k, v in CROPS.items() if k in used}) | export_own(models, own_models)
     world["assets"] = {k: v for k, v in library.items() if k in used or k in kinds}
     for key in sorted(used - library.keys()):
         dressing.export_kind(models, world, key)
@@ -191,9 +211,10 @@ def main():
     import contract_sync
     import visibility
     from dressing import BOXES as KIT_BOXES, VEHICLE_BOXES, pieces
-    from tactical import BOXES, FOLIAGE, PHYSICAL
+    from tactical import BOXES, FOLIAGE, FOLIAGE_CROPS, PHYSICAL
     from heightmap import read_heightmap
     from forge.gen import landscape_dress as dress, landscape_world as lw
+    from forge.gen.terrain_crops import canopy_image, crop_image
 
     start = time.monotonic()
     out = args.out
@@ -204,7 +225,7 @@ def main():
 
     world_rules = lw.load_world(rules["world"])
     grid, cell = np.asarray(L.height, float).copy(), L.cell
-    at = contract_points(L, spec)
+    at = contract_points(L, spec, world_rules)
     landing = {s["id"]: at[s["id"]] for s in spec["sites"] if s.get("landingEligible")}
     levels = lw.level_points(L, grid, at, world_rules, landing)
     limits = [math.floor(grid.min() / 50) * 50 - 50, math.ceil(grid.max() / 50) * 50 + 50]
@@ -236,7 +257,10 @@ def main():
     G.rows = []
     mask = lw.dug(mask, built, "gardenbed", G.pieces.size("gardenbed"), world_rules)
     mask.save(out / "terrain-mask.png")
-    surfaces, coloured = lw.surface_index(grid, cell, mask, moisture)
+    fields = crop_image(L)
+    fields.save(out / "crops.png")
+    canopy_image(L).save(out / "canopy.png")
+    surfaces, coloured = lw.surface_index(grid, cell, mask, moisture, fields)
     surfaces.save(out / "surface-index.png")
     coloured.save(out / "maps/surfaces.png")
     dress.scatter(G, rules["scatter"], lw.cover_layers(L, forest, depth, wet), rng)
@@ -252,7 +276,7 @@ def main():
              "heightEncodingM": limits, "water": features, "surfaceCatalog": [{"id": name, "color": color} for name, color in lw.SURFACES],
              "scene": {"title": spec["scene"]["title"], "sign": spec["scene"]["sign"], "entry": [round(v, 1) for v in at["wp-pass-village"]],
                        "views": scene_views(spec, at), "surroundings": {**lw.scenery(L, world_rules), "wood": [r for r in outside if r[0].startswith("tree")]}},
-             "tactical": {"props": built, "visualConcealment": FOLIAGE, "coverClasses": PHYSICAL,
+             "tactical": {"props": built, "visualConcealment": {**FOLIAGE, **FOLIAGE_CROPS}, "coverClasses": PHYSICAL,
                           "collisionBoxes": {**BOXES, **KIT_BOXES, **{r[0]: VEHICLE_BOXES[r[0].split("__")[1]] for r in built if r[0].startswith("vehicle__")}}}}
     sites, lengths = contract_sync.measure(world)
     world["map"], _ = contract_sync.apply(contract_, sites, lengths)
@@ -276,7 +300,7 @@ def main():
     write_json(out / "world.json", world, separators=(",", ":"))
     squares = [("site_" + s["id"].replace(":", "_"), (s["x"], s["y"]), s["radiusM"]) for s in world["map"]["sites"]]
     models = {k: (out / "models" / v["filename"]).resolve() for k, v in world["assets"].items()}
-    lw.save_plan(out / "audit", lw.world_plan(L, placed, world["props"] + built, world_rules, squares, models), grid, cell)
+    lw.save_plan(out / "audit", lw.world_plan(L, placed, world["props"] + built, world_rules, squares, models, G.pieces), grid, cell)
     if args.write:
         (MAPS / f"{spec['id']}.visibility.json").write_text(json.dumps(visibility.bake(world, grid), indent=1) + "\n", encoding="utf-8")
     from collections import Counter
@@ -288,6 +312,17 @@ def main():
         print(f"  {s['id']:<18} ({s['x']:.0f}, {s['y']:.0f}) {s['elevationM']} m  cover {s['cover']}  concealment {s['concealment']}")
     for r in world["map"]["routes"]:
         print(f"  {r['from']:<16} {r['to']:<16} {r['distanceM']} m {r['surface']}")
+    audit_world(skills, out / "audit")
+
+
+def audit_world(skills, directory):
+    """The forge's strict audit of the baked world: any finding not let be in accepted.json (with its reason) fails the bake."""
+    sys.path.insert(0, str(skills / "asset-forge" / "tools"))
+    from audit_world import accept, audit, render
+    found = accept(audit(directory / "plan.json", directory, directory / "ground.npz"), read("accepted.json"))
+    print(render(found))
+    if found:
+        raise SystemExit(f"The world has {len(found)} audit findings: {directory / 'audit.png'}")
 
 
 if __name__ == "__main__":

@@ -30,7 +30,9 @@ PLANTS = ("understory0", "understory1", "tuft")
 
 def pieces():
     """What the pieces of this game are, for forge.gen.landscape_dress."""
-    from tactical import FOLIAGE, SEATED
+    from forge.gen.crops import build_crop
+
+    from tactical import CROPS, FOLIAGE, SEATED
     boxes = {k: (b[0], b[2]) for k, b in BOXES.items()}
     table = {"any": {"size": (0.8, 0.8)}, **{k: {"size": s} for k, s in {**boxes, **SEATED, **SIZES}.items()}}
     for k, seat in SEATED.items():
@@ -41,6 +43,9 @@ def pieces():
         table[f"vehicle__{k}"] = {"size": (w, d), "seat": (w, d), "long": "z", "max_grade": 0.25}
     for k in (*FOLIAGE, *PLANTS):
         table[k] = {"size": (0.8, 0.8), "plant": True}
+    for k, crop in CROPS.items():
+        size = tuple(build_crop(crop).meta["size"])
+        table[k] = {"size": size, "seat": size, "plant": True}
     table["hatchback"]["max_grade"] = 0.25
     for k in ("scree0", "scree1", "outcrop"):
         table[k]["vary"] = (0.85, 1.15)

@@ -3,6 +3,9 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform sampler2D crops : hint_default_black, filter_linear_mipmap, repeat_disable;     // bare soil, rows: cos and sin of twice their angle, how tall the grass stands
+uniform sampler2D canopy : source_color, hint_default_transparent, filter_linear_mipmap_anisotropic, repeat_disable;     // the crops from afar
+uniform float canopy_m = 300.0;                    // where their plants end
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic;
@@ -191,6 +194,27 @@ void fragment() {
 			vec3 tint = mix(vec3(0.85, 0.96, 1.02), vec3(1.11, 1.05, 0.93), straw);
 			vec3 cut_grass = ground * tint * (0.92 + 0.13 * tone + mowing);
 			ground = mix(ground, cut_grass + vec3(0.0, 0.0, 0.014), meadow_mask);
+		}
+		vec4 field = texture(crops, ground_uv(xz));
+		float turn = 0.5 * atan(field.b - 0.5, field.g - 0.5);
+		float across = dot(xz, vec2(sin(turn), cos(turn)));
+		float mown = (1.0 - field.a) * (1.0 - mask.a) * (1.0 - smoothstep(0.0, 6.0, exterior));
+		if (mown > 0.02) {
+			// Each parcel by how long ago it was cut: fresh green stubble pale, aftergrowth deep; the mower's passes up and down.
+			vec3 cut = mix(vec3(0.105, 0.165, 0.045), vec3(0.330, 0.345, 0.130), mown);
+			cut *= 0.90 + 0.20 * soil_noise + 0.055 * smoothstep(-0.35, 0.35, cos(across * 1.0472)) * (1.0 - smoothstep(0.6, 2.4, pixel_span));
+			ground = mix(ground, mix(cut, cut * ground / max(dot(ground, vec3(0.2126, 0.7152, 0.0722)), 0.02) * 0.16, 0.30 * distinct), smoothstep(0.02, 0.12, mown) * 0.85);
+		}
+		if (field.r > 0.02) {
+			vec3 tilth = texture(earth, xz / 2.3).rgb * vec3(0.66, 0.52, 0.38) * mix(0.82, 1.12, soil_noise);
+			tilth *= 1.0 + 0.16 * cos(across * 8.3776) * (1.0 - smoothstep(0.08, 0.30, pixel_span));      // a row every 0.75 m
+			tilth *= 1.0 + 0.06 * cos(across * 2.0944) * distinct;                                       // and every pass of the tractor
+			ground = mix(ground, tilth, smoothstep(0.02, 0.45, field.r + (soil_noise - 0.5) * 0.25) * mix(0.55, 1.0, field.r));
+		}
+		vec4 plants = texture(canopy, ground_uv(xz));
+		float afar = smoothstep(0.72 * canopy_m, 0.95 * canopy_m, length(VERTEX)) * plants.a * (1.0 - smoothstep(0.0, 6.0, exterior));
+		if (afar > 0.0) {
+			ground = mix(ground, plants.rgb * (0.90 + 0.20 * soil_noise), afar);
 		}
 		vec3 rock_col = vec3(0.45, 0.43, 0.39);
 		if (stone > 0.005 || exterior > 0.0) {

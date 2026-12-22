@@ -23,7 +23,7 @@ var terrain_ref: RefCounted
 var last_snap := Vector2(INF, INF)
 
 
-func setup(terrain: RefCounted, land_use: Texture2D, hydrology: Texture2D) -> void:
+func setup(terrain: RefCounted, land_use: Texture2D, hydrology: Texture2D, crops: Texture2D) -> void:
 	terrain_ref = terrain
 	name = "DynamicGrassRing"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -42,6 +42,7 @@ func setup(terrain: RefCounted, land_use: Texture2D, hydrology: Texture2D) -> vo
 	shader_material.set_shader_parameter("heightmap", height_tex)
 	shader_material.set_shader_parameter("land_use", land_use)
 	shader_material.set_shader_parameter("hydrology", hydrology)
+	shader_material.set_shader_parameter("crops", crops)
 	shader_material.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 
 	shader_material.set_shader_parameter("cell_m", CELL_M)
