@@ -15,6 +15,8 @@ var farm_groups: Array
 var half: Vector2
 var reach_m: float
 var maximum_seam_error := 0.0
+## Heights round the edge of the map, one per terrain cell, and the same averaged over ever longer stretches (doubling).
+var _rim: Array[PackedFloat32Array] = []
 var vertex_count := 0
 var render_tiles := 0
 var tree_count := 0
@@ -29,10 +31,17 @@ func build(field: RefCounted, base_material: Material, camera_far: float, camera
 	farm_groups = layout.farm_groups
 	half = Vector2(field.width, field.length) * 0.5
 	reach_m = camera_far + camera_offset
+	_read_rim()
 	var material: ShaderMaterial
 	if base_material is ShaderMaterial:
 		material = base_material as ShaderMaterial
-		material.set_shader_parameter("outer_segments", _segments())
+		var ways := _segments()
+		material.set_shader_parameter("outer_segments", ways)
+		var limits := Vector2(INF, -INF)
+		for way in ways:
+			if way != Vector4.ZERO:
+				limits = Vector2(minf(limits.x, minf(way.y, way.w)), maxf(limits.y, maxf(way.y, way.w)))
+		material.set_shader_parameter("outer_ways", limits + Vector2(-10.0, 10.0))
 		material.set_shader_parameter("surroundings_enabled", true)
 	var near_steps := PackedFloat32Array(FRINGE_STEPS)
 	var far_steps := PackedFloat32Array([INNER_REACH])
@@ -68,7 +77,7 @@ func elevation(p: Vector2) -> float:
 	var y: float = terrain.height_at(edge.x, edge.y)
 	var inside: float = terrain.height_at(edge.x - inwards.x, edge.y - inwards.y)
 	var tangency := clampf((y - inside) / 12.0, -0.62, 0.62)
-	var foreland := y + tangency * radial * exp(-radial / 49.0)
+	var foreland := _rim_height(edge, radial) + tangency * radial * exp(-radial / 49.0)
 	foreland += smoothstep(25.0, 355.0, radial) * (57.0 * sin(p.x / 550.0 + p.y / 460.0)
 		+ 28.0 * sin(p.x / 145.0 - p.y / 211.0) + 32.0 * sin(p.x / 760.0 - p.y / 580.0))
 	var alpine := _alpine(p)
@@ -89,6 +98,55 @@ func elevation(p: Vector2) -> float:
 		height = lerpf(height, valley_y, even * floodplain)
 		height -= (1.0 - smoothstep(2.4, 17.0, river)) * even * 1.15
 	return height
+
+
+func _rim_length() -> float:
+	return 2.0 * (terrain.width + terrain.length)
+
+
+## Distance along the edge of the map, clockwise from its north-west corner.
+func _along_rim(edge: Vector2) -> float:
+	if edge.y <= 0.01:
+		return edge.x
+	if edge.x >= terrain.width - 0.01:
+		return terrain.width + edge.y
+	if edge.y >= terrain.length - 0.01:
+		return 2.0 * terrain.width + terrain.length - edge.x
+	return _rim_length() - edge.y
+
+
+func _read_rim() -> void:
+	var count := int(round(_rim_length() / terrain.cell))
+	var row := PackedFloat32Array()
+	var corners := [Vector2.ZERO, Vector2(terrain.width, 0), Vector2(terrain.width, terrain.length), Vector2(0, terrain.length)]
+	var side := 0
+	var passed := 0.0
+	for i in count:
+		var s: float = i * terrain.cell
+		while s - passed >= corners[side].distance_to(corners[(side + 1) % 4]) - 0.001:
+			passed += corners[side].distance_to(corners[(side + 1) % 4])
+			side += 1
+		var p: Vector2 = corners[side].move_toward(corners[(side + 1) % 4], s - passed)
+		row.append(terrain.height_at(p.x, p.y))
+	_rim = [row]
+	for level in range(1, 8):
+		var step := 1 << (level - 1)
+		var wider := PackedFloat32Array()
+		for i in count:
+			wider.append(0.25 * _rim[-1][(i - step + count) % count] + 0.5 * _rim[-1][i] + 0.25 * _rim[-1][(i + step) % count])
+		_rim.append(wider)
+
+
+## The edge's height as the ground beyond it continues it: exact at the edge, its gullies and ribs dissolving with distance.
+func _rim_height(edge: Vector2, radial: float) -> float:
+	var at: float = _along_rim(edge) / terrain.cell
+	var level := clampf(log(1.0 + radial / 14.0) / log(2.0), 0.0, _rim.size() - 1.001)
+	var count := _rim[0].size()
+	var i := int(at) % count
+	var j := (i + 1) % count
+	var low := lerpf(_rim[int(level)][i], _rim[int(level)][j], fposmod(at, 1.0))
+	var high := lerpf(_rim[int(level) + 1][i], _rim[int(level) + 1][j], fposmod(at, 1.0))
+	return lerpf(low, high, fposmod(level, 1.0))
 
 
 ## Where a way leaves the map: its last point on the map's edge or inside it.

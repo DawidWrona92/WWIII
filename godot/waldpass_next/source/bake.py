@@ -134,13 +134,15 @@ def contract(L, spec, at, levels, ground, decks):
         for d in decks:
             y = np.where(on_deck(d, P[:, 0], P[:, 2]), np.maximum(y, d["a"][1]), y)
         P = np.column_stack((P[:, 0], y, P[:, 2]))
+        P[0], P[-1] = ([at[i][0], levels[i], at[i][1]] for i in (r["from"], r["to"]))      # from one site exactly to the other
+        P = P[np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 1e-6]]
         row = {"from": r["from"], "to": r["to"], "distanceM": 0, "surface": r["surface"],
                "vehiclePassable": wheels and vehicle[r["from"]] and vehicle[r["to"]], "infantryPassable": True}
         if {r["from"], r["to"]} & local:
             q = P[8:-8:10] if len(P) > 30 else P[len(P) // 2:len(P) // 2 + 1]
             row["via"] = [[round(float(v)) for v in (a, c, b)] for a, b, c in q]
         routes.append(row)
-        drawn.append({**{k: v for k, v in row.items() if k != "via"}, **spec["surfaces"][r["surface"]], "roads": found["roads"],
+        drawn.append({**row, **spec["surfaces"][r["surface"]], "roads": found["roads"],
                       "points": P.round(3).tolist()})
     homes = [s["id"] for s in spec["sites"] if s["role"] == "home"]
     return {"schema": 1, "id": spec["id"], "name": spec["name"], "stage": spec["stage"], "modes": ["conquer", "extraction"],
@@ -219,7 +221,7 @@ def water(L, ground):
         w = (st.width / 2 + 0.6)[:, None]
         left, right = (np.column_stack((q[:, 0], st.level, q[:, 1])).round(3).tolist() for q in (P + n * w, P - n * w))
         tri = [p for i in range(len(P) - 1) for p in (left[i], right[i], left[i + 1], right[i], right[i + 1], left[i + 1])]
-        features.append({"name": st.id, "kind": "stream", "mesh": tri})
+        features.append({"name": st.id, "kind": "stream", "waterline": st.level.round(4).tolist(), "mesh": tri})
     for i, pond in enumerate(L.water.lakes):
         gap = pond.shore_distance(X, Z)                # metres outside the shore, below 0 in the water
         depth = np.maximum(depth, np.where(gap < 0, np.maximum(np.maximum(pond.level_y - H, 0), np.clip(-gap / 8.0, 0.1, 1) * min(pond.depth, 1.2)), 0))
@@ -229,7 +231,7 @@ def water(L, ground):
         q = [[float(a), pond.level_y, float(c)], [float(a), pond.level_y, float(d)], [float(b), pond.level_y, float(c)], [float(b), pond.level_y, float(d)]]
         q = [[round(float(v), 3) for v in p] for p in q]
         features.append({"name": f"lake_{i}", "kind": "pool", "surfaceY": round(float(pond.level_y), 3), "mesh": [q[0], q[1], q[2], q[2], q[1], q[3]]})
-    return depth, np.maximum(wet, 0.32 * upsample(L.layers["floodplain"], L.cell, X, Z)), features
+    return depth, np.maximum(wet, 0.07 * upsample(L.layers["floodplain"], L.cell, X, Z)), features
 
 
 def upsample(grid, cell, X, Z):
@@ -300,6 +302,19 @@ def ground_masks(L, spec, placed, depth, X, Z):
     forest = upsample(L.layers["forest"], L.cell, X, Z)
     mask = Image.merge("RGBA", (r, g, b, Image.fromarray(np.uint8(np.clip(forest, 0, 1) * 255))))
     return mask, (np.asarray(blocked) > 0) | (depth > 0.02), forest
+
+
+def tilled(mask, rows):
+    """The ground with the kitchen gardens dug over: a patch round every garden bed."""
+    dug = mask.getchannel("B")
+    pen = ImageDraw.Draw(dug)
+    from dress import size_of
+    w, d = (v / 2 + 1.3 for v in size_of("gardenbed"))
+    for kind, x, _, z, yaw, _ in rows:
+        if kind == "gardenbed":
+            c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+            pen.polygon([(x + u * c + v * s, z - u * s + v * c) for u, v in ((-w, -d), (w, -d), (w, d), (-w, d))], fill=215)
+    return Image.merge("RGBA", (*mask.split()[:2], dug.filter(ImageFilter.GaussianBlur(0.8)), mask.getchannel("A")))
 
 
 # ---- the scene beyond the map -------------------------------------------------------------------------------------
@@ -433,7 +448,7 @@ def export_assets(models, world, jobs, bridge_models, kits):
     for key, scene in bridge_models.items():
         export(scene, models / f"{key}.glb", patterns=False)
         library[key] = {"filename": f"{key}.glb"}
-    world["assets"] = library
+    world["assets"] = {k: v for k, v in library.items() if k in used or k in kinds}
     for key in sorted(used - library.keys()):
         dressing.export_kind(models, world, key)
 
@@ -448,7 +463,7 @@ def main():
     parser.add_argument("--write", action="store_true", help="Write the simulation's contract and visibility grid of this map")
     args = parser.parse_args()
     SKILLS = args.skills.resolve()
-    sys.path.insert(0, str(SKILLS / "asset-forge"))
+    sys.path[:0] = [str(SKILLS / module) for module in ("asset-forge", "terrain-forge")]
     import contract_sync
     import dress
     import visibility
@@ -456,6 +471,7 @@ def main():
     from hydrology import save_masks
     from surfaces import surface_layers
     from tactical import BOXES, FOLIAGE, PHYSICAL
+    from heightmap import read_heightmap
     from terrain import heightmap_png
 
     start = time.monotonic()
@@ -468,11 +484,11 @@ def main():
     grid, cell = np.asarray(L.height, float).copy(), L.cell
     at = contract_points(L, spec)
     levels = level_sites(grid, cell, at)
-    grid = grid.astype("<f4")
-    ground = Heights(grid, cell)
-    (out / "heights.f32").write_bytes(grid.tobytes())
     limits = [math.floor(grid.min() / 50) * 50 - 50, math.ceil(grid.max() / 50) * 50 + 50]
     heightmap_png(grid, limits, out / "maps/height.png")
+    grid = read_heightmap(out / "maps/height.png", *limits).astype("<f4")      # the picture and the grid hold the same ground
+    ground = Heights(grid, cell)
+    (out / "heights.f32").write_bytes(grid.tobytes())
 
     decks, bridge_rows, bridge_models = bridges(L, ground)
     contract_, routes = contract(L, spec, at, levels, ground, decks)
@@ -481,8 +497,6 @@ def main():
     save_masks(out / "hydrology.png", wet, depth)
     placed = buildings(L, ground, kits)
     mask, blocked, forest = ground_masks(L, spec, placed, depth, X, Z)
-    mask.save(out / "terrain-mask.png")
-    catalog = surface_layers(out, grid, cell)
 
     rng = np.random.default_rng(L.seed)
     G = dress.Ground(blocked, ground)
@@ -502,6 +516,8 @@ def main():
         dress.round_site(G, at[s["id"]], [[k, n, a, min(b, s["radiusM"])] for k, n, a, b in items], rng)
     built = G.rows
     G.rows = []
+    tilled(mask, built).save(out / "terrain-mask.png")
+    catalog = surface_layers(out, grid, cell)
     dress.scatter(G, rules["scatter"], cover_layers(L, spec, X, Z, forest, depth, wet, blocked), rng)
     clear = lambda x, z: any(math.hypot(x - a, z - b) < 24 for a, b in landing) or any(
         math.hypot(x - t["site"][0], z - t["site"][1]) < t["width"] / 2 + 5 for t in towers)
@@ -516,6 +532,8 @@ def main():
                           "collisionBoxes": {**BOXES, **KIT_BOXES, **{r[0]: VEHICLE_BOXES[r[0].split("__")[1]] for r in built if r[0].startswith("vehicle__")}}}}
     sites, lengths = contract_sync.measure(world)
     world["map"], _ = contract_sync.apply(contract_, sites, lengths)
+    for route, measured in zip(world["routes"], world["map"]["routes"], strict=True):
+        route["distanceM"] = measured["distanceM"]
     bad = contract_sync.check_elevations(world, grid)
     if bad:
         raise SystemExit("Terrain does not match contract elevations: " + ", ".join(bad))

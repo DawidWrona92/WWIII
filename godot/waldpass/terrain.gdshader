@@ -20,6 +20,7 @@ uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform bool neutral = false;
 uniform bool surroundings_enabled = false;
 uniform vec4 outer_segments[64];
+uniform vec2 outer_ways = vec2(0.0);              // north and south limit of the ways that leave the map
 uniform bool survey = false;
 uniform sampler2D surface_colors : source_color, filter_nearest, repeat_disable;
 
@@ -68,7 +69,7 @@ void fragment() {
 	float road_out = 0.0;
 	float road_shoulder = 0.0;
 	float river_out = 0.0;
-	if (surroundings_enabled && (xz.x < 140.0 || xz.x > extent.x - 140.0) && xz.y > 460.0 && xz.y < 920.0 && exterior < 1600.0) {
+	if (surroundings_enabled && (xz.x < 140.0 || xz.x > extent.x - 140.0) && xz.y > outer_ways.x && xz.y < outer_ways.y && exterior < 1600.0) {
 		bool east = xz.x > extent.x * 0.5;
 		float road_gap = outer_path(xz, east ? 16 : 0);
 		float connect = 1.0;
@@ -89,6 +90,7 @@ void fragment() {
 			* (1.0 - wooded) * (1.0 - smoothstep(1150.0, 1500.0, exterior));
 		mask = mix(vec4(0.0, 0.0, fields, wooded), mask, match_edge);
 	}
+	mask.rg *= 1.0 - smoothstep(0.0, 6.0, exterior);  // a way ends at the edge or goes on as an outer one, never as a smear
 	mask.r = max(mask.r, road_out);
 	mask.g = max(mask.g, road_shoulder * 0.36 * (1.0 - road_out));
 	if (survey) {

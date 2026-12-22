@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 PROJECT = Path(__file__).resolve().parents[1]
-CONTRACT = PROJECT.parents[1] / "simulation/design/maps/waldpass.json"
+CONTRACTS = PROJECT.parents[1] / "simulation/design/maps"
 
 
 def polygon_overlap(a, b):
@@ -25,16 +25,19 @@ def polygon_overlap(a, b):
     return True
 
 
-class BakeAudit(unittest.TestCase):
+class MapAudit:
+    """What holds for every map of the game."""
+
     @classmethod
     def setUpClass(cls):
         cls.world = json.loads((cls.bake / "world.json").read_text())
-        cls.contract = json.loads(CONTRACT.read_text())
+        cls.contract_file = CONTRACTS / f"{cls.world['map']['id']}.json"
+        cls.contract = json.loads(cls.contract_file.read_text())
         cls.heights = np.fromfile(cls.bake / "heights.f32", "<f4").reshape(cls.world["rows"], cls.world["columns"])
 
     def test_exact_contract(self):
         self.assertEqual(self.world["map"], self.contract)
-        self.assertEqual(hashlib.sha256(CONTRACT.read_bytes().replace(b"\r\n", b"\n")).hexdigest(), self.world["contractSha256"])
+        self.assertEqual(hashlib.sha256(self.contract_file.read_bytes().replace(b"\r\n", b"\n")).hexdigest(), self.world["contractSha256"])
         scale = self.world["cell"]
         self.assertEqual((self.heights.shape[1] - 1) * scale, self.contract["dimensions"]["widthM"])
         self.assertEqual((self.heights.shape[0] - 1) * scale, self.contract["dimensions"]["heightM"])
@@ -93,25 +96,6 @@ class BakeAudit(unittest.TestCase):
             for texture in record["textures"].values():
                 self.assertEqual(hashlib.sha256((library / texture["file"]).read_bytes()).hexdigest(), texture["sha256"])
 
-    def test_hydrology_and_wetland_layers(self):
-        features = self.world["water"]
-        self.assertEqual(len(features), 6)
-        for feature in features:
-            vertices = np.asarray(feature["mesh"])
-            self.assertEqual(vertices.shape[1], 3)
-            self.assertEqual(vertices.shape[0] % 3, 0)
-            self.assertTrue(np.all(np.isfinite(vertices)))
-            if feature["kind"] == "stream":
-                self.assertTrue((np.diff(feature["waterline"]) <= 0.0001).all(), feature["name"])
-            else:
-                self.assertLess(float(np.ptp(vertices[:, 1])), 0.001)
-        with Image.open(self.bake / "hydrology.png") as image:
-            mask = np.asarray(image)
-        self.assertEqual(mask.shape[:2], self.heights.shape)
-        self.assertGreater((mask[:, :, 0] > 45).sum(), 500)
-        self.assertGreater((mask[:, :, 1] > 12).sum(), 100)
-        self.assertGreater(sum(item[0] == "tuft" for item in self.world["props"]), 100)
-
     def test_surface_index_and_approaches(self):
         with Image.open(self.bake / "surface-index.png") as image:
             ids = np.asarray(image)
@@ -127,6 +111,30 @@ class BakeAudit(unittest.TestCase):
             grades = abs(delta[:, 1]) / np.linalg.norm(delta[:, [0, 2]], axis=1)
             limit = 0.30 if approach["kind"] == "vehicle" else 0.48
             self.assertTrue(np.all(grades <= limit + 0.001), building["name"])
+
+    def test_hydrology_and_wetland_layers(self):
+        features = self.world["water"]
+        for feature in features:
+            vertices = np.asarray(feature["mesh"])
+            self.assertEqual(vertices.shape[1], 3)
+            self.assertEqual(vertices.shape[0] % 3, 0)
+            self.assertTrue(np.all(np.isfinite(vertices)))
+            if feature["kind"] != "stream":
+                self.assertLess(float(np.ptp(vertices[:, 1])), 0.001)
+        with Image.open(self.bake / "hydrology.png") as image:
+            mask = np.asarray(image)
+        self.assertIn(mask.shape[:2], (self.heights.shape, tuple(self.world["map"]["dimensions"][k] + 1 for k in ("heightM", "widthM"))))
+        self.assertGreater((mask[:, :, 0] > 45).sum(), 500)
+        self.assertGreater((mask[:, :, 1] > 12).sum(), 100)
+        self.assertGreater(sum(item[0] == "tuft" for item in self.world["props"]), 100)
+
+
+class BakeAudit(MapAudit, unittest.TestCase):
+    def test_six_waters(self):
+        self.assertEqual(len(self.world["water"]), 6)
+        for feature in self.world["water"]:
+            if feature["kind"] == "stream":
+                self.assertTrue((np.diff(feature["waterline"]) <= 0.0001).all(), feature["name"])
 
     def test_village_bench_and_asphalt(self):
         village = next(site for site in self.contract["sites"] if site["id"] == "wp-pass-village")
