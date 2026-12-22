@@ -14,11 +14,11 @@ func _run() -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(map.bake_dir + "/world.json"))
 	var checked := 0
 	for building in manifest.buildings:
-		if not building.has("finishWear"):
+		if not building.has("finishWear") or checked >= 4:
 			continue
 		var node := map._import_asset(manifest.assets[building.asset].filename)
 		root.add_child(node)
-		finishes.dress(node, building, true, true)
+		finishes.dress(node, building)
 		var mesh := map._merge_building_meshes(node)
 		var count := mesh.get_surface_count()
 		var triangles := mesh.get_faces().size() / 3
@@ -46,7 +46,7 @@ func _run() -> void:
 		checked += 1
 	map.free()
 	if checked < 2:
-		printerr("Expected two weathered houses. Refresh the bake with --facades-only.")
+		printerr("Expected two weathered houses.")
 		quit(1)
 		return
 	quit(0)

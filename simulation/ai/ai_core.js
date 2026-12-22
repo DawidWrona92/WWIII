@@ -326,7 +326,7 @@ class SharedAI {
             pushT({ type: 'fire_mode', unitId: u.id, mode: want });
             continue;
           }
-          if (contested.has(u.site) && u.suppression >= SMOKE_PRESSURE && u.smokeLeft > 0 && near(u, 400)) {
+          if (contested.has(u.site) && u.suppression >= SMOKE_PRESSURE && u.smokeLeft > 0 && obs.second >= u.smokeReadyAt && near(u, 400)) {
             pushT({ type: 'unit_smoke', unitId: u.id, x: u.x, y: u.y });
             continue;
           }

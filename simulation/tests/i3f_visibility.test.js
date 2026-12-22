@@ -16,7 +16,7 @@ function test(label, fn) {
 
 const grid = VisibilityGrid.forMap(MAPS.waldpass);
 
-// A building core cell and the cells straight across it, east and west, at the given distance.
+// A building core cell on level ground and the cells straight across it, east and west, at the given distance.
 function acrossBuilding(distanceM) {
   const d = grid.data;
   for (let i = 0; i < d.kind.length; i++) {
@@ -26,7 +26,8 @@ function acrossBuilding(distanceM) {
     const west = { x: x - distanceM, y };
     const east = { x: x + distanceM, y };
     if (grid.kindAt(west.x, west.y) === KIND.open && grid.kindAt(east.x, east.y) === KIND.open
-      && Math.abs(grid.groundM(west.x, west.y) - grid.groundM(east.x, east.y)) < 2) {
+      && Math.abs(grid.groundM(west.x, west.y) - grid.groundM(east.x, east.y)) < 2
+      && grid.groundM(x, y) - Math.min(grid.groundM(west.x, west.y), grid.groundM(east.x, east.y)) < 1) {
       return { house: { x, y }, west, east };
     }
   }

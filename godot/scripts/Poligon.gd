@@ -10,7 +10,7 @@ const WALDPASS := preload("res://godot/waldpass/waldpass.tscn")
 const CATALOG := "res://assets/asset-catalog.json"
 const SQUADS := "res://godot/scenes/squads/"
 ## Meadow east of the pass village: free of buildings, roads and trees, slopes up to ~17°.
-const ORIGIN := Vector2(1452.0, 768.0)
+const ORIGIN := Vector2(1212.0, 727.0)
 ## Rows from the camera outwards: squads nearest, then ground vehicles, helicopters at the back.
 const ROWS := {"character": [58.0, 6.0], "vehicle": [32.0, 8.0], "air": [0.0, 15.5]}
 ## Contact tolerance: a rigid model on a grid-triangulated slope cannot touch at every corner.
@@ -22,11 +22,11 @@ const CONTACT_CELL_M := 0.5
 ## Effect meshes baked into vehicle GLBs (shown only by their clips) never touch the ground.
 const EFFECT_MESH := "(flash|flame|smoke|puff|dust|exhaust|tracer|spark|fire|downwash)"
 const VIEWS := {
-	"overview": [Vector2(1518, 800), 150.0, 0.0, 0.62],
-	"us_squads": [Vector2(1485, 826), 34.0, 0.0, 0.34],
-	"vdv_squads": [Vector2(1554, 826), 34.0, 0.0, 0.34],
-	"vehicles": [Vector2(1520, 800), 78.0, 0.0, 0.42],
-	"air": [Vector2(1514, 768), 92.0, 0.0, 0.5],
+	"overview": [Vector2(1278, 759), 150.0, 0.0, 0.62],
+	"us_squads": [Vector2(1245, 785), 34.0, 0.0, 0.34],
+	"vdv_squads": [Vector2(1314, 785), 34.0, 0.0, 0.34],
+	"vehicles": [Vector2(1280, 759), 78.0, 0.0, 0.42],
+	"air": [Vector2(1274, 727), 92.0, 0.0, 0.5],
 }
 
 var map: Node3D

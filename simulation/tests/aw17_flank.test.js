@@ -14,14 +14,6 @@ function test(label, fn) {
   console.log('PASS ' + label);
 }
 
-test('Waldpass Extraction objectives split evenly between the two halves', () => {
-  const half = waldpass.dimensions.widthM / 2;
-  const objectives = waldpass.sites.filter(s => s.extractionObjectiveId);
-  const west = objectives.filter(s => s.x < half - 50).length;
-  const east = objectives.filter(s => s.x > half + 50).length;
-  assert.equal(west, east, `west ${west} vs east ${east}`);
-});
-
 // Travel time in metres of road-equivalent: each route is slowed by its surface as the engine does.
 function travel(map, from, { vehicleOnly = false } = {}) {
   const cost = new Map([[from, 0]]);
@@ -43,13 +35,21 @@ function travel(map, from, { vehicleOnly = false } = {}) {
   return cost;
 }
 
-test('Both spawns reach the south forest and their own staging area by vehicle within 10% of the same time', () => {
+test('Each side has two crates of its own, reached in the same time, and the village lies halfway', () => {
   const us = travel(waldpass, 'US:HOME', { vehicleOnly: true });
   const vdv = travel(waldpass, 'VDV:HOME', { vehicleOnly: true });
-  for (const [a, b] of [[us.get('wp-south-forest'), vdv.get('wp-south-forest')],
-                        [us.get('wp-west-staging'), vdv.get('wp-east-staging')]]) {
-    assert(Math.abs(a - b) <= 0.1 * Math.min(a, b), `US ${Math.round(a)} vs VDV ${Math.round(b)}`);
-  }
+  const even = (a, b) => Math.abs(a - b) <= 0.1 * Math.min(a, b);
+  const crates = waldpass.sites.filter(s => s.extractionObjectiveId).map(s => s.id);
+  const contested = crates.filter(id => even(us.get(id), vdv.get(id)));
+  assert.deepEqual(contested, ['wp-pass-village']);
+  const own = (mine, theirs) => crates.filter(id => !contested.includes(id) && mine.get(id) < theirs.get(id));
+  const [west, east] = [own(us, vdv), own(vdv, us)];
+  assert.equal(west.length, 2);
+  assert.equal(east.length, 2);
+  const total = (ids, cost) => ids.reduce((sum, id) => sum + cost.get(id), 0);
+  const [a, b] = [total(west, us), total(east, vdv)];
+  // The east has the pass road to its depot: at most an eighth sooner over both crates.
+  assert(Math.abs(a - b) <= Math.min(a, b) / 8, `US ${Math.round(a)} vs VDV ${Math.round(b)}`);
 });
 
 test('Move orders accept a waypoint and travel through it', () => {
@@ -57,9 +57,9 @@ test('Move orders accept a waypoint and travel through it', () => {
   const squad = match.observe('US').ownUnits.find(u => u.kind === 'infantry' && u.type === 'us_rifle');
   const bad = match.submitOrders('US', [{ type: 'move', unitId: squad.id, targetSite: 'wp-pass-village', viaSite: 'nowhere' }]);
   assert.equal(bad[0].reason, 'INVALID_VIA_SITE');
-  const [ok] = match.submitOrders('US', [{ type: 'move', unitId: squad.id, targetSite: 'wp-pass-village', viaSite: 'wp-riedweg-edge' }]);
+  const [ok] = match.submitOrders('US', [{ type: 'move', unitId: squad.id, targetSite: 'wp-pass-village', viaSite: 'wp-seeweg' }]);
   assert(ok.ok, JSON.stringify(ok));
-  const via = waldpass.sites.find(s => s.id === 'wp-riedweg-edge');
+  const via = waldpass.sites.find(s => s.id === 'wp-seeweg');
   let visited = false;
   let closest = Infinity;
   for (let i = 0; i < 900 && !visited; i++) {

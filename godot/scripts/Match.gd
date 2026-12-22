@@ -2723,7 +2723,7 @@ func _selftest() -> void:
 	check.call("Ctrl+1 / 1: group restored", selected == [a, b])
 	# Queue: PPM to one site, Shift+PPM to a second; the second leg waits, then runs.
 	var first: Dictionary = sites["wp-west-lz"]
-	var second: Dictionary = sites["wp-riedweg-edge"]   # behind the own lines: the queue, not a firefight, is tested
+	var second: Dictionary = sites["wp-west-staging"]   # behind the own lines: the queue, not a firefight, is tested
 	_select([a])
 	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
 	_command_move(_ground(second.x, second.y, 0.0), Vector2.ZERO, true)
@@ -2780,8 +2780,8 @@ func _selftest() -> void:
 	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
 	_advance(3)
 	var moving: bool = units.has(a) and units[a].data.phase == "moving"
-	_command_move(_ground(sites["wp-holzplatz"].x, sites["wp-holzplatz"].y, 0.0), Vector2.ZERO, false)
-	check.call("PPM while moving: redirected", moving and units.has(a) and units[a].data.get("route", []).back() == "wp-holzplatz")
+	_command_move(_ground(sites["wp-pass-village"].x, sites["wp-pass-village"].y, 0.0), Vector2.ZERO, false)
+	check.call("PPM while moving: redirected", moving and units.has(a) and units[a].data.get("route", []).back() == "wp-pass-village")
 	_retreat()
 	check.call("R: route ends at home", units.has(a) and units[a].data.get("route", []).back() == session.side + ":HOME")
 	# Board: PPM with a squad on a truck at home, then U.
