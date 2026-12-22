@@ -36,7 +36,7 @@ WALDPASS = ROOT / "godot" / "waldpass"
 MAPS = (WALDPASS, ROOT / "godot" / "waldpass_next")   # each with source/ and baked/; the second bakes with the kits of the first
 
 SKILLS_URL = "https://github.com/DawidWrona92/Skills.git"
-SKILLS_PIN = "f51e460886cb10d4afc6bf20867ca67721aaf1f1"  # the forge the map bake is pinned to (godot/waldpass/README.md)
+SKILLS_PIN = "17b15dd518a80a3c0cf96f65dec915f9db6b3f56"  # the forge the map bake is pinned to (godot/waldpass/README.md)
 PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: asset-forge/tests/requirements.txt at the pin
 GODOT_SERIES = "4.6"
 NODE_MAJOR = 22
@@ -234,12 +234,13 @@ def godot_import(godot):
 
 def verify(godot):
     say("kontrola: mecz w Godocie bez okna przez pomost Node, hash powtórki porównany z Simulation Lab...")
-    r = subprocess.run([godot, "--headless", "--path", str(ROOT), "-s", "res://godot/tests/bridge_replay_test.gd"],
-                       capture_output=True, text=True)
-    line = next((l for l in r.stdout.splitlines() if l.startswith("{") and '"equal"' in l), None)
-    if not line or not json.loads(line).get("equal"):
-        print(r.stdout[-2000:] + r.stderr[-2000:], file=sys.stderr)
-        fail("mecz z Godota nie zgadza się z Simulation Lab")
+    for name in ("waldpass", "waldpass-next"):
+        r = subprocess.run([godot, "--headless", "--path", str(ROOT), "-s", "res://godot/tests/bridge_replay_test.gd", "--", "--map", name],
+                           capture_output=True, text=True)
+        line = next((l for l in r.stdout.splitlines() if l.startswith("{") and '"equal"' in l), None)
+        if not line or not json.loads(line).get("equal"):
+            print(r.stdout[-2000:] + r.stderr[-2000:], file=sys.stderr)
+            fail(f"mecz z Godota na mapie {name} nie zgadza się z Simulation Lab")
     say("mecz z Godota zgodny z Simulation Lab")
 
 
