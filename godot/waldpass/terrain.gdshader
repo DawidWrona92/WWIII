@@ -3,6 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform sampler2D crops : hint_default_black, filter_linear_mipmap, repeat_disable;     // bare soil, rows: cos and sin of twice their angle
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic;
@@ -191,6 +192,15 @@ void fragment() {
 			vec3 tint = mix(vec3(0.85, 0.96, 1.02), vec3(1.11, 1.05, 0.93), straw);
 			vec3 cut_grass = ground * tint * (0.92 + 0.13 * tone + mowing);
 			ground = mix(ground, cut_grass + vec3(0.0, 0.0, 0.014), meadow_mask);
+		}
+		vec3 field = texture(crops, ground_uv(xz)).rgb;
+		if (field.r > 0.02) {
+			float turn = 0.5 * atan(field.b - 0.5, field.g - 0.5);
+			float across = dot(xz, vec2(sin(turn), cos(turn)));
+			vec3 tilth = texture(earth, xz / 2.3).rgb * vec3(0.66, 0.52, 0.38) * mix(0.82, 1.12, soil_noise);
+			tilth *= 1.0 + 0.16 * cos(across * 8.3776) * (1.0 - smoothstep(0.08, 0.30, pixel_span));      // a row every 0.75 m
+			tilth *= 1.0 + 0.06 * cos(across * 2.0944) * distinct;                                       // and every pass of the tractor
+			ground = mix(ground, tilth, smoothstep(0.02, 0.45, field.r + (soil_noise - 0.5) * 0.25) * mix(0.55, 1.0, field.r));
 		}
 		vec3 rock_col = vec3(0.45, 0.43, 0.39);
 		if (stone > 0.005 || exterior > 0.0) {

@@ -4,6 +4,9 @@ FOLIAGE = {
     "bramble": [1.46, 1.58], "fern_colony": [1.02, 0.86],
     "sapling": [1.1, 2.45],
 }
+# Fields: the patch of each crop (its size and rows are the forge's), and how those that hide men do.
+CROPS = {f"crop_{k}": {"crop": k} for k in ("maize", "grain", "potatoes", "stubble", "plough")}
+FOLIAGE_CROPS = {"crop_maize": [3.0, 2.1], "crop_grain": [3.0, 1.0]}
 # Collision remains a geometry property. Classes are affordances for inspection.
 PHYSICAL = {
     "building": "physical", "rock": "physical", "stonewall": "physical", "concrete_kerb": "physical",

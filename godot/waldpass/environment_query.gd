@@ -29,7 +29,7 @@ func _init(world: Dictionary, land: RefCounted, root_path: String) -> void:
 	if not catalog.is_empty():
 		index = Image.load_from_file(root_path + "surface-index.png")
 		hydrology = Image.load_from_file(root_path + "hydrology.png")
-	for row: Array in world.props:
+	for row: Array in world.props + world.get("tactical", {}).get("props", []):
 		if not canopy.has(row[0]):
 			continue
 		var cell := _cell(row[1], row[3])

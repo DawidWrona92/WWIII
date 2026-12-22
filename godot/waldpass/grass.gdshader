@@ -4,6 +4,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D heightmap : filter_linear, repeat_disable;
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : filter_linear, repeat_disable;
+uniform sampler2D crops : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform vec2 center_xz = vec2(1000.0, 650.0);
 uniform float zoom_scale = 1.0;
@@ -75,6 +76,7 @@ void vertex() {
 	float surface_ok = (1.0 - smoothstep(0.08, 0.22, mask.r))
 		* (1.0 - smoothstep(0.35, 0.6, water.b))
 		* (1.0 - smoothstep(0.18, 0.42, mask.g))
+		* (1.0 - smoothstep(0.10, 0.30, texture(crops, ground_uv(world_xz)).r))
 		* (1.0 - smoothstep(0.42, 0.65, wet))
 		* (1.0 - smoothstep(0.32, 0.52, slope));
 

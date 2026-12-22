@@ -31,7 +31,7 @@ BUILDING_REACH_M = 6.0
 # urban 75/60) so the combat model keeps its calibration.
 COVER = {"base": 8, "hard": 55, "forest": 40, "building": 60, "max": 90}
 CONCEALMENT = {"base": 8, "forest": 72, "foliage": 30, "building": 140, "max": 90}
-FOLIAGE = ("understory", "reed_tall", "grass_tall", "bramble", "fern_colony", "sapling")
+FOLIAGE = ("understory", "reed_tall", "grass_tall", "bramble", "fern_colony", "sapling", "crop_maize", "crop_grain")
 
 
 def _raster(width, height):

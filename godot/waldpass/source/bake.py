@@ -158,7 +158,7 @@ def export_assets(models, world, jobs, own_models, building_kits):
     import dressing
     import kits
     from assets import export
-    from tactical import BOXES, FOLIAGE
+    from tactical import BOXES, CROPS, FOLIAGE
     from tactical_assets import model
     models.mkdir(parents=True, exist_ok=True)
     kinds = {b["asset"]: b for b in world["buildings"]}
@@ -172,7 +172,7 @@ def export_assets(models, world, jobs, own_models, building_kits):
     for key in sorted(FOLIAGE.keys() | BOXES.keys()):
         export(model(key), models / f"{key}.glb", patterns=False)
         library[key] = {"filename": f"{key}.glb"}
-    library |= export_own(models, own_models)
+    library |= kits.export_crops(models, {k: v for k, v in CROPS.items() if k in used}) | export_own(models, own_models)
     world["assets"] = {k: v for k, v in library.items() if k in used or k in kinds}
     for key in sorted(used - library.keys()):
         dressing.export_kind(models, world, key)
@@ -191,9 +191,10 @@ def main():
     import contract_sync
     import visibility
     from dressing import BOXES as KIT_BOXES, VEHICLE_BOXES, pieces
-    from tactical import BOXES, FOLIAGE, PHYSICAL
+    from tactical import BOXES, FOLIAGE, FOLIAGE_CROPS, PHYSICAL
     from heightmap import read_heightmap
     from forge.gen import landscape_dress as dress, landscape_world as lw
+    from forge.gen.terrain_crops import crop_image
 
     start = time.monotonic()
     out = args.out
@@ -236,7 +237,9 @@ def main():
     G.rows = []
     mask = lw.dug(mask, built, "gardenbed", G.pieces.size("gardenbed"), world_rules)
     mask.save(out / "terrain-mask.png")
-    surfaces, coloured = lw.surface_index(grid, cell, mask, moisture)
+    fields = crop_image(L)
+    fields.save(out / "crops.png")
+    surfaces, coloured = lw.surface_index(grid, cell, mask, moisture, fields)
     surfaces.save(out / "surface-index.png")
     coloured.save(out / "maps/surfaces.png")
     dress.scatter(G, rules["scatter"], lw.cover_layers(L, forest, depth, wet), rng)
@@ -252,7 +255,7 @@ def main():
              "heightEncodingM": limits, "water": features, "surfaceCatalog": [{"id": name, "color": color} for name, color in lw.SURFACES],
              "scene": {"title": spec["scene"]["title"], "sign": spec["scene"]["sign"], "entry": [round(v, 1) for v in at["wp-pass-village"]],
                        "views": scene_views(spec, at), "surroundings": {**lw.scenery(L, world_rules), "wood": [r for r in outside if r[0].startswith("tree")]}},
-             "tactical": {"props": built, "visualConcealment": FOLIAGE, "coverClasses": PHYSICAL,
+             "tactical": {"props": built, "visualConcealment": {**FOLIAGE, **FOLIAGE_CROPS}, "coverClasses": PHYSICAL,
                           "collisionBoxes": {**BOXES, **KIT_BOXES, **{r[0]: VEHICLE_BOXES[r[0].split("__")[1]] for r in built if r[0].startswith("vehicle__")}}}}
     sites, lengths = contract_sync.measure(world)
     world["map"], _ = contract_sync.apply(contract_, sites, lengths)
@@ -276,7 +279,7 @@ def main():
     write_json(out / "world.json", world, separators=(",", ":"))
     squares = [("site_" + s["id"].replace(":", "_"), (s["x"], s["y"]), s["radiusM"]) for s in world["map"]["sites"]]
     models = {k: (out / "models" / v["filename"]).resolve() for k, v in world["assets"].items()}
-    lw.save_plan(out / "audit", lw.world_plan(L, placed, world["props"] + built, world_rules, squares, models), grid, cell)
+    lw.save_plan(out / "audit", lw.world_plan(L, placed, world["props"] + built, world_rules, squares, models, G.pieces), grid, cell)
     if args.write:
         (MAPS / f"{spec['id']}.visibility.json").write_text(json.dumps(visibility.bake(world, grid), indent=1) + "\n", encoding="utf-8")
     from collections import Counter
@@ -288,6 +291,17 @@ def main():
         print(f"  {s['id']:<18} ({s['x']:.0f}, {s['y']:.0f}) {s['elevationM']} m  cover {s['cover']}  concealment {s['concealment']}")
     for r in world["map"]["routes"]:
         print(f"  {r['from']:<16} {r['to']:<16} {r['distanceM']} m {r['surface']}")
+    audit_world(skills, out / "audit")
+
+
+def audit_world(skills, directory):
+    """The forge's strict audit of the baked world: any finding not let be in accepted.json (with its reason) fails the bake."""
+    sys.path.insert(0, str(skills / "asset-forge" / "tools"))
+    from audit_world import accept, audit, render
+    found = accept(audit(directory / "plan.json", directory, directory / "ground.npz"), read("accepted.json"))
+    print(render(found))
+    if found:
+        raise SystemExit(f"The world has {len(found)} audit findings: {directory / 'audit.png'}")
 
 
 if __name__ == "__main__":

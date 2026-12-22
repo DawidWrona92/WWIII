@@ -1,5 +1,5 @@
 {
- "about": "Reguły świata i rzeczy na mapie dla forge.gen.landscape_world i landscape_dress, bez ręcznych współrzędnych. world: zmiany do recipes/terrain/world_rules.json (bryły drzew tej gry). dress: tablica (board), ogrodzenia i auta miejsc (courts), granice pól (boundaries), rzeczy przy budynkach [rekwizyt, szansa, strona (side, corner, back), odstęp m] i przy drogach [rekwizyt, co ile m, odstęp od krawędzi, gdzie (forest, open, village, any), obie strony]. sites, chokepoints: rodzaj miejsca kontraktu -> [rekwizyt, liczba, od m, do m od środka]. scatter: rośliny i kamienie według warstw krajobrazu, sztuk na hektar. trees_density: część lasu z krajobrazu, którą gra rysuje. wood_beyond_m: jak daleko za granicę mapy sięga ten sam las.",
+ "about": "Reguły świata i rzeczy na mapie dla forge.gen.landscape_world i landscape_dress, bez ręcznych współrzędnych. world: zmiany do recipes/terrain/world_rules.json (bryły drzew tej gry). dress: tablica (board), ogrodzenia i auta miejsc (courts), granice pól (boundaries), łany upraw (crops), zarośla przy drogach (cover: rośliny kępy, co ile m, skala), rzeczy przy budynkach [rekwizyt, szansa, strona (side, corner, back), odstęp m] i przy drogach [rekwizyt, co ile m, odstęp od krawędzi, gdzie (forest, open, village, any), obie strony]. sites, chokepoints: rodzaj miejsca kontraktu -> [rekwizyt, liczba, od m, do m od środka]. scatter: rośliny i kamienie według warstw krajobrazu, sztuk na hektar. trees_density: część lasu z krajobrazu, którą gra rysuje. wood_beyond_m: jak daleko za granicę mapy sięga ten sam las.",
  "world": {"trees": {
   "bodies": {
    "tree0": {"height_m": 21.5, "sorts": ["spruce", "fir", "pine", "larch"]},
@@ -28,6 +28,12 @@
    "wall": {"piece": "stonewall", "step_m": 3.85},
    "fence": {"piece": "fence", "step_m": 3.95},
    "hedge": {"foliage": ["bramble", "bramble", "sapling", "grass_tall"], "step_m": 1.5, "scale": [0.85, 1.25]}
+  },
+  "crops": {"maize": "crop_maize", "grain": "crop_grain", "potatoes": "crop_potatoes", "stubble": "crop_stubble", "plough": "crop_plough"},
+  "cover": {
+   "thicket": {"foliage": ["bramble", "bramble", "sapling", "understory1", "grass_tall"], "every_m": 1.7, "scale": [0.95, 1.4]},
+   "tall_grass": {"foliage": ["grass_tall", "grass_tall", "grass_tall", "fern_colony"], "every_m": 1.3, "scale": [0.9, 1.3]},
+   "reeds": {"foliage": ["reed_tall", "reed_tall", "grass_tall"], "every_m": 1.2, "scale": [0.9, 1.25]}
   },
   "buildings": {
    "house": [["woodpile", 0.6, "side", 0.9], ["gardenbed", 0.5, "back", 3.0], ["washline", 0.3, "back", 6.0], ["rainbarrel", 0.4, "corner", 0.5]],

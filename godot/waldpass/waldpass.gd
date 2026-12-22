@@ -216,6 +216,11 @@ func _texture(path: String) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
+## The arable fields: r how bare the soil lies, g and b the cosine and sine of twice the angle of its rows. A map without any has no picture.
+func _crops() -> Texture2D:
+	return _texture(bake_dir + "/crops.png") if FileAccess.file_exists(bake_dir + "/crops.png") else null
+
+
 func _ground_material(neutral: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = MAT
@@ -227,6 +232,7 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 	mat.set_shader_parameter("land_use", _texture(bake_dir + "/terrain-mask.png"))
 	if FileAccess.file_exists(bake_dir + "/hydrology.png"):
 		mat.set_shader_parameter("hydrology", _texture(bake_dir + "/hydrology.png"))
+	mat.set_shader_parameter("crops", _crops())
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
 		mat.set_shader_parameter(name, _texture("res://godot/waldpass/materials/" + name + "-color.jpg"))
 	for name in ["meadow", "rock", "asphalt", "gravel"]:
@@ -247,7 +253,8 @@ func _build_ground(neutral: bool) -> void:
 		ground_material = _ground_material(neutral)
 		if not neutral:
 			grass_field = GRASS_FIELD.new()
-			grass_field.setup(terrain, ground_material.get_shader_parameter("land_use"), ground_material.get_shader_parameter("hydrology"))
+			grass_field.setup(terrain, ground_material.get_shader_parameter("land_use"), ground_material.get_shader_parameter("hydrology"),
+				ground_material.get_shader_parameter("crops"))
 			add_child(grass_field)
 	var step := int(manifest.chunkCells)
 	for z in range(0, terrain.rows - 1, step):
@@ -709,6 +716,8 @@ func _add_threshold(node: Node3D, building: Dictionary) -> void:
 
 
 func _far_distance(key: String) -> float:
+	if key.begins_with("crop_"):
+		return 0.0
 	if manifest.get("tactical", {}).get("visualConcealment", {}).has(key):
 		return 540.0 if key in ["bramble", "sapling"] else 310.0
 	if key.begins_with("vehicle__"):
@@ -815,11 +824,12 @@ func _placement(row: Array) -> Transform3D:
 static func _no_shadow_prop(key: String) -> bool:
 	return key.begins_with("understory") or key.begins_with("scree") or key.begins_with("fence") or key in [
 		"mesh_fence", "picket_fence", "tuft", "cutstump", "branch_pile", "woodpile", "pallets", "barrels", "guardrail", "trough",
+		"crop_potatoes", "crop_stubble", "crop_plough",
 	]
 
 
 func _follows_slope(key: String) -> bool:
-	return key.begins_with("vehicle__") or key in [
+	return key.begins_with("vehicle__") or key.begins_with("crop_") or key in [
 		"logs", "ladder", "fallenwood", "timber_trailer", "hatchback",
 		"concrete_kerb", "stonewall", "fence", "fence_broken", "mesh_fence", "picket_fence", "farm_gate", "pallets", "woodpile",
 	]
