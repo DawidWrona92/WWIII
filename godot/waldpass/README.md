@@ -1,100 +1,63 @@
 # Waldpass w Godocie
 
-Waldpass to scena środowiskowa w skali **3200 × 2000 m**. Jeden metr w kontrakcie odpowiada jednej jednostce Godota. Współrzędne kontraktu `x, y, elevationM` przechodzą na `X, Z, Y`. Północ jest przy `Z = 0`.
+Waldpass to mapa **2000 × 1300 m** w skali 1:1: zmyślona alpejska przełęcz z wsią, dwiema bazami, jeziorkami, potokami i gospodarstwami. Jeden metr w kontrakcie to jedna jednostka Godota. Współrzędne kontraktu `x, y, elevationM` przechodzą na `X, Z, Y`. Północ jest przy `Z = 0`.
+
+Rzeźbę, wodę, drogi, wieś, pola, las i szczegóły ulic robi z przepisu Kuźnia Assetów (`forge.landscape.v1`). Wypiek zamienia ten krajobraz na kontrakt symulacji, teren, modele, osłony i rekwizyty. Nie ma współrzędnych wpisanych ręcznie: zmiana przepisu daje całą nową mapę.
+
+## Źródła
+
+| Plik w `source/` | Co opisuje |
+|---|---|
+| `landscape.json` | krajobraz: doliny, woda, miejsca, drogi, budynki, styl ulic (`streets`), roślinność |
+| `map.json` | co z tego jest w grze: sektory, bazy, trasy, wygląd domów, wieże, kadry |
+| `building_kits.json` | bryły budynków według rodzaju |
+| `dressing.json` | reguły osłon i rekwizytów, gęstość drzew, zasięg lasu za granicą mapy (`wood_beyond_m`) |
+| `bake.py`, `dress.py`, `kits.py`, `tactical*.py` | wypiek |
 
 ## Wypiek i uruchomienie
 
-Z głównego katalogu WWIII. Potrzebne są Godot 4.6.3, Python 3.11+ oraz Kuźnia Assetów, sprawdzona z repozytorium Skills na `17b15dd518a80a3c0cf96f65dec915f9db6b3f56`.
+Najprościej `python3 bake_all.py` z głównego katalogu; przypięty commit Kuźni jest w tym pliku (`SKILLS_PIN`). Ręcznie (Godot 4.6.3, Python 3.11+):
 
 ```bash
 python3 -m venv /tmp/waldpass-venv
 /tmp/waldpass-venv/bin/python -m pip install -r ../Skills/asset-forge/tests/requirements.txt
 OPENBLAS_NUM_THREADS=1 /tmp/waldpass-venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --jobs 4
-python3 godot/waldpass/source/contract_sync.py --write   # osłona, ukrycie i długości dróg w kontrakcie
-python3 godot/waldpass/source/visibility.py --write      # siatka widoczności dla symulacji i stref w grze
 godot --path . res://godot/waldpass/waldpass.tscn
 ```
 
-W środowisku WWIII z onboardingu można użyć `/workspace/.wwiii-tools/skills-venv/bin/python` i `/workspace/.wwiii-tools/godot/godot`. Interfejs podglądu obsługuje przesuwanie WASD lub środkowym przyciskiem, obrót prawym przyciskiem, zbliżenie rolką, zmianę nakładki trybu klawiszem M i widoki klawiszami 1–5.
+Po celowej zmianie mapy dodaj `--write`: zapisuje kontrakt `simulation/design/maps/waldpass.json` i siatkę widoczności, które trzeba zacommitować. `--data-only` odświeża teren i rozmieszczenie bez modeli.
 
-## Przegląd iteracji
-
-- [Osada i dojścia](reviews/01-osada.md)
-- [Krajobraz i hydrologia](reviews/02-krajobraz.md)
-- [Geometria i dane dla gry](reviews/03-funkcjonalnosc.md)
-- [Inspekcja końcowa](reviews/04-inspekcja.md)
-- [Taras wioski, asfalt i wieże](reviews/06-wioska.md)
-
-Klawisz **F** przełącza między spacerem na wysokości oczu a kamerą RTS. W trybie spaceru działają WASD i rozglądanie myszą, a Escape przywraca kamerę RTS. **G** pokazuje klasy podłoża w trybie RTS. **T** przenosi na kolejną platformę obserwacyjną. Na wieży obowiązuje sterowanie ze spaceru. Escape wraca do kamery RTS.
+W podglądzie: WASD lub środkowy przycisk przesuwa, prawy obraca, rolka zbliża, **M** zmienia nakładkę trybu, **O** nakładkę sektorów, 1–5 to widoki. **F** przełącza spacer na wysokości oczu, **G** pokazuje klasy podłoża, **T** przenosi na wieżę obserwacyjną, Escape wraca do kamery RTS.
 
 ```bash
+godot --path . res://godot/waldpass/waldpass.tscn -- --capture /tmp/waldpass --views overview,rts,village
 godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/waldpass-spacer
-godot --path . res://godot/waldpass/waldpass.tscn -- --survey --capture /tmp/waldpass-diagnoza --views overview,rts
 ```
 
-Trasa inspekcji zapisuje kadry posesji, lokalnych ulic i punktów krajobrazowych. Zapytania do sceny opisuje [raport funkcjonalności](reviews/03-funkcjonalnosc.md).
+`--no-tactical` i `--no-surroundings` wyłączają osłony i otoczenie do porównań.
 
-### Environmental storytelling i dalszy krajobraz
+## Co powstaje w `baked/` (poza gitem)
 
-- [Iteracja I — infrastruktura cywilna](reviews/07-infrastruktura-cywilna.md)
-- [Iteracja II — przerwane życie](reviews/08-przerwane-zycie.md)
-- [Iteracja III — las i pastwiska](reviews/09-las-i-pastwiska.md)
-- [Iteracja IV — otoczenie mapy](reviews/10-otoczenie.md)
-
-Wypiek dodaje zestawy rekwizytów z `source/dressing-*.json`. Opcja `--dressing-only` odświeża ich położenie, GLB i manifest na wcześniej wypieczonym terenie. Sceny i nowe modele są gotowe do uruchomienia z dołączonej paczki.
-
-Scena obsługuje `--dressing-through 0…3` do porównań kolejnych iteracji i `--no-surroundings` do kontroli warstw zewnętrznych. Klawisz **O** przełącza nakładkę sektorów. Przy krawędzi wyświetla się komunikat o granicy obszaru działań.
-
-```bash
-godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/ulica --tour-views przystanek,ulica,dostawa,mostek
-godot --path . res://godot/waldpass/waldpass.tscn -- --capture /tmp/granice --views east_edge,east_close,west_edge,south_edge,max_zoom
-```
-
-### Taktyczne dopracowanie Waldpass
-
-- [Iteracja I — osłony i ukrycie](reviews/11-oslony-i-ukrycie.md)
-- [Iteracja II — sieć i podłoże](reviews/12-siec-i-podloze.md)
-- [Iteracja III — skrzyżowania i tereny przejściowe](reviews/13-spojnosc-srodowiska.md)
-- [Iteracja IV — walidacja taktyczna](reviews/14-walidacja-taktyczna.md)
-- [Etap 5 — osłony dla piechoty i storytelling w skali RTS](reviews/15-oslony-i-storytelling-rts.md)
-- [Etap 6 — mapa 3D spięta z symulacją i AI](reviews/16-mapa-symulacja-ai.md)
-
-`--tactical-only` odświeża osłony, roślinność i modele na gotowym wypieku. Do porównań sceny służy `--no-tactical`. **G** w spacerze przełącza odczyt podłoża, roślinności i osłony wskazywanej wzrokiem.
-
-```bash
-python godot/waldpass/tests/audit_tactical.py --out /tmp/waldpass-mapy
-node simulation/engine/cli.js --map waldpass --mode extraction --seed 42 --us airmobile --vdv mechanized --swap
-```
-
-## Materiały produkcyjne
-
-- [layout.json](source/layout.json) zawiera przebiegi tras, parametry rzeźby i płaty lasu. [settlement.json](source/settlement.json) zawiera działki, dojazdy, pola, rekwizyty i wymiary typów zabudowy.
-- `baked/maps/` zawiera 16-bitowy PNG wysokości, mapy topografii, dróg, budynków, roślinności, kolizji z przechodniością i sektorów. Wysokości w PNG są liniowe od 550 m do 1080 m n.p.m. Zieleń mapy przechodniości odpowiada stokom do 32°, brąz większym spadkom, jasne linie trasom, a ciemne obrysy i punkty przeszkodom.
-- `baked/models/` zawiera wygenerowane GLB z materiałami Kuźni. [Materiały terenu i rejestr licencji](materials/README.md) są w repozytorium.
-- `baked/world.json` zawiera kontrakt AW-17 z całą metryką sektorów, parametrami ruchu i SHA-256 źródła, współrzędne rzeczywistych ścieżek, działki i listę zewnętrznych względem sceny modeli. `baked/heights.f32` to siatka little endian w kolejności wierszy od północy do południa.
-- Opcja `--jobs 4` rozdziela eksport niezależnych budynków na cztery procesy. W Godocie teren ma kafle 200 × 200 m z identyczną geometrią renderu i kolizji. Kafle roślinności wykorzystują MultiMesh, frustum culling i dwa modele drzew o różnych budżetach. Fizyka używa prostych pni i przybliżonych obrysów budynków oraz skał.
-
-## Etapy
-
-[Układ przestrzenny](ITERATION-1.md) · [Środowisko](ITERATION-2.md) · [Audyt końcowy](ITERATION-3.md)
+- `world.json`: kontrakt z SHA-256, trasy, budynki z dojściami, rekwizyty, chodniki (`walks`), przeprawy (`decks`), woda, las za granicą mapy;
+- `heights.f32`: siatka wysokości little endian, wiersze od północy; `terrain-mask.png`, `hydrology.png`, `surface-index.png`: maski podłoża;
+- `models/`: GLB z materiałami Kuźni; `streets.glb` to chodniki, przejścia i wpusty wsi. [Materiały terenu i licencje](materials/README.md) są w repozytorium.
 
 ## Integracja
 
-Scena udostępnia `terrain.height_at(x, z)`, markery z pełną metryką kontraktu i `route_network.path(from, to, vehicle)`. Wynik ścieżki zawiera punkty 3D i koszt z AW-17. Ścieżki zablokowane dla pojazdów pozostają dostępne piechocie zgodnie z kontraktem. Przebiegi architektoniczne do gospodarstw są dekoracją, bez zmian grafu gry. Warstwa kolizji 1 to grunt, warstwa 2 to przeszkody.
+Scena udostępnia `terrain.height_at(x, z)` (z mostami i chodnikami), markery z metryką kontraktu i `route_network.path(from, to, vehicle)`. Warstwa kolizji 1 to grunt, warstwa 2 to przeszkody. O widoczności i osłonach rozstrzyga symulacja; promienie sceny służą kontroli.
 
-Docelowy frontend może rysować jednostki i cele z `observe(side)`, a rozkazy kierować przez `submitOrders`. Symulacja v0.9 pozostaje źródłem prawdy o widoczności i osłonach. Fizyczne promienie sceny służą do kontroli wizualnej, a włączenie ich do mechaniki wymaga odrębnej decyzji projektowej.
+Za granicą mapy teren, droga i las ciągną się dalej tylko do oglądania (`surroundings.gd`). Przy krawędzi las jest taki sam jak wewnątrz, z tych samych modeli drzew.
 
 ## Weryfikacja
 
 ```bash
-node simulation/tests/aw17.test.js
-python godot/waldpass/tests/audit_bake.py
+python3 godot/waldpass/tests/audit_bake.py
+python3 godot/waldpass/source/contract_sync.py --check
+python3 godot/waldpass/source/visibility.py --check
 godot --headless --path . res://godot/waldpass/waldpass.tscn -- --audit /tmp/waldpass-audit.json
-godot --path . res://godot/waldpass/waldpass.tscn -- --neutral --capture /tmp/waldpass-neutral
-godot --path . res://godot/waldpass/waldpass.tscn -- --capture /tmp/waldpass-render
+godot --headless --path . -s res://godot/tests/bridge_replay_test.gd
+(cd simulation && npm test)
 ```
-
-Rejestr jakości i pomiary wydajności dotyczą wyrenderowanej sceny i sprzętu testowego. Uruchomienie na docelowym sprzęcie z jednostkami i AI jest osobnym kryterium odbioru.
 
 ## Renderowanie, detale środowiska i wnioski do Kuźni Assetów
 

@@ -10,6 +10,8 @@ PROPS = {"barrels", "bench", "cutstump", "fence", "fountain", "gardenbed", "hatc
          "planter", "rainbarrel", "road_post", "road_town", "road_warning", "stonewall", "washline", "woodpile"}      # kinds of assets.prop
 # Stone carries its colour in vertex colours; the procedural pattern texture renders it white in Godot.
 UNPATTERNED_PROPS = {"stonewall"}
+# Street furniture taken as Kuźnia makes it (forge.gen.streets, recipes/map/street_styles.json).
+STREET_KITS = {"street_lamp", "bin", "bollard", "crossing_sign"}
 
 
 @lru_cache(maxsize=1)
@@ -65,6 +67,7 @@ def export_buildings(directory, jobs, processes):
 
 def export_props(directory, kinds):
     from assets import export, prop
+    from forge.gen.compose import KITS
     from forge.scene import Scene, SceneObject
     shelf, digest, library = Shelf(directory), _digest("props"), {}
     for key in sorted(kinds):
@@ -72,7 +75,7 @@ def export_props(directory, kinds):
         if shelf.fresh(key, digest, [f"{key}.glb"]):
             continue
         merged = Scene()
-        merged.add(SceneObject(key, prop(key).merged_mesh()))
+        merged.add(SceneObject(key, (KITS[key](None, 1) if key in STREET_KITS else prop(key)).merged_mesh()))
         export(merged, directory / f"{key}.glb", patterns=key not in UNPATTERNED_PROPS)
         shelf.keep({key: digest})
     return library

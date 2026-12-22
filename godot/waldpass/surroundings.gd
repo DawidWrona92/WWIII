@@ -57,8 +57,6 @@ func build(field: RefCounted, base_material: Material, camera_far: float, camera
 			_tile(side, start, stop, cells, 1, near_steps, material)
 			_tile(side, start, stop, cells, 1, far_steps, material)
 	if material != null:
-		var mask: Texture2D = material.get_shader_parameter("land_use")
-		_groves(mask.get_image())
 		_farms()
 
 
@@ -277,77 +275,24 @@ func _segments() -> PackedVector4Array:
 	return result
 
 
-func _groves(mask: Image) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 198509
-	var trees: Array[Transform3D] = []
-	var colors := PackedColorArray()
-	for z in range(-820, int(terrain.length) + 821, 8):
-		for x in range(-820, int(terrain.width) + 821, 8):
-			var p := Vector2(x + rng.randf_range(-3.6,3.6), z + rng.randf_range(-3.6,3.6))
-			var radial := outside_distance(p)
-			if radial <= 4 or radial > 800:
-				continue
-			var sample := Vector2i(clampf(p.x,0,terrain.width), clampf(p.y,0,terrain.length))
-			var inherited := mask.get_pixel(sample.x, sample.y).a
-			var standalone := clampf(0.27 + 0.30 * sin(p.x / 157.0 + p.y / 107.0)
-				+ 0.18 * cos(p.x / 67.0 - p.y / 272.0), 0, 0.85)
-			var density := lerpf(inherited, standalone, smoothstep(12.0,250.0,radial))
-			density *= 1.0 - smoothstep(440.0, 800.0, radial + 68.0 * sin(p.x/170.0+p.y/265.0))
-			# A wood that reaches the edge goes on beyond it as thick as inside, and thins out with distance.
-			if rng.randf() > density * lerpf(1.0, 0.25, smoothstep(40.0, 260.0, radial)):
-				continue
-			if _distance(p, west_road) < 14 or _distance(p, east_road) < 14:
-				continue
-			if _distance(p, west_stream) < 12 or _distance(p, east_stream) < 12:
-				continue
-			var near_farm := false
-			for farm: Array in farm_groups:
-				near_farm = near_farm or p.distance_to(Vector2(farm[0], farm[1])) < 64
-			if near_farm:
-				continue
-			var y := elevation(p)
-			if y > TREELINE_M or absf(elevation(p+Vector2(4,0))-y) > 3.2:
-				continue
-			var h := rng.randf_range(0.94,1.83)
-			var base := Basis(Vector3.UP, rng.randf_range(0,TAU)).scaled(Vector3(h, h, h))
-			trees.append(Transform3D(base, Vector3(p.x,y-0.64,p.y)))
-			colors.append(Color("#485845").lerp(Color("#7d8460"),rng.randf()))
-	var multi := MultiMesh.new()
-	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.use_colors = true
-	multi.mesh = _spruce()
-	multi.instance_count = trees.size()
-	for i in trees.size():
-		multi.set_instance_transform(i, trees[i])
-		multi.set_instance_color(i, colors[i])
-	var foliage := MultiMeshInstance3D.new()
-	foliage.multimesh = multi
-	foliage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(foliage)
-	tree_count = trees.size()
-
-
-func _spruce() -> ArrayMesh:
-	var builder := SurfaceTool.new()
-	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for tier in 3:
-		var base := 1.2 + tier * 2.31
-		var radius := 2.42 - tier * 0.55
-		for i in 7:
-			var a := TAU * i / 7.0
-			var b := TAU * (i+1) / 7.0
-			builder.add_vertex(Vector3(cos(a)*radius,base,sin(a)*radius))
-			builder.add_vertex(Vector3(0,base+5.0,0))
-			builder.add_vertex(Vector3(cos(b)*radius,base,sin(b)*radius))
-	builder.generate_normals()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#515d44")
-	material.roughness = 1.0
-	material.vertex_color_use_as_albedo = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	builder.set_material(material)
-	return builder.commit()
+## The wood beyond the edge (forge.gen.terrain_vegetation, `beyond_m`) on this ground: rows as in the bake's props
+## [asset, x, y, z, yaw, scale], without what would stand on a way, in a stream, a farm or on rock.
+func wood(rows: Array) -> Array:
+	var out: Array = []
+	for row: Array in rows:
+		var p := Vector2(row[1], row[3])
+		if _distance(p, west_road) < 9 or _distance(p, east_road) < 9:
+			continue
+		if _distance(p, west_stream) < 6 or _distance(p, east_stream) < 6:
+			continue
+		if farm_groups.any(func(farm: Array) -> bool: return p.distance_to(Vector2(farm[0], farm[1])) < 40):
+			continue
+		var y := elevation(p)
+		if y > TREELINE_M or absf(elevation(p + Vector2(4, 0)) - y) > 4.4:
+			continue
+		out.append([row[0], p.x, y - 0.1, p.y, row[4], row[5]])
+	tree_count = out.size()
+	return out
 
 
 func _farms() -> void:

@@ -10,6 +10,9 @@ var length: float
 ## Bridge decks above the ground: {"a": [x, y, z], "b": [x, y, z], "widthM"}.
 var decks: Array[Dictionary] = []
 var deck_areas: Array[Rect2] = []
+## Sidewalks: pieces [inner a, inner b, outer a (x, z), heights of inner a, inner b, outer a, outer b], found by 4 m square.
+var walks: Dictionary = {}
+const WALK_CELL_M := 4.0
 
 func _init(config: Dictionary, heights: PackedFloat32Array) -> void:
 	columns = int(config.columns)
@@ -25,13 +28,28 @@ func _init(config: Dictionary, heights: PackedFloat32Array) -> void:
 		var reach := Vector2.ONE * float(deck.widthM) / 2.0
 		var area := Rect2(a, Vector2.ZERO).expand(b)
 		deck_areas.append(Rect2(area.position - reach, area.size + reach * 2.0))
+	for walk: Dictionary in config.get("walks", []):
+		for i in walk.inner.size() - 1:
+			var piece: Array = [walk.inner[i], walk.inner[i + 1], walk.outer[i], walk.outer[i + 1]]
+			var area := Rect2(piece[0][0], piece[0][2], 0, 0)
+			for p: Array in piece:
+				area = area.expand(Vector2(p[0], p[2]))
+			var found := PackedFloat32Array([piece[0][0], piece[0][2], piece[1][0], piece[1][2], piece[2][0], piece[2][2],
+				piece[0][1], piece[1][1], piece[2][1], piece[3][1]])
+			var from := Vector2i((area.position / WALK_CELL_M).floor())
+			var to := Vector2i((area.end / WALK_CELL_M).floor())
+			for cz in range(from.y, to.y + 1):
+				for cx in range(from.x, to.x + 1):
+					if not walks.has(Vector2i(cx, cz)):
+						walks[Vector2i(cx, cz)] = []
+					walks[Vector2i(cx, cz)].append(found)
 
 
 func vertex_height(ix: int, iz: int) -> float:
 	return values[clampi(iz, 0, rows - 1) * columns + clampi(ix, 0, columns - 1)]
 
 
-## Height a unit stands at: a bridge deck where there is one, the ground elsewhere.
+## Height a unit stands at: a bridge deck or a sidewalk where there is one, the ground elsewhere.
 func height_at(x: float, z: float) -> float:
 	var point := Vector2(x, z)
 	for i in decks.size():
@@ -44,6 +62,15 @@ func height_at(x: float, z: float) -> float:
 		var t := offset.dot(along) / along.length_squared()
 		if t >= 0.0 and t <= 1.0 and absf(offset.cross(along)) / along.length() <= float(decks[i].widthM) / 2.0:
 			return lerpf(a.y, b.y, t)
+	for q: PackedFloat32Array in walks.get(Vector2i(floori(x / WALK_CELL_M), floori(z / WALK_CELL_M)), []):
+		var a := Vector2(q[0], q[1])
+		var along := Vector2(q[2], q[3]) - a
+		var across := Vector2(q[4], q[5]) - a
+		var turn := along.cross(across)
+		var t := (point - a).cross(across) / turn
+		var u := along.cross(point - a) / turn
+		if t >= -0.02 and t <= 1.02 and u >= 0.0 and u <= 1.0:
+			return lerpf(lerpf(q[6], q[7], t), lerpf(q[8], q[9], t), u)
 	return ground_at(x, z)
 
 

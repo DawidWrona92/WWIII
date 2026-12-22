@@ -22,6 +22,8 @@ const PROP_COLLISIONS := {
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
 	"barrels": Vector3(1.05, 0.9, 1.2), "fountain": Vector3(1.8, 0.5, 1.8),
 	"lightpole": Vector3(0.3, 5.9, 0.3), "stonewall": Vector3(4.0, 0.72, 0.52),
+	"street_lamp": Vector3(0.34, 7.3, 0.34), "crossing_sign": Vector3(0.1, 2.9, 0.1),
+	"bin": Vector3(0.6, 0.75, 0.6), "bollard": Vector3(0.12, 0.9, 0.12), "bench": Vector3(1.9, 0.5, 0.5),
 	"cutstump": Vector3(0.50, 0.38, 0.50),
 	"road_post": Vector3(0.12, 0.95, 0.14), "road_warning": Vector3(0.085, 2.4, 0.085),
 	"road_town": Vector3(0.085, 2.4, 0.085)
@@ -100,6 +102,7 @@ func _ready() -> void:
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
 		return
+	_build_decks()
 	observation = OBSERVATION.new()
 	observation.name = "ObservationStructures"
 	add_child(observation)
@@ -470,23 +473,8 @@ func _build_props(neutral: bool) -> bool:
 		node.add_child(obstacles)
 		for key: String in batches[id]:
 			var rows: Array = batches[id][key]
-			if not assets.has(key):
-				if not _prepare_batch(key):
-					return false
-			var lod_near := VEHICLE_LOD_M if key.begins_with("vehicle__") else TREE_LOD_M
-			var far: float = _far_distance(key)
-			var mid: Array = assets[key].mid
-			var distant: Array = assets[key].lod
-			var is_tree := key.begins_with("tree")
-			if not mid.is_empty() and not distant.is_empty():
-				_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
-				_add_batch(node, mid, rows, lod_near, TREE_MID_M, is_tree)
-				_add_batch(node, distant, rows, TREE_MID_M, far, is_tree)
-			elif not distant.is_empty():
-				_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
-				_add_batch(node, distant, rows, lod_near, far, is_tree)
-			else:
-				_add_batch(node, assets[key].near, rows, 0, far, is_tree)
+			if not _add_lods(node, key, rows):
+				return false
 			counters.instances += rows.size()
 			for row: Array in rows:
 				var origin := Vector3(row[1], row[2], row[3])
@@ -527,7 +515,68 @@ func _build_props(neutral: bool) -> bool:
 						var seat := _ground_fit(key, origin, row[4])
 						shape_node.basis = seat.basis
 						shape_node.position = seat.origin + seat.basis.y * obstruction.size.y * 0.45
+	return not is_instance_valid(surroundings) or _add_wood_beyond(prop_root, zone_w * 1.5)
+
+
+## The rows of one asset in a zone, a batch per level of detail.
+func _add_lods(node: Node3D, key: String, rows: Array) -> bool:
+	if not assets.has(key):
+		if not _prepare_batch(key):
+			return false
+	var lod_near := VEHICLE_LOD_M if key.begins_with("vehicle__") else TREE_LOD_M
+	var far: float = _far_distance(key)
+	var mid: Array = assets[key].mid
+	var distant: Array = assets[key].lod
+	var is_tree := key.begins_with("tree")
+	if not mid.is_empty() and not distant.is_empty():
+		_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
+		_add_batch(node, mid, rows, lod_near, TREE_MID_M, is_tree)
+		_add_batch(node, distant, rows, TREE_MID_M, far, is_tree)
+	elif not distant.is_empty():
+		_add_batch(node, assets[key].near, rows, 0, lod_near, is_tree)
+		_add_batch(node, distant, rows, lod_near, far, is_tree)
+	else:
+		_add_batch(node, assets[key].near, rows, 0, far, is_tree)
 	return true
+
+
+## The trees beyond the map's edge: the map's own models, seen only, without obstacles.
+func _add_wood_beyond(root: Node3D, zone_m: float) -> bool:
+	var zones: Dictionary = {}
+	for row: Array in surroundings.wood(manifest.scene.surroundings.wood):
+		# Farther than the middle level of detail reaches, only the far one is ever seen: fewer, larger zones.
+		var far: bool = surroundings.outside_distance(Vector2(row[1], row[3])) > TREE_MID_M
+		var size := zone_m * (3.0 if far else 1.0)
+		var id := [floori(row[1] / size), floori(row[3] / size), row[0], far]
+		if not zones.has(id):
+			zones[id] = []
+		zones[id].append(row)
+	var node := Node3D.new()
+	node.name = "WoodBeyond"
+	root.add_child(node)
+	for id: Array in zones:
+		if not assets.has(id[2]) and not _prepare_batch(id[2]):
+			return false
+		if id[3] and not assets[id[2]].lod.is_empty():
+			_add_batch(node, assets[id[2]].lod, zones[id], 0, 0, true)
+		elif not _add_lods(node, id[2], zones[id]):
+			return false
+	return true
+
+
+## The decks of the bridges carry who walks on them (layer 1, as the ground).
+func _build_decks() -> void:
+	var body := StaticBody3D.new()
+	body.name = "BridgeDecks"
+	add_child(body)
+	for deck: Dictionary in manifest.decks:
+		var a := _as_vector(deck.a)
+		var b := _as_vector(deck.b)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(deck.widthM, 0.3, a.distance_to(b))
+		var node := _add_shape(body, shape, Vector3.ZERO, 0.0, "bridge_deck")
+		node.transform = Transform3D(Basis.looking_at(b - a), (a + b) / 2.0)
+		node.position -= node.basis.y * 0.15
 
 
 func _add_threshold(node: Node3D, building: Dictionary) -> void:
@@ -607,6 +656,15 @@ func _tune_tree_materials(parts: Array, is_mid: bool, key: String) -> void:
 					mat.backlight = Color(0.45, 0.54, 0.26)
 
 
+## Paving at the brightness of the ground it lies in (terrain.gdshader darkens the asphalt and gravel alike).
+func _tone_streets(parts: Array) -> void:
+	for part: Dictionary in parts:
+		for s in part.mesh.get_surface_count():
+			var mat: Material = part.mesh.surface_get_material(s)
+			if mat is StandardMaterial3D and mat.albedo_texture != null:
+				mat.albedo_color = Color(0.6, 0.6, 0.6)
+
+
 func _prepare_batch(key: String) -> bool:
 	if not manifest.assets.has(key):
 		push_error("Unknown Waldpass asset " + key)
@@ -626,6 +684,8 @@ func _prepare_batch(key: String) -> bool:
 		parts[type] = _combine_parts(raw)
 		if key.begins_with("tree") and type != "lod":
 			_tune_tree_materials(parts[type], type == "mid", key)
+		if key == "streets":
+			_tone_streets(parts[type])
 		model.free()
 		counters.models += 1
 	assets[key] = parts

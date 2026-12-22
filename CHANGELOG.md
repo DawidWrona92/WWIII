@@ -1,5 +1,11 @@
 # Changelog ALPENFRONT
 
+## Waldpass od nowa — 2026-12-22
+- Stara mapa zastąpiona układem z generatora krajobrazu Kuźni (te same identyfikatory sektorów, nowe położenia, trasy, osłony i siatka widoczności). Źródła: `godot/waldpass/source/landscape.json` i `map.json`.
+- Wieś ma chodniki (jednostki stoją na nich, nie w nich), przejścia ze znakami, latarnie, kosze, ławki i słupki. Las za granicą mapy to te same drzewa co wewnątrz.
+- Lądowiska śmigłowców są wyrównane.
+- AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
+
 ## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07
 - **AW-33 (Modularność i determinizm):** kanoniczny hash SHA-256 replayu i telemetrii (`hashCanonical`, `verifyReplayDeterminism`), automatyczna weryfikacja braku `Math.random()` i czystej separacji warstw (`core` ← `engine` ← `ai` ← `lab`/`tools`).
 - **AW-34 (Skonsolidowany GDD):** `docs/ALPENFRONT_v0.9_GDD.md` zsynchronizowany z 50 kartami, 4 mapami, ekonomią `500/500 RP` i numerowanymi regułami R-01..R-16.

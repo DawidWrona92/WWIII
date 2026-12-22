@@ -13,6 +13,11 @@ uniform float fade_start = 58.0;
 uniform float fade_end = 102.0;
 uniform float wind_strength = 0.16;
 
+// The ground maps hold one texel per metre, the first and the last on the map's edges.
+vec2 ground_uv(vec2 xz) {
+	return (xz + 0.5) / (extent + 1.0);
+}
+
 varying float blade_h;
 varying vec3 blade_tint;
 
@@ -62,11 +67,13 @@ void vertex() {
 	vec2 gradient = dh * vec2(cells) / extent;
 	float slope = length(gradient);
 
-	vec4 mask = texture(land_use, uv_map);
-	float wet = texture(hydrology, uv_map).r;
+	vec4 mask = texture(land_use, ground_uv(world_xz));
+	vec3 water = texture(hydrology, ground_uv(world_xz)).rgb;  // moisture, depth, paving
+	float wet = water.r;
 
-	// Keep grass off asphalt (mask.r), gravel tracks (mask.g), standing water/mud, and steep cliffs.
+	// Keep grass off asphalt (mask.r), gravel tracks (mask.g), paving, standing water/mud, and steep cliffs.
 	float surface_ok = (1.0 - smoothstep(0.08, 0.22, mask.r))
+		* (1.0 - smoothstep(0.35, 0.6, water.b))
 		* (1.0 - smoothstep(0.18, 0.42, mask.g))
 		* (1.0 - smoothstep(0.42, 0.65, wet))
 		* (1.0 - smoothstep(0.32, 0.52, slope));

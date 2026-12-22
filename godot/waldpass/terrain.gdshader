@@ -23,6 +23,11 @@ uniform vec2 outer_ways = vec2(0.0);              // north and south limit of th
 uniform bool survey = false;
 uniform sampler2D surface_colors : source_color, filter_nearest, repeat_disable;
 
+// The ground maps hold one texel per metre, the first and the last on the map's edges.
+vec2 ground_uv(vec2 xz) {
+	return (xz + 0.5) / (extent + 1.0);
+}
+
 varying vec3 ground_position;
 varying vec3 ground_normal;
 
@@ -62,7 +67,9 @@ float outer_path(vec2 p, int start) {
 
 void fragment() {
 	vec2 xz = ground_position.xz;
-	vec4 mask = texture(land_use, xz / extent);
+	// Beyond the edge the land use of the mirrored place goes on, as the trees of surroundings.gd do.
+	vec2 inland = extent - abs(extent - abs(xz));
+	vec4 mask = texture(land_use, ground_uv(inland));
 	vec2 limit = max(-xz, xz - extent);
 	float exterior = max(0.0, max(limit.x, limit.y));
 	float road_out = 0.0;
@@ -81,7 +88,7 @@ void fragment() {
 		}
 	}
 	if (exterior > 0.0) {
-		float match_edge = 1.0 - smoothstep(0.0, 200.0, exterior);
+		float match_edge = 1.0 - smoothstep(90.0, 320.0, exterior);
 		float forest_patches = smoothstep(0.32, 0.67, variation(xz / 165.0));
 		float altitude = 1.0 - smoothstep(1320.0, 1650.0, ground_position.y);
 		float wooded = forest_patches * altitude;
@@ -93,7 +100,7 @@ void fragment() {
 	mask.r = max(mask.r, road_out);
 	mask.g = max(mask.g, road_shoulder * 0.36 * (1.0 - road_out));
 	if (survey) {
-		vec3 key = texture(surface_colors, xz / extent).rgb;
+		vec3 key = texture(surface_colors, ground_uv(xz)).rgb;
 		ALBEDO = key * 0.27;
 		EMISSION = key * 0.56;
 		ROUGHNESS = 0.91;
@@ -132,7 +139,7 @@ void fragment() {
 			}
 			ground = mix(ground, forest_col, mask.a * 0.90);
 		}
-		float wet = texture(hydrology, xz / extent).r * (1.0 - smoothstep(0.0, 34.0, exterior));
+		float wet = texture(hydrology, ground_uv(xz)).r * (1.0 - smoothstep(0.0, 34.0, exterior));
 		float mud = wet * smoothstep(0.22, 0.92, wet) * (1.0 - mask.r);
 		vec3 soil_col = vec3(0.26, 0.24, 0.20);
 		if (dry > 0.005 || mud > 0.005) {
@@ -174,7 +181,7 @@ void fragment() {
 			// A coarser red mip finds nearby asphalt even on the grass side of the verge.
 			// Keep the original masks for drainage, paths and distant views.
 			if (distinct > 0.01 && mask.g < 0.65) {
-				float nearby = textureLod(land_use, xz / extent, 2.0).r;
+				float nearby = textureLod(land_use, ground_uv(xz), 2.0).r;
 				float verge = smoothstep(0.035, 0.24, nearby) * distinct
 					* (1.0 - smoothstep(0.45, 0.65, mask.g));
 				if (verge > 0.005) {
@@ -213,9 +220,9 @@ void fragment() {
 		// Rain puddles & wet surfaces: localized 2-5 m puddles on flat ground (slope < 0.06),
 		// concentrated in dirt track ruts, road shoulders, and hydrological depressions.
 		float flat_ground = 1.0 - smoothstep(0.015, 0.06, slope);
-		float puddle_bias = wet * 0.34 + mask.g * 0.16 + mask.r * 0.10;
-		// Grass drains outside baked wet zones. Compacted roads retain rain independently.
-		float retention = smoothstep(0.08, 0.52, max(wet, max(mask.r, mask.g)));
+		float puddle_bias = wet * 0.34 + mask.g * 0.16;
+		// Grass drains outside baked wet zones and asphalt to its gutters; compacted tracks retain rain independently.
+		float retention = smoothstep(0.08, 0.52, max(wet, mask.g * (1.0 - mask.r))) * (1.0 - smoothstep(0.1, 0.5, mask.r));
 		float pooling = retention * flat_ground * (1.0 - smoothstep(0.0, 34.0, exterior));
 		// Unsealed tracks scatter the reflection. Keep standing water in the wettest pockets.
 		float porous = (1.0 - mask.r) * (1.0 - smoothstep(0.55, 0.90, wet));

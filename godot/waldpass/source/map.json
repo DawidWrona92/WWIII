@@ -82,7 +82,10 @@
    "vdv_home": {"site": "VDV:HOME", "distance": 240, "heading": -1.2, "pitch": 0.55},
    "valley_west": {"at": [420, 760], "distance": 620, "heading": -1.35, "pitch": 0.33},
    "close_rts": {"site": "wp-pass-village", "distance": 45, "heading": 0.18, "pitch": 0.6},
-   "max_zoom": {"at": [1000, 700], "distance": 4350, "heading": -0.34, "pitch": 1.0}
+   "max_zoom": {"at": [1000, 700], "distance": 4350, "heading": -0.34, "pitch": 1.0},
+   "village_street": {"at": [962, 757], "distance": 46, "heading": 1.05, "pitch": 0.42},
+   "west_edge": {"at": [40, 1010], "distance": 330, "heading": -0.6, "pitch": 0.5},
+   "south_edge": {"at": [900, 1290], "distance": 330, "heading": 2.7, "pitch": 0.5}
   }
  }
 }

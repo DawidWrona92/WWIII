@@ -13,7 +13,7 @@ SIZES = {"woodpile": (1.7, 0.9), "barrels": (1.1, 1.2), "spill_crate": (1.0, 1.0
          "gardenbed": (1.1, 2.5), "washline": (4.8, 0.4), "rainbarrel": (0.8, 0.8), "outcrop": (5.2, 2.8), "scree0": (1.3, 1.1),
          "scree1": (2.2, 1.3), "lightpole": (0.4, 0.4), "road_post": (0.2, 0.2), "road_town": (1.7, 0.2), "cutstump": (0.8, 0.8), "fountain": (2.6, 2.6)}
 LONG_Z = {"logs", "fallenwood", "timber_trailer"}     # kits whose length runs along local Z
-SEAT_LIMIT_M = 0.10
+SEAT_LIMIT_M = 0.07
 
 
 def size_of(kind):

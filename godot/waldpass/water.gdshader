@@ -3,6 +3,11 @@ render_mode cull_disabled, depth_prepass_alpha;
 
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform vec2 extent = vec2(2000.0, 1300.0);
+
+// The ground maps hold one texel per metre, the first and the last on the map's edges.
+vec2 ground_uv(vec2 xz) {
+	return (xz + 0.5) / (extent + 1.0);
+}
 varying vec3 world;
 
 void vertex() {
@@ -10,7 +15,7 @@ void vertex() {
 }
 
 void fragment() {
-	float depth = texture(hydrology, world.xz / extent).g;
+	float depth = texture(hydrology, ground_uv(world.xz)).g;
 	if (depth < 0.016) {
 		discard;
 	}

@@ -108,6 +108,28 @@ class BakeAudit(unittest.TestCase):
             limit = 0.30 if approach["kind"] == "vehicle" else 0.48
             self.assertTrue(np.all(grades <= limit + 0.001), building["name"])
 
+    def test_painted_roads_lie_under_the_roads(self):
+        """Texel i of the ground maps is metre i, as terrain.gdshader reads them: asphalt centred on its road everywhere."""
+        with Image.open(self.bake / "terrain-mask.png") as image:
+            red = np.asarray(image)[:, :, 0].astype(float)
+        world, off, found = json.loads((self.bake / "world.json").read_text()), np.arange(-6, 6.01, 0.1), []
+        for route in world["routes"]:
+            P = np.array([(p[0], p[2]) for p in route["points"]]) if route["surface"] == "road" else np.zeros((0, 2))
+            for a, b in zip(P[5:-5], P[6:-4]):
+                t = (b - a) / max(float(np.hypot(*(b - a))), 1e-9)
+                n = np.array([-t[1], t[0]])
+                x, z = (a + n * off[:, None]).T
+                if min(x.min(), z.min()) < 0 or x.max() >= red.shape[1] - 1 or z.max() >= red.shape[0] - 1:
+                    continue
+                i, j = x.astype(int), z.astype(int)
+                u, v = x - i, z - j
+                r = (red[j, i] * (1 - u) + red[j, i + 1] * u) * (1 - v) + (red[j + 1, i] * (1 - u) + red[j + 1, i + 1] * u) * v
+                if r[60] > 200 and r[0] < 20 and r[-1] < 20:
+                    found.append((a[0], *n, (off * r).sum() / r.sum()))
+        found = np.array(found)
+        for part in np.array_split(found[found[:, 0].argsort()], 4):          # a wrong scale grows across the map
+            self.assertLess(np.abs(np.linalg.lstsq(part[:, 1:3], part[:, 3], rcond=None)[0]).max(), 0.2)
+
     def test_hydrology_and_wetland_layers(self):
         features = self.world["water"]
         for feature in features:

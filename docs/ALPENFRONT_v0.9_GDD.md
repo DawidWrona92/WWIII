@@ -41,7 +41,7 @@ Status: Zsynchronizowany z plikami JSON w `simulation/design/` oraz kodem rdzeni
 ## 3. Mapy v0.9 (`simulation/design/maps/`)
 | Mapa | Plik | Tryby | Charakterystyka |
 |---|---|---|---|
-| Waldpass | `waldpass.json` | Conquer, Extraction | Alpejska przełęcz, grań piechoty/LZ (`elevationM=960`), 5 sektorów |
+| Waldpass | `waldpass.json` | Conquer, Extraction | Alpejska przełęcz, grań piechoty/LZ (`elevationM=987`), 5 sektorów |
 | Eisenbrück | `eisenbruck.json` | Extraction, Conquer | Dolina przemysłowa, 2 mosty drogowe, huta centralna, szybkie trasy kołowe |
 | LAB Conquer | `lab-conquer.json` | Conquer | Mapa kontrolna o twardej 180° symetrii lustrzanej |
 | LAB Extraction | `lab-extraction.json` | Extraction | Mapa kontrolna o twardej 180° symetrii lustrzanej |

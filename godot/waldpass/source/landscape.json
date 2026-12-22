@@ -556,5 +556,6 @@
  },
  "vegetation": {},
  "buildings": {},
+  "streets": {"village": "alpine_village"},
  "fields": {}
 }

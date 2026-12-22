@@ -39,8 +39,9 @@ def surface_layers(out, heights, cell, ditch=None):
     return [dict(id=name, color=color) for name, color in SURFACES]
 
 
-def save_masks(output, wetness, water_depth):
-    data = np.uint8(np.clip(np.stack((wetness, water_depth / 1.2, np.zeros_like(wetness)), axis=-1), 0, 1) * 255)
+def save_masks(output, wetness, water_depth, paved):
+    """Moisture, depth of water and where paving lies, one cell per metre."""
+    data = np.uint8(np.clip(np.stack((wetness, water_depth / 1.2, paved), axis=-1), 0, 1) * 255)
     Image.fromarray(data).save(output)
 
 

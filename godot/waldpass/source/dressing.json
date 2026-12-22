@@ -1,6 +1,7 @@
 {
  "about": "Rekwizyty i osłony według reguł, bez ręcznych współrzędnych. boundaries: element granicy pola z krajobrazu. sites: rodzaj miejsca kontraktu lub krajobrazu -> [rekwizyt, liczba, od m, do m od środka]. buildings: typ budynku -> [rekwizyt, szansa, strona (front, side, back), odstęp m]. roads: klasa drogi -> odcinki [rekwizyt, co ile m, odstęp od krawędzi, gdzie (forest, open, village, any), obie strony]. scatter: rozsiew w terenie -> warstwa, na hektar, wielkość.",
  "trees_density": 0.5,
+ "wood_beyond_m": 800,
  "boundaries": {
   "wall": {"piece": "stonewall", "step_m": 3.85},
   "fence": {"piece": "fence", "step_m": 3.95},
@@ -32,8 +33,7 @@
   "hut": [["woodpile", 0.9, "side", 0.8], ["trough", 0.7, "side", 4.0], ["fence", 0.5, "garden", 8.0]]
  },
  "roads": {
-  "pass_road": [["road_post", 39, 1.6, "open", true], ["lightpole", 46, 1.4, "village", false], ["stonewall", 74, 3.4, "open", false], ["logs", 105, 4.5, "forest", false]],
-  "road": [["lightpole", 40, 1.2, "village", false]],
+  "pass_road": [["road_post", 39, 1.6, "open", true], ["stonewall", 74, 3.4, "open", false], ["logs", 105, 4.5, "forest", false]],
   "forest_road": [["logs", 62, 3.6, "forest", false], ["woodpile", 88, 2.6, "forest", false], ["stonewall", 78, 3.0, "open", false], ["fallenwood", 95, 5.2, "forest", false], ["branch_pile", 140, 4.0, "forest", false]],
   "path": [["scree1", 60, 2.2, "any", false], ["outcrop", 160, 6.0, "any", false]]
  },

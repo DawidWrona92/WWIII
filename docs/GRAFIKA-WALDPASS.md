@@ -86,13 +86,13 @@ Test potwierdził zachowanie liczby powierzchni, trójkątów i referencji do te
 
 #### Jak zastosować wariant na kolejnym domu
 
-1. W `godot/waldpass/source/character.json` wybierz profil w `facades`. Ustaw `weatheredFinish` na `true` i podaj parametry `age` oraz `moisture` w zakresie 0–1. Wzorem jest Haus an der Linde.
-2. Wypiek zapisze parametry w `finishWear` w pliku `world.json`. Przy istniejącej mapie wystarczy polecenie poniżej. Zmiana samego przełącznika zachowuje modele GLB.
+1. W `godot/waldpass/source/map.json` dopisz rodzaj budynku w `buildings.weathered` i podaj `age` oraz `moisture` w zakresie 0–1. Wzorem jest `farm`.
+2. Wypiek zapisze parametry w `finishWear` w pliku `world.json`. Przy istniejącej mapie wystarczy polecenie poniżej; modele GLB zostają.
 3. Po scaleniu siatek `facade_materials.gd` przypisuje `house_finish.gdshader` do tynku i materiałów z prefiksem `roof_`. Sprawdź zgodność materiałów w nowym modelu. Test wymaga obu rodzajów wykończenia.
-4. Aby przywrócić poprzedni wygląd, usuń przełącznik z profilu i powtórz wypiek. Zachowaj parametry wieku i wilgotności, jeśli nadal korzysta z nich generator Kuźni.
+4. Aby przywrócić poprzedni wygląd, usuń ten wpis i powtórz wypiek.
 
 ```bash
-.cache/venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --facades-only
+.cache/venv/bin/python godot/waldpass/source/bake.py --skills ../Skills --data-only
 godot --headless --path . -s godot/tests/house_finish.gd
 ```
 

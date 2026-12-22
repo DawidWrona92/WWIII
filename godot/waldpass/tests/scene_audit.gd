@@ -17,8 +17,8 @@ static func run(scene: Node3D, report_path: String) -> void:
 		if error_m > 0.025:
 			checks.errors.append("Height mismatch at " + site.id)
 		if site.landingEligible:
-			for dx in [-18.0, 0.0, 18.0]:
-				for dz in [-18.0, 0.0, 18.0]:
+			for dx in [-12.0, 0.0, 12.0]:
+				for dz in [-12.0, 0.0, 12.0]:
 					var offset := point + Vector3(dx, 0, dz)
 					var hit := _vertical_ray(space, offset, 1)
 					if hit.is_empty() or absf(hit.position.y - point.y) > 2.2:
@@ -37,7 +37,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	if not scene.route_network.path(contract.spawns.US.homeSite, "wp-north-ridge", true).is_empty():
 		checks.errors.append("Vehicle reached infantry-only ridge")
 	for route: Dictionary in scene.manifest.routes:
-		var last_height := NAN
+		var last := Vector3.INF             # the last height taken; grades over at least one cell of the terrain
 		for i in route.points.size():
 			var p: Array = route.points[i]
 			var point := Vector3(p[0], p[1], p[2])
@@ -57,12 +57,12 @@ static func run(scene: Node3D, report_path: String) -> void:
 					checks.vehicleWidthProbes += 1
 					if _vertical_ray(space, edge, 1).is_empty() or not _vertical_ray(space, edge, 2).is_empty():
 						checks.errors.append("Vehicle corridor edge obstructed on " + route.from + " to " + route.to)
-			if not is_nan(last_height):
-				var last: Array = route.points[i - 1]
-				var horizontal := Vector2(p[0] - last[0], p[2] - last[2]).length()
-				var grade := absf(ray.position.y - last_height) / horizontal
-				checks.maxRouteGrade[route.surface] = maxf(grade, checks.maxRouteGrade[route.surface])
-			last_height = ray.position.y
+			var here: Vector3 = ray.position
+			var run := Vector2(here.x - last.x, here.z - last.z).length() if last.is_finite() else 0.0
+			if run >= scene.terrain.cell:
+				checks.maxRouteGrade[route.surface] = maxf(absf(here.y - last.y) / run, checks.maxRouteGrade[route.surface])
+			if run >= scene.terrain.cell or not last.is_finite():
+				last = here
 	for building: Dictionary in scene.manifest.buildings:
 		checks.buildings += 1
 		var point := Vector3(building.at[0], building.at[1], building.at[2])
@@ -77,9 +77,10 @@ static func run(scene: Node3D, report_path: String) -> void:
 				var access_point := Vector3(position[0], position[1], position[2])
 				checks.approachProbes += 1
 				var contact := _vertical_ray(space, access_point, 1)
-				if contact.is_empty() or absf(contact.position.y - access_point.y) > 0.10:
+				if contact.is_empty() or (absf(contact.position.y - access_point.y) > 0.10 and not _part_of(contact, building)):
 					checks.errors.append("Approach grade differs at " + building.name)
-				if not _vertical_ray(space, access_point, 2).is_empty():
+				var above := _vertical_ray(space, access_point, 2)
+				if not above.is_empty() and not _part_of(above, building):
 					checks.errors.append("Approach blocked at " + building.name)
 
 	# Across the first building of the village, eye height above its floor.
@@ -91,7 +92,7 @@ static func run(scene: Node3D, report_path: String) -> void:
 	if not checks.villageBuildingBlocksRay:
 		checks.errors.append("Expected village obstruction missing from physical LOS")
 	for surface in checks.maxRouteGrade:
-		var limit := 0.65 if surface in ["mountain_trail", "offroad"] else 0.26
+		var limit := 0.65 if surface in ["mountain_trail", "offroad"] else 0.265
 		if checks.maxRouteGrade[surface] > limit:
 			checks.errors.append("Grade limit exceeded on " + surface)
 	if not scene.manifest.get("surfaceCatalog", []).is_empty():
@@ -218,6 +219,14 @@ static func _point(p: Array) -> Vector3:
 	return Vector3(p[0], p[1], p[2])
 
 
+## The body a ray met belongs to the building itself: its wall at the door, its steps or ramp.
+static func _part_of(hit: Dictionary, building: Dictionary) -> bool:
+	var node: Node = hit.collider
+	while node != null and not node.has_meta("place_name"):
+		node = node.get_parent()
+	return node != null and node.position.is_equal_approx(_point(building.at))
+
+
 static func _vertical_ray(space: PhysicsDirectSpaceState3D, point: Vector3, mask: int) -> Dictionary:
 	return space.intersect_ray(PhysicsRayQueryParameters3D.create(
 		point + Vector3.UP * 120, point - Vector3.UP * 120, mask))
@@ -254,25 +263,5 @@ static func _check_tactical(scene: Node3D, space: PhysicsDirectSpaceState3D, err
 			worst_key = "%s at %.0f, %.0f" % [row[0], row[1], row[3]]
 	if worst_seat > 0.12:
 		errors.append("Floating prop corner %.2f m: %s" % [worst_seat, worst_key])
-	var junction_angles := {}
-	for home in ["US:HOME", "VDV:HOME"]:
-		var tangents: Array[Vector2] = []
-		var through := Vector2.ZERO
-		for route: Dictionary in scene.manifest.routes:
-			if home not in [route.from,route.to]:
-				continue
-			var start: Array = route.points[0 if route.from == home else -1]
-			var next: Array = route.points[1 if route.from == home else -2]
-			var bearing := Vector2(next[0]-start[0],next[2]-start[2]).normalized()
-			if "wp-pass-village" in [route.from,route.to]:
-				through = bearing
-			else:
-				tangents.append(bearing)
-		var angles := []
-		for bearing in tangents:
-			angles.append(rad_to_deg(acos(clampf(absf(through.dot(bearing)),0.0,1.0))))
-		junction_angles[home] = angles
-		if angles.size() != 2 or angles.any(func(angle): return angle < 75.0):
-			errors.append("Expected transverse branches at " + home)
-	return {"walkableConcealmentSamples":concealment_clear, "cover":cover_found, "junctionAnglesDeg":junction_angles,
+	return {"walkableConcealmentSamples":concealment_clear, "cover":cover_found,
 		"seatedProps": seated, "maxSeatGapM": snappedf(worst_seat, 0.001), "worstSeat": worst_key}

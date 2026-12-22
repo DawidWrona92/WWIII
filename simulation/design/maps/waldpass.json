@@ -30,7 +30,7 @@
       "elevationM": 681,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 56,
+      "cover": 55,
       "concealment": 21,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -60,7 +60,7 @@
       "elevationM": 700,
       "radiusM": 86,
       "terrain": "open",
-      "cover": 53,
+      "cover": 50,
       "concealment": 22,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -81,7 +81,7 @@
       "elevationM": 987,
       "radiusM": 94,
       "terrain": "alpine_ridge",
-      "cover": 73,
+      "cover": 75,
       "concealment": 64,
       "vehiclePassable": false,
       "landingEligible": true,
@@ -101,8 +101,8 @@
       "elevationM": 758,
       "radiusM": 108,
       "terrain": "urban",
-      "cover": 85,
-      "concealment": 81,
+      "cover": 84,
+      "concealment": 80,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": true,
@@ -122,7 +122,7 @@
       "elevationM": 786,
       "radiusM": 101,
       "terrain": "forest",
-      "cover": 80,
+      "cover": 78,
       "concealment": 69,
       "vehiclePassable": true,
       "landingEligible": false,
@@ -142,8 +142,8 @@
       "elevationM": 733,
       "radiusM": 94,
       "terrain": "industrial",
-      "cover": 78,
-      "concealment": 68,
+      "cover": 79,
+      "concealment": 70,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -163,7 +163,7 @@
       "elevationM": 724,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 67,
+      "cover": 69,
       "concealment": 52,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -179,7 +179,7 @@
       "elevationM": 739,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 52,
+      "cover": 53,
       "concealment": 14,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -195,8 +195,8 @@
       "elevationM": 716,
       "radiusM": 28,
       "terrain": "open",
-      "cover": 68,
-      "concealment": 25,
+      "cover": 67,
+      "concealment": 22,
       "vehiclePassable": false,
       "landingEligible": false,
       "fobEligible": false,
@@ -228,7 +228,7 @@
       "radiusM": 28,
       "terrain": "forest",
       "cover": 90,
-      "concealment": 84,
+      "concealment": 86,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": false,
@@ -281,7 +281,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-pass-village",
-      "distanceM": 1620,
+      "distanceM": 1621,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -289,7 +289,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-east-staging",
-      "distanceM": 1433,
+      "distanceM": 1434,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -577,12 +577,12 @@
         [
           374,
           648,
-          699
+          700
         ],
         [
           393,
           652,
-          696
+          697
         ],
         [
           411,
@@ -867,7 +867,7 @@
         [
           1249,
           525,
-          745
+          744
         ],
         [
           1268,
@@ -1107,12 +1107,12 @@
         [
           1399,
           898,
-          736
+          735
         ],
         [
           1380,
           898,
-          734
+          733
         ]
       ]
     }
