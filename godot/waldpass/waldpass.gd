@@ -225,7 +225,6 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 		mat.set_shader_parameter("survey", survey_enabled)
 	mat.set_shader_parameter("extent", Vector2(terrain.width, terrain.length))
 	mat.set_shader_parameter("land_use", _texture(bake_dir + "/terrain-mask.png"))
-	mat.set_shader_parameter("yards", _texture(bake_dir + "/yards.png"))
 	if FileAccess.file_exists(bake_dir + "/hydrology.png"):
 		mat.set_shader_parameter("hydrology", _texture(bake_dir + "/hydrology.png"))
 	for name in ["meadow", "forest", "rock", "asphalt", "gravel", "earth"]:
@@ -814,14 +813,14 @@ func _placement(row: Array) -> Transform3D:
 
 static func _no_shadow_prop(key: String) -> bool:
 	return key.begins_with("understory") or key.begins_with("scree") or key.begins_with("fence") or key in [
-		"tuft", "cutstump", "branch_pile", "woodpile", "pallets", "barrels", "guardrail", "trough",
+		"mesh_fence", "picket_fence", "tuft", "cutstump", "branch_pile", "woodpile", "pallets", "barrels", "guardrail", "trough",
 	]
 
 
 func _follows_slope(key: String) -> bool:
 	return key.begins_with("vehicle__") or key in [
 		"logs", "ladder", "fallenwood", "timber_trailer", "hatchback",
-		"concrete_kerb", "stonewall", "fence", "fence_broken", "pallets", "woodpile",
+		"concrete_kerb", "stonewall", "fence", "fence_broken", "mesh_fence", "picket_fence", "farm_gate", "pallets", "woodpile",
 	]
 
 

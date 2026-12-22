@@ -12,6 +12,7 @@ BOXES = {
     "guardrail": [4.1, .61, .15], "forest_shelter": [3.1, 2.25, 1.90],
     "privy": [1.13, 2.12, 1.17], "feed_rack": [1.85, 1.5, .99],
     "hay_stack": [1.64, 1.47, 1.64], "trough": [1.89, .54, .62], "timber_trailer": [1.6, 1.35, 3.2],
+    "mesh_fence": [4.0, 2.0, .12], "picket_fence": [4.0, 1.0, .14],
     "fence_broken": [2.78, .67, .38], "roadworks": [2.22, 1.03, .17],
 }
 VEHICLE_BOXES = {

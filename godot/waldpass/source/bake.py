@@ -215,10 +215,11 @@ WALK_PART = 24                 # metres of a sidewalk in one piece
 
 
 def streets(L, ground, blocked):
-    """The details of the village's streets (forge.gen.streets): one model of the sidewalks, crossings and drains, the walks'
+    """The details of the village's streets (forge.gen.streets): one model of the sidewalks, crossings, drains and the lines of the car parks, the walks'
     heights for whoever stands on them, the furniture as rows of the bake. Their ground is taken for everything else, grass
     included (the last value: where paving lies)."""
     from forge.gen.streets import street_meshes, walk_top
+    from forge.gen.terrain_courts import court_marks
     from forge.mesh import translate
     from forge.scene import Scene, SceneObject
     found, walks, rows = L.streets, [], []
@@ -239,7 +240,7 @@ def streets(L, ground, blocked):
         ImageDraw.Draw(paved).polygon([tuple(p) for p in [*w["inner"], *w["outer"][::-1]]], fill=1, outline=1)
     for x, z in (p["at"] for p in found["pieces"]):
         pen.ellipse((x - 1, z - 1, x + 1, z + 1), fill=255)
-    meshes = street_meshes(found, ground)
+    meshes = street_meshes(found, ground) + court_marks(L, ground)
     if not meshes:
         return {}, walks, rows, blocked, np.asarray(paved)
     lo, hi = (f([f(m.vertices[:, [0, 2]], 0) for _, m, _ in meshes], 0) for f in (np.min, np.max))
@@ -344,10 +345,12 @@ def carriageways(L, placed, ground, target):
     access = {k: [{"points": np.array(b["access"]["points"])[:, [0, 2]], "width": b["access"]["widthM"]} for b in placed
                   if b["access"]["kind"] == k and len(b["access"]["points"]) > 1] for k in ("foot", "vehicle")}
     kerbs = [[*w["inner"], w["mouth"]] for w in L.streets["walks"] if "mouth" in w]
+    drives = {hard: [{"points": np.array(c.way), "width": 3.4} for c in L.courts if len(c.way) > 1 and (c.surface == "asphalt") == hard] for hard in (True, False)}
+    areas = {hard: [c.outline for c in L.courts if c.surface and (c.surface == "asphalt") == hard] for hard in (True, False)}
     grid, sheets, count = GroundGrid(ground, L.cell, diagonal=1), [], 0
-    for kind, ways, corners, lift, margin in ((4, [way(r, VERGE_M) for r in roads], (), 0.012, 0.4), (3, [way(r) for r in paths] + access["foot"], (), 0.016, 0.4),
-                                              (5, access["vehicle"], (), 0.020, 0.4), (2, [way(r) for r in tracks], (), 0.026, 0.4), (1, [way(r) for r in roads], kerbs, 0.035, 0.05)):
-        v, t, across = road_sheet(ways, grid, corners, lift, margin)
+    for kind, ways, corners, lift, margin, places in ((4, [way(r, VERGE_M) for r in roads], (), 0.012, 0.4, ()), (3, [way(r) for r in paths] + access["foot"], (), 0.016, 0.4, ()),
+                                              (5, access["vehicle"] + drives[False], (), 0.020, 0.4, areas[False]), (2, [way(r) for r in tracks], (), 0.026, 0.4, ()), (1, [way(r) for r in roads] + drives[True], kerbs, 0.035, 0.05, areas[True])):
+        v, t, across = road_sheet(ways, grid, corners, lift, margin, places)
         t = t[:, ::-1]                                # the game's front faces are clockwise
         sheets.append(np.concatenate((v[t], across[t], np.full((*t.shape, 1), kind)), -1))
         count += len(t)
@@ -356,13 +359,11 @@ def carriageways(L, placed, ground, target):
 
 
 def ground_masks(L, spec, placed, depth, X, Z):
-    """The painted ground (asphalt, gravel, cultivated, wood), what may not be built on, the wood and the yards (gravel that is no way),
-    one cell per metre."""
+    """The painted ground (asphalt, gravel, cultivated, wood), what may not be built on and the wood, one cell per metre."""
     ss, (h, w) = 4, X.shape
     colour = Image.new("RGB", (w * ss, h * ss))
     blocked = Image.new("L", (w, h))
-    yards = Image.new("L", colour.size)
-    pen, block, yard = ImageDraw.Draw(colour), ImageDraw.Draw(blocked), ImageDraw.Draw(yards)
+    pen, block = ImageDraw.Draw(colour), ImageDraw.Draw(blocked)
     S = lambda P: [tuple((float(v) + 0.5) * ss - 0.5 for v in p[:2]) for p in P]      # the cell i is centred on the metre i
     for r in L.roads.roads:                           # all verges before any carriageway: none lies across the mouth of a side street
         if r.width >= 3:
@@ -370,15 +371,14 @@ def ground_masks(L, spec, placed, depth, X, Z):
     walks = [(np.array(w["inner"]), np.array(w["outer"]), w.get("mouth")) for w in L.streets["walks"]]
     for a, b, _ in walks:                             # a sidewalk takes the place of the verge
         pen.polygon(S([*a, *(b + 2 * (b - a))[::-1]]), fill=(0, 0, 0))
-    for site in L.sites:                              # the yard between the buildings of a base, a farm or a depot
-        doors = [b["access"]["door"] for b, g in zip(placed, L.buildings) if g.site == site.id]
-        if site.kind in ("base", "timber_yard", "farm") and len(doors) >= 3:
-            from tactical import hull
-            P = np.array(hull([(p[0], p[2]) for p in doors]))
-            pen.polygon(S(P), fill=(0, 138, 0))
-            pen.line(S([*P, P[0]]), fill=(0, 138, 0), width=9 * ss, joint="curve")
-            yard.polygon(S(P), fill=138)
-            yard.line(S([*P, P[0]]), fill=138, width=9 * ss, joint="curve")
+    for c in L.courts:                                # yards, car parks and turning places (forge.gen.terrain_courts)
+        if c.surface:
+            pen.polygon(S(c.outline), fill=(255, 0, 0) if c.surface == "asphalt" else (0, 172, 0))
+        if c.kind in ("parking", "turning"):
+            block.polygon([tuple(p) for p in c.outline], fill=255)
+        if c.way:
+            pen.line(S(c.way), fill=(255, 0, 0) if c.surface == "asphalt" else (0, 172, 0), width=round(3.4 * ss), joint="curve")
+            block.line([tuple(p) for p in c.way], fill=255, width=4, joint="curve")
     for b in placed:
         P = [(p[0], p[2]) for p in b["access"]["points"]]
         if len(P) > 1:
@@ -397,8 +397,7 @@ def ground_masks(L, spec, placed, depth, X, Z):
     r, g, b = (c.filter(ImageFilter.GaussianBlur(s)).resize((w, h), Image.Resampling.LANCZOS) for c, s in ((r, 1.1), (g, 1.4), (b, 1.2)))
     forest = upsample(L.layers["forest"], L.cell, X, Z)
     mask = Image.merge("RGBA", (r, g, b, Image.fromarray(np.uint8(np.clip(forest, 0, 1) * 255))))
-    yards = yards.filter(ImageFilter.GaussianBlur(1.4)).resize((w, h), Image.Resampling.LANCZOS)
-    return mask, (np.asarray(blocked) > 0) | (depth > 0.02), forest, yards
+    return mask, (np.asarray(blocked) > 0) | (depth > 0.02), forest
 
 
 def tilled(mask, rows):
@@ -551,7 +550,7 @@ def export_assets(models, world, jobs, own_models, building_kits):
     library = kits.export_buildings(models, {k: (b["kit"], {**building_kits[b["kit"]], "width": b["width"], "depth": b["depth"], "footing": footing[b["asset"]]},
                                                  1985 + sum(map(ord, k)) * 7 + int(k[-1])) for k, b in kinds.items()}, jobs)
     used = {p[0] for p in world["props"] + world["tactical"]["props"]}
-    library |= kits.export_vegetation(models, used) | kits.export_props(models, used & (kits.PROPS | kits.STREET_KITS))
+    library |= kits.export_vegetation(models, used) | kits.export_props(models, used & (kits.PROPS | kits.STREET_KITS | kits.FENCES.keys()))
     for key in sorted(FOLIAGE.keys() | BOXES.keys()):
         export(model(key), models / f"{key}.glb", patterns=False)
         library[key] = {"filename": f"{key}.glb"}
@@ -603,7 +602,7 @@ def main():
     X, Z = metres(L)
     depth, wet, features = water(L, ground)
     placed = buildings(L, ground, building_kits, spec["buildings"])
-    mask, blocked, forest, yards = ground_masks(L, spec, placed, depth, X, Z)
+    mask, blocked, forest = ground_masks(L, spec, placed, depth, X, Z)
     street_models, walks, street_rows, blocked, paved = streets(L, ground, blocked)
     save_masks(out / "hydrology.png", wet, depth, paved)
 
@@ -616,9 +615,12 @@ def main():
     for s in spec["sites"]:
         G.reserve(*at[s["id"]], 6)
     signs(L, G)
+    dress.courts(G, L.courts, rules["courts"], rng)
     dress.boundaries(G, L.fields, rules["boundaries"], rng)
     for b in L.buildings:
         dress.by_building(G, b, rules["buildings"].get(b.kind, ()), rng)
+    for c in L.courts:                                # what is strewn about keeps off yards, gardens and paddocks
+        G.close(c.outline)
     dress.beside_roads(G, L.roads, rules["roads"], road_ground(L, forest), rng)
     for s in spec["sites"]:
         items = rules["chokepoints"] if s["role"] == "chokepoint" else rules["sites"].get(s["terrain"], ())
@@ -626,7 +628,6 @@ def main():
     built = G.rows
     G.rows = []
     tilled(mask, built).save(out / "terrain-mask.png")
-    yards.save(out / "yards.png")
     catalog = surface_layers(out, grid, cell)
     dress.scatter(G, rules["scatter"], cover_layers(L, spec, X, Z, forest, depth, wet, blocked), rng)
     clear = lambda x, z: any(math.hypot(x - a, z - b) < 24 for a, b in landing) or any(

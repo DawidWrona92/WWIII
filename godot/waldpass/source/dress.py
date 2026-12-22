@@ -34,6 +34,7 @@ class Ground:
 
     def __init__(self, blocked, height):
         self.free, self.height, self.rows = ~blocked, height, []
+        self.kept = []                                    # [(x, z, radius)] open ground: landing places
         self.dropped = {}
 
     def _cells(self, x, z, yaw, w, d, margin):
@@ -46,12 +47,36 @@ class Ground:
         return (pz.ravel(), px.ravel()) if inside.all() else None
 
     def reserve(self, x, z, radius):
+        self.kept.append((x, z, radius))
         r = int(math.ceil(radius))
         zz, xx = np.mgrid[-r:r + 1, -r:r + 1]
         on = xx ** 2 + zz ** 2 <= radius ** 2
         pz = (zz[on] + int(round(z))).clip(0, self.free.shape[0] - 1)
         px = (xx[on] + int(round(x))).clip(0, self.free.shape[1] - 1)
         self.free[pz, px] = False
+
+    def reserved(self, x, z):
+        return any(math.hypot(x - a, z - b) < r + 2.5 for a, b, r in self.kept)
+
+    def close(self, outline):
+        """Nothing more is placed inside a convex outline."""
+        Q = np.asarray(outline, float)
+        lo, hi = np.floor(Q.min(0)).astype(int), np.ceil(Q.max(0)).astype(int)
+        zz, xx = np.mgrid[max(lo[1], 0):hi[1] + 1, max(lo[0], 0):hi[0] + 1]
+        T = np.roll(Q, -1, 0) - Q
+        side = np.stack([t[0] * (zz - q[1]) - t[1] * (xx - q[0]) for q, t in zip(Q, T)])
+        inside = (side >= 0).all(0) | (side <= 0).all(0)
+        z, x = zz[inside], xx[inside]
+        ok = (z < self.free.shape[0]) & (x < self.free.shape[1])
+        self.free[z[ok], x[ok]] = False
+
+    def set_down(self, kind, x, z, yaw, scale=1.0):
+        """A piece whose place is known to be right (a fence of the landscape): it takes its cells whoever has them."""
+        w, d = size_of(kind)
+        cells = self._cells(x, z, yaw, w * scale, d * scale, 0.0)
+        if cells is not None:
+            self.free[cells] = False
+        self.rows.append([kind, round(float(x), 2), round(float(self.height(x, z)), 3), round(float(z), 2), round(float(yaw) % 360, 1), round(float(scale), 3)])
 
     def put(self, kind, x, z, yaw, scale=1.0, margin=0.3, soft=False, sink=0.0, run=None):
         """Place a piece if its footprint is free and its ground carries it; soft: it may share cells with later pieces.
@@ -96,6 +121,57 @@ def boundaries(ground, fields, rules, rng):
             q += rule["step_m"]
 
 
+def _pieces(line, long):
+    """[(middle, direction, length)]: chords of about `long` m along a line, one ends at every sharp corner."""
+    P = np.asarray(line, float)
+    T = np.diff(P, axis=0)
+    T /= np.maximum(np.hypot(*T.T), 1e-9)[:, None]
+    corner = [0, *(i + 1 for i in range(len(T) - 1) if T[i] @ T[i + 1] < 0.8), len(P) - 1]
+    for i, j in zip(corner, corner[1:]):
+        Q = P[i:j + 1]
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
+        n = max(1, int(round(s[-1] / long)))
+        E = np.column_stack([np.interp(np.linspace(0, s[-1], n + 1), s, Q[:, k]) for k in (0, 1)])
+        for a, b in zip(E, E[1:]):
+            d = float(np.hypot(*(b - a)))
+            if d > 0.5:
+                yield (a + b) / 2, (b - a) / d, d
+
+
+def courts(ground, made, rules, rng):
+    """The fences of the yards, gardens and paddocks with their open gates, the cars in the bays and what stands in a paddock."""
+    for c in made:
+        piece = rules["fences"].get(c.fence)
+        for run in c.runs if piece else ():
+            for at, t, length in _pieces(run, size_of(piece)[0]):
+                ground.set_down(piece, *at, along_yaw(piece, t), round(min(max(length / size_of(piece)[0], 0.55), 1.2), 3))
+        for q in c.gates:
+            leaf = rules["gates"].get(c.fence)
+            if q["foot"] or not leaf:
+                continue
+            a = math.radians(q["yaw_deg"])
+            v, u = np.array([math.sin(a), math.cos(a)]), np.array([math.cos(a), -math.sin(a)])
+            long = size_of(leaf)[0]
+            scale = min(1.0, q["width"] / long)           # the leaf stands open, along the way through, at its post
+            ground.set_down(leaf, *(np.asarray(q["at"]) + u * (q["width"] / 2 - 0.1) - v * (long * scale / 2 + 0.1)), along_yaw(leaf, v), scale)
+    for c in made:
+        for q in c.bays:
+            if rng.random() < rules["parked"]:
+                cars = rules["cars"].get(c.site, rules["cars"]["any"])
+                x, z = q["at"]
+                if ground.reserved(x, z):
+                    continue
+                ground.set_down(str(rng.choice(cars)), x + rng.uniform(-0.15, 0.15), z + rng.uniform(-0.2, 0.2), q["yaw_deg"] + 180 * rng.integers(0, 2) + rng.uniform(-2, 2))
+        for kind, count in rules.get(c.kind, ()):
+            Q = np.asarray(c.outline)
+            for _ in range(count):
+                for _ in range(20):
+                    f = rng.dirichlet(np.ones(len(Q)))
+                    p = Q.mean(0) + (f @ Q - Q.mean(0)) * 1.2
+                    if ground.put(kind, *p, rng.uniform(0, 360), margin=1.2):
+                        break
+
+
 def round_site(ground, at, items, rng, faces=None, keep=None):
     """`items` of a site [kind, count, from m, to m]: small groups on a ring, their length across the way in or out."""
     for kind, count, near, far in items:
@@ -113,7 +189,7 @@ def round_site(ground, at, items, rng, faces=None, keep=None):
 
 
 def by_building(ground, b, items, rng):
-    """Things of a household: at its walls, in its yard or as a fence round its garden behind."""
+    """Things of a household: at its walls and behind it (its garden: courts)."""
     x, z = b.at
     a = math.radians(b.yaw_deg)
     u, v = np.array([math.cos(a), -math.sin(a)]), np.array([math.sin(a), math.cos(a)])      # along the front, out of the door
@@ -130,21 +206,8 @@ def by_building(ground, b, items, rng):
                     p, yaw = np.array([x, z]) + s * u * (w / 2 + off + kw / 2) - v * rng.uniform(0, 0.2) * d, b.yaw_deg
             elif where == "corner":
                 p, yaw = np.array([x, z]) + s * u * (w / 2 - kw / 2 - 0.3) + v * (d / 2 + off + kd / 2), b.yaw_deg
-            elif where == "back":
+            else:                                     # back
                 p, yaw = np.array([x, z]) + s * u * rng.uniform(0, 0.4) * w - v * (d / 2 + off + kd / 2), b.yaw_deg
-            else:                                     # garden: a U of pieces behind the building
-                half = w / 2 + 3.0
-                run = [((-half, -d / 2 + 2), (-half, -d / 2 - off)), ((-half, -d / 2 - off), (half, -d / 2 - off)), ((half, -d / 2 - off), (half, -d / 2 + 2))]
-                joined = set()
-                for (a0, b0), (a1, b1) in run:
-                    length = math.hypot(a1 - a0, b1 - b0)
-                    n = max(1, int(length / 4.0))
-                    for i in range(n):
-                        f = (i + 0.5) * 4.0 / length if n * 4.0 <= length else 0.5
-                        q = np.array([x, z]) + u * (a0 + (a1 - a0) * f) + v * (b0 + (b1 - b0) * f)
-                        t = u * (a1 - a0) + v * (b1 - b0)
-                        ground.put(kind, *q, along_yaw(kind, t / np.hypot(*t)), margin=-0.05, run=joined)
-                break
             if ground.put(kind, *p, yaw):
                 break
 

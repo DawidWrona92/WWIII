@@ -5,6 +5,7 @@
 - Wieś ma chodniki (jednostki stoją na nich, nie w nich), przejścia ze znakami, latarnie, kosze, ławki i słupki. Las za granicą mapy to te same drzewa co wewnątrz.
 - Jezdnie asfaltowe są siatką z ostrą krawędzią zamiast rozmytej tekstury, chodniki łączą się na rogach. Mapa gruntu była przesunięta względem dróg do 0,8 m; leży teraz dokładnie pod nimi.
 - Drogi gruntowe, ścieżki, pobocza i dojazdy też są siatką: koleiny z trawą pośrodku, postrzępiony brzeg. Najbardziej strome ścieżki grzbietowe są wcięte w stok.
+- Każda droga dokądś prowadzi: plac z ogrodzeniem i bramą w bazach, ogrodzone zagrody z pastwiskiem dla zwierząt, parkingi z zatokami i autami przy gospodzie, sklepie, domu gminnym, szkole, kościele i składzie, zawrotki na końcach uliczek, zamknięte ogrody za domami. Droga bazy kończy się na placu w jej środku, tam jest też punkt bazy.
 - Dalekie gospodarstwa za granicą mapy to prawdziwe budynki zamiast brył.
 - Wydajność: rekwizyty i drzewa w pulach idących za kamerą (`prop_field.gd`), tekstury domu na wspólnych kartach, okna domu w jednej siatce.
 - Krawężniki nie falują, a domy na pochyłej ulicy mają podmurówkę do samego gruntu.

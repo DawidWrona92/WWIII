@@ -13,6 +13,10 @@ UNPATTERNED_PROPS = {"stonewall"}
 # Street furniture taken as Kuźnia makes it (forge.gen.streets, recipes/map/street_styles.json).
 STREET_KITS = {"street_lamp", "bin", "bollard", "crossing_sign"}
 
+# Fences taken as Kuźnia makes them, four metres of each: its builder and parameters.
+FENCES = {"mesh_fence": ("mesh_fence", {}),
+          "picket_fence": ("rail_fence", {"height": 1.0, "rails": 2, "spacing": 2.0, "post": "wood", "rail": "wood", "pickets": 0.16, "picket": "wood"})}
+
 
 @lru_cache(maxsize=1)
 def generators():
@@ -65,6 +69,13 @@ def export_buildings(directory, jobs, processes):
     return {a: {"filename": f"{a}.glb"} for a in jobs}
 
 
+def fence(key):
+    from forge.gen import modern, props
+    kind, params = FENCES[key]
+    build = {"mesh_fence": modern.build_mesh_fence, "rail_fence": props.build_rail_fence}[kind]
+    return build([(-2.0, 0.0), (2.0, 0.0)], 1, **params)
+
+
 def export_props(directory, kinds):
     from assets import export, prop
     from forge.gen.compose import KITS
@@ -75,7 +86,7 @@ def export_props(directory, kinds):
         if shelf.fresh(key, digest, [f"{key}.glb"]):
             continue
         merged = Scene()
-        merged.add(SceneObject(key, (KITS[key](None, 1) if key in STREET_KITS else prop(key)).merged_mesh()))
+        merged.add(SceneObject(key, (KITS[key](None, 1) if key in STREET_KITS else fence(key) if key in FENCES else prop(key)).merged_mesh()))
         export(merged, directory / f"{key}.glb", patterns=key not in UNPATTERNED_PROPS)
         shelf.keep({key: digest})
     return library

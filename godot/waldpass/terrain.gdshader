@@ -3,7 +3,6 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
-uniform sampler2D yards : hint_default_black, filter_linear_mipmap, repeat_disable;   // gravel that is no way: the yards
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D forest : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic;
@@ -32,7 +31,7 @@ vec2 ground_uv(vec2 xz) {
 
 varying vec3 ground_position;
 varying vec3 ground_normal;
-varying flat float way_kind;                      // 1 asphalt, 2 track, 3 path, 4 verge, 5 drive
+varying flat float way_kind;                      // 1 asphalt, 2 track, 3 path, 4 verge, 5 drive, gravel yard
 
 void vertex() {
 	ground_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -122,8 +121,8 @@ void fragment() {
 	mask.rg *= 1.0 - smoothstep(0.0, 6.0, exterior);  // a way ends at the edge or goes on as an outer one, never as a smear
 	// The sheets of the roads carry the asphalt to its edge; the paint only backs them up from the inside.
 	mask.r = smoothstep(0.55, 0.9, mask.r);
-	// Tracks, paths and verges are drawn by the sheet alone; the ground keeps the gravel of its yards.
-	mask.g = texture(yards, ground_uv(inland)).r * (1.0 - smoothstep(0.0, 6.0, exterior));
+	// Tracks, paths, verges and yards are drawn by the sheet alone.
+	mask.g = 0.0;
 	if (carriageway) {
 		if (way_kind < 1.5) {
 			mask = vec4(1.0, 0.0, 0.0, 0.0);

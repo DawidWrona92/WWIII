@@ -11,7 +11,7 @@ Rzeźbę, wodę, drogi, wieś, pola, las i szczegóły ulic robi z przepisu Kuź
 | `landscape.json` | krajobraz: doliny, woda, miejsca, drogi, budynki, styl ulic (`streets`), roślinność |
 | `map.json` | co z tego jest w grze: sektory, bazy, trasy, wygląd domów, wieże, kadry |
 | `building_kits.json` | bryły budynków według rodzaju |
-| `dressing.json` | reguły osłon i rekwizytów, gęstość drzew, zasięg lasu za granicą mapy (`wood_beyond_m`) |
+| `dressing.json` | reguły osłon i rekwizytów, płoty, bramy i auta w miejscach z Kuźni (`courts`: podwórza, parkingi, ogrody, zagrody), gęstość drzew, zasięg lasu za granicą mapy (`wood_beyond_m`) |
 | `bake.py`, `dress.py`, `kits.py`, `tactical*.py` | wypiek |
 
 ## Wypiek i uruchomienie
@@ -40,7 +40,7 @@ godot --path . res://godot/waldpass/waldpass.tscn -- --tour /tmp/waldpass-spacer
 
 - `world.json`: kontrakt z SHA-256, trasy, budynki z dojściami, rekwizyty, chodniki (`walks`), przeprawy (`decks`), woda, las za granicą mapy;
 - `heights.f32`: siatka wysokości little endian, wiersze od północy; `terrain-mask.png`, `hydrology.png` (wilgotność, głębokość, bruk), `surface-index.png`: maski podłoża, piksel `i` to metr `i`;
-- `carriageways.f32`: wszystkie drogi jako siatka na terenie (trójkąty, float32: x, y, z, metry od osi, pół szerokości, rodzaj: 1 asfalt, 2 droga gruntowa, 3 ścieżka, 4 pobocze, 5 dojazd), rysowane materiałem gruntu; `yards.png`: podwórza, czyli żwir, który nie jest drogą;
+- `carriageways.f32`: wszystkie drogi jako siatka na terenie (trójkąty, float32: x, y, z, metry od osi, pół szerokości, rodzaj: 1 asfalt, 2 droga gruntowa, 3 ścieżka, 4 pobocze, 5 dojazd i plac żwirowy), rysowane materiałem gruntu;
 - `models/`: GLB z materiałami Kuźni, tekstury jednego materiału na wspólnej karcie (`pack=True`); `streets.glb` to chodniki, przejścia i wpusty wsi. [Materiały terenu i licencje](materials/README.md) są w repozytorium.
 
 ## Integracja
