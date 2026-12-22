@@ -9,6 +9,8 @@ uniform vec2 center_xz = vec2(1000.0, 650.0);
 uniform float zoom_scale = 1.0;
 uniform float cell_m;
 uniform float radius_m;
+uniform float fill_radius_m;
+uniform float fill_scale = 1.0;
 uniform float fade_start = 58.0;
 uniform float fade_end = 102.0;
 uniform float wind_strength = 0.16;
@@ -43,7 +45,8 @@ void vertex() {
 	vec2 world_xz = MODEL_MATRIX[3].xz;
 
 	// Strong deterministic per-cell jitter in world space to completely break any grid regularity.
-	vec2 cell = floor(world_xz / cell_m);
+	vec2 cell_offset = INSTANCE_CUSTOM.xy;
+	vec2 cell = floor(world_xz / cell_m - cell_offset) + cell_offset * 131.0;
 	float h1 = hash21(cell);
 	float h2 = hash21(cell + vec2(19.7, 41.3));
 	float h3 = hash21(cell + vec2(73.1, 11.9));
@@ -89,7 +92,9 @@ void vertex() {
 	float dist_fade = 1.0 - smoothstep(fade_start, fade_end, dist);
 
 	float height_var = mix(0.68, 1.32, h3) * clump_scale * mix(1.0, 0.76, mask.a);
-	float scale_y = in_bounds * surface_ok * dist_fade * height_var * zoom_scale;
+	float fill_fade = 1.0 - smoothstep(fill_radius_m * 0.55, fill_radius_m - cell_m * 2.0, radial);
+	float tuft_scale = mix(1.0, fill_fade * fill_scale, INSTANCE_CUSTOM.z);
+	float scale_y = in_bounds * surface_ok * dist_fade * height_var * zoom_scale * tuft_scale;
 	float width_var = mix(0.95, 1.55, h4) * mix(0.85, 1.22, clump) * smoothstep(0.02, 0.16, scale_y);
 
 	// Random Y rotation per tuft.

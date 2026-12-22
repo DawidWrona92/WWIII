@@ -6,8 +6,8 @@ Kierunek wizualny to alpejska dolina pod koniec września. Z góry powinno być 
 
 ## Kolejność wdrożeń
 
-1. **Światło i cienie w Godocie.** Oświetlenie dzienne przy stałej ekspozycji. Etap wykonany w `c4df6f8` i przedstawiony do oceny.
-2. **Gęstość roślinności.** Zacząć w Godocie od trawy i wariantów gęstości. Następnie sprawdzić skupiska dekoracyjnych krzewów w Kuźni na skraju lasu i przy potoku.
+1. **Światło i cienie w Godocie.** Oświetlenie dzienne przy stałej ekspozycji. Etap wykonany w `c4df6f8` i zaakceptowany przez Dawida.
+2. **Gęstość roślinności.** Dogęszczenie trawy w Godocie wdrożone do oceny. Następna próba obejmuje dekoracyjne krzewy przy skraju lasu i potoku.
 3. **Kolor i głębia.** Ujednolicić odcień gruntu i trawy, po czym dostroić perspektywę atmosferyczną na dalekim planie.
 4. **Pola uprawne we współpracy z Kuźnią.** Opracować trzy próbne działki na dnie doliny. Po sprawdzeniu ich wyglądu z kilku odległości rozszerzyć regułę rozmieszczenia.
 5. **Otoczenie doliny.** Dopracować podszyt, brzegi, drogę i wodę. W osobnych próbach sprawdzić niebo, wiatr i przejścia szczegółowości lasu.
@@ -54,3 +54,13 @@ Wariant z `c4df6f8` podnosi energię światła otoczenia z 0,90 do 1,08, obniża
 Audyt wypieku zaliczył 12 testów. Kontrakt, siatka widoczności i audyt sceny przeszły kontrolę. Powtórka bazowa zgadza się z Simulation Lab. Render wykonano na programowym Vulkanie, więc pomiar na docelowym GPU pozostaje otwarty.
 
 [Porównanie przed i po](baselines/graphics/waldpass-daylight-before-after.webp)
+
+## Etap 2 · trawa w Godocie
+
+Jedna przesunięta siatka dodaje 2101 potencjalnych kęp w promieniu 48 m wokół punktu skupienia kamery. W środku tego obszaru gęstość siatki się podwaja. Na obrzeżu źdźbła stopniowo maleją. Od 42 m od punktu skupienia dodatkowe kępy zanikają przy oddalaniu kamery, a od 140 m MultiMesh rysuje tylko bazową siatkę. Niskie ustawienia zachowują bazową gęstość na każdym dystansie.
+
+Na wysokich ustawieniach warstwa trawy w zbliżeniu zgłasza 251 097 trójkątów wobec 206 976 w wersji bazowej. Próba z czterokrotnie gęstszą siatką w środku osiągnęła 339 801 trójkątów. W wybranym wariancie zliczone wywołania rysowania pozostają na poziomie bazowym. Czas klatki wymaga pomiaru na sprzętowym GPU.
+
+Sprawdzono cztery ustawienia jakości, przełączanie ich przy nieruchomej kamerze, zakończenie zagęszczania przy 140 m i wygaszenie całej warstwy przy 320 m. Kadry z 22 i 62 m wykonano w Forward+ na wysokich ustawieniach przy zatrzymanym wietrze.
+
+[Porównanie przed i po](baselines/graphics/waldpass-grass-density-before-after.webp)
