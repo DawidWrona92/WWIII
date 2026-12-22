@@ -133,8 +133,7 @@
         "id": "sec:wp_forest",
         "sectorFunction": "supply",
         "vpRate": 2
-      },
-      "extractionObjectiveId": "obj:wp03"
+      }
     },
     {
       "id": "wp-east-depot",

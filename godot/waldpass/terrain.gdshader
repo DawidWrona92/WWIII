@@ -159,7 +159,7 @@ void fragment() {
 			// Alpine limestone: grey, darker and browner in patches where water and soil run over it.
 			float rock_grey = dot(rock_col, vec3(0.2126, 0.7152, 0.0722));
 			float stain = smoothstep(0.42, 0.80, variation(vec2(xz.x / 7.0, ground_position.y / 31.0) + xz.y / 23.0));
-			rock_col = mix(vec3(rock_grey), rock_col, 0.22 + 0.34 * stain) * mix(1.55, 0.98, stain);
+			rock_col = mix(vec3(rock_grey), rock_col, 0.22 + 0.34 * stain) * mix(1.28, 0.90, stain);
 			ground = mix(ground, rock_col, stone);
 		}
 		float gravel_cover = mask.g;

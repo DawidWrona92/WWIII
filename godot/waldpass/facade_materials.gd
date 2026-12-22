@@ -15,10 +15,12 @@ const CURTAINS := [Color("#d0bd9b"), Color("#b09e8a"), Color("#b2b69a"), Color("
 
 
 var finishes: Dictionary
+var plaster_mean := Color.WHITE  # linear mean of the plaster texture: the paint is divided by it, so a wall gets the colour it was given
 
 
 func _init() -> void:
 	finishes["plaster"] = _finish("facade-plaster", 0.53)
+	plaster_mean = _mean_colour("facade-plaster-color.jpg")
 	finishes["wood"] = _finish("facade-wood", 0.51)
 
 
@@ -36,6 +38,22 @@ func _finish(key: String, tile_scale: float) -> StandardMaterial3D:
 	return brush
 
 
+func _mean_colour(filename: String) -> Color:
+	var image := Image.load_from_file(MATERIAL_DIR + filename)
+	if image == null or image.is_empty():
+		return Color.WHITE
+	image.convert(Image.FORMAT_RGB8)
+	image.srgb_to_linear()
+	image.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+	return image.get_pixel(0, 0)
+
+
+func _paint(rgb: Array) -> Color:
+	var wanted := Color8(rgb[0], rgb[1], rgb[2]).srgb_to_linear()
+	# 0.72: sunlit lime plaster below the clipping point of the summer light.
+	return (Color(wanted.r / plaster_mean.r, wanted.g / plaster_mean.g, wanted.b / plaster_mean.b) * 0.72).linear_to_srgb()
+
+
 func _import_texture(filename: String) -> ImageTexture:
 	var image := Image.load_from_file(MATERIAL_DIR + filename)
 	if image == null or image.is_empty():
@@ -48,7 +66,7 @@ func _import_texture(filename: String) -> ImageTexture:
 func dress(node: Node3D, building: Dictionary, civil: bool, incidents: bool) -> void:
 	var color: Array = building.get("facadeRGB", [207, 202, 189])
 	var plaster: StandardMaterial3D = finishes.plaster.duplicate()
-	plaster.albedo_color = Color8(color[0], color[1], color[2])
+	plaster.albedo_color = _paint(color)
 	var wood: StandardMaterial3D = finishes.wood.duplicate()
 	wood.albedo_color = Color("#ada090")
 	var cracked := false

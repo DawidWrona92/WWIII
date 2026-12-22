@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "map": "waldpass-next",
- "contractSha256": "887c3fe0c942950b0a495b409de97dc1cb055605f67449eb9c693d1149130295",
+ "contractSha256": "e5ed83d00c618b6d20d3a1def99b0cf74810c3304bafaaebd45ef230c579d38f",
  "cellM": 8,
  "columns": 250,
  "rows": 163,

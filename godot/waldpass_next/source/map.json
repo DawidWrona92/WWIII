@@ -13,7 +13,7 @@
   {"id": "wp-pass-village", "place": "village", "between": true, "radiusM": 108, "terrain": "urban", "role": "sector", "fobEligible": true, "blocksLos": true,
    "sector": {"id": "sec:wp_village", "sectorFunction": "vp", "vpRate": 4}, "extractionObjectiveId": "obj:wp02"},
   {"id": "wp-south-forest", "place": "south_clearing", "radiusM": 101, "terrain": "forest", "role": "sector", "fobEligible": true, "blocksLos": true,
-   "sector": {"id": "sec:wp_forest", "sectorFunction": "supply", "vpRate": 2}, "extractionObjectiveId": "obj:wp03"},
+   "sector": {"id": "sec:wp_forest", "sectorFunction": "supply", "vpRate": 2}},
   {"id": "wp-east-depot", "place": "depot", "radiusM": 94, "terrain": "industrial", "role": "sector", "landingEligible": true, "fobEligible": true, "blocksLos": true,
    "sector": {"id": "sec:wp_depot", "sectorFunction": "service", "vpRate": 2}, "extractionObjectiveId": "obj:wp04"},
   {"id": "wp-west-staging", "place": "west_slope", "radiusM": 79, "terrain": "road", "role": "staging", "landingEligible": true, "fobEligible": true, "extractionObjectiveId": "obj:wp05"},
