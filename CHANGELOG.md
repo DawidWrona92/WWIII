@@ -13,6 +13,9 @@
 - Krok od krajobrazu do gry (woda, maski, mosty, drogi, budynki, osłony i rekwizyty) liczy Kuźnia z reguł w `dressing.json`; gra ma o ok. 680 linii mniej kodu wypieku.
 - Potoki leżą w korytach (wcześniej lustro wisiało do 0,7 m nad brzegiem, a przy lądowisku woda ginęła pod nasypem do 8 m), drzwi są przy gruncie, dojazdy do stodół omijają rogi domów, a ścieżki kończą się przy szałasach. Kilka domów i stodół stoi przez to w innym miejscu.
 - Mosty obejmują całe koryto, a gra sadza płoty i mury według ich prawdziwej długości: skrócone kawałki nie mają już kolizji pełnej długości i nie wiszą na skarpach.
+- Dolina jest podzielona jak prawdziwa: niwy i zagony ze wspólnymi miedzami, zboże, kukurydza, ziemniaki, rżysko, orka, łąki koszone, siano i pastwiska; na miedzach żywopłoty, rzędy drzew, murki i płoty. Rośliny stoją do 300 m od kamery, dalej barwa łanu jest w gruncie.
+- Przy drogach rosną kępy krzewów, jeżyn i wysokich traw, w których kryje się piechota; siatka widoczności liczy je i wysokie uprawy jako ukrycie.
+- Brama bazy jest dwuskrzydłowa i szeroka na 7 m: korytarz pojazdów (5 m) mieści się w niej cały.
 - AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
 
 ## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07

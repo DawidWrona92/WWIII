@@ -201,9 +201,9 @@ void fragment() {
 		float mown = (1.0 - field.a) * (1.0 - mask.a) * (1.0 - smoothstep(0.0, 6.0, exterior));
 		if (mown > 0.02) {
 			// Each parcel by how long ago it was cut: fresh green stubble pale, aftergrowth deep; the mower's passes up and down.
-			vec3 cut = mix(vec3(0.150, 0.205, 0.062), vec3(0.285, 0.300, 0.118), mown);
+			vec3 cut = mix(vec3(0.105, 0.165, 0.045), vec3(0.330, 0.345, 0.130), mown);
 			cut *= 0.90 + 0.20 * soil_noise + 0.055 * smoothstep(-0.35, 0.35, cos(across * 1.0472)) * (1.0 - smoothstep(0.6, 2.4, pixel_span));
-			ground = mix(ground, mix(cut, ground * 1.25, 0.35 * distinct), 0.35 + 0.45 * mown);
+			ground = mix(ground, mix(cut, cut * ground / max(dot(ground, vec3(0.2126, 0.7152, 0.0722)), 0.02) * 0.16, 0.30 * distinct), smoothstep(0.02, 0.12, mown) * 0.85);
 		}
 		if (field.r > 0.02) {
 			vec3 tilth = texture(earth, xz / 2.3).rgb * vec3(0.66, 0.52, 0.38) * mix(0.82, 1.12, soil_noise);
