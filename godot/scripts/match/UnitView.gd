@@ -53,7 +53,6 @@ var bodies: Node3D             # where the fallen stay when the squad moves on o
 var wrecked := false
 var damaged := false
 var halted := true
-var smoke: CPUParticles3D
 
 # I4-3: soldiers in a fight. Facing the enemy, kneeling behind cover, in the open two of three go prone; a machine
 # gun is set up lying down (or resting on the cover) whenever the team stands; magazines run dry and are changed.
@@ -967,8 +966,8 @@ func _once(next: String) -> void:
 
 
 ## The unit fired: soldiers in cover kneel and shoot (one in three reloads after), a vehicle plays its gun, an aircraft
-## its cannon. Moving squads fire on the move without a pose of their own.
-func shoot(salvo: int, target := Vector3.INF) -> Array:
+## its cannon (`heavy`: its missile or rockets). Moving squads fire on the move without a pose of their own.
+func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 	var muzzles: Array = []
 	if wrecked:
 		return muzzles
@@ -1017,9 +1016,9 @@ func shoot(salvo: int, target := Vector3.INF) -> Array:
 	aim = target
 	engaged_until = sim_second + ENGAGED_S
 	if kind == "air":
-		_once("fire_rocket" if randf() < 0.25 and player != null and player.has_animation("fire_rocket") else "fire_cannon")
+		_once("fire_rocket" if heavy and player != null and player.has_animation("fire_rocket") else "fire_cannon")
 	else:
-		_once("fire_atgm" if randf() < 0.2 and player != null and player.has_animation("fire_atgm") else "fire")
+		_once("fire_atgm" if heavy and player != null and player.has_animation("fire_atgm") else "fire")
 	muzzles.append(muzzle_world_pos())
 	return muzzles
 
@@ -1284,14 +1283,13 @@ func _refresh_meshes() -> void:
 		meshes.append(m as MeshInstance3D)
 
 
-## A hull hit (the hit clip) or a fault (the damage clip); badly hurt vehicles smoke from then on.
+## A hull hit (the hit clip) or a fault (the damage clip); badly hurt vehicles smoke from then on (BattleFx).
 func vehicle_hit(how: String, hull_fraction: float) -> void:
 	if wrecked:
 		return
 	_once("damage" if how == "fault" else "hit")
 	if hull_fraction < 0.5 and not damaged:
 		damaged = true
-		smoke = _smoke_column(Color(0.22, 0.22, 0.22, 0.55), 2.5, false)
 
 
 ## Destroyed: the destroy clip (aircraft: they crash to the ground), the model goes dark and burns. The wreck stays on
@@ -1324,9 +1322,6 @@ func wreck() -> void:
 		var ground: float = terrain.height_at(position.x, position.z)
 		var fall := create_tween()
 		fall.tween_property(self, "position:y", ground, 2.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	if smoke != null:
-		smoke.queue_free()
-	smoke = _smoke_column(Color(0.08, 0.08, 0.08, 0.75), 7.0, true)
 	var fire := OmniLight3D.new()
 	fire.light_color = Color(1.0, 0.55, 0.2)
 	fire.light_energy = 2.5
@@ -1336,51 +1331,3 @@ func wreck() -> void:
 	var flicker := fire.create_tween().set_loops()
 	flicker.tween_property(fire, "light_energy", 1.2, 0.18)
 	flicker.tween_property(fire, "light_energy", 2.8, 0.22)
-
-
-## A column of smoke over the model (grey for damage, black over a burning wreck, with flames at its foot).
-func _smoke_column(color: Color, size: float, flames: bool) -> CPUParticles3D:
-	var column := CPUParticles3D.new()
-	column.amount = 48 if flames else 20
-	column.lifetime = 7.0
-	column.preprocess = 3.0
-	column.local_coords = false
-	column.direction = Vector3.UP
-	column.spread = 12.0
-	column.gravity = Vector3(0.6, 0.9, 0.2)
-	column.initial_velocity_min = 1.2
-	column.initial_velocity_max = 2.4
-	column.scale_amount_min = size * 0.6
-	column.scale_amount_max = size
-	var grow := Curve.new()
-	grow.add_point(Vector2(0, 0.3))
-	grow.add_point(Vector2(1, 1.6))
-	column.scale_amount_curve = grow
-	var fade := Gradient.new()
-	fade.set_color(0, Color(color.r, color.g, color.b, color.a))
-	fade.set_color(1, Color(color.r * 1.6, color.g * 1.6, color.b * 1.6, 0.0))
-	if flames:
-		fade.add_point(0.0, Color(1.0, 0.55, 0.15, 0.9))
-		fade.add_point(0.12, color)
-	column.color_ramp = fade
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1, 1)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.vertex_color_use_as_albedo = true
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	var tex := GradientTexture2D.new()
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	var soft := Gradient.new()
-	soft.set_color(0, Color(1, 1, 1, 1))
-	soft.set_color(1, Color(1, 1, 1, 0))
-	tex.gradient = soft
-	material.albedo_texture = tex
-	quad.material = material
-	column.mesh = quad
-	column.position.y = 1.2
-	add_child(column)
-	return column

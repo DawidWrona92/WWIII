@@ -21,6 +21,7 @@ const ROUTES := preload("res://godot/scripts/match/RouteGeometry.gd")
 const COVER := preload("res://godot/scripts/match/CoverPoints.gd")
 const UNIT_VIEW := preload("res://godot/scripts/match/UnitView.gd")
 const HUD := preload("res://godot/scripts/match/MatchHud.gd")
+const BATTLE_FX := preload("res://godot/scripts/match/BattleFx.gd")
 const CATALOG := "res://assets/asset-catalog.json"
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
 var step_s := 5.0
@@ -29,7 +30,6 @@ const SPEEDS := [0.0, 1.0, 4.0, 16.0]
 const UNIT_PICK_PX := 34.0
 const SITE_REACH_M := 600.0
 const CLICK_PX := 6.0
-const TRACER_S := 0.9
 const DASH_M := 4.0
 const COLUMN_GAP_SQUAD_M := 16.0
 const COLUMN_GAP_VEHICLE_M := 22.0
@@ -72,13 +72,11 @@ var zones_key := ""
 var zones_wait := 0.0
 var zones_info: Dictionary = {}
 var zones_forced := ""          # review: "unit" or "cursor" without holding V
-var smoke_root: Node3D
-var smoke_views: Dictionary    # cloud key -> Node3D
+var battle_fx := BATTLE_FX.new()   # muzzle flashes, tracers, explosions, smoke, dust
 var selected: Array = []
 var speed_index := 2
 var since_step := 0.0
 var finished := false
-var tracers: Array = []
 var bodies_root: Node3D      # I4: the fallen stay here where they fell
 var wrecks: Array = []       # I4: destroyed vehicles, kept on the map
 var corpses := 0             # I4: soldiers seen to die on the map
@@ -108,6 +106,9 @@ func _ready() -> void:
 		labels[entry.id] = entry.label
 	routes = ROUTES.new(map.manifest)
 	cover = COVER.new(map.manifest, map.terrain)
+	add_child(battle_fx)
+	battle_fx.setup(map)
+	battle_fx.set_speed(SPEEDS[speed_index])
 	_build_lines()
 	_build_zones()
 	_build_ghost()
@@ -334,7 +335,8 @@ func _process(delta: float) -> void:
 	_update_hover()
 	_update_sight(delta)
 	_update_zones(delta)
-	_draw_lines(delta)
+	_draw_lines()
+	battle_fx.tick(delta, units)
 	_abilities_timer -= delta
 	if _abilities_timer <= 0.0:
 		_abilities_timer = 0.1
@@ -554,22 +556,26 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 		if not shots_by_from.has(shot.from):
 			shots_by_from[shot.from] = []
 		shots_by_from[shot.from].append({"shot": shot, "to": to_pos})
+	var struck := {}
+	for hit: Dictionary in hits:
+		struck["%s>%s" % [hit.get("from"), hit.to]] = true
 	for id: String in salvo:
+		var shot_list: Array = shots_by_from[id]
+		var first: Dictionary = shot_list[0].shot
+		var shooter: Dictionary = units[id].data if units.has(id) else {}
+		var target: Dictionary = units[first.to].data if units.has(first.to) else {}
+		var weapon: String = BATTLE_FX.weapon(shooter, target)
 		var muzzles: Array = []
 		if units.has(id):
 			if units[id].view.squad != null and units[id].view.halted and units[id].view.global_position != Vector3.ZERO:
 				last_hit_at["fight"] = units[id].view.global_position
-			muzzles = units[id].view.shoot(salvo[id], aimed[id])
-			for muzzle: Vector3 in muzzles:
-				_muzzle_flash(muzzle, units[id].view.squad != null)
-		var shot_list: Array = shots_by_from.get(id, [])
-		for idx in shot_list.size():
-			var item: Dictionary = shot_list[idx]
-			var s_dict: Dictionary = item.shot
-			var from_pos: Vector3 = muzzles[idx % muzzles.size()] if not muzzles.is_empty() else _ground(s_dict.fx, s_dict.fy, 1.6)
-			tracers.append({"from": from_pos, "to": item.to, "color": SIDE_COLOR[s_dict.side], "age": 0.0})
+			muzzles = units[id].view.shoot(salvo[id], aimed[id], BATTLE_FX.is_heavy(weapon))
+		if muzzles.is_empty():
+			muzzles = [_ground(first.fx, first.fy, 1.6)]
+		for item: Dictionary in shot_list:
+			battle_fx.fire(weapon, item.shot.side, muzzles, item.to, struck.has("%s>%s" % [id, item.shot.to]), target)
 	_assign_positions()
-	_sync_smoke()
+	battle_fx.sync_screens(view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", []))
 	_sync_sectors()
 	hud.refresh(view, _bar_units(), selected)
 
@@ -729,107 +735,10 @@ func _apply_hits(hits: Array) -> void:
 				if not flying:
 					unit_view._orient(true)
 				unit_view.wreck()
+				battle_fx.wrecked(unit_view)
 				wrecks.append(unit_view)
 				units.erase(hit.to)
 				selected.erase(hit.to)
-
-
-## A flash and a moment of light at a muzzle (each soldier who fired, or the vehicle's gun).
-func _muzzle_flash(at: Vector3, small: bool) -> void:
-	var flash := Sprite3D.new()
-	flash.texture = _flash_texture()
-	flash.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	flash.shaded = false
-	flash.pixel_size = 0.012 if small else 0.03
-	flash.modulate = Color(1.0, 0.85, 0.5)
-	flash.position = at
-	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.75, 0.4)
-	light.light_energy = 3.0
-	light.omni_range = 6.0
-	flash.add_child(light)
-	add_child(flash)
-	var tween := flash.create_tween()
-	tween.tween_property(flash, "modulate:a", 0.0, 0.12)
-	tween.parallel().tween_property(light, "light_energy", 0.0, 0.12)
-	tween.tween_callback(flash.queue_free)
-
-
-var flash_texture_cache: GradientTexture2D
-
-func _flash_texture() -> GradientTexture2D:
-	if flash_texture_cache == null:
-		flash_texture_cache = GradientTexture2D.new()
-		flash_texture_cache.width = 64
-		flash_texture_cache.height = 64
-		flash_texture_cache.fill = GradientTexture2D.FILL_RADIAL
-		flash_texture_cache.fill_from = Vector2(0.5, 0.5)
-		flash_texture_cache.fill_to = Vector2(1.0, 0.5)
-		var g := Gradient.new()
-		g.set_color(0, Color(1, 1, 0.9, 1))
-		g.set_color(1, Color(1, 0.6, 0.1, 0))
-		flash_texture_cache.gradient = g
-	return flash_texture_cache
-
-
-## Smoke clouds as the simulation has them: a cluster of grey puffs over the cloud's radius, gone when it expires.
-func _sync_smoke() -> void:
-	var clouds: Array = view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", [])
-	var live := {}
-	for cloud: Dictionary in clouds:
-		var key := "%d|%d|%d" % [int(cloud.x), int(cloud.y), int(cloud.get("expiresAt", 0))]
-		live[key] = true
-		if smoke_views.has(key):
-			continue
-		var node := Node3D.new()
-		var radius := float(cloud.get("radiusM", 100.0))
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash(key)
-		for i in clampi(int(radius / 3.0), 10, 40):
-			var puff := MeshInstance3D.new()
-			var quad := QuadMesh.new()
-			var size := radius * rng.randf_range(0.55, 0.9)
-			quad.size = Vector2(size, size * 0.8)
-			puff.mesh = quad
-			puff.material_override = _smoke_material()
-			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var offset := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)).limit_length(1.0) * radius * 0.75
-			var p := Vector2(cloud.x, cloud.y) + offset
-			puff.position = _ground(p.x, p.y, size * rng.randf_range(0.2, 0.45))
-			node.add_child(puff)
-		smoke_root.add_child(node)
-		smoke_views[key] = node
-	for key: String in smoke_views.keys():
-		if not live.has(key):
-			smoke_views[key].queue_free()
-			smoke_views.erase(key)
-
-
-var smoke_material_cache: StandardMaterial3D
-
-## A soft round puff, always facing the camera (one shared material, a radial gradient for the edge).
-func _smoke_material() -> StandardMaterial3D:
-	if smoke_material_cache != null:
-		return smoke_material_cache
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.9, 0.91, 0.89, 0.62))
-	gradient.set_color(1, Color(0.9, 0.91, 0.89, 0.0))
-	gradient.add_point(0.55, Color(0.88, 0.89, 0.87, 0.4))
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	texture.width = 128
-	texture.height = 128
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = texture
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(0.92, 0.92, 0.9)
-	smoke_material_cache = material
-	return material
 
 
 ## The units the screen may show: own and spotted enemies for the player, every unit for an AI match.
@@ -1994,6 +1903,7 @@ func _select(ids: Array) -> void:
 func _set_speed(index: int) -> void:
 	speed_index = index
 	hud.show_speed(index)
+	battle_fx.set_speed(SPEEDS[index])
 	for entry: Dictionary in units.values():
 		entry.view.set_game_speed(SPEEDS[index])
 
@@ -2389,13 +2299,11 @@ func _weapon_reach(unit: Dictionary) -> float:
 	return reach
 
 
-# --- lines: planned routes, front, weapon reach, line of sight, tracers ----------------------------------------------
+# --- lines: planned routes, front, weapon reach, line of sight -------------------------------------------------------
 
 func _build_lines() -> void:
 	ring_labels = Node3D.new()
 	add_child(ring_labels)
-	smoke_root = Node3D.new()
-	add_child(smoke_root)
 	bodies_root = Node3D.new()
 	bodies_root.name = "Fallen"
 	add_child(bodies_root)
@@ -2411,19 +2319,9 @@ func _build_lines() -> void:
 	add_child(instance)
 
 
-func _draw_lines(delta: float) -> void:
+func _draw_lines() -> void:
 	lines.clear_surfaces()
-	var live: Array = []
-	for tracer: Dictionary in tracers:
-		tracer.age += delta
-		if tracer.age < TRACER_S:
-			live.append(tracer)
-	tracers = live
 	var segments: Array = []
-	for tracer: Dictionary in tracers:
-		var color: Color = tracer.color
-		color.a = 1.0 - tracer.age / TRACER_S
-		segments.append([tracer.from, tracer.to, color])
 	if session.kind == "single":
 		var drawn := {}
 		var own := _own_selected()

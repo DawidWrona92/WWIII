@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://godot/landscape_look/ground_look.gdshaderinc"
+#include "res://godot/landscape_look/rock_look.gdshaderinc"
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
@@ -152,11 +153,6 @@ void fragment() {
 		float exposed = smoothstep(0.17, 0.49, slope + 0.11 * detail);
 		float stone = exposed * (0.63 + 0.37 * smoothstep(755.0, 935.0, ground_position.y));
 		vec2 grass_uv = (xz + vec2(0.35, 0.81) * detail) / 15.0;
-		// Two turned scales of the same rock: one 2.7 m tile over a whole face reads as a ploughed field.
-		vec2 face = vec2(xz.x + 0.08 * xz.y, ground_position.y * 0.72 + xz.y * 0.68);
-		vec2 rock_uv = face / 13.0;
-		vec2 rock_fine_uv = mat2(vec2(0.83, 0.56), vec2(-0.56, 0.83)) * face / 5.3 + 0.41;
-		float rock_mix = 0.25 + 0.5 * variation(xz / 9.0);
 		vec2 road_uv = xz / 2.1;
 		float pixel_span = max(length(dFdx(xz)), length(dFdy(xz)));
 		float distinct = 1.0 - smoothstep(0.12, 1.4, pixel_span);
@@ -219,12 +215,12 @@ void fragment() {
 			ground = mix(ground, plants.rgb * (0.90 + 0.20 * soil_noise), afar);
 		}
 		vec3 rock_col = vec3(0.45, 0.43, 0.39);
+		vec3 rock_up = ground_normal;
+		float rock_shelf = 0.0;
 		if (stone > 0.005 || exterior > 0.0) {
-			rock_col = mix(texture(rock, rock_uv).rgb, texture(rock, rock_fine_uv).rgb, rock_mix);
-			// Alpine limestone: grey, darker and browner in patches where water and soil run over it.
-			float rock_grey = dot(rock_col, vec3(0.2126, 0.7152, 0.0722));
-			float stain = smoothstep(0.42, 0.80, variation(vec2(xz.x / 7.0, ground_position.y / 31.0) + xz.y / 23.0));
-			rock_col = mix(vec3(rock_grey), rock_col, 0.22 + 0.34 * stain) * mix(1.28, 0.90, stain);
+			rock_col = look_rock(rock, rock_normal, ground_position, ground_normal, pixel_span, rock_up, rock_shelf) * 1.45;
+			// Turf holds on the ledges and in the breaks of a face that is not sheer.
+			stone *= 1.0 - 0.85 * max(smoothstep(0.35, 0.8, rock_shelf), smoothstep(0.60, 0.72, look_noise(xz / 11.0 + ground_position.y / 23.0))) * (1.0 - smoothstep(0.40, 0.62, slope));
 			ground = mix(ground, rock_col, stone);
 		}
 		float gravel_cover = mask.g;
@@ -313,11 +309,12 @@ void fragment() {
 		ROUGHNESS = mix(roughness, mix(0.46, 0.24, distinct) + porous * 0.20, puddle);
 		float spec = mix(0.14 + mask.r * 0.08, 0.44, wet_rim * 0.65);
 		SPECULAR = mix(spec, 0.42, puddle) * (1.0 - 0.32 * porous * wet_rim);
+		if (stone > 0.005) {
+			NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(rock_up, 0.0)).xyz, stone));
+		}
 		if (distinct > 0.01) {
 			vec3 detail_normal = texture(meadow_normal, grass_uv).rgb;
-			if (stone > 0.005) {
-				detail_normal = mix(detail_normal, mix(texture(rock_normal, rock_uv).rgb, texture(rock_normal, rock_fine_uv).rgb, rock_mix), stone);
-			}
+			detail_normal = mix(detail_normal, vec3(0.5, 0.5, 1.0), stone);
 			if (mask.g > 0.005) {
 				detail_normal = mix(detail_normal, texture(gravel_normal, xz / 2.0).rgb, gravel_cover);
 			}

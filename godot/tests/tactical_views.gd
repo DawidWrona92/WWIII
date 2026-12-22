@@ -9,6 +9,8 @@ const VIEWS := {                       # środek kadru, odległość, obrót, po
 	"village": [Vector2(937, 758), 420.0, -0.41, 0.83, 5.0],
 	"forest": [Vector2(1040, 905), 85.0, 2.2, 0.42, 3.0],
 	"meadow": [Vector2(1210, 790), 26.0, -0.25, 0.53, 0.6],
+	"cliff": [Vector2(950, 262), 95.0, 0.25, 0.10, 14.0],
+	"cliffs": [Vector2(950, 330), 420.0, 0.25, 0.30, 40.0],
 	"strategic": [Vector2(1000, 650), 1500.0, 0.0, 0.80, 0.0],
 }
 
