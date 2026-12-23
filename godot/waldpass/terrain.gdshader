@@ -3,6 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://godot/landscape_look/ground_look.gdshaderinc"
 #include "res://godot/landscape_look/rock_look.gdshaderinc"
+#include "res://godot/war_wear/wear_look.gdshaderinc"
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
@@ -28,6 +29,9 @@ uniform bool surroundings_enabled = false;
 uniform vec4 outer_segments[64];
 uniform vec2 outer_ways = vec2(0.0);              // north and south limit of the ways that leave the map
 uniform bool survey = false;
+uniform sampler2D war_map : hint_default_black, filter_linear, repeat_disable;   // bare soil, wall dust, burnt
+uniform vec4 war_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 war_zone = vec4(0.0);                // centre, all harm within, none beyond
 uniform sampler2D surface_colors : source_color, filter_nearest, repeat_disable;
 
 // The ground maps hold one texel per metre, the first and the last on the map's edges.
@@ -256,15 +260,33 @@ void fragment() {
 			}
 			ground = mix(ground, dirt_col, gravel_cover);
 		}
+		float harm = war_zone.w > 0.0 ? 1.0 - smoothstep(war_zone.z, war_zone.w, distance(xz, war_zone.xy)) : 0.0;
+		vec3 war = vec3(0.0);
+		float pothole = 0.0;
+		float tarnish = 0.0;              // soil and holes keep their own colour
+		if (harm > 0.0) {
+			war = texture(war_map, (xz - war_rect.xy) / war_rect.zw).rgb;
+			war.r = clamp(war.r * (0.65 + 0.8 * soil_noise), 0.0, 1.0);
+			vec3 churned = texture(earth, xz / 1.7).rgb * vec3(0.93, 0.81, 0.64);
+			ground = mix(ground, churned, smoothstep(0.12, 0.62, war.r) * (1.0 - 0.45 * mask.r));
+		}
 		if (mask.r > 0.005) {
 			vec3 bitumen = texture(asphalt, road_uv).rgb;
 			float grey = dot(bitumen, vec3(0.2126, 0.7152, 0.0722));
 			vec3 road_col = mix(bitumen, vec3(grey), 0.76) * mix(0.66, 0.91, detail);
+			float spilt = 0.0;
+			if (carriageway) {
+				road_col = wear_road(road_col, xz, UV.y - abs(UV.x), harm, pixel_span, spilt, pothole);
+				road_col = mix(road_col, texture(earth, xz / 1.7).rgb * vec3(0.50, 0.43, 0.34), max(spilt * 0.85, war.r * 0.7));
+				tarnish = 0.7 * max(max(spilt * 0.85, war.r * 0.7), pothole);
+			}
 			ground = mix(ground, road_col, asphalt_cover);
 		}
 		if (mud > 0.005) {
 			ground = mix(ground, soil_col * vec3(0.57, 0.60, 0.49), mud * 0.75);
 		}
+		ground = mix(ground, vec3(0.30, 0.275, 0.235) * (0.75 + 0.5 * soil_noise), war.g * 0.72 * smoothstep(0.10, 0.55, war.g + soil_noise * 0.5));
+		ground *= 1.0 - war.b * 0.55;
 		ground *= mix(0.82, 1.15, variation(xz / 84.0)) * (1.0 - wet * 0.23);
 		if (exterior > 0.0) {
 			float scree = smoothstep(1250.0, 1790.0, ground_position.y) * smoothstep(0.02, 0.44, slope + 0.14);
@@ -281,7 +303,7 @@ void fragment() {
 				variation(xz / 4.0)), river_out * 0.94);
 		}
 		ground = look_grade(ground);
-		ground = mix(ground, ground * vec3(1.42, 1.32, 1.18), asphalt_cover);
+		ground = mix(ground, ground * vec3(1.95, 1.98, 2.00), asphalt_cover * (1.0 - tarnish));
 		// Rain puddles & wet surfaces: localized 2-5 m puddles on flat ground (slope < 0.06),
 		// concentrated in dirt track ruts, road shoulders, and hydrological depressions.
 		float flat_ground = 1.0 - smoothstep(0.015, 0.06, slope);
@@ -293,6 +315,7 @@ void fragment() {
 		float porous = (1.0 - mask.r) * (1.0 - smoothstep(0.55, 0.90, wet));
 		float puddle = smoothstep(0.79, 0.88, soil_noise + puddle_bias - porous * 0.055) * pooling;
 		float wet_rim = clamp(smoothstep(0.68, 0.81, soil_noise + puddle_bias) * pooling + wet * 0.55, 0.0, 1.0);
+		puddle = max(puddle, smoothstep(0.75, 1.0, pothole) * smoothstep(0.45, 0.60, terrain_hash(floor(xz / 3.4) + 41.0)) * 0.9);
 		// Dampen and darken wet soil/asphalt; puddles pick up subtle cool sky reflection tint.
 		ground *= mix(1.0, 0.72, wet_rim * 0.45);
 		ground = mix(ground, ground * 0.50 + vec3(0.045, 0.062, 0.080), puddle * 0.72);

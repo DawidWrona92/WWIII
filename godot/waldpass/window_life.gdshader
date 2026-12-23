@@ -1,5 +1,11 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://godot/war_wear/wear_look.gdshaderinc"
+varying flat vec2 state;                          // UV2: what is left of the window (wear_window) and its seed
+
+void vertex() {
+	state = UV2;
+}
 
 // All windows of a house in one mesh: UV the place in the pane, COLOR the curtain, alpha whether it is parted.
 
@@ -16,7 +22,8 @@ void fragment() {
 	float fold = 0.72 + 0.22 * cos(pane.x * 104.0) + 0.06 * sin(pane.x * 203.0);
 	vec3 color = mix(glass, cloth * fold * 0.64, cotton);
 	float sheen = smoothstep(0.965, 0.997, 1.0 - abs(pane.y - 0.75 * pane.x - 0.22));
-	ALBEDO = color + (1.0 - cotton * 0.65) * sheen * vec3(0.043, 0.051, 0.057);
-	ROUGHNESS = mix(0.25, 0.55, cotton);
-	SPECULAR = 0.30;
+	float gloss;
+	ALBEDO = wear_window(color + (1.0 - cotton * 0.65) * sheen * vec3(0.043, 0.051, 0.057), pane, state.x, state.y, gloss);
+	ROUGHNESS = mix(0.95, mix(0.25, 0.55, cotton), gloss);
+	SPECULAR = 0.30 * gloss;
 }

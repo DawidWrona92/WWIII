@@ -144,6 +144,14 @@ Podkład minimapy powstaje z `world.json`, wysokości i mapy gruntu, więc nowy 
 
 [Interfejs w meczu](baselines/graphics/waldpass-interfejs.webp)
 
+## Etap 6 · ślady ludzi i ostrzału
+
+Wieś jest opuszczona w pośpiechu i po nawale artyleryjskiej. Właściwa bitwa zaczyna się dopiero w grze. Drogi mają łaty, dziury i ziemię na jezdni, domy odpadnięty tynk, zerwane dachówki i wybite okna. Wokół są leje, ścieżki, ślady gąsienic, gruz i porzucone rzeczy. To sam obraz, bez zmian w danych mapy. Opis: [README modułu](../godot/war_wear/README.md).
+
+[Wieś przed i po](baselines/graphics/waldpass-slady-wojny.webp)
+
+Dla Kuźni zostają rzeczy, które dają osłonę lub blokują przejście: porzucone auta, rusztowania, zawalone budynki i większe sterty gruzu.
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.

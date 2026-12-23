@@ -16,6 +16,8 @@ const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
+const WAR := preload("res://godot/war_wear/war_wear.gd")
+const WAR_ZONE := Vector4(995.0, 795.0, 80.0, 205.0)   # the village: centre, full harm within, none beyond
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
 const BROADLEAVES := ["tree6", "tree7"]
 const TREE_LOD_M := 48.0
@@ -48,6 +50,7 @@ var boundary_hint: Label
 var terrain: RefCounted
 var environment_query: RefCounted
 var ground_material: ShaderMaterial
+var war: Node3D                          # marks of the shelling (war_wear.gd), none headless
 var carriageway_material: ShaderMaterial
 var survey_enabled := false
 var route_network: RefCounted
@@ -102,6 +105,8 @@ func _ready() -> void:
 	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, bake_dir + "/")
 	survey_enabled = args.has("--survey")
 	route_network = ROUTES.new(manifest)
+	if not args.has("--neutral") and not args.has("--no-war") and DisplayServer.get_name() != "headless":
+		_plan_war()
 	_build_lighting(args.has("--neutral"))
 	_build_ground(args.has("--neutral"))
 	if not args.has("--no-surroundings"):
@@ -227,6 +232,48 @@ func _crops(picture := "/crops.png") -> Texture2D:
 	return _texture(bake_dir + picture) if FileAccess.file_exists(bake_dir + picture) else null
 
 
+## The village was shelled and left in a hurry: marks for the eye only, away from what stands on the map.
+func _plan_war() -> void:
+	war = WAR.new()
+	war.name = "WarWear"
+	add_child(war)
+	var footprints: Array = []
+	for building: Dictionary in manifest.buildings:
+		var ring := PackedVector2Array()
+		for corner: Array in building.footprint:
+			ring.append(Vector2(corner[0], corner[1]))
+		footprints.append(ring)
+	var taken: Dictionary = {}               # what stands, in cells of 4 m
+	for row: Array in manifest.props:
+		var key := String(row[0])
+		if not key.begins_with("crop_") and not key.begins_with("grass") and key != "tuft":
+			var id := Vector2i(floori(row[1] / 4.0), floori(row[3] / 4.0))
+			if not taken.has(id):
+				taken[id] = PackedVector2Array()
+			taken[id].append(Vector2(row[1], row[3]))
+	var wet := Image.load_from_file(bake_dir + "/hydrology.png")
+	var free := func(at: Vector2, margin: float) -> bool:
+		if at.x < 2.0 or at.y < 2.0 or at.x > terrain.width - 2.0 or at.y > terrain.length - 2.0 or (wet != null and wet.get_pixel(int(at.x), int(at.y)).r > 0.35):
+			return false
+		for x in range(floori((at.x - margin) / 4.0), floori((at.x + margin) / 4.0) + 1):
+			for z in range(floori((at.y - margin) / 4.0), floori((at.y + margin) / 4.0) + 1):
+				for thing: Vector2 in taken.get(Vector2i(x, z), PackedVector2Array()):
+					if thing.distance_to(at) < margin:
+						return false
+		return true
+	var roads: Array = []
+	for route: Dictionary in manifest.routes:
+		if route.surface == "road":
+			var line := PackedVector2Array()
+			for point: Array in route.points:
+				if Vector2(point[0], point[-1]).distance_to(Vector2(WAR_ZONE.x, WAR_ZONE.y)) < WAR_ZONE.w:
+					line.append(Vector2(point[0], point[-1]))
+			if line.size() > 1:
+				roads.append(line)
+	war.setup(WAR_ZONE, footprints, terrain.height_at, free, roads)
+	war.ground_map()
+
+
 func _ground_material(neutral: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = MAT
@@ -247,6 +294,8 @@ func _ground_material(neutral: bool) -> ShaderMaterial:
 		mat.set_shader_parameter(name + "_normal", _texture("res://godot/waldpass/materials/" + name + "-normal.jpg"))
 	for name in ["meadow", "asphalt"]:
 		mat.set_shader_parameter(name + "_roughness", _texture("res://godot/waldpass/materials/" + name + "-roughness.jpg"))
+	if war != null:
+		war.apply(mat)
 	return mat
 
 
@@ -263,6 +312,8 @@ func _build_ground(neutral: bool) -> void:
 			grass_field = GRASS_FIELD.new()
 			grass_field.setup(terrain, ground_material.get_shader_parameter("land_use"), ground_material.get_shader_parameter("hydrology"),
 				ground_material.get_shader_parameter("crops"))
+			if war != null:
+				war.apply(grass_field.shader_material)
 			add_child(grass_field)
 	var step := int(manifest.chunkCells)
 	for z in range(0, terrain.rows - 1, step):
@@ -275,6 +326,7 @@ func _build_ground(neutral: bool) -> void:
 			var instance := MeshInstance3D.new()
 			instance.mesh = terrain.chunk(x, z, mini(x + step, terrain.columns - 1), mini(z + step, terrain.rows - 1))
 			instance.material_override = ground_material
+			instance.layers |= WAR.GROUND_LAYER
 			chunk.add_child(instance)
 			instance.create_trimesh_collision()
 			counters.terrainChunks += 1
@@ -309,6 +361,7 @@ func _build_carriageways() -> void:
 	sheet.name = "Carriageways"
 	sheet.mesh = surface.commit()
 	sheet.material_override = carriageway_material
+	sheet.layers |= WAR.GROUND_LAYER
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sheet)
 
@@ -469,6 +522,7 @@ func _build_props(neutral: bool) -> bool:
 	var finishes: RefCounted
 	if not neutral and DisplayServer.get_name() != "headless":
 		finishes = FACADE_MATERIALS.new()
+		finishes.war = war
 	var building_root := Node3D.new()
 	building_root.name = "Settlement"
 	add_child(building_root)
@@ -491,8 +545,12 @@ func _build_props(neutral: bool) -> bool:
 			finishes.dress(node, building)
 		if not neutral and DisplayServer.get_name() != "headless":
 			var merged := _merge_building_meshes(node)
-			if merged and building.has("finishWear"):
-				finishes.weather_merged(merged, building.finishWear)
+			var state: Dictionary = node.get_meta("war", {"harm": 0.0})
+			if merged and (building.has("finishWear") or state.harm > 0.0):
+				finishes.weather_merged(merged, building.get("finishWear", {"age": 0.35, "moisture": 0.25}), state)
+				if war != null and state.harm > 0.0:
+					var door: Variant = building.get("access", {}).get("door")
+					war.litter(node.transform, Vector2(building.width, building.depth) * 0.5, state.hits, state, Vector2(door[0], door[2]) if door != null else null)
 		if building.has("access"):
 			_add_threshold(node, building)
 		var body := StaticBody3D.new()
@@ -505,6 +563,8 @@ func _build_props(neutral: bool) -> bool:
 		counters.models += 1
 	if neutral:
 		return true
+	if war != null:
+		war.scatter()
 	if is_instance_valid(surroundings) and not _build_farms_beyond(building_root):
 		return false
 
