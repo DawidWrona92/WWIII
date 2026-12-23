@@ -1,15 +1,15 @@
 extends SceneTree
 ## Kadry efektów walki na Waldpass: ten sam grunt i światło co w meczu, bez symulacji.
-## godot --path . -s godot/tests/combat_fx_views.gd -- --graphics wysokie --frames KATALOG [--views blast,wreck]
-const DT := 1.0 / 30.0
+## godot --path . --fixed-fps 15 -s godot/tests/combat_fx_views.gd -- --graphics wysokie --frames KATALOG [--views blast,wreck]
+const DT := 1.0 / 15.0
 ## [odległość kamery, pochylenie, sekundy do zdjęć]
 const VIEWS := {
 	"blast": [60.0, 0.45, [0.1, 0.4, 1.2, 3.0]],
 	"fight": [120.0, 0.50, [0.5, 1.3]],
-	"wreck": [70.0, 0.42, [0.3, 12.0]],
-	"screen": [200.0, 0.55, [1.0, 8.0]],
+	"wreck": [70.0, 0.42, [0.33, 7.0]],
+	"screen": [200.0, 0.55, [6.0, 16.0]],
 	"dust": [55.0, 0.40, [2.5]],
-	"far": [420.0, 0.62, [1.4, 12.0]],
+	"far": [420.0, 0.62, [6.0]],
 }
 const SPOT := Vector2(1790, 780)
 var world: Node3D

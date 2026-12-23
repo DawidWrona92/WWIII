@@ -11,6 +11,7 @@ const DUST := 1
 const DEBRIS := 2
 const STREAK := 3
 const SCREEN := 4
+const WISP := 5
 const EMIT := GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY | GPUParticles3D.EMIT_FLAG_COLOR | GPUParticles3D.EMIT_FLAG_CUSTOM
 const LIFETIME_S := 60.0          # górna granica; cząstka kończy życie wcześniej, sama
 const SCARS := 48
@@ -22,6 +23,12 @@ var density := 1.0                # liczba kłębów względem ustawień wysokic
 var speed := 1.0                  # tempo efektów; 0 wstrzymuje
 var height_at: Callable           # (x, z) -> wysokość gruntu
 var clock := 0.0
+var wind := Vector3(1.5, 0.0, 0.7):      # metry na sekundę; tylko obraz
+	set(value):
+		wind = value
+		for system: GPUParticles3D in [puffs, glows, clods]:
+			if system != null:
+				system.process_material.set_shader_parameter("wind", value)
 var puffs: GPUParticles3D
 var glows: GPUParticles3D
 var clods: GPUParticles3D
@@ -40,12 +47,14 @@ func setup(ground: Callable, sun: DirectionalLight3D = null, reach := AABB(Vecto
 	height_at = ground
 	var smoke := ShaderMaterial.new()
 	smoke.shader = PUFF
+	smoke.render_priority = 1          # nad wodą i innymi przezroczystymi częściami mapy
 	smoke.set_shader_parameter("billow", _billow_texture())
 	if sun != null:
 		smoke.set_shader_parameter("sun_direction", sun.global_basis.z.normalized())
 		smoke.set_shader_parameter("sun_colour", sun.light_color)
 	var glow := ShaderMaterial.new()
 	glow.shader = GLOW
+	glow.render_priority = 2
 	var clod := StandardMaterial3D.new()
 	clod.vertex_color_use_as_albedo = true
 	clod.roughness = 1.0
@@ -71,6 +80,7 @@ func _system(amount: int, mesh: Mesh, material: Material, reach: AABB) -> GPUPar
 	var system := GPUParticles3D.new()
 	var motion := ShaderMaterial.new()
 	motion.shader = MOTION
+	motion.set_shader_parameter("wind", wind)
 	system.process_material = motion
 	system.amount = amount
 	system.lifetime = LIFETIME_S
@@ -183,9 +193,9 @@ func _fly(dt: float) -> void:
 		var at: Vector3 = shot.from.lerp(shot.to, t) + Vector3.UP * shot.arc * 4.0 * t * (1.0 - t)
 		var way: Vector3 = at - shot.last
 		if shot.trail > 0.0 and way.length() > 0.01:
-			var steps := clampi(roundi(way.length() / (1.7 / density)), 1, 30)
+			var steps := clampi(roundi(way.length() / (1.2 / density)), 1, 30)
 			for index in steps:
-				puff(shot.last + way * (index + randf()) / steps, _scatter(0.35), Color(0.92, 0.91, 0.89, 0.58), 0.36 * shot.trail, 3.4, randf_range(1.6, 2.6), DUST)
+				puff(shot.last + way * (index + randf()) / steps, _scatter(0.35), Color(0.92, 0.91, 0.89, 0.58), 0.50 * shot.trail, 4.2, randf_range(1.6, 2.6), DUST)
 			_emit(glows, at, way / dt, Color(1.0, 0.70, 0.35, 1.0), 0.55 * shot.trail, 1.0, 0.07, DUST)
 		elif way.length() > 0.01:
 			_emit(glows, at, Vector3.ZERO, Color(0.9, 0.5, 0.2, 0.5), 0.22, 1.0, 0.06, DUST)

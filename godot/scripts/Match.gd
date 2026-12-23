@@ -575,7 +575,8 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 		for item: Dictionary in shot_list:
 			battle_fx.fire(weapon, item.shot.side, muzzles, item.to, struck.has("%s>%s" % [id, item.shot.to]), target)
 	_assign_positions()
-	battle_fx.sync_screens(view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", []))
+	battle_fx.sync_screens(view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", []),
+		float(view.observe.second if session.kind == "single" else (view.frame.second if view.frame != null else 0)))
 	_sync_sectors()
 	hud.refresh(view, _bar_units(), selected)
 

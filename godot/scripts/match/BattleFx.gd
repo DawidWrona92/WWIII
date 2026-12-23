@@ -22,6 +22,7 @@ var fx := COMBAT_FX.new()
 var map: Node3D
 var screens: Dictionary = {}       # klucz chmury -> [chmura, zaległe kłęby]
 var fires: Array = []              # {"view", "born", "falling", "debt"}
+var sim_second := 0.0
 var trails: Dictionary = {}        # id jednostki -> [ostatnie miejsce, zaległość]
 
 
@@ -166,8 +167,9 @@ func wrecked(view: Node3D) -> void:
 					fx.explosion(at + COMBAT_FX._scatter(1.0), randf_range(0.9, 1.6), COMBAT_FX.SOOT, true, 1.0))
 
 
-## Zasłony dymne z symulacji: kłęby wypełniają dokładnie promień chmury i giną razem z nią
-func sync_screens(clouds: Array) -> void:
+## Zasłony dymne z symulacji: kłęby wypełniają dokładnie promień chmury a gdy chmura wygasa, rozwiewają się w kilka sekund
+func sync_screens(clouds: Array, second := 0.0) -> void:
+	sim_second = second
 	var live := {}
 	for cloud: Dictionary in clouds:
 		var key := "%d|%d|%d" % [int(cloud.x), int(cloud.y), int(cloud.get("expiresAt", 0))]
@@ -182,19 +184,29 @@ func sync_screens(clouds: Array) -> void:
 
 
 func _screen_puffs(cloud: Dictionary) -> int:
-	return roundi(clampf(float(cloud.get("radiusM", 100.0)) * 0.75, 28.0, 80.0) * fx.density)
+	return roundi(clampf(float(cloud.get("radiusM", 100.0)) * 1.0, 40.0, 110.0) * fx.density)
 
 
 const SCREEN_LIFE_S := 8.0
+const DISPERSE_S := 3.0
 
 func _screen_puff(cloud: Dictionary, fresh: bool) -> void:
 	var radius := float(cloud.get("radiusM", 100.0))
 	var offset := Vector2.RIGHT.rotated(randf() * TAU) * sqrt(randf()) * radius * 0.80
 	var size := radius * randf_range(0.20, 0.30)
 	var at := fx.ground(Vector3(float(cloud.x) + offset.x, 0.0, float(cloud.y) + offset.y))
-	var shade := randf_range(0.80, 0.92)
-	fx.puff(at + Vector3.UP * size * randf_range(0.25, 0.75), Vector3(offset.x, 0.0, offset.y).normalized() * 0.5, Color(shade + 0.06, shade + 0.06, shade + 0.05, 0.88),
-		size * (0.35 if fresh else 0.70), 3.6 if fresh else 1.75, SCREEN_LIFE_S * randf_range(0.6, 1.0), COMBAT_FX.SCREEN)
+	# Kłąb nie przeżywa chmury o więcej niż chwilę: obraz nie udaje zasłony, której symulacja już nie liczy
+	var left := (float(cloud.get("expiresAt", 1.0e9)) - sim_second) / maxf(fx.speed, 0.5) + DISPERSE_S
+	var life := minf(SCREEN_LIFE_S * randf_range(0.6, 1.0), maxf(left, 1.0))
+	var shade := randf_range(0.74, 0.86)
+	fx.puff(at + Vector3.UP * size * randf_range(0.35, 0.9), Vector3(offset.x, 0.0, offset.y).normalized() * 0.5, Color(shade + 0.06, shade + 0.06, shade + 0.03, 0.72),
+		size * (0.35 if fresh else 0.70), 3.6 if fresh else 1.75, life, COMBAT_FX.SCREEN)
+	if not fresh and randf() < 0.45:
+		# Strzęp z krawędzi od zawietrznej
+		var lee := fx.wind.normalized().rotated(Vector3.UP, randf_range(-1.1, 1.1)) * radius * randf_range(0.70, 0.95)
+		var edge: Vector3 = fx.ground(Vector3(float(cloud.x) + lee.x, 0.0, float(cloud.y) + lee.z))
+		fx.puff(edge + Vector3.UP * size * randf_range(0.4, 1.1), fx.wind * 0.6, Color(shade + 0.06, shade + 0.06, shade + 0.03, 0.26),
+			size * randf_range(0.45, 0.75), 2.4, randf_range(7.0, 11.0), COMBAT_FX.WISP)
 
 
 func tick(delta: float, units: Dictionary) -> void:
@@ -229,9 +241,9 @@ func _burn(dt: float) -> void:
 		while fire_.debt >= 1.0:
 			fire_.debt -= 1.0
 			if ablaze and randf() < 0.55:
-				fx.puff(at + COMBAT_FX._scatter(1.1) - Vector3.UP * 0.4, Vector3.UP * randf_range(1.6, 3.4), Color(COMBAT_FX.SOOT, 0.9), randf_range(0.45, 0.8), 1.7, randf_range(0.7, 1.3), COMBAT_FX.SMOKE, 0.95)
+				fx.puff(at + COMBAT_FX._scatter(1.5) - Vector3.UP * 0.2, Vector3.UP * randf_range(1.4, 3.0), Color(COMBAT_FX.SOOT, 0.9), randf_range(0.65, 1.15), 1.6, randf_range(0.8, 1.4), COMBAT_FX.SMOKE, 0.95)
 			else:
-				fx.puff(at + COMBAT_FX._scatter(0.8) + Vector3.UP * 0.8, Vector3.UP * randf_range(2.5, 4.5), Color(COMBAT_FX.SOOT if ablaze else Color(0.44, 0.43, 0.42), 0.78 if ablaze else 0.34),
+				fx.puff(at + COMBAT_FX._scatter(0.8) + Vector3.UP * 0.8, Vector3.UP * randf_range(2.5, 4.5), Color(Color(0.24, 0.235, 0.23) if ablaze else Color(0.44, 0.43, 0.42), 0.78 if ablaze else 0.34),
 					randf_range(0.8, 1.2), 5.5, randf_range(6.5, 10.0))
 
 

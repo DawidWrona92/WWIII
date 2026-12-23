@@ -111,7 +111,7 @@ void vertex() {
 	local *= vec3(width_var, scale_y, width_var);
 
 	// Gentle wind sway strongest at blade tips.
-	float phase = TIME * 1.9 + world_xz.x * 0.26 + world_xz.y * 0.19;
+	float phase = TIME * 1.9 - world_xz.x * 0.26 - world_xz.y * 0.12;
 	float gust = sin(phase) * 0.65 + sin(phase * 2.3 + h2 * 6.28) * 0.35;
 	local.x += gust * wind_strength * blade_h * blade_h * scale_y;
 	local.z += cos(phase * 0.85) * wind_strength * 0.5 * blade_h * blade_h * scale_y;
