@@ -310,7 +310,8 @@ void fragment() {
 		float puddle_bias = wet * 0.34 + mask.g * 0.16;
 		// Grass drains outside baked wet zones and asphalt to its gutters; compacted tracks retain rain independently.
 		float retention = smoothstep(0.08, 0.52, max(wet, mask.g * (1.0 - mask.r))) * (1.0 - smoothstep(0.1, 0.5, mask.r));
-		float pooling = retention * flat_ground * (1.0 - smoothstep(0.0, 34.0, exterior));
+		float pooling = retention * flat_ground * (1.0 - smoothstep(0.0, 34.0, exterior))
+			* (1.0 - 0.85 * smoothstep(0.15, 0.5, wet));      // beside a stream whole flat triangles would shine
 		// Unsealed tracks scatter the reflection. Keep standing water in the wettest pockets.
 		float porous = (1.0 - mask.r) * (1.0 - smoothstep(0.55, 0.90, wet));
 		float puddle = smoothstep(0.79, 0.88, soil_noise + puddle_bias - porous * 0.055) * pooling;
@@ -328,10 +329,10 @@ void fragment() {
 			}
 			roughness = max(r_sample, roughness);
 		}
-		roughness = mix(roughness, mix(0.28, 0.18, mask.r), wet_rim * (0.70 - porous * 0.23));
-		ROUGHNESS = mix(roughness, mix(0.46, 0.24, distinct) + porous * 0.20, puddle);
+		roughness = mix(roughness, mix(0.28, 0.18, mask.r) + 0.34 * wet, wet_rim * (0.70 - porous * 0.23));      // a wet bank is dull, a puddle shines
+		ROUGHNESS = mix(roughness, mix(0.46, 0.24, distinct) + porous * 0.20 + 0.22 * wet, puddle);
 		float spec = mix(0.14 + mask.r * 0.08, 0.44, wet_rim * 0.65);
-		SPECULAR = mix(spec, 0.42, puddle) * (1.0 - 0.32 * porous * wet_rim);
+		SPECULAR = mix(spec, 0.42, puddle) * (1.0 - 0.32 * porous * wet_rim) * (1.0 - 0.75 * wet);
 		if (stone > 0.005) {
 			NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(rock_up, 0.0)).xyz, stone));
 		}

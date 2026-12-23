@@ -4,6 +4,7 @@ extends RefCounted
 
 const SKY := preload("res://godot/landscape_look/sky.gdshader")
 const CROWN := preload("res://godot/landscape_look/crown.gdshader")
+const BOULDER := preload("res://godot/landscape_look/boulder.gdshader")
 const PLANT := preload("res://godot/air_life/plant.gdshader")
 const CROWN_CARD := preload("res://godot/landscape_look/crown_card.gdshader")
 
@@ -117,6 +118,18 @@ static func tree_tint(x: float, z: float) -> Color:
 	return Color(luma * (1.0 + warmth), luma, luma * (1.0 - warmth), 1.0)
 
 
+## Głazy i rumosz w tej samej skale co ściany
+static func boulders(parts: Array, rock: Texture2D, bumps: Texture2D, rough_m: float) -> void:
+	for part: Dictionary in parts:
+		for surface in part.mesh.get_surface_count():
+			var stone := ShaderMaterial.new()
+			stone.shader = BOULDER
+			stone.set_shader_parameter("rock", rock)
+			stone.set_shader_parameter("rock_normal", bumps)
+			stone.set_shader_parameter("rough_m", rough_m)
+			part.mesh.surface_set_material(surface, stone)
+
+
 static func tone_plants(key: String, parts: Array) -> void:
 	for prefix: String in PLANT_TONES:
 		if not key.begins_with(prefix):
@@ -129,6 +142,12 @@ static func tone_plants(key: String, parts: Array) -> void:
 				if material is StandardMaterial3D and material.albedo_texture == null:
 					if prefix in STIFF:
 						material.albedo_color = PLANT_TONES[prefix].linear_to_srgb()     # mnożniki są liniowe
+						continue
+					if prefix == "understory":                           # gładkie kule Kuźni dostają liście jak korony
+						var leafy := crown(true)
+						leafy.set_shader_parameter("leaf_m", 0.16)
+						leafy.set_shader_parameter("tone", Vector3(0.62, 0.34, 0.42))
+						part.mesh.surface_set_material(surface, leafy)
 						continue
 					var bending := ShaderMaterial.new()
 					bending.shader = PLANT

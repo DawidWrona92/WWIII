@@ -17,6 +17,7 @@ const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
 const AIR := preload("res://godot/air_life/air_life.gd")
+const STREAM_M_S := 1.6               # how fast the streams seem to run
 const WAR := preload("res://godot/war_wear/war_wear.gd")
 const WAR_ZONE := Vector4(995.0, 795.0, 80.0, 205.0)   # the village: centre, full harm within, none beyond
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
@@ -385,9 +386,23 @@ func _build_water() -> void:
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		surface.set_material(material)
-		for point: Array in feature.mesh:
-			surface.set_normal(Vector3.UP)
-			surface.add_vertex(_as_vector(point))
+		# A stream comes as two triangles a stretch (left, right, next left; right, next right, next left): the way of its water from that.
+		var passed := 0.0
+		for i in range(0, feature.mesh.size(), 6):
+			var corners: Array = feature.mesh.slice(i, i + 6).map(_as_vector)
+			var way := Vector3.ZERO
+			if feature.kind == "stream" and corners.size() == 6:
+				way = (corners[2] + corners[4] - corners[0] - corners[1]) * 0.5
+			var length := Vector2(way.x, way.z).length()
+			var fall := maxf(0.0, -way.y) / maxf(length, 0.01)
+			for corner in corners.size():
+				if length > 0.0:
+					surface.set_color(Color(way.x / length * 0.5 + 0.5, way.z / length * 0.5 + 0.5, 0.0))
+					surface.set_uv(Vector2(float(corner in [1, 3, 4]), passed + (length if corner in [2, 4, 5] else 0.0)))
+					surface.set_uv2(Vector2(STREAM_M_S, fall))
+				surface.set_normal(Vector3.UP)
+				surface.add_vertex(corners[corner])
+			passed += length
 		var water := MeshInstance3D.new()
 		water.name = feature.name
 		water.mesh = surface.commit()
@@ -782,14 +797,16 @@ func _build_air() -> void:
 				low = low.min(_as_vector(point))
 				high = high.max(_as_vector(point))
 			for index in int((high.x - low.x) * (high.z - low.z) / 480.0):
-				air.mist(Vector3(dice.randf_range(low.x, high.x), low.y, dice.randf_range(low.z, high.z)))
+				var over := Vector3(dice.randf_range(low.x, high.x), low.y, dice.randf_range(low.z, high.z))
+				if terrain.height_at(over.x, over.z) < over.y:
+					air.mist(over)
 			continue
 		var last := Vector3.INF
 		for point: Array in body.mesh:
 			var here := _as_vector(point)
 			if here.distance_to(last) > 26.0:
 				last = here
-				air.mist(here, 38.0, 0.15)
+				air.mist(here, 34.0, 0.10)
 	if war != null:
 		for ruin: Vector3 in war.embers.slice(0, 3):
 			air.smoke(ruin)
@@ -912,7 +929,10 @@ func _prepare_batch(key: String) -> bool:
 			_tune_tree_materials(parts[type], type == "mid", key)
 		if key == "streets":
 			_tone_streets(parts[type])
-		LOOK.tone_plants(key, parts[type])
+		if ground_material != null and (key == "outcrop" or key.begins_with("scree")):
+			LOOK.boulders(parts[type], ground_material.get_shader_parameter("rock"), ground_material.get_shader_parameter("rock_normal"), 0.26 if key == "outcrop" else 0.12)
+		else:
+			LOOK.tone_plants(key, parts[type])
 		model.free()
 		counters.models += 1
 	assets[key] = parts

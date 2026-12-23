@@ -156,9 +156,18 @@ Dla Kuźni zostają rzeczy, które dają osłonę lub blokują przejście: porzu
 
 Drzewa, łany i zarośla kłaniają się w podmuchach, które wędrują przez mapę. Z dróg gruntowych i orki podnosi się kurz, nad wodą leży cienka mgła, a nad trafionymi dachami snuje się dym. Opis: [README modułu](../godot/air_life/README.md). [Kadr](baselines/graphics/waldpass-powietrze.webp).
 
+## Etap 8 · woda i głazy
+
+- **Jeziora:** drobna fala idzie z wiatrem, w wodzie odbija się niebo, brzeg się rozpływa i liże go cienka fala.
+- **Potoki:** nurt i pasma piany, gęstsze na spadkach.
+- **Błoto przy brzegach** jest matowe; wcześniej całe trójkąty terenu świeciły jak kałuże.
+- **Głazy i rumosz** mają skałę ścian (`boulder.gdshader`), a krzewy podszytu liście jak korony drzew.
+
+[Kadry](baselines/graphics/waldpass-woda.webp)
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.
 2. Kuźnia: rzędy wysokich drzew na miedzach i gęstszy las (`trees_density` 0,5). Zmienia siatkę widoczności, więc wymaga nowego wypieku i meczów kontrolnych.
 3. Kuźnia: jasność roślin uprawnych wyrównana u źródła, wtedy `PLANT_TONES` maleje.
-4. Głazy `outcrop`: z bliska wyglądają jak stos krążków.
+4. Kuźnia: bryła `outcrop` przypomina grzyb, szersza u góry niż u dołu.

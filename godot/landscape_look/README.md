@@ -5,6 +5,7 @@ Moduł niezależny od mapy i gry. Potrzebuje Godota 4.6 (Forward+); siatki, ukł
 | Plik | Zawartość |
 |---|---|
 | `rock_look.gdshaderinc` | ściany skalne: ławice, półki, spękane bloki, zacieki |
+| `boulder.gdshader` | głazy i rumosz w tej samej skale co ściany, z nierówną powierzchnią i mchem |
 | `ground_look.gdshaderinc` | barwy gruntu, szum `look_noise` i `look_hash` |
 | `crown.gdshader`, `crown_card.gdshader` | liście na koronie z bliska i na karcie `foliage_cards` |
 | `leaf_noise.gdshaderinc` | szum liści wspólny dla obu koron |

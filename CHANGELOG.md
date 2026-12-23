@@ -20,6 +20,7 @@
 - Efekty walki od nowa: smugacze, rakiety ze śladem dymu, wybuchy zależne od broni, zasłony dymne, płonące wraki i kurz za pojazdami. Dym lekko znosi wiatr; na zasady gry to nie wpływa.
 - Ściany skalne mają ławice, spękania i darń zamiast pionowych smug, a korony drzew liście zamiast gładkich płatów.
 - Cienie żywopłotów i łanów są prostsze: w zbliżeniu na pola 12,8 → 1,7 mln trójkątów.
+- Woda w Waldpass płynie, pieni się na spadkach i odbija niebo, a głazy wyglądają jak skała.
 - Wiatr porusza drzewami i uprawami, z dróg podnosi się kurz, nad wodą leży mgła, a trafione domy jeszcze dymią. Zasady gry bez zmian.
 - Wieś w Waldpass wygląda na opuszczoną w pośpiechu po nawale artyleryjskiej: uszkodzone domy i drogi, leje, gruz, porzucone rzeczy. Zasady gry bez zmian.
 - Nowy interfejs meczu: minimapa z rozkazami, panel rozkazów w kolumnach, czytelniejsze symbole jednostek, które się nie zasłaniają, i komunikaty o stratach. Lista skrótów rozwija się pod F1.

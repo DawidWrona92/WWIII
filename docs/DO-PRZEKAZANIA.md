@@ -15,6 +15,8 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 4. **Krzywo porzucone auta,** też z otwartymi drzwiami lub bagażnikiem. Dziś stoją równo i to najmocniejszy zgrzyt w opuszczonej wsi. Do tego traktor w połowie bruzdy, rusztowanie, jedna lub dwie zawalone szopy, meble przed domem.
 5. **Ogólna reguła „stan miejsca”:** zamieszkane, opuszczone, ostrzelane. Przyda się w następnych grach.
 6. **Dane budynków:** `finishWear` ma 31 z 84 budynków, przydałby się każdemu. Pole `damage` 0–1 pozwoliłoby Kuźni wybierać uszkodzone domy; dziś liczy to gra.
+7. **Kształt głazu `outcrop`:** szeroka czapa na wąskiej nodze, jak grzyb. Fakturę ma już ze skały ścian (`boulder.gdshader`), bryłę trzeba poprawić w generatorze.
+8. **Potok przerwany lądem:** w okolicy (659, 702), przy mostku i głazach, teren wystaje ponad lustro wody i nurt znika na kilka metrów.
 
 ## Uzgodnienia techniczne
 
