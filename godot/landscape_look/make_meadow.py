@@ -197,28 +197,36 @@ TAU = math.tau
 PLANTS = [green, dry, sorrel, herbs, umbels, buttercups, thistle, timothy]
 
 
+def spread_colour(image):
+    """Pole w docelowej wielkości, z barwą rozlaną pod przezroczyste tło, żeby mipmapy nie ciemniały na krawędziach."""
+    rgba = np.asarray(image, dtype=np.float32)
+    alpha = rgba[..., 3:] / 255.0
+
+    def resized(layers, *sizes):
+        out = []
+        for k in range(layers.shape[2]):
+            layer = Image.fromarray(layers[..., k])
+            for size in sizes:
+                layer = layer.resize((size, size), Image.BOX if size < layer.size[0] else Image.BILINEAR)
+            out.append(np.asarray(layer))
+        return np.stack(out, -1)
+
+    cover = resized(alpha, CELL)
+    colour = resized(rgba[..., :3] * alpha, CELL)
+    base = np.broadcast_to(colour.sum((0, 1)) / cover.sum(), colour.shape).copy()
+    for size in (16, 64, 128):
+        weight = resized(cover, size, CELL)
+        base = np.where(weight > 0.004, resized(colour, size, CELL) / np.maximum(weight, 1e-4), base)
+    filled = np.where(cover > 0.02, colour / np.maximum(cover, 1e-4), base)
+    return Image.fromarray(np.concatenate([filled, cover * 255.0], -1).clip(0, 255).astype(np.uint8))
+
+
 def main():
     atlas = Image.new("RGBA", (CELL * 4, CELL * 2))
     for i, plant in enumerate(PLANTS):
         plot = Plot(1985 + i)
         plant(plot)
-        # Barwa rozlana pod przezroczyste tło, żeby mipmapy nie ciemniały na krawędziach
-        rgba = np.asarray(plot.image, dtype=np.float32)
-        alpha = rgba[..., 3:] / 255.0
-        small = lambda a: np.stack([np.asarray(Image.fromarray(a[..., k]).resize((CELL, CELL), Image.BOX)) for k in range(a.shape[2])], -1)
-        cover = small(alpha)
-        colour = small(rgba[..., :3] * alpha)
-        filled = colour / np.maximum(cover, 1e-4)
-        mean = colour.sum((0, 1)) / cover.sum()
-        soft, weight = colour, cover
-        base = np.broadcast_to(mean, filled.shape).copy()
-        for size in (16, 64, 128):
-            blur = lambda a: np.stack([np.asarray(Image.fromarray(a[..., k]).resize((size, size), Image.BOX).resize((CELL, CELL), Image.BILINEAR)) for k in range(a.shape[2])], -1)
-            w = blur(weight)
-            base = np.where(w > 0.004, blur(soft) / np.maximum(w, 1e-4), base)
-        filled = np.where(cover > 0.02, filled, base)
-        out = np.concatenate([filled, cover * 255.0], -1).clip(0, 255).astype(np.uint8)
-        atlas.paste(Image.fromarray(out), (CELL * (i % 4), CELL * (i // 4)))
+        atlas.paste(spread_colour(plot.image), (CELL * (i % 4), CELL * (i // 4)))
     atlas.save(Path(__file__).with_name("meadow.png"), optimize=True)
 
 

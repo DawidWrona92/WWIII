@@ -2733,7 +2733,7 @@ func _selftest() -> void:
 	check.call("Ctrl+1 / 1: group restored", selected == [a, b])
 	# Queue: PPM to one site, Shift+PPM to a second; the second leg waits, then runs.
 	var first: Dictionary = sites["wp-west-lz"]
-	var second: Dictionary = sites["wp-west-staging"]   # behind the own lines: the queue, not a firefight, is tested
+	var second: Dictionary = sites[session.side + ":HOME"]   # behind the own lines: the queue, not a firefight, is tested
 	_select([a])
 	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
 	_command_move(_ground(second.x, second.y, 0.0), Vector2.ZERO, true)

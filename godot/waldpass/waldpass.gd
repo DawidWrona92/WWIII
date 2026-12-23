@@ -13,13 +13,15 @@ const INSPECTION := preload("res://godot/waldpass/inspection.gd")
 const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
+const CRAG := preload("res://godot/landscape_look/crag.gd")
+const FIELD_ROWS := preload("res://godot/landscape_look/field_rows.gd")
 const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
 const AIR := preload("res://godot/air_life/air_life.gd")
 const STREAM_M_S := 1.6               # how fast the streams seem to run
 const WAR := preload("res://godot/war_wear/war_wear.gd")
-const WAR_ZONE := Vector4(995.0, 795.0, 80.0, 205.0)   # the village: centre, full harm within, none beyond
+const WAR_M := Vector2(80.0, 205.0)       # the shelled village: full harm within the first, none beyond the second
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
 const BROADLEAVES := ["tree6", "tree7"]
 const TREE_LOD_M := 48.0
@@ -28,6 +30,8 @@ const TREE_MID_M := 320.0
 const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
 const VEHICLE_LOD_M := 165.0
 const PLAIN_M := 170.0              # props without a far model of their own: beyond this a plainer mesh without a shadow
+const BUSH_NEAR_M := 60.0           # beyond this a bush has every third leaf, beyond PLAIN_M every ninth, each larger
+const HORIZON_M := 420.0            # and beyond this one plainer still
 const PLAIN_ERROR_M := 0.09         # what the plainer mesh may be off, under a pixel at that distance
 const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
@@ -248,6 +252,7 @@ func _plan_war() -> void:
 		for corner: Array in building.footprint:
 			ring.append(Vector2(corner[0], corner[1]))
 		footprints.append(ring)
+	var zone := _village(footprints)
 	var taken: Dictionary = {}               # what stands, in cells of 4 m
 	for row: Array in manifest.props:
 		var key := String(row[0])
@@ -271,12 +276,29 @@ func _plan_war() -> void:
 		if route.surface == "road":
 			var line := PackedVector2Array()
 			for point: Array in route.points:
-				if Vector2(point[0], point[-1]).distance_to(Vector2(WAR_ZONE.x, WAR_ZONE.y)) < WAR_ZONE.w:
+				if Vector2(point[0], point[-1]).distance_to(Vector2(zone.x, zone.y)) < zone.w:
 					line.append(Vector2(point[0], point[-1]))
 			if line.size() > 1:
 				roads.append(line)
-	war.setup(WAR_ZONE, footprints, terrain.height_at, free, roads)
+	war.setup(zone, footprints, terrain.height_at, free, roads)
 	war.ground_map()
+
+
+## The middle of the closest settlement: the houses round the one with the most neighbours.
+func _village(footprints: Array) -> Vector4:
+	var best := Vector2.ZERO
+	var most := 0
+	for ring: PackedVector2Array in footprints:
+		var sum := Vector2.ZERO
+		var count := 0
+		for other: PackedVector2Array in footprints:
+			if other[0].distance_to(ring[0]) < WAR_M.y * 0.6:
+				sum += other[0]
+				count += 1
+		if count > most:
+			most = count
+			best = sum / count
+	return Vector4(best.x, best.y, WAR_M.x, WAR_M.y)
 
 
 func _ground_material(neutral: bool) -> ShaderMaterial:
@@ -722,9 +744,15 @@ func _add_layers(key: String) -> bool:
 				found.append([dome, part])
 				shadows = false
 			var whole: bool = part.mesh.get_aabb().get_longest_axis_size() > PROP_FIELD.CELL_M      # wider than a cell: never switched
-			if not whole and level[1] <= 0.0 and (level[2] <= 0.0 or level[2] > PLAIN_M * 1.3):
+			if key in BUSHES:
+				found.append([prop_field.add_layer(part.mesh, 0.0, BUSH_NEAR_M, false), part])
+				found.append([prop_field.add_layer(PROP_FIELD.thinned(part.mesh, 3), BUSH_NEAR_M, PLAIN_M, false), part])
+				found.append([prop_field.add_layer(PROP_FIELD.thinned(part.mesh, 9), PLAIN_M, level[2], false), part])
+			elif not whole and level[1] <= 0.0 and (level[2] <= 0.0 or level[2] > PLAIN_M * 1.3):
 				found.append([prop_field.add_layer(part.mesh, 0.0, PLAIN_M, shadows, is_tree), part])
-				found.append([prop_field.add_layer(PROP_FIELD.plain(part.mesh, PLAIN_ERROR_M), PLAIN_M, level[2], false, is_tree), part])
+				found.append([prop_field.add_layer(PROP_FIELD.plain(part.mesh, PLAIN_ERROR_M), PLAIN_M, HORIZON_M if level[2] <= 0.0 else level[2], false, is_tree), part])
+				if level[2] <= 0.0:
+					found.append([prop_field.add_layer(PROP_FIELD.plain(part.mesh, PLAIN_ERROR_M * 2.5), HORIZON_M, 0.0, false, is_tree), part])
 			else:
 				found.append([prop_field.add_layer(part.mesh, level[1], level[2], shadows, is_tree), part])
 				if is_tree and level[1] > 0.0:
@@ -930,9 +958,14 @@ func _prepare_batch(key: String) -> bool:
 		if key == "streets":
 			_tone_streets(parts[type])
 		if ground_material != null and (key == "outcrop" or key.begins_with("scree")):
-			LOOK.boulders(parts[type], ground_material.get_shader_parameter("rock"), ground_material.get_shader_parameter("rock_normal"), 0.26 if key == "outcrop" else 0.12)
+			if key == "outcrop":                                  # the forge's stack of discs is wider at the top
+				var box: AABB = parts[type][0].transform * parts[type][0].mesh.get_aabb() if not parts[type].is_empty() else AABB()
+				parts[type] = [{"mesh": CRAG.build(box, 121), "transform": Transform3D.IDENTITY}] if box.has_volume() else []
+			LOOK.boulders(parts[type], ground_material.get_shader_parameter("rock"), ground_material.get_shader_parameter("rock_normal"), 0.12)
 		else:
 			LOOK.tone_plants(key, parts[type])
+		if FIELD_ROWS.kind(key) != "":
+			parts[type] = FIELD_ROWS.planted(key, parts[type], type == "lod")
 		model.free()
 		counters.models += 1
 	assets[key] = parts

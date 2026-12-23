@@ -15,9 +15,13 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 4. **Krzywo porzucone auta,** też z otwartymi drzwiami lub bagażnikiem. Dziś stoją równo i to najmocniejszy zgrzyt w opuszczonej wsi. Do tego traktor w połowie bruzdy, rusztowanie, jedna lub dwie zawalone szopy, meble przed domem.
 5. **Ogólna reguła „stan miejsca”:** zamieszkane, opuszczone, ostrzelane. Przyda się w następnych grach.
 6. **Dane budynków:** `finishWear` ma 31 z 84 budynków, przydałby się każdemu. Pole `damage` 0–1 pozwoliłoby Kuźni wybierać uszkodzone domy; dziś liczy to gra.
-7. **Kształt głazu `outcrop`:** szeroka czapa na wąskiej nodze, jak grzyb. Fakturę ma już ze skały ścian (`boulder.gdshader`), bryłę trzeba poprawić w generatorze.
-8. **Potok przerwany lądem:** w okolicy (659, 702), przy mostku i głazach, teren wystaje ponad lustro wody i nurt znika na kilka metrów.
+7. **Kształt głazu `outcrop`:** szeroka czapa na wąskiej nodze, jak grzyb. Fakturę ma już ze skały ścian (`boulder.gdshader`), a w Waldpass bryłę zastępuje `crag.gd`. Generator `build_outcrop` warto poprawić tak samo: bloki ścięte płaszczyznami, szersze u dołu.
+8. **Potoki zakryte terenem:** na nowym wypieku teren wystaje ponad lustro w 75 z 1041 odcinków, najwięcej o 0,39 m przy (1010, 552) i 0,25 m przy (388, 616). Nurt znika tam na kilka metrów.
 9. **Łąka:** atlas `landscape_look/meadow.png` z ośmioma roślinami i skrypt `make_meadow.py`. Nadaje się na wspólny zasób Kuźni. Kolejne pory roku i gatunki to nowe pola atlasu.
+10. **Uprawy:** `landscape_look/field_rows.gd` z atlasem `fields.png` zastępuje modele `crop_*`. Kępa ma do 84 trójkątów zamiast 1600–3500. Warto przenieść do Kuźni razem z łąką.
+11. **Krzewy z daleka:** `bramble` i `sapling` nie mają modeli dalekich. Gra przerzedza je sama (`PROP_FIELD.thinned`), a lepiej, żeby Kuźnia wypiekała `-far`.
+12. **Błąd na `main`:** po wypieku z Kuźni 576ab65a `--selftest` zawisa, bo `wp-west-staging` leży teraz w zasięgu wroga i oddział ginie. Na gałęzi `claude/magical-fermat-xym88s` drugi odcinek prowadzi do bazy i test przechodzi.
+13. **Dach z blachy:** faktura składu ma jasne kropki rozrzucone losowo. Z bliska wyglądają jak śnieg, nie jak wkręty.
 
 ## Uzgodnienia techniczne
 

@@ -27,7 +27,14 @@ void fragment() {
 	vec3 way = normalize(mix(normalize(facing), flat_way, 0.55));
 	vec3 bumped;
 	float shelf;
-	vec3 colour = look_rock(rock, rock_normal, place * 2.6, way, span * 2.6, bumped, shelf) * 1.45;
+	// Ku górze rzut z boku rozciągałby fakturę w smugi, więc tam skała jest rzutowana z góry
+	vec3 colour;
+	if (way.y > 0.72) {
+		colour = look_rock(rock, rock_normal, place.xzy * 2.6, normalize(way.xzy + vec3(0.0, 0.0, 0.5)), span * 2.6, bumped, shelf) * 1.45;
+		bumped = bumped.xzy;
+	} else {
+		colour = look_rock(rock, rock_normal, place * 2.6, way, span * 2.6, bumped, shelf) * 1.45;
+	}
 	float moss = smoothstep(0.62, 0.95, way.y) * smoothstep(0.42, 0.68, look_noise(place.xz / 0.8));
 	colour = mix(colour, vec3(0.085, 0.100, 0.040), moss * 0.7);
 	ALBEDO = look_grade(colour);

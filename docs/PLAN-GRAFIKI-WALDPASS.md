@@ -173,9 +173,22 @@ Drzewa, łany i zarośla kłaniają się w podmuchach, które wędrują przez ma
 
 [Kadry](baselines/graphics/waldpass-laka.webp)
 
+## Etap 10 · uprawy, krzewy i skałki
+
+- **Uprawy** są narysowane na płatach i ustawione w dawnych rzędach. Kępa ma do 84 trójkątów zamiast 1600–3500.
+- **Jeżyny i młode drzewka** od 60 m mają co trzeci liść, od 170 m co dziewiąty, za to większy. Wcześniej do 540 m rysowały się w całości, bo zwykłe uproszczenie siatki nie działa na luźnych liściach.
+- **Mury kamienne** od 420 m mają połowę trójkątów.
+- **Skałki** są szerokie u dołu i łamane u góry; bryłę buduje `crag.gd`.
+- **Skoszona trawa** ma barwę pokosu i nie układa się w siatkę.
+- **Strefa ostrzału** wynika z zabudowy mapy, bo po nowym wypieku wieś stoi gdzie indziej.
+
+Trójkąty w kadrze `meadow`, ustawienia wysokie: 9,8 mln na starym wypieku i 2,2 mln na nowym. Kadr stoi w innym miejscu, więc to porównanie jest przybliżone. Na tym samym wypieku i w tym samym kadrze sama zmiana upraw dała 9,8 → 6,8 mln.
+
+[Kadry](baselines/graphics/waldpass-uprawy.webp)
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.
 2. Kuźnia: rzędy wysokich drzew na miedzach i gęstszy las (`trees_density` 0,5). Zmienia siatkę widoczności, więc wymaga nowego wypieku i meczów kontrolnych.
 3. Kuźnia: jasność roślin uprawnych wyrównana u źródła, wtedy `PLANT_TONES` maleje.
-4. Kuźnia: bryła `outcrop` przypomina grzyb, szersza u góry niż u dołu.
+4. Kuźnia: bryła `outcrop` przypomina grzyb, szersza u góry niż u dołu. W Waldpass zastępuje ją `crag.gd`.

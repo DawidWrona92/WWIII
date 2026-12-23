@@ -30,6 +30,7 @@ varying float blade_h;
 varying vec3 blade_tint;
 varying flat vec2 plot;               // pole atlasu
 varying flat float seed;
+varying flat float calm;               // skoszona trawa ma słabszy rysunek, inaczej z góry widać siatkę kęp
 varying flat float own;               // ile własnej barwy zostaje roślinie
 
 // Pola atlasu: 0 trawa zielona, 1 sucha z wiechami, 2 szczaw, 3 zioła, 4 białe baldachy, 5 jaskry, 6 ostrożeń, 7 tymotka
@@ -126,7 +127,7 @@ void vertex() {
 	float herb_patch = vnoise(world_xz * 0.115 + 43.0) + stray;
 	float bloom = vnoise(world_xz * 0.160 + 71.0);
 	float wild = smoothstep(0.45, 0.85, field.a) * smoothstep(0.02, 0.10, scale_y);
-	int plant = dry_patch > 0.60 ? 1 : 0;
+	int plant = dry_patch > 0.60 && field.a > 0.6 ? 1 : 0;
 	if (wild > 0.5) {
 		float turn_up = fract(pick * 13.7);
 		if (dry_patch > 0.68 && turn_up < 0.24) {
@@ -140,8 +141,9 @@ void vertex() {
 		}
 	}
 	seed = size * 97.0;
+	calm = 1.0 - wild;
 	plot = vec2(float(plant % 4), float(plant / 4));
-	own = mix(0.45, plant == 0 ? 0.62 : 0.86, wild) * smoothstep(0.0, 0.5, dist_fade);
+	own = mix(0.06, plant == 0 ? 0.62 : 0.86, wild) * smoothstep(0.0, 0.5, dist_fade);
 
 	// Obrót całej kępy, potem płat rozpięty wokół swojego środka.
 	float ang = h1 * 6.2831853;
@@ -150,10 +152,10 @@ void vertex() {
 	vec3 local = vec3(VERTEX.x * ca - VERTEX.z * sa, 0.0, VERTEX.x * sa + VERTEX.z * ca);
 	float tall = TALL_M[plant] * scale_y * mix(0.66, 1.22, size);
 	float low = 1.0 - smoothstep(0.18, 0.55, tall);              // niska trawa: płaty węższe i mocniej położone, inaczej z góry widać kreski
-	float wide = mix(0.95, 0.42, low) * mix(0.80, 1.25, fract(size * 7.7)) * smoothstep(0.02, 0.16, scale_y);
+	float wide = mix(0.95, mix(0.62, 0.42, wild), low) * mix(0.80, 1.25, fract(size * 7.7)) * smoothstep(0.02, 0.16, scale_y);
 	float facing = UV2.y + ang;
 	vec2 along = vec2(cos(facing), sin(facing));
-	vec2 lean = vec2(-along.y, along.x) * (fract(pick * 5.3) - 0.5) * mix(1.3, 4.2, low);
+	vec2 lean = vec2(-along.y, along.x) * (fract(pick * 5.3) - 0.5) * mix(1.3, mix(1.9, 3.6, wild), low);
 	float flip = fract(size * 31.0) > 0.5 ? 1.0 : -1.0;
 	local.xz += along * (UV.x - 0.5) * wide * flip + lean * tall * blade_h;
 	local.y = tall * blade_h - 0.03 * smoothstep(0.0, 0.05, tall);
@@ -195,8 +197,9 @@ void fragment() {
 	// Roślina zachowuje swój rysunek, a łąka barwę gruntu pod sobą
 	float light = dot(seen.rgb, vec3(0.2126, 0.7152, 0.0722));
 	vec3 matched = blade_tint * clamp(light / 0.155, 0.45, 1.7) * 0.72;
+	matched = mix(matched, blade_tint * 0.96, calm * 0.52);
 	vec3 colour = mix(matched, mix(vec3(light), seen.rgb, 0.86) * 0.62, own);
-	ALBEDO = colour * mix(0.62, 1.10, smoothstep(0.0, 0.75, blade_h));
+	ALBEDO = colour * mix(mix(0.62, 0.92, calm), 1.10 - 0.08 * calm, smoothstep(0.0, 0.75, blade_h));
 	ROUGHNESS = mix(0.92, 0.74, blade_h);
 	SPECULAR = 0.12;
 	BACKLIGHT = colour * 0.6 * blade_h;

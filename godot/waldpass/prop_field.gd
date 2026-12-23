@@ -196,5 +196,57 @@ static func plain(mesh: Mesh, error_m: float) -> Mesh:
 	return result
 
 
+## Loose leaves cannot be simplified: one of `every` stays, as much larger as keeps the bush as full. Pieces over `stem_m` all stay.
+static func thinned(mesh: Mesh, every: int, stem_m := 0.8) -> Mesh:
+	var result := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		var parent := PackedInt32Array()
+		parent.resize(points.size())
+		var first := {}
+		for i in points.size():                                      # vertices at one place are one piece
+			parent[i] = first.get_or_add(points[i], i)
+		for i in range(0, indices.size(), 3):
+			var a := _root(parent, indices[i])
+			parent[_root(parent, indices[i + 1])] = a
+			parent[_root(parent, indices[i + 2])] = a
+		var boxes := {}
+		for i in points.size():
+			var root := _root(parent, i)
+			boxes[root] = boxes[root].expand(points[i]) if boxes.has(root) else AABB(points[i], Vector3.ZERO)
+		var stays := {}
+		var number := 0
+		for root: int in boxes:
+			if boxes[root].get_longest_axis_size() > stem_m:
+				stays[root] = 1.0
+			else:
+				if number % every == 0:
+					stays[root] = sqrt(float(every)) * 0.9
+				number += 1
+		var moved := points.duplicate()
+		for i in points.size():
+			var root := _root(parent, i)
+			if stays.has(root):
+				var middle: Vector3 = boxes[root].get_center()
+				moved[i] = middle + (points[i] - middle) * stays[root]
+		var kept := PackedInt32Array()
+		for i in range(0, indices.size(), 3):
+			if stays.has(_root(parent, indices[i])):
+				kept.append_array([indices[i], indices[i + 1], indices[i + 2]])
+		arrays[Mesh.ARRAY_VERTEX] = moved
+		arrays[Mesh.ARRAY_INDEX] = kept
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		result.surface_set_material(s, mesh.surface_get_material(s))
+	return result
+
+
+static func _root(parent: PackedInt32Array, i: int) -> int:
+	while parent[i] != i:
+		i = parent[i]
+	return i
+
+
 func batch_count() -> int:
 	return get_child_count()
