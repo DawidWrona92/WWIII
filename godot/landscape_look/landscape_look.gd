@@ -4,6 +4,7 @@ extends RefCounted
 
 const SKY := preload("res://godot/landscape_look/sky.gdshader")
 const CROWN := preload("res://godot/landscape_look/crown.gdshader")
+const CROWN_CARD := preload("res://godot/landscape_look/crown_card.gdshader")
 
 ## Mnożnik barwy roślin i kamieni z Kuźni, żeby z bliska miały ton gruntu malowanego z daleka
 const PLANT_TONES := {
@@ -62,14 +63,27 @@ static func crown(broadleaf: bool) -> ShaderMaterial:
 	return material
 
 
+## Te same liście na kartach korony
+static func crown_card(picture: Texture2D, broadleaf: bool) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = CROWN_CARD
+	material.set_shader_parameter("picture", picture)
+	var tone := card_tone(broadleaf)
+	material.set_shader_parameter("tone", Vector3(tone.r, tone.g, tone.b))
+	material.set_shader_parameter("leaf_m", 0.30 if broadleaf else 0.20)
+	return material
+
+
 ## Uproszczona bryła drzewa tylko do rzucania cienia: pień i trzy stożki albo dwie kule, do 70 trójkątów
-static func shadow_body(box: AABB, broadleaf: bool) -> ArrayMesh:
+static func shadow_body(box: AABB, broadleaf: bool, bush := false) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tall := box.end.y
 	var wide := minf(box.size.x, box.size.z) * 0.5
 	var rings: Array = [[0.0, 0.02], [0.30, 0.03], [0.34, 0.62], [0.55, 0.86], [0.78, 0.66], [0.98, 0.0]] if broadleaf else [
 		[0.0, 0.05], [0.16, 0.05], [0.18, 0.80], [0.46, 0.34], [0.48, 0.56], [0.99, 0.0]]
+	if bush:                                            # krzew: kopuła od samej ziemi
+		rings = [[0.0, 0.70], [0.40, 0.90], [0.78, 0.62], [0.97, 0.0]]
 	var sides := 7
 	for ring in rings.size() - 1:
 		for side in sides:

@@ -94,11 +94,41 @@ godot --path . --rendering-driver vulkan --resolution 1280x720 -s godot/tests/ta
 
 [Porównanie przed i po](baselines/graphics/waldpass-krajobraz-przed-po.webp)
 
+## Etap 4 · walka, skały i korony
+
+Kuźnia przypięta do `ee57550e`.
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Efekty walki | `godot/combat_fx/`, w grze `godot/scripts/match/BattleFx.gd` | smugacze, rakiety ze śladem, wybuchy, zasłony, dymiące wraki, kurz zależny od nawierzchni; moduł nie zależy od gry |
+| Wiatr | `wind` w `combat_fx.gd` | 1,7 m/s z lekkim wahaniem kierunku, tylko obraz; zasięg zasłony nadal liczy symulacja, a dym znika kilka sekund po jej wygaśnięciu |
+| Skały | `godot/landscape_look/rock_look.gdshaderinc` | rzut tekstury na ściany, ławice, spękane bloki, darń na półkach |
+| Karty koron | `godot/landscape_look/crown_card.gdshader` | te same liście co z bliska, bez nowych trójkątów i tekstur |
+| Cień żywopłotów | `LOOK.shadow_body(..., bush)` | kopuła zamiast pełnej siatki; łany bez cienia |
+
+Cienie w kadrze `meadow`: 12,8 → 1,7 mln prymitywów. Łany odpowiadały za 2,1 mln, resztę dawały jeżyny i młode drzewka.
+
+Karty koron, suma ośmiu gatunków (poziom `mid`, RGBA8 z mipmapami):
+
+| Ustawienie | Trójkąty | Pamięć | Obraz |
+|---|---:|---:|---|
+| `cells` 3, 128 px (w grze) | 15 731 | 36,1 MB | |
+| `cells` 4, 128 px | 17 243 | 67,7 MB | prawie bez różnicy |
+
+Klocki w koronach brały się z gładkiej barwy każdego płata, nie z rozdzielczości, dlatego poprawia je shader.
+
+Jasność łanów mierzy `godot/waldpass/tests/crop_tone.py` (luminancja liniowa barw z plików, bez światła). Rośliny z bliska są 2,2–4,6 raza jaśniejsze od gruntu malowanego z daleka; poprawka gry jest w jednym miejscu, `PLANT_TONES`.
+
+```bash
+godot --path . --rendering-driver vulkan --fixed-fps 15 --resolution 1280x720 -s godot/tests/combat_fx_views.gd -- --graphics wysokie --frames KATALOG
+```
+
+[Porównanie przed i po](baselines/graphics/waldpass-walka-skaly-korony.webp)
+
 ## Co dalej, według wpływu na obraz
 
-1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta.
-2. Kuźnia: rzędy wysokich drzew na miedzach, gęstszy las (`trees_density` 0,5), cień łanów z prostej bryły.
-3. Kuźnia: karty koron świerków w wyższej rozdzielczości (teraz 96 px na kafel), wtedy próg 48 m można obniżyć.
-4. Skały: pionowe smugi na dużych ścianach.
-5. Efekty walki: dym, wybuchy, smugacze, kurz za pojazdami.
-6. Interfejs: symbole jednostek, minimapa, panel rozkazów i komunikaty jak na ujęciach referencyjnych.
+1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.
+2. Kuźnia: rzędy wysokich drzew na miedzach i gęstszy las (`trees_density` 0,5). Zmienia siatkę widoczności, więc wymaga nowego wypieku i meczów kontrolnych.
+3. Kuźnia: jasność roślin uprawnych wyrównana u źródła, wtedy `PLANT_TONES` maleje.
+4. Głazy `outcrop`: z bliska wyglądają jak stos krążków.
+5. Interfejs: symbole jednostek, minimapa, panel rozkazów i komunikaty jak na ujęciach referencyjnych.

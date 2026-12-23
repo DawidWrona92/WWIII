@@ -17,6 +17,9 @@
 - Przy drogach rosną kępy krzewów, jeżyn i wysokich traw, w których kryje się piechota; siatka widoczności liczy je i wysokie uprawy jako ukrycie.
 - Brama bazy jest dwuskrzydłowa i szeroka na 7 m: korytarz pojazdów (5 m) mieści się w niej cały.
 - Nowy wygląd krajobrazu: niebo z chmurami, błękitna głębia dali, wrześniowe barwy, gęsta darń, cienie lasu do 320 m i pola ciągnące się za granicą mapy. Drzewa z bliska nie zmieniają już koloru.
+- Efekty walki od nowa: smugacze, rakiety ze śladem dymu, wybuchy zależne od broni, zasłony dymne, płonące wraki i kurz za pojazdami. Dym lekko znosi wiatr; na zasady gry to nie wpływa.
+- Ściany skalne mają ławice, spękania i darń zamiast pionowych smug, a korony drzew liście zamiast gładkich płatów.
+- Cienie żywopłotów i łanów są prostsze: w zbliżeniu na pola 12,8 → 1,7 mln trójkątów.
 - AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
 
 ## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07

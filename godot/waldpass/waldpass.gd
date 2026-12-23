@@ -19,6 +19,7 @@ const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
 const BROADLEAVES := ["tree6", "tree7"]
 const TREE_LOD_M := 48.0
+const BUSHES := ["bramble", "sapling"]
 const TREE_MID_M := 320.0
 const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
 const VEHICLE_LOD_M := 165.0
@@ -636,6 +637,11 @@ func _add_layers(key: String) -> bool:
 				_far_trees[key] = {"part": part, "rows": []}
 				continue
 			var shadows: bool = level[1] <= 0.0 and not _no_shadow_prop(key)
+			if shadows and key in BUSHES:                       # a hedge of full meshes cost 10 million shadow triangles
+				var dome: RefCounted = prop_field.add_layer(LOOK.shadow_body(part.mesh.get_aabb(), true, true), 0.0, PLAIN_M, true)
+				dome.only_shadow = true
+				found.append([dome, part])
+				shadows = false
 			var whole: bool = part.mesh.get_aabb().get_longest_axis_size() > PROP_FIELD.CELL_M      # wider than a cell: never switched
 			if not whole and level[1] <= 0.0 and (level[2] <= 0.0 or level[2] > PLAIN_M * 1.3):
 				found.append([prop_field.add_layer(part.mesh, 0.0, PLAIN_M, shadows, is_tree), part])
@@ -758,7 +764,9 @@ func _tune_tree_materials(parts: Array, is_mid: bool, key: String) -> void:
 				mat.roughness = maxf(mat.roughness, 0.88)
 				mat.vertex_color_use_as_albedo = true
 				var broadleaf := key in BROADLEAVES
-				if is_mid:
+				if is_mid and mat.albedo_texture != null:
+					mesh.surface_set_material(s, LOOK.crown_card(mat.albedo_texture, broadleaf))
+				elif is_mid:
 					mat.albedo_color = LOOK.card_tone(broadleaf)
 					mat.backlight = Color(0.16, 0.17, 0.06)
 				elif mat.albedo_texture == null:
