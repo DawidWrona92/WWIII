@@ -16,6 +16,7 @@ const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
 const LOOK := preload("res://godot/landscape_look/landscape_look.gd")
+const AIR := preload("res://godot/air_life/air_life.gd")
 const WAR := preload("res://godot/war_wear/war_wear.gd")
 const WAR_ZONE := Vector4(995.0, 795.0, 80.0, 205.0)   # the village: centre, full harm within, none beyond
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
@@ -50,6 +51,7 @@ var boundary_hint: Label
 var terrain: RefCounted
 var environment_query: RefCounted
 var ground_material: ShaderMaterial
+var air: Node3D                          # dust, mist and smoke (air_life.gd), none headless
 var war: Node3D                          # marks of the shelling (war_wear.gd), none headless
 var carriageway_material: ShaderMaterial
 var survey_enabled := false
@@ -120,6 +122,8 @@ func _ready() -> void:
 	if not _build_props(args.has("--neutral")):
 		get_tree().quit(2)
 		return
+	if not args.has("--neutral") and not args.has("--no-air") and DisplayServer.get_name() != "headless":
+		_build_air()
 	_build_decks()
 	observation = OBSERVATION.new()
 	observation.name = "ObservationStructures"
@@ -745,6 +749,51 @@ func _build_far_trees() -> void:
 		for row: Array in _far_trees[key].rows:
 			prop_field.put(layer, row[0], row[1], Color(index, size.size.x, size.position.y, size.size.y))
 		index += 1
+
+
+## Dust along the earth ways and the ploughed fields, mist over the water, smoke over what the shells set on fire.
+func _build_air() -> void:
+	air = AIR.new()
+	air.name = "AirLife"
+	add_child(air)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	for route: Dictionary in manifest.routes:
+		if route.surface == "mountain_trail":
+			continue
+		var passed := 0.0
+		for index in range(1, route.points.size()):
+			var here := _as_vector(route.points[index])
+			passed += here.distance_to(_as_vector(route.points[index - 1]))
+			var paved: bool = route.surface == "road"
+			if paved and (war == null or war.harm_at(Vector2(here.x, here.z)) < 0.4):
+				continue
+			if passed > (11.0 if paved else 6.0):
+				passed = 0.0
+				air.dust(here, Color(0.60, 0.55, 0.47) if paved else Color(0.62, 0.50, 0.36))
+	for row: Array in manifest.props:
+		if String(row[0]).begins_with("crop_plough") and dice.randf() < 0.10:
+			air.dust(Vector3(row[1], row[2], row[3]), Color(0.50, 0.38, 0.28), 4.2)
+	for body: Dictionary in manifest.get("water", []):
+		if body.kind == "pool":
+			var low := _as_vector(body.mesh[0])
+			var high := low
+			for point: Array in body.mesh:
+				low = low.min(_as_vector(point))
+				high = high.max(_as_vector(point))
+			for index in int((high.x - low.x) * (high.z - low.z) / 480.0):
+				air.mist(Vector3(dice.randf_range(low.x, high.x), low.y, dice.randf_range(low.z, high.z)))
+			continue
+		var last := Vector3.INF
+		for point: Array in body.mesh:
+			var here := _as_vector(point)
+			if here.distance_to(last) > 26.0:
+				last = here
+				air.mist(here, 38.0, 0.15)
+	if war != null:
+		for ruin: Vector3 in war.embers.slice(0, 3):
+			air.smoke(ruin)
+	air.build()
 
 
 ## The decks of the bridges carry who walks on them (layer 1, as the ground).

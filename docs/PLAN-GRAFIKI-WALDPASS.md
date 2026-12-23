@@ -152,6 +152,10 @@ Wieś jest opuszczona w pośpiechu i po nawale artyleryjskiej. Właściwa bitwa 
 
 Dla Kuźni zostają rzeczy, które dają osłonę lub blokują przejście: porzucone auta, rusztowania, zawalone budynki i większe sterty gruzu.
 
+## Etap 7 · powietrze i wiatr
+
+Drzewa, łany i zarośla kłaniają się w podmuchach, które wędrują przez mapę. Z dróg gruntowych i orki podnosi się kurz, nad wodą leży cienka mgła, a nad trafionymi dachami snuje się dym. Opis: [README modułu](../godot/air_life/README.md). [Kadr](baselines/graphics/waldpass-powietrze.webp).
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.

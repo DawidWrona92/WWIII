@@ -15,6 +15,7 @@ var zone: Vector4                       # środek x, z; promień pełnych zniszc
 var map_texture: ImageTexture           # R goła ziemia, G pył z murów, B spalenizna
 var map_rect: Rect2
 var craters: Array[Vector3] = []        # x, z, promień
+var embers: Array[Vector3] = []         # najwyższe trafienie każdego domu trafionego wprost, tu się jeszcze tli
 var _rng := RandomNumberGenerator.new()
 var _map: Image
 var _homes: Array = []
@@ -220,6 +221,12 @@ func strikes(faces: PackedVector3Array, state: Dictionary, count: int, sizes: Ve
 
 ## Gruz pod trafieniami domu i rzeczy porzucone przy drzwiach
 func litter(house: Transform3D, half: Vector2, hits: PackedVector4Array, state: Dictionary, door: Variant) -> void:
+	var top := Vector4(0.0, -INF, 0.0, 0.0)
+	for hit in hits:
+		if hit.w > 0.0 and hit.y > top.y:
+			top = hit
+	if top.w > 0.0:
+		embers.append(house * Vector3(top.x, top.y, top.z))
 	for hit in hits:
 		if hit.w <= 0.0:
 			continue

@@ -10,10 +10,12 @@ varying vec3 place;
 varying vec3 outward;
 
 #include "res://godot/landscape_look/leaf_noise.gdshaderinc"
+#include "res://godot/air_life/sway.gdshaderinc"
 
 void vertex() {
 	place = VERTEX;
-	outward = normalize(MODELVIEW_NORMAL_MATRIX * normalize(vec3(VERTEX.x, 0.9, VERTEX.z)));
+	VERTEX += sway(VERTEX, MODEL_MATRIX, TIME, 14.0, 0.34);
+	outward = normalize(MODELVIEW_NORMAL_MATRIX * normalize(vec3(place.x, 0.9, place.z)));
 }
 
 void fragment() {

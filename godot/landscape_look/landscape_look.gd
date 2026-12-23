@@ -4,6 +4,7 @@ extends RefCounted
 
 const SKY := preload("res://godot/landscape_look/sky.gdshader")
 const CROWN := preload("res://godot/landscape_look/crown.gdshader")
+const PLANT := preload("res://godot/air_life/plant.gdshader")
 const CROWN_CARD := preload("res://godot/landscape_look/crown_card.gdshader")
 
 ## Mnożnik barwy roślin i kamieni z Kuźni, żeby z bliska miały ton gruntu malowanego z daleka
@@ -16,6 +17,8 @@ const PLANT_TONES := {
 	"tuft": Color(1.25, 0.80, 0.90), "grass_tall": Color(0.78, 0.66, 0.62), "reed_tall": Color(0.95, 0.76, 0.66),
 	"outcrop": Color(0.32, 0.32, 0.34), "scree": Color(0.34, 0.34, 0.36), "stonewall": Color(0.42, 0.42, 0.44),
 }
+## Kamienie, bruzdy i ściernisko stoją na wietrze nieruchomo
+const STIFF := ["crop_stubble", "crop_potatoes", "crop_plough", "outcrop", "scree", "stonewall"]
 const CONIFER_TONE := Color(1.75, 1.20, 0.90)
 const BROADLEAF_TONE := Color(1.15, 0.92, 0.85)
 const CONIFER_CARD_TONE := Color(0.92, 0.76, 0.52)
@@ -124,5 +127,13 @@ static func tone_plants(key: String, parts: Array) -> void:
 			for surface in part.mesh.get_surface_count():
 				var material: Material = part.mesh.surface_get_material(surface)
 				if material is StandardMaterial3D and material.albedo_texture == null:
-					material.albedo_color = PLANT_TONES[prefix].linear_to_srgb()     # mnożniki są liniowe
+					if prefix in STIFF:
+						material.albedo_color = PLANT_TONES[prefix].linear_to_srgb()     # mnożniki są liniowe
+						continue
+					var bending := ShaderMaterial.new()
+					bending.shader = PLANT
+					var tone: Color = PLANT_TONES[prefix]
+					bending.set_shader_parameter("tone", Vector3(tone.r, tone.g, tone.b))
+					bending.set_shader_parameter("reach_m", 0.11 if prefix.begins_with("crop_") else 0.07)
+					part.mesh.surface_set_material(surface, bending)
 		return
