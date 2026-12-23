@@ -76,8 +76,8 @@ test('Move order: route "fastest" follows roads, default is the shortest way, bo
   const { MatchEngine } = require('../engine/match_engine');
   const { shortestPathSites } = require('../engine/terrain_los');
   const map = MAPS.waldpass;
-  const shortest = shortestPathSites(map, 'US:HOME', 'wp-east-staging', { vehicleOnly: true });
-  const fastest = shortestPathSites(map, 'US:HOME', 'wp-east-staging', { vehicleOnly: true, metric: 'time' });
+  const shortest = shortestPathSites(map, 'US:HOME', 'wp-east-staging');  // on foot, as the squad below goes
+  const fastest = shortestPathSites(map, 'US:HOME', 'wp-east-staging', { metric: 'time' });
   assert.notDeepEqual(shortest, fastest);
   const length = path => path.slice(1).reduce((sum, id, i) => sum + map.routes.find(r =>
     (r.from === path[i] && r.to === id) || (r.to === path[i] && r.from === id)).distanceM, 0);
