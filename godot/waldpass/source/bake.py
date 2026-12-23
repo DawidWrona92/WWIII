@@ -71,11 +71,17 @@ def contract_points(L, spec, rules):
                 inside = np.flatnonzero(distance_to(place, r.points[:, 0], r.points[:, 1]) == 0)[::4]
                 far = lambda k: [road_path(L.roads, at[h["id"]], r.points[k])["length_m"] for h in homes]
                 d = float(r.s[min(inside, key=lambda k: abs(np.subtract(*far(k))))])
-            elif s.get("landingEligible"):            # nearest to the place with room for a helicopter
-                near = np.flatnonzero(np.hypot(*(r.points - place.at).T) < s["radiusM"] / 2)
-                if len(near):
-                    short = landing_faults(L, r.points[near], rules)
-                    d = float(r.s[near[min(range(len(near)), key=lambda i: (round(short[i], 1), abs(r.s[near[i]] - d)))]])
+            elif s.get("landingEligible"):            # by the place with room for a helicopter, further off only if nothing near will do
+                wheels = [q for q in L.roads.roads if q.width >= L.roads.rules["grade"]["min_width_m"]]
+                for reach in (s["radiusM"] / 2, s["radiusM"]):
+                    spots = [(q, k, far[k]) for q in wheels for far in [np.hypot(*(q.points - place.at).T)] for k in np.flatnonzero(far < reach)]
+                    if not spots:
+                        continue
+                    short = landing_faults(L, np.array([q.points[k] for q, k, _ in spots]), rules).round(1)
+                    r, k, _ = spots[min(range(len(spots)), key=lambda i: (short[i], spots[i][2]))]
+                    d = float(r.s[k])
+                    if short.min() == 0:
+                        break
             at[s["id"]] = on(r, d)
     return at
 
@@ -142,20 +148,30 @@ def scene_views(spec, at):
     return out
 
 
+def carrying(spots, half, ground, G):
+    """(height, x, z) of the free spots level enough for a tower that reaches `half` each way."""
+    fit = []
+    for x, z in spots:
+        cells = G.cells(x, z, 0, 2 * half, 2 * half)
+        if cells is not None and G.free[cells].all():
+            h = ground(x + np.array([-half, half, -half, half]), z + np.array([-half, -half, half, half]))
+            if np.ptp(h) < 1.6:
+                fit.append((float(h.mean()), x, z))
+    return fit
+
+
 def lookouts(spec, at, ground, G):
     """Towers near their sites, on the highest free spot that carries them."""
     rows = []
     for k in spec["lookouts"]:
         c = at[k["near"]]
-        spots = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t)) for r in (22, 30, 38, 48) for t in np.linspace(0, 2 * math.pi, 20, endpoint=False)]
         half = k["width"] / 2 + 1.5
         fit = []
-        for x, z in spots:
-            cells = G.cells(x, z, 0, 2 * half, 2 * half)
-            if cells is not None and G.free[cells].all():
-                h = ground(x + np.array([-half, half, -half, half]), z + np.array([-half, -half, half, half]))
-                if np.ptp(h) < 1.6:
-                    fit.append((float(h.mean()), x, z))
+        for r in (22, 30, 38, 48, 60, 72, 84):
+            if fit and r > 48:                       # farther off only when the slope around the site carries no tower
+                break
+            spots = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 20, endpoint=False)]
+            fit += carrying(spots, half, ground, G)
         if not fit:
             raise ValueError(f"lookout {k['id']}: no level ground near {k['near']}")
         _, x, z = max(fit)

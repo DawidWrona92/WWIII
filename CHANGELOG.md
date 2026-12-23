@@ -15,6 +15,9 @@
 - Mosty obejmują całe koryto, a gra sadza płoty i mury według ich prawdziwej długości: skrócone kawałki nie mają już kolizji pełnej długości i nie wiszą na skarpach.
 - Dolina jest podzielona jak prawdziwa: niwy i zagony ze wspólnymi miedzami, zboże, kukurydza, ziemniaki, rżysko, orka, łąki koszone, siano i pastwiska; na miedzach żywopłoty, rzędy drzew, murki i płoty. Rośliny stoją do 300 m od kamery, dalej barwa łanu jest w gruncie.
 - Przy drogach rosną kępy krzewów, jeżyn i wysokich traw, w których kryje się piechota; siatka widoczności liczy je i wysokie uprawy jako ukrycie.
+- Teren i układ policzone od nowa po poprawkach Kuźni: znikła dziura w polach i tarka na stokach, gospodarstwa, wieś i punkty stoją częściowo w innych miejscach. Strefy wschodniej polany, składu i polany na zachodnim stoku są tak ustawione, że obie strony mają równe drogi do swoich skrzyń i do wsi (`landscape.json`).
+- Lądowisko szuka najrówniejszego miejsca przy drogach w promieniu punktu, a wieże obserwacyjne stają na gruncie, który je utrzyma.
+- Test `i2_bridge` porównuje trasę najkrótszą i najszybszą dla piechoty, bo to jej wydaje rozkaz.
 - Brama bazy jest dwuskrzydłowa i szeroka na 7 m: korytarz pojazdów (5 m) mieści się w niej cały.
 - Nowy wygląd krajobrazu: niebo z chmurami, błękitna głębia dali, wrześniowe barwy, gęsta darń, cienie lasu do 320 m i pola ciągnące się za granicą mapy. Drzewa z bliska nie zmieniają już koloru.
 - Efekty walki od nowa: smugacze, rakiety ze śladem dymu, wybuchy zależne od broni, zasłony dymne, płonące wraki i kurz za pojazdami. Dym lekko znosi wiatr; na zasady gry to nie wpływa.
