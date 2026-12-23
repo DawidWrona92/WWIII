@@ -21,7 +21,7 @@ func _run() -> void:
 		var count := patch.mesh.get_faces().size() / 3
 		var total := patch.instance_count * count
 		print("preset ", preset, ": ", patch.instance_count, " tufts, ", total, " triangles")
-		if count != Grass.BLADES[mini(preset, 2)] or field.multimesh != patch:
+		if count != Grass.CARDS[mini(preset, 2)] * 2 or field.multimesh != patch:
 			failed = true
 		var drawn := patch.visible_instance_count
 		if drawn != (field._base_instance_count if preset == 0 else patch.instance_count) or total > 420000:

@@ -3,6 +3,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 #include "res://godot/landscape_look/ground_look.gdshaderinc"
 
+uniform sampler2D plants : source_color, filter_linear_mipmap_anisotropic, repeat_disable;     // atlas 4 x 2 z make_meadow.py
 uniform sampler2D heightmap : filter_linear, repeat_disable;
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : filter_linear, repeat_disable;
@@ -27,6 +28,12 @@ vec2 ground_uv(vec2 xz) {
 
 varying float blade_h;
 varying vec3 blade_tint;
+varying flat vec2 plot;               // pole atlasu
+varying flat float seed;
+varying flat float own;               // ile własnej barwy zostaje roślinie
+
+// Pola atlasu: 0 trawa zielona, 1 sucha z wiechami, 2 szczaw, 3 zioła, 4 białe baldachy, 5 jaskry, 6 ostrożeń, 7 tymotka
+const float TALL_M[8] = float[8](0.50, 0.66, 0.78, 0.52, 0.62, 0.50, 0.72, 0.68);
 
 float hash21(vec2 p) {
 	vec3 d = fract(vec3(p.xyx) * 0.1031);
@@ -96,7 +103,7 @@ void vertex() {
 
 	// Two-octave organic clumping so meadows form natural dense patches and shorter clearings.
 	float clump = vnoise(world_xz * 0.085) * 0.65 + vnoise(world_xz * 0.23) * 0.35;
-	float clump_scale = mix(0.42, 1.38, smoothstep(0.22, 0.82, clump));
+	float clump_scale = mix(0.62, 1.38, smoothstep(0.22, 0.82, clump));
 
 	// Break up the outer fade boundary with world-space noise so no circular ring edge is ever visible.
 	float edge_noise = (vnoise(world_xz * 0.045) - 0.5) * 28.0 + (h4 - 0.5) * 12.0;
@@ -110,21 +117,54 @@ void vertex() {
 	float scale_y = in_bounds * surface_ok * dist_fade * height_var * zoom_scale * tuft_scale * mix(0.32, 1.0, field.a);   // short where it is mown
 	float width_var = mix(0.95, 1.55, h4) * mix(0.85, 1.22, clump) * smoothstep(0.02, 0.16, scale_y);
 
-	// Random Y rotation per tuft.
+	// Gatunki rosną płatami, a w płacie zawsze trafia się kilka obcych roślin.
+	float card = UV2.x;
+	float pick = hash21(cell + vec2(card * 7.13, card * 3.71));
+	float size = hash21(cell + vec2(card * 2.37, 51.0 + card));
+	float stray = (pick - 0.5) * 0.36;
+	float dry_patch = vnoise(world_xz * 0.052 + 17.0) * 0.7 + vnoise(world_xz * 0.31 + 5.0) * 0.3 + stray;
+	float herb_patch = vnoise(world_xz * 0.115 + 43.0) + stray;
+	float bloom = vnoise(world_xz * 0.160 + 71.0);
+	float wild = smoothstep(0.45, 0.85, field.a) * smoothstep(0.02, 0.10, scale_y);
+	int plant = dry_patch > 0.60 ? 1 : 0;
+	if (wild > 0.5) {
+		float turn_up = fract(pick * 13.7);
+		if (dry_patch > 0.68 && turn_up < 0.24) {
+			plant = 2;
+		} else if (herb_patch > 0.62 && turn_up < 0.55) {
+			plant = 3;
+		} else if (turn_up > 0.76) {
+			plant = 7;
+		} else if (bloom > 0.66 && turn_up > 0.60) {
+			plant = dry_patch > 0.5 ? 6 : (vnoise(world_xz * 0.05 + 90.0) > 0.5 ? 4 : 5);
+		}
+	}
+	seed = size * 97.0;
+	plot = vec2(float(plant % 4), float(plant / 4));
+	own = mix(0.45, plant == 0 ? 0.62 : 0.86, wild) * smoothstep(0.0, 0.5, dist_fade);
+
+	// Obrót całej kępy, potem płat rozpięty wokół swojego środka.
 	float ang = h1 * 6.2831853;
 	float ca = cos(ang);
 	float sa = sin(ang);
-	vec3 local = VERTEX;
-	local.xz = vec2(local.x * ca - local.z * sa, local.x * sa + local.z * ca);
-	local *= vec3(width_var, scale_y, width_var);
+	vec3 local = vec3(VERTEX.x * ca - VERTEX.z * sa, 0.0, VERTEX.x * sa + VERTEX.z * ca);
+	float tall = TALL_M[plant] * scale_y * mix(0.66, 1.22, size);
+	float low = 1.0 - smoothstep(0.18, 0.55, tall);              // niska trawa: płaty węższe i mocniej położone, inaczej z góry widać kreski
+	float wide = mix(0.95, 0.42, low) * mix(0.80, 1.25, fract(size * 7.7)) * smoothstep(0.02, 0.16, scale_y);
+	float facing = UV2.y + ang;
+	vec2 along = vec2(cos(facing), sin(facing));
+	vec2 lean = vec2(-along.y, along.x) * (fract(pick * 5.3) - 0.5) * mix(1.3, 4.2, low);
+	float flip = fract(size * 31.0) > 0.5 ? 1.0 : -1.0;
+	local.xz += along * (UV.x - 0.5) * wide * flip + lean * tall * blade_h;
+	local.y = tall * blade_h - 0.03 * smoothstep(0.0, 0.05, tall);
 
 	// Gentle wind sway strongest at blade tips.
 	float phase = TIME * 1.9 - world_xz.x * 0.26 - world_xz.y * 0.12;
-	float gust = sin(phase) * 0.65 + sin(phase * 2.3 + h2 * 6.28) * 0.35;
-	local.x += gust * wind_strength * blade_h * blade_h * scale_y;
-	local.z += cos(phase * 0.85) * wind_strength * 0.5 * blade_h * blade_h * scale_y;
+	float gust = sin(phase) * 0.65 + sin(phase * 2.3 + pick * 6.28) * 0.35;
+	local.x += gust * wind_strength * blade_h * blade_h * tall;
+	local.z += cos(phase * 0.85) * wind_strength * 0.5 * blade_h * blade_h * tall;
 
-	vec3 world_pos = vec3(world_xz.x + local.x, ground_y + dot(gradient, local.xz) * (1.0 - blade_h) + local.y, world_xz.y + local.z);
+	vec3 world_pos = vec3(world_xz.x + local.x, ground_y + dot(gradient, local.xz) + local.y, world_xz.y + local.z);
 	// Every instance has translation only.
 	VERTEX = world_pos - MODEL_MATRIX[3].xyz;
 	NORMAL = normalize(vec3(0.0, 1.0, 0.0));
@@ -140,12 +180,24 @@ void vertex() {
 }
 
 void fragment() {
-	// Two-sided blades share the same upward lighting, even when seen from behind.
+	// Zapas przy krawędzi pola, żeby mipmapy nie ciągnęły sąsiedniego gatunku
+	vec2 inside = clamp(vec2(UV.x, 1.0 - UV.y), vec2(0.004), vec2(0.996));
+	vec4 seen = texture(plants, (plot + inside) / vec2(4.0, 2.0));
+	// Cienkie źdźbła rozmywają się w mipmapach; próg maleje, żeby łąka nie łysiała z odległością
+	vec2 texels = UV * 512.0;
+	float mip = max(0.0, 0.5 * log2(max(dot(dFdx(texels), dFdx(texels)), dot(dFdy(texels), dFdy(texels)))));
+	// Postrzępiony dół: bez tego z góry widać prostą krawędź każdego płatu
+	float ragged = vnoise(vec2(UV.x * 23.0 + seed, seed)) * 0.30 + abs(UV.x - 0.5) * 0.24;
+	ALPHA = clamp(seen.a * (1.0 + mip * 0.30), 0.0, 1.0) * smoothstep(ragged - 0.05, ragged + 0.05, blade_h);
+	ALPHA_SCISSOR_THRESHOLD = 0.42;
+	// Two-sided cards share the same upward lighting, even when seen from behind.
 	NORMAL = VIEW_MATRIX[1].xyz;
-	vec3 root_col = blade_tint * 0.68;
-	vec3 tip_col = blade_tint * 1.10;
-	ALBEDO = mix(root_col, tip_col, smoothstep(0.0, 0.9, blade_h));
+	// Roślina zachowuje swój rysunek, a łąka barwę gruntu pod sobą
+	float light = dot(seen.rgb, vec3(0.2126, 0.7152, 0.0722));
+	vec3 matched = blade_tint * clamp(light / 0.155, 0.45, 1.7) * 0.72;
+	vec3 colour = mix(matched, mix(vec3(light), seen.rgb, 0.86) * 0.62, own);
+	ALBEDO = colour * mix(0.62, 1.10, smoothstep(0.0, 0.75, blade_h));
 	ROUGHNESS = mix(0.92, 0.74, blade_h);
 	SPECULAR = 0.12;
-	BACKLIGHT = blade_tint * 0.7 * blade_h;
+	BACKLIGHT = colour * 0.6 * blade_h;
 }

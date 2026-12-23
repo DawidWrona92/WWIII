@@ -9,7 +9,8 @@ const HIDE_AT_M := 320.0
 const CELL_M := 1.85
 const GRID_SIDE := 112
 const RADIUS_M := GRID_SIDE * CELL_M * 0.5
-const BLADES := [8, 14, 34]             # źdźbeł w kępie: niskie, średnie, wysokie i ultra
+const PLANTS := preload("res://godot/landscape_look/meadow.png")
+const CARDS := [4, 7, 17]               # płatów z roślinami w kępie: niskie, średnie, wysokie i ultra
 const FILL_RADIUS_M := 48.0
 const FILL_CELL_OFFSET := Vector2(0.5, 0.5)
 const FILL_FADE_FROM_M := 42.0
@@ -41,6 +42,7 @@ func setup(terrain: RefCounted, land_use: Texture2D, hydrology: Texture2D, crops
 	shader_material = ShaderMaterial.new()
 	shader_material.shader = SHADER
 	shader_material.set_shader_parameter("heightmap", height_tex)
+	shader_material.set_shader_parameter("plants", PLANTS)
 	shader_material.set_shader_parameter("land_use", land_use)
 	shader_material.set_shader_parameter("hydrology", hydrology)
 	shader_material.set_shader_parameter("crops", crops)
@@ -128,24 +130,22 @@ func update_center(world_pos: Vector3, camera_distance: float) -> void:
 		shader_material.set_shader_parameter("center_xz", snapped)
 
 
-## Kępa pokrywa całą komórkę siatki cienkimi źdźbłami: jeden trójkąt na źdźbło, więc darń jest gęsta przy podobnym koszcie
+## Kępa pokrywa całą komórkę siatki płatami z narysowanymi roślinami: dwa trójkąty na płat, a na płacie kilkadziesiąt źdźbeł.
+## Gatunek i rozmiar płatu wybiera shader. UV: róg płatu, UV2: numer płatu i jego kierunek.
 static func _build_tuft_mesh(detail: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 198505
-	var blade_count: int = BLADES[detail]
-	for blade in blade_count:
-		var around := TAU * (blade * 0.618034 + rng.randf_range(-0.04, 0.04))
-		var base := Vector3(cos(around), 0.0, sin(around)) * CELL_M * 0.74 * sqrt((blade + 0.5) / blade_count)
-		var turn := rng.randf_range(0.0, TAU)
-		var side := Vector3(cos(turn), 0.0, sin(turn)) * rng.randf_range(0.022, 0.042) * (1.0 if detail == 2 else 1.5)
-		var tall := rng.randf_range(0.16, 0.44)
-		var lean := Vector3(-sin(turn), 0.0, cos(turn)) * tall * rng.randf_range(-0.55, 0.55)
-		base.y = -0.04
+	var count: int = CARDS[detail]
+	for card in count:
+		var around := TAU * (card * 0.618034 + rng.randf_range(-0.04, 0.04))
+		var base := Vector3(cos(around), 0.0, sin(around)) * CELL_M * 0.70 * sqrt((card + 0.5) / count)
+		var turn := rng.randf_range(0.0, PI)
 		surface.set_normal(Vector3.UP)
-		surface.set_uv(Vector2(0.0, 0.0)); surface.add_vertex(base - side)
-		surface.set_uv(Vector2(1.0, 0.0)); surface.add_vertex(base + side)
-		surface.set_uv(Vector2(0.5, 1.0)); surface.add_vertex(base + lean + Vector3.UP * tall)
+		surface.set_uv2(Vector2(card, turn))
+		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			surface.set_uv(corner)
+			surface.add_vertex(base)
 	surface.index()
 	return surface.commit()

@@ -165,6 +165,14 @@ Drzewa, łany i zarośla kłaniają się w podmuchach, które wędrują przez ma
 
 [Kadry](baselines/graphics/waldpass-woda.webp)
 
+## Etap 9 · prawdziwa łąka
+
+- Jednakowe źdźbła zastąpiło osiem roślin: trawa zielona, trawa sucha z wiechami, szczaw, zioła, białe baldachy, jaskry, ostrożeń i tymotka.
+- Gatunki rosną płatami, a między nimi trafiają się obce rośliny. Na skoszonych łąkach zostaje niska trawa.
+- Liczba trójkątów i wywołań rysowania się nie zmieniła. Doszło wycinanie przezroczystości, a jego kosztu na prawdziwej karcie graficznej jeszcze nie zmierzono.
+
+[Kadry](baselines/graphics/waldpass-laka.webp)
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.
