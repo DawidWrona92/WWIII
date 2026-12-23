@@ -5,7 +5,9 @@ extends RefCounted
 ## transport wheel, helicopter bow tie); above: the echelon (team Ø, squad •). Built as SVG, rasterised once per
 ## symbol and cached.
 
-const SIDE_FILL := {"US": "#80b6ff", "VDV": "#ff8a7a"}
+const SIDE_FILL := {"US": "#1f59b8", "VDV": "#b3261c"}
+const INK := "#ffffff"             # white marks on the side's full colour, readable over any ground
+const HALO := "#06151b"
 const SIZE := 160.0
 
 # Symbol of each unit type: branch marks (drawn in order), optional text inside, echelon above, HQ staff.
@@ -75,19 +77,21 @@ static func spec(type: String) -> Dictionary:
 
 static func svg(type: String, side: String, hostile: bool) -> String:
 	var s := spec(type)
-	var fill: String = SIDE_FILL.get(side, "#cccccc")
+	var fill: String = SIDE_FILL.get(side, "#4d5b60")
 	var out := PackedStringArray()
 	out.append('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 200 200">' % [SIZE, SIZE])
 	# Frame and the area the branch marks are drawn in (the diamond's inner box is smaller).
 	var box := Rect2(25, 50, 150, 100)
 	if hostile:
-		out.append('<polygon points="100,22 178,100 100,178 22,100" fill="%s" stroke="#000" stroke-width="6"/>' % fill)
+		out.append('<polygon points="100,22 178,100 100,178 22,100" fill="%s" stroke="%s" stroke-width="13"/>' % [fill, HALO])
+		out.append('<polygon points="100,22 178,100 100,178 22,100" fill="%s" stroke="%s" stroke-width="5"/>' % [fill, INK])
 		box = Rect2(61, 70, 78, 60)
 		out.append('<clipPath id="f"><polygon points="100,22 178,100 100,178 22,100"/></clipPath>')
 	else:
-		out.append('<rect x="25" y="50" width="150" height="100" fill="%s" stroke="#000" stroke-width="6"/>' % fill)
+		out.append('<rect x="25" y="50" width="150" height="100" fill="%s" stroke="%s" stroke-width="13"/>' % [fill, HALO])
+		out.append('<rect x="25" y="50" width="150" height="100" fill="%s" stroke="%s" stroke-width="5"/>' % [fill, INK])
 		out.append('<clipPath id="f"><rect x="25" y="50" width="150" height="100"/></clipPath>')
-	out.append('<g fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#f)">')
+	out.append('<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#f)">')
 	for mark: String in s.get("marks", []):
 		out.append(_mark(mark, box, hostile))
 	out.append('</g>')
@@ -97,18 +101,19 @@ static func svg(type: String, side: String, hostile: bool) -> String:
 		if hostile:
 			height *= 0.75
 		out.append(_text(text, Vector2(100, box.position.y + 6.0), height))
-	# Echelon above the frame: team Ø, squad •.
+	# Echelon above the frame: team Ø, squad •; headquarters: a staff down from the frame's lower left corner.
 	var top := 22.0 if hostile else 50.0
-	match s.get("echelon", ""):
-		"squad":
-			out.append('<circle cx="100" cy="%d" r="8" fill="#000"/>' % int(top - 16))
-		"team":
-			out.append('<circle cx="100" cy="%d" r="9" fill="none" stroke="#000" stroke-width="4"/>' % int(top - 16))
-			out.append('<line x1="88" y1="%d" x2="112" y2="%d" stroke="#000" stroke-width="4"/>' % [int(top - 4), int(top - 28)])
-	if s.get("hq", false):
-		# Headquarters: a staff down from the frame's lower left corner.
-		var foot := Vector2(22, 100) if hostile else Vector2(25, 150)
-		out.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#000" stroke-width="6"/>' % [foot.x, foot.y, foot.x, 196])
+	for pass_: Array in [[HALO, 5.0], [INK, 0.0]]:
+		var line: float = 4.0 + pass_[1] * 2.0
+		match s.get("echelon", ""):
+			"squad":
+				out.append('<circle cx="100" cy="%d" r="%.1f" fill="%s"/>' % [int(top - 17), 7.0 + pass_[1], pass_[0]])
+			"team":
+				out.append('<circle cx="100" cy="%d" r="8" fill="none" stroke="%s" stroke-width="%.1f"/>' % [int(top - 17), pass_[0], line])
+				out.append('<line x1="89" y1="%d" x2="111" y2="%d" stroke="%s" stroke-width="%.1f"/>' % [int(top - 6), int(top - 28), pass_[0], line])
+		if s.get("hq", false):
+			var foot := Vector2(22, 100) if hostile else Vector2(25, 150)
+			out.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="%.1f"/>' % [foot.x, foot.y, foot.x, 192, pass_[0], line + 1.0])
 	out.append('</svg>')
 	return "".join(out)
 
@@ -141,7 +146,7 @@ static func _text(text: String, top_centre: Vector2, height: float) -> String:
 	var width := text.length() * advance - 2.0 * unit
 	var x0 := top_centre.x - width * 0.5
 	var out := PackedStringArray()
-	out.append('<g fill="none" stroke="#000" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round">' % maxf(2.0, unit * 0.9))
+	out.append('<g fill="none" stroke="#fff" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round">' % maxf(2.0, unit * 0.9))
 	for i in text.length():
 		for line: Array in GLYPHS.get(text[i], []):
 			var points := PackedStringArray()
@@ -210,6 +215,6 @@ static func _mark(mark: String, b: Rect2, hostile: bool) -> String:
 			var hw := w * 0.32
 			var hh := h * 0.26
 			var y4 := cy + h * 0.1
-			return '<polygon fill="#000" points="%d,%d %d,%d %d,%d"/><polygon fill="#000" points="%d,%d %d,%d %d,%d"/>' % [
+			return '<polygon fill="#fff" points="%d,%d %d,%d %d,%d"/><polygon fill="#fff" points="%d,%d %d,%d %d,%d"/>' % [
 				cx - hw, y4 - hh, cx, y4, cx - hw, y4 + hh, cx + hw, y4 - hh, cx, y4, cx + hw, y4 + hh]
 	return ""

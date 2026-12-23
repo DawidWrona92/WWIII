@@ -165,6 +165,8 @@ Odbiór:
 
 ## I3g: symbole NATO i układ interfejsu
 
+Obecny układ i kolory opisuje etap 5 w [planie grafiki](PLAN-GRAFIKI-WALDPASS.md). Poniżej stan z I3g.
+
 - **Symbole na mapie:** zamiast kropek każda jednostka ma symbol APP-6. Własna strona ma prostokąt, wróg romb, w kolorze strony. W środku rodzaj wojsk:
   - piechota X, desant powietrzny „skrzydełka”, aeromobilna „V”;
   - zwiad ukośna kreska, przeciwpancerni „^”, OPL łuk, moździerz;

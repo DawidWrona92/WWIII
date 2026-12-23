@@ -13,6 +13,7 @@ const SYMBOL_GROW_TO_M := 1400.0    # far away it grows to 125%
 const SYMBOL_PIXEL := 0.00026   # on-screen size of the NATO symbol (fixed size, ~42 px tall)
 const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
 const NAME_RANGE_M := 650.0
+const HEALTH_PIXEL := 0.0005
 const FLIGHT_HEIGHT_M := 45.0
 const MIN_CLEARANCE_M := 28.0
 const HELI_SIDESTEP_MPS := 18.0
@@ -181,6 +182,17 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 	status_bar.offset = Vector2(0, 26)
 	status_bar.visible = false
 	add_child(status_bar)
+	# Strength (men or hull) under the symbol, once something is lost.
+	health_bar = Sprite3D.new()
+	health_bar.fixed_size = true
+	health_bar.pixel_size = HEALTH_PIXEL
+	health_bar.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	health_bar.no_depth_test = true
+	health_bar.render_priority = 4
+	health_bar.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	health_bar.position.y = icon.position.y
+	health_bar.visible = false
+	add_child(health_bar)
 	# Clear loaded-infantry / boarding badge for transports and helicopters.
 	cargo_badge = _label("", 22, 0.00072)
 	cargo_badge.offset = Vector2(0, 128)
@@ -204,6 +216,10 @@ func _label(text: String, size: int, pixel: float) -> Label3D:
 
 var selected := false
 var status_bar: Sprite3D
+var health_bar: Sprite3D
+var symbol_shift := Vector2.ZERO        # screen pixels the symbol gives way to its neighbours
+var symbol_target := Vector2.ZERO
+static var _health_tex_cache: Dictionary = {}
 var cargo_badge: Label3D
 var boarding_status := ""
 var cabin_door: CabinDoor
@@ -296,6 +312,7 @@ func update_symbol(camera_distance: float, hovered: bool) -> void:
 	tint.a = alpha
 	icon.modulate = tint
 	icon.visible = alpha > 0.02
+	_update_health(alpha)
 	var shadow_limit := INFANTRY_SHADOW_RANGE_M if squad != null else VEHICLE_SHADOW_RANGE_M
 	var want_shadows := camera_distance <= shadow_limit
 	if want_shadows != shadows_on:
@@ -309,6 +326,44 @@ func update_symbol(camera_distance: float, hovered: bool) -> void:
 		if want_paused != anim_paused:
 			anim_paused = want_paused
 			_sync_squad_anim_speed()
+
+
+func _update_health(alpha: float) -> void:
+	var share := 1.0
+	if int(unit.get("maxHullHp", 0)) > 0:
+		share = float(unit.get("hullHp", 0)) / float(unit.maxHullHp)
+	elif int(unit.get("billets", 0)) > 0:
+		share = float(unit.get("assigned", 0)) / float(unit.billets)
+	health_bar.visible = share < 0.995 and alpha > 0.3
+	if health_bar.visible:
+		health_bar.texture = _health_texture(clampi(ceili(share * 10.0), 1, 10))
+		health_bar.modulate.a = alpha
+
+
+static func _health_texture(tenths: int) -> ImageTexture:
+	if not _health_tex_cache.has(tenths):
+		var image := Image.create(62, 9, false, Image.FORMAT_RGBA8)
+		image.fill(Color(0.02, 0.07, 0.09, 0.95))
+		var tint := Color("#7ed957") if tenths > 6 else (Color("#ffc84a") if tenths > 3 else Color("#ff5a45"))
+		image.fill_rect(Rect2i(1, 1, tenths * 6, 7), tint)
+		_health_tex_cache[tenths] = ImageTexture.create_from_image(image)
+	return _health_tex_cache[tenths]
+
+
+## Middle of the symbol on the screen; `pixels`: screen pixels per metre at a metre from the camera
+func symbol_centre(camera: Camera3D, pixels: float) -> Vector2:
+	return camera.unproject_position(icon.global_position) + symbol_shift - Vector2(0.0, 80.0 * icon.pixel_size * pixels)
+
+
+## Moves the symbol and everything around it by `symbol_shift` screen pixels
+func place_symbol(delta: float, pixels: float) -> void:
+	symbol_shift = symbol_shift.lerp(symbol_target, 1.0 - exp(-delta * 10.0))
+	var shift := Vector2(symbol_shift.x, -symbol_shift.y) / pixels
+	icon.offset = Vector2(0, 80) + shift / icon.pixel_size
+	status_bar.offset = Vector2(0, 26) + shift / status_bar.pixel_size
+	health_bar.offset = Vector2(0, 30.0 * icon.pixel_size / HEALTH_PIXEL) + shift / HEALTH_PIXEL
+	caption.offset = Vector2(0, 14.0 + 145.0 * icon.pixel_size / caption.pixel_size) + shift / caption.pixel_size
+	cargo_badge.offset = Vector2(0, 128) + shift / cargo_badge.pixel_size
 
 
 ## The name shows only for the unit under the cursor or a single selected unit, so columns do not stack text.
@@ -1304,6 +1359,8 @@ func wreck() -> void:
 	ring.visible = false
 	if status_bar != null:
 		status_bar.visible = false
+	if health_bar != null:
+		health_bar.visible = false
 	if cargo_badge != null:
 		cargo_badge.visible = false
 	set_process(false)

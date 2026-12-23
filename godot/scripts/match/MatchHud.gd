@@ -9,16 +9,23 @@ signal reserve_called(id: String)
 signal order_requested(order: Dictionary)
 signal speed_chosen(index: int)
 signal ability_pressed(code: String)
+signal map_looked(point: Vector2)
+signal map_ordered(point: Vector2, queued: bool)
 
 const ICONS := "res://assets/out/icons/"
 const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
-const SIDE_COLOR := {"US": Color("#4a86e8"), "VDV": Color("#de4b3c")}
-const INK := Color("#f1e6c8")
-const DIM := Color("#a9b3a3")
-const ACCENT := Color("#d9a75f")
-const PANEL := Color(0.09, 0.11, 0.10, 0.88)
+const STYLE := preload("res://godot/scripts/match/UiStyle.gd")
+const MINIMAP := preload("res://godot/scripts/match/Minimap.gd")
+const SIDE_COLOR := {"US": Color("#5b9bff"), "VDV": Color("#ff6a5a")}
+const INK := STYLE.INK
+const DIM := STYLE.DIM
+const ACCENT := STYLE.ACCENT
+const TOP_H := 44.0
+const MAP_W := 334.0               # the minimap's panel, at the right edge under the top bar
+const MESSAGES := 6
+const MESSAGE_S := 9.0
 const PHASES := {"stationary": "na pozycji", "moving": "w marszu", "flying": "w locie", "aboard": "na pokładzie"}
-const TIERS := {"green": "zieloni", "regular": "regularni", "veteran": "weterani", "elite": "elita"}
+const TIERS := {"green": "zieloni", "trained": "wyszkoleni", "regular": "regularni", "veteran": "weterani", "elite": "elita"}
 
 var labels: Dictionary
 var icons: Dictionary
@@ -33,7 +40,10 @@ var reinforce_button: Button
 var reserve_open := false
 var reserve_tween: Tween
 var ability_panel: PanelContainer
-var ability_grid: GridContainer
+var ability_columns: Dictionary = {}
+var minimap: Control
+var map_panel: PanelContainer
+var messages: VBoxContainer
 var ability_cache := ""
 var shortcuts: Label
 var bar: HBoxContainer
@@ -50,7 +60,7 @@ var result_panel: PanelContainer
 var bar_cache := ""
 
 
-func setup(catalog_labels: Dictionary, match_session: Dictionary, speed_steps: Array) -> void:
+func setup(catalog_labels: Dictionary, match_session: Dictionary, speed_steps: Array, world: Node3D) -> void:
 	labels = catalog_labels
 	session = match_session
 	speeds = speed_steps
@@ -58,13 +68,17 @@ func setup(catalog_labels: Dictionary, match_session: Dictionary, speed_steps: A
 	_bottom_bar()
 	_selection_panel()
 	_reserve_window()
+	_map_panel(world)
+	_message_list()
 	_ability_panel()
 	_shortcut_list()
 	toast = _label("", 17, Color("#ffe08a"))
-	toast.position = Vector2(24, 64)
+	toast.position = Vector2(24, 56)
 	add_child(toast)
-	hint = _label("", 14, DIM)
-	hint.position = Vector2(24, 90)
+	hint = _label("", 14, INK)
+	hint.add_theme_constant_override("outline_size", 5)
+	hint.add_theme_color_override("font_outline_color", Color(0.02, 0.07, 0.09, 0.75))
+	hint.position = Vector2(24, 82)
 	add_child(hint)
 	box_rect = ReferenceRect.new()
 	box_rect.border_color = Color("#ffe08a")
@@ -75,6 +89,8 @@ func setup(catalog_labels: Dictionary, match_session: Dictionary, speed_steps: A
 	result_panel = _panel()
 	result_panel.visible = false
 	result_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	result_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	result_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(result_panel)
 
 
@@ -100,25 +116,19 @@ func _label(text: String, size: int, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
 
 
 func _panel() -> PanelContainer:
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL
-	style.border_color = Color(0.85, 0.65, 0.37, 0.35)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(10)
-	style.set_corner_radius_all(3)
-	panel.add_theme_stylebox_override("panel", style)
-	return panel
+	return STYLE.panel()
 
 
 func _top_bar() -> void:
 	var panel := _panel()
 	panel.anchor_right = 1.0
-	panel.offset_bottom = 48
+	panel.offset_bottom = TOP_H
+	panel.add_theme_stylebox_override("panel", STYLE.box(STYLE.PANEL, STYLE.EDGE, 5))
 	add_child(panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
@@ -132,6 +142,7 @@ func _top_bar() -> void:
 	score_label.bbcode_enabled = true
 	score_label.fit_content = true
 	score_label.scroll_active = false
+	score_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	score_label.custom_minimum_size = Vector2(260, 26)
 	score_label.add_theme_font_size_override("normal_font_size", 19)
 	row.add_child(score_label)
@@ -168,8 +179,8 @@ func _selection_panel() -> void:
 	selection_panel = _panel()
 	selection_panel.anchor_top = 1.0
 	selection_panel.anchor_bottom = 1.0
-	selection_panel.offset_left = 12
-	selection_panel.offset_right = 392
+	selection_panel.offset_left = 6
+	selection_panel.offset_right = 386
 	selection_panel.offset_bottom = -104
 	selection_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	selection_panel.visible = false
@@ -186,7 +197,7 @@ func _reserve_window() -> void:
 	reserve_window.anchor_right = 1.0
 	reserve_window.offset_left = RESERVE_HIDDEN
 	reserve_window.offset_right = RESERVE_HIDDEN + RESERVE_W
-	reserve_window.offset_top = 96
+	reserve_window.offset_top = TOP_H + 6
 	reserve_window.visible = false
 	add_child(reserve_window)
 	var column := VBoxContainer.new()
@@ -203,23 +214,77 @@ func _reserve_window() -> void:
 	reserve_grid.add_theme_constant_override("h_separation", 6)
 	reserve_grid.add_theme_constant_override("v_separation", 6)
 	scroll.add_child(reserve_grid)
-	if session.kind == "single":
-		reinforce_button = Button.new()
-		reinforce_button.text = "◂  Posiłki (B)"
-		reinforce_button.focus_mode = Control.FOCUS_NONE
-		reinforce_button.anchor_left = 1.0
-		reinforce_button.anchor_right = 1.0
-		reinforce_button.offset_left = -170
-		reinforce_button.offset_right = -12
-		reinforce_button.offset_top = 56
-		reinforce_button.offset_bottom = 88
-		reinforce_button.add_theme_font_size_override("font_size", 16)
-		reinforce_button.pressed.connect(toggle_reserve)
-		add_child(reinforce_button)
+
+
+## Top right: the minimap, under it the way to the reinforcements.
+func _map_panel(world: Node3D) -> void:
+	map_panel = STYLE.panel(6)
+	map_panel.anchor_left = 1.0
+	map_panel.anchor_right = 1.0
+	map_panel.offset_left = -MAP_W - 6
+	map_panel.offset_right = -6
+	map_panel.offset_top = TOP_H + 6
+	add_child(map_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	map_panel.add_child(column)
+	minimap = MINIMAP.new()
+	minimap.setup(world)
+	minimap.looked.connect(func(point): map_looked.emit(point))
+	minimap.ordered.connect(func(point, queued): map_ordered.emit(point, queued))
+	column.add_child(minimap)
+	if session.kind != "single":
+		return
+	reinforce_button = Button.new()
+	reinforce_button.text = "◂  Posiłki (B)"
+	reinforce_button.focus_mode = Control.FOCUS_NONE
+	reinforce_button.custom_minimum_size = Vector2(0, 30)
+	reinforce_button.add_theme_font_size_override("font_size", 15)
+	reinforce_button.pressed.connect(toggle_reserve)
+	column.add_child(reinforce_button)
+
+
+## Left of the minimap: what happened, the newest at the bottom, each line fading out.
+func _message_list() -> void:
+	messages = VBoxContainer.new()
+	messages.anchor_left = 1.0
+	messages.anchor_right = 1.0
+	messages.offset_left = -MAP_W - 330
+	messages.offset_right = -MAP_W - 16
+	messages.offset_top = TOP_H + 10
+	messages.add_theme_constant_override("separation", 2)
+	messages.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(messages)
+
+
+func report(text: String, color: Color) -> void:
+	# The same thing again: one line with a count
+	var times := 1
+	for old: Node in messages.get_children():
+		if old.get_meta("text", "") == text:
+			times += int(old.get_meta("times", 1))
+			messages.remove_child(old)
+			old.queue_free()
+	var line := _label(text if times == 1 else "%s ×%d" % [text, times], 14, color)
+	line.set_meta("text", text)
+	line.set_meta("times", times)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	line.add_theme_constant_override("outline_size", 4)
+	line.add_theme_color_override("font_outline_color", Color(0.02, 0.07, 0.09, 0.8))
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	messages.add_child(line)
+	while messages.get_child_count() > MESSAGES:
+		var oldest := messages.get_child(0)
+		messages.remove_child(oldest)
+		oldest.queue_free()
+	var fade := line.create_tween()
+	fade.tween_interval(MESSAGE_S)
+	fade.tween_property(line, "modulate:a", 0.0, 1.0)
+	fade.tween_callback(line.queue_free)
 
 
 const RESERVE_W := 620.0
-const RESERVE_SHOWN := -632.0
+const RESERVE_SHOWN := -(620.0 + 334.0 + 18.0)
 const RESERVE_HIDDEN := 12.0
 
 
@@ -239,98 +304,122 @@ func toggle_reserve() -> void:
 		reserve_tween.tween_callback(func(): reserve_window.visible = false)
 
 
-## Bottom right: nine squares with what the selected units can do and how they are set (fire discipline, smoke,
-## zones, retreat, the actions of the place they stand). Match fills them; a press goes back as `ability_pressed`.
+const ORDER_COLUMNS := [["move", "Ruch"], ["fight", "Walka"], ["special", "Na miejscu"]]
+
+
+## Bottom right: the orders of the selected units in columns (movement, combat, what the place allows).
+## Match fills them; a press goes back as `ability_pressed`.
 func _ability_panel() -> void:
-	ability_panel = _panel()
+	ability_panel = STYLE.panel(8)
 	ability_panel.anchor_left = 1.0
 	ability_panel.anchor_right = 1.0
 	ability_panel.anchor_top = 1.0
 	ability_panel.anchor_bottom = 1.0
-	ability_panel.offset_right = -12
+	ability_panel.offset_right = -6
 	ability_panel.offset_bottom = -104
 	ability_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	ability_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	ability_panel.visible = false
 	add_child(ability_panel)
-	ability_grid = GridContainer.new()
-	ability_grid.columns = 3
-	ability_grid.add_theme_constant_override("h_separation", 5)
-	ability_grid.add_theme_constant_override("v_separation", 5)
-	ability_panel.add_child(ability_grid)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	ability_panel.add_child(row)
+	for entry: Array in ORDER_COLUMNS:
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", 4)
+		row.add_child(column)
+		var title := _label(String(entry[1]).to_upper(), 11, DIM)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(title)
+		ability_columns[entry[0]] = column
 
 
-## slots: up to nine {code, caption, key, enabled, active, tip}; an empty array hides the panel.
+## slots: {code, group, caption, key, enabled, active, tip}; an empty array hides the panel.
 func show_abilities(slots: Array) -> void:
 	var key := str(slots)
 	if key == ability_cache:
 		return
 	ability_cache = key
-	ability_panel.visible = not slots.is_empty()
-	for child in ability_grid.get_children():
-		ability_grid.remove_child(child)
-		child.queue_free()
-	for i in 9:
-		var slot: Dictionary = slots[i] if i < slots.size() else {}
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(96, 62)
-		button.focus_mode = Control.FOCUS_NONE
-		button.toggle_mode = true
-		button.button_pressed = slot.get("active", false)
-		button.disabled = slot.is_empty() or not slot.get("enabled", true)
-		button.tooltip_text = slot.get("tip", "")
-		button.text = slot.get("caption", "")
-		button.add_theme_font_size_override("font_size", 12)
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if slot.get("active", false):
-			var lit := StyleBoxFlat.new()
-			lit.bg_color = Color(0.85, 0.65, 0.37, 0.55)
-			lit.border_color = Color("#ffe08a")
-			lit.set_border_width_all(2)
-			lit.set_corner_radius_all(3)
-			button.add_theme_stylebox_override("pressed", lit)
-			button.add_theme_stylebox_override("hover_pressed", lit)
-		if not String(slot.get("key", "")).is_empty():
-			var hotkey := _label(slot.key, 11, Color(1, 1, 1, 0.7))
-			hotkey.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-			hotkey.offset_left = -34
-			hotkey.offset_right = -4
-			hotkey.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			hotkey.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			button.add_child(hotkey)
-		var code: String = slot.get("code", "")
-		button.pressed.connect(func(): ability_pressed.emit(code))
-		ability_grid.add_child(button)
+	ability_panel.visible = not slots.is_empty() and not result_panel.visible
+	for group: String in ability_columns:
+		var column: VBoxContainer = ability_columns[group]
+		for old: Node in column.get_children().slice(1):
+			column.remove_child(old)
+			old.queue_free()
+		var own: Array = slots.filter(func(slot): return slot.get("group", "special") == group)
+		column.visible = not own.is_empty()
+		for slot: Dictionary in own:
+			column.add_child(_order_button(slot))
+	# Back to the smallest size, growing from the lower right corner
+	ability_panel.offset_left = ability_panel.offset_right
+	ability_panel.offset_top = ability_panel.offset_bottom
 
 
-## Left: every key of the match, small, white and see-through.
+func _order_button(slot: Dictionary) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(112, 38)
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	button.button_pressed = slot.get("active", false)
+	button.disabled = not slot.get("enabled", true)
+	button.tooltip_text = slot.get("tip", "")
+	button.text = slot.get("caption", "")
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_constant_override("line_spacing", -3)
+	if not String(slot.get("key", "")).is_empty():
+		var hotkey := _label(slot.key, 11, Color(ACCENT, 0.35 if button.disabled else 0.95))
+		hotkey.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		hotkey.offset_left = -34
+		hotkey.offset_right = -5
+		hotkey.offset_top = 2
+		hotkey.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		hotkey.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(hotkey)
+	var code: String = slot.get("code", "")
+	button.pressed.connect(func(): ability_pressed.emit(code))
+	return button
+
+
+## Left: every key of the match, unfolded with F1.
 func _shortcut_list() -> void:
 	if session.kind != "single":
 		return
-	shortcuts = _label("\n".join(PackedStringArray([
-		"LPM · ramka · dwuklik — zaznacz, ten sam typ",
-		"PPM — ruch za osłonę pod kursorem",
-		"przeciągnij PPM — front",
-		"Shift + PPM — kolejka",
-		"F + PPM — najszybciej drogami",
-		"PPM na transporcie — wsiądź · U — wysadź",
-		"R — odwrót",
-		"G — tryb ognia · X — postawa",
-		"H — marsz / polowanie · J — w ruchu strzela / staje",
-		"C — dym własny",
-		"Shift + C — zasłona artylerii",
-		"V — strefy widoczności (przytrzymaj)",
-		"Shift + V — strefy z miejsca kursora",
-		"B — posiłki",
-		"Ctrl + 1–9 — zapisz grupę · 1–9 — wybierz",
-		"Spacja — pauza",
-		"WASD, krawędzie — kamera",
-		"Q / E, ŚPM — obrót · kółko — zoom",
-		"Esc — anuluj · F9 — wydajność · F10 — menu",
-	])), 12, Color(1, 1, 1, 0.5))
-	shortcuts.position = Vector2(14, 150)
+	shortcuts = _label(SHORTCUTS_CLOSED, 12, Color(1, 1, 1, 0.6))
+	shortcuts.position = Vector2(14, 112)
 	shortcuts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shortcuts)
+
+
+const SHORTCUTS_CLOSED := "F1 — skróty klawiszy"
+const SHORTCUTS := [
+	"LPM · ramka · dwuklik — zaznacz, ten sam typ",
+	"PPM — ruch za osłonę pod kursorem",
+	"przeciągnij PPM — front",
+	"Shift + PPM — kolejka",
+	"F + PPM — najszybciej drogami",
+	"PPM na transporcie — wsiądź · U — wysadź",
+	"R — odwrót",
+	"G — tryb ognia · X — postawa",
+	"H — marsz / polowanie · J — w ruchu strzela / staje",
+	"C — dym własny",
+	"Shift + C — zasłona artylerii",
+	"V — strefy widoczności (przytrzymaj)",
+	"Shift + V — strefy z miejsca kursora",
+	"B — posiłki",
+	"Ctrl + 1–9 — zapisz grupę · 1–9 — wybierz",
+	"Spacja — pauza",
+	"WASD, krawędzie — kamera",
+	"Q / E, ŚPM — obrót · kółko — zoom",
+	"Minimapa: LPM — kamera · PPM — ruch",
+	"T — stop · Z — wstecz · M — atak w ruchu",
+	"Esc — anuluj · F9 — wydajność · F10 — menu",
+]
+
+
+func toggle_shortcuts() -> void:
+	if shortcuts != null:
+		shortcuts.text = "\n".join(PackedStringArray(SHORTCUTS)) if shortcuts.text == SHORTCUTS_CLOSED else SHORTCUTS_CLOSED
 
 
 # --- refreshing ----------------------------------------------------------------------------------------------------
@@ -363,12 +452,12 @@ func show_box(rect: Rect2) -> void:
 
 
 func over_interface(point: Vector2) -> bool:
-	for control: Control in [selection_panel, reserve_window, result_panel, ability_panel, reinforce_button]:
+	for control: Control in [selection_panel, reserve_window, result_panel, ability_panel, map_panel]:
 		if control == null:
 			continue
 		if control.visible and control.get_global_rect().has_point(point):
 			return true
-	return point.y < 50 or point.y > get_viewport().get_visible_rect().size.y - 98
+	return point.y < TOP_H + 2 or point.y > get_viewport().get_visible_rect().size.y - 98
 
 
 func refresh(view: Dictionary, units: Array, selected: Array) -> void:
@@ -404,6 +493,17 @@ func _fill_bar(units: Array, selected: Array) -> void:
 		bar.add_child(_card(unit, selected.has(unit.id)))
 
 
+func _symbol(type: String, pixels: float, side := "", hostile := false) -> TextureRect:
+	var symbol := TextureRect.new()
+	symbol.texture = SYMBOL.texture(type, side if not side.is_empty() else session.side, hostile)
+	symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	symbol.custom_minimum_size = Vector2(pixels, pixels)
+	symbol.size = Vector2(pixels, pixels)
+	symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return symbol
+
+
 func _card(unit: Dictionary, chosen: bool) -> Control:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(76, 76)
@@ -427,6 +527,9 @@ func _card(unit: Dictionary, chosen: bool) -> Control:
 	strip.offset_bottom = 3
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(strip)
+	var symbol := _symbol(unit.type, 28, unit.side)
+	symbol.position = Vector2(46, 1)
+	button.add_child(symbol)
 	var health := _health(unit)
 	var bar_back := ColorRect.new()
 	bar_back.color = Color(0, 0, 0, 0.6)
@@ -487,7 +590,23 @@ func _fill_selection(view: Dictionary, units: Array, selected: Array) -> void:
 	if chosen.is_empty():
 		return
 	if chosen.size() > 1:
-		selection_box.add_child(_label("Wybrane: %d jednostek" % chosen.size(), 18, INK))
+		selection_box.add_child(_label("Wybrane: %d" % chosen.size(), 18, INK))
+		var kinds: Dictionary = {}
+		for one: Dictionary in chosen:
+			kinds[one.type] = int(kinds.get(one.type, 0)) + 1
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 14)
+		selection_box.add_child(grid)
+		for type: String in kinds:
+			var line := HBoxContainer.new()
+			line.add_child(_symbol(type, 26))
+			var caption := _label("%d × %s" % [kinds[type], labels.get(type, type)], 13, INK)
+			caption.custom_minimum_size = Vector2(134, 0)
+			caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			caption.clip_text = true
+			line.add_child(caption)
+			grid.add_child(line)
 		return
 	var unit: Dictionary = chosen[0]
 	var head := HBoxContainer.new()
@@ -612,15 +731,9 @@ func _fill_reserve(view: Dictionary) -> void:
 		picture.modulate = Color(1, 1, 1, 0.45 if card.disabled else 1.0)
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		column.add_child(picture)
-		# The unit's NATO symbol in the corner (temporary, until the cards are redesigned).
-		var symbol := TextureRect.new()
-		symbol.texture = SYMBOL.texture(unit.type, session.side, false)
-		symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var symbol := _symbol(unit.type, 40)
 		symbol.position = Vector2(4, 2)
-		symbol.size = Vector2(38, 38)
-		symbol.modulate = Color(1, 1, 1, 0.5 if card.disabled else 0.95)
-		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		symbol.modulate.a = 0.5 if card.disabled else 1.0
 		card.add_child(symbol)
 		var title := _label(labels.get(unit.type, unit.type), 12, INK)
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -641,6 +754,7 @@ func _fill_reserve(view: Dictionary) -> void:
 
 
 func _show_result(result: Dictionary) -> void:
+	ability_panel.visible = false
 	for child in result_panel.get_children():
 		child.queue_free()
 	var box := VBoxContainer.new()

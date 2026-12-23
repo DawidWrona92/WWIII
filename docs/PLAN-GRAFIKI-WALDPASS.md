@@ -108,11 +108,14 @@ Kuźnia przypięta do `ee57550e`.
 
 Cienie w kadrze `meadow`: 12,8 → 1,7 mln prymitywów. Łany odpowiadały za 2,1 mln, resztę dawały jeżyny i młode drzewka.
 
+Skałę w innej grze opisuje [README modułu](../godot/landscape_look/README.md).
+
 Karty koron, suma ośmiu gatunków (poziom `mid`, RGBA8 z mipmapami):
 
 | Ustawienie | Trójkąty | Pamięć | Obraz |
 |---|---:|---:|---|
-| `cells` 3, 128 px (w grze) | 15 731 | 36,1 MB | |
+| `cells` 3, 96 px (w grze) | 15 731 | 20,3 MB | w 1440p nie do odróżnienia od 128 px |
+| `cells` 3, 128 px | 15 731 | 36,1 MB | |
 | `cells` 4, 128 px | 17 243 | 67,7 MB | prawie bez różnicy |
 
 Klocki w koronach brały się z gładkiej barwy każdego płata, nie z rozdzielczości, dlatego poprawia je shader.
@@ -125,10 +128,25 @@ godot --path . --rendering-driver vulkan --fixed-fps 15 --resolution 1280x720 -s
 
 [Porównanie przed i po](baselines/graphics/waldpass-walka-skaly-korony.webp)
 
+## Etap 5 · interfejs meczu
+
+| Co | Gdzie |
+|---|---|
+| Wspólny wygląd paneli i przycisków | `godot/scripts/match/UiStyle.gd` |
+| Minimapa: sektory, znane jednostki, kadr kamery, alarmy; LPM kamera, PPM ruch | `Minimap.gd` |
+| Podkład minimapy liczony przy starcie z rzeźby, rodzaju gruntu i drzew wypieku | `MapPicture.gd` |
+| Rozkazy w kolumnach Ruch, Walka, Na miejscu; te same funkcje co klawisze | `MatchHud.show_abilities`, `Match._ability_slots` |
+| Symbole APP-6: białe znaki na pełnym kolorze strony, pasek stanu po stratach | `MilSymbol.gd`, `UnitView.gd` |
+| Symbole, które by się zasłaniały, stają obok siebie i omijają znaczniki sektorów | `Match._spread_symbols` |
+| Komunikaty o stratach i ostrzale | `MatchHud.report` |
+
+Podkład minimapy powstaje z `world.json`, wysokości i mapy gruntu, więc nowy las pojawi się na nim po wypieku bez zmian w kodzie.
+
+[Interfejs w meczu](baselines/graphics/waldpass-interfejs.webp)
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.
 2. Kuźnia: rzędy wysokich drzew na miedzach i gęstszy las (`trees_density` 0,5). Zmienia siatkę widoczności, więc wymaga nowego wypieku i meczów kontrolnych.
 3. Kuźnia: jasność roślin uprawnych wyrównana u źródła, wtedy `PLANT_TONES` maleje.
 4. Głazy `outcrop`: z bliska wyglądają jak stos krążków.
-5. Interfejs: symbole jednostek, minimapa, panel rozkazów i komunikaty jak na ujęciach referencyjnych.

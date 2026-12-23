@@ -20,6 +20,7 @@
 - Efekty walki od nowa: smugacze, rakiety ze śladem dymu, wybuchy zależne od broni, zasłony dymne, płonące wraki i kurz za pojazdami. Dym lekko znosi wiatr; na zasady gry to nie wpływa.
 - Ściany skalne mają ławice, spękania i darń zamiast pionowych smug, a korony drzew liście zamiast gładkich płatów.
 - Cienie żywopłotów i łanów są prostsze: w zbliżeniu na pola 12,8 → 1,7 mln trójkątów.
+- Nowy interfejs meczu: minimapa z rozkazami, panel rozkazów w kolumnach, czytelniejsze symbole jednostek, które się nie zasłaniają, i komunikaty o stratach. Lista skrótów rozwija się pod F1.
 - AI nie zleca już zasłony dymnej, gdy jednostka przeładowuje dym (6–7 odrzuconych rozkazów na mecz → 0).
 
 ## v0.9 (AW-33 – AW-39: Finalizacja, narzędzia i playtesty) — 2026-12-07

@@ -28,6 +28,10 @@ var step_s := 5.0
 var free_move_enabled := false
 const SPEEDS := [0.0, 1.0, 4.0, 16.0]
 const UNIT_PICK_PX := 34.0
+const SYMBOL_GAP := Vector2(128.0, 104.0)       # room of one symbol, in its texture's pixels
+const SYMBOL_STEPS := [Vector2.ZERO, Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, -1), Vector2(-1, -1), Vector2(0, -2),
+	Vector2(1, -2), Vector2(-1, -2), Vector2(2, 0), Vector2(-2, 0), Vector2(2, -1), Vector2(-2, -1), Vector2(2, -2), Vector2(-2, -2),
+	Vector2(0, -3), Vector2(1, -3), Vector2(-1, -3), Vector2(2, -3), Vector2(-2, -3), Vector2(0, -4)]
 const SITE_REACH_M := 600.0
 const CLICK_PX := 6.0
 const DASH_M := 4.0
@@ -74,6 +78,7 @@ var zones_info: Dictionary = {}
 var zones_forced := ""          # review: "unit" or "cursor" without holding V
 var battle_fx := BATTLE_FX.new()   # muzzle flashes, tracers, explosions, smoke, dust
 var selected: Array = []
+var spread_wait := 0.0
 var speed_index := 2
 var since_step := 0.0
 var finished := false
@@ -114,7 +119,7 @@ func _ready() -> void:
 	_build_ghost()
 	hud = HUD.new()
 	add_child(hud)
-	hud.setup(labels, session, SPEEDS)
+	hud.setup(labels, session, SPEEDS, map)
 	hud.show_speed(speed_index)
 	hud.speed_chosen.connect(_set_speed)
 	hud.unit_pressed.connect(_on_card)
@@ -122,6 +127,8 @@ func _ready() -> void:
 	hud.reserve_called.connect(func(id): _order({"type": "call", "unitId": id}))
 	hud.order_requested.connect(_on_hud_order)
 	hud.ability_pressed.connect(_on_ability)
+	hud.map_looked.connect(_look_at)
+	hud.map_ordered.connect(_order_on_map)
 	if not bridge.open():
 		hud.show_error(bridge.last_error)
 		return
@@ -329,7 +336,7 @@ func _process(delta: float) -> void:
 	_place_units(blend)
 	_tick_boarding(delta)
 	_tick_helicopters()
-	_update_captions()
+	_update_captions(delta)
 	if session.kind == "single":
 		_camera_keys(delta)
 	_update_hover()
@@ -581,6 +588,35 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 	hud.refresh(view, _bar_units(), selected)
 
 
+func _show_on_minimap() -> void:
+	var shown: Array = []
+	for id: String in units:
+		var entry: Dictionary = units[id]
+		if entry.view.visible and entry.data.get("phase") != "aboard":
+			shown.append({"at": Vector2(entry.view.global_position.x, entry.view.global_position.z), "side": entry.data.side,
+				"kind": entry.data.kind, "chosen": selected.has(id)})
+	hud.minimap.show_state(shown, sector_states.values().map(func(s): return {"at": Vector2(s.x, s.y), "owner": s.owner, "contested": s.contested}))
+
+
+## A line for the player and a ring on the minimap: vehicles lost, own soldiers killed
+func _report_hit(hit: Dictionary) -> void:
+	var data: Dictionary = units[hit.to].data
+	var own: bool = session.kind == "single" and data.side == session.side
+	var called: String = labels.get(data.type, data.type)
+	var at := Vector2(float(data.x), float(data.y))
+	if hit.kind == "destroyed":
+		if session.kind == "single":
+			hud.report(("Straciliśmy: " if own else "Zniszczony: ") + called, Color("#ff7a68") if own else Color("#ffe066"))
+		else:
+			hud.report("%s traci: %s" % [data.side, called], hud.SIDE_COLOR.get(data.side, Color.WHITE))
+		hud.minimap.alarm(at)
+	elif own and Time.get_ticks_msec() - int(reported_at.get(hit.to, -100000)) > 20000:
+		reported_at[hit.to] = Time.get_ticks_msec()
+		hud.report("Pod ostrzałem: " + called, Color("#ffb060"))
+		hud.minimap.alarm(at)
+
+
+var reported_at: Dictionary = {}
 var sector_badges: Dictionary = {}
 var sector_states: Dictionary = {}
 var sector_tex_cache: Dictionary = {}
@@ -717,6 +753,7 @@ func _apply_hits(hits: Array) -> void:
 			continue
 		if hit.kind == "destroyed" or hit.kind == "death":
 			last_hit_at[hit.kind] = _ground(float(units[hit.to].data.x), float(units[hit.to].data.y), 0.0)
+		_report_hit(hit)
 		if i4_off:
 			continue
 		var unit_view: Node3D = units[hit.to].view
@@ -1287,13 +1324,13 @@ func _run_queues() -> void:
 			queues.erase(id)
 
 
-# --- the nine squares (bottom right) ---------------------------------------------------------------------------------
+# --- the orders panel (bottom right) ---------------------------------------------------------------------------------
 
 var context_orders: Array = []
 
 
-## What the selected own units can do, in nine squares: fire discipline (row 1), smoke, artillery smoke and sight
-## zones (row 2), retreat and up to two actions of the place the first unit stands (row 3).
+## What the selected own units can do and how they are set; `group` is the column of the panel. The last ones are up to
+## two actions of the place the first unit stands.
 func _ability_slots() -> Array:
 	if session.kind != "single":
 		return []
@@ -1303,7 +1340,6 @@ func _ability_slots() -> Array:
 	var first: Dictionary = units[ids[0]].data
 	var ground: Array = ids.filter(func(id): return units[id].data.kind != "air")
 	var squares: Array = []
-	# Row 1: what the unit is set to — fire discipline, stance, movement; row 2: fire on the move, smoke; row 3: orders.
 	var any_ground := not ground.is_empty()
 	var soldiers: Array = ids.filter(func(id): return units[id].data.kind in ["infantry", "team"])
 	var armed := ids.filter(_can_attack)
@@ -1312,6 +1348,12 @@ func _ability_slots() -> Array:
 	squares.append(_setting_square("stance", first, not soldiers.is_empty()))
 	squares.append(_setting_square("move", first, any_ground))
 	squares.append(_setting_square("fire_move", first, any_ground))
+	squares.append({"code": "tool:attack_move", "group": "fight", "caption": "Atak\nw ruchu", "key": "M", "enabled": not armed.is_empty(),
+		"active": tool == "attack_move", "tip": "Idzie do celu i staje, by walczyć z napotkanym wrogiem: potem LPM"})
+	squares.append({"code": "tool:fast_move", "group": "move", "caption": "Szybki\nmarsz", "key": "F", "enabled": any_ground,
+		"active": tool == "fast_move", "tip": "Najszybciej drogami: potem LPM"})
+	squares.append({"code": "tool:reverse", "group": "move", "caption": "Jazda\nwstecz", "key": "Z",
+		"enabled": ground.any(func(id): return units[id].data.kind == "vehicle"), "active": tool == "reverse", "tip": "Pojazd cofa przodem do wroga: potem LPM"})
 	var smokers := _smokers()
 	var smoke_caption := "Dym"
 	if smokers.size() == 1:
@@ -1321,18 +1363,19 @@ func _ability_slots() -> Array:
 			" ×%d" % int(left) if left != null else ""]
 	elif smokers.size() > 1:
 		smoke_caption = "Dym\n%d jednostek" % smokers.size()
-	squares.append({"code": "smoke", "caption": smoke_caption, "key": "C", "enabled": not smokers.is_empty(), "active": tool == "smoke",
+	squares.append({"code": "smoke", "group": "fight", "caption": smoke_caption, "key": "C", "enabled": not smokers.is_empty(), "active": tool == "smoke",
 		"tip": "Własny dym zaznaczonych: potem LPM w miejscu" if not smokers.is_empty() else "Zaznaczone jednostki nie mają dymu"})
 	var callers := _callers()
-	squares.append({"code": "barrage", "caption": "Zasłona\nartylerii (%d)" % _smoke_available(), "key": "⇧C",
+	squares.append({"code": "barrage", "group": "fight", "caption": "Zasłona\nartylerii (%d)" % _smoke_available(), "key": "⇧C",
 		"enabled": not callers.is_empty() and _smoke_available() > 0, "active": tool == "barrage",
 		"tip": "Dym artylerii spoza mapy: wzywa dowództwo albo obserwator"})
 	var can_retreat := ids.any(func(id): return units[id].data.phase in ["moving", "stationary", "flying"] and not (units[id].data.phase == "stationary" and units[id].data.get("site") == session.side + ":HOME"))
-	squares.append({"code": "retreat", "caption": "Odwrót", "key": "R", "enabled": can_retreat, "tip": "Najszybciej do bazy, także z drogi lub z powietrza"})
+	squares.append({"code": "stop", "group": "move", "caption": "Stop", "key": "T", "enabled": true, "tip": "Zatrzymuje i kasuje kolejkę rozkazów"})
+	squares.append({"code": "retreat", "group": "move", "caption": "Odwrót", "key": "R", "enabled": can_retreat, "tip": "Najszybciej do bazy, także z drogi lub z powietrza"})
 	context_orders = hud._actions(view.observe, first).filter(func(o): return o.type != "retreat").slice(0, 2)
 	for i in context_orders.size():
 		var order: Dictionary = context_orders[i]
-		squares.append({"code": "order:%d" % i, "caption": String(order.caption).replace(": ", ":\n"),
+		squares.append({"code": "order:%d" % i, "group": "special", "caption": String(order.caption).replace(": ", ":\n"),
 			"key": "U" if order.type == "leave" else "", "enabled": true, "tip": order.caption})
 	return squares
 
@@ -1340,6 +1383,10 @@ func _ability_slots() -> Array:
 func _on_ability(code: String) -> void:
 	if code.begins_with("cycle:"):
 		_cycle_setting(code.trim_prefix("cycle:"))
+	elif code.begins_with("tool:"):
+		_start_tool(code.trim_prefix("tool:"))
+	elif code == "stop":
+		_stop_selected()
 	elif code == "smoke":
 		tool = "smoke" if not _smokers().is_empty() else ""
 	elif code == "barrage":
@@ -1395,7 +1442,7 @@ func _setting_square(setting: String, first: Dictionary, enabled: bool) -> Dicti
 	var default: String = spec.values[0]
 	if setting == "fire_move" and first.get("kind") in ["infantry", "team"]:
 		default = "stop"
-	return {"code": "cycle:" + setting, "caption": "%s:\n%s" % [spec.title, spec.names.get(value, value)], "key": spec.key,
+	return {"code": "cycle:" + setting, "group": "move" if setting in ["move", "fire_move"] else "fight", "caption": "%s:\n%s" % [spec.title, spec.names.get(value, value)], "key": spec.key,
 		"enabled": enabled, "active": value != default, "tip": "%s: %s. %s zmienia." % [spec.title, spec.tips.get(value, ""), spec.key]}
 
 
@@ -1614,6 +1661,8 @@ func _input(event: InputEvent) -> void:
 				_left_button(event)
 			MOUSE_BUTTON_RIGHT:
 				_right_button(event)
+				if hud.over_interface(event.position):
+					return                               # the minimap takes its own clicks
 				get_viewport().set_input_as_handled()   # PPM gives orders in a match; the camera turns on ŚPM
 			MOUSE_BUTTON_MIDDLE:
 				rotating = event.pressed
@@ -1647,6 +1696,8 @@ func _key(event: InputEventKey) -> void:
 				_select([])
 		KEY_B:
 			hud.toggle_reserve()
+		KEY_F1:
+			hud.toggle_shortcuts()
 	if session.kind != "single":
 		return
 	if code >= KEY_1 and code <= KEY_9:
@@ -1656,17 +1707,11 @@ func _key(event: InputEventKey) -> void:
 		KEY_T, KEY_BACKSPACE:
 			_stop_selected()
 		KEY_F:
-			if not _own_selected().is_empty():
-				tool = "fast_move"
-				hud.say("Szybki marsz drogami (LPM wskaż cel · Esc anuluje)")
+			_start_tool("fast_move")
 		KEY_Z:
-			if not _own_selected().is_empty():
-				tool = "reverse"
-				hud.say("Jazda wstecz dla pojazdów (LPM wskaż punkt · Esc anuluje)")
+			_start_tool("reverse")
 		KEY_M:
-			if _own_selected().any(_can_attack):
-				tool = "attack_move"
-				hud.say("Atak w ruchu / polowanie (LPM wskaż cel · Esc anuluje)")
+			_start_tool("attack_move")
 		KEY_R:
 			_retreat()
 		KEY_G:
@@ -1696,6 +1741,27 @@ func _key(event: InputEventKey) -> void:
 				hud.say("Zaznaczone jednostki nie mają dymu (granaty, wyrzutnie, pociski dymne)")
 			else:
 				tool = "smoke"
+
+
+## An order that waits for its place on the ground (key or button)
+func _start_tool(wanted: String) -> void:
+	var own := _own_selected()
+	if own.is_empty() or (wanted == "attack_move" and not own.any(_can_attack)):
+		return
+	tool = wanted
+	hud.say({"fast_move": "Szybki marsz drogami (LPM wskaż cel · Esc anuluje)",
+		"reverse": "Jazda wstecz dla pojazdów (LPM wskaż punkt · Esc anuluje)",
+		"attack_move": "Atak w ruchu / polowanie (LPM wskaż cel · Esc anuluje)"}[wanted])
+
+
+func _look_at(point: Vector2) -> void:
+	map.focus = _ground(point.x, point.y, 0.0)
+	map._update_camera()
+
+
+func _order_on_map(point: Vector2, queued: bool) -> void:
+	if session.kind == "single" and not _own_selected().is_empty():
+		_command_move(_ground(point.x, point.y, 0.0), Vector2.ZERO, queued)
 
 
 func _command_unload_at(ground: Vector3) -> void:
@@ -1871,10 +1937,48 @@ func _unit_under(screen: Vector2) -> Dictionary:
 		if map.camera.is_position_behind(at):
 			continue
 		var px: float = map.camera.unproject_position(at).distance_to(screen)
+		if entry.view.icon.visible:
+			px = minf(px, entry.view.symbol_centre(map.camera, _symbol_pixels()).distance_to(screen) * 1.4)
 		if px < best_px:
 			best_px = px
 			best = entry.data
 	return best
+
+
+## Screen pixels of a metre at a metre from the camera: the scale of the fixed-size symbols
+func _symbol_pixels() -> float:
+	return get_viewport().get_visible_rect().size.y * 0.5 / tan(deg_to_rad(map.camera.fov) * 0.5)
+
+
+## Symbols that would cover each other stand side by side, the nearest unit's in its own place
+func _spread_symbols() -> void:
+	var pixels := _symbol_pixels()
+	var waiting: Array = []
+	for id: String in units:
+		var view_node: Node3D = units[id].view
+		if view_node.icon.visible and view_node.is_visible_in_tree() and not map.camera.is_position_behind(view_node.global_position):
+			waiting.append([view_node.symbol_centre(map.camera, pixels) - view_node.symbol_shift, view_node, id])
+		view_node.symbol_target = Vector2.ZERO
+	waiting.sort_custom(func(a, b): return a[2] < b[2] if is_equal_approx(a[0].y, b[0].y) else a[0].y > b[0].y)
+	var taken: Array[Vector2] = []
+	for badge: Dictionary in sector_badges.values():           # the sector's mark and its name stay readable
+		var mark: Vector3 = badge.sprite.global_position
+		if not map.camera.is_position_behind(mark):
+			var at: Vector2 = map.camera.unproject_position(mark)
+			taken.append_array([at, at + Vector2(-30.0, 26.0), at + Vector2(30.0, 26.0)])
+	for entry: Array in waiting:
+		var gap: Vector2 = SYMBOL_GAP * entry[1].icon.pixel_size * pixels
+		for step: Vector2 in SYMBOL_STEPS:
+			var at: Vector2 = entry[0] + step * gap
+			var is_free := true
+			for other: Vector2 in taken:
+				if absf(other.x - at.x) < gap.x * 0.96 and absf(other.y - at.y) < gap.y * 0.96:
+					is_free = false
+					break
+			if is_free or step == SYMBOL_STEPS[-1]:
+				taken.append(at)
+				entry[1].symbol_target = step * gap
+				break
 
 
 func _ground_under(screen: Vector2) -> Vector3:
@@ -1909,7 +2013,13 @@ func _set_speed(index: int) -> void:
 		entry.view.set_game_speed(SPEEDS[index])
 
 
-func _update_captions() -> void:
+func _update_captions(delta: float) -> void:
+	var pixels := _symbol_pixels()
+	spread_wait -= delta
+	if spread_wait <= 0.0:
+		spread_wait = 0.15
+		_spread_symbols()
+		_show_on_minimap()
 	var under: Dictionary = _unit_under(_mouse())
 	var eye: Vector3 = map.camera.global_position
 	for id: String in units:
@@ -1917,6 +2027,7 @@ func _update_captions() -> void:
 		var hovered: bool = id == under.get("id", "")
 		view_node.set_caption(hovered or (selected.size() == 1 and selected[0] == id))
 		view_node.update_symbol(eye.distance_to(view_node.global_position), hovered)
+		view_node.place_symbol(delta, pixels)
 
 
 ## Camera in a single-player match: WASD and the screen edges move it, Q/E and ŚPM drag turn it, the wheel zooms.
@@ -2675,6 +2786,17 @@ func _selftest() -> void:
 	_cycle_setting("stance")
 	_cycle_setting("move")
 	_cycle_setting("fire_move")
+	# The orders panel and the minimap give the same orders as the keys and the ground.
+	_on_ability("tool:fast_move")
+	check.call("panel: fast march waits for its place", tool == "fast_move" and grid.all(func(q): return q.group in ["move", "fight", "special"]))
+	tool = ""
+	var spot := Vector2(sites["wp-pass-village"].x, sites["wp-pass-village"].y)
+	hud.minimap.size = hud.minimap.custom_minimum_size
+	check.call("minimap: a place on it and back", hud.minimap.to_world(hud.minimap.to_picture(spot)).distance_to(spot) < 1.0)
+	hud.minimap.looked.emit(spot)
+	check.call("minimap LPM: the camera looks there", Vector2(map.focus.x, map.focus.z).distance_to(spot) < 1.0)
+	hud.minimap.ordered.emit(spot, false)
+	check.call("minimap PPM: the selected unit goes there", units[a].data.get("route", []).back() == "wp-pass-village")
 	# Redirect on the road, then retreat from the middle of the road.
 	_command_move(_ground(first.x, first.y, 0.0), Vector2.ZERO, false)
 	_advance(3)
