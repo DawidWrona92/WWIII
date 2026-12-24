@@ -10,8 +10,10 @@ uniform float rough_m = 0.22;                 // o tyle szum wypycha albo wgniat
 
 varying vec3 place;
 varying vec3 facing;
+varying float dark;                          // UV2.x, w murku inna dla każdego kamienia; głazy jej nie mają
 
 void vertex() {
+	dark = UV2.x;
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	facing = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	float lump = look_noise(place.xz / 0.9 + place.y * 0.7) * 0.65 + look_noise(place.zy / 0.37 + place.x) * 0.35;
@@ -37,7 +39,7 @@ void fragment() {
 	}
 	float moss = smoothstep(0.62, 0.95, way.y) * smoothstep(0.42, 0.68, look_noise(place.xz / 0.8));
 	colour = mix(colour, vec3(0.085, 0.100, 0.040), moss * 0.7);
-	ALBEDO = look_grade(colour);
+	ALBEDO = look_grade(colour) * (1.0 - dark);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(mix(way, bumped, 0.7)), 0.0)).xyz);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;

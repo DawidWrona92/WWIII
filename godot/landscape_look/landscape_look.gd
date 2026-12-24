@@ -13,10 +13,10 @@ const PLANT_TONES := {
 	"crop_potatoes": Color(0.52, 0.42, 0.42), "crop_plough": Color(0.62, 0.62, 0.62),
 	"fern_colony": Color(1.40, 0.55, 0.80),
 	"tuft": Color(1.25, 0.80, 0.90), "grass_tall": Color(0.78, 0.66, 0.62), "reed_tall": Color(0.95, 0.76, 0.66),
-	"outcrop": Color(0.32, 0.32, 0.34), "scree": Color(0.34, 0.34, 0.36), "stonewall": Color(0.42, 0.42, 0.44),
+	"outcrop": Color(0.32, 0.32, 0.34), "scree": Color(0.34, 0.34, 0.36),
 }
 ## Kamienie, bruzdy i ściernisko stoją na wietrze nieruchomo
-const STIFF := ["crop_stubble", "crop_potatoes", "crop_plough", "outcrop", "scree", "stonewall"]
+const STIFF := ["crop_stubble", "crop_potatoes", "crop_plough", "outcrop", "scree"]
 
 
 static func light(env: Environment, sun: DirectionalLight3D) -> void:

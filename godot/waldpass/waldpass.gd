@@ -14,6 +14,7 @@ const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const CRAG := preload("res://godot/landscape_look/crag.gd")
+const DRYWALL := preload("res://godot/landscape_look/drywall.gd")
 const CROWNS := preload("res://godot/landscape_look/crowns.gd")
 const WILDS := preload("res://godot/waldpass/wilds.gd")
 const FIELD_ROWS := preload("res://godot/landscape_look/field_rows.gd")
@@ -37,7 +38,7 @@ const PROP_COLLISIONS := {
 	"hatchback": Vector3(1.7, 1.4, 3.9), "fence": Vector3(4.0, 0.9, 0.18),
 	"logs": Vector3(2.56, 1.1, 4.4), "pallets": Vector3(1.2, 0.5, 0.8),
 	"barrels": Vector3(1.05, 0.9, 1.2), "fountain": Vector3(1.8, 0.5, 1.8),
-	"lightpole": Vector3(0.3, 5.9, 0.3), "stonewall": Vector3(4.0, 0.72, 0.52),
+	"lightpole": Vector3(0.3, 5.9, 0.3), "stonewall": Vector3(4.0, 1.0, 0.52),      # a kneeling man's chest is at 1.0, his rifle above 1.05
 	"street_lamp": Vector3(0.34, 7.3, 0.34), "crossing_sign": Vector3(0.1, 2.9, 0.1),
 	"bin": Vector3(0.6, 0.75, 0.6), "bollard": Vector3(0.12, 0.9, 0.12), "bench": Vector3(1.9, 0.5, 0.5),
 	"cutstump": Vector3(0.50, 0.38, 0.50),
@@ -889,7 +890,7 @@ func _add_threshold(node: Node3D, building: Dictionary) -> void:
 
 
 func _far_distance(key: String) -> float:
-	if CROWNS.is_stand(key):
+	if CROWNS.is_thicket(key):
 		return 540.0
 	if key.begins_with("crop_"):
 		return CROPS_M                                 # farther the ground is painted with them
@@ -918,8 +919,8 @@ func _tone_streets(parts: Array) -> void:
 
 
 func _prepare_batch(key: String) -> bool:
-	if CROWNS.is_stand(key):
-		assets[key] = {"near": CROWNS.stand(key), "mid": [], "lod": []}
+	if CROWNS.is_thicket(key):
+		assets[key] = {"near": CROWNS.thicket(7.4, hash(key)), "mid": [], "lod": []}
 		return true
 	if not manifest.assets.has(key):
 		push_error("Unknown Waldpass asset " + key)
@@ -944,11 +945,14 @@ func _prepare_batch(key: String) -> bool:
 			parts.near = CROWNS.tree(parts.near, key in BROADLEAVES, false)
 		if key == "streets":
 			_tone_streets(parts[type])
-		if ground_material != null and (key == "outcrop" or key.begins_with("scree")):
+		if ground_material != null and (key in ["outcrop", "stonewall"] or key.begins_with("scree")):
 			if key == "outcrop":                                  # the forge's stack of discs is wider at the top
 				var box: AABB = parts[type][0].transform * parts[type][0].mesh.get_aabb() if not parts[type].is_empty() else AABB()
 				parts[type] = [{"mesh": CRAG.build(box, 121), "transform": Transform3D.IDENTITY}] if box.has_volume() else []
-			LOOK.boulders(parts[type], ground_material.get_shader_parameter("rock"), ground_material.get_shader_parameter("rock_normal"), 0.12)
+			elif key == "stonewall":                              # and its wall a row of eggs
+				var size: Vector3 = PROP_COLLISIONS.stonewall
+				parts[type] = [{"mesh": DRYWALL.build(AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size), 77), "transform": Transform3D.IDENTITY}]
+			LOOK.boulders(parts[type], ground_material.get_shader_parameter("rock"), ground_material.get_shader_parameter("rock_normal"), 0.03 if key == "stonewall" else 0.12)
 		else:
 			LOOK.tone_plants(key, parts[type])
 		if CROWNS.is_bush(key):

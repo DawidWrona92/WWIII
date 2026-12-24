@@ -22,7 +22,8 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 11. **Drzewa i krzewy:** gotowa metoda w `landscape_look/crowns.gd` z atlasem `twigs.png`, opis w README modułu. Bierze model drzewa z Kuźni i zamienia bryły liści na gałązki na płatach. Świerk z bliska ma około 2 tys. trójkątów zamiast 7,5 tys., ze średniej odległości około 450 zamiast 1300. Krzewy mają do 32 trójkątów zamiast 780–6300. Warto przenieść do generatora drzew, razem z obrazkami dalekich drzew (`-far`) wypiekanymi z nowych koron. Poziom `-mid` nie jest już w Waldpass wczytywany, więc wypiek może go pominąć.
 12. **Błąd na `main`:** po wypieku z Kuźni 576ab65a `--selftest` zawisa, bo `wp-west-staging` leży teraz w zasięgu wroga i oddział ginie. Na gałęzi `claude/magical-fermat-xym88s` drugi odcinek prowadzi do bazy i test przechodzi.
 13. **Dach z blachy:** faktura składu ma jasne kropki rozrzucone losowo. Z bliska wyglądają jak śnieg, nie jak wkręty.
-14. **Zarośla i młodniki:** `godot/waldpass/wilds.gd` sadzi je przy starcie gry, tylko w komórkach, które siatka widoczności liczy jako las albo zarośla. Gdy Kuźnia zagęści las, może wypiekać je sama; wtedy `wilds.gd` trzeba usunąć, żeby nie sadzić dwa razy.
+14. **Zarośla i młode drzewa:** `godot/waldpass/wilds.gd` sadzi je przy starcie gry, tylko w komórkach, które siatka widoczności liczy jako las albo zarośla. Las wygląda dużo lepiej, gdy ma drzewa w każdym wieku, od 17 do 72% wysokości starych. Gdy Kuźnia zagęści las, może wypiekać je sama; wtedy `wilds.gd` trzeba usunąć, żeby nie sadzić dwa razy.
+15. **Murek `stonewall`:** 18 gładkich kul po 224 trójkąty, wysokość 0,72 m. Gra zastępuje go modelem z `landscape_look/drywall.gd` o wysokości 1,0 m. Klęczący żołnierz ma klatkę na 1,0 m, a karabin na 1,05–1,25 m, więc niższy mur go nie osłania. Ta miara przyda się Kuźni dla każdej niskiej osłony.
 
 ## Uzgodnienia techniczne
 

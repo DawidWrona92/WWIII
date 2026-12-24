@@ -23,7 +23,7 @@
 - Efekty walki od nowa: smugacze, rakiety ze śladem dymu, wybuchy zależne od broni, zasłony dymne, płonące wraki i kurz za pojazdami. Dym lekko znosi wiatr; na zasady gry to nie wpływa.
 - Ściany skalne mają ławice, spękania i darń zamiast pionowych smug, a korony drzew liście zamiast gładkich płatów.
 - Cienie żywopłotów i łanów są prostsze: w zbliżeniu na pola 12,8 → 1,7 mln trójkątów.
-- Drzewa i krzewy w Waldpass mają gałązki zamiast brył liści, a w lesie rosną gęste zarośla i młodniki. To sam obraz, ukrycie się nie zmienia. Kadr lasu kosztuje o połowę mniej trójkątów.
+- Drzewa i krzewy w Waldpass mają gałązki zamiast brył liści, w lesie rosną gęste zarośla i drzewa w każdym wieku. Murki są z polnych kamieni i sięgają klęczącemu do piersi. To sam obraz, ukrycie się nie zmienia. Kadr lasu kosztuje o połowę mniej trójkątów.
 - Uprawy w Waldpass wyglądają jak zboże, kukurydza i ziemniaki, a razem z krzewami kosztują kilka razy mniej trójkątów. Skałki mają nową bryłę.
 - `--selftest` prowadzi drugi odcinek trasy do bazy: po nowym wypieku dawny punkt leżał w zasięgu wroga i test zawisał.
 - Łąki w Waldpass mają osiem gatunków roślin zamiast jednakowych źdźbeł.

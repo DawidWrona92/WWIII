@@ -1,12 +1,13 @@
 extends RefCounted
-## Thickets and young stands grown over what the bake planted, for the eye alone: the simulation and the bake do not know them.
-## They stand only where the game already hides a squad: a thicket on a bush of the bake, a young stand in the gaps of a forest,
-## which the visibility grid counts as closed canopy.
+## Thickets and young trees grown among what the bake planted, for the eye alone: the simulation and the bake do not know them.
+## They stand only where the game already hides a squad: a thicket on a bush of the bake, young trees of every height inside a
+## forest, which the visibility grid counts as closed canopy.
 
 const CELL_M := 8.0
 const FOREST_TRUNKS := 5                # in the cell and its neighbours; the grid calls 3 a forest (source/contract_sync.py)
 const CROWDED := 3                      # bushes in a cell and its neighbours that make a thicket
-const PATCH_M := 56.0                   # one planting: the same species in the same rows
+const YOUNG := Vector2(0.17, 0.72)      # a young tree's size beside the old ones of its kind
+const SPACE_M := 2.2                    # and its distance from the next trunk
 const SOIL := ["grass", "forest_floor", "wet_meadow"]
 
 
@@ -15,11 +16,12 @@ static func rows(props: Array, buildings: Array, land: RefCounted, query: RefCou
 	var trunks: Dictionary = {}
 	var bushes: Dictionary = {}
 	var taken: Dictionary = {}
+	var grown: Dictionary = {}
 	for row: Array in props:
 		var key: String = row[0]
 		var cell := _cell(row[1], row[3])
 		if key.begins_with("tree"):
-			trunks[cell] = trunks.get(cell, 0) + 1
+			trunks.get_or_add(cell, []).append(row)
 		elif key in ["bramble", "sapling"] or key.begins_with("understory"):
 			bushes.get_or_add(cell, []).append(row)
 		elif not key in ["fern_colony", "grass_tall", "tuft"]:
@@ -41,18 +43,24 @@ static func rows(props: Array, buildings: Array, land: RefCounted, query: RefCou
 	for x in ceili(land.width / CELL_M):
 		for z in ceili(land.length / CELL_M):
 			var cell := Vector2i(x, z)
-			if trunks.has(cell) or taken.has(cell):
-				continue
-			var at := Vector2(x + 0.5, z + 0.5) * CELL_M
-			var patch := Vector2i(floori((at.x + 14.0 * sin(at.y / 23.0)) / PATCH_M), floori((at.y + 14.0 * sin(at.x / 19.0)) / PATCH_M))
-			var lot := fposmod(sin(patch.x * 12.9898 + patch.y * 78.233) * 43758.5453, 1.0)
-			if lot > 0.45:
-				continue
-			var wood := 0
+			var old: Array = []
 			for near in _around(cell, 1):
-				wood += trunks.get(near, 0)
-			if wood >= FOREST_TRUNKS and _free(query, at.x, at.y, 5.0):
-				found.append(["young_spruce" if lot < 0.30 else "young_broadleaf", at.x, land.height_at(at.x, at.y), at.y, floorf(lot * 40.0) * 90.0, dice.randf_range(0.82, 1.08)])
+				old.append_array(trunks.get(near, []))
+			if taken.has(cell) or old.size() < FOREST_TRUNKS:
+				continue
+			# Young wood comes up in some parts of a forest more than in others, and most where the old trees leave light
+			var light := 0.5 + 0.5 * sin(x * 0.47 + 1.9 * sin(z * 0.29)) * sin(z * 0.41 + 1.3 * sin(x * 0.23))
+			for index in roundi(light * (2.8 if trunks.has(cell) else 3.8) + dice.randf_range(-0.5, 0.5)):
+				var at := (Vector2(x, z) + Vector2(dice.randf(), dice.randf())) * CELL_M
+				var kin: Array = old[dice.randi() % old.size()]
+				var clear := true
+				for row: Array in old + grown.get(cell, []):
+					clear = clear and Vector2(row[1], row[3]).distance_to(at) > SPACE_M
+				if clear and _free(query, at.x, at.y, 1.5):
+					var size := lerpf(YOUNG.x, YOUNG.y, pow(dice.randf(), 1.2))
+					var young := [kin[0], at.x, land.height_at(at.x, at.y), at.y, dice.randf() * 360.0, size]
+					grown.get_or_add(cell, []).append(young)
+					found.append(young)
 	return found
 
 

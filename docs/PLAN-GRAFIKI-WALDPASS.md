@@ -177,7 +177,6 @@ Drzewa, łany i zarośla kłaniają się w podmuchach, które wędrują przez ma
 
 - **Uprawy** są narysowane na płatach i ustawione w dawnych rzędach. Kępa ma do 84 trójkątów zamiast 1600–3500.
 - **Jeżyny i młode drzewka** od 60 m mają co trzeci liść, od 170 m co dziewiąty, za to większy. Wcześniej do 540 m rysowały się w całości, bo zwykłe uproszczenie siatki nie działa na luźnych liściach.
-- **Mury kamienne** od 420 m mają połowę trójkątów.
 - **Skałki** są szerokie u dołu i łamane u góry; bryłę buduje `crag.gd`.
 - **Skoszona trawa** ma barwę pokosu i nie układa się w siatkę.
 - **Strefa ostrzału** wynika z zabudowy mapy, bo po nowym wypieku wieś stoi gdzie indziej.
@@ -186,15 +185,16 @@ Trójkąty w kadrze `meadow`, ustawienia wysokie: 9,8 mln na starym wypieku i 2,
 
 [Kadry](baselines/graphics/waldpass-uprawy.webp)
 
-## Etap 11 · drzewa, zarośla i młodniki
+## Etap 11 · drzewa, zarośla i murki
 
 - **Drzewa** mają gałązki narysowane na płatach (`crowns.gd`) zamiast brył liści. Pień, konary, obrys i barwy zostały z modeli Kuźni. Zastępuje to `crown.gdshader` i `crown_card.gdshader` z etapów 3 i 4.
 - **Krzewy** (jeżyny, młode drzewka, podszyt) są zrobione tak samo, w wymiarach dawnych modeli.
-- **Gęste zarośla** wyrastają tam, gdzie wypiek postawił obok siebie co najmniej trzy krzewy: 216 kęp.
-- **Młodniki** świerkowe i liściaste, sadzone w rzędach, wypełniają luki w lesie: 667 kwater. Siatka widoczności i tak liczy te luki jako las.
-- **Rozgrywka** się nie zmienia: `wilds.gd` nie dokłada przeszkód ani ukrycia. Wszystkie nowe kępy stoją w komórkach `forest` lub `foliage`.
+- **Gęste zarośla** wyrastają tam, gdzie wypiek postawił obok siebie co najmniej trzy krzewy: 494 kępy.
+- **Młode drzewa:** między starymi rośnie 9202 młodszych, od 17 do 72% wielkości modelu, gęściej w lukach. Las ma dzięki temu wszystkie wysokości. Osobne kwatery młodnika odpadły, bo wyglądały jak łaty.
+- **Rozgrywka** się nie zmienia: `wilds.gd` nie dokłada przeszkód ani ukrycia. Wszystkie nowe rośliny stoją w komórkach `forest` lub `foliage`.
+- **Murki** są ułożone na sucho z polnych kamieni (`drywall.gd`). Mają około 1,0 m zamiast 0,72 m, więc klęczący żołnierz chowa za nimi tułów, a karabin (1,05–1,25 m) ma nad kamieniami. Odcinek ma 1,5 tys. trójkątów zamiast 4 tys. Osłonę liczy nadal symulacja dla całego punktu mapy.
 
-Kadr `forest`, ustawienia wysokie: 3,43 → 1,75 mln trójkątów obrazu, już z młodnikami. Czas klatki na GPU niezmierzony.
+Kadr `forest`, ustawienia wysokie: 3,43 → 2,00 mln trójkątów obrazu, już z młodymi drzewami. Czas klatki na GPU niezmierzony.
 
 [Kadry](baselines/graphics/waldpass-drzewa.webp)
 

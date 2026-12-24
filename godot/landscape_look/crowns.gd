@@ -1,5 +1,5 @@
 extends RefCounted
-## Drzewa, krzewy, zarośla i młodniki z gałązek narysowanych w twigs.png.
+## Drzewa, krzewy i zarośla z gałązek narysowanych w twigs.png.
 ## Drzewo zachowuje pień, konary, obrys i barwy z Kuźni; bryły liści zastępują płaty z gałązkami.
 
 const LOOK := preload("res://godot/landscape_look/twigs.gdshader")
@@ -13,7 +13,6 @@ const LIMB_FACES := 21                  # konar Kuźni ma co najmniej tyle ścia
 
 const GREEN := Color(0.105, 0.150, 0.040)
 const OLIVE := Color(0.150, 0.150, 0.045)
-const SPRUCE := Color(0.034, 0.070, 0.028)
 
 ## krzew z Kuźni: [pole atlasu, promień, wysokość, płaty pionowe, kopuły, barwa]; wymiary jak w modelu
 const BUSHES := {
@@ -39,18 +38,12 @@ class Card:
 
 
 static func is_bush(key: String) -> bool:
-	return BUSHES.has(key) or is_stand(key)
+	return BUSHES.has(key) or is_thicket(key)
 
 
-## Kępy, których Kuźnia nie ma: `thicket0`…`2`, `young_spruce`, `young_broadleaf`
-static func is_stand(key: String) -> bool:
-	return key.begins_with("thicket") or key.begins_with("young_")
-
-
-static func stand(key: String) -> Array:
-	if key.begins_with("thicket"):
-		return thicket(7.4, hash(key))
-	return young_stand(key == "young_spruce", 8.4, hash(key))
+## Kępy, których Kuźnia nie ma: `thicket0`…`2`
+static func is_thicket(key: String) -> bool:
+	return key.begins_with("thicket")
 
 
 ## `parts`: model drzewa z bliska, z Kuźni. `far`: mniej większych płatów, z drewna sam pień i konary.
@@ -178,34 +171,6 @@ static func thicket(wide: float, seed_value: int) -> Array:
 		var colour: Color = [GREEN, OLIVE, Color(0.120, 0.170, 0.045), Color(0.080, 0.105, 0.030)][index % 4]
 		_shrub(cards, cell, at, dice.randf_range(0.85, 1.30), tall, 4, 3, colour, dice)
 	return [_finished(cards, ArrayMesh.new(), Vector3.ONE, 3.0, 0.12)]
-
-
-## Młodnik: posadzone w rzędach młode drzewka, kwadrat o boku `wide` metrów
-static func young_stand(spruce: bool, wide: float, seed_value: int) -> Array:
-	var dice := RandomNumberGenerator.new()
-	dice.seed = seed_value
-	var cards := Card.new()
-	var rows := roundi(wide / 1.7)
-	for row in rows:
-		for index in rows:
-			if dice.randf() < 0.08:                                                  # wypady
-				continue
-			var at := Vector3(index + 0.5 + dice.randf_range(-0.15, 0.15), 0, row + 0.5 + dice.randf_range(-0.10, 0.10)) * wide / rows - Vector3(wide, 0, wide) * 0.5
-			var tall := dice.randf_range(2.2, 4.2)
-			var turn := dice.randf() * PI
-			var shade := dice.randf_range(0.85, 1.20)
-			var leafy := GREEN.lerp(OLIVE, dice.randf())
-			for blade in 3:
-				var out := Vector3.RIGHT.rotated(Vector3.UP, turn + blade * PI / 3.0)
-				var across := out * (tall * 0.62 if spruce else 2.1)
-				cards.add(YOUNG_SPRUCE if spruce else SHOOTS, at - Vector3.UP * 0.1, across, Vector3.UP * tall, Vector3.UP + out * 0.2, SPRUCE if spruce else leafy, Vector2(0.45, 1.10) * shade)
-			if spruce:                                                              # z góry widać okółki, nie krawędzie płatów
-				for ring in 2:
-					_facing(cards, BOUGH, at + Vector3.UP * tall * (0.35 + ring * 0.28), Vector3.UP, tall * (0.52 - ring * 0.18), Vector3.UP, SPRUCE, (0.75 + ring * 0.25) * shade, dice)
-			else:
-				for cap in 2:
-					_facing(cards, BROAD, at + _any(dice) * 0.4 + Vector3.UP * tall * (0.50 + cap * 0.27), Vector3.UP + _any(dice) * 0.5, 1.8 - cap * 0.5, Vector3.UP, leafy, (0.80 + cap * 0.30) * shade, dice)
-	return [_finished(cards, ArrayMesh.new(), CONIFER_TONE if spruce else Vector3.ONE, 4.0, 0.14)]
 
 
 static func _shrub(cards: Card, cell: int, at: Vector3, radius: float, tall: float, blades: int, caps: int, colour: Color, dice: RandomNumberGenerator) -> void:
