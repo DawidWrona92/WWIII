@@ -37,6 +37,7 @@ const CLICK_PX := 6.0
 const DASH_M := 4.0
 const COLUMN_GAP_SQUAD_M := 16.0
 const COLUMN_GAP_VEHICLE_M := 22.0
+const OLD_CRATER_M := 2.0         # smaller holes of the shelling hide nobody
 const COVER_PICK_M := 9.0        # cover objects this close to the cursor are offered to the selected squads
 const OPEN_SPACING_M := 12.0
 const VEHICLE_SPACING_M := 14.0
@@ -76,6 +77,7 @@ var zones_key := ""
 var zones_wait := 0.0
 var zones_info: Dictionary = {}
 var zones_forced := ""          # review: "unit" or "cursor" without holding V
+var craters_known := 0
 var battle_fx := BATTLE_FX.new()   # muzzle flashes, tracers, explosions, smoke, dust
 var selected: Array = []
 var spread_wait := 0.0
@@ -111,6 +113,7 @@ func _ready() -> void:
 		labels[entry.id] = entry.label
 	routes = ROUTES.new(map.manifest)
 	cover = COVER.new(map.manifest, map.terrain)
+	cover.forget(map.ruined)
 	add_child(battle_fx)
 	battle_fx.setup(map)
 	battle_fx.set_speed(SPEEDS[speed_index])
@@ -137,7 +140,7 @@ func _ready() -> void:
 	var req_step := 1 if is_single_live else 5
 	free_move_enabled = is_single_live
 	var started := bridge.request({"cmd": "start", "kind": session.kind, "side": session.side,
-		"map": session.map, "mode": session.mode, "seed": session.seed, "stepSeconds": req_step})
+		"map": session.map, "mode": session.mode, "seed": session.seed, "stepSeconds": req_step, "craters": _old_craters()})
 	if not started.ok:
 		hud.show_error(started.error)
 		return
@@ -571,7 +574,7 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 		var first: Dictionary = shot_list[0].shot
 		var shooter: Dictionary = units[id].data if units.has(id) else {}
 		var target: Dictionary = units[first.to].data if units.has(first.to) else {}
-		var weapon: String = BATTLE_FX.weapon(shooter, target)
+		var weapon: String = "howitzer" if first.has("fall") else BATTLE_FX.weapon(shooter, target)
 		var muzzles: Array = []
 		if units.has(id):
 			if units[id].view.squad != null and units[id].view.halted and units[id].view.global_position != Vector3.ZERO:
@@ -580,7 +583,9 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 		if muzzles.is_empty():
 			muzzles = [_ground(first.fx, first.fy, 1.6)]
 		for item: Dictionary in shot_list:
-			battle_fx.fire(weapon, item.shot.side, muzzles, item.to, struck.has("%s>%s" % [id, item.shot.to]), target)
+			battle_fx.fire(weapon, item.shot.side, muzzles, item.to, struck.has("%s>%s" % [id, item.shot.to]), target,
+				_ground(item.shot.fall.x, item.shot.fall.y, 0.0) if item.shot.has("fall") else Vector3.INF)
+	_sync_craters(view.observe.craters if session.kind == "single" else view.get("craters", []), fire)
 	_assign_positions()
 	battle_fx.sync_screens(view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", []),
 		float(view.observe.second if session.kind == "single" else (view.frame.second if view.frame != null else 0)))
@@ -827,6 +832,33 @@ func _ground(x: float, y: float, lift: float) -> Vector3:
 ## Halted units stand where the simulation has them (I3f: a real place inside the site, the player's spot or the
 ## cover the simulation picked). A squad takes the cover object at that place, if there is one, and faces the
 ## player's front or the enemy.
+## The big craters left by the shelling before the battle: the simulation gives them as cover, like those of the match.
+func _old_craters() -> Array:
+	var war: Variant = map.get("war")
+	return war.craters.filter(func(c): return c.z >= OLD_CRATER_M).map(func(c): return {"x": c.x, "y": c.y, "radiusM": c.z}) if war != null else []
+
+
+func _open_crater(at: Vector2, radius: float) -> void:
+	var known: int = map.ruined.size()
+	map.crater(at, radius)
+	cover.forget(map.ruined.slice(known))
+
+
+## New craters open when their shell comes down; those of a match joined later are there at once.
+func _sync_craters(list: Array, fire: Array) -> void:
+	for index in range(craters_known, list.size()):
+		var at := Vector2(float(list[index].x), float(list[index].y))
+		var radius := float(list[index].radiusM)
+		cover.add_crater(at, radius)
+		if map.get("war") != null and map.war.craters.any(func(c): return Vector2(c.x, c.y).distance_to(at) < 1.0):
+			continue
+		if fire.any(func(shot): return shot.has("fall") and float(shot.fall.x) == at.x and float(shot.fall.y) == at.y):
+			battle_fx.fx.later(BATTLE_FX.SHELL_S + 0.2, _open_crater.bind(at, radius))
+		else:
+			_open_crater(at, radius)
+	craters_known = list.size()
+
+
 func _assign_positions() -> void:
 	var ids: Array = units.keys()
 	ids.sort()
@@ -857,6 +889,7 @@ func _assign_positions() -> void:
 					"point": _ground(slot.point.x, slot.point.y, 0.0),
 					"facing": fvec,
 					"members": slot.members,
+					"low_from": slot.get("low_from", 99),
 					"cover": cls_s not in ["none", ""] and slot.object.get("kind") != "open",
 				}
 				continue
@@ -870,7 +903,7 @@ func _assign_positions() -> void:
 			if object.is_empty():
 				object = {"point": at, "class": "none", "kind": "open", "radius": 0.0}
 			var formation: Dictionary = cover.formation(object, side, entry.view.squad.member_nodes.size(), facing)
-			entry.halt = {"point": formation.centre, "facing": formation.facing, "members": formation.points,
+			entry.halt = {"point": formation.centre, "facing": formation.facing, "members": formation.points, "low_from": formation.get("low_from", 99),
 				"cover": object.get("class", "none") not in ["none", ""] and object.get("kind") != "open"}
 			continue
 		var f: Vector2 = facing if facing.length() > 0.01 else cover.enemy_direction(side, at)
@@ -934,6 +967,7 @@ func _plan_slots(site: String, point: Vector2, facing: Vector2, ids: Array) -> D
 			"facing_vec": form.facing,
 			"point": spot,
 			"members": form.points,
+			"low_from": form.get("low_from", 99),
 			"garrison": bool(form.get("garrison", false)),
 		}
 	var veh_back := 10.0 if not squads.is_empty() else 0.0
@@ -1003,6 +1037,7 @@ func _place_units(blend: float) -> void:
 		var stopped: bool = (to.kind == "site" and not site_moving) or to.get("halted", false)
 		if stopped and entry.has("halt") and (from.kind == to.kind or blend >= 0.999):
 			var is_garrisoned: bool = entry.data.get("garrison") != null
+			unit_view.low_from = entry.halt.get("low_from", 99)
 			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false), is_garrisoned)
 			continue
 		var pose := _blend_pose(from, to, blend, entry.data.get("route", []))
@@ -2193,7 +2228,7 @@ func _cover_name(kind: String) -> String:
 		"timber_trailer": "przyczepa z drewnem", "spill_crate": "skrzynie", "hay_stack": "stóg",
 		"bus_shelter": "wiata przystankowa", "kiosk": "kiosk", "forest_shelter": "wiata",
 		"pump_island": "dystrybutor", "guardrail": "bariera", "roadworks": "zapora drogowa",
-		"trough": "koryto", "feed_rack": "paśnik"}.get(kind, kind)
+		"crater": "lej", "trough": "koryto", "feed_rack": "paśnik"}.get(kind, kind)
 
 
 var ghost_pool: Array[MeshInstance3D] = []

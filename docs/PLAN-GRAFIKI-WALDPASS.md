@@ -206,6 +206,17 @@ Kadr `forest`, ustawienia wysokie: 3,43 → 2,00 mln trójkątów obrazu, już z
 
 [Kadry](baselines/graphics/waldpass-chmury.webp)
 
+## Etap 13 · leje i zniszczenia
+
+- **Lej to zagłębienie terenu:** głębokość 0,42 promienia, wał 0,11 promienia, nieregularna krawędź (`terrain_mesh.gd`, `dig`). Pod lejem siatka gruntu ma oczko 33 cm zamiast 4 m (`war_wear/pits.gd`). Wypiek mapy się nie zmienia.
+- **Osłona:** symulacja przyjmuje leje o promieniu od 2 m z ostrzału przed meczem i dodaje nowe po pociskach haubic (2,6–2,9 m). Oddział zajmuje lej sam. W środku klęczy 3–5 żołnierzy, reszta leży za wałem.
+- **Tylko duży kaliber:** moździerze 60 i 82 mm nie zostawiają leja, który by kogoś ukrył. W skali kompanii nie ma haubic, więc działają tam leje sprzed meczu; nowe powstają w skalach `reinforced` i `battalion`.
+- **Zniszczenia** (`war_wear/ruin.gd`): płot i murek pękają na własne deski i kamienie, płyty chodnika znikają, słupy i drzewa się przewracają, auta są odrzucane, rośliny giną. Domy i mosty zostają. Siatka widoczności też zostaje, więc brak murku nie zmienia ukrycia w jego komórce.
+- **Ziemia leja** jest liczona w `terrain.gdshader` dla każdego piksela, bez rozciągniętej tekstury. Wyrzucone grudy (`war_wear/clod.gd`) zastępują pudełka.
+- **Koszt:** nowy lej wraz ze zniszczeniami zajmuje 10–30 ms na programowym Vulkanie. W meczu najwyżej 80 lejów.
+
+[Kadry](baselines/graphics/waldpass-leje.webp)
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.

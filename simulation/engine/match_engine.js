@@ -51,6 +51,11 @@ const SMOKE_RADIUS_M = 200;
 const GRID_COVER = Object.freeze([10, 30, 50, 70, 60]);
 const POSTURE_COVER = Object.freeze({ stand: 0, crouch: 10, prone: 20, moving: 0 });
 const MAX_COVER = 90;
+// Craters of big shells: a squad halted within reach of one lies in it. One hole does not take in the whole squad, two do.
+const CRATER_REACH_M = 6;
+const CRATER_COVER = Object.freeze([0, 40, 50]);
+const CRATER_APART_M = 5;            // a shell that lands closer to an old crater only churns it up
+const MAX_CRATERS = 80;
 const MOVING_REACH_PCT = Object.freeze({ infantry: 40, vehicle: 100 });    // soldiers on the move shoot only close
 const SUPPRESSION_DECAY_PER_S = 1;   // pressure fades when nobody shoots at the unit
 const SUPPRESSION_PIN = 65;          // from here soldiers keep their heads down: no fire, crawl when moving
@@ -68,7 +73,7 @@ function getCompiledManifest(scale, mode) {
 }
 
 class MatchEngine {
-  constructor({ map, mode = 'conquer', scale = 'company', seed = 1985, swapPositions = false, stepSeconds = 5, recordReplay = true }) {
+  constructor({ map, mode = 'conquer', scale = 'company', seed = 1985, swapPositions = false, stepSeconds = 5, recordReplay = true, craters = [] }) {
     if (!['conquer', 'extraction'].includes(mode)) throw Error('Invalid mode ' + mode);
     if (!['company', 'reinforced', 'battalion'].includes(scale)) throw Error('Invalid scale ' + scale);
     this.baseMap = swapPositions ? swapMapPositions(map) : JSON.parse(JSON.stringify(map));
@@ -113,6 +118,11 @@ class MatchEngine {
 
     this.phys = new Map();
     this.smokeClouds = [];
+    // Craters: {x, y, radiusM}. `craters` are those already on the map (the shelling before the battle); big shells add
+    // more. Where a shell falls has its own dice, so the rest of the match rolls as it would without craters.
+    this.craters = [];
+    this.shellPrng = new PRNG(this.seed ^ 0x5e11);
+    for (const c of craters) this.#addCrater(c.x, c.y, c.radiusM);
     this.spotted = { US: new Set(), VDV: new Set() };
     this.pendingDeliveries = new Map(); // unitId -> { target, epoch, revision }
     this.supplyJobs = new Map(); // carrierId -> field supply job in progress (I5b)
@@ -686,6 +696,7 @@ class MatchEngine {
       ownReserve,
       visibleEnemies,
       smokeClouds: this.smokeClouds.map(c => ({ ...c })),
+      craters: this.craters.map(c => ({ ...c })),
       // Sectors with their tug-of-war bar (-100 VDV .. +100 US), as everyone on the field can see it.
       conquer: (cq => (cq ? { ...cq, sectors: cq.sectors.map(x => ({ ...x, progress: Math.round(this.#captureBarOf(x)) })) } : cq))(this.ledger.conquerView()),
       extraction: (ex => (ex ? { ...ex, objectives: ex.objectives.map(o => ({ ...o, progress: Math.round(this.crateBar.get(o.id) || 0) })) } : ex))(this.ledger.extractionView()),
@@ -1925,13 +1936,13 @@ class MatchEngine {
 
   // I5: the posture the simulation gives a unit (the game shows the same): moving; standing at ease; in a fight
   // crouching in cover and lying in the open; a set-up machine gun lies (crouches behind a building's wall);
-  // a pinned unit lies. The player's stance order (prone, crouch) holds whenever the unit is not moving.
+  // a pinned unit lies. In a crater they kneel to see over its bank. The player's stance order (prone, crouch) holds whenever the unit is not moving.
   #postureOf(u, tr, ph, prof, now) {
     if (u.kind === 'air' || u.kind === 'vehicle' || u.kind === 'towed') return tr.phase === 'moving' ? 'moving' : 'stand';
     if (this.#onTheMove(tr, ph, now) || ph.walkTo) return 'moving';
     if (ph.stance === 'prone' || ph.stance === 'crouch') return ph.stance;
     const kind = this.vis ? this.vis.kindAt(ph.x, ph.y) : 0;
-    const open = kind === 0 || kind === 1;
+    const open = (kind === 0 || kind === 1) && !this.#craterCover(ph);
     if ((ph.suppression || 0) >= SUPPRESSION_PIN) return 'prone';
     if (prof.weapons.some(w => w.setupS) && ph.stillSince != null) return open || kind === 2 ? 'prone' : 'crouch';
     const engaged = (ph.firedAt !== undefined && now - ph.firedAt <= ENGAGED_S) || (ph.underFireAt !== undefined && now - ph.underFireAt <= ENGAGED_S);
@@ -1955,6 +1966,9 @@ class MatchEngine {
       cover = Math.max(grid ?? 0, site ?? 20) + (POSTURE_COVER[tPh.posture] || 0);
       if (tPh.garrison) {
         cover = Math.max(cover, 75);
+      } else if (target.kind !== 'air' && this.#craterCover(tPh)) {
+        // A hole covers from every side, so nobody flanks it.
+        cover = Math.max(cover, this.#craterCover(tPh) + (POSTURE_COVER[tPh.posture] || 0));
       } else if (shooterPh && tPh.coverFacing) {
         const dx = shooterPh.x - tPh.x;
         const dy = shooterPh.y - tPh.y;
@@ -1974,7 +1988,29 @@ class MatchEngine {
     return Math.min(MAX_COVER, Math.round(cover));
   }
 
-  // I5: a hunting squad that met the enemy steps to the best cover within reach (a house, a wood, a hedge).
+  #craterCover(at) {
+    let near = 0;
+    for (const c of this.craters) if (distanceM(c, at) <= CRATER_REACH_M) near++;
+    return CRATER_COVER[Math.min(near, CRATER_COVER.length - 1)];
+  }
+
+  // Only in the open and in the scrub: a wood or a house is better cover anyway, and its trees and walls stay standing.
+  #addCrater(x, y, radiusM) {
+    if (!this.vis || this.vis.kindAt(x, y) > 1 || x < 0 || y < 0 || x > this.map.dimensions.widthM || y > this.map.dimensions.heightM) return;
+    if (this.craters.length >= MAX_CRATERS || this.craters.some(c => distanceM(c, { x, y }) < CRATER_APART_M)) return;
+    this.craters.push({ x: Math.round(x), y: Math.round(y), radiusM });
+  }
+
+  // Where a big shell comes down: by the target when it hit, well off it when it missed.
+  #shellFalls(at, hit, radiusM) {
+    const angle = this.shellPrng.nextFloat() * Math.PI * 2;
+    const off = hit ? this.shellPrng.nextInt(3, 7) : this.shellPrng.nextInt(9, 22);
+    const fall = { x: Math.round(at.x + Math.cos(angle) * off), y: Math.round(at.y + Math.sin(angle) * off) };
+    this.#addCrater(fall.x, fall.y, radiusM);
+    return fall;
+  }
+
+  // I5: a hunting squad that met the enemy steps to the best cover within reach (a house, a wood, a hedge, a crater).
   #seekCover(ph) {
     if (!this.vis) return;
     const cell = this.vis.data.cellM;
@@ -1988,6 +2024,10 @@ class MatchEngine {
         const score = (GRID_COVER[this.vis.kindAt(x, y)] ?? 0) * 10 - d;
         if (!best || score > best.score) best = { x: Math.round(x), y: Math.round(y), score };
       }
+    }
+    for (const c of this.craters) {
+      const score = this.#craterCover(c) * 10 - distanceM(c, ph);
+      if (distanceM(c, ph) <= HUNT_COVER_REACH_M && (!best || score > best.score)) best = { x: c.x, y: c.y, score };
     }
     if (best) {
       ph.x = best.x;
@@ -2183,6 +2223,7 @@ class MatchEngine {
         const w = best.weapon;
         const hitBps = best.hitBps;
         const hit = this.prng.chanceBps(hitBps);
+        if (w.craterM) this.fireEvents.at(-1).fall = this.#shellFalls(best.targetPh, hit, w.craterM);
         // Every shot presses the target down, a hit more; vehicles' crews feel it half as much.
         const tInf = best.targetProf.armorClass === 'infantry';
         best.targetPh.suppression = Math.min(100, (best.targetPh.suppression || 0) + Math.round(w.suppress * (hit ? 1.5 : 1) * (tInf ? 1 : 0.5)));

@@ -75,6 +75,22 @@ func put(layer: Layer, at: Transform3D, tint := Color.WHITE, custom := Color.BLA
 	instances += 1
 
 
+## Takes away what stands at `at`; drawn without it from the next filling on.
+func take(layer: Layer, at: Transform3D) -> void:
+	var cell := Vector2i(floori(at.origin.x / CELL_M), floori(at.origin.z / CELL_M))
+	var rows: PackedFloat32Array = layer.cells.get(cell, PackedFloat32Array())
+	var width := 12 + (4 if layer.tinted else 0) + (4 if layer.custom else 0)
+	for first in range(0, rows.size(), width):
+		if absf(rows[first + 3] - at.origin.x) + absf(rows[first + 7] - at.origin.y) + absf(rows[first + 11] - at.origin.z) < 0.004:
+			layer.cells[cell] = rows.slice(0, first) + rows.slice(first + width)
+			for region: Vector2i in layer.shown:
+				if cell in layer.shown[region]:
+					layer.shown[region] = [null]
+			instances -= 1
+			_eye = Vector3.INF
+			return
+
+
 ## The batches, once everything stands: their number no longer changes.
 func build() -> void:
 	for layer in layers:

@@ -627,6 +627,9 @@ func _set_garrisoned(on: bool) -> void:
 
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
 ## Soldiers, ground vehicles, and helicopters already on the map move and turn smoothly to their new slots instead of snapping.
+var low_from := 99                      # soldiers from this one on lie down in a fight: they are behind a crater's bank
+
+
 func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false, garrison := false) -> void:
 	in_cover = cover or garrison
 	var was_moving := not halted
@@ -1096,17 +1099,22 @@ func _posture() -> void:
 		if member_busy.get(i, 0.0) > now:
 			continue
 		var pose: String = member_pose.get(i, "stand")
-		if want == pose:
+		var own: AnimationPlayer = squad.players[i]
+		var knows := func(name: String) -> bool: return own != null and own.has_animation(name)
+		var wanted := "prone" if i >= low_from and sim != "stand" else want
+		if wanted == "kneel" and not knows.call("stand_to_crouch") and knows.call("prone_shoot"):
+			wanted = "prone"                    # some models never learnt to kneel: better lying than standing up behind cover
+		if wanted == pose:
 			continue
 		var change := ""
-		match want:
+		match wanted:
 			"prone":
-				change = "crouch_to_prone"
+				change = "crouch_to_prone" if knows.call("crouch_to_prone") else "prone_shoot"
 			"kneel":
 				change = "prone_to_stand" if pose == "prone" else "stand_to_crouch"
 			"stand":
 				change = "prone_to_stand" if pose == "prone" else "idle"
-		member_pose[i] = want if not (want == "kneel" and pose == "prone") else "stand"
+		member_pose[i] = wanted if not (wanted == "kneel" and pose == "prone") else "stand"
 		if squad._play(i, change, change == "idle"):
 			var player_i: AnimationPlayer = squad.players[i]
 			# A man getting down or up is busy for the length of the move (the MG team: setting up its gun).

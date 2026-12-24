@@ -12,6 +12,7 @@ uniform sampler2D crops : hint_default_black, filter_linear_mipmap, repeat_disab
 uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform vec2 center_xz = vec2(1000.0, 650.0);
 uniform float zoom_scale = 1.0;
+uniform sampler2D pit_map : hint_default_black, filter_linear, repeat_disable;   // craters, pits.gd
 uniform sampler2D war_map : hint_default_black, filter_linear, repeat_disable;   // bare soil, wall dust, burnt
 uniform vec4 war_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float cell_m;
@@ -99,6 +100,7 @@ void vertex() {
 		* (1.0 - smoothstep(0.42, 0.65, wet))
 		* (1.0 - smoothstep(0.32, 0.52, slope));
 
+	surface_ok *= 1.0 - smoothstep(0.2, 0.6, texture(pit_map, ground_uv(world_xz)).r);
 	vec2 war_at = (world_xz - war_rect.xy) / war_rect.zw;
 	if (all(greaterThan(war_at, vec2(0.0))) && all(lessThan(war_at, vec2(1.0)))) {
 		vec3 war = texture(war_map, war_at).rgb;

@@ -21,6 +21,9 @@
 - Brama bazy jest dwuskrzydłowa i szeroka na 7 m: korytarz pojazdów (5 m) mieści się w niej cały.
 - Nowy wygląd krajobrazu: niebo z chmurami, błękitna głębia dali, wrześniowe barwy, gęsta darń, cienie lasu do 320 m i pola ciągnące się za granicą mapy. Drzewa z bliska nie zmieniają już koloru.
 - Efekty walki od nowa: smugacze, rakiety ze śladem dymu, wybuchy zależne od broni, zasłony dymne, płonące wraki i kurz za pojazdami. Dym lekko znosi wiatr; na zasady gry to nie wpływa.
+- Pociski haubic zostawiają leje: prawdziwe zagłębienia, w których i za których wałem kryje się piechota. Leje po ostrzale wsi działają tak samo. Moździerze zostawiają tylko osmalenie.
+- Wybuch haubicy rozrywa płoty i murki, wyrywa chodnik, przewraca słupy i drzewa, odrzuca auta i niszczy rośliny. Zniszczony płot nie jest już osłoną oddziału.
+- Żołnierze, których model nie ma animacji klękania lub kładzenia się, kładą się za osłoną zamiast stać.
 - Ściany skalne mają ławice, spękania i darń zamiast pionowych smug, a korony drzew liście zamiast gładkich płatów.
 - Cienie żywopłotów i łanów są prostsze: w zbliżeniu na pola 12,8 → 1,7 mln trójkątów.
 - Po dolinie suną cienie chmur, a mapa Waldpass wczytuje się o około 40% szybciej.

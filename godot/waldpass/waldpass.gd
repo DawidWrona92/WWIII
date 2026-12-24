@@ -17,6 +17,10 @@ const CRAG := preload("res://godot/landscape_look/crag.gd")
 const DRYWALL := preload("res://godot/landscape_look/drywall.gd")
 const CROWNS := preload("res://godot/landscape_look/crowns.gd")
 const WILDS := preload("res://godot/waldpass/wilds.gd")
+const PITS := preload("res://godot/war_wear/pits.gd")
+const RUIN := preload("res://godot/war_wear/ruin.gd")
+const CLOD := preload("res://godot/war_wear/clod.gd")
+const PAVING := preload("res://godot/war_wear/paving.gdshader")
 const FIELD_ROWS := preload("res://godot/landscape_look/field_rows.gd")
 const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
@@ -58,6 +62,14 @@ var terrain: RefCounted
 var environment_query: RefCounted
 var ground_material: ShaderMaterial
 var air: Node3D                          # dust, mist and smoke (air_life.gd), none headless
+var ruined: Array[Vector2] = []         # where something stood that the shells have destroyed
+var _standing: Dictionary = {}          # square of STAND_M -> [[asset, its place]], for the shells to come
+var _shapes: Dictionary = {}            # place -> collision shape
+var _far_layer: RefCounted
+const STAND_M := 8.0
+var _thrown: Array[Vector2] = []
+var pits: RefCounted                     # craters as real hollows (war_wear/pits.gd), none headless
+var _wet: Image
 var war: Node3D                          # marks of the shelling (war_wear.gd), none headless
 var carriageway_material: ShaderMaterial
 var survey_enabled := false
@@ -263,9 +275,9 @@ func _plan_war() -> void:
 			if not taken.has(id):
 				taken[id] = PackedVector2Array()
 			taken[id].append(Vector2(row[1], row[3]))
-	var wet := Image.load_from_file(bake_dir + "/hydrology.png")
+	_wet = Image.load_from_file(bake_dir + "/hydrology.png")
 	var free := func(at: Vector2, margin: float) -> bool:
-		if at.x < 2.0 or at.y < 2.0 or at.x > terrain.width - 2.0 or at.y > terrain.length - 2.0 or (wet != null and wet.get_pixel(int(at.x), int(at.y)).r > 0.35):
+		if at.x < 2.0 or at.y < 2.0 or at.x > terrain.width - 2.0 or at.y > terrain.length - 2.0 or _is_wet(at):
 			return false
 		for x in range(floori((at.x - margin) / 4.0), floori((at.x + margin) / 4.0) + 1):
 			for z in range(floori((at.y - margin) / 4.0), floori((at.y + margin) / 4.0) + 1):
@@ -284,6 +296,110 @@ func _plan_war() -> void:
 				roads.append(line)
 	war.setup(zone, footprints, terrain.height_at, free, roads)
 	war.ground_map()
+	for hole: Vector3 in war.craters:
+		terrain.dig(Vector2(hole.x, hole.y), hole.z)
+
+
+func _is_wet(at: Vector2) -> bool:
+	return _wet != null and _wet.get_pixel(clampi(int(at.x), 0, _wet.get_width() - 1), clampi(int(at.y), 0, _wet.get_height() - 1)).r > 0.35
+
+
+## A big shell of the match has fallen here: a hollow in the ground that soldiers stand in and vehicles drive through.
+func crater(at: Vector2, radius: float) -> void:
+	if at.x < radius * 2.0 or at.y < radius * 2.0 or at.x > terrain.width - radius * 2.0 or at.y > terrain.length - radius * 2.0 or _is_wet(at):
+		return
+	terrain.dig(at, radius)
+	if pits == null:
+		return
+	pits.open([Vector3(at.x, at.y, radius)])
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(Vector2i(at))
+	CLOD.sweep(get_tree(), at, radius)
+	add_child(CLOD.around(at, radius, terrain.height_at, dice))
+	_ruin(at, radius)
+
+
+## What stood where the shell fell: plants are gone, posts and trees fall over, cars are thrown aside, fences and walls are torn up.
+func _ruin(at: Vector2, radius: float) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(Vector2i(at)) + 1
+	var level: float = terrain.height_at(at.x, at.y)
+	var reach := Vector2.ONE * (radius * 1.5 + 4.0)
+	var from := Vector2i(((at - reach) / STAND_M).floor())
+	var to := Vector2i(((at + reach) / STAND_M).floor())
+	for x in range(from.x, to.x + 1):
+		for z in range(from.y, to.y + 1):
+			var here: Array = _standing.get(Vector2i(x, z), [])
+			for index in range(here.size() - 1, -1, -1):
+				var key: String = here[index][0]
+				var stood: Transform3D = here[index][1]
+				var spot := Vector2(stood.origin.x, stood.origin.z)
+				var away := spot.distance_to(at)
+				var half := _footprint(key, stood.basis.y.length())
+				var fate := RUIN.fate(key)
+				if fate == "stays" or FIELD_ROWS.kind(key) != "":        # field_rows.gdshader cuts its rows itself
+					continue
+				if fate == "torn":
+					var side := Vector2(stood.basis.x.x, stood.basis.x.z).normalized()
+					var off := at - spot
+					var past := Vector2(maxf(absf(off.dot(side)) - half.x, 0.0), maxf(absf(off.dot(side.orthogonal())) - half.y, 0.0))
+					if past.length() > radius * 1.12:
+						continue
+				elif away > radius * 1.3 + (minf(half.x, half.y) if fate == "thrown" else 0.4):
+					continue
+				here.remove_at(index)
+				ruined.append(spot)
+				for pair: Array in _prop_layers[key]:
+					prop_field.take(pair[0], stood * pair[1].transform)
+				if _far_trees.has(key):
+					prop_field.take(_far_layer, stood)
+				if _shapes.has(spot):
+					_shapes[spot].queue_free()
+					_shapes.erase(spot)
+				if fate != "gone":
+					_lay(key, fate, stood, at, level, radius, dice)
+
+
+## No wall, tree or other car within `size` of here.
+func _is_free(at: Vector2, size: float) -> bool:
+	if _thrown.any(func(other: Vector2) -> bool: return other.distance_to(at) < size * 2.0):
+		return false
+	var ball := SphereShape3D.new()
+	ball.radius = size
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.collision_mask = 2                              # buildings and obstacles, not the ground
+	query.transform.origin = Vector3(at.x, terrain.height_at(at.x, at.y) + 0.8, at.y)
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _lay(key: String, fate: String, stood: Transform3D, at: Vector2, level: float, radius: float, dice: RandomNumberGenerator) -> void:
+	var now := stood
+	if fate == "falls":
+		now = RUIN.fallen(stood, at, radius, terrain.height_at, dice)
+	elif fate == "thrown":
+		var out := (Vector2(stood.origin.x, stood.origin.z) - at).normalized()
+		out = out if out.length() > 0.5 else Vector2.RIGHT
+		var size := _footprint(key, stood.basis.y.length()).length()
+		var land := at + out * (radius * 1.45 + size * 0.8)
+		for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, PI]:
+			var free := at + out.rotated(turn) * (radius * 1.45 + size * 0.8)
+			if _is_free(free, size):
+				land = free
+				break
+		_thrown.append(land)
+		var seat := _ground_fit(key, Vector3(land.x, 0.0, land.y), rad_to_deg(stood.basis.get_euler().y) + dice.randf_range(-50.0, 50.0), 1.0)
+		now = Transform3D((Basis(Vector3(out.y, 0.0, -out.x), dice.randf_range(0.10, 0.30)) * seat.basis).scaled_local(stood.basis.get_scale()), seat.origin + Vector3.UP * 0.25)
+	for part: Dictionary in assets[key].near:
+		var piece := MeshInstance3D.new()
+		if fate == "torn":
+			piece.mesh = RUIN.tear(part.mesh, stood * part.transform, at, level, radius, terrain.height_at, dice)
+			piece.position = Vector3(at.x, level, at.y)
+		else:
+			piece.mesh = part.mesh
+			piece.transform = now * part.transform
+		piece.visibility_range_end = 700.0
+		add_child(piece)
 
 
 ## The middle of the closest settlement: the houses round the one with the most neighbours.
@@ -355,10 +471,16 @@ func _build_ground(neutral: bool) -> void:
 			var instance := MeshInstance3D.new()
 			instance.mesh = terrain.chunk(x, z, mini(x + step, terrain.columns - 1), mini(z + step, terrain.rows - 1))
 			instance.material_override = ground_material
-			instance.layers |= WAR.GROUND_LAYER
 			chunk.add_child(instance)
 			instance.create_trimesh_collision()
 			counters.terrainChunks += 1
+	if ground_material != null:
+		pits = PITS.new(terrain, step, chunks)
+		if war != null:
+			pits.open(war.craters)
+		ground_material.set_shader_parameter("pit_map", pits.texture)
+		if grass_field != null:
+			grass_field.shader_material.set_shader_parameter("pit_map", pits.texture)
 
 
 func _show_survey(on: bool) -> void:
@@ -390,7 +512,6 @@ func _build_carriageways() -> void:
 	sheet.name = "Carriageways"
 	sheet.mesh = surface.commit()
 	sheet.material_override = carriageway_material
-	sheet.layers |= WAR.GROUND_LAYER
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sheet)
 
@@ -655,6 +776,7 @@ func _build_props(neutral: bool) -> bool:
 		node.add_child(obstacles)
 		for row: Array in zones[id]:
 			var key: String = row[0]
+			var shapes := obstacles.get_child_count()
 			var origin := Vector3(row[1], row[2], row[3])
 			var factor := float(row[5])
 			if key == "road_town" and DisplayServer.get_name() != "headless":
@@ -694,6 +816,11 @@ func _build_props(neutral: bool) -> bool:
 					var seat := _ground_fit(key, origin, row[4], row[5])
 					shape_node.basis = seat.basis
 					shape_node.position = seat.origin + seat.basis.y * obstruction.size.y * 0.45
+			if obstacles.get_child_count() > shapes:
+				_shapes[Vector2(row[1], row[3])] = obstacles.get_child(shapes)
+	if war != null and pits != null:
+		for hole: Vector3 in war.craters:
+			_ruin(Vector2(hole.x, hole.y), hole.z)
 	return true
 
 
@@ -725,6 +852,11 @@ func _plant(rows: Array) -> bool:
 		if not _prop_layers.has(key) and not _add_layers(key):
 			return false
 		var placement := _placement(row)
+		if pits != null:
+			var square := Vector2i(floori(placement.origin.x / STAND_M), floori(placement.origin.z / STAND_M))
+			if not _standing.has(square):
+				_standing[square] = []
+			_standing[square].append([key, placement])
 		var tint := LOOK.tree_tint(row[1], row[3]) if key.begins_with("tree") else Color.WHITE
 		for pair: Array in _prop_layers[key]:
 			prop_field.put(pair[0], placement * pair[1].transform, tint)
@@ -799,12 +931,12 @@ func _build_far_trees() -> void:
 		card.set_uv(Vector2((corner.x + 0.5) / info.directions, (1.0 - corner.y) / info.rows))
 		card.set_normal(Vector3.BACK)
 		card.add_vertex(Vector3(corner.x, corner.y, 0))
-	var layer: RefCounted = prop_field.add_layer(card.commit(), TREE_MID_M, 0.0, false, true, material, true)
+	_far_layer = prop_field.add_layer(card.commit(), TREE_MID_M, 0.0, false, true, material, true)
 	var index := 0
 	for key: String in _far_trees:
 		var size: Rect2 = _far_trees[key].part.impostor.card
 		for row: Array in _far_trees[key].rows:
-			prop_field.put(layer, row[0], row[1], Color(index, size.size.x, size.position.y, size.size.y))
+			prop_field.put(_far_layer, row[0], row[1], Color(index, size.size.x, size.position.y, size.size.y))
 		index += 1
 
 
@@ -927,6 +1059,17 @@ func _tone_streets(parts: Array) -> void:
 			var mat: Material = part.mesh.surface_get_material(s)
 			if mat is StandardMaterial3D and mat.albedo_texture != null:
 				mat.albedo_color = Color(0.6, 0.6, 0.6)
+				if pits != null:
+					var laid := ShaderMaterial.new()
+					laid.shader = PAVING
+					laid.set_shader_parameter("paving", mat.albedo_texture)
+					laid.set_shader_parameter("tint", mat.albedo_color)
+					laid.set_shader_parameter("rough", mat.roughness)
+					laid.set_shader_parameter("pit_map", pits.texture)
+					if mat.normal_enabled:
+						laid.set_shader_parameter("relief", mat.normal_texture)
+						laid.set_shader_parameter("relief_depth", mat.normal_scale)
+					part.mesh.surface_set_material(s, laid)
 
 
 func _prepare_batch(key: String) -> bool:
@@ -969,7 +1112,7 @@ func _prepare_batch(key: String) -> bool:
 		if CROWNS.is_bush(key):
 			parts[type] = CROWNS.bush(key)
 		elif FIELD_ROWS.kind(key) != "":
-			parts[type] = FIELD_ROWS.planted(key, parts[type], type == "lod")
+			parts[type] = FIELD_ROWS.planted(key, parts[type], type == "lod", pits.texture if pits != null else null)
 		model.free()
 		counters.models += 1
 	assets[key] = parts

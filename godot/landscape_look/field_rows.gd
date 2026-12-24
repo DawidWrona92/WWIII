@@ -20,7 +20,7 @@ static func kind(key: String) -> String:
 
 
 ## `parts`: kępa z Kuźni; jej obrys zostaje, a z siatki zostaje sama ziemia
-static func planted(key: String, parts: Array, far: bool) -> Array:
+static func planted(key: String, parts: Array, far: bool, pits: Texture2D = null) -> Array:
 	var crop := kind(key)
 	var plan: Array = CROPS[crop]
 	var edge := key.ends_with("_edge")
@@ -54,6 +54,7 @@ static func planted(key: String, parts: Array, far: bool) -> Array:
 	material.set_shader_parameter("fields", FIELDS)
 	material.set_shader_parameter("tall_m", plan[1])
 	material.set_shader_parameter("reach_m", plan[5])
+	material.set_shader_parameter("pit_map", pits)
 	surface.set_material(material)
 	var mesh := surface.commit()
 	if crop == "crop_potatoes":

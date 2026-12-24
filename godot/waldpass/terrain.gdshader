@@ -6,6 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://godot/war_wear/wear_look.gdshaderinc"
 #include "res://godot/air_life/cloud_shade.gdshaderinc"
 
+uniform sampler2D pit_map : hint_default_black, filter_linear, repeat_disable;     // pits.gd: craters open the road's sheet too
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D crops : hint_default_black, filter_linear_mipmap, repeat_disable;     // bare soil, rows: cos and sin of twice their angle, how tall the grass stands
@@ -62,6 +63,10 @@ float variation(vec2 p) {
 	vec2 fade = local * local * (3.0 - 2.0 * local);
 	return mix(mix(terrain_hash(cell), terrain_hash(cell + vec2(1.0, 0.0)), fade.x),
 		mix(terrain_hash(cell + vec2(0.0, 1.0)), terrain_hash(cell + vec2(1.0)), fade.x), fade.y);
+}
+
+float crumble(vec2 p) {
+	return variation(p / 0.30) * 0.50 + variation(p / 0.115 + 3.3) * 0.32 + variation(p / 0.045 + 8.1) * 0.18;
 }
 
 float outer_path(vec2 p, int start) {
@@ -134,7 +139,12 @@ void fragment() {
 	mask.r = smoothstep(0.55, 0.9, mask.r);
 	// Tracks, paths, verges and yards are drawn by the sheet alone.
 	mask.g = 0.0;
+	float opened = 0.0;
 	if (carriageway) {
+		opened = texture(pit_map, ground_uv(xz)).r + 0.16 * (variation(xz / 0.33) - 0.5);
+		if (opened > 0.52) {
+			discard;
+		}
 		if (way_kind < 1.5) {
 			mask = vec4(1.0, 0.0, 0.0, 0.0);
 		} else {
@@ -157,6 +167,19 @@ void fragment() {
 		float dry = smoothstep(0.61, 0.93, detail) * (1.0 - mask.a);
 		float exposed = smoothstep(0.17, 0.49, slope + 0.11 * detail);
 		float stone = exposed * (0.63 + 0.37 * smoothstep(755.0, 935.0, ground_position.y));
+		// Thrown-up soil: the dense patches of pits.gd are marked by way_kind and carry the distance from the crater's middle in UV.x.
+		float thrown = 0.0;
+		vec3 crumbs = vec3(0.5, 0.5, 1.0);
+		if (!carriageway && way_kind > 8.5) {
+			float edge = UV.x + (variation(xz / 0.62) - 0.5) * 0.24 + (variation(xz / 0.17) - 0.5) * 0.12;
+			thrown = 1.0 - smoothstep(1.28, 1.44, edge);
+			vec2 step_m = vec2(0.02, 0.0);
+			float h = crumble(xz);
+			crumbs = normalize(vec3((h - crumble(xz + step_m)) * 2.6, (h - crumble(xz + step_m.yx)) * 2.6, 1.0)) * 0.5 + 0.5;
+			stone *= 1.0 - thrown;
+		} else if (carriageway) {
+			thrown = 0.85 * smoothstep(0.10, 0.42, opened);
+		}
 		vec2 grass_uv = (xz + vec2(0.35, 0.81) * detail) / 15.0;
 		vec2 road_uv = xz / 2.1;
 		float pixel_span = max(length(dFdx(xz)), length(dFdy(xz)));
@@ -321,6 +344,13 @@ void fragment() {
 		// Dampen and darken wet soil/asphalt; puddles pick up subtle cool sky reflection tint.
 		ground *= mix(1.0, 0.72, wet_rim * 0.45);
 		ground = mix(ground, ground * 0.50 + vec3(0.045, 0.062, 0.080), puddle * 0.72);
+		if (thrown > 0.0) {
+			vec3 clay = mix(texture(earth, xz / 1.1).rgb, texture(earth, xz.yx / 0.37 + 0.31).rgb, 0.45);
+			clay *= vec3(0.98, 0.90, 0.78) * mix(0.50, 1.30, crumble(xz)) * (carriageway ? 0.7 : mix(0.58, 1.0, smoothstep(0.05, 0.95, UV.x)));
+			ground = mix(ground, clay, thrown);
+			puddle *= 1.0 - thrown;
+			wet_rim *= 1.0 - thrown;
+		}
 		ALBEDO = ground * cloud_light(ground_position.xz, TIME);
 		float roughness = 0.86 - mask.r * 0.17;
 		if (distinct > 0.01) {
@@ -347,6 +377,7 @@ void fragment() {
 				detail_normal = mix(detail_normal, texture(asphalt_normal, road_uv).rgb, asphalt_cover);
 			}
 			// Puddle surface flattens underlying ground bumps into a calm water mirror.
+			detail_normal = mix(detail_normal, crumbs, thrown);
 			NORMAL_MAP = mix(detail_normal, vec3(0.5, 0.5, 1.0), puddle);
 			NORMAL_MAP_DEPTH = 0.47 * distinct * (1.0 - puddle * 0.92);
 		}

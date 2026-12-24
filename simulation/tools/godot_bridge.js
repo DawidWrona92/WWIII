@@ -5,9 +5,10 @@
 //
 // Requests ({"id": n, "cmd": ..., ...}) and replies ({"id": n, "ok": true, ...} or {"id": n, "ok": false, "error": ...}):
 //   hello                                  protocol, maps, AI profiles
-//   start  {kind, side, map, mode, seed, scale, usProfile, vdvProfile}
+//   start  {kind, side, map, mode, seed, scale, usProfile, vdvProfile, craters}
 //          kind "single": `side` (US|VDV) is the player, the AI plays the other side;
 //          kind "ai_vs_ai": both sides AI, as in Simulation Lab (lab/runner.js verify-replay builds the same match).
+//          craters: [{x, y, radiusM}] already on the map; soldiers can use them as those of the match's own shells.
 //   orders {orders: [...]}                 player's orders (MatchEngine.submitOrders), only in "single"
 //   step   {count}                         up to `count` ticks (5 s each), returns every replay frame they produced
 //   view                                   the current picture without stepping
@@ -36,7 +37,7 @@ function start(req) {
   const seed = Number(req.seed ?? 1985);
   const scale = req.scale || 'company';
   const stepSeconds = Math.max(1, Math.min(10, Number(req.stepSeconds ?? 5)));
-  const engine = new MatchEngine({ map, mode, scale, seed, stepSeconds, recordReplay: true });
+  const engine = new MatchEngine({ map, mode, scale, seed, stepSeconds, recordReplay: true, craters: Array.isArray(req.craters) ? req.craters : [] });
   // The same AI construction as lab/runner.js verifyReplayDeterminism, so AI kontra AI reproduces its hash.
   const aiUS = kind === 'single' && side === 'US' ? null
     : new SharedAI({ side: 'US', profile: USA_PROFILES[req.usProfile] || USA_PROFILES.mixed, seed });
@@ -61,6 +62,7 @@ function view() {
   const shown = match.kind === 'single' ? [...out.observe.ownUnits, ...out.observe.visibleEnemies].map(u => u.id) : Object.keys(match.fallen);
   out.fallen = {};
   for (const id of shown) if (match.fallen[id]) out.fallen[id] = match.fallen[id];
+  if (match.kind !== 'single') out.craters = engine.craters;
   if (match.kind !== 'single') out.smokeClouds = engine.smokeClouds.map(c => ({ x: c.x, y: c.y, radiusM: c.radiusM, expiresAt: c.expiresAt, side: c.side }));
   return out;
 }

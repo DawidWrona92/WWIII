@@ -13,6 +13,10 @@ var deck_areas: Array[Rect2] = []
 ## Sidewalks: pieces [inner a, inner b, outer a (x, z), heights of inner a, inner b, outer a, outer b], found by 4 m square.
 var walks: Dictionary = {}
 const WALK_CELL_M := 4.0
+## Shell craters [x, z, radius] by 8 m square: they deepen the ground everywhere it is asked for, the baked heights stay as they are.
+var pits: Dictionary = {}
+const PIT_CELL_M := 8.0
+const PIT_REACH := 1.55                # of the radius: bowl and the bank of thrown earth
 
 func _init(config: Dictionary, heights: PackedFloat32Array) -> void:
 	columns = int(config.columns)
@@ -62,7 +66,7 @@ func height_at(x: float, z: float) -> float:
 		var t := offset.dot(along) / along.length_squared()
 		if t >= 0.0 and t <= 1.0 and absf(offset.cross(along)) / along.length() <= float(decks[i].widthM) / 2.0:
 			return lerpf(a.y, b.y, t)
-	for q: PackedFloat32Array in walks.get(Vector2i(floori(x / WALK_CELL_M), floori(z / WALK_CELL_M)), []):
+	for q: PackedFloat32Array in [] if not pits.is_empty() and pit_near(x, z) < 1.4 else walks.get(Vector2i(floori(x / WALK_CELL_M), floori(z / WALK_CELL_M)), []):
 		var a := Vector2(q[0], q[1])
 		var along := Vector2(q[2], q[3]) - a
 		var across := Vector2(q[4], q[5]) - a
@@ -89,7 +93,49 @@ func _grid_normal(x: int, z: int) -> Vector3:
 	return Vector3(vertex_height(x - 1, z) - vertex_height(x + 1, z), 2 * cell, vertex_height(x, z - 1) - vertex_height(x, z + 1)).normalized()
 
 
+func dig(at: Vector2, radius: float) -> void:
+	var reach := Vector2.ONE * radius * PIT_REACH
+	var from := Vector2i(((at - reach) / PIT_CELL_M).floor())
+	var to := Vector2i(((at + reach) / PIT_CELL_M).floor())
+	for cz in range(from.y, to.y + 1):
+		for cx in range(from.x, to.x + 1):
+			var key := Vector2i(cx, cz)
+			if not pits.has(key):
+				pits[key] = []
+			pits[key].append(Vector3(at.x, at.y, radius))
+
+
+## Distance from the middle of a crater, 1 at the edge of its bowl. The edge is no circle.
+static func pit_far(pit: Vector3, x: float, z: float) -> float:
+	var off := Vector2(x - pit.x, z - pit.y)
+	var turn := off.angle() + pit.x
+	return off.length() / pit.z * (1.0 + 0.055 * sin(turn * 3.0) + 0.035 * sin(turn * 5.0 + pit.y) + 0.02 * sin(turn * 9.0))
+
+
+## The nearest crater's `pit_far` here; far away 9.
+func pit_near(x: float, z: float) -> float:
+	var near := 9.0
+	for pit: Vector3 in pits.get(Vector2i(floori(x / PIT_CELL_M), floori(z / PIT_CELL_M)), []):
+		near = minf(near, pit_far(pit, x, z))
+	return near
+
+
+## How much the craters raise or lower the ground here.
+func pit_at(x: float, z: float) -> float:
+	var change := 0.0
+	for pit: Vector3 in pits.get(Vector2i(floori(x / PIT_CELL_M), floori(z / PIT_CELL_M)), []):
+		var far := pit_far(pit, x, z)
+		if far < PIT_REACH:
+			change += pit.z * (0.11 * exp(-pow((far - 1.08) / 0.17, 2.0)) - 0.42 * (1.0 - smoothstep(0.25, 1.05, far))) * (1.0 - smoothstep(1.25, PIT_REACH, far))
+	return change
+
+
 func ground_at(x: float, z: float) -> float:
+	return plain_at(x, z) if pits.is_empty() else plain_at(x, z) + pit_at(x, z)
+
+
+## The baked ground, without craters.
+func plain_at(x: float, z: float) -> float:
 	var p := Vector2(clampf(x, 0, width), clampf(z, 0, length)) / cell
 	var ix := mini(floori(p.x), columns - 2)
 	var iz := mini(floori(p.y), rows - 2)

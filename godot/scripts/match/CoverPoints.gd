@@ -110,6 +110,25 @@ func _init(manifest: Dictionary, land: RefCounted) -> void:
 				by_site[id].append(object)
 
 
+## What the shells have destroyed hides nobody any more.
+func forget(places: Array) -> void:
+	if places.is_empty():
+		return
+	var gone := func(object: Dictionary) -> bool: return object.kind not in ["building", "crater"] and places.any(func(p): return p.distance_to(object.point) < 0.05)
+	all_objects = all_objects.filter(func(o): return not gone.call(o))
+	for id: String in by_site:
+		by_site[id] = by_site[id].filter(func(o): return not gone.call(o))
+
+
+## A crater of the match: a few soldiers kneel in it, the others lie behind its bank.
+func add_crater(point: Vector2, radius: float) -> void:
+	var object := {"point": point, "class": "physical", "kind": "crater", "radius": radius}
+	all_objects.append(object)
+	for id: String in sites:
+		if point.distance_to(sites[id]) <= float(site_radii[id]):
+			by_site[id].append(object)
+
+
 static func _surface_distance(object: Dictionary, point: Vector2) -> float:
 	var rel := point - (object.point as Vector2)
 	if object.has("half_extents"):
@@ -131,6 +150,8 @@ func formation(object: Dictionary, side: String, members: int, facing := Vector2
 		return garrison_slots(object, members)
 	var enemy: Vector2 = homes["VDV" if side == "US" else "US"]
 	var toward := facing.normalized() if facing.length() > 0.01 else (enemy - (object.point as Vector2)).normalized()
+	if object.get("kind") == "crater":
+		return _in_crater(object, members, toward)
 	var standoff := 0.0
 	var face_width := 0.0
 	var is_cover: bool = object.get("kind", "") != "open"
@@ -184,6 +205,21 @@ func formation(object: Dictionary, side: String, members: int, facing := Vector2
 			points.append(Vector3(p.x, terrain.height_at(p.x, p.y), p.y))
 	return {"points": points, "facing": Vector3(toward.x, 0.0, toward.y), "class": object.class, "kind": object.kind,
 		"centre": Vector3(centre.x, terrain.height_at(centre.x, centre.y), centre.y), "garrison": false}
+
+
+func _in_crater(object: Dictionary, members: int, toward: Vector2) -> Dictionary:
+	var at: Vector2 = object.point
+	var inside := mini(members, clampi(int(object.radius * 2.0), 3, 5))
+	var points: Array = []
+	for i in members:
+		var row := i if i < inside else i - inside
+		var share := (row + 0.5) / (inside if i < inside else maxi(members - inside, 1)) - 0.5
+		# In the bowl along the slope towards the enemy; behind it across the far bank, so that it covers the men lying there.
+		var p: Vector2 = at + toward.rotated(share * 3.4) * object.radius * 0.62 if i < inside \
+			else at - toward.rotated(share * 2.3) * (object.radius * 1.35 + 1.2)
+		points.append(Vector3(p.x, terrain.height_at(p.x, p.y), p.y))
+	return {"points": points, "facing": Vector3(toward.x, 0.0, toward.y), "class": object.class, "low_from": inside, "kind": object.kind,
+		"centre": Vector3(at.x, terrain.height_at(at.x, at.y), at.y), "garrison": false}
 
 
 ## Yellow interior preview positions inside a building footprint (for garrisoning, distinct from cover outside walls).

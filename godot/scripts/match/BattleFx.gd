@@ -18,6 +18,8 @@ const SURFACES := {
 	"cultivated_ground": [Color(0.48, 0.38, 0.27), 0.75], "dirt_track": [Color(0.60, 0.50, 0.37), 1.0],
 }
 
+const SHELL_S := 1.2               # od wystrzału do upadku, pocisk leci poza kadrem
+
 var fx := COMBAT_FX.new()
 var map: Node3D
 var screens: Dictionary = {}       # klucz chmury -> [chmura, zaległe kłęby]
@@ -80,7 +82,7 @@ static func is_heavy(name_: String) -> bool:
 
 
 ## Jedna salwa: `muzzles` to wyloty luf pokazane na modelach, `struck` mówi, czy symulacja zaliczyła trafienie
-func fire(name_: String, side: String, muzzles: Array, to: Vector3, struck: bool, target: Dictionary) -> void:
+func fire(name_: String, side: String, muzzles: Array, to: Vector3, struck: bool, target: Dictionary, fall := Vector3.INF) -> void:
 	if muzzles.is_empty() or not (_seen(muzzles[0], SEEN_M) or _seen(to, SEEN_M)):
 		return
 	var flying: bool = target.get("kind") == "air" and target.get("phase") == "flying"
@@ -140,8 +142,8 @@ func fire(name_: String, side: String, muzzles: Array, to: Vector3, struck: bool
 			fx.muzzle(muzzles[0], (up + Vector3.UP * (0.6 if big else 4.0)).normalized(), 6.0 if big else 2.4)
 			# Pocisk idzie wysokim łukiem poza kadrem; widać dopiero upadek
 			for index in 1 if big else 3:
-				fx.later(1.2 + index * 0.35 + randf() * 0.2, func() -> void:
-					var spot: Vector3 = fx.ground(goal + COMBAT_FX._scatter(2.0 if index == 0 else 9.0))
+				fx.later(SHELL_S + index * 0.35 + randf() * 0.2, func() -> void:
+					var spot: Vector3 = fx.ground(fall if fall != Vector3.INF else goal + COMBAT_FX._scatter(2.0 if index == 0 else 9.0))
 					fx.explosion(spot, 3.0 if big else 1.7, soil(spot)[0]))
 
 

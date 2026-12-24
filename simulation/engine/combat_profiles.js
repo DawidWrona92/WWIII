@@ -59,6 +59,8 @@ const ACTION_LABELS = {
   indirect: 'ogień pośredni', air_defense: 'obrona przeciwlotnicza'
 };
 const GUNSHIP_IDS = new Set(['us_ah1s', 'su_mi24']);
+// Shells big enough to leave a crater soldiers can use: its radius in metres. A 60 or 82 mm mortar bomb only scars the turf.
+const CRATER_M = Object.freeze({ us_art: 2.6, vdv_d30: 2.9, su_nona: 2.9 });
 
 // I5: how each weapon behaves beyond its bare numbers.
 // - falloffPct: its accuracy at the far end of its range, against 100 at a quarter of the range and closer (rifles
@@ -162,7 +164,7 @@ function buildProfile(card) {
     }
   }
   if (actions.has('indirect')) {
-    weapons.push({ action: 'indirect', rangeM: 2200, minRangeM: 250, cooldownS: 20, antiInfantry: 36, antiLight: 28, antiArmor: 16, antiAir: 0, indirect: true });
+    weapons.push({ action: 'indirect', rangeM: 2200, minRangeM: 250, cooldownS: 20, antiInfantry: 36, antiLight: 28, antiArmor: 16, antiAir: 0, indirect: true, craterM: CRATER_M[card.id] || 0 });
   }
   if (actions.has('air_defense')) {
     weapons.push({ action: 'air_defense', rangeM: 1500, minRangeM: 0, cooldownS: 10, antiInfantry: 0, antiLight: 8, antiArmor: 0, antiAir: 62 });

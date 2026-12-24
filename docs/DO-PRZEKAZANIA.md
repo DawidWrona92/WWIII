@@ -26,6 +26,9 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 15. **Murek `stonewall`:** 18 gładkich kul po 224 trójkąty, wysokość 0,72 m. Gra zastępuje go modelem z `landscape_look/drywall.gd` o wysokości 1,0 m. Klęczący żołnierz ma klatkę na 1,0 m, a karabin na 1,05–1,25 m, więc niższy mur go nie osłania. Ta miara przyda się Kuźni dla każdej niskiej osłony.
 16. **Wczytywanie modeli:** ten sam plik GLB wczytany kilka razy kosztuje za każdym razem pełny czas i osobną kopię tekstur na karcie. W Waldpass jedno wczytanie na model skróciło start z 42 do 25 s. Adapter Godota w Kuźni powinien robić tak od razu.
 17. **Cienie chmur:** `godot/air_life/cloud_shade.gdshaderinc`, bez tekstur. Nadaje się do każdej gry z otwartym terenem.
+18. **Leje jako zagłębienia:** zrobione w grze, bez zmian w wypieku. Teren jest sumą wypieku i lejów (`terrain_mesh.gd`, `dig`), a gęstsza siatka powstaje tylko pod lejem (`war_wear/pits.gd`). Duży lej daje osłonę także w symulacji (`match_engine.js`, `craters`).
+19. **Niszczenie:** `war_wear/ruin.gd` rozrywa dowolny model na jego własne części, bez osobnych modeli zniszczonych. Działa, gdy deski i kamienie są w siatce osobnymi bryłami; warto tego pilnować w generatorach płotów, murków i bram.
+20. **Braki w animacjach żołnierzy:** `crouch_to_prone` nie mają m.in. `us_assault`, `us_scout`, `vdv_engineer`, a `stand_to_crouch` nie mają `us_rifle_v3` i `us_mg_asst`. `us_assault_mg` ma tylko `idle`. Gra używa zastępczo `prone_shoot`.
 
 ## Uzgodnienia techniczne
 
@@ -33,8 +36,4 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 - **Jasność kart:** gra nie używa już kart `-mid`, więc zostaje tylko jasność obrazków dalekich drzew.
 - **Minimapa** liczy się przy starcie z danych mapy, więc nowy las pojawi się na niej sam.
 - **Koszt lasu:** liście na kartach obciążają kartę graficzną przy każdym pikselu korony, więc trzeba mierzyć czas klatki, nie same trójkąty.
-- **Scalanie:** gałąź zawiera `main`, `forge/krajobraz-gra` i `codex-graphic-enchantment`. Wypiek i symulacja bez zmian.
-
-## Pytania
-
-- Czy leje mogą kiedyś trafić do danych mapy jako zagłębienia z osłoną? Pozycje liczy `war_wear.gd` (`craters`).
+- **Scalanie:** gałąź zawiera `main`, `forge/krajobraz-gra` i `codex-graphic-enchantment`. Wypiek bez zmian; w symulacji doszły leje jako osłona.

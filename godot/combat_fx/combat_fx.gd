@@ -62,8 +62,10 @@ func setup(ground: Callable, sun: DirectionalLight3D = null, reach := AABB(Vecto
 	quad.size = Vector2(2, 2)
 	var square := QuadMesh.new()
 	square.size = Vector2(1, 1)
-	var lump := PrismMesh.new()
-	lump.size = Vector3(1, 1, 1)
+	var lump := SphereMesh.new()       # pięciokątna gruda, nie klin
+	lump.radial_segments = 5
+	lump.rings = 2
+	lump.height = 0.8
 	puffs = _system(4096, quad, smoke, reach)
 	glows = _system(2048, square, glow, reach)
 	clods = _system(1024, lump, clod, reach)

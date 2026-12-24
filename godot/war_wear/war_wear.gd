@@ -2,9 +2,8 @@ extends Node3D
 ## Miejscowość opuszczona w pośpiechu i ostrzelana. Tylko obraz: nic tu nie zasłania, nie blokuje i nie zmienia danych mapy.
 ## `setup` losuje leje i ślady gąsienic, `building` stan domu, a `scatter` rozkłada drobny gruz i porzucone rzeczy.
 
-const CRATER := preload("res://godot/war_wear/crater.gd")
+const CLOD := preload("res://godot/war_wear/clod.gd")
 const MAP_PX := 1024
-const GROUND_LAYER := 1 << 9            # leje kładą się tylko na grunt i drogi, nie na żołnierzy i pojazdy
 const PATCH_M := 48.0                   # rzeczy w jednej siatce na taki kwadrat
 const SHOWN_M := 300.0
 const SALVO := 8                        # pocisków w salwie
@@ -260,7 +259,7 @@ func _rubble(at: Vector2, rise: float, factor: float) -> void:
 	elif kind < 0.62:
 		_piece(at, rise, Vector3(0.34, 0.025, 0.22), Color(0.50, 0.27, 0.19).darkened(_rng.randf() * 0.3))
 	elif kind < 0.93:
-		_piece(at, rise, Vector3(_rng.randf_range(0.12, 0.42), _rng.randf_range(0.05, 0.16), _rng.randf_range(0.10, 0.30)) * factor, Color(0.62, 0.58, 0.50).darkened(_rng.randf() * 0.3))
+		_piece(at, rise, Vector3(_rng.randf_range(0.12, 0.42), _rng.randf_range(0.05, 0.16), _rng.randf_range(0.10, 0.30)) * factor, Color(0.62, 0.58, 0.50).darkened(_rng.randf() * 0.3), 0.45, INF, true)
 	else:
 		_piece(at, rise, Vector3(_rng.randf_range(0.8, 2.1), 0.045, 0.11), Color(0.30, 0.22, 0.15).darkened(_rng.randf() * 0.4), 0.16)
 
@@ -301,11 +300,12 @@ func _cloth(at: Vector2) -> void:
 		_piece(at + Vector2(_rng.randf_range(-0.2, 0.2), _rng.randf_range(-0.2, 0.2)), 0.01 + 0.02 * index, Vector3(_rng.randf_range(0.3, 0.6), 0.03, _rng.randf_range(0.2, 0.4)), dye, 0.10)
 
 
-func _piece(at: Vector2, rise: float, size: Vector3, colour: Color, tip := 0.45, turn := INF) -> void:
+func _piece(at: Vector2, rise: float, size: Vector3, colour: Color, tip := 0.45, turn := INF, rough := false) -> void:
 	var ground: float = _height.call(at.x, at.y)
 	var facing := Basis(Vector3.UP, _rng.randf() * TAU if turn == INF else turn)
 	facing = facing * Basis(Vector3.RIGHT, _rng.randf_range(-tip, tip)) * Basis(Vector3.BACK, _rng.randf_range(-tip, tip))
-	var key := Vector2i((at / PATCH_M).floor())
+	var square := Vector2i((at / PATCH_M).floor())
+	var key := Vector3i(square.x, square.y, 1 if rough else 0)      # cegły i deski są bryłami, tynk się kruszy
 	if not _pieces.has(key):
 		_pieces[key] = []
 	_pieces[key].append([Transform3D(facing.scaled_local(size), Vector3(at.x, ground + 0.035 + rise + size.y * 0.42, at.y)), colour])
@@ -315,43 +315,30 @@ func _piece(at: Vector2, rise: float, size: Vector3, colour: Color, tip := 0.45,
 func scatter() -> void:
 	for crater in craters:
 		var at := Vector2(crater.x, crater.y)
-		var mark := Decal.new()
-		mark.texture_albedo = CRATER.crater(false)
-		mark.texture_normal = CRATER.crater(true)
-		mark.size = Vector3(crater.z * 4.0, 5.0, crater.z * 4.0)
-		mark.cull_mask = GROUND_LAYER
-		mark.position = Vector3(at.x, _height.call(at.x, at.y), at.y)
-		mark.rotation.y = _rng.randf() * TAU
-		mark.distance_fade_enabled = true
-		mark.distance_fade_begin = 700.0
-		mark.distance_fade_length = 150.0
-		add_child(mark)
-		for index in int(crater.z * 16.0):
-			var off := Vector2.from_angle(_rng.randf() * TAU) * crater.z * _rng.randf_range(0.75, 2.6)
-			var lump := _rng.randf_range(0.05, 0.24)
-			_piece(at + off, -0.02, Vector3(lump * 1.4, lump, lump * 1.2), Color(0.25, 0.19, 0.13).darkened(_rng.randf() * 0.35))
+		add_child(CLOD.around(at, crater.z, _height, _rng))
 	var box := BoxMesh.new()
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
 	paint.vertex_color_is_srgb = true
 	paint.roughness = 0.94
 	box.material = paint
-	for key: Vector2i in _pieces:
+	for key: Vector3i in _pieces:
 		var pile := MultiMesh.new()
 		pile.transform_format = MultiMesh.TRANSFORM_3D
 		pile.use_colors = true
-		pile.mesh = box
+		pile.mesh = CLOD.mesh(true) if key.z == 1 else box
 		pile.instance_count = _pieces[key].size()
-		var middle := (Vector2(key) + Vector2(0.5, 0.5)) * PATCH_M
+		var middle := (Vector2(key.x, key.y) + Vector2(0.5, 0.5)) * PATCH_M
 		var origin := Vector3(middle.x, _height.call(middle.x, middle.y), middle.y)
 		for index in pile.instance_count:
 			var piece: Array = _pieces[key][index]
 			pile.set_instance_transform(index, piece[0].translated(-origin))
-			pile.set_instance_color(index, piece[1])
+			pile.set_instance_color(index, piece[1].srgb_to_linear() if key.z == 1 else piece[1])
 		var holder := MultiMeshInstance3D.new()
 		holder.multimesh = pile
 		holder.position = origin
 		holder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.visibility_range_end = SHOWN_M
+		holder.add_to_group(CLOD.LOOSE)
 		add_child(holder)
 	finish_map()
