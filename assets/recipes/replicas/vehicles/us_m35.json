@@ -1,0 +1,15 @@
+{
+ "name": "M35A2",
+ "scale": "rozstaw osi przedniej i środkowej 3302 mm, 4,04 mm na piksel powiększonego rysunku",
+ "sources": [
+  {
+   "what": "rysunek czterech rzutów (wersja M44A1/A2 Bundeswehry z wyciągarką)",
+   "url": "https://drawingdatabase.com/m35-cargo-truck/"
+  }
+ ],
+ "unverified": [
+  "pionowy wydech wersji A2",
+  "buda M109 (rozmiary ogólne)",
+  "wnętrze kabiny"
+ ]
+}

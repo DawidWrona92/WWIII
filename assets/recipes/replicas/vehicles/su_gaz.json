@@ -1,0 +1,15 @@
+{
+ "name": "GAZ-66",
+ "scale": "rozstaw osi 3300 mm, 6,35 mm na piksel",
+ "sources": [
+  {
+   "what": "rysunek: bok i góra z budą GZSA, przód i tył kabiny",
+   "url": "https://drawingdatabase.com/gaz-66-1964/"
+  }
+ ],
+ "unverified": [
+  "skrzynia i plandeka (rozmiary ogólne, bez rysunku)",
+  "wnętrze kabiny",
+  "wyposażenie dachu bud"
+ ]
+}
