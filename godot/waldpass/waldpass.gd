@@ -888,7 +888,7 @@ func _plant(rows: Array) -> bool:
 ## A vehicle comes in several colours, `<asset>__2.glb` and on; the place decides which, so a row of cars is not a row of clones.
 func _variant(row: Array) -> String:
 	var key: String = row[0]
-	if not key.begins_with("vehicle__"):
+	if not key.begins_with("vehicle__") and key != "timber_trailer":
 		return key
 	if not _variants.has(key):
 		_variants[key] = [key]

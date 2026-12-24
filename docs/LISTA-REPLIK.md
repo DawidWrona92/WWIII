@@ -96,7 +96,7 @@ Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 
 
 - [x] Golf I, Golf II, Mercedes W123, Volkswagen T3 osobowy i furgon, auto w naprawie: z rysunków, 14 odmian koloru rozdzielanych po miejscu (9,5–12 tys. trójkątów, z daleka 3,5–4,5 tys.)
 - [x] ciągnik Ferguson TE20 z rysunku w czterech rzutach (12 tys.)
-- [ ] przyczepa rolnicza
+- [x] przyczepa rolnicza jednoosiowa, z drewnem albo ze słomą (`props/trailer.py`)
 - [x] wystrój wszystkich 28 typów budynków (`props/village.py`): rynny z rurami, płatwie i rama szczytu, gąsiory, śniegołapy, szprosy i opaski okien, kwiaty, anteny; kościół z zegarami, łukami i kulą pod krzyżem, szkoła i świetlica z gzymsami, zegarem i okiennicami strychu, gospoda z narożnikami, stodoły z wrotami
 - [x] drobiazgi przy ścianach: rowery, ławki, drewno pod okapem, skrzynka i budka Bundespost
 - [ ] tynk z bliska wygląda na powtarzający się wzór, do poprawy w materiale
