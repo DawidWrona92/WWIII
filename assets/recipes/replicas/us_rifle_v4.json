@@ -1,0 +1,102 @@
+{
+ "_doc": "Strzelec w szarej bluzie i czapce, spodnie na trampkach.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "kedy",
+   "colors": {
+    "upper": [
+     30,
+     31,
+     33
+    ],
+    "tongue": [
+     36,
+     37,
+     40
+    ],
+    "tab": [
+     30,
+     31,
+     33
+    ],
+    "stripe": [
+     60,
+     62,
+     66
+    ],
+    "seam": [
+     50,
+     52,
+     55
+    ]
+   }
+  },
+  "headwear": {
+   "replica": "cap_og"
+  },
+  "height": 1.77,
+  "age": 25,
+  "weight": 0.44,
+  "muscle": 0.54,
+  "skin": [
+   177,
+   144,
+   120
+  ],
+  "hair": [
+   126,
+   94,
+   60
+  ],
+  "face": {
+   "jaw": 0.98,
+   "nose": 0.98,
+   "cheek": 1.02,
+   "eye_size": 1.02
+  }
+ },
+ "without": [
+  "armor",
+  "vest_collar",
+  "vest_front",
+  "collar",
+  "elbow_patch"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    128,
+    130,
+    128
+   ],
+   "front": {
+    "kind": "closed",
+    "gap": 0,
+    "placket": 0,
+    "buttons": 0
+   },
+   "neck": {
+    "shape": "round",
+    "radius": 0.006,
+    "depth": 0.03,
+    "width": 0.07
+   }
+  },
+  "tunic_skirt": {
+   "color": [
+    128,
+    130,
+    128
+   ],
+   "hem": -0.012,
+   "overlap": 0.02
+  },
+  "trousers": {
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  }
+ }
+}

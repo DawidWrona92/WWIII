@@ -1,0 +1,74 @@
+{
+ "_doc": "Źródła kształtów w assets/tools/replica_headgear.py. Zdjęcia tylko do oglądania, nie leżą w repozytorium.",
+ "panama_su": {
+  "name": "Panama polowa ZSRR",
+  "sources": [
+   {
+    "what": "przód",
+    "url": "https://kommandopost.com/wp-content/uploads/2021/09/1_front-6-scaled.jpg"
+   },
+   {
+    "what": "lewy bok",
+    "url": "https://kommandopost.com/wp-content/uploads/2021/09/left-1-scaled.jpg"
+   },
+   {
+    "what": "prawy bok",
+    "url": "https://kommandopost.com/wp-content/uploads/2021/09/right-1-scaled.jpg"
+   },
+   {
+    "what": "tył",
+    "url": "https://kommandopost.com/wp-content/uploads/2021/09/back-1-scaled.jpg"
+   }
+  ],
+  "unverified": [
+   "wymiary w mm"
+  ]
+ },
+ "boonie_us": {
+  "name": "Kapelusz polowy USA",
+  "sources": [
+   {
+    "what": "zdjęcia egzemplarza",
+    "url": "https://devildogdepot.com"
+   }
+  ],
+  "unverified": [
+   "wymiary w mm"
+  ]
+ },
+ "cap_bdu": {
+  "name": "Czapka polowa BDU",
+  "sources": [],
+  "unverified": [
+   "kształt i wymiary: z wiedzy ogólnej, bez zdjęcia"
+  ]
+ },
+ "cap_og": {
+  "name": "Czapka OG-107",
+  "sources": [],
+  "unverified": [
+   "kształt i wymiary: z wiedzy ogólnej, bez zdjęcia"
+  ]
+ },
+ "beret_vdv": {
+  "name": "Beret WDW",
+  "sources": [],
+  "unverified": [
+   "kształt i wymiary: z wiedzy ogólnej, bez zdjęcia"
+  ]
+ },
+ "pilotka": {
+  "name": "Pilotka",
+  "sources": [],
+  "unverified": [
+   "kształt i wymiary: z wiedzy ogólnej, bez zdjęcia"
+  ]
+ },
+ "afghanka": {
+  "name": "Czapka polowa „afganka”",
+  "sources": [],
+  "unverified": [
+   "kształt i wymiary: z wiedzy ogólnej, bez zdjęcia"
+  ]
+ }
+}

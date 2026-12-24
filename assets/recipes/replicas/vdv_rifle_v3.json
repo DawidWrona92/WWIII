@@ -1,6 +1,112 @@
 {
- "_doc": "Ten sam mundur i hełm, wyższy, starszy, z zarostem. Od 1,83 m lewa ręka szarpie w klipie reload.",
+ "_doc": "Desantnik w siatkowym KZS i trampkach, hełm.",
  "like": "vdv_rifle",
- "edits": {"height": 1.8, "age": 31, "weight": 0.48, "muscle": 0.5, "skin": [172, 126, 98], "hair": [58, 44, 32], "beard": "stubble",
-           "face": {"jaw": 1.08, "nose": 1.02, "cheek": 0.96, "eye_size": 0.95}}
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "kedy",
+   "colors": {
+    "upper": [
+     36,
+     44,
+     66
+    ],
+    "tongue": [
+     40,
+     48,
+     70
+    ],
+    "tab": [
+     36,
+     44,
+     66
+    ],
+    "stripe": [
+     60,
+     66,
+     84
+    ],
+    "seam": [
+     150,
+     150,
+     146
+    ]
+   }
+  },
+  "height": 1.8,
+  "age": 31,
+  "weight": 0.48,
+  "muscle": 0.5,
+  "skin": [
+   172,
+   126,
+   98
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.02,
+   "cheek": 0.96,
+   "eye_size": 0.95
+  },
+  "hair": [
+   58,
+   44,
+   32
+  ]
+ },
+ "without": [
+  "leg_pockets",
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "collar": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "pockets": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "trousers": {
+   "color": [
+    150,
+    148,
+    100
+   ],
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  },
+  "leg_pockets": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  }
+ }
 }

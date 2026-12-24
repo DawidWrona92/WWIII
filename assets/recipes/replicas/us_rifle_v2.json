@@ -1,0 +1,70 @@
+{
+ "_doc": "Strzelec w starszym mundurze OG-107, z bandolierem.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.74,
+  "age": 25,
+  "weight": 0.4,
+  "muscle": 0.5,
+  "skin": [
+   118,
+   80,
+   58
+  ],
+  "hair": [
+   26,
+   20,
+   18
+  ],
+  "face": {
+   "jaw": 0.96,
+   "nose": 1.08,
+   "cheek": 1.02,
+   "eye_size": 1.0
+  }
+ },
+ "without": [
+  "leg_pockets"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "collar": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "pockets": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "trousers": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  }
+ },
+ "add": [
+  "bandoliers"
+ ]
+}

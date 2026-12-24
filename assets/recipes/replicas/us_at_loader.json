@@ -1,0 +1,36 @@
+{
+ "_doc": "Amunicyjny PPK: pocisk Dragon na plecach, czapka.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "cap_bdu"
+  },
+  "height": 1.78,
+  "age": 25,
+  "weight": 0.5,
+  "muscle": 0.6,
+  "skin": [
+   171,
+   136,
+   108
+  ],
+  "face": {
+   "jaw": 1.0,
+   "nose": 1.02,
+   "cheek": 1.0,
+   "eye_size": 1.0
+  },
+  "hair": [
+   110,
+   80,
+   50
+  ]
+ },
+ "without": [
+  "butt_pack"
+ ],
+ "add": [
+  "missile"
+ ]
+}

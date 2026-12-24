@@ -1,0 +1,75 @@
+{
+ "_doc": "Desantnik w hełmie i starszym, spłowiałym mundurze, buty desantowe.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.77,
+  "age": 26,
+  "weight": 0.42,
+  "muscle": 0.48,
+  "skin": [
+   182,
+   138,
+   108
+  ],
+  "face": {
+   "jaw": 1.04,
+   "nose": 0.98,
+   "cheek": 1.04,
+   "eye_size": 0.98
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "change": {
+  "tunic": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "collar": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "pockets": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "trousers": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "leg_pockets": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  }
+ }
+}

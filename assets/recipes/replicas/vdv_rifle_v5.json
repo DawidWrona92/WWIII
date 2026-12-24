@@ -1,0 +1,83 @@
+{
+ "_doc": "Desantnik w afgance, kombinezon KLMK pod RD-54.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "afghanka",
+   "color": [
+    112,
+    104,
+    70
+   ]
+  },
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.74,
+  "age": 25,
+  "weight": 0.4,
+  "muscle": 0.44,
+  "skin": [
+   186,
+   140,
+   104
+  ],
+  "face": {
+   "jaw": 0.98,
+   "nose": 1.1,
+   "cheek": 1.06,
+   "eye_size": 0.94
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "change": {
+  "tunic": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "collar": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "pockets": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "trousers": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "leg_pockets": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  }
+ }
+}

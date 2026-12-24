@@ -1,0 +1,81 @@
+{
+ "_doc": "Celowniczy RPKS-74: hełm, ładownice na piersi.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "height": 1.82,
+  "age": 27,
+  "weight": 0.52,
+  "muscle": 0.62,
+  "skin": [
+   180,
+   134,
+   104
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.1,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "chest_rig"
+ ],
+ "weapon": {
+  "glb": "out/rpks74/rpks74-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   }
+  },
+  "moving": {
+   "magazine": "magazine",
+   "charging_handle": "bolt_carrier"
+  }
+ }
+}

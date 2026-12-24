@@ -1,0 +1,42 @@
+{
+ "_doc": "Strzelec: bluza BDU, spodnie OG-107, hełm, bez kamizelki.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.76,
+  "age": 25,
+  "weight": 0.42,
+  "muscle": 0.5,
+  "skin": [
+   96,
+   64,
+   46
+  ],
+  "hair": [
+   20,
+   18,
+   16
+  ],
+  "face": {
+   "jaw": 1.0,
+   "nose": 1.12,
+   "cheek": 1.04,
+   "eye_size": 1.02
+  }
+ },
+ "without": [
+  "armor",
+  "vest_collar",
+  "vest_front",
+  "leg_pockets"
+ ],
+ "change": {
+  "trousers": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  }
+ }
+}

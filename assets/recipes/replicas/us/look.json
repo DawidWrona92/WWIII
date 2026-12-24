@@ -1,0 +1,396 @@
+{
+ "_doc": "Powierzchnie żołnierza USA. `print` kładzie obraz wzoru w skali tkaniny: size_m = szerokość obrazu w metrach.",
+ "look": [
+  {
+   "match": "cloth:585643",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "crease": 0.0008,
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ],
+    "flat": true
+   }
+  },
+  {
+   "match": "cloth:565e42",
+   "kind": "cotton",
+   "color": [
+    86,
+    94,
+    66
+   ],
+   "crease": 0.001,
+   "dust": 0.12
+  },
+  {
+   "match": "cloth:808280",
+   "kind": "knit",
+   "color": [
+    128,
+    130,
+    128
+   ],
+   "crease": 0.001,
+   "dust": 0.12
+  },
+  {
+   "match": "cloth:4e543a",
+   "kind": "cotton",
+   "color": [
+    78,
+    84,
+    58
+   ],
+   "crease": 0.001,
+   "dust": 0.12
+  },
+  {
+   "match": "cloth:5c4a36",
+   "kind": "knit",
+   "color": [
+    92,
+    74,
+    54
+   ],
+   "crease": 0.001,
+   "dust": 0.12
+  },
+  {
+   "match": "lashes",
+   "kind": "skin",
+   "color": [
+    96,
+    68,
+    54
+   ]
+  },
+  {
+   "match": "skin:mheye",
+   "kind": "skin",
+   "rough": 0.15,
+   "crumple": 0.0,
+   "fade": 0.0
+  },
+  {
+   "match": "skin:",
+   "kind": "skin"
+  },
+  {
+   "match": "hair:",
+   "kind": "skin",
+   "rough": 0.75
+  },
+  {
+   "match": "leather:1a191a",
+   "kind": "leather",
+   "rough": 0.55
+  },
+  {
+   "match": "cloth:ac1e20",
+   "kind": "wool"
+  },
+  {
+   "match": "leather:96704c",
+   "kind": "leather",
+   "rough": 0.7,
+   "crease": 0.0002,
+   "wear": 0.15
+  },
+  {
+   "match": "leather:56362a",
+   "kind": "leather",
+   "rough": 0.6
+  },
+  {
+   "match": "cloth:d6ceb8",
+   "kind": "canvas"
+  },
+  {
+   "match": "leather:",
+   "kind": "leather"
+  },
+  {
+   "match": "steel",
+   "kind": "metal"
+  },
+  {
+   "match": "cloth:5c6042",
+   "kind": "webbing",
+   "color": [
+    66,
+    70,
+    48
+   ]
+  },
+  {
+   "match": "layer_tunic_skirt",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   }
+  },
+  {
+   "match": "layer_leg_pockets",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   },
+   "crease": 0.0012,
+   "dust": 0.2
+  },
+  {
+   "match": "layer_vest_collar",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   },
+   "crease": 0.0008
+  },
+  {
+   "match": "layer_vest_front",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   },
+   "crease": 0.0008
+  },
+  {
+   "match": "layer_underwear",
+   "kind": "knit"
+  },
+  {
+   "match": "layer_pockets",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   },
+   "crease": 0.0012
+  },
+  {
+   "match": "layer_collar",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   },
+   "crease": 0.0008
+  },
+  {
+   "match": "layer_bottom",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   },
+   "dust": 0.3
+  },
+  {
+   "match": "layer_tunic",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   }
+  },
+  {
+   "match": "layer_armor",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ]
+   },
+   "crease": 0.0012,
+   "long": 0.12
+  },
+  {
+   "match": "layer_head",
+   "kind": "canvas",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "crease": 0.0004,
+   "wear": 0.05,
+   "print": {
+    "image": "assets/textures/camo/us_m81_woodland.png",
+    "size_m": 0.78,
+    "tint": [
+     0.7,
+     0.75,
+     0.7
+    ],
+    "flat": true,
+    "band": [
+     0.6,
+     0.7
+    ],
+    "band_color": [
+     74,
+     80,
+     54
+    ]
+   }
+  },
+  {
+   "match": "layer_top",
+   "kind": "knit",
+   "color": [
+    88,
+    68,
+    48
+   ]
+  },
+  {
+   "match": "layer_belt",
+   "kind": "webbing",
+   "color": [
+    62,
+    68,
+    46
+   ]
+  },
+  {
+   "match": "layer_straps",
+   "kind": "webbing",
+   "color": [
+    62,
+    68,
+    46
+   ]
+  },
+  {
+   "match": "layer_buckle",
+   "kind": "leather",
+   "color": [
+    46,
+    51,
+    34
+   ]
+  },
+  {
+   "match": "layer_gear",
+   "kind": "canvas",
+   "color": [
+    70,
+    76,
+    52
+   ]
+  },
+  {
+   "match": "layer_feet",
+   "kind": "leather",
+   "dust": 0.28,
+   "dust_to": 0.14
+  },
+  {
+   "match": "cloth:",
+   "kind": "canvas"
+  }
+ ]
+}

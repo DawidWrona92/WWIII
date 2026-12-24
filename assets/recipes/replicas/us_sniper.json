@@ -1,0 +1,88 @@
+{
+ "_doc": "Strzelec wyborowy M21: kapelusz polowy, bez kamizelki.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "boonie_us"
+  },
+  "height": 1.77,
+  "age": 31,
+  "weight": 0.44,
+  "muscle": 0.58,
+  "skin": [
+   155,
+   120,
+   92
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.02,
+   "nose": 1.0,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "armor",
+  "vest_collar",
+  "vest_front",
+  "butt_pack"
+ ],
+ "weapon": {
+  "glb": "out/m21/m21-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   },
+   "grip": {
+    "node": "grip_socket",
+    "rotation_deg": [
+     60,
+     180,
+     0
+    ]
+   }
+  },
+  "moving": {
+   "magazine": "magazine"
+  }
+ }
+}

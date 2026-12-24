@@ -1,0 +1,49 @@
+{
+ "_doc": "Amunicyjny moździerza: skrzynka na plecach, podkoszulek w paski, hełm.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.81,
+  "age": 26,
+  "weight": 0.52,
+  "muscle": 0.68,
+  "skin": [
+   182,
+   136,
+   104
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.1,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap",
+  "tunic",
+  "tunic_skirt",
+  "collar",
+  "pockets"
+ ],
+ "add": [
+  "rounds"
+ ],
+ "change": {
+  "telnyashka": {
+   "hem": 0.045
+  }
+ }
+}

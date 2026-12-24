@@ -1,0 +1,35 @@
+{
+ "_doc": "Dowódca z radiostacją PRC-77.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.81,
+  "age": 35,
+  "weight": 0.44,
+  "muscle": 0.52,
+  "skin": [
+   171,
+   136,
+   110
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.06,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "butt_pack"
+ ],
+ "add": [
+  "radio",
+  "map_case"
+ ]
+}

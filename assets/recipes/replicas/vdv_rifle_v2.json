@@ -1,7 +1,76 @@
 {
- "_doc": "Ten sam mundur, błękitny beret zamiast hełmu, inna twarz i sylwetka.",
+ "_doc": "Desantnik w panamie i niebieskich adidasach, spodnie na wierzchu.",
  "like": "vdv_rifle",
- "character": "replica-forge/examples/vdv/soldier.json",
- "edits": {"height": 1.75, "age": 25, "weight": 0.36, "muscle": 0.42, "skin": [196, 152, 124], "hair": [128, 100, 66],
-           "face": {"jaw": 0.94, "nose": 1.06, "cheek": 0.98, "eye_size": 1.02}}
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "panama_su"
+  },
+  "footwear": {
+   "replica": "moskva",
+   "colors": {
+    "upper": [
+     44,
+     60,
+     104
+    ],
+    "tab": [
+     214,
+     212,
+     204
+    ],
+    "stripe": [
+     214,
+     212,
+     204
+    ],
+    "tongue": [
+     44,
+     60,
+     104
+    ],
+    "seam": [
+     30,
+     40,
+     70
+    ]
+   }
+  },
+  "height": 1.75,
+  "age": 25,
+  "weight": 0.38,
+  "muscle": 0.44,
+  "skin": [
+   190,
+   146,
+   118
+  ],
+  "face": {
+   "jaw": 0.94,
+   "nose": 1.06,
+   "cheek": 0.98,
+   "eye_size": 1.02
+  },
+  "hair": [
+   128,
+   100,
+   66
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "chest_rig"
+ ],
+ "change": {
+  "trousers": {
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  }
+ }
 }

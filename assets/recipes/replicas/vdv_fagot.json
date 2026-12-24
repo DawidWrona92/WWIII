@@ -1,0 +1,37 @@
+{
+ "_doc": "Celowniczy Fagota: AK-74; wyrzutnię dokłada w grze CrewWeapon.gd.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "height": 1.8,
+  "age": 28,
+  "weight": 0.52,
+  "muscle": 0.62,
+  "skin": [
+   178,
+   132,
+   104
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.02,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ]
+}

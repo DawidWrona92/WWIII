@@ -1,0 +1,117 @@
+{
+ "_doc": "Zwiadowca: KLMK, beret, ładownice na piersi.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "beret_vdv"
+  },
+  "footwear": {
+   "replica": "kedy",
+   "colors": {
+    "upper": [
+     36,
+     44,
+     66
+    ],
+    "tongue": [
+     40,
+     48,
+     70
+    ],
+    "tab": [
+     36,
+     44,
+     66
+    ],
+    "stripe": [
+     60,
+     66,
+     84
+    ],
+    "seam": [
+     150,
+     150,
+     146
+    ]
+   }
+  },
+  "height": 1.77,
+  "age": 27,
+  "weight": 0.42,
+  "muscle": 0.56,
+  "skin": [
+   178,
+   132,
+   102
+  ],
+  "face": {
+   "jaw": 1.02,
+   "nose": 1.02,
+   "cheek": 0.98,
+   "eye_size": 0.98
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap",
+  "leg_pockets"
+ ],
+ "add": [
+  "chest_rig"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "collar": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "pockets": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "trousers": {
+   "color": [
+    120,
+    138,
+    104
+   ],
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  },
+  "leg_pockets": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  }
+ }
+}

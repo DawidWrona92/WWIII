@@ -1,0 +1,18 @@
+{
+ "name": "PKM, 7,62 mm",
+ "scale": "długość 1160 mm",
+ "sources": [
+  {
+   "what": "lewa strona PKMS (wzór budowy)",
+   "url": "https://modernfirearms.net/userfiles/images/machine/mg07/pkms_1.jpg"
+  },
+  {
+   "what": "PKM ze skrzynką i taśmą",
+   "url": "https://modernfirearms.net/userfiles/images/machine/mg07/pkm_1.jpg"
+  }
+ ],
+ "unverified": [
+  "szerokości",
+  "wymiary skrzynki na taśmę"
+ ]
+}

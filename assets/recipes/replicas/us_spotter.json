@@ -1,0 +1,95 @@
+{
+ "_doc": "Obserwator: stary mundur OG-107, kapelusz polowy, adidasy, lornetka.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "boonie_us"
+  },
+  "footwear": {
+   "replica": "moskva",
+   "colors": {
+    "upper": [
+     40,
+     42,
+     46
+    ],
+    "seam": [
+     24,
+     25,
+     28
+    ]
+   }
+  },
+  "height": 1.75,
+  "age": 30,
+  "weight": 0.42,
+  "muscle": 0.56,
+  "skin": [
+   158,
+   122,
+   94
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.04,
+   "nose": 1.0,
+   "cheek": 0.98,
+   "eye_size": 0.96
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "armor",
+  "vest_collar",
+  "vest_front",
+  "leg_pockets"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "collar": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "pockets": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "trousers": {
+   "color": [
+    86,
+    94,
+    66
+   ],
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  }
+ },
+ "add": [
+  "binoculars"
+ ]
+}

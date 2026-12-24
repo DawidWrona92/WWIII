@@ -1,0 +1,31 @@
+{
+ "_doc": "Celowniczy TOW: M16A1; zestaw dokłada w grze CrewWeapon.gd.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.81,
+  "age": 29,
+  "weight": 0.56,
+  "muscle": 0.7,
+  "skin": [
+   169,
+   132,
+   106
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.1,
+   "nose": 1.02,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "butt_pack"
+ ]
+}

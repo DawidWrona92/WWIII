@@ -1,0 +1,39 @@
+{
+ "_doc": "Sanitariusz: hełm, torba, opaska.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.76,
+  "age": 28,
+  "weight": 0.42,
+  "muscle": 0.48,
+  "skin": [
+   188,
+   144,
+   116
+  ],
+  "face": {
+   "jaw": 0.98,
+   "nose": 1.0,
+   "cheek": 1.0,
+   "eye_size": 1.0
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "medic_bag"
+ ]
+}

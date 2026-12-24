@@ -1,0 +1,31 @@
+{
+ "_doc": "Celowniczy M224: M16A1; moździerz dokłada w grze CrewWeapon.gd.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.82,
+  "age": 27,
+  "weight": 0.54,
+  "muscle": 0.66,
+  "skin": [
+   165,
+   130,
+   103
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.06,
+   "nose": 1.06,
+   "cheek": 1.0,
+   "eye_size": 0.98
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "butt_pack"
+ ]
+}

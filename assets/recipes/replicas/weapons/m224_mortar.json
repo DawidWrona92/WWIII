@@ -1,0 +1,19 @@
+{
+ "name": "M224, 60 mm",
+ "scale": "lufa 1016 mm",
+ "sources": [
+  {
+   "what": "zestaw na płycie i dwójnogu",
+   "url": "https://man.fas.org/dod-101/sys/land/m224-l.jpg"
+  },
+  {
+   "what": "w użyciu",
+   "url": "https://man.fas.org/dod-101/sys/land/m-224-dvic505.jpg"
+  }
+ ],
+ "unverified": [
+  "średnica płyty",
+  "dwójnóg",
+  "celownik"
+ ]
+}

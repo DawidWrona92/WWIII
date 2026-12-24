@@ -1,0 +1,76 @@
+{
+ "_doc": "Drugi sanitariusz: panama, torba, adidasy.",
+ "like": "vdv_medic",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "panama_su"
+  },
+  "footwear": {
+   "replica": "moskva",
+   "colors": {
+    "upper": [
+     176,
+     176,
+     170
+    ],
+    "tab": [
+     52,
+     66,
+     110
+    ],
+    "stripe": [
+     52,
+     66,
+     110
+    ],
+    "tongue": [
+     170,
+     170,
+     164
+    ],
+    "seam": [
+     120,
+     120,
+     116
+    ]
+   }
+  },
+  "height": 1.8,
+  "age": 25,
+  "weight": 0.46,
+  "muscle": 0.5,
+  "skin": [
+   178,
+   132,
+   100
+  ],
+  "face": {
+   "jaw": 1.02,
+   "nose": 1.08,
+   "cheek": 1.0,
+   "eye_size": 0.98
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "medic_bag"
+ ],
+ "change": {
+  "trousers": {
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  }
+ }
+}

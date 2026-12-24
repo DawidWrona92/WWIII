@@ -1,0 +1,22 @@
+{
+ "name": "M47 Dragon",
+ "scale": "długość 1154 mm",
+ "sources": [
+  {
+   "what": "wyrzutnia, celownik, dwójnóg",
+   "url": "https://man.fas.org/dod-101/sys/land/dragon-dvic543.jpg"
+  },
+  {
+   "what": "celownik w osłonach, żółty pas",
+   "url": "https://man.fas.org/dod-101/sys/land/dragon-dvic542.jpg"
+  },
+  {
+   "what": "rysunek",
+   "url": "https://man.fas.org/dod-101/sys/land/dragonat.gif"
+  }
+ ],
+ "unverified": [
+  "promienie rury i amortyzatora",
+  "uchwyt pod rurą (uproszczenie pod klipy)"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "name": "9K34 Strieła-3",
+ "scale": "długość rury 1500 mm",
+ "sources": [
+  {
+   "what": "rysunek z oznaczeniami",
+   "url": "https://en.missilery.info/files/m/strela_3/shema.jpg"
+  },
+  {
+   "what": "w rękach, do strzału",
+   "url": "https://en.missilery.info/files/m/strela_3/strela-3.jpg"
+  }
+ ],
+ "unverified": [
+  "szerokości zespołu spustowego"
+ ]
+}

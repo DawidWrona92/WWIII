@@ -1,0 +1,64 @@
+{
+ "_doc": "Strzelec w kurtce polowej M65, hełm, bez kamizelki.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.83,
+  "age": 27,
+  "weight": 0.5,
+  "muscle": 0.6,
+  "skin": [
+   150,
+   108,
+   80
+  ],
+  "beard": "stubble",
+  "hair": [
+   24,
+   20,
+   18
+  ],
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.04,
+   "cheek": 1.02,
+   "eye_size": 0.96
+  }
+ },
+ "without": [
+  "armor",
+  "vest_collar",
+  "vest_front"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    78,
+    84,
+    58
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    78,
+    84,
+    58
+   ],
+   "hem": -0.11
+  },
+  "collar": {
+   "color": [
+    78,
+    84,
+    58
+   ]
+  },
+  "pockets": {
+   "color": [
+    78,
+    84,
+    58
+   ]
+  }
+ }
+}

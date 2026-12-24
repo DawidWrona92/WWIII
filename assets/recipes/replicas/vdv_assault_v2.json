@@ -1,0 +1,118 @@
+{
+ "_doc": "Drugi celowniczy RPKS-74: KLMK, panama, brązowe adidasy.",
+ "like": "vdv_assault",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "panama_su"
+  },
+  "footwear": {
+   "replica": "moskva",
+   "colors": {
+    "upper": [
+     104,
+     72,
+     48
+    ],
+    "tab": [
+     60,
+     42,
+     30
+    ],
+    "stripe": [
+     60,
+     42,
+     30
+    ],
+    "tongue": [
+     96,
+     68,
+     46
+    ],
+    "seam": [
+     62,
+     44,
+     32
+    ]
+   }
+  },
+  "height": 1.78,
+  "age": 25,
+  "weight": 0.46,
+  "muscle": 0.58,
+  "skin": [
+   196,
+   154,
+   126
+  ],
+  "beard": "none",
+  "face": {
+   "jaw": 1.0,
+   "nose": 0.98,
+   "cheek": 1.04,
+   "eye_size": 1.0
+  },
+  "hair": [
+   128,
+   100,
+   66
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap",
+  "leg_pockets"
+ ],
+ "add": [
+  "chest_rig"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "collar": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "pockets": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "trousers": {
+   "color": [
+    120,
+    138,
+    104
+   ],
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  },
+  "leg_pockets": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  }
+ }
+}

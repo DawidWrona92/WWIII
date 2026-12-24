@@ -1,0 +1,30 @@
+{
+ "_doc": "Sanitariusz w czapce polowej.",
+ "like": "us_medic",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "cap_bdu"
+  },
+  "height": 1.76,
+  "age": 27,
+  "weight": 0.46,
+  "muscle": 0.52,
+  "skin": [
+   134,
+   94,
+   68
+  ],
+  "hair": [
+   30,
+   24,
+   20
+  ],
+  "face": {
+   "jaw": 1.02,
+   "nose": 1.08,
+   "cheek": 1.0,
+   "eye_size": 0.98
+  }
+ }
+}

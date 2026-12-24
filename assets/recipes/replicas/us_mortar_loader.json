@@ -1,0 +1,66 @@
+{
+ "_doc": "Ładowniczy moździerza: szara bluza pod kamizelką, pięć nabojów w tubach.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.8,
+  "age": 26,
+  "weight": 0.53,
+  "muscle": 0.64,
+  "skin": [
+   164,
+   127,
+   99
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.06,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "butt_pack",
+  "collar",
+  "elbow_patch"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    128,
+    130,
+    128
+   ],
+   "front": {
+    "kind": "closed",
+    "gap": 0,
+    "placket": 0,
+    "buttons": 0
+   },
+   "neck": {
+    "shape": "round",
+    "radius": 0.006,
+    "depth": 0.03,
+    "width": 0.07
+   }
+  },
+  "tunic_skirt": {
+   "color": [
+    128,
+    130,
+    128
+   ],
+   "hem": -0.012,
+   "overlap": 0.02
+  }
+ },
+ "add": [
+  "mortar_rounds"
+ ]
+}

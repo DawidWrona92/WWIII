@@ -1,0 +1,18 @@
+{
+ "name": "BGM-71 TOW na trójnogu",
+ "scale": "rura z pociskiem 2210 mm",
+ "sources": [
+  {
+   "what": "rysunek boczny (wzór budowy)",
+   "url": "https://man.fas.org/dod-101/sys/land/tow2a.gif"
+  },
+  {
+   "what": "zestaw z celownikiem nocnym i blokiem naprowadzania",
+   "url": "https://man.fas.org/dod-101/sys/land/tow_07.jpg"
+  }
+ ],
+ "unverified": [
+  "szerokości",
+  "celownik nocny i blok naprowadzania"
+ ]
+}

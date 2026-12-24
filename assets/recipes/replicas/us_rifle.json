@@ -1,0 +1,169 @@
+{
+ "_doc": "Strzelec USA z M16A1: BDU M81, hełm i kamizelka PASGT, ALICE.",
+ "character": "assets/recipes/replicas/us/soldier.json",
+ "look": "assets/recipes/replicas/us/look.json",
+ "weapon": {
+  "glb": "out/m16a1/m16a1-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   },
+   "grip": {
+    "node": "grip_socket",
+    "rotation_deg": [
+     60,
+     180,
+     0
+    ]
+   }
+  },
+  "moving": {
+   "magazine": "magazine"
+  }
+ },
+ "clips": {
+  "reload": "rifle_reload_m16"
+ },
+ "light": {
+  "lod": {
+   "ratio": 0.13,
+   "max_error_m": 0.012,
+   "head_error_m": 0.005,
+   "hand_error_m": 0.007
+  },
+  "mesh_detail": {
+   "footwear": 0.35,
+   "hair": 0.5
+  },
+  "hide": [
+   "lashes_l",
+   "lashes_r"
+  ]
+ },
+ "layers": {
+  "layer_top": {
+   "ratio": 0.35,
+   "max_error_m": 0.02
+  },
+  "layer_bottom": {
+   "ratio": 0.42,
+   "max_error_m": 0.03
+  },
+  "layer_tunic_5": {
+   "ratio": 0.36,
+   "max_error_m": 0.03
+  },
+  "layer_tunic_skirt": {
+   "ratio": 0.35,
+   "max_error_m": 0.03
+  },
+  "layer_feet": {
+   "ratio": 0.4,
+   "max_error_m": 0.005
+  },
+  "layer_gear": {
+   "ratio": 0.075,
+   "max_error_m": 0.02
+  },
+  "layer_head": {
+   "ratio": 0.2,
+   "max_error_m": 0.01
+  },
+  "layer_pockets": {
+   "ratio": 0.27,
+   "max_error_m": 0.02
+  },
+  "layer_leg_pockets": {
+   "ratio": 0.3,
+   "max_error_m": 0.02
+  },
+  "layer_armor": {
+   "ratio": 0.35,
+   "max_error_m": 0.02
+  },
+  "layer_vest_collar": {
+   "ratio": 0.5,
+   "max_error_m": 0.004
+  },
+  "layer_collar": {
+   "ratio": 0.45,
+   "max_error_m": 0.004
+  },
+  "layer_vest": {
+   "ratio": 0.3,
+   "max_error_m": 0.02
+  }
+ },
+ "cut": {
+  "layer_underwear": 9,
+  "layer_top": 1.36
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.012,
+   "why": "karabin wgniata kamizelkę o ułamek milimetra ponad limit, niewidoczne"
+  },
+  {
+   "clip": "crouch_to_prone",
+   "check": "hand_step",
+   "what": "hand_l",
+   "limit": 0.082,
+   "why": "przy innym wzroście dłoń sięga do ziemi do 1 cm na klatkę szybciej, w ruchu niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.024,
+   "why": "przy upadku karabin wciska się w grubą kamizelkę do 7 mm ponad limit, ułamek sekundy"
+  }
+ ],
+ "drop": {
+  "death": {
+   "start": 0.4,
+   "low": 0.03,
+   "side": 1
+  }
+ },
+ "share": {
+  "body_4": 2.4,
+  "body_0": 1.3,
+  "layer_hair": 0.8,
+  "layer_underwear": 0.5
+ }
+}

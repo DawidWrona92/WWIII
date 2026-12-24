@@ -1,0 +1,7 @@
+{
+ "name": "M60, 7,62 mm", "scale": "długość całkowita 1105 mm",
+ "sources": [{"what": "prawa strona (wzór budowy)", "url": "https://modernfirearms.net/userfiles/images/machine/mg12/m60_01.jpg", "mm_per_px": 1.785},
+             {"what": "lewa strona, dwójnóg złożony", "url": "https://modernfirearms.net/userfiles/images/machine/mg12/m60_02.jpg"},
+             {"what": "taśma i torba w użyciu", "url": "https://old.weaponsystems.net/weaponsystem/AA06%20-%20M60.html"}],
+ "unverified": ["szerokości wszystkich części", "wymiary torby na taśmę"]
+}

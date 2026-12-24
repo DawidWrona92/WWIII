@@ -1,0 +1,107 @@
+{
+ "_doc": "Desantnik w bluzie dresowej i berecie, adidasy.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "beret_vdv"
+  },
+  "footwear": {
+   "replica": "moskva",
+   "colors": {
+    "upper": [
+     176,
+     176,
+     170
+    ],
+    "tab": [
+     52,
+     66,
+     110
+    ],
+    "stripe": [
+     52,
+     66,
+     110
+    ],
+    "tongue": [
+     170,
+     170,
+     164
+    ],
+    "seam": [
+     120,
+     120,
+     116
+    ]
+   }
+  },
+  "height": 1.79,
+  "age": 27,
+  "weight": 0.44,
+  "muscle": 0.54,
+  "skin": [
+   184,
+   142,
+   114
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.06,
+   "nose": 1.0,
+   "cheek": 0.98,
+   "eye_size": 0.98
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "without": [
+  "collar",
+  "pockets",
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "chest_rig"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    52,
+    60,
+    84
+   ],
+   "front": {
+    "kind": "closed",
+    "gap": 0,
+    "placket": 0,
+    "buttons": 0
+   },
+   "neck": {
+    "shape": "round",
+    "radius": 0.006,
+    "depth": 0.03,
+    "width": 0.07
+   }
+  },
+  "tunic_skirt": {
+   "color": [
+    52,
+    60,
+    84
+   ],
+   "hem": -0.012,
+   "overlap": 0.02
+  },
+  "trousers": {
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "name": "9K111 Fagot, wyrzutnia 9P135",
+ "scale": "pojemnik 1098 mm",
+ "sources": [
+  {
+   "what": "lewa strona, na trójnogu",
+   "url": "https://en.missilery.info/files/m/fagot/fagot1.jpg"
+  },
+  {
+   "what": "druga strona w terenie",
+   "url": "https://en.missilery.info/files/m/fagot/fagotm.jpg"
+  },
+  {
+   "what": "pojemniki",
+   "url": "https://en.missilery.info/files/m/fagot/fagot-base-b.jpg"
+  }
+ ],
+ "unverified": [
+  "szerokości",
+  "rozstaw nóg w planie"
+ ]
+}

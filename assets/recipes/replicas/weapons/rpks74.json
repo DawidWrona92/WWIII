@@ -1,0 +1,15 @@
+{
+ "name": "RPKS-74, 5,45 mm",
+ "scale": "długość 1060 mm",
+ "sources": [
+  {
+   "what": "prawa strona RPK-74 (wzór budowy)",
+   "url": "https://modernfirearms.net/userfiles/images/machine/mg16/rpk74_01.jpg"
+  }
+ ],
+ "unverified": [
+  "szerokości",
+  "zawias kolby składanej (zdjęcie pokazuje kolbę stałą)",
+  "dwójnóg w położeniu złożonym"
+ ]
+}

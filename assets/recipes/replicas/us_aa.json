@@ -1,0 +1,88 @@
+{
+ "_doc": "Operator FIM-92A Stinger.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.78,
+  "age": 26,
+  "weight": 0.48,
+  "muscle": 0.58,
+  "skin": [
+   136,
+   96,
+   70
+  ],
+  "hair": [
+   28,
+   22,
+   20
+  ],
+  "face": {
+   "jaw": 1.0,
+   "nose": 1.08,
+   "cheek": 1.0,
+   "eye_size": 1.0
+  }
+ },
+ "without": [
+  "butt_pack"
+ ],
+ "add": [
+  "pistol"
+ ],
+ "weapon": {
+  "glb": "out/fim92_stinger/fim92_stinger-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   },
+   "grip": {
+    "node": "grip_socket",
+    "rotation_deg": [
+     60,
+     180,
+     0
+    ]
+   }
+  },
+  "moving": {},
+  "edits": {
+   "check_connected": false
+  }
+ },
+ "clips": {
+  "reload": "reload_no_magazine"
+ }
+}

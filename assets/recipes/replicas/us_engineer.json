@@ -1,0 +1,67 @@
+{
+ "_doc": "Saper: plecak, ładunki w torbie, saperka.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.8,
+  "age": 30,
+  "weight": 0.56,
+  "muscle": 0.66,
+  "skin": [
+   162,
+   127,
+   99
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "butt_pack",
+  "canteen"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    78,
+    84,
+    58
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    78,
+    84,
+    58
+   ],
+   "hem": -0.11
+  },
+  "collar": {
+   "color": [
+    78,
+    84,
+    58
+   ]
+  },
+  "pockets": {
+   "color": [
+    78,
+    84,
+    58
+   ]
+  }
+ },
+ "add": [
+  "pack",
+  "satchel"
+ ]
+}

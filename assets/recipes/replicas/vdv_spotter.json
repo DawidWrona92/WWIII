@@ -1,0 +1,84 @@
+{
+ "_doc": "Obserwator: pasiasty podkoszulek, panama, lornetka, trampki.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "panama_su"
+  },
+  "footwear": {
+   "replica": "kedy",
+   "colors": {
+    "upper": [
+     36,
+     44,
+     66
+    ],
+    "tongue": [
+     40,
+     48,
+     70
+    ],
+    "tab": [
+     36,
+     44,
+     66
+    ],
+    "stripe": [
+     60,
+     66,
+     84
+    ],
+    "seam": [
+     150,
+     150,
+     146
+    ]
+   }
+  },
+  "height": 1.78,
+  "age": 26,
+  "weight": 0.44,
+  "muscle": 0.6,
+  "skin": [
+   186,
+   140,
+   110
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.04,
+   "nose": 1.02,
+   "cheek": 1.0,
+   "eye_size": 0.98
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap",
+  "tunic",
+  "tunic_skirt",
+  "collar",
+  "pockets"
+ ],
+ "add": [
+  "binoculars"
+ ],
+ "change": {
+  "telnyashka": {
+   "hem": 0.045
+  },
+  "trousers": {
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  }
+ }
+}

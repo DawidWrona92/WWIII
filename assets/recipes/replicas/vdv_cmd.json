@@ -1,0 +1,86 @@
+{
+ "_doc": "Dowódca kompanii: afganka, pistolet, mapnik.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "afghanka"
+  },
+  "height": 1.8,
+  "age": 36,
+  "weight": 0.5,
+  "muscle": 0.52,
+  "skin": [
+   180,
+   134,
+   106
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.1,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.94
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap",
+  "rd54_grenades"
+ ],
+ "add": [
+  "binoculars",
+  "pistol"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    92,
+    100,
+    80
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    92,
+    100,
+    80
+   ]
+  },
+  "collar": {
+   "color": [
+    92,
+    100,
+    80
+   ]
+  },
+  "pockets": {
+   "color": [
+    92,
+    100,
+    80
+   ]
+  },
+  "trousers": {
+   "color": [
+    92,
+    100,
+    80
+   ]
+  },
+  "leg_pockets": {
+   "color": [
+    92,
+    100,
+    80
+   ]
+  }
+ }
+}

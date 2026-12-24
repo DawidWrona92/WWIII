@@ -1,0 +1,85 @@
+{
+ "_doc": "Operator M47 Dragon.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.79,
+  "age": 26,
+  "weight": 0.52,
+  "muscle": 0.64,
+  "skin": [
+   157,
+   122,
+   96
+  ],
+  "face": {
+   "jaw": 1.04,
+   "nose": 1.0,
+   "cheek": 1.0,
+   "eye_size": 0.98
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "butt_pack"
+ ],
+ "add": [
+  "pistol"
+ ],
+ "weapon": {
+  "glb": "out/m47_dragon/m47_dragon-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   },
+   "grip": {
+    "node": "grip_socket",
+    "rotation_deg": [
+     60,
+     180,
+     0
+    ]
+   }
+  },
+  "moving": {}
+ },
+ "clips": {
+  "reload": "reload_no_magazine"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "_doc": "Dowódca drużyny: beret, lornetka, mapnik.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "beret_vdv"
+  },
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.8,
+  "age": 29,
+  "weight": 0.46,
+  "muscle": 0.54,
+  "skin": [
+   184,
+   138,
+   108
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.02,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "binoculars",
+  "map_case"
+ ]
+}

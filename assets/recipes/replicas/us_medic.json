@@ -1,0 +1,36 @@
+{
+ "_doc": "Sanitariusz: bez kamizelki, dwie torby M3, opaska.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.74,
+  "age": 26,
+  "weight": 0.44,
+  "muscle": 0.5,
+  "skin": [
+   174,
+   141,
+   115
+  ],
+  "face": {
+   "jaw": 0.98,
+   "nose": 1.0,
+   "cheek": 1.0,
+   "eye_size": 1.0
+  },
+  "hair": [
+   96,
+   70,
+   44
+  ]
+ },
+ "without": [
+  "armor",
+  "vest_collar",
+  "vest_front",
+  "canteen"
+ ],
+ "add": [
+  "medic_bags"
+ ]
+}

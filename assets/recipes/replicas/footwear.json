@@ -1,0 +1,47 @@
+{
+ "_doc": "Źródła kształtów w assets/tools/replica_footwear.py. Zdjęcia tylko do oglądania, nie leżą w repozytorium.",
+ "moskva": {
+  "name": "Adidasy radzieckie z dwoma paskami",
+  "sources": [
+   {
+    "what": "historia i zdjęcia adidasów „Moskwa”",
+    "url": "https://www.rbth.com/history/333843"
+   }
+  ],
+  "unverified": [
+   "wymiary",
+   "dwa paski zamiast trzech: celowo, trzy są znakiem firmowym"
+  ]
+ },
+ "kedy": {
+  "name": "Trampki radzieckie",
+  "sources": [
+   {
+    "what": "artykuł o obuwiu radzieckim",
+    "url": "https://safar-publishing.com"
+   }
+  ],
+  "unverified": [
+   "wymiary"
+  ]
+ },
+ "dms_us": {
+  "name": "But US Army na podeszwie DMS",
+  "sources": [
+   {
+    "what": "zdjęcie buta",
+    "url": "https://soldiersystems.net/wp-content/uploads/2016/04/img_2147.jpg"
+   }
+  ],
+  "unverified": [
+   "wymiary"
+  ]
+ },
+ "vdv_boot": {
+  "name": "But desantowy WDW",
+  "sources": [],
+  "unverified": [
+   "kształt z opisu: juchta, 10 par dziurek"
+  ]
+ }
+}

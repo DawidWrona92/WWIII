@@ -1,0 +1,804 @@
+{
+ "format": "keyframe motion, 1.0",
+ "name": "reload_no_magazine",
+ "provenance": "keyframed_procedural",
+ "description": "Przeładowanie broni bez magazynka w dłoni (M60, Dragon, Stinger): lewa dłoń schodzi do ładownicy i wraca pod broń.",
+ "weapon_base": "clip:run",
+ "profile": "tactical_posture",
+ "loop": false,
+ "duration_s": 2.91,
+ "speed_mps": 0.0,
+ "hip_x_m": 0.1,
+ "tension": 0.35,
+ "events": [
+  {
+   "phase": 0.86,
+   "name": "bolt_release"
+  }
+ ],
+ "props": {},
+ "keys": [
+  {
+   "phase": 0.0,
+   "name": "ready_0",
+   "pelvis": [
+    0.0,
+    -0.02,
+    0.0
+   ],
+   "pelvis_rot": [
+    2.0,
+    -6.0,
+    0.0
+   ],
+   "spine_rot": [
+    3.0,
+    -4.0,
+    0.0
+   ],
+   "chest_rot": [
+    4.0,
+    -5.0,
+    0.0
+   ],
+   "neck_rot": [
+    -2.0,
+    4.0,
+    0.0
+   ],
+   "head_rot": [
+    -4.0,
+    10.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.02,
+     -0.01
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 0.12,
+   "name": "grab_old_mag",
+   "pelvis": [
+    0.0,
+    -0.03,
+    0.0
+   ],
+   "pelvis_rot": [
+    3.0,
+    -8.0,
+    0.0
+   ],
+   "spine_rot": [
+    4.0,
+    -5.0,
+    0.0
+   ],
+   "chest_rot": [
+    5.0,
+    -6.0,
+    0.0
+   ],
+   "neck_rot": [
+    6.0,
+    5.0,
+    0.0
+   ],
+   "head_rot": [
+    16.0,
+    10.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "weapon",
+    "pos": [
+     0.028,
+     -0.075,
+     0.14
+    ],
+    "rot_deg": [
+     -85.0,
+     0.0,
+     0.0
+    ],
+    "weight": 1.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.04,
+     -0.005,
+     -0.015
+    ],
+    "rot_deg": [
+     -11.0,
+     9.0,
+     -21.0
+    ]
+   }
+  },
+  {
+   "phase": 0.22,
+   "name": "rock_out_mag",
+   "pelvis": [
+    0.0,
+    -0.035,
+    0.0
+   ],
+   "pelvis_rot": [
+    3.0,
+    -8.0,
+    0.0
+   ],
+   "spine_rot": [
+    5.0,
+    -4.5,
+    0.0
+   ],
+   "chest_rot": [
+    6.0,
+    -5.0,
+    0.0
+   ],
+   "neck_rot": [
+    10.0,
+    6.0,
+    0.0
+   ],
+   "head_rot": [
+    24.0,
+    13.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "weapon",
+    "pos": [
+     0.028,
+     -0.18,
+     0.152
+    ],
+    "rot_deg": [
+     -62.0,
+     0.0,
+     0.0
+    ],
+    "weight": 1.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.06,
+     -0.01,
+     -0.04
+    ],
+    "rot_deg": [
+     -16.0,
+     10.0,
+     -32.0
+    ]
+   }
+  },
+  {
+   "phase": 0.42,
+   "name": "stow_and_grab_pouch",
+   "pelvis": [
+    0.0,
+    -0.04,
+    0.0
+   ],
+   "pelvis_rot": [
+    4.0,
+    -6.0,
+    0.0
+   ],
+   "spine_rot": [
+    5.0,
+    -2.0,
+    2.0
+   ],
+   "chest_rot": [
+    6.0,
+    -2.0,
+    3.0
+   ],
+   "neck_rot": [
+    8.0,
+    10.0,
+    0.0
+   ],
+   "head_rot": [
+    16.0,
+    16.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "pelvis",
+    "pos": [
+     0.19,
+     0.0,
+     0.08
+    ],
+    "rot_deg": [
+     -25.0,
+     0.0,
+     0.0
+    ],
+    "weight": 1.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.02,
+     0.015,
+     0.02
+    ],
+    "rot_deg": [
+     -8.0,
+     6.0,
+     -12.0
+    ]
+   }
+  },
+  {
+   "phase": 0.6,
+   "name": "hook_new_mag_in",
+   "pelvis": [
+    0.0,
+    -0.035,
+    0.0
+   ],
+   "pelvis_rot": [
+    3.0,
+    -8.0,
+    0.0
+   ],
+   "spine_rot": [
+    5.0,
+    -4.5,
+    0.0
+   ],
+   "chest_rot": [
+    6.0,
+    -5.0,
+    0.0
+   ],
+   "neck_rot": [
+    10.0,
+    6.0,
+    0.0
+   ],
+   "head_rot": [
+    23.0,
+    13.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "weapon",
+    "pos": [
+     0.028,
+     -0.18,
+     0.152
+    ],
+    "rot_deg": [
+     -62.0,
+     0.0,
+     0.0
+    ],
+    "weight": 1.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.06,
+     -0.01,
+     -0.04
+    ],
+    "rot_deg": [
+     -16.0,
+     10.0,
+     -32.0
+    ]
+   }
+  },
+  {
+   "phase": 0.7,
+   "name": "lock_new_mag",
+   "pelvis": [
+    0.0,
+    -0.025,
+    0.0
+   ],
+   "pelvis_rot": [
+    2.5,
+    -8.0,
+    0.0
+   ],
+   "spine_rot": [
+    4.0,
+    -5.0,
+    0.0
+   ],
+   "chest_rot": [
+    4.5,
+    -6.0,
+    0.0
+   ],
+   "neck_rot": [
+    8.0,
+    5.0,
+    0.0
+   ],
+   "head_rot": [
+    18.0,
+    11.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "weapon",
+    "pos": [
+     0.028,
+     -0.075,
+     0.14
+    ],
+    "rot_deg": [
+     -85.0,
+     0.0,
+     0.0
+    ],
+    "weight": 1.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.055,
+     0.0,
+     -0.035
+    ],
+    "rot_deg": [
+     -15.0,
+     9.0,
+     -27.0
+    ]
+   }
+  },
+  {
+   "phase": 0.78,
+   "name": "grab_charging_handle",
+   "pelvis": [
+    0.0,
+    -0.025,
+    0.0
+   ],
+   "pelvis_rot": [
+    2.5,
+    -7.0,
+    0.0
+   ],
+   "spine_rot": [
+    3.5,
+    -5.0,
+    0.0
+   ],
+   "chest_rot": [
+    4.5,
+    -6.0,
+    0.0
+   ],
+   "neck_rot": [
+    2.0,
+    4.0,
+    0.0
+   ],
+   "head_rot": [
+    4.0,
+    9.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "weapon",
+    "pos": [
+     0.05,
+     0.03,
+     0.07
+    ],
+    "rot_deg": [
+     -60.0,
+     0,
+     0
+    ],
+    "weight": 1.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.04,
+     0.02,
+     0.03
+    ],
+    "rot_deg": [
+     -6.0,
+     6.0,
+     -34.0
+    ]
+   }
+  },
+  {
+   "phase": 0.86,
+   "name": "pull_bolt_back",
+   "pelvis": [
+    0.0,
+    -0.03,
+    0.0
+   ],
+   "pelvis_rot": [
+    2.5,
+    -7.0,
+    0.0
+   ],
+   "spine_rot": [
+    3.5,
+    -4.5,
+    0.0
+   ],
+   "chest_rot": [
+    4.5,
+    -5.5,
+    0.0
+   ],
+   "neck_rot": [
+    1.0,
+    4.0,
+    0.0
+   ],
+   "head_rot": [
+    2.0,
+    9.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "weapon",
+    "pos": [
+     0.05,
+     0.035,
+     0.07
+    ],
+    "rot_deg": [
+     -60.0,
+     0,
+     0
+    ],
+    "weight": 1.0
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.04,
+     0.015,
+     0.0
+    ],
+    "rot_deg": [
+     -4.0,
+     5.0,
+     -32.0
+    ]
+   }
+  },
+  {
+   "phase": 0.92,
+   "name": "release_bolt",
+   "pelvis": [
+    0.0,
+    -0.025,
+    0.0
+   ],
+   "pelvis_rot": [
+    2.0,
+    -6.5,
+    0.0
+   ],
+   "spine_rot": [
+    3.2,
+    -4.2,
+    0.0
+   ],
+   "chest_rot": [
+    4.2,
+    -5.2,
+    0.0
+   ],
+   "neck_rot": [
+    -1.0,
+    4.0,
+    0.0
+   ],
+   "head_rot": [
+    -2.0,
+    9.5,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "hand_contact_l": {
+    "space": "weapon",
+    "pos": [
+     0.05,
+     0.03,
+     0.07
+    ],
+    "rot_deg": [
+     -60.0,
+     0,
+     0
+    ],
+    "weight": 0.55
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.015,
+     -0.005,
+     0.0
+    ],
+    "rot_deg": [
+     -2.0,
+     2.0,
+     -10.0
+    ]
+   }
+  },
+  {
+   "phase": 1.0,
+   "name": "ready_end",
+   "pelvis": [
+    0.0,
+    -0.02,
+    0.0
+   ],
+   "pelvis_rot": [
+    2.0,
+    -6.0,
+    0.0
+   ],
+   "spine_rot": [
+    3.0,
+    -4.0,
+    0.0
+   ],
+   "chest_rot": [
+    4.0,
+    -5.0,
+    0.0
+   ],
+   "neck_rot": [
+    -2.0,
+    4.0,
+    0.0
+   ],
+   "head_rot": [
+    -4.0,
+    10.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.02,
+     0.0,
+     0.1
+    ],
+    "pitch": 0.0,
+    "yaw": 5.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.02,
+     0.0,
+     -0.1
+    ],
+    "pitch": 0.0,
+    "yaw": -10.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 0.0,
+    "offset_m": [
+     0.0,
+     -0.02,
+     -0.01
+    ],
+    "rot_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ]
+}

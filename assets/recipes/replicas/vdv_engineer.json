@@ -1,0 +1,37 @@
+{
+ "_doc": "Saper: hełm, plecak, saperka, macki.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "height": 1.8,
+  "age": 30,
+  "weight": 0.52,
+  "muscle": 0.62,
+  "skin": [
+   180,
+   136,
+   106
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.08,
+   "nose": 1.06,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "without": [
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "shovel",
+  "satchel"
+ ]
+}

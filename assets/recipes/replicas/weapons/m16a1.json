@@ -1,0 +1,11 @@
+{
+ "name": "M16A1 (Colt 603), magazynek 30 nabojów",
+ "scale": "długość całkowita 986 mm; oś lufy odczytana ze zdjęcia",
+ "sources": [
+  {"what": "prawa strona, cały karabin (wzór budowy)", "url": "https://modernfirearms.net/wp-content/uploads/2010/10/ar15-m16a1.jpg", "mm_per_px": 0.834},
+  {"what": "lewa strona komory: zwalniacz zamka, bezpiecznik, nóżka magazynka", "url": "https://modernfirearms.net/wp-content/uploads/2010/10/ar15-m16a1-marks.jpg"},
+  {"what": "drugi i trzeci egzemplarz, magazynek 30, granatnik M203", "url": "https://weaponsystems.net/system/243-Colt%20M16A1", "mm_per_px": 1.677}
+ ],
+ "unverified": ["szerokości (brak zdjęcia z góry): komora 22 mm, gniazdo 27,5 mm, łoże 65 mm, kolba 38 mm", "średnica lufy przed muszką 15 mm"],
+ "omitted": ["napisy i godło", "zamek i komora pod osłoną okna", "pas nośny"]
+}

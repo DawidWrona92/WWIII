@@ -1,0 +1,39 @@
+{
+ "_doc": "Radiotelegrafista: hełm, radiostacja R-159.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.76,
+  "age": 25,
+  "weight": 0.4,
+  "muscle": 0.44,
+  "skin": [
+   190,
+   148,
+   120
+  ],
+  "face": {
+   "jaw": 0.96,
+   "nose": 1.02,
+   "cheek": 1.0,
+   "eye_size": 1.02
+  },
+  "hair": [
+   128,
+   100,
+   66
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "radio"
+ ]
+}

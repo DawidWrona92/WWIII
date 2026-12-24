@@ -1,0 +1,332 @@
+{
+ "_doc": "Powierzchnia WDW: własne reguły (kombinezony, starszy mundur, czapki), dalej reguły repliki strzelca z Kuźni.",
+ "look": [
+  {
+   "match": "cloth:969464",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "crease": 0.001,
+   "dust": 0.1,
+   "print": {
+    "image": "assets/textures/camo/vdv_kzs_yellow.png",
+    "size_m": 0.62,
+    "tint": [
+     0.98,
+     0.98,
+     0.94
+    ],
+    "flat": true
+   }
+  },
+  {
+   "match": "cloth:788a68",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "crease": 0.001,
+   "dust": 0.1,
+   "print": {
+    "image": "assets/textures/camo/vdv_klmk_silver.png",
+    "size_m": 0.6,
+    "tint": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "flat": true
+   }
+  },
+  {
+   "match": "cloth:5c6450",
+   "kind": "cotton",
+   "color": [
+    128,
+    128,
+    128
+   ],
+   "crease": 0.001,
+   "dust": 0.1,
+   "print": {
+    "image": "assets/textures/camo/vdv_ttsko_butan.png",
+    "size_m": 0.6,
+    "tint": [
+     0.9,
+     0.86,
+     0.74
+    ],
+    "flat": true
+   }
+  },
+  {
+   "match": "cloth:686a48",
+   "kind": "cotton",
+   "color": [
+    96,
+    96,
+    66
+   ],
+   "crease": 0.001,
+   "dust": 0.12
+  },
+  {
+   "match": "cloth:343c54",
+   "kind": "knit",
+   "color": [
+    52,
+    60,
+    84
+   ],
+   "dust": 0.08
+  },
+  {
+   "match": "cloth:867046",
+   "kind": "cotton",
+   "color": [
+    128,
+    108,
+    70
+   ],
+   "crease": 0.0008
+  },
+  {
+   "match": "cloth:706c48",
+   "kind": "cotton",
+   "color": [
+    106,
+    102,
+    68
+   ],
+   "crease": 0.0008
+  },
+  {
+   "match": "cloth:706846",
+   "kind": "cotton",
+   "color": [
+    108,
+    98,
+    66
+   ],
+   "crease": 0.0008
+  },
+  {
+   "match": "cloth:686442",
+   "kind": "cotton",
+   "color": [
+    100,
+    96,
+    64
+   ],
+   "crease": 0.0008
+  },
+  {
+   "match": "cloth:4a749e",
+   "kind": "felt",
+   "color": [
+    58,
+    94,
+    138
+   ],
+   "crease": 0.0008
+  },
+  {
+   "match": "lashes",
+   "kind": "skin",
+   "color": [
+    96,
+    68,
+    54
+   ]
+  },
+  {
+   "match": "skin:mheye",
+   "kind": "skin",
+   "rough": 0.15,
+   "crumple": 0.0,
+   "fade": 0.0
+  },
+  {
+   "match": "skin:",
+   "kind": "skin"
+  },
+  {
+   "match": "hair:",
+   "kind": "skin",
+   "rough": 0.75
+  },
+  {
+   "match": "layer_hair",
+   "kind": "skin",
+   "rough": 0.75
+  },
+  {
+   "match": "leather:1a191a",
+   "kind": "leather",
+   "rough": 0.55
+  },
+  {
+   "match": "cloth:ac1e20",
+   "kind": "wool"
+  },
+  {
+   "match": "leather:96704c",
+   "kind": "leather",
+   "rough": 0.7,
+   "crease": 0.0002,
+   "wear": 0.15
+  },
+  {
+   "match": "leather:56362a",
+   "kind": "leather",
+   "rough": 0.6
+  },
+  {
+   "match": "cloth:d6ceb8",
+   "kind": "canvas"
+  },
+  {
+   "match": "layer_head",
+   "kind": "felt",
+   "color": [
+    46,
+    66,
+    98
+   ]
+  },
+  {
+   "match": "layer_top",
+   "kind": "knit",
+   "color": [
+    222,
+    224,
+    226
+   ],
+   "stripes": {
+    "step": 0.015,
+    "width": 0.0062,
+    "color": [
+     44,
+     66,
+     128
+    ]
+   }
+  },
+  {
+   "match": "layer_underwear",
+   "kind": "knit"
+  },
+  {
+   "match": "layer_tunic",
+   "kind": "cotton",
+   "color": [
+    106,
+    94,
+    64
+   ]
+  },
+  {
+   "match": "layer_collar",
+   "kind": "cotton",
+   "color": [
+    108,
+    96,
+    66
+   ],
+   "crease": 0.0008
+  },
+  {
+   "match": "layer_pockets",
+   "kind": "cotton",
+   "color": [
+    107,
+    95,
+    65
+   ],
+   "crease": 0.0012
+  },
+  {
+   "match": "layer_bottom",
+   "kind": "cotton",
+   "color": [
+    104,
+    92,
+    63
+   ],
+   "dust": 0.25
+  },
+  {
+   "match": "layer_leg_pockets",
+   "kind": "cotton",
+   "color": [
+    105,
+    93,
+    64
+   ],
+   "crease": 0.0012,
+   "dust": 0.2
+  },
+  {
+   "match": "layer_belt",
+   "kind": "leather",
+   "color": [
+    78,
+    52,
+    32
+   ],
+   "crease": 0.0002
+  },
+  {
+   "match": "layer_feet",
+   "kind": "leather",
+   "dust": 0.45,
+   "dust_to": 0.22
+  },
+  {
+   "match": "leather:",
+   "kind": "leather"
+  },
+  {
+   "match": "layer_straps",
+   "kind": "canvas",
+   "color": [
+    128,
+    107,
+    70
+   ],
+   "crease": 0.0004
+  },
+  {
+   "match": "layer_chest_strap",
+   "kind": "canvas",
+   "color": [
+    126,
+    105,
+    69
+   ],
+   "crease": 0.0
+  },
+  {
+   "match": "layer_gear",
+   "kind": "canvas",
+   "color": [
+    130,
+    109,
+    72
+   ]
+  },
+  {
+   "match": "steel",
+   "kind": "metal"
+  },
+  {
+   "match": "cloth:",
+   "kind": "canvas"
+  }
+ ]
+}

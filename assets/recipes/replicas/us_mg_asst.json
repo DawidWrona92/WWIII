@@ -1,0 +1,35 @@
+{
+ "_doc": "Amunicyjny M60: dwie skrzynki na plecach, dwa bandoliery.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.82,
+  "age": 25,
+  "weight": 0.55,
+  "muscle": 0.66,
+  "skin": [
+   124,
+   86,
+   62
+  ],
+  "hair": [
+   26,
+   20,
+   18
+  ],
+  "face": {
+   "jaw": 1.04,
+   "nose": 1.08,
+   "cheek": 1.0,
+   "eye_size": 1.0
+  }
+ },
+ "without": [
+  "butt_pack"
+ ],
+ "add": [
+  "ammo_cans",
+  "bandoliers",
+  "bandolier_b"
+ ]
+}

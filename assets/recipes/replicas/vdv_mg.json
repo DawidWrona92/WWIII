@@ -1,0 +1,81 @@
+{
+ "_doc": "Celowniczy PKM.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "height": 1.84,
+  "age": 28,
+  "weight": 0.54,
+  "muscle": 0.66,
+  "skin": [
+   176,
+   130,
+   100
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.12,
+   "nose": 1.06,
+   "cheek": 1.0,
+   "eye_size": 0.94
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "pistol"
+ ],
+ "weapon": {
+  "glb": "out/pkm/pkm-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   }
+  },
+  "moving": {}
+ },
+ "clips": {
+  "reload": "reload_no_magazine"
+ }
+}

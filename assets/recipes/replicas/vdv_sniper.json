@@ -1,0 +1,135 @@
+{
+ "_doc": "Strzelec wyborowy SWD: KZS i panama.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "panama_su",
+   "color": [
+    112,
+    108,
+    72
+   ],
+   "star": false
+  },
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.76,
+  "age": 30,
+  "weight": 0.42,
+  "muscle": 0.52,
+  "skin": [
+   172,
+   126,
+   96
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.02,
+   "nose": 1.0,
+   "cheek": 0.98,
+   "eye_size": 0.96
+  },
+  "hair": [
+   44,
+   34,
+   26
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap",
+  "leg_pockets"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "collar": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "pockets": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "trousers": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "leg_pockets": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  }
+ },
+ "weapon": {
+  "glb": "out/svd/svd-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   }
+  },
+  "moving": {
+   "magazine": "magazine",
+   "charging_handle": "bolt_carrier"
+  }
+ }
+}

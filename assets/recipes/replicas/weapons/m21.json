@@ -1,0 +1,6 @@
+{
+ "name": "M21 z lunetą ART II", "scale": "długość całkowita 1118 mm",
+ "sources": [{"what": "prawa strona (wzór budowy)", "url": "https://modernfirearms.net/userfiles/images/sniper/sn09/m21_usgi.jpg", "mm_per_px": 1.82},
+             {"what": "drugi egzemplarz i zdjęcie wojskowe", "url": "https://snipercentral.com/us-army-m21-xm21/"}],
+ "unverified": ["szerokości wszystkich części", "podstawa lunety po lewej stronie"]
+}

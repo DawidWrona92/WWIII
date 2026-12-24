@@ -1,0 +1,72 @@
+{
+ "_doc": "Strzelec bez kamizelki, kapelusz polowy, spodnie na adidasach.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "boonie_us"
+  },
+  "footwear": {
+   "replica": "moskva",
+   "colors": {
+    "upper": [
+     98,
+     102,
+     106
+    ],
+    "tab": [
+     60,
+     66,
+     84
+    ],
+    "stripe": [
+     60,
+     66,
+     84
+    ],
+    "tongue": [
+     150,
+     150,
+     146
+    ],
+    "seam": [
+     70,
+     74,
+     78
+    ]
+   }
+  },
+  "height": 1.8,
+  "age": 29,
+  "weight": 0.5,
+  "muscle": 0.6,
+  "skin": [
+   140,
+   98,
+   72
+  ],
+  "hair": [
+   30,
+   24,
+   20
+  ],
+  "face": {
+   "jaw": 1.1,
+   "nose": 1.05,
+   "cheek": 0.98,
+   "eye_size": 0.98
+  }
+ },
+ "without": [
+  "armor",
+  "vest_collar",
+  "vest_front"
+ ],
+ "change": {
+  "trousers": {
+   "boots": "over",
+   "hem_drop": 0.012,
+   "blouse": 0
+  }
+ }
+}

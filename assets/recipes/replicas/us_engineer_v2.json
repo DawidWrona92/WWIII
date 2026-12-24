@@ -1,0 +1,73 @@
+{
+ "_doc": "Saper w starszym mundurze OG-107, czapka.",
+ "like": "us_engineer",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "cap_og"
+  },
+  "height": 1.76,
+  "age": 25,
+  "weight": 0.5,
+  "muscle": 0.6,
+  "skin": [
+   118,
+   82,
+   60
+  ],
+  "hair": [
+   24,
+   20,
+   18
+  ],
+  "beard": "none",
+  "face": {
+   "jaw": 1.02,
+   "nose": 1.1,
+   "cheek": 1.02,
+   "eye_size": 1.0
+  }
+ },
+ "without": [
+  "butt_pack",
+  "canteen",
+  "leg_pockets"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "collar": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "pockets": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  },
+  "trousers": {
+   "color": [
+    86,
+    94,
+    66
+   ]
+  }
+ }
+}

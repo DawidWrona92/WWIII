@@ -1,0 +1,26 @@
+{
+ "name": "FIM-92A Stinger",
+ "scale": "długość 1524 mm",
+ "sources": [
+  {
+   "what": "egzemplarz w gablocie, bok",
+   "url": "https://man.fas.org/dod-101/sys/land/us_stinger_01.jpg"
+  },
+  {
+   "what": "w rękach, bok",
+   "url": "https://man.fas.org/dod-101/sys/land/stinger-dvic461.jpg"
+  },
+  {
+   "what": "antena IFF od przodu",
+   "url": "https://man.fas.org/dod-101/sys/land/stinger-dvic462.jpg"
+  },
+  {
+   "what": "rysunek",
+   "url": "https://man.fas.org/dod-101/sys/land/stinger.gif"
+  }
+ ],
+ "unverified": [
+  "szerokości zespołu chwytu",
+  "wymiary anteny"
+ ]
+}

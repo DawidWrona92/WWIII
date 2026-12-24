@@ -1,0 +1,39 @@
+{
+ "_doc": "Ładowniczy: afganka, pojemnik z pociskiem na plecach.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "afghanka"
+  },
+  "height": 1.79,
+  "age": 25,
+  "weight": 0.5,
+  "muscle": 0.6,
+  "skin": [
+   184,
+   140,
+   112
+  ],
+  "face": {
+   "jaw": 1.04,
+   "nose": 1.0,
+   "cheek": 1.02,
+   "eye_size": 1.0
+  },
+  "hair": [
+   128,
+   100,
+   66
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "tubes"
+ ]
+}

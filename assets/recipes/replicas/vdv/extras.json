@@ -1,0 +1,1609 @@
+{
+ "_doc": "Dodatki ról WDW. Wymiary w metrach rzeczywistych; z opisów sprzętu, niezweryfikowane.",
+ "radio": [
+  {
+   "kind": "block",
+   "part": "radio",
+   "slot": "radio",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "r159",
+     "at": {
+      "upright": true,
+      "y": 1.2,
+      "angle": 180
+     },
+     "size": [
+      0.3,
+      0.34
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.28,
+        0.33
+       ],
+       "depth": 0.11,
+       "round": 0.02,
+       "swell": 0.004,
+       "part": "radio_bag",
+       "color": [
+        74,
+        82,
+        54
+       ]
+      },
+      {
+       "at": [
+        0,
+        0.174,
+        0.012
+       ],
+       "size": [
+        0.26,
+        0.025
+       ],
+       "depth": 0.09,
+       "round": 0.004,
+       "swell": 0,
+       "color": [
+        58,
+        62,
+        52
+       ],
+       "material": "steel",
+       "part": "radio_top"
+      },
+      {
+       "at": [
+        -0.06,
+        0.19,
+        0.03
+       ],
+       "size": [
+        0.05,
+        0.03
+       ],
+       "depth": 0.04,
+       "round": 0.01,
+       "swell": 0,
+       "color": [
+        30,
+        31,
+        28
+       ],
+       "material": "steel",
+       "part": "radio_knobs"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          0.1,
+          0.18,
+          0.055
+         ],
+         [
+          0.10000000000000002,
+          0.32666666666666666,
+          0.05333333333333334
+         ],
+         [
+          0.10000000000000002,
+          0.47333333333333333,
+          0.051666666666666666
+         ],
+         [
+          0.1,
+          0.62,
+          0.05
+         ]
+        ],
+        "radius": 0.004
+       },
+       "color": [
+        30,
+        31,
+        28
+       ],
+       "material": "leather",
+       "part": "antenna"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          -0.09,
+          0.17,
+          0.07
+         ],
+         [
+          -0.13,
+          0.24,
+          0.03
+         ],
+         [
+          -0.16,
+          0.2,
+          -0.01
+         ],
+         [
+          -0.15,
+          0.08,
+          -0.02
+         ]
+        ],
+        "radius": 0.005
+       },
+       "color": [
+        30,
+        31,
+        28
+       ],
+       "material": "leather",
+       "part": "radio_cable"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "binoculars": [
+  {
+   "kind": "block",
+   "part": "binoculars",
+   "slot": "binoculars",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "binoculars",
+     "at": {
+      "upright": true,
+      "y": 1.13,
+      "x": 0
+     },
+     "size": [
+      0.18,
+      0.12
+     ],
+     "pieces": [
+      {
+       "cord": {
+        "path": [
+         [
+          -0.045,
+          -0.06,
+          0.032
+         ],
+         [
+          -0.045000000000000005,
+          -0.02333333333333333,
+          0.032
+         ],
+         [
+          -0.045000000000000005,
+          0.013333333333333336,
+          0.032
+         ],
+         [
+          -0.045,
+          0.05,
+          0.032
+         ]
+        ],
+        "radius": 0.025
+       },
+       "color": [
+        30,
+        31,
+        28
+       ],
+       "material": "leather",
+       "part": "binoculars"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          0.045,
+          -0.06,
+          0.032
+         ],
+         [
+          0.045000000000000005,
+          -0.02333333333333333,
+          0.032
+         ],
+         [
+          0.045000000000000005,
+          0.013333333333333336,
+          0.032
+         ],
+         [
+          0.045,
+          0.05,
+          0.032
+         ]
+        ],
+        "radius": 0.025
+       },
+       "color": [
+        30,
+        31,
+        28
+       ],
+       "material": "leather",
+       "part": "binoculars"
+      },
+      {
+       "at": [
+        0,
+        0,
+        0.012
+       ],
+       "size": [
+        0.07,
+        0.05
+       ],
+       "depth": 0.03,
+       "round": 0.006,
+       "swell": 0,
+       "color": [
+        30,
+        31,
+        28
+       ],
+       "material": "leather",
+       "part": "binoculars"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "map_case": [
+  {
+   "kind": "block",
+   "part": "map_case",
+   "slot": "map_case",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "map_case",
+     "at": {
+      "upright": true,
+      "y": 0.82,
+      "angle": -104
+     },
+     "size": [
+      0.24,
+      0.22
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.23,
+        0.21
+       ],
+       "depth": 0.03,
+       "round": 0.01,
+       "swell": 0.004,
+       "part": "map_case",
+       "color": [
+        84,
+        56,
+        34
+       ],
+       "material": "leather"
+      },
+      {
+       "at": [
+        0,
+        0.045,
+        0.001
+       ],
+       "size": [
+        0.236,
+        0.11
+       ],
+       "depth": 0.033,
+       "round": 0.012,
+       "swell": 0.004,
+       "part": "map_flap",
+       "color": [
+        84,
+        56,
+        34
+       ],
+       "material": "leather"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "pistol": [
+  {
+   "kind": "block",
+   "part": "pistol",
+   "slot": "pistol",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "holster",
+     "at": {
+      "upright": true,
+      "y": 0.875,
+      "angle": -86
+     },
+     "size": [
+      0.13,
+      0.2
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        -0.01,
+        0
+       ],
+       "size": [
+        0.1,
+        0.18
+       ],
+       "depth": 0.04,
+       "round": 0.02,
+       "swell": 0.004,
+       "part": "holster",
+       "color": [
+        84,
+        56,
+        34
+       ],
+       "material": "leather"
+      },
+      {
+       "at": [
+        0,
+        0.045,
+        0.002
+       ],
+       "size": [
+        0.125,
+        0.085
+       ],
+       "depth": 0.044,
+       "round": 0.02,
+       "swell": 0.004,
+       "part": "holster_flap",
+       "color": [
+        84,
+        56,
+        34
+       ],
+       "material": "leather"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "medic_bag": [
+  {
+   "kind": "block",
+   "part": "medic_bag",
+   "slot": "medic_bag",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "medic_bag",
+     "at": {
+      "upright": true,
+      "y": 0.84,
+      "angle": 98
+     },
+     "size": [
+      0.3,
+      0.24
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.28,
+        0.22
+       ],
+       "depth": 0.12,
+       "round": 0.02,
+       "swell": 0.01,
+       "part": "medic_bag",
+       "color": [
+        74,
+        82,
+        54
+       ]
+      },
+      {
+       "at": [
+        0,
+        0.06,
+        0.002
+       ],
+       "size": [
+        0.29,
+        0.12
+       ],
+       "depth": 0.128,
+       "round": 0.016,
+       "swell": 0.004,
+       "part": "medic_flap",
+       "color": [
+        74,
+        82,
+        54
+       ]
+      },
+      {
+       "at": [
+        0,
+        -0.045,
+        0.12
+       ],
+       "size": [
+        0.075,
+        0.075
+       ],
+       "depth": 0.006,
+       "round": 0.036,
+       "swell": 0,
+       "color": [
+        196,
+        194,
+        182
+       ],
+       "part": "cross_field"
+      },
+      {
+       "at": [
+        0,
+        -0.045,
+        0.125
+       ],
+       "size": [
+        0.05,
+        0.017
+       ],
+       "depth": 0.004,
+       "round": 0.001,
+       "swell": 0,
+       "color": [
+        150,
+        28,
+        24
+       ],
+       "part": "cross"
+      },
+      {
+       "at": [
+        0,
+        -0.045,
+        0.125
+       ],
+       "size": [
+        0.017,
+        0.05
+       ],
+       "depth": 0.004,
+       "round": 0.001,
+       "swell": 0,
+       "color": [
+        150,
+        28,
+        24
+       ],
+       "part": "cross"
+      }
+     ]
+    },
+    {
+     "part": "brassard",
+     "at": {
+      "on": "upper_arm_l",
+      "along": 0.5,
+      "angle": 85
+     },
+     "size": [
+      0.1,
+      0.1
+     ],
+     "bend": 0.055,
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.095,
+        0.095
+       ],
+       "depth": 0.006,
+       "round": 0.003,
+       "swell": 0,
+       "color": [
+        196,
+        194,
+        182
+       ],
+       "part": "cross_field"
+      },
+      {
+       "at": [
+        0,
+        0,
+        0.005
+       ],
+       "size": [
+        0.06,
+        0.02
+       ],
+       "depth": 0.004,
+       "round": 0.001,
+       "swell": 0,
+       "color": [
+        150,
+        28,
+        24
+       ],
+       "part": "cross"
+      },
+      {
+       "at": [
+        0,
+        0,
+        0.005
+       ],
+       "size": [
+        0.02,
+        0.06
+       ],
+       "depth": 0.004,
+       "round": 0.001,
+       "swell": 0,
+       "color": [
+        150,
+        28,
+        24
+       ],
+       "part": "cross"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "belt_a": [
+  {
+   "kind": "band",
+   "slot": "belt_a",
+   "part": "belt_a",
+   "color": [
+    150,
+    116,
+    58
+   ],
+   "material": "steel",
+   "width": 0.052,
+   "diagonal": {
+    "from": [
+     -0.135,
+     1.46
+    ],
+    "to": [
+     0.165,
+     1.0
+    ]
+   }
+  }
+ ],
+ "belt_b": [
+  {
+   "kind": "band",
+   "slot": "belt_b",
+   "part": "belt_b",
+   "color": [
+    150,
+    116,
+    58
+   ],
+   "material": "steel",
+   "width": 0.052,
+   "diagonal": {
+    "from": [
+     0.135,
+     1.46
+    ],
+    "to": [
+     -0.165,
+     1.0
+    ]
+   }
+  }
+ ],
+ "chest_rig": [
+  {
+   "kind": "block",
+   "part": "chest_rig",
+   "slot": "chest_rig",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    70,
+    76,
+    52
+   ],
+   "items": [
+    {
+     "part": "rig_magazine",
+     "at": {
+      "upright": true,
+      "y": 1.08,
+      "x": -0.1
+     },
+     "size": [
+      0.1,
+      0.24
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.085,
+        0.22
+       ],
+       "depth": 0.045,
+       "round": 0.014,
+       "swell": 0.006,
+       "part": "rig_pouch"
+      },
+      {
+       "at": [
+        0,
+        0.075,
+        0.001
+       ],
+       "size": [
+        0.09,
+        0.09
+       ],
+       "depth": 0.05,
+       "round": 0.012,
+       "swell": 0.004,
+       "part": "rig_flap"
+      },
+      {
+       "at": [
+        0,
+        0.03,
+        0.05
+       ],
+       "size": [
+        0.016,
+        0.04
+       ],
+       "depth": 0.004,
+       "round": 0.002,
+       "swell": 0,
+       "color": [
+        62,
+        68,
+        46
+       ],
+       "part": "rig_toggle"
+      }
+     ]
+    },
+    {
+     "part": "rig_magazine",
+     "at": {
+      "upright": true,
+      "y": 1.08,
+      "x": 0
+     },
+     "size": [
+      0.1,
+      0.24
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.085,
+        0.22
+       ],
+       "depth": 0.045,
+       "round": 0.014,
+       "swell": 0.006,
+       "part": "rig_pouch"
+      },
+      {
+       "at": [
+        0,
+        0.075,
+        0.001
+       ],
+       "size": [
+        0.09,
+        0.09
+       ],
+       "depth": 0.05,
+       "round": 0.012,
+       "swell": 0.004,
+       "part": "rig_flap"
+      },
+      {
+       "at": [
+        0,
+        0.03,
+        0.05
+       ],
+       "size": [
+        0.016,
+        0.04
+       ],
+       "depth": 0.004,
+       "round": 0.002,
+       "swell": 0,
+       "color": [
+        62,
+        68,
+        46
+       ],
+       "part": "rig_toggle"
+      }
+     ]
+    },
+    {
+     "part": "rig_magazine",
+     "at": {
+      "upright": true,
+      "y": 1.08,
+      "x": 0.1
+     },
+     "size": [
+      0.1,
+      0.24
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.085,
+        0.22
+       ],
+       "depth": 0.045,
+       "round": 0.014,
+       "swell": 0.006,
+       "part": "rig_pouch"
+      },
+      {
+       "at": [
+        0,
+        0.075,
+        0.001
+       ],
+       "size": [
+        0.09,
+        0.09
+       ],
+       "depth": 0.05,
+       "round": 0.012,
+       "swell": 0.004,
+       "part": "rig_flap"
+      },
+      {
+       "at": [
+        0,
+        0.03,
+        0.05
+       ],
+       "size": [
+        0.016,
+        0.04
+       ],
+       "depth": 0.004,
+       "round": 0.002,
+       "swell": 0,
+       "color": [
+        62,
+        68,
+        46
+       ],
+       "part": "rig_toggle"
+      }
+     ]
+    },
+    {
+     "part": "rig_grenade",
+     "at": {
+      "upright": true,
+      "y": 1.06,
+      "angle": 62
+     },
+     "size": [
+      0.075,
+      0.12
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.065,
+        0.11
+       ],
+       "depth": 0.045,
+       "round": 0.016,
+       "swell": 0.008,
+       "part": "rig_grenade"
+      }
+     ]
+    },
+    {
+     "part": "rig_grenade",
+     "at": {
+      "upright": true,
+      "y": 1.06,
+      "angle": -62
+     },
+     "size": [
+      0.075,
+      0.12
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.065,
+        0.11
+       ],
+       "depth": 0.045,
+       "round": 0.016,
+       "swell": 0.008,
+       "part": "rig_grenade"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "belt_box": [
+  {
+   "kind": "block",
+   "part": "belt_box",
+   "slot": "belt_box",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "belt_box",
+     "at": {
+      "upright": true,
+      "y": 1.15,
+      "angle": 180
+     },
+     "size": [
+      0.3,
+      0.36
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        -0.09,
+        0
+       ],
+       "size": [
+        0.26,
+        0.16
+       ],
+       "depth": 0.12,
+       "round": 0.01,
+       "swell": 0,
+       "color": [
+        74,
+        82,
+        54
+       ],
+       "material": "steel",
+       "part": "belt_box"
+      },
+      {
+       "at": [
+        0,
+        0.09,
+        0
+       ],
+       "size": [
+        0.26,
+        0.16
+       ],
+       "depth": 0.12,
+       "round": 0.01,
+       "swell": 0,
+       "color": [
+        74,
+        82,
+        54
+       ],
+       "material": "steel",
+       "part": "belt_box"
+      },
+      {
+       "at": [
+        0,
+        -0.009999999999999995,
+        0.03
+       ],
+       "size": [
+        0.11,
+        0.012
+       ],
+       "depth": 0.03,
+       "round": 0.003,
+       "swell": 0,
+       "color": [
+        58,
+        62,
+        52
+       ],
+       "material": "steel",
+       "part": "can_handle"
+      },
+      {
+       "at": [
+        0,
+        0.16999999999999998,
+        0.03
+       ],
+       "size": [
+        0.11,
+        0.012
+       ],
+       "depth": 0.03,
+       "round": 0.003,
+       "swell": 0,
+       "color": [
+        58,
+        62,
+        52
+       ],
+       "material": "steel",
+       "part": "can_handle"
+      },
+      {
+       "at": [
+        0.09,
+        0,
+        0.119
+       ],
+       "size": [
+        0.026,
+        0.35
+       ],
+       "depth": 0.006,
+       "round": 0.002,
+       "swell": 0,
+       "color": [
+        158,
+        132,
+        84
+       ],
+       "part": "pack_strap",
+       "mirror": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "tubes": [
+  {
+   "kind": "block",
+   "part": "tubes",
+   "slot": "tubes",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "round_tube",
+     "at": {
+      "upright": true,
+      "y": 1.2,
+      "angle": 180
+     },
+     "size": [
+      0.4,
+      0.3
+     ],
+     "pieces": [
+      {
+       "cord": {
+        "path": [
+         [
+          -0.3,
+          -0.2,
+          0.08
+         ],
+         [
+          -0.09999999999999999,
+          -0.06666666666666667,
+          0.08
+         ],
+         [
+          0.09999999999999999,
+          0.06666666666666667,
+          0.08
+         ],
+         [
+          0.3,
+          0.2,
+          0.08
+         ]
+        ],
+        "radius": 0.068
+       },
+       "color": [
+        74,
+        82,
+        54
+       ],
+       "material": "steel",
+       "part": "missile_tube"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          -0.36,
+          -0.24,
+          0.08
+         ],
+         [
+          -0.33666666666666667,
+          -0.22433333333333336,
+          0.08
+         ],
+         [
+          -0.3133333333333333,
+          -0.20866666666666667,
+          0.08
+         ],
+         [
+          -0.29,
+          -0.193,
+          0.08
+         ]
+        ],
+        "radius": 0.08
+       },
+       "color": [
+        58,
+        62,
+        52
+       ],
+       "material": "steel",
+       "part": "tube_cap"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          0.29,
+          0.193,
+          0.08
+         ],
+         [
+          0.3133333333333333,
+          0.20866666666666667,
+          0.08
+         ],
+         [
+          0.33666666666666667,
+          0.22433333333333336,
+          0.08
+         ],
+         [
+          0.36,
+          0.24,
+          0.08
+         ]
+        ],
+        "radius": 0.08
+       },
+       "color": [
+        58,
+        62,
+        52
+       ],
+       "material": "steel",
+       "part": "tube_cap"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "kind": "block",
+   "part": "rounds",
+   "slot": "rounds",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "round_box",
+     "at": {
+      "upright": true,
+      "y": 1.14,
+      "angle": 180
+     },
+     "size": [
+      0.34,
+      0.4
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.32,
+        0.38
+       ],
+       "depth": 0.15,
+       "round": 0.012,
+       "swell": 0,
+       "color": [
+        74,
+        82,
+        54
+       ],
+       "part": "round_box"
+      },
+      {
+       "at": [
+        0,
+        0.12,
+        0.001
+       ],
+       "size": [
+        0.326,
+        0.016
+       ],
+       "depth": 0.152,
+       "round": 0.004,
+       "swell": 0,
+       "color": [
+        58,
+        62,
+        52
+       ],
+       "material": "steel",
+       "part": "box_band"
+      },
+      {
+       "at": [
+        0,
+        -0.12,
+        0.001
+       ],
+       "size": [
+        0.326,
+        0.016
+       ],
+       "depth": 0.152,
+       "round": 0.004,
+       "swell": 0,
+       "color": [
+        58,
+        62,
+        52
+       ],
+       "material": "steel",
+       "part": "box_band"
+      },
+      {
+       "at": [
+        0.1,
+        0,
+        0.15
+       ],
+       "size": [
+        0.026,
+        0.37
+       ],
+       "depth": 0.006,
+       "round": 0.002,
+       "swell": 0,
+       "color": [
+        158,
+        132,
+        84
+       ],
+       "part": "pack_strap",
+       "mirror": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "shovel": [
+  {
+   "kind": "block",
+   "part": "shovel",
+   "slot": "shovel",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "shovel",
+     "at": {
+      "upright": true,
+      "y": 1.15,
+      "angle": 180
+     },
+     "size": [
+      0.2,
+      0.6
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        -0.12,
+        0.17
+       ],
+       "size": [
+        0.15,
+        0.19
+       ],
+       "depth": 0.02,
+       "round": 0.02,
+       "swell": 0.004,
+       "color": [
+        74,
+        82,
+        54
+       ],
+       "part": "shovel_cover"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          0,
+          -0.03,
+          0.18
+         ],
+         [
+          0.0,
+          0.09333333333333334,
+          0.17833333333333332
+         ],
+         [
+          0.0,
+          0.21666666666666667,
+          0.17666666666666667
+         ],
+         [
+          0,
+          0.34,
+          0.175
+         ]
+        ],
+        "radius": 0.014
+       },
+       "color": [
+        132,
+        98,
+        58
+       ],
+       "part": "shovel_grip"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "satchel": [
+  {
+   "kind": "block",
+   "part": "satchel",
+   "slot": "satchel",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "satchel",
+     "at": {
+      "upright": true,
+      "y": 0.84,
+      "angle": 100
+     },
+     "size": [
+      0.28,
+      0.24
+     ],
+     "pieces": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.26,
+        0.23
+       ],
+       "depth": 0.1,
+       "round": 0.02,
+       "swell": 0.012,
+       "part": "satchel"
+      },
+      {
+       "at": [
+        0,
+        0.06,
+        0.002
+       ],
+       "size": [
+        0.27,
+        0.12
+       ],
+       "depth": 0.108,
+       "round": 0.016,
+       "swell": 0.004,
+       "part": "satchel_flap"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "probe": [
+  {
+   "kind": "block",
+   "part": "probe",
+   "slot": "probe",
+   "layer": 4,
+   "order": 3.6,
+   "wearer_m": 1.79,
+   "color": [
+    158,
+    132,
+    84
+   ],
+   "items": [
+    {
+     "part": "probe",
+     "at": {
+      "upright": true,
+      "y": 1.17,
+      "angle": 180
+     },
+     "size": [
+      0.1,
+      0.9
+     ],
+     "pieces": [
+      {
+       "cord": {
+        "path": [
+         [
+          0.12,
+          -0.3,
+          0.17
+         ],
+         [
+          0.12,
+          -0.06,
+          0.16833333333333333
+         ],
+         [
+          0.12,
+          0.18000000000000002,
+          0.16666666666666666
+         ],
+         [
+          0.12,
+          0.42,
+          0.165
+         ]
+        ],
+        "radius": 0.008
+       },
+       "color": [
+        132,
+        98,
+        58
+       ],
+       "part": "probe"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          0.142,
+          -0.3,
+          0.17
+         ],
+         [
+          0.142,
+          -0.06,
+          0.16833333333333333
+         ],
+         [
+          0.142,
+          0.18000000000000002,
+          0.16666666666666666
+         ],
+         [
+          0.142,
+          0.42,
+          0.165
+         ]
+        ],
+        "radius": 0.008
+       },
+       "color": [
+        132,
+        98,
+        58
+       ],
+       "part": "probe"
+      },
+      {
+       "cord": {
+        "path": [
+         [
+          0.16399999999999998,
+          -0.3,
+          0.17
+         ],
+         [
+          0.16399999999999998,
+          -0.06,
+          0.16833333333333333
+         ],
+         [
+          0.16399999999999998,
+          0.18000000000000002,
+          0.16666666666666666
+         ],
+         [
+          0.16399999999999998,
+          0.42,
+          0.165
+         ]
+        ],
+        "radius": 0.008
+       },
+       "color": [
+        132,
+        98,
+        58
+       ],
+       "part": "probe"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

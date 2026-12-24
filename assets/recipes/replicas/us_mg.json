@@ -1,0 +1,123 @@
+{
+ "_doc": "Celowniczy M60.",
+ "like": "us_rifle",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.84,
+  "age": 28,
+  "weight": 0.5,
+  "muscle": 0.62,
+  "skin": [
+   164,
+   127,
+   99
+  ],
+  "beard": "stubble",
+  "face": {
+   "jaw": 1.12,
+   "nose": 1.04,
+   "cheek": 1.0,
+   "eye_size": 0.94
+  },
+  "hair": [
+   52,
+   40,
+   28
+  ]
+ },
+ "without": [
+  "butt_pack"
+ ],
+ "add": [
+  "pistol"
+ ],
+ "weapon": {
+  "glb": "out/m60/m60-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   },
+   "grip": {
+    "node": "grip_socket",
+    "rotation_deg": [
+     60,
+     180,
+     0
+    ]
+   }
+  },
+  "moving": {}
+ },
+ "clips": {
+  "reload": "reload_no_magazine"
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.012,
+   "why": "karabin wgniata kamizelkę o ułamek milimetra ponad limit, niewidoczne"
+  },
+  {
+   "clip": "crouch_to_prone",
+   "check": "hand_step",
+   "what": "hand_l",
+   "limit": 0.082,
+   "why": "przy innym wzroście dłoń sięga do ziemi do 1 cm na klatkę szybciej, w ruchu niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.024,
+   "why": "przy upadku karabin wciska się w grubą kamizelkę do 7 mm ponad limit, ułamek sekundy"
+  },
+  {
+   "clip": "prone_shoot",
+   "check": "penetration",
+   "what": "arm_r~trunk_skin",
+   "limit": 0.022,
+   "why": "leżąc za M60 prawe ramię wciska się w kamizelkę do 2 cm od strony ziemi, niewidoczne"
+  },
+  {
+   "clip": "prone_shoot",
+   "check": "penetration",
+   "what": "arm_r~trunk_clothes",
+   "limit": 0.022,
+   "why": "leżąc za M60 prawe ramię wciska się w kamizelkę do 2 cm od strony ziemi, niewidoczne"
+  }
+ ]
+}

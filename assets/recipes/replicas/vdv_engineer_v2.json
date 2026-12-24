@@ -1,0 +1,85 @@
+{
+ "_doc": "Drugi saper: pilotka, stary mundur, sztyce do rozminowania.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "headwear": {
+   "replica": "pilotka"
+  },
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.75,
+  "age": 25,
+  "weight": 0.44,
+  "muscle": 0.52,
+  "skin": [
+   194,
+   152,
+   124
+  ],
+  "face": {
+   "jaw": 0.98,
+   "nose": 1.04,
+   "cheek": 1.04,
+   "eye_size": 1.02
+  },
+  "hair": [
+   128,
+   100,
+   66
+  ]
+ },
+ "without": [
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "probe"
+ ],
+ "change": {
+  "tunic": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "tunic_skirt": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "collar": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "pockets": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "trousers": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "leg_pockets": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  }
+ }
+}

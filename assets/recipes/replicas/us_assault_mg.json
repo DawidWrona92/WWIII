@@ -1,0 +1,35 @@
+{
+ "_doc": "Celowniczy M60 oddziału szturmowego, z bandolierem.",
+ "like": "us_mg",
+ "extras": "assets/recipes/replicas/us/extras.json",
+ "edits": {
+  "height": 1.82,
+  "age": 29,
+  "weight": 0.5,
+  "muscle": 0.62,
+  "skin": [
+   116,
+   78,
+   56
+  ],
+  "hair": [
+   26,
+   20,
+   18
+  ],
+  "beard": "mustache",
+  "face": {
+   "jaw": 1.1,
+   "nose": 1.08,
+   "cheek": 1.0,
+   "eye_size": 0.96
+  }
+ },
+ "without": [
+  "butt_pack"
+ ],
+ "add": [
+  "pistol",
+  "bandoliers"
+ ]
+}

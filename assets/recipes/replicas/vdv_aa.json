@@ -1,0 +1,86 @@
+{
+ "_doc": "Operator 9K34 Strieła-3.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.78,
+  "age": 26,
+  "weight": 0.46,
+  "muscle": 0.54,
+  "skin": [
+   186,
+   142,
+   112
+  ],
+  "face": {
+   "jaw": 1.02,
+   "nose": 1.02,
+   "cheek": 1.0,
+   "eye_size": 1.0
+  },
+  "hair": [
+   78,
+   58,
+   40
+  ]
+ },
+ "without": [
+  "rd54_pack",
+  "straps",
+  "chest_strap"
+ ],
+ "add": [
+  "pistol"
+ ],
+ "weapon": {
+  "glb": "out/strela3/strela3-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     0,
+     -0.027
+    ]
+   }
+  },
+  "moving": {},
+  "edits": {
+   "check_connected": false
+  }
+ },
+ "clips": {
+  "reload": "reload_no_magazine"
+ }
+}
