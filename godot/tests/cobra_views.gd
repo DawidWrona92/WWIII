@@ -1,6 +1,6 @@
 extends "res://godot/tests/vehicle_studio.gd"
 
-const Finish := preload("res://godot/scripts/CobraFinish.gd")
+const Finish := preload("res://godot/scripts/ReplicaFinish.gd")
 
 const SHOTS := {
 	"side": [Vector3(0, 2.0, -.60), Vector3(1, .02, 0), 9.6],

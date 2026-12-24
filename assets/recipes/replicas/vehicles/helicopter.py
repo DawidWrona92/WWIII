@@ -53,6 +53,19 @@ class Helicopter(Uaz):
             rows.append(np.vstack([r, r[:1]]))
         return self.loft(rows, material)
 
+    def flip(self, mesh):
+        """Odbicie na drugą burtę."""
+        mesh.vertices = mesh.vertices*[-1, 1, 1]
+        mesh.triangles = mesh.triangles[:, ::-1]
+        return mesh
+
+    def inside(self, shell):
+        """Wykładzina: to samo poszycie 3 cm głębiej, odwrócone do środka."""
+        m = shell.mesh("liner", -.03)
+        m.triangles = m.triangles[:, ::-1]
+        m.normals = -m.normals
+        return m
+
     # ---------------------------------------------------------------- wirnik
     def turned(self, mesh, angle, at, axis="y"):
         """Obrót o kąt w radianach wokół osi przez `at`."""

@@ -86,7 +86,9 @@ Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 
 ## 8. Śmigłowce
 
 - [x] `us_uh60`, `us_uh60_c2`, `us_uh60_med`: UH-60A z rysunku 1:72
-- [ ] `us_ah1s`, `us_oh58a`, `us_ch47c`
+- [x] `us_ah1s`: AH-1S z rysunku AH-1F, 8 TOW i dwa zasobniki 70 mm
+- [x] `us_oh58a`: OH-58A z przekrojów OH-58D i zdjęć
+- [x] `us_ch47c`: CH-47C z rysunku fabrycznego Boeing 145X1001, opuszczana rampa
 - [x] `su_mi24`: Mi-24D z rysunków z przekrojami, UB-32, 9M17P
 - [x] `su_mi8`, `su_mi8_med`: Mi-8T, śmigło ogonowe po prawej, wersja sanitarna z rampą (rampa umowna, prawdziwy ma drzwi muszlowe)
 

@@ -84,9 +84,6 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		model = (load("res://" + entry.glb) as PackedScene).instantiate()
 		preload("res://godot/scripts/ReplicaFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/BmdFinish.gd").apply(model, entry.id)
-		preload("res://godot/scripts/CobraFinish.gd").apply(model, entry.id)
-		preload("res://godot/scripts/KiowaFinish.gd").apply(model, entry.id)
-		preload("res://godot/scripts/ChinookFinish.gd").apply(model, entry.id)
 	if model != null:
 		model.name = "Model"
 		add_child(model)

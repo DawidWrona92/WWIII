@@ -1,0 +1,22 @@
+{
+ "name": "CH-47C",
+ "scale": "7,069 mm na piksel boku z wymiaru 466,69 cala między osiami wirników; średnica wirnika 18,28 m (720 cali)",
+ "sources": [
+  {
+   "what": "rysunek ogólny Boeing 145X1001 CH-47D z wymiarami",
+   "url": "https://drawingdatabase.com/boeing-ch-47-chinook/"
+  },
+  {
+   "what": "zdjęcia CH-47C",
+   "url": "https://en.wikipedia.org/wiki/Boeing_CH-47_Chinook"
+  }
+ ],
+ "unverified": [
+  "bryła z rysunku CH-47D; w CH-47C inne są silniki, łopaty i ich osłony",
+  "łopaty 0,64 m szerokości, metalowe",
+  "podwozie wyrównane do płaskiego gruntu",
+  "osie wirników bez pochylenia do przodu, bo gra obraca je wokół pionu",
+  "wnętrze ładowni i kabiny",
+  "numer boczny zmyślony"
+ ]
+}

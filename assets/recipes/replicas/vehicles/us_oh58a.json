@@ -1,0 +1,20 @@
+{
+ "name": "OH-58A",
+ "scale": "5,29 mm na piksel boku; wirnik 10,77 m i śmigło ogonowe 1,65 m wzięte z danych OH-58A",
+ "sources": [
+  {
+   "what": "bok i przekroje A-F OH-58D",
+   "url": "https://drawingdatabase.com/bell-oh-58d-kiowa-warrior/"
+  },
+  {
+   "what": "zdjęcia OH-58A i OH-58B",
+   "url": "https://en.wikipedia.org/wiki/Bell_OH-58_Kiowa"
+  }
+ ],
+ "unverified": [
+  "kadłub z rysunku OH-58D, osłona napędu, wydechy, szyba i głowica OH-58A odczytane ze zdjęć",
+  "osłony wydechów jak na maszynie sfotografowanej po 1990 roku",
+  "załoga w skali 0,92, żeby zmieściła się w niskiej kabinie",
+  "numer boczny zmyślony"
+ ]
+}

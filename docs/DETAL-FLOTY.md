@@ -249,7 +249,7 @@ Po przygotowaniu środowiska Kuźni uruchom `python assets/tools/bake_blackhawk_
 
 ## 19 · Mi-24D, próba do oceny
 
-> Mi-24D, Mi-8T i UH-60A powstają teraz z Kuźni Replik (`assets/recipes/replicas/vehicles/`), a malowanie nakłada wspólne `ReplicaFinish`. Opisane niżej `mi24_body.py`, `mi8_body.py`, `bake_*_wear.py`, `Mi24Finish` i `Mi8Finish` dotyczą poprzednich modeli.
+> Wszystkie śmigłowce (Mi-24D, Mi-8T, UH-60A, AH-1S, OH-58A, CH-47C) powstają teraz z Kuźni Replik (`assets/recipes/replicas/vehicles/`), a malowanie nakłada wspólne `ReplicaFinish`. Opisane niżej `mi24_body.py`, `mi8_body.py`, `bake_*_wear.py`, `Mi24Finish`, `Mi8Finish`, `CobraFinish`, `KiowaFinish` i `ChinookFinish` dotyczą poprzednich modeli.
 
 [Porównanie ze stanem 5ed6ad2](baselines/graphics/mi24-19-body.webp). Lewa kolumna pokazuje poprzedni model. Prawa pokazuje nowy model z identycznej kamery. Dwie osłony zachodzą na siebie. Przez górną szybę przedniej kabiny widać załogę. Przebudowa objęła też spód nosa, pionowe burty z czterema małymi oknami, wspólną osłonę z ciemnymi wylotami, belkę, statecznik i podwozie.
 

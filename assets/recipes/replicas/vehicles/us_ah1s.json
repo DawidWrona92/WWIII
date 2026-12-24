@@ -1,0 +1,15 @@
+{
+ "name": "AH-1S",
+ "scale": "8,833 mm na piksel boku; średnica wirnika 13,41 m (dane AH-1F: 13,41 m)",
+ "sources": [
+  {
+   "what": "bok, góra i przód AH-1F",
+   "url": "https://drawingdatabase.com/bell-ah-1-cobra/"
+  }
+ ],
+ "unverified": [
+  "zestaw uzbrojenia: 8 TOW i dwa zasobniki 70 mm",
+  "wnętrze obu kabin",
+  "numer boczny zmyślony"
+ ]
+}

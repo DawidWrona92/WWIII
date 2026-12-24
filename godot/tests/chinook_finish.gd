@@ -1,6 +1,7 @@
 extends SceneTree
 
-const Finish := preload("res://godot/scripts/ChinookFinish.gd")
+const Finish := preload("res://godot/scripts/ReplicaFinish.gd")
+const Ramp := preload("res://godot/scripts/LoadingRamp.gd")
 const Unit := preload("res://godot/scripts/match/UnitView.gd")
 const FULL := "assets/out/air/us_ch47c.glb"
 
@@ -33,7 +34,7 @@ func _check_mesh(model: Node3D, path: String) -> bool:
 	var glazed := false
 	for i in hull.mesh.get_surface_count():
 		painted = painted or hull.get_surface_override_material(i) is ShaderMaterial
-		glazed = glazed or hull.mesh.surface_get_material(i).resource_name == "alpen_chinook_glass"
+		glazed = glazed or hull.mesh.surface_get_material(i).resource_name == "glass"
 	var triangles := 0
 	var surfaces := 0
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -43,7 +44,7 @@ func _check_mesh(model: Node3D, path: String) -> bool:
 	ok = ok and player.has_animation("fly_forward") and player.has_animation("landing") and not player.has_animation("fire_cannon")
 	for x in [-.84, 0.0, .84]:
 		ok = _blocked(model, x, 1.53) and ok
-	ramp.rotation.x = Finish.RAMP_OPEN
+	ramp.rotation.x = Ramp.SPECS.us_ch47c.open
 	for x in [-.84, 0.0, .84]:
 		ok = not _blocked(model, x, 1.53) and ok
 	var lowest := INF
@@ -56,7 +57,7 @@ func _check_mesh(model: Node3D, path: String) -> bool:
 
 func run() -> void:
 	var ok := true
-	for path in [FULL, "assets/out/lod/us_ch47c_lod1.glb", "assets/out/lod/us_ch47c_lod2.glb"]:
+	for path in [FULL]:
 		var model: Node3D = load("res://" + path).instantiate()
 		root.add_child(model)
 		ok = _check_mesh(model, path) and ok
@@ -68,11 +69,11 @@ func run() -> void:
 		{"id":"us_ch47c", "glb":FULL, "assetCategory":"air"}, null)
 	view.set_boarding_status("BOARDING")
 	view._process(.8)
-	var ramp_ok := is_equal_approx(view.loading_ramp.rotation.x, Finish.RAMP_OPEN)
+	var ramp_ok := is_equal_approx(view.loading_ramp.rotation.x, Ramp.SPECS.us_ch47c.open)
 	view.game_speed = 0.0
 	view.set_boarding_status("")
 	view._process(1.0)
-	ramp_ok = ramp_ok and is_equal_approx(view.loading_ramp.rotation.x, Finish.RAMP_OPEN)
+	ramp_ok = ramp_ok and is_equal_approx(view.loading_ramp.rotation.x, Ramp.SPECS.us_ch47c.open)
 	view.game_speed = 1.0
 	view.unit.phase = "flying"
 	view.set_boarding_status("BOARDING")

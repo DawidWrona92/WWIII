@@ -17,13 +17,6 @@ class Replica(Mi8):
             ramp.append(self.box((0, y + .012, z), (1.2, .02, .035), "steel", (20, 0, 0), .004))
         return {"medical_ramp": ramp}
 
-    def inside(self, shell):
-        """Wykładzina: to samo poszycie 3 cm głębiej, odwrócone do środka."""
-        m = shell.mesh("liner", -.03)
-        m.triangles = m.triangles[:, ::-1]
-        m.normals = -m.normals
-        return m
-
     def cabin(self):
         return []
 

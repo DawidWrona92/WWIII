@@ -147,12 +147,6 @@ class Mi24(Helicopter):
         out += [self.tube([c + [.06*np.cos(a), .06*np.sin(a), .03], c + [.18*np.cos(a), .18*np.sin(a), .03]], .012, "steel", 5) for a in np.pi/3*np.arange(6)]
         return out
 
-    def flip(self, mesh):
-        """Odbicie na drugą burtę."""
-        mesh.vertices = mesh.vertices*[-1, 1, 1]
-        mesh.triangles = mesh.triangles[:, ::-1]
-        return mesh
-
     def nose(self):
         """Ciśnieniomierz na wysięgniku, antena swój-obcy, głowica Raduga-F i antena naprowadzania."""
         x, y = -.26, 1.64
