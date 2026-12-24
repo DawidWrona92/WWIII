@@ -74,7 +74,7 @@ func _portrait(entry: Dictionary) -> Image:
 func _bounds(node: Node3D) -> AABB:
 	var result := AABB()
 	var first := true
-	var effects := RegEx.create_from_string("(flash|flame|smoke|puff|dust|exhaust|tracer|spark|fire|downwash)")
+	var effects := RegEx.create_from_string("(flash|flame|smoke|puff|dust|exhaust|tracer|spark|fire|downwash|rotor)")   # wirniki poza kadrem, inaczej kadłub maleje
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		if mesh.mesh == null or not mesh.is_visible_in_tree() or effects.search(String(mesh.name)) != null:
 			continue
