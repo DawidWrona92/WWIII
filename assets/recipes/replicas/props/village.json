@@ -1,0 +1,14 @@
+{
+ "schema": "replica-prop-sources/v1",
+ "sources": [
+  {
+   "what": "położenie ścian, otworów, dachu i komina",
+   "file": "godot/waldpass/baked/models/*.glb"
+  }
+ ],
+ "unverified": [
+  "wystrój to typowe elementy wsi górnobawarskiej (płatwie, okiennice, opaski, narożniki, śniegołapy), bez rysunku konkretnego domu",
+  "wymiary budki telefonicznej i skrzynki Bundespost przybliżone, bez rysunku",
+  "rowery: proporcje typowe, bez wskazania modelu"
+ ]
+}

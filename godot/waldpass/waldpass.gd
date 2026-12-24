@@ -36,6 +36,7 @@ const TREE_MID_M := 320.0
 const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
 const VEHICLE_LOD_M := 165.0
 const REPLICAS := "res://godot/waldpass/replicas/"      # models of Kuźnia Replik: they stand in for the bake's models of the same file name
+const TRIM_M := 340.0
 const PLAIN_M := 170.0              # props without a far model of their own: beyond this a plainer mesh without a shadow
 const HORIZON_M := 420.0            # and beyond this one plainer still
 const PLAIN_ERROR_M := 0.09         # what the plainer mesh may be off, under a pixel at that distance
@@ -690,6 +691,19 @@ func _merge_building_meshes(root: Node3D) -> ArrayMesh:
 	return merged
 
 
+## Gutters, window bars, flower boxes and the like from Kuźnia Replik (assets/recipes/replicas/props/village.py): one mesh an asset, gone from afar.
+func _add_trim(node: Node3D, asset: String) -> void:
+	var file := asset + "__wystroj.glb"
+	if not FileAccess.file_exists(REPLICAS + file):
+		return
+	var trim := _import_once(file)
+	for part: MeshInstance3D in trim.find_children("*", "MeshInstance3D", true, false):
+		_fix_vertex_colors(part.mesh)
+		part.visibility_range_end = TRIM_M
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(trim)
+
+
 func _build_props(neutral: bool) -> bool:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("#c4c5bd")
@@ -726,6 +740,8 @@ func _build_props(neutral: bool) -> bool:
 				if war != null and state.harm > 0.0:
 					var door: Variant = building.get("access", {}).get("door")
 					war.litter(node.transform, Vector2(building.width, building.depth) * 0.5, state.hits, state, Vector2(door[0], door[2]) if door != null else null)
+		if finishes != null:
+			_add_trim(node, building.asset)
 		if building.has("access"):
 			_add_threshold(node, building)
 		var body := StaticBody3D.new()

@@ -29,7 +29,10 @@ def main():
         if args.only and not name.startswith(args.only):
             continue
         for far in (False, True):
-            print(json.dumps(export_static(make(far), args.out/f"{name}{'-far' if far else ''}.glb"), ensure_ascii=False))
+            model = make(far)
+            if model is None:                                                         # drobiazgi znikają z daleka, bez drugiej wersji
+                continue
+            print(json.dumps(export_static(model, args.out/f"{name}{'-far' if far else ''}.glb"), ensure_ascii=False))
 
 
 if __name__ == "__main__":
