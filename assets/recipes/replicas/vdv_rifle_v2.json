@@ -1,0 +1,7 @@
+{
+ "_doc": "Ten sam mundur, błękitny beret zamiast hełmu, inna twarz i sylwetka.",
+ "like": "vdv_rifle",
+ "character": "replica-forge/examples/vdv/soldier.json",
+ "edits": {"height": 1.75, "age": 25, "weight": 0.36, "muscle": 0.42, "skin": [196, 152, 124], "hair": [128, 100, 66],
+           "face": {"jaw": 0.94, "nose": 1.06, "cheek": 0.98, "eye_size": 1.02}}
+}

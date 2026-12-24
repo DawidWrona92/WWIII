@@ -64,6 +64,8 @@ def models() -> dict[str, dict]:
         for member in squad["members"]:
             glb = member["model_glb"]
             mid = Path(glb).stem
+            if (ASSETS_ROOT / "recipes" / "replicas" / f"{mid}.json").is_file():
+                continue                       # żołnierz z Kuźni Replik: wypieka go bake_replica_soldier.py
             variant = "/variants/" in glb
             recipe = (CHARACTERS_DIR / "variants" if variant else CHARACTERS_DIR) / f"{mid}.json"
             out[mid] = {"glb": glb, "recipe": str(recipe), "variant": variant}

@@ -33,8 +33,9 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 ## Dla Kuźni Replik (commit cdbc006e)
 
 1. **`in_hands.py` nie przyjmuje wariantu z `base`:** zadanie z `vdv/soldier_helmet.json` kończy się `KeyError: 'seed'` w `prepare`. `outfit.py` ten sam plik buduje.
-2. **Postać do gry strategicznej:** żołnierz WDW w hełmie ma 168 tys. trójkątów, 39 powierzchni i 38 materiałów. W meczu jest wielu żołnierzy naraz, więc potrzebny jest eksport ok. 15 tys. trójkątów z jednym materiałem i jednym atlasem oraz dalsze LOD-y.
-3. **Szkielet pasuje:** 80 kości o tych samych nazwach i kolejności co w obecnych żołnierzach WWIII.
+2. **Postać do gry strategicznej:** żołnierz WDW w hełmie ma 168 tys. trójkątów i 39 powierzchni. Gra ma już własne przejście: `assets/tools/bake_replica_soldier.py` i `replica_pack.py` (odchudzenie każdej warstwy osobno, jeden atlas koloru, normalnej i szorstkości, zacienienie w wierzchołkach, broń na własnej kości; 36 tys. trójkątów, 3 powierzchnie, ok. 5 MB pamięci karty). Warto przenieść je do Kuźni Replik jako zwykły eksport do gry.
+3. **Szkielet i klipy:** 13 klipów piechoty z Kuźni Animacji działa na replice bez przeróbek. `postures/prone_shoot.json` istnieje tylko w commicie `3cb40285` i nie trafił do obecnej Kuźni; kopia jest w `assets/recipes/motion`.
+4. **Śmierć:** `rifle_death` kończył się karabinem sterczącym w dłoni poległego. Gra ma poprawiony klip `rifle_death_drop.json` i upadek broni na ziemię (`replica_pack.dropped`).
 
 ## Uzgodnienia techniczne
 

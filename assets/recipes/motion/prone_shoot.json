@@ -1,0 +1,222 @@
+{
+ "format": "keyframe motion, 1.0",
+ "name": "prone_shoot",
+ "provenance": "keyframed_procedural",
+ "description": "Seria 3 strzałów w leżeniu (broń na przedramionach, tułów na ziemi): stała postawa z końca crouch_to_prone, odrzut broni i barków jako impuls od zdarzenia shot, słabszy w tułowiu niż w klęku (ziemia trzyma ciało), głowa z opóźnieniem. Pasuje na szwach do crouch_to_prone (wejście) i prone_to_stand (wyjście).",
+ "weapon_base": "clip:run",
+ "profile": "tactical_posture",
+ "loop": false,
+ "duration_s": 0.9,
+ "speed_mps": 0.0,
+ "hip_x_m": 0.1,
+ "tension": 0.35,
+ "default_weapon_aim": 1.0,
+ "events": [
+  {
+   "phase": 0.18,
+   "name": "shot"
+  },
+  {
+   "phase": 0.46,
+   "name": "shot"
+  },
+  {
+   "phase": 0.74,
+   "name": "shot"
+  }
+ ],
+ "impulses": [
+  {
+   "event": "shot",
+   "rise_s": 0.04,
+   "decay_s": 0.08,
+   "pelvis": [
+    0.0,
+    0.0,
+    -0.004
+   ],
+   "spine_rot": [
+    -0.8,
+    0.0,
+    0.0
+   ],
+   "chest_rot": [
+    -1.6,
+    -0.4,
+    0.0
+   ],
+   "neck_rot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "head_rot": [
+    1.8,
+    0.0,
+    0.0
+   ],
+   "weapon": {
+    "offset_m": [
+     0.0,
+     0.009,
+     -0.028
+    ],
+    "rot_deg": [
+     -5.0,
+     0.4,
+     0.0
+    ]
+   }
+  }
+ ],
+ "cascade_s": {
+  "neck": 0.012,
+  "head": 0.022
+ },
+ "secondary": {
+  "head_rot": {
+   "freq_hz": 4.0,
+   "damping": 0.5
+  }
+ },
+ "keys": [
+  {
+   "phase": 0.0,
+   "name": "prone_aim",
+   "pelvis": [
+    0.0,
+    -0.68,
+    -0.2
+   ],
+   "pelvis_rot": [
+    74.0,
+    -6.0,
+    0.0
+   ],
+   "spine_rot": [
+    -17.0,
+    -3.0,
+    0.0
+   ],
+   "chest_rot": [
+    -21.0,
+    -4.0,
+    0.0
+   ],
+   "neck_rot": [
+    -16.0,
+    4.0,
+    0.0
+   ],
+   "head_rot": [
+    -20.0,
+    8.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.08,
+     0.03,
+     -1.04
+    ],
+    "pitch": 70.0,
+    "yaw": -15.0,
+    "toe": -15.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.08,
+     0.03,
+     -1.05
+    ],
+    "pitch": 70.0,
+    "yaw": 15.0,
+    "toe": -15.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 1.0,
+    "offset_m": [
+     0.0,
+     0.02,
+     0.04
+    ],
+    "rot_deg": [
+     -10.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "phase": 1.0,
+   "name": "prone_aim_end",
+   "pelvis": [
+    0.0,
+    -0.68,
+    -0.2
+   ],
+   "pelvis_rot": [
+    74.0,
+    -6.0,
+    0.0
+   ],
+   "spine_rot": [
+    -17.0,
+    -3.0,
+    0.0
+   ],
+   "chest_rot": [
+    -21.0,
+    -4.0,
+    0.0
+   ],
+   "neck_rot": [
+    -16.0,
+    4.0,
+    0.0
+   ],
+   "head_rot": [
+    -20.0,
+    8.0,
+    0.0
+   ],
+   "foot_l": {
+    "offset": [
+     0.08,
+     0.03,
+     -1.04
+    ],
+    "pitch": 70.0,
+    "yaw": -15.0,
+    "toe": -15.0,
+    "ground": true
+   },
+   "foot_r": {
+    "offset": [
+     -0.08,
+     0.03,
+     -1.05
+    ],
+    "pitch": 70.0,
+    "yaw": 15.0,
+    "toe": -15.0,
+    "ground": true
+   },
+   "weapon": {
+    "aim": 1.0,
+    "offset_m": [
+     0.0,
+     0.02,
+     0.04
+    ],
+    "rot_deg": [
+     -10.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ]
+}

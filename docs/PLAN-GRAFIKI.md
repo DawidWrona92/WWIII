@@ -269,3 +269,22 @@ Porównaj `5fa21ca` i `3ce76be` według procedury 1.1 z parametrem `--truck`. Pr
 Dawid zaakceptował wygląd materiałów próby M. [Trzy kadry przed zmianą i po niej](baselines/graphics/grime-4-2.webp) pokazują efekt wspólnej maski z Kuźni na lakierze, listwie i chlapaczach. Model zachował 32 powierzchnie i 9384 trójkąty. Po filtracji różnic próg testu przekroczyło 1,40% kadru w słońcu, 0,79% w cieniu i 0,11% z kamery RTS. Test materiałów, osadzenie 50 jednostek, 21 kontroli meczu i powtórka 213 klatek przeszły.
 
 Porównaj `e18a913` i `7400be1` z parametrem `--truck` po imporcie zasobów. [Dokumentacja](GRAFIKA-WALDPASS.md) zawiera przepis na wypiek maski. Pozostają ocena Dawida i pomiar kosztu na sprzętowym GPU.
+
+### Etap 14 — jednostki z Kuźni Replik
+
+Cała flota, broń, żołnierze i cywilne auta powstają od nowa w Kuźni Replik (Skills, commit `cdbc006e`). Pierwszy krok: strzelcy WDW z AK-74 (`vdv_rifle`, `vdv_rifle_v2`, `vdv_rifle_v3`), używani w wielu drużynach radzieckich. [Ujęcie z gry](baselines/graphics/zolnierz-wdw-replika.webp): w drużynie stoją jeszcze dwa stare modele (jaskrawy beret i kamuflaż w plamy).
+
+| | Stary strzelec | Nowy |
+|---|---|---|
+| Trójkąty | 17,1 tys. | ok. 36 tys. (replika źródłowa 168 tys.) |
+| Powierzchnie | 4 | 3 |
+| Tekstury | kolor | kolor 2048, normalna i szorstkość 1024, ok. 5 MB pamięci karty |
+
+- Przepisy: `assets/recipes/replicas/*.json`. Wariant podaje `like` i różnice (głowa, sylwetka, nakrycie głowy).
+- Wypiek, ok. 5 minut na żołnierza: `python assets/tools/bake_replica_soldier.py vdv_rifle --forge <Skills> --out assets/out/characters` (warianty do `assets/out/characters/variants`). Wcześniej zbuduj AK-74 z przykładu Kuźni Replik.
+- Komplet 13 klipów. Dwa odstępstwa od limitów ruchu są zapisane w przepisie (`accepted`) z powodem.
+- Śmierć: broń wypada z dłoni i kładzie się na ziemi.
+- `selftest`, `i4-check` i `squad_animation_audit` przeszły. Do zmierzenia na karcie graficznej: koszt pełnej kompanii.
+
+Kolejność dalej: działa (D-30, ZU-23, haubica USA), reszta WDW, żołnierze USA z bronią, pojazdy i śmigłowce, cywilne auta.
+

@@ -1,0 +1,6 @@
+{
+ "_doc": "Ten sam mundur i hełm, wyższy, starszy, z zarostem. Od 1,83 m lewa ręka szarpie w klipie reload.",
+ "like": "vdv_rifle",
+ "edits": {"height": 1.8, "age": 31, "weight": 0.48, "muscle": 0.5, "skin": [172, 126, 98], "hair": [58, 44, 32], "beard": "stubble",
+           "face": {"jaw": 1.08, "nose": 1.02, "cheek": 0.96, "eye_size": 0.95}}
+}

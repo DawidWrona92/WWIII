@@ -21,6 +21,10 @@ Thumbs.db
 # Root Godot project (assets + squads) import cache
 /.godot/
 /assets/**/*.import
+# Ustawienia tekstur żołnierzy z Kuźni Replik (kompresja w pamięci karty)
+!/assets/out/characters/**/*_color.jpg.import
+!/assets/out/characters/**/*_normal.jpg.import
+!/assets/out/characters/**/*_orm.jpg.import
 /godot/scenes/**/*.uid
 /godot/scripts/**/*.uid
 /godot/tests/**/*.uid
