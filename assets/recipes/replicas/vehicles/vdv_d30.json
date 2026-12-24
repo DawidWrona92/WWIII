@@ -1,0 +1,27 @@
+{
+ "name": "Haubica D-30 (2A18), 122 mm",
+ "scale": "długość lufy z hamulcem i zamkiem 4875 mm, 1,36 mm na piksel powiększonego rysunku × 2,5",
+ "sources": [
+  {
+   "what": "rysunek z boku, stanowisko ogniowe",
+   "url": "https://man.fas.org/dod-101/sys/land/row/d-30-line.gif"
+  },
+  {
+   "what": "z tyłu, barwne",
+   "url": "https://man.fas.org/dod-101/sys/land/row/D30-130-1.jpg"
+  },
+  {
+   "what": "z tyłu i z boku",
+   "url": "https://man.fas.org/dod-101/sys/land/row/d-30-howitzer_003.jpg"
+  },
+  {
+   "what": "z przodu",
+   "url": "https://man.fas.org/dod-101/sys/land/row/d-30-howitzer_006.jpg"
+  }
+ ],
+ "unverified": [
+  "szerokości łoża i osłony",
+  "kąty rozstawienia ogonów",
+  "przyrządy celownicze"
+ ]
+}

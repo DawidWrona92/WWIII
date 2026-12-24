@@ -170,12 +170,12 @@
    "name": "wheel_main_l",
    "hub": "hub_main_l",
    "pos": [
-    0.87,
-    0.44,
-    0.15
+    0.86,
+    0.38,
+    0.1
    ],
-   "radius": 0.44,
-   "width": 0.22,
+   "radius": 0.38,
+   "width": 0.19,
    "steer": 0.0,
    "drive": 0.0,
    "brake": 1.0,
@@ -186,12 +186,12 @@
    "name": "wheel_main_r",
    "hub": "hub_main_r",
    "pos": [
-    -0.87,
-    0.44,
-    0.15
+    -0.86,
+    0.38,
+    0.1
    ],
-   "radius": 0.44,
-   "width": 0.22,
+   "radius": 0.38,
+   "width": 0.19,
    "steer": 0.0,
    "drive": 0.0,
    "brake": 1.0,
@@ -221,7 +221,7 @@
      "node": "hull"
     }
    ],
-   "distance_m": 6.25
+   "distance_m": 5.398
   },
   "turn": {
    "duration": 2.0,

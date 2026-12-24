@@ -1,0 +1,26 @@
+{
+ "name": "Haubica M102, 105 mm",
+ "scale": "średnica koła 0,76 m, 5,85 mm na piksel powiększonego zdjęcia",
+ "sources": [
+  {
+   "what": "z boku",
+   "url": "https://man.fas.org/dod-101/sys/land/m102.jpg"
+  },
+  {
+   "what": "w ogniu, z tyłu",
+   "url": "https://man.fas.org/dod-101/sys/land/m-102-dvic491.jpg"
+  },
+  {
+   "what": "łoże i odciążniki",
+   "url": "https://man.fas.org/dod-101/sys/land/m-102-dvic492.jpg"
+  },
+  {
+   "what": "z przodu",
+   "url": "https://man.fas.org/dod-101/sys/land/m-102-dvic493.jpg"
+  }
+ ],
+ "unverified": [
+  "obrys łoża z góry",
+  "szerokości kołyski"
+ ]
+}

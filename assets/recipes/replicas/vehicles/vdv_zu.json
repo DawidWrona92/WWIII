@@ -1,0 +1,23 @@
+{
+ "name": "ZU-23-2, 23 mm",
+ "scale": "średnica koła 0,76 m i wysokość 1,87 m, 6,3 mm na piksel powiększonego rysunku",
+ "sources": [
+  {
+   "what": "rysunek z boku",
+   "url": "https://webdoc.sub.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/286a.jpg"
+  },
+  {
+   "what": "zdjęcie na stanowisku",
+   "url": "https://cdn.prod.website-files.com/635fcdc327b3827757a22a1f/6400a5a8761ca8943f99bb43_ZU-23-2-p-1080.jpg"
+  },
+  {
+   "what": "armata 2A14",
+   "url": "https://www.imfdb.org/images/8/8e/2A14.jpg"
+  }
+ ],
+ "unverified": [
+  "szerokości",
+  "rozstaw podpór",
+  "szczegóły celownika"
+ ]
+}

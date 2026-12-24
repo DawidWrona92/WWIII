@@ -15,42 +15,42 @@ Kontrolna lista całej wymiany modeli z [etapu 14](PLAN-GRAFIKI-WALDPASS.md). Wz
 ## 2. Ubiór i wyposażenie żołnierzy
 
 Nakrycia głowy
-- [ ] boonie USA (miękkie, falujące rondo, taśma z pętelkami)
-- [ ] czapka polowa BDU
-- [ ] czapka z daszkiem starszego wzoru (OG-107)
+- [~] boonie USA (miękkie, falujące rondo, taśma z pętelkami)
+- [~] czapka polowa BDU
+- [~] czapka z daszkiem starszego wzoru (OG-107)
 - [ ] hełm M1 w pokrowcu (starsze wyposażenie)
-- [ ] panama polowa ZSRR, wymiana także w przyjętym `vdv_rifle_v2`
-- [ ] beret WDW
-- [ ] pilotka lub czapka „afganka"
+- [~] panama polowa ZSRR, wymiana także w przyjętym `vdv_rifle_v2`
+- [~] beret WDW
+- [~] pilotka i czapka „afganka"
 - [ ] hełmofon czołgisty dla załóg, jeśli będą widoczne
 - [x] SSz-68
 - [~] hełm PASGT
 
 Buty
-- [ ] adidasy: jeden wzór zachodni, jeden radziecki lub czechosłowacki z epoki
-- [ ] trampki
-- [ ] buty skórzane USA (dziś kształt z zestawu, z malowanymi sznurówkami)
-- [ ] buty wysokie WDW (sprawdzić, czy też z zestawu)
+- [~] adidasy: jeden wzór zachodni, jeden radziecki lub czechosłowacki z epoki
+- [~] trampki
+- [~] buty skórzane USA (dziś kształt z zestawu, z malowanymi sznurówkami)
+- [~] buty wysokie WDW (sprawdzić, czy też z zestawu)
 
 Ubranie
 - [~] BDU M81, kamizelka PASGT, oporządzenie ALICE
 - [~] starszy mundur OG-107 (próba)
 - [~] kurtka M65 (próba)
 - [ ] bluza dresowa i sweter, z prawdziwym ściągaczem i kapturem lub kołnierzem
-- [ ] spodnie luźno na bucie zamiast w cholewie
-- [ ] KZS i starszy mundur ZSRR
-- [ ] tielniaszka jako sama koszulka pod rozpiętą bluzą
+- [~] spodnie luźno na bucie zamiast w cholewie
+- [~] KZS i starszy mundur ZSRR
+- [~] tielniaszka jako sama koszulka pod rozpiętą bluzą
 - [ ] kurtka zimowa lub waciak ZSRR
 
 Dodatki ról
 - [~] radio PRC-77, plecak, torby medyka, bandoliery, skrzynki amunicji, kamizelka granatów, pocisk Dragon, granaty moździerzowe, torba z ładunkiem, lornetka, mapnik, kabura
-- [ ] radio R-159 lub R-148, torba medyka ZSRR, RD-54, zasobniki RPG i Fagota, torba sapera, wykrywacz min
+- [~] radio R-159 lub R-148, torba medyka ZSRR, RD-54, zasobniki RPG i Fagota, torba sapera, wykrywacz min
 - [ ] okulary, zegarek, rękawice
 
 ## 3. Drużyny bez klonów
 
 - [~] USA: skład bez powtórzeń zapisany w `assets/squad-compositions.json`
-- [ ] ZSRR: usunąć powtórzenia (`vdv_rifle` ×2, `vdv_assault` ×2, `vdv_engineer` ×2)
+- [~] ZSRR: usunąć powtórzenia (`vdv_rifle` ×2, `vdv_assault` ×2, `vdv_engineer` ×2)
 - [ ] sceny drużyn przebudowane i obejrzane, każda osobno
 
 W każdej drużynie: ktoś w starszym mundurze albo bluzie, ktoś w butach sportowych i spodniach na bucie, ktoś w czapce zamiast hełmu, różne twarze i wzrost.
@@ -58,22 +58,22 @@ W każdej drużynie: ktoś w starszym mundurze albo bluzie, ktoś w butach sport
 ## 4. Żołnierze USA
 
 - [~] w hełmach: `us_rifle`, `us_rifle_v2`, `us_rifle_v5`, `us_rifle_v6`, `us_cmd`, `us_medic`, `us_engineer`, `us_mg`, `us_assault_mg`, `us_mg_asst`, `us_grenadier`, `us_assault`, `us_mortar`, `us_mortar_loader`, `us_tow`, `us_dragon`, `us_aa`
-- [ ] po zbudowaniu nakryć i butów: `us_rifle_v3`, `us_rifle_v4`, `us_sl`, `us_spotter`, `us_scout`, `us_sniper`, `us_medic_v2`, `us_engineer_v2`, `us_at_loader`
+- [~] z własnymi nakryciami i butami: `us_rifle_v3`, `us_rifle_v4`, `us_sl`, `us_spotter`, `us_scout`, `us_sniper`, `us_medic_v2`, `us_engineer_v2`, `us_at_loader`
 
 Broń: [~] M16A1, M203, M60, M21, Dragon, Stinger, TOW, M224 (z obsługą w `CrewWeapon.gd`) · [ ] pistolet M1911A1, granaty
 
 ## 5. Żołnierze WDW
 
 - [x] `vdv_rifle`, `vdv_rifle_v2` (panama do wymiany), `vdv_rifle_v3`
-- [ ] `vdv_sl`, `vdv_cmd`, `vdv_assault`, `vdv_mg`, `vdv_mg_asst`, `vdv_sniper`, `vdv_spotter`, `vdv_scout`, `vdv_medic`, `vdv_engineer`, `vdv_fagot`, `vdv_at_loader`, `vdv_aa`, `vdv_mortar`, dodatkowe odmiany do drużyn
+- [~] `vdv_sl`, `vdv_cmd`, `vdv_assault`, `vdv_mg`, `vdv_mg_asst`, `vdv_sniper`, `vdv_spotter`, `vdv_scout`, `vdv_medic`, `vdv_engineer`, `vdv_fagot`, `vdv_at_loader`, `vdv_aa`, `vdv_mortar`, dodatkowe odmiany do drużyn
 
-Broń: [x] AK-74 · [ ] AKS-74, GP-25, RPKS-74, PKM, SWD, RPG-7 lub RPG-18, Fagot 9K111, Strzała-3, Podnos 2B14, PM
+Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 · [ ] AKS-74, GP-25, RPG-7 lub RPG-18, PM
 
 ## 6. Działa
 
-- [ ] `vdv_d30` D-30
-- [ ] `vdv_zu` ZU-23
-- [ ] `us_art` M102
+- [~] `vdv_d30` D-30 na trzech ogonach (z rysunku bocznego, 14,4 tys. trójkątów)
+- [~] `vdv_zu` ZU-23-2 na podporach (14,1 tys.)
+- [~] `us_art` M102 na podstawie ogniowej (13,1 tys.)
 
 ## 7. Pojazdy wojskowe
 

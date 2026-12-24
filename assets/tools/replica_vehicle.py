@@ -27,6 +27,7 @@ def linear(rgb):
 class Vehicle:
     """Narzędzia brył. `lod` skaluje liczbę podziałów."""
     detail, NODES, KEEP = 1., {}, ()
+    PITCH = {}                                                                        # {węzeł: uniesienie lufy w stopniach w spoczynku}
 
     def n(self, count, least=3):
         return max(least, int(round(count*self.detail)))
@@ -126,6 +127,27 @@ class Vehicle:
         p = np.array([[x, y, z] for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)])*size
         return closed_mesh(p, [(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)], material)
 
+    def wall(self, polygon, z, thickness, material, bevel=.004):
+        """Płyta stojąca w poprzek pojazdu: obrys (x, y) na głębokości z."""
+        return self.placed(self.plate(polygon, thickness, material, bevel=bevel), (0, 0, z), (0, 90, 0))
+
+    def slab(self, polygon, y, thickness, material, bevel=.004):
+        """Płyta leżąca: obrys (x, z) na wysokości y."""
+        m = self.plate(polygon, thickness, material, bevel=bevel)
+        v = m.vertices.copy()
+        m.vertices = np.column_stack([v[:, 2], v[:, 0] + y, v[:, 1]])
+        return m
+
+    def hoop(self, at, r, tube, material, axis="x", spokes=3, knob=True):
+        """Pokrętło: obręcz, szprychy, piasta i uchwyt."""
+        a = np.linspace(0, 2*np.pi, self.n(20, 10) + 1)
+        flat = np.column_stack([0*a, r*np.cos(a), r*np.sin(a)])
+        lines = [(flat, tube)] + [(np.array([[0, 0, 0], [0, r*np.cos(b), r*np.sin(b)]]), tube*.8) for b in 2*np.pi*np.arange(spokes)/spokes + .5]
+        if knob:
+            lines.append((np.array([[0, r, 0], [.07, r, 0]]), tube*1.3))
+        order = {"x": [0, 1, 2], "y": [1, 0, 2], "z": [2, 1, 0]}[axis]
+        return [self.tube(p[:, order] + np.asarray(at, float), t, material, 6) for p, t in lines]
+
     def both(self, *meshes):
         return [m for q in meshes for m in (q, self.mirrored(q))]
 
@@ -197,6 +219,11 @@ def export(vehicle, base, path):
         n = nodes[names[name]]
         moved[names[name]] = np.asarray(at, float) - np.asarray(n.get("translation", [0, 0, 0]), float)
         n["translation"] = [float(v) for v in at]
+    rest = {}
+    for name, up in vehicle.PITCH.items():
+        a = -np.radians(up)/2
+        rest[names[name]] = np.array([np.sin(a), 0, 0, np.cos(a)])
+        nodes[names[name]]["rotation"] = [float(v) for v in rest[names[name]]]
     world = lambda i: np.asarray(nodes[i].get("translation", [0, 0, 0]), float) + (world(old.above[i]) if i in old.above else 0)
     parts, counts = vehicle.parts(), {}
     if missing := set(parts) - set(names):
@@ -243,6 +270,9 @@ def export(vehicle, base, path):
             values = old.read(s["output"]).astype(float)
             if t["path"] == "translation" and t["node"] in moved:
                 values = values + moved[t["node"]]
+            if t["path"] == "rotation" and t["node"] in rest:                          # obrót z klipu dokłada się do uniesienia (oba wokół x)
+                q, (x, y, z, w) = rest[t["node"]], values.T
+                values = np.column_stack([q[3]*x + q[0]*w, q[3]*y - q[0]*z, q[3]*z + q[0]*y, q[3]*w - q[0]*x])
             tracks.append(dict(node=t["node"], path=t["path"], times=old.read(s["input"]).reshape(-1).astype(float), values=values, interpolation=s.get("interpolation", "LINEAR")))
         g.animation(a["name"], tracks)
     path.parent.mkdir(parents=True, exist_ok=True)
