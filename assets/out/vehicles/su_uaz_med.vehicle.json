@@ -180,12 +180,12 @@
    "name": "wheel_f_l",
    "hub": "hub_f_l",
    "pos": [
-    0.75,
-    0.41,
+    0.7225,
+    0.374,
     1.15
    ],
-   "radius": 0.41,
-   "width": 0.22,
+   "radius": 0.374,
+   "width": 0.215,
    "steer": 1.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -196,12 +196,12 @@
    "name": "wheel_f_r",
    "hub": "hub_f_r",
    "pos": [
-    -0.75,
-    0.41,
+    -0.7225,
+    0.374,
     1.15
    ],
-   "radius": 0.41,
-   "width": 0.22,
+   "radius": 0.374,
+   "width": 0.215,
    "steer": 1.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -212,12 +212,12 @@
    "name": "wheel_r_l",
    "hub": "hub_r_l",
    "pos": [
-    0.75,
-    0.41,
+    0.7225,
+    0.374,
     -1.15
    ],
-   "radius": 0.41,
-   "width": 0.22,
+   "radius": 0.374,
+   "width": 0.215,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -228,12 +228,12 @@
    "name": "wheel_r_r",
    "hub": "hub_r_r",
    "pos": [
-    -0.75,
-    0.41,
+    -0.7225,
+    0.374,
     -1.15
    ],
-   "radius": 0.41,
-   "width": 0.22,
+   "radius": 0.374,
+   "width": 0.215,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -263,7 +263,7 @@
      "node": "hull"
     }
    ],
-   "distance_m": 11.88
+   "distance_m": 10.837
   },
   "turn": {
    "duration": 2.0,

@@ -1,0 +1,15 @@
+{
+ "id": "su_uaz_med",
+ "variant": "UAZ-452A, sanitarka z drugiej połowy lat 80.",
+ "sources": [
+  {"what": "rysunek wymiarowy: bok, przód, tył, góra", "url": "https://drawingdatabase.com/uaz-452-1965/", "sha256": "187a525f6917e4c688292128541cd536b6c1764f318ddfa6cc2c8cd01b67174c"},
+  {"what": "wymiary do porównania", "url": "https://en.wikipedia.org/wiki/UAZ-452"}
+ ],
+ "measured": {"rozstaw osi": 2.3, "rozstaw kół": 1.445, "szerokość": 1.94, "wysokość z wywietrznikiem": 2.06, "promień koła pod obciążeniem": 0.364},
+ "unverified": [
+  "rysunek pokazuje nowszą odmianę osobową o tej samej bryle; lampy tylne i kierunkowskazy z rysunku, nie z sanitarki z 1985 r.",
+  "matowe szyby przedziału, lampa z krzyżem, szperacz oraz miejsca i wielkość znaków krzyża",
+  "podwozie i wnętrze kabiny uproszczone",
+  "rysunek podaje wysokość 2,101 m, a jego własna skala w tym miejscu daje 2,06 m; przyjęto skalę"
+ ]
+}

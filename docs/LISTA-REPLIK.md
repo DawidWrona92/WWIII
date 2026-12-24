@@ -1,0 +1,107 @@
+# Lista replik do zrobienia
+
+Kontrolna lista całej wymiany modeli z [etapu 14](PLAN-GRAFIKI-WALDPASS.md). Wzór jakości: strzelec WDW. Kolejność rozdziałów to kolejność pracy.
+
+`[x]` w grze · `[~]` zbudowane, czeka na wypiek, test lub wstawienie · `[ ]` do zrobienia
+
+**Zasada:** każda rzecz widoczna na modelu (także buty, czapki, torby) jest budowana w Kuźni Replik ze zdjęć i wymiarów. Gotowe kształty z zestawu postaci służą najwyżej jako manekin.
+
+**Zrobione znaczy:** źródła zapisane w przepisie, obejrzane z bliska i z kamery gry, klipy bez nieopisanych odrzuceń, import bez błędów, testy przechodzą, obraz pokazany.
+
+## 1. Buchanka
+
+- [x] `su_uaz_med` UAZ-452A z rysunku fabrycznego (39,6 tys. trójkątów; obrys boku i przodu pokrywa się z rysunkiem)
+
+## 2. Ubiór i wyposażenie żołnierzy
+
+Nakrycia głowy
+- [ ] boonie USA (miękkie, falujące rondo, taśma z pętelkami)
+- [ ] czapka polowa BDU
+- [ ] czapka z daszkiem starszego wzoru (OG-107)
+- [ ] hełm M1 w pokrowcu (starsze wyposażenie)
+- [ ] panama polowa ZSRR, wymiana także w przyjętym `vdv_rifle_v2`
+- [ ] beret WDW
+- [ ] pilotka lub czapka „afganka"
+- [ ] hełmofon czołgisty dla załóg, jeśli będą widoczne
+- [x] SSz-68
+- [~] hełm PASGT
+
+Buty
+- [ ] adidasy: jeden wzór zachodni, jeden radziecki lub czechosłowacki z epoki
+- [ ] trampki
+- [ ] buty skórzane USA (dziś kształt z zestawu, z malowanymi sznurówkami)
+- [ ] buty wysokie WDW (sprawdzić, czy też z zestawu)
+
+Ubranie
+- [~] BDU M81, kamizelka PASGT, oporządzenie ALICE
+- [~] starszy mundur OG-107 (próba)
+- [~] kurtka M65 (próba)
+- [ ] bluza dresowa i sweter, z prawdziwym ściągaczem i kapturem lub kołnierzem
+- [ ] spodnie luźno na bucie zamiast w cholewie
+- [ ] KZS i starszy mundur ZSRR
+- [ ] tielniaszka jako sama koszulka pod rozpiętą bluzą
+- [ ] kurtka zimowa lub waciak ZSRR
+
+Dodatki ról
+- [~] radio PRC-77, plecak, torby medyka, bandoliery, skrzynki amunicji, kamizelka granatów, pocisk Dragon, granaty moździerzowe, torba z ładunkiem, lornetka, mapnik, kabura
+- [ ] radio R-159 lub R-148, torba medyka ZSRR, RD-54, zasobniki RPG i Fagota, torba sapera, wykrywacz min
+- [ ] okulary, zegarek, rękawice
+
+## 3. Drużyny bez klonów
+
+- [~] USA: skład bez powtórzeń zapisany w `assets/squad-compositions.json`
+- [ ] ZSRR: usunąć powtórzenia (`vdv_rifle` ×2, `vdv_assault` ×2, `vdv_engineer` ×2)
+- [ ] sceny drużyn przebudowane i obejrzane, każda osobno
+
+W każdej drużynie: ktoś w starszym mundurze albo bluzie, ktoś w butach sportowych i spodniach na bucie, ktoś w czapce zamiast hełmu, różne twarze i wzrost.
+
+## 4. Żołnierze USA
+
+- [~] w hełmach: `us_rifle`, `us_rifle_v2`, `us_rifle_v5`, `us_rifle_v6`, `us_cmd`, `us_medic`, `us_engineer`, `us_mg`, `us_assault_mg`, `us_mg_asst`, `us_grenadier`, `us_assault`, `us_mortar`, `us_mortar_loader`, `us_tow`, `us_dragon`, `us_aa`
+- [ ] po zbudowaniu nakryć i butów: `us_rifle_v3`, `us_rifle_v4`, `us_sl`, `us_spotter`, `us_scout`, `us_sniper`, `us_medic_v2`, `us_engineer_v2`, `us_at_loader`
+
+Broń: [~] M16A1, M203, M60, M21, Dragon, Stinger, TOW, M224 (z obsługą w `CrewWeapon.gd`) · [ ] pistolet M1911A1, granaty
+
+## 5. Żołnierze WDW
+
+- [x] `vdv_rifle`, `vdv_rifle_v2` (panama do wymiany), `vdv_rifle_v3`
+- [ ] `vdv_sl`, `vdv_cmd`, `vdv_assault`, `vdv_mg`, `vdv_mg_asst`, `vdv_sniper`, `vdv_spotter`, `vdv_scout`, `vdv_medic`, `vdv_engineer`, `vdv_fagot`, `vdv_at_loader`, `vdv_aa`, `vdv_mortar`, dodatkowe odmiany do drużyn
+
+Broń: [x] AK-74 · [ ] AKS-74, GP-25, RPKS-74, PKM, SWD, RPG-7 lub RPG-18, Fagot 9K111, Strzała-3, Podnos 2B14, PM
+
+## 6. Działa
+
+- [ ] `vdv_d30` D-30
+- [ ] `vdv_zu` ZU-23
+- [ ] `us_art` M102
+
+## 7. Pojazdy wojskowe
+
+- [ ] `su_uaz`, `su_uaz_c2`, `su_uaz_recon`
+- [ ] `su_gaz`, `su_gaz_c2`, `su_gaz_service`
+- [ ] `su_bmd1`, `su_bmd1k`, `su_btrd`, `su_btrd_supply`
+- [ ] `us_m151`
+- [ ] `us_m35`, `us_m35_c2`, `us_m35_service`
+
+## 8. Śmigłowce
+
+- [ ] `us_uh60`, `us_uh60_c2`, `us_uh60_med` (w Kuźni jest UH-60L, potrzebny UH-60A)
+- [ ] `us_ah1s`, `us_oh58a`, `us_ch47c`
+- [ ] `su_mi24` (w Kuźni jest Mi-24D), `su_mi8`, `su_mi8_med`
+
+## 9. Cywile i budynki w Waldpass
+
+- [ ] samochód osobowy z końca lat 70. (dziś jeden model w kilku kolorach), drugi typ, kombi lub furgonetka
+- [ ] ciągnik rolniczy i przyczepa
+- [ ] kościół
+- [ ] szkoła lub urząd gminy, gospoda
+- [ ] dwa, trzy domy wzorcowe i stodoła
+- [ ] drobiazgi: rower, ławka, znak, budka telefoniczna, skrzynka pocztowa
+
+Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostają bez zmian.
+
+## 10. Na koniec
+
+- [ ] ikony jednostek (`godot/tools/bake_unit_icons.gd`) i raporty
+- [ ] wspólne błoto i kurz na mundurach i pojazdach
+- [ ] pomiar klatek na prawdziwej karcie graficznej i ewentualne lżejsze wersje

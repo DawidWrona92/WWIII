@@ -240,4 +240,9 @@ Cała flota, broń, żołnierze i cywilne auta powstają od nowa w Kuźni Replik
 - Śmierć: broń wypada z dłoni i kładzie się na ziemi.
 - `selftest`, `i4-check` i `squad_animation_audit` przeszły. Do zmierzenia na karcie graficznej: koszt pełnej kompanii.
 
-Kolejność dalej: działa (D-30, ZU-23, haubica USA), reszta WDW, żołnierze USA z bronią, pojazdy i śmigłowce, cywilne auta.
+Pełna lista z odhaczaniem: [LISTA-REPLIK.md](LISTA-REPLIK.md). Kolejność dalej:
+
+1. Buchanka (UAZ-452) z rysunku fabrycznego.
+2. Warianty żołnierzy USA i ZSRR. Nakrycia głowy i ubiór powstają w Kuźni Replik ze zdjęć i wykrojów, bez gotowych kształtów. Dzisiejsza panama i boonie mają sztywne, płaskie rondo i wyglądają jak kapelusz kowbojski, więc idą do wymiany także w przyjętych strzelcach WDW. Do zbudowania: panama polowa (ZSRR), beret WDW, czapka polowa, boonie i czapka BDU (USA), starsze mundury, bluza, spodnie na but, adidasy. W jednej drużynie żaden żołnierz się nie powtarza.
+3. Działa: D-30, ZU-23, M102.
+4. Reszta WDW z bronią, pojazdy wojskowe, śmigłowce, cywilne auta.
