@@ -29,7 +29,7 @@ func run():
 		return
 	var model := preload("res://assets/out/air/su_mi24.glb").instantiate()
 	scene.add_child(model)
-	preload("res://godot/scripts/Mi24Finish.gd").apply(model, "su_mi24")
+	preload("res://godot/scripts/ReplicaFinish.gd").apply(model, "su_mi24")
 	for player in model.find_children("*", "AnimationPlayer", true, false):
 		player.pause()
 	var shots := SHOTS.duplicate()

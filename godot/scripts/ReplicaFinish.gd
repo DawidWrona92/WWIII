@@ -7,6 +7,8 @@ const ROLES := {
 	"steel": [0.0, 0.6], "canvas": [0.0, 0.8], "wood": [0.0, 0.7], "cloth": [0.0, 0.3], "blade": [1.0, 0.2], "liner": [0.0, 0.2], "net": [0.0, 0.4],
 }
 const MERDC := ["us_m35", "us_m35_c2", "us_m35_service", "us_m151", "us_art"]
+## Śmigłowce ZSRR: id -> wysokość granicy błękitnego spodu
+const SKY := {"su_mi24": 0.98, "su_mi8": 0.0, "su_mi8_med": 0.0}
 static var shared := {}
 
 
@@ -24,7 +26,7 @@ static func apply(model: Node3D, id: String) -> void:
 			var base := part.mesh.surface_get_material(index) as StandardMaterial3D
 			if base == null or not ROLES.has(base.resource_name) or part.get_surface_override_material(index) != null:
 				continue
-			part.set_surface_override_material(index, _material(base, camo and base.resource_name in ["paint", "olive"]))
+			part.set_surface_override_material(index, _material(base, _pattern(id, camo, base.resource_name), SKY.get(id, 0.0)))
 			used = true
 		if used:
 			part.set_instance_shader_parameter("pivot", _offset(part, model))
@@ -49,8 +51,14 @@ static func _offset(part: Node3D, model: Node3D) -> Vector3:
 	return at
 
 
-static func _material(base: StandardMaterial3D, camo: bool) -> ShaderMaterial:
-	var key := "%s|%.2f|%.2f|%s" % [base.resource_name, base.roughness, base.metallic, camo]
+static func _pattern(id: String, camo: bool, role: String) -> float:
+	if role not in ["paint", "olive"]:
+		return 0.0
+	return 2.0 if SKY.has(id) else (1.0 if camo else 0.0)
+
+
+static func _material(base: StandardMaterial3D, pattern: float, belly: float) -> ShaderMaterial:
+	var key := "%s|%.2f|%.2f|%.0f|%.2f" % [base.resource_name, base.roughness, base.metallic, pattern, belly]
 	if not shared.has(key):
 		var role: Array = ROLES[base.resource_name]
 		var mat := ShaderMaterial.new()
@@ -59,6 +67,7 @@ static func _material(base: StandardMaterial3D, camo: bool) -> ShaderMaterial:
 		mat.set_shader_parameter("metallic", base.metallic)
 		mat.set_shader_parameter("paint", role[0])
 		mat.set_shader_parameter("dirt", role[1])
-		mat.set_shader_parameter("merdc", 1.0 if camo else 0.0)
+		mat.set_shader_parameter("merdc", pattern)
+		mat.set_shader_parameter("belly", belly)
 		shared[key] = mat
 	return shared[key]

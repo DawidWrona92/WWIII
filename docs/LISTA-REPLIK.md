@@ -85,9 +85,10 @@ Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 
 
 ## 8. Śmigłowce
 
-- [ ] `us_uh60`, `us_uh60_c2`, `us_uh60_med` (w Kuźni jest UH-60L, potrzebny UH-60A)
+- [x] `us_uh60`, `us_uh60_c2`, `us_uh60_med`: UH-60A z rysunku 1:72
 - [ ] `us_ah1s`, `us_oh58a`, `us_ch47c`
-- [ ] `su_mi24` (w Kuźni jest Mi-24D), `su_mi8`, `su_mi8_med`
+- [x] `su_mi24`: Mi-24D z rysunków z przekrojami, UB-32, 9M17P
+- [x] `su_mi8`, `su_mi8_med`: Mi-8T, śmigło ogonowe po prawej, wersja sanitarna z rampą (rampa umowna, prawdziwy ma drzwi muszlowe)
 
 ## 9. Cywile i budynki w Waldpass
 

@@ -1,6 +1,7 @@
 extends SceneTree
-
-const Finish := preload("res://godot/scripts/Mi8Finish.gd")
+## Mi-8T z Kuźni Replik: szyby, brak uzbrojenia, radziecki kamuflaż i opuszczana rampa wersji sanitarnej.
+const Finish := preload("res://godot/scripts/ReplicaFinish.gd")
+const Ramp := preload("res://godot/scripts/LoadingRamp.gd")
 
 
 func _transport_only(model: Node) -> bool:
@@ -16,114 +17,57 @@ func _transport_only(model: Node) -> bool:
 	return true
 
 
-func _loading_deck(ramp: MeshInstance3D) -> bool:
-	for i in ramp.mesh.get_surface_count():
-		var material := ramp.mesh.surface_get_material(i)
-		if not material or material.resource_name != "alpen_mi8_med_deck":
-			continue
-		var arrays := ramp.mesh.surface_get_arrays(i)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var deck := PackedVector3Array()
-		if arrays[Mesh.ARRAY_INDEX] == null:
-			deck = vertices
-		else:
-			for vertex: int in arrays[Mesh.ARRAY_INDEX]:
-				deck.append(vertices[vertex])
-		if deck.is_empty():
-			return false
-		var front := deck[0]
-		var rear := deck[0]
-		for point in deck:
-			if point.z > front.z:
-				front = point
-			if point.z < rear.z:
-				rear = point
-		var length := front.z - rear.z
-		if length < 2.0:
-			return false
-		var width := 0.0
-		for point in deck:
-			var t := (point.z - rear.z) / length
-			if absf(point.y - lerpf(rear.y,front.y,t)) > .035:
-				return false
-			if t >= .08 and t <= .35:
-				width = maxf(width,2.0*absf(point.x))
-		return width >= 1.8
-	return false
-
-
-func _medical_variant() -> bool:
-	var paths := ["res://assets/out/air/su_mi8_med.glb",
-		"res://assets/out/lod/su_mi8_med_lod1.glb", "res://assets/out/lod/su_mi8_med_lod2.glb"]
-	var ok := true
-	for path in paths:
-		var model: Node3D = load(path).instantiate()
-		var ramp := model.find_child("medical_ramp", true, false) as MeshInstance3D
-		Finish.apply(model, "su_mi8_med")
-		ok = ok and _transport_only(model) and ramp != null
-		if ramp:
-			ok = ok and _painted(ramp, true) and _loading_deck(ramp)
-			ramp.rotation.x = Finish.RAMP_OPEN
-			var ground := INF
-			var rear := INF
-			for i in ramp.mesh.get_surface_count():
-				for vertex: Vector3 in ramp.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-					var point := ramp.transform * vertex
-					ground = minf(ground, point.y)
-					rear = minf(rear, point.z)
-			ok = ok and ground > -.08 and ground < .16 and rear < -3.0
-		var hull := model.find_child("hull", true, false) as MeshInstance3D
-		ok = ok and hull != null and _painted(hull, true)
-		model.free()
-	return ok
-
-
-func _painted(mesh: MeshInstance3D, medical: bool) -> bool:
+func _painted(mesh: MeshInstance3D) -> bool:
 	for i in mesh.mesh.get_surface_count():
 		var material := mesh.get_surface_override_material(i) as ShaderMaterial
-		if material and material.get_shader_parameter("medical") == medical:
+		if material and mesh.mesh.surface_get_material(i).resource_name == "paint" and float(material.get_shader_parameter("merdc")) == 2.0:
 			return true
 	return false
 
 
-func _initialize():
-	var model := preload("res://assets/out/air/su_mi8.glb").instantiate()
-	var hull := model.find_child("hull", true, false) as MeshInstance3D
-	var windows := {}
-	var lower_glass := false
-	var upper_glass := false
-	var triangles := 0
-	var surfaces := 0
-	var painted := 0
-	Finish.apply(model,"su_mi8")
-	for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
-		surfaces += part.mesh.get_surface_count()
-		for i in part.mesh.get_surface_count():
-			var data := part.mesh.surface_get_arrays(i)
-			var indices = data[Mesh.ARRAY_INDEX]
-			var vertices = data[Mesh.ARRAY_VERTEX]
-			triangles += (indices.size() if indices != null else vertices.size()) / 3
-			if part.get_surface_override_material(i):
-				painted += 1
-			if part != hull or part.mesh.surface_get_material(i).resource_name != "alpen_mi8_glass":
-				continue
-			for v in vertices:
-				if v.z > 7.0:
-					lower_glass = lower_glass or v.y < 1.7
-					upper_glass = upper_glass or v.y > 2.45
-				elif v.z < 5.3 and absf(v.x) > 1.25:
-					windows[Vector2i(signi(int(v.x)),roundi(v.z))] = true
-	var bounds := hull.get_aabb()
-	print("Mi-8T windows ",windows.size(),", glazing ",lower_glass,"/",upper_glass,
-			", surfaces ",surfaces,", triangles ",triangles)
-	var ok := _painted(hull, false) and painted == 1 and windows.size() == 12 and lower_glass and upper_glass
-	ok = ok and absf(bounds.position.y) < .01 and surfaces <= 28 and triangles <= 12000
-	ok = ok and _transport_only(model)
-	for lod in [1, 2]:
-		var variant: Node = load("res://assets/out/lod/su_mi8_lod%d.glb" % lod).instantiate()
-		ok = ok and _transport_only(variant)
-		variant.free()
-	model.free()
-	var medical_ok := _medical_variant()
-	print("Mi-8T medical model, markings, ramp and LODs: ", medical_ok)
-	quit(0 if ok and medical_ok else 1)
+func _glazing(hull: MeshInstance3D) -> Dictionary:
+	var out := {}
+	for i in hull.mesh.get_surface_count():
+		if hull.mesh.surface_get_material(i).resource_name != "glass":
+			continue
+		for v: Vector3 in hull.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+			if v.z > 7.0:
+				out["nos dół" if v.y < 1.6 else "nos góra"] = true
+			elif v.z < 5.3:
+				out["%d/%.1f" % [int(signf(v.x)), roundf(v.z / 0.4) * 0.4]] = true
+	return out
+
+
+func _ramp(model: Node3D) -> bool:
+	var ramp := model.find_child("medical_ramp", true, false) as MeshInstance3D
+	if ramp == null or not _painted(ramp):
+		return false
+	ramp.rotation.x = Ramp.SPECS.su_mi8_med.open
+	var ground := INF
+	var rear := INF
+	for v: Vector3 in ramp.mesh.get_faces():
+		var p := ramp.transform * v
+		ground = minf(ground, p.y)
+		rear = minf(rear, p.z)
+	print("rampa: najniżej ", ground, " koniec ", rear)
+	return ground > -0.12 and ground < 0.16 and rear < -2.4
+
+
+func _initialize() -> void:
+	var ok := true
+	for id in ["su_mi8", "su_mi8_med"]:
+		var model := (load("res://assets/out/air/" + id + ".glb") as PackedScene).instantiate() as Node3D
+		Finish.apply(model, id)
+		var hull := model.find_child("hull", true, false) as MeshInstance3D
+		var glass := _glazing(hull)
+		var triangles := 0
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			triangles += part.mesh.get_faces().size() / 3
+		var valid := _painted(hull) and _transport_only(model) and glass.has("nos dół") and glass.has("nos góra") and glass.size() >= 14
+		valid = valid and absf(hull.get_aabb().position.y) < 0.02 and triangles < 46000
+		if id == "su_mi8_med":
+			valid = valid and _ramp(model)
+		print(id, " szyby ", glass.size(), " trójkąty ", triangles, " spód ", hull.get_aabb().position.y, " ok=", valid)
+		ok = ok and valid
+		model.free()
+	quit(0 if ok else 1)

@@ -1,6 +1,6 @@
 extends "res://godot/tests/vehicle_studio.gd"
 
-const Finish := preload("res://godot/scripts/Mi8Finish.gd")
+const Finish := preload("res://godot/scripts/ReplicaFinish.gd")
 
 const SHOTS := {
 	"side": [Vector3(0, 2.45, -1.7), Vector3(1,.06,0), 17.2],
@@ -51,7 +51,7 @@ func run():
 	var ramp := model.find_child("medical_ramp", true, false) as Node3D
 	for key in shots:
 		if ramp and key in ["ramp", "bay"]:
-			ramp.rotation.x = Finish.RAMP_OPEN
+			ramp.rotation.x = preload("res://godot/scripts/LoadingRamp.gd").SPECS.su_mi8_med.open
 		var shot: Array = shots[key]
 		cam.position = shot[0] + 40 * shot[1].normalized()
 		cam.look_at(shot[0])

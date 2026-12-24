@@ -5,7 +5,8 @@ shader_type spatial;
 uniform float roughness = 0.7;
 uniform float metallic = 0.0;
 uniform float paint = 1.0;      // 1 = blacha malowana, 0 = guma, płótno, drewno
-uniform float merdc = 0.0;      // 1 = czterobarwny wzór armii USA
+uniform float merdc = 0.0;      // 1 = czterobarwny wzór armii USA, 2 = zieleń i piasek z błękitnym spodem (śmigłowce ZSRR)
+uniform float belly = 0.0;      // wysokość, poniżej której zaczyna się błękit spodu
 uniform float dirt = 1.0;
 uniform vec3 dust_color : source_color = vec3(0.44, 0.38, 0.28);
 instance uniform vec3 pivot = vec3(0.0);
@@ -43,7 +44,15 @@ void fragment() {
 	float fine = near > 0.02 ? vnoise(at * 23.0) : 0.5;
 	vec3 col = COLOR.rgb;
 
-	if (merdc > 0.5) {
+	if (merdc > 1.5) {
+		float shade = clamp(dot(col, vec3(0.3, 0.6, 0.1)) / 0.085, 0.4, 1.5);
+		vec3 q = at * vec3(0.72, 0.95, 0.72) + 0.45 * vec3(vnoise(at * 1.6), vnoise(at * 1.6 + 19.0), vnoise(at * 1.6 + 41.0));
+		float field = 0.75 * vnoise(q + 11.0) + 0.25 * vnoise(q * 2.1 + 5.0);
+		float edge = fwidth(field) + 0.012;
+		vec3 c = mix(vec3(0.232, 0.205, 0.140), vec3(0.066, 0.084, 0.034), smoothstep(0.49 - edge, 0.49 + edge, field));
+		float under = max((1.0 - smoothstep(belly - 0.01, belly + 0.01, at.y)) * step(abs(at.x), 1.3), 1.0 - smoothstep(-0.62, -0.50, n.y));
+		col = mix(c, vec3(0.190, 0.285, 0.330), under) * shade;
+	} else if (merdc > 0.5) {
 		// Jasność wierzchołka zostaje, wzór zmienia barwę. Zieleń i brąz po połowie, czerń i piasek wąsko na granicach.
 		float shade = dot(col, vec3(0.3, 0.6, 0.1)) / 0.062;
 		vec3 q = at * vec3(0.85, 1.0, 0.72) + 0.55 * vec3(vnoise(at * 1.7), vnoise(at * 1.7 + 19.0), vnoise(at * 1.7 + 41.0));

@@ -1,0 +1,26 @@
+{
+ "name": "Mi-8T sanitarny",
+ "scale": "5,113 mm na piksel boku z podziałki 3 m; średnica wirnika 21,29 m (dane: 21,29 m), śmigło ogonowe 3,91 m (dane: 3,91 m)",
+ "sources": [
+  {
+   "what": "bok, rzut z góry, spód, przód i przekroje 1-13 Mi-8MT",
+   "url": "https://drawingdatabase.com/mil-mi-8/"
+  },
+  {
+   "what": "zdjęcia Mi-8T: wloty TW2-117, śmigło ogonowe po prawej",
+   "url": "https://de.wikipedia.org/wiki/Mil_Mi-8"
+  },
+  {
+   "what": "zdjęcia Mi-8T z boku",
+   "url": "https://en.wikipedia.org/wiki/Mil_Mi-8"
+  }
+ ],
+ "unverified": [
+  "krótsze osłony silników i miejsce wylotów Mi-8T odczytane ze zdjęć, nie z rysunku",
+  "podwozie wyrównane do płaskiego gruntu (na rysunku stoi z zadartym dziobem)",
+  "tablica przyrządów i ławki",
+  "kształt plam kamuflażu jest losowy, numer boczny zmyślony",
+  "rampa z tyłu: prawdziwy Mi-8T ma drzwi muszlowe na boki, opuszczana rampa to rozwiązanie gry",
+  "układ noszy i miejsce krzyży"
+ ]
+}

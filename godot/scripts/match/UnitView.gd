@@ -2,8 +2,7 @@ extends Node3D
 ## One simulated unit on the map (integration stage I3): its real model (squad scene or vehicle GLB), the screen-size
 ## icon and name above it, the selection ring. Match feeds it a pose per frame; the simulation decides where it is.
 
-const Mi8Finish := preload("res://godot/scripts/Mi8Finish.gd")
-const ChinookFinish := preload("res://godot/scripts/ChinookFinish.gd")
+const LoadingRamp := preload("res://godot/scripts/LoadingRamp.gd")
 const CabinDoor := preload("res://godot/scripts/match/CabinDoor.gd")
 const SQUADS := "res://godot/scenes/squads/"
 const SYMBOL := preload("res://godot/scripts/match/MilSymbol.gd")
@@ -85,11 +84,9 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		model = (load("res://" + entry.glb) as PackedScene).instantiate()
 		preload("res://godot/scripts/ReplicaFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/BmdFinish.gd").apply(model, entry.id)
-		preload("res://godot/scripts/Mi24Finish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/CobraFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/KiowaFinish.gd").apply(model, entry.id)
-		Mi8Finish.apply(model, entry.id)
-		ChinookFinish.apply(model, entry.id)
+		preload("res://godot/scripts/ChinookFinish.gd").apply(model, entry.id)
 	if model != null:
 		model.name = "Model"
 		add_child(model)
@@ -110,15 +107,12 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 					var leaf := model.find_child("cabin_door_l", true, false) as Node3D
 					if leaf:
 						cabin_door = CabinDoor.new(leaf)
-				elif entry.id == "su_mi8_med":
-					loading_ramp = model.find_child("medical_ramp", true, false) as Node3D
-					ramp_open_angle = Mi8Finish.RAMP_OPEN
-					ramp_reach = 3.04
-				elif entry.id == "us_ch47c":
-					loading_ramp = model.find_child("cargo_ramp", true, false) as Node3D
-					ramp_open_angle = ChinookFinish.RAMP_OPEN
-					ramp_reach = ChinookFinish.RAMP_REACH
-					rotor_rear = model.find_child("rotor_rear", true, false) as Node3D
+				elif LoadingRamp.SPECS.has(entry.id):
+					var spec: Dictionary = LoadingRamp.SPECS[entry.id]
+					loading_ramp = model.find_child(spec.node, true, false) as Node3D
+					ramp_open_angle = spec.open
+					ramp_reach = spec.reach
+				rotor_rear = model.find_child("rotor_rear", true, false) as Node3D
 				var main_name := "rotor_front" if rotor_rear else "rotor_main"
 				rotor_main = model.find_child(main_name, true, false) as Node3D
 				rotor_tail = model.find_child("rotor_tail", true, false) as Node3D

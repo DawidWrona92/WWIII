@@ -43,8 +43,11 @@ class Helicopter(Uaz):
     def wing(self, sections, material="paint", axis="x"):
         """Płat z przekrojów (nosek (x, y, z), cięciwa ku -z, grubość); `axis` = kierunek grubości: "y" dla płata, "x" dla statecznika."""
         rows = []
-        for at, chord, thick in sections:
+        for at, chord, thick, *pitch in sections:
             q = self.foil(chord, thick)
+            if pitch:                                                                  # kąt zaklinowania w stopniach, nosek w górę
+                a = np.radians(pitch[0])
+                q = np.column_stack([q[:, 0]*np.cos(a) + q[:, 1]*np.sin(a), q[:, 1]*np.cos(a) - q[:, 0]*np.sin(a)])
             d = np.column_stack([0*q[:, 0], q[:, 1], -q[:, 0]]) if axis == "y" else np.column_stack([q[:, 1], 0*q[:, 0], -q[:, 0]])
             r = np.asarray(at, float) + d
             rows.append(np.vstack([r, r[:1]]))
@@ -98,6 +101,25 @@ class Helicopter(Uaz):
         """Czerwony krzyż na białym polu, po powierzchni; `at` = środek rzutu."""
         r = lambda w, h: [(at[0] + a*w/2, at[1] + b*h/2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         return [shell.patch(way, r(size, size), "white", lift), shell.patch(way, r(size*.80, size*.26), "red", lift*2), shell.patch(way, r(size*.26, size*.80), "red", lift*2.2)]
+
+    def star(self, shell, way, at, r):
+        """Gwiazda czerwona z białym i czerwonym obrzeżem."""
+        out, flip = [], {"l": -1, "r": 1}.get(way, 1)
+        for k, (size, m) in enumerate(((r, "red"), (r*.92, "white"), (r*.76, "red"))):
+            a = np.pi/2 + np.pi/5*np.arange(10)
+            q = np.column_stack([flip*np.cos(a), np.sin(a)])*np.where(np.arange(10) % 2, .382*size, size)[:, None] + at
+            out += [shell.patch(way, [at, q[i - 1], q[i], q[(i + 1) % 10]], m, .004 + .003*k) for i in range(0, 10, 2)]
+        return out
+
+    def rocket_pod(self, at, r, length, tubes, m="paint"):
+        """Zasobnik rakiet: stożkowy przód z otworami w kręgach, `tubes` = [(liczba, promień kręgu)]."""
+        x, y, z = at
+        h = length/2
+        out = [self.lathe([(0, h), (r*.80, h - .005), (r*.97, h - .10), (r, h - .20), (r, -h*.45), (r*.80, -h*.80), (r*.45, -h), (0, -h)][::-1], m, at, "z", 22)]
+        for n, ring in tubes:
+            for a in 2*np.pi*np.arange(n)/n + .2:
+                out.append(self.lathe([(0, h - .012), (.026, h - .011), (.031, h + .03), (.036, h + .028), (.036, h - .03)][::1], "steel", (x + ring*np.cos(a), y + ring*np.sin(a), z), "z", 7))
+        return out
 
     def slick(self, at, r, w, rim, out=1):
         """Koło lotnicze: bieżnik z podłużnymi rowkami, gładka tarcza."""

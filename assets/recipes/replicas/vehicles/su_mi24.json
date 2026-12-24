@@ -1,0 +1,25 @@
+{
+ "name": "Mi-24D (Hind-D)",
+ "scale": "rysunki z \"Awiacja i wriemia\" 3/96, 4,934 mm na piksel boku z podziałki 3 m; średnica wirnika 17,3 m (dane: 17,3 m), długość kadłuba 17,5 m (dane: 17,51 m)",
+ "sources": [
+  {
+   "what": "bok, rzut z góry, przód i przekroje A-K Mi-24W; bok Mi-24D i zasobnik UB-32",
+   "url": "https://drawingdatabase.com/mil-mi-24/"
+  },
+  {
+   "what": "zdjęcia Mi-24D/W, malowanie i spód",
+   "url": "https://en.wikipedia.org/wiki/Mil_Mi-24"
+  },
+  {
+   "what": "wymiary ogólne",
+   "url": "karta mi24d10 w replica-forge"
+  }
+ ],
+ "unverified": [
+  "wspólny kadłub Mi-24D i Mi-24W przyjęty z rysunku Mi-24W",
+  "skok i zwichrzenie łopat, wznios skrzydeł odczytany z widoku z przodu",
+  "wnętrze kabin i przedziału desantu",
+  "podwozie narysowane wysunięte także w locie",
+  "kształt plam kamuflażu jest losowy, numer boczny zmyślony"
+ ]
+}
