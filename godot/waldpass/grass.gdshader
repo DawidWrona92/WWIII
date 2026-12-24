@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 #include "res://godot/landscape_look/ground_look.gdshaderinc"
+#include "res://godot/air_life/cloud_shade.gdshaderinc"
 
 uniform sampler2D plants : source_color, filter_linear_mipmap_anisotropic, repeat_disable;     // atlas 4 x 2 z make_meadow.py
 uniform sampler2D heightmap : filter_linear, repeat_disable;
@@ -27,6 +28,7 @@ vec2 ground_uv(vec2 xz) {
 }
 
 varying float blade_h;
+varying flat float daylight;          // cień chmur
 varying vec3 blade_tint;
 varying flat vec2 plot;               // pole atlasu
 varying flat float seed;
@@ -56,6 +58,7 @@ float vnoise(vec2 p) {
 void vertex() {
 	blade_h = clamp(UV.y, 0.0, 1.0);
 	vec2 world_xz = MODEL_MATRIX[3].xz;
+	daylight = cloud_light(world_xz, TIME);
 
 	// Strong deterministic per-cell jitter in world space to completely break any grid regularity.
 	vec2 cell_offset = INSTANCE_CUSTOM.xy;
@@ -199,7 +202,7 @@ void fragment() {
 	vec3 matched = blade_tint * clamp(light / 0.155, 0.45, 1.7) * 0.72;
 	matched = mix(matched, blade_tint * 0.96, calm * 0.52);
 	vec3 colour = mix(matched, mix(vec3(light), seen.rgb, 0.86) * 0.62, own);
-	ALBEDO = colour * mix(mix(0.62, 0.92, calm), 1.10 - 0.08 * calm, smoothstep(0.0, 0.75, blade_h));
+	ALBEDO = colour * daylight * mix(mix(0.62, 0.92, calm), 1.10 - 0.08 * calm, smoothstep(0.0, 0.75, blade_h));
 	ROUGHNESS = mix(0.92, 0.74, blade_h);
 	SPECULAR = 0.12;
 	BACKLIGHT = colour * 0.6 * blade_h;

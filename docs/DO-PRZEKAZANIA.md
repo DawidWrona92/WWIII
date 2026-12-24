@@ -24,6 +24,8 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 13. **Dach z blachy:** faktura składu ma jasne kropki rozrzucone losowo. Z bliska wyglądają jak śnieg, nie jak wkręty.
 14. **Zarośla i młode drzewa:** `godot/waldpass/wilds.gd` sadzi je przy starcie gry, tylko w komórkach, które siatka widoczności liczy jako las albo zarośla. Las wygląda dużo lepiej, gdy ma drzewa w każdym wieku, od 17 do 72% wysokości starych. Gdy Kuźnia zagęści las, może wypiekać je sama; wtedy `wilds.gd` trzeba usunąć, żeby nie sadzić dwa razy.
 15. **Murek `stonewall`:** 18 gładkich kul po 224 trójkąty, wysokość 0,72 m. Gra zastępuje go modelem z `landscape_look/drywall.gd` o wysokości 1,0 m. Klęczący żołnierz ma klatkę na 1,0 m, a karabin na 1,05–1,25 m, więc niższy mur go nie osłania. Ta miara przyda się Kuźni dla każdej niskiej osłony.
+16. **Wczytywanie modeli:** ten sam plik GLB wczytany kilka razy kosztuje za każdym razem pełny czas i osobną kopię tekstur na karcie. W Waldpass jedno wczytanie na model skróciło start z 42 do 25 s. Adapter Godota w Kuźni powinien robić tak od razu.
+17. **Cienie chmur:** `godot/air_life/cloud_shade.gdshaderinc`, bez tekstur. Nadaje się do każdej gry z otwartym terenem.
 
 ## Uzgodnienia techniczne
 

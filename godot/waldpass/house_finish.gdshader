@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://godot/war_wear/wear_look.gdshaderinc"
+#include "res://godot/air_life/cloud_shade.gdshaderinc"
 
 // MergedBuilding vertices are in metres relative to the house foundation.
 uniform sampler2D finish : source_color, filter_linear_mipmap_anisotropic;
@@ -18,8 +19,10 @@ uniform vec4 blast = vec4(0.0);                 // the nearest crater and its ra
 varying vec3 outward;
 varying vec3 local_pos;
 varying vec2 along;
+varying flat float daylight;
 
 void vertex() {
+	daylight = cloud_light(MODEL_MATRIX[3].xz, TIME);
 	local_pos = VERTEX;
 	outward = NORMAL;
 	vec3 level = abs(NORMAL.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), NORMAL));
@@ -61,4 +64,5 @@ void fragment() {
 		NORMAL_MAP = texture(relief, UV).rgb;
 		NORMAL_MAP_DEPTH = 0.37;
 	}
+	ALBEDO *= daylight;
 }

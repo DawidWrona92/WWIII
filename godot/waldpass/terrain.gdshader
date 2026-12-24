@@ -4,6 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://godot/landscape_look/ground_look.gdshaderinc"
 #include "res://godot/landscape_look/rock_look.gdshaderinc"
 #include "res://godot/war_wear/wear_look.gdshaderinc"
+#include "res://godot/air_life/cloud_shade.gdshaderinc"
 
 uniform sampler2D land_use : filter_linear_mipmap, repeat_disable;
 uniform sampler2D hydrology : hint_default_black, filter_linear_mipmap, repeat_disable;
@@ -320,7 +321,7 @@ void fragment() {
 		// Dampen and darken wet soil/asphalt; puddles pick up subtle cool sky reflection tint.
 		ground *= mix(1.0, 0.72, wet_rim * 0.45);
 		ground = mix(ground, ground * 0.50 + vec3(0.045, 0.062, 0.080), puddle * 0.72);
-		ALBEDO = ground;
+		ALBEDO = ground * cloud_light(ground_position.xz, TIME);
 		float roughness = 0.86 - mask.r * 0.17;
 		if (distinct > 0.01) {
 			float r_sample = texture(meadow_roughness, grass_uv).r;

@@ -11,6 +11,8 @@ uniform vec2 extent = vec2(2000.0, 1300.0);
 vec2 ground_uv(vec2 xz) {
 	return (xz + 0.5) / (extent + 1.0);
 }
+#include "res://godot/air_life/cloud_shade.gdshaderinc"
+
 varying vec3 world;
 
 float water_hash(vec2 p) {
@@ -87,7 +89,7 @@ void fragment() {
 		float line = 1.0 - smoothstep(0.0, 0.022 + span * 0.01, abs(depth - lap));
 		foam = line * smoothstep(0.35, 0.75, water_noise(world.xz / 0.8 + TIME * 0.15)) * 0.45 * (1.0 - smoothstep(0.15, 0.6, span));
 	}
-	ALBEDO = mix(colour, vec3(0.62, 0.66, 0.66), foam * 0.85);
+	ALBEDO = mix(colour, vec3(0.62, 0.66, 0.66), foam * 0.85) * cloud_light(world.xz, TIME);
 	SPECULAR = 0.5 * (1.0 - foam);
 	ROUGHNESS = mix(clamp(0.10 + span * 0.10, 0.10, 0.32), 0.85, foam);
 	// Grunt pod wodą blisko lustra: brzeg rozpływa się, zamiast ciąć teren po trójkątach

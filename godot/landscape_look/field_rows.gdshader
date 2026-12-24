@@ -7,6 +7,7 @@ uniform float tall_m = 1.0;
 uniform float reach_m = 0.11;
 
 #include "res://godot/air_life/sway.gdshaderinc"
+#include "res://godot/air_life/cloud_shade.gdshaderinc"
 
 varying flat vec2 plot;
 varying flat float bright;
@@ -22,6 +23,7 @@ void vertex() {
 	float card = rows_hash(root * 7.0 + UV2.y * 3.7);
 	plot = vec2(UV2.x, step(0.5, card));
 	bright = mix(0.84, 1.12, rows_hash(root * 3.0)) * mix(0.90, 1.08, fract(card * 9.0));
+	bright *= cloud_light(root, TIME);
 	VERTEX.y *= mix(0.86, 1.08, fract(card * 5.0));
 	if (reach_m > 0.0) {
 		VERTEX += sway(VERTEX, MODEL_MATRIX, TIME, tall_m, reach_m);

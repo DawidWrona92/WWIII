@@ -72,6 +72,7 @@ var overlay: Node3D
 var overlay_labels: Dictionary
 var assets: Dictionary
 var prop_field: Node3D
+var _models: Dictionary                    # file -> its scene, kept while the buildings go up
 var _far_trees: Dictionary                 # tree -> {part, rows}
 var _prop_layers: Dictionary               # asset -> [[its layer in prop_field, the part it draws]]
 var chunks: Dictionary
@@ -443,6 +444,13 @@ func _import_asset(file: String) -> Node3D:
 	return document.generate_scene(state)
 
 
+## A model that stands in several places is read from its file once: 99 buildings are 28 models. Meshes and textures are shared.
+func _import_once(file: String) -> Node3D:
+	if not _models.has(file):
+		_models[file] = _import_asset(file)
+	return _models[file].duplicate() if _models[file] != null else null
+
+
 func _fix_vertex_colors(mesh: Mesh) -> void:
 	for s in mesh.get_surface_count():
 		var arr := mesh.surface_get_arrays(s)
@@ -572,7 +580,7 @@ func _build_props(neutral: bool) -> bool:
 		if not manifest.assets.has(building.asset):
 			push_error("Cannot find building asset " + building.asset)
 			return false
-		var node := _import_asset(manifest.assets[building.asset].filename)
+		var node := _import_once(manifest.assets[building.asset].filename)
 		if node == null:
 			return false
 		node.name = building.asset
@@ -609,6 +617,9 @@ func _build_props(neutral: bool) -> bool:
 		war.scatter()
 	if is_instance_valid(surroundings) and not _build_farms_beyond(building_root):
 		return false
+	for file: String in _models:
+		_models[file].free()
+	_models.clear()
 
 	var prop_root := Node3D.new()
 	prop_root.name = "Props"
@@ -691,7 +702,7 @@ func _build_farms_beyond(root: Node3D) -> bool:
 	var meshes: Dictionary = {}
 	for farm: Array in surroundings.farms():
 		if not meshes.has(farm[0]):
-			var model := _import_asset(manifest.assets[farm[0]].filename)
+			var model := _import_once(manifest.assets[farm[0]].filename)
 			if model == null:
 				return false
 			var raw := []

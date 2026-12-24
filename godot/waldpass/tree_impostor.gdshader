@@ -7,11 +7,15 @@ uniform int directions = 8;
 uniform int rows = 3;
 uniform float elevations[4];
 
+#include "res://godot/air_life/cloud_shade.gdshaderinc"
+
 varying vec2 cell_uv;
+varying flat float daylight;
 varying vec3 inst_tint;
 varying flat float species;
 
 void vertex() {
+	daylight = cloud_light(MODEL_MATRIX[3].xz, TIME);
 	cell_uv = vec2(UV.x * float(directions), UV.y * float(rows));
 	inst_tint = COLOR.rgb;
 	species = INSTANCE_CUSTOM.x;
@@ -41,7 +45,7 @@ void fragment() {
 	}
 	// Unpremultiply edge alpha cleanly; compensate painted-rts bake exposure (1.24) to match 3D LODs.
 	vec3 clean = min(color.rgb / max(color.a, 0.65), vec3(1.0));
-	ALBEDO = clean * inst_tint * vec3(0.90, 0.74, 0.50);
+	ALBEDO = clean * inst_tint * daylight * vec3(0.90, 0.74, 0.50);
 	// Soft spherical normal across the crown so the billboard responds smoothly to sun and sky light.
 	vec2 centered = vec2((cell_uv.x - 0.5) * 1.15, (0.48 - cell_uv.y) * 1.15);
 	NORMAL = normalize(vec3(centered.x, centered.y, 0.72));

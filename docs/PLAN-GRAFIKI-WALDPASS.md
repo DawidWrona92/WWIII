@@ -198,6 +198,14 @@ Kadr `forest`, ustawienia wysokie: 3,43 → 2,00 mln trójkątów obrazu, już z
 
 [Kadry](baselines/graphics/waldpass-drzewa.webp)
 
+## Etap 12 · chmury i szybszy start
+
+- **Cienie chmur** suną po dolinie z prędkością 7 m/s i padają razem na teren, rośliny, domy i wodę (`air_life/cloud_shade.gdshaderinc`). Środek cienia zabiera 34% światła.
+- **Chmury na niebie** płyną z tym samym wiatrem. Odbicia i światło nieba liczą się po kawałku co klatkę (`PROCESS_MODE_INCREMENTAL`), a jasność sceny została taka sama.
+- **Start mapy:** 42,5 → 24,6 s na programowym Vulkanie. 99 budynków to 28 modeli, a każdy był czytany z pliku tyle razy, ile stoi na mapie; teraz raz (`_import_once`). Obraz bez zmian, a tekstury domów są w pamięci raz.
+
+[Kadry](baselines/graphics/waldpass-chmury.webp)
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.

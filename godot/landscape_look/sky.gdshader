@@ -1,12 +1,13 @@
 shader_type sky;
 
-// Niebo z chmurami kłębiastymi, nieruchome: odbicia liczą się raz, a kadry są powtarzalne.
+// Niebo z chmurami kłębiastymi, które płyną z tym samym wiatrem co ich cienie (cloud_shade.gdshaderinc).
 uniform vec3 zenith : source_color = vec3(0.10, 0.26, 0.56);
 uniform vec3 middle : source_color = vec3(0.30, 0.52, 0.80);
 uniform vec3 haze : source_color = vec3(0.68, 0.78, 0.88);
 uniform vec3 below : source_color = vec3(0.36, 0.40, 0.38);
 uniform float cover = 0.50;
 uniform vec2 drift = vec2(3.1, 7.4);
+uniform vec2 pace = vec2(0.0054, 0.0025);        // o ile chmury przesuwają się w sekundę
 
 float hash(vec2 p) {
 	vec3 d = fract(vec3(p.xyx) * 0.1031);
@@ -40,7 +41,7 @@ void sky() {
 	vec3 to_sun = LIGHT0_ENABLED ? LIGHT0_DIRECTION : vec3(0.0, 1.0, 0.0);
 	float facing = max(dot(EYEDIR, to_sun), 0.0);
 	if (up > 0.005) {
-		vec2 plane = EYEDIR.xz / (up + 0.11) * 1.15 + drift;
+		vec2 plane = EYEDIR.xz / (up + 0.11) * 1.15 + drift - pace * TIME;
 		float cloud = billow(plane);
 		float toward_sun = billow(plane + to_sun.xz * 0.22);
 		float body = smoothstep(1.0 - cover, 1.0 - cover + 0.17, cloud);

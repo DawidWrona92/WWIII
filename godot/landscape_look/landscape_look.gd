@@ -24,6 +24,7 @@ static func light(env: Environment, sun: DirectionalLight3D) -> void:
 	dome.shader = SKY
 	env.sky.sky_material = dome
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_128
+	env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL       # chmury płyną, więc odbicia liczą się po kawałku co klatkę
 	env.ambient_light_sky_contribution = 0.45
 	env.ambient_light_color = Color("#b4c8e4")
 	env.ambient_light_energy = 0.82

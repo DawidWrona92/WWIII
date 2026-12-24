@@ -7,6 +7,7 @@ uniform float rough_m = 0.22;                 // o tyle szum wypycha albo wgniat
 
 #include "res://godot/landscape_look/ground_look.gdshaderinc"
 #include "res://godot/landscape_look/rock_look.gdshaderinc"
+#include "res://godot/air_life/cloud_shade.gdshaderinc"
 
 varying vec3 place;
 varying vec3 facing;
@@ -39,7 +40,7 @@ void fragment() {
 	}
 	float moss = smoothstep(0.62, 0.95, way.y) * smoothstep(0.42, 0.68, look_noise(place.xz / 0.8));
 	colour = mix(colour, vec3(0.085, 0.100, 0.040), moss * 0.7);
-	ALBEDO = look_grade(colour) * (1.0 - dark);
+	ALBEDO = look_grade(colour) * (1.0 - dark) * cloud_light(place.xz, TIME);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(mix(way, bumped, 0.7)), 0.0)).xyz);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
