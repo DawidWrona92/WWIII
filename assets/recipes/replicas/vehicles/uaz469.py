@@ -39,7 +39,14 @@ class Uaz(Vehicle):
         v = wing.vertices.copy()                                                      # błotnik z przodu zawija się ku chłodnicy
         v[:, 0] -= .075*np.clip((v[:, 2] - 1.40)/.335, 0, 1)**2
         wing.vertices = v
-        out = self.both(wing, self.plate([(.545, .95), (.545, 1.215), (.50, 1.232), (-1.945, 1.222), (-1.935, .95)], .05, "paint", x=.743, bevel=.012))
+        waist = self.plate([(.545, .95), (.545, 1.215), (.50, 1.232), (-1.945, 1.222), (-1.935, .95)], .05, "paint", x=.743, bevel=.012)
+        out, self.skins = [], []
+        for m, a, b in ((wing, (-.14, .928), (.15, .425)), (waist, (-.255, 1.205), (-.15, .985))):       # otwór drzwi wycięty z nadwozia, wycinek należy do drzwi
+            d = np.array([0, a[0] - b[0], b[1] - a[1]])*-1.
+            rear = self.cut(m, (0, .5, .505), (0, 0, -1))
+            out += self.both(self.cut(m, (0, .5, .505), (0, 0, 1)), self.cut(rear, (0, a[1], a[0]), -d))
+            self.skins.append(self.cut(rear, (0, a[1], a[0]), d))
+        out += self.both(self.box((.75, .80, .515), (.10, .76, .02), "under", bevel=.004), self.box((.725, 1.10, -.215), (.07, .24, .02), "under", (-25.5, 0, 0), .004), self.box((.765, .68, -.002), (.13, .56, .02), "under", (-30, 0, 0), .004))
         for arch in (AF, AR):
             out += self.both(self.tube([(.857, y, z) for z, y in smooth(arch, 16)], .012, "paint", 6))
         hood = []
@@ -60,6 +67,9 @@ class Uaz(Vehicle):
         """Poszycie, górna rama z szybą, zawiasy i klamka."""
         lo, hi = ([(.505, .425), (.505, .928), (-.14, .928), (.15, .425)], [(.505, .992), (.505, 1.205), (-.255, 1.205), (-.15, .992)]) if front else ([(-.278, .425), (-.278, .928), (-.925, .928), (-.64, .425)], [(-.278, .992), (-.278, 1.205), (-1.05, 1.205), (-.94, .992)])
         out = [self.plate(lo, .008, "paint", x=.859, bevel=.003), self.plate(hi, .008, "paint", x=.771, bevel=.003)]
+        if front:
+            from forge.mesh import Mesh
+            out += [Mesh(m.vertices.copy(), m.triangles.copy(), m.tri_material, m.tri_part, m.materials, m.parts) for m in self.skins]
         ring = lambda p, x: np.array([(x, y, z) for z, y in p + p[:1]])
         out += [self.tube(ring(lo, .858), .004, "seam", 4), self.tube(ring(hi, .769), .004, "seam", 4)]
         for z0, z1 in ((lo[0][0], hi[0][0]), (lo[2][0], hi[3][0])):                                # szczelina przez zaokrąglony próg
@@ -142,7 +152,7 @@ class Uaz(Vehicle):
             out += [self.box((s*.70, .86, -1.955), (.09, .20, .04), "black"), self.box((s*.70, .905, -1.978), (.07, .07, .02), "rear"), self.box((s*.70, .825, -1.978), (.07, .07, .02), "amber"), self.box((s*.60, .52, -1.99), (.36, .10, .035), "black", bevel=.012), self.box((s*.55, .52, -1.95), (.06, .07, .08), "under"),
                     self.box((s*.735, .47, 1.19 - .80), (.20, .26, .008), "black", (-6, 0, 0)), self.box((s*.735, .44, -1.80), (.20, .30, .008), "black", (4, 0, 0))]
         out += [self.box((0, .52, -1.98), (.12, .12, .08), "under"), self.tube([(0, .52, -2.0), (0, .50, -2.08), (0, .54, -2.11), (0, .58, -2.08)], .018, "black", 8, 10)]
-        out += [self.plate(self.round_corners([(-.13, .69), (.01, .69), (.01, .85), (-.03, .89), (-.13, .89)], .03).tolist(), .006, "paint", x=.861, bevel=.002)]
+        out += [self.plate(self.round_corners([(-.23, .50), (-.07, .50), (-.07, .66), (-.11, .70), (-.23, .70)], .03).tolist(), .006, "paint", x=.861, bevel=.002)]
         return out
 
     def below(self):

@@ -132,6 +132,8 @@ Na poligonie porównaliśmy podstawowy model `us_m35` na otwartej łące, częś
 
 ### Receptura Kuźni
 
+> Nieaktualne od wymiany pojazdów na modele z Kuźni Replik: `TruckFinish.gd`, `UazFinish.gd`, ich shadery i maski zastąpił jeden `ReplicaFinish.gd` z `replica_finish.gdshader`.
+
 W `assets/tools/forge_env.py` funkcja `_truck_finishes` rejestruje pięć osobnych materiałów. Każdy zachowuje powiązanie ze wzorem materiału źródłowego. Eksporter Kuźni zapisuje kolory w wierzchołkach GLB oraz parametry odbicia w materiałach. Wyższa szorstkość daje bardziej rozproszony odblask.
 
 | Powierzchnia | Szorstkość przed → po | Efekt w grze |

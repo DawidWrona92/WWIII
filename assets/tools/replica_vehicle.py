@@ -179,6 +179,32 @@ class Vehicle:
         T = [t for i in range(n) for j in [(i + 1) % n] for t in ((0, 1 + i, 1 + j), (n + 1, n + 2 + j, n + 2 + i), (1 + i, n + 2 + i, n + 2 + j), (1 + i, n + 2 + j, 1 + j))]
         return closed_mesh(P, T, material)
 
+    def cut(self, mesh, point, normal):
+        """Połowa siatki po stronie `normal` płaszczyzny; krawędź cięcia zostaje otwarta."""
+        from forge.mesh import Mesh
+        n = np.asarray(normal, float)
+        d = (mesh.vertices - np.asarray(point, float)) @ n
+        v, t, m, part = mesh.vertices.tolist(), [], [], []
+        for tri, a, b in zip(mesh.triangles, mesh.tri_material, mesh.tri_part):
+            side = d[tri] >= 0
+            if not side.any():
+                continue
+            ring = []
+            for i in range(3):
+                p, q = tri[i], tri[(i + 1) % 3]
+                if side[i]:
+                    ring.append(int(p))
+                if side[i] != side[(i + 1) % 3]:
+                    ring.append(len(v))
+                    v.append((mesh.vertices[p] + (mesh.vertices[q] - mesh.vertices[p])*d[p]/(d[p] - d[q])).tolist())
+            for i in range(1, len(ring) - 1):
+                t.append((ring[0], ring[i], ring[i + 1]))
+                m.append(a)
+                part.append(b)
+        v, t = np.array(v), np.array(t, int).reshape(-1, 3)
+        used, t = np.unique(t, return_inverse=True)
+        return Mesh(v[used], t.reshape(-1, 3), np.array(m, int), np.array(part, int), mesh.materials, mesh.parts)
+
     def hoop(self, at, r, tube, material, axis="x", spokes=3, knob=True):
         """Pokrętło: obręcz, szprychy, piasta i uchwyt."""
         a = np.linspace(0, 2*np.pi, self.n(20, 10) + 1)

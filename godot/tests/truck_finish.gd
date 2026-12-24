@@ -1,40 +1,34 @@
 extends SceneTree
-## Verify the imported cargo truck and ensure its two variants keep their own surfaces.
-const Finish := preload("res://godot/scripts/TruckFinish.gd")
+## Wykończenie replik: farba i guma mają wspólny shader, MERDC tylko wozy USA, szyby i światła zostają bez zmian.
+const Finish := preload("res://godot/scripts/ReplicaFinish.gd")
+const MODELS := ["us_m35", "us_m35_service", "us_m35_c2", "us_m151", "us_art", "su_gaz", "su_gaz_c2", "su_gaz_service",
+	"su_uaz", "su_uaz_c2", "su_uaz_recon", "su_uaz_med", "vdv_d30", "vdv_zu"]
 
 
 func _initialize() -> void:
-	for id in ["us_m35", "us_m35_service", "us_m35_c2"]:
+	var failed := 0
+	for id: String in MODELS:
 		var model := (load("res://assets/out/vehicles/" + id + ".glb") as PackedScene).instantiate() as Node3D
 		Finish.apply(model, id)
-		var count := 0
-		var roles := {}
-		var shaders := {}
-		var triangles := 0
-		var dusty := {}
+		var seen := {}
+		var wrong: Array[String] = []
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-			triangles += part.mesh.get_faces().size() / 3
 			for i in part.mesh.get_surface_count():
-				count += 1
-				var base := part.mesh.surface_get_material(i) as StandardMaterial3D
-				if base and base.resource_name.begins_with("alpen_m35_"):
-					roles[base.resource_name.trim_prefix("alpen_m35_")] = base.roughness
-				if part.get_active_material(i) is ShaderMaterial:
-					var active := part.get_active_material(i) as ShaderMaterial
-					shaders[active] = true
-					if active.shader == Finish.GRIME and active.get_shader_parameter("grime") == Finish.MASK:
-						dusty[base.resource_name] = true
-		var valid := roles.is_empty() and shaders.is_empty()
-		if id == "us_m35":
-			var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-			valid = count == 32 and triangles == 9384 and shaders.size() == 6 and player != null and player.has_animation("drive")
-			valid = valid and dusty.has_all(["alpen_m35_paint", "alpen_mud_splash", "alpen_m35_mudflap"])
-			valid = valid and Finish.MASK.get_size() == Vector2(512, 128) and Finish.MASK.get_image().has_mipmaps()
-			valid = valid and roles.has_all(["paint", "window", "tyre", "mudflap", "canvas"])
-			valid = valid and roles.window < roles.paint and roles.paint < roles.tyre and roles.tyre < roles.canvas
-		print(id, " surfaces=", count, " triangles=", triangles, " shared finishes=", shaders.size(), " ", roles)
+				var role := part.mesh.surface_get_material(i).resource_name
+				var active := part.get_surface_override_material(i) as ShaderMaterial
+				if (active != null) != Finish.ROLES.has(role):
+					wrong.append("%s/%s" % [part.name, role])
+				if active == null:
+					continue
+				seen[role] = true
+				var camo: bool = active.get_shader_parameter("merdc") > 0.5
+				if active.shader != Finish.SHADER or camo != (role == "paint" and id.begins_with("us_")):
+					wrong.append("%s/%s wzór" % [part.name, role])
+				if part.name.begins_with("wheel_") and part.get_instance_shader_parameter("wheel") != 1.0:
+					wrong.append("%s koło" % part.name)
+		var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var valid := wrong.is_empty() and seen.has_all(["paint", "tyre"]) and player != null and not player.get_animation_list().is_empty()
+		print(id, " materiały=", seen.keys(), " ok=", valid, " ", wrong)
+		failed += 0 if valid else 1
 		model.free()
-		if not valid:
-			quit(1)
-			return
-	quit(0)
+	quit(1 if failed else 0)

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Inspect the imported geometry at both front door openings, without a display.
-const Finish := preload("res://godot/scripts/UazFinish.gd")
+const Finish := preload("res://godot/scripts/ReplicaFinish.gd")
 var failures := 0
 
 
@@ -49,16 +49,16 @@ func _run() -> void:
 		for i in door.mesh.get_surface_count():
 			var paint := door.get_active_material(i) as ShaderMaterial
 			if paint and paint.shader == Finish.SHADER:
-				wear = paint.get_shader_parameter("wear") == Finish.WEAR and paint.get_shader_parameter("pivot") == door.position
+				wear = door.get_instance_shader_parameter("pivot") == door.position
 			var base := door.get_active_material(i) as StandardMaterial3D
-			if base and base.resource_name == "alpen_uaz_window":
+			if base and base.resource_name == "glass":
 				pane = base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
-		_check(wear, "Missing local wear mask " + side)
+		_check(wear, "Missing local finish " + side)
 		_check(pane, "Missing transparent pane " + side)
 		var sign_x := 1 if side == "l" else -1
 		var pivot := door.global_position
 		var start := mark.global_position if mark else Vector3.ZERO
-		for angle in [0, 31, 62]:
+		for angle in [0, 45, 62]:
 			door.rotation_degrees.y = -sign_x * angle
 			_check(door.global_position.is_equal_approx(pivot), "Hinge drift " + side)
 			if mark and side == "l":
@@ -66,7 +66,8 @@ func _run() -> void:
 				_check(mark.global_position.is_equal_approx(pivot + (start - pivot).rotated(
 					Vector3.UP, deg_to_rad(-float(angle)))), "Wrong marking rotation")
 			for y in [0.75, 1.02, 1.43]:
-				for z in [-0.19, 0.11]:
+				# Below the waist the rear edge of the door runs forward, over the sill.
+				for z in ([0.02] if y < 0.9 else [-0.10, 0.02]):
 					_check(_blocked(model, sign_x, y, z) == (angle == 0),
 						"Door %s, angle %s, y %s, z %s" % [side, angle, y, z])
 		door.rotation.y = 0

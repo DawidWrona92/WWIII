@@ -103,6 +103,6 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 ## 10. Na koniec
 
 - [ ] ikony jednostek (`godot/tools/bake_unit_icons.gd`) i raporty
-- [ ] kamuflaż MERDC na pojazdach USA (wspólny materiał nakładany w grze, nie kolor wierzchołków)
-- [ ] wspólne błoto i kurz na mundurach i pojazdach
+- [x] kamuflaż MERDC na pojazdach USA i wspólny kurz, zacieki i spłowienie wszystkich pojazdów (`ReplicaFinish.gd`)
+- [ ] błoto i kurz na mundurach
 - [ ] pomiar klatek na prawdziwej karcie graficznej i ewentualne lżejsze wersje
