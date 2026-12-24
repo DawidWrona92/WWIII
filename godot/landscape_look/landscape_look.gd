@@ -3,27 +3,20 @@ extends RefCounted
 ## Mapa podaje swoje środowisko, słońce i materiały; układ, siatki i dane gry zostają bez zmian.
 
 const SKY := preload("res://godot/landscape_look/sky.gdshader")
-const CROWN := preload("res://godot/landscape_look/crown.gdshader")
 const BOULDER := preload("res://godot/landscape_look/boulder.gdshader")
 const PLANT := preload("res://godot/air_life/plant.gdshader")
-const CROWN_CARD := preload("res://godot/landscape_look/crown_card.gdshader")
 
 ## Mnożnik barwy roślin i kamieni z Kuźni, żeby z bliska miały ton gruntu malowanego z daleka
 const PLANT_TONES := {
 	"crop_grain": Color(0.48, 0.45, 0.42), "crop_maize": Color(0.32, 0.31, 0.38),
 	"crop_hay": Color(0.42, 0.38, 0.40), "crop_stubble": Color(0.44, 0.42, 0.40),
 	"crop_potatoes": Color(0.52, 0.42, 0.42), "crop_plough": Color(0.62, 0.62, 0.62),
-	"bramble": Color(0.95, 0.45, 0.80), "sapling": Color(1.05, 0.50, 0.80),
-	"fern_colony": Color(1.40, 0.55, 0.80), "understory": Color(0.95, 0.50, 0.80),
+	"fern_colony": Color(1.40, 0.55, 0.80),
 	"tuft": Color(1.25, 0.80, 0.90), "grass_tall": Color(0.78, 0.66, 0.62), "reed_tall": Color(0.95, 0.76, 0.66),
 	"outcrop": Color(0.32, 0.32, 0.34), "scree": Color(0.34, 0.34, 0.36), "stonewall": Color(0.42, 0.42, 0.44),
 }
 ## Kamienie, bruzdy i ściernisko stoją na wietrze nieruchomo
 const STIFF := ["crop_stubble", "crop_potatoes", "crop_plough", "outcrop", "scree", "stonewall"]
-const CONIFER_TONE := Color(1.75, 1.20, 0.90)
-const BROADLEAF_TONE := Color(1.15, 0.92, 0.85)
-const CONIFER_CARD_TONE := Color(0.92, 0.76, 0.52)
-const BROADLEAF_CARD_TONE := Color(0.95, 0.82, 0.66)
 
 
 static func light(env: Environment, sun: DirectionalLight3D) -> void:
@@ -58,26 +51,6 @@ static func follow(env: Environment, distance: float) -> void:
 	env.fog_density = 0.86
 
 
-## Liście z bliska: zamiast gładkich brył korony z postrzępionym brzegiem i miękkim światłem
-static func crown(broadleaf: bool) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = CROWN
-	material.set_shader_parameter("tone", BROADLEAF_TONE if broadleaf else CONIFER_TONE)
-	material.set_shader_parameter("leaf_m", 0.30 if broadleaf else 0.20)
-	return material
-
-
-## Te same liście na kartach korony
-static func crown_card(picture: Texture2D, broadleaf: bool) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = CROWN_CARD
-	material.set_shader_parameter("picture", picture)
-	var tone := card_tone(broadleaf)
-	material.set_shader_parameter("tone", Vector3(tone.r, tone.g, tone.b))
-	material.set_shader_parameter("leaf_m", 0.30 if broadleaf else 0.20)
-	return material
-
-
 ## Uproszczona bryła drzewa tylko do rzucania cienia: pień i trzy stożki albo dwie kule, do 70 trójkątów
 static func shadow_body(box: AABB, broadleaf: bool, bush := false) -> ArrayMesh:
 	var surface := SurfaceTool.new()
@@ -102,10 +75,6 @@ static func shadow_body(box: AABB, broadleaf: bool, bush := false) -> ArrayMesh:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	surface.set_material(material)
 	return surface.commit()
-
-
-static func card_tone(broadleaf: bool) -> Color:
-	return BROADLEAF_CARD_TONE if broadleaf else CONIFER_CARD_TONE
 
 
 ## Odcień drzewa z jego miejsca: jasność i ciepło w kępach po kilkadziesiąt metrów, do tego różnice między sąsiadami
@@ -142,12 +111,6 @@ static func tone_plants(key: String, parts: Array) -> void:
 				if material is StandardMaterial3D and material.albedo_texture == null:
 					if prefix in STIFF:
 						material.albedo_color = PLANT_TONES[prefix].linear_to_srgb()     # mnożniki są liniowe
-						continue
-					if prefix == "understory":                           # gładkie kule Kuźni dostają liście jak korony
-						var leafy := crown(true)
-						leafy.set_shader_parameter("leaf_m", 0.16)
-						leafy.set_shader_parameter("tone", Vector3(0.62, 0.34, 0.42))
-						part.mesh.surface_set_material(surface, leafy)
 						continue
 					var bending := ShaderMaterial.new()
 					bending.shader = PLANT

@@ -14,6 +14,8 @@ const ENVIRONMENT_QUERY := preload("res://godot/waldpass/environment_query.gd")
 const WATER := preload("res://godot/waldpass/water.gdshader")
 const IMPOSTOR := preload("res://godot/waldpass/tree_impostor.gdshader")
 const CRAG := preload("res://godot/landscape_look/crag.gd")
+const CROWNS := preload("res://godot/landscape_look/crowns.gd")
+const WILDS := preload("res://godot/waldpass/wilds.gd")
 const FIELD_ROWS := preload("res://godot/landscape_look/field_rows.gd")
 const GRASS_FIELD := preload("res://godot/waldpass/grass_field.gd")
 const PROP_FIELD := preload("res://godot/waldpass/prop_field.gd")
@@ -25,12 +27,10 @@ const WAR_M := Vector2(80.0, 205.0)       # the shelled village: full harm withi
 const FAR_ATLAS_PX := Vector2i(720, 480)         # every far tree's atlas at one size: the layers of one texture
 const BROADLEAVES := ["tree6", "tree7"]
 const TREE_LOD_M := 48.0
-const BUSHES := ["bramble", "sapling"]
 const TREE_MID_M := 320.0
 const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
 const VEHICLE_LOD_M := 165.0
 const PLAIN_M := 170.0              # props without a far model of their own: beyond this a plainer mesh without a shadow
-const BUSH_NEAR_M := 60.0           # beyond this a bush has every third leaf, beyond PLAIN_M every ninth, each larger
 const HORIZON_M := 420.0            # and beyond this one plainer still
 const PLAIN_ERROR_M := 0.09         # what the plainer mesh may be off, under a pixel at that distance
 const PROP_COLLISIONS := {
@@ -619,6 +619,8 @@ func _build_props(neutral: bool) -> bool:
 		return false
 	if is_instance_valid(surroundings) and not _plant(surroundings.wood(manifest.scene.surroundings.wood)):
 		return false
+	if DisplayServer.get_name() != "headless" and environment_query.index != null and not _plant(WILDS.rows(manifest.props, manifest.buildings, terrain, environment_query)):
+		return false
 	_build_far_trees()
 	prop_field.build()
 	counters.multiMeshes = prop_field.batch_count()
@@ -738,16 +740,16 @@ func _add_layers(key: String) -> bool:
 				_far_trees[key] = {"part": part, "rows": []}
 				continue
 			var shadows: bool = level[1] <= 0.0 and not _no_shadow_prop(key)
-			if shadows and key in BUSHES:                       # a hedge of full meshes cost 10 million shadow triangles
-				var dome: RefCounted = prop_field.add_layer(LOOK.shadow_body(part.mesh.get_aabb(), true, true), 0.0, PLAIN_M, true)
+			if shadows and CROWNS.is_bush(key):                       # a hedge of full meshes cost 10 million shadow triangles
+				var low: AABB = part.mesh.get_aabb()
+				low.size.y *= 0.6                                 # below the leaves, or the bush would stand in its own shadow
+				var dome: RefCounted = prop_field.add_layer(LOOK.shadow_body(low, true, true), 0.0, PLAIN_M, true)
 				dome.only_shadow = true
 				found.append([dome, part])
 				shadows = false
 			var whole: bool = part.mesh.get_aabb().get_longest_axis_size() > PROP_FIELD.CELL_M      # wider than a cell: never switched
-			if key in BUSHES:
-				found.append([prop_field.add_layer(part.mesh, 0.0, BUSH_NEAR_M, false), part])
-				found.append([prop_field.add_layer(PROP_FIELD.thinned(part.mesh, 3), BUSH_NEAR_M, PLAIN_M, false), part])
-				found.append([prop_field.add_layer(PROP_FIELD.thinned(part.mesh, 9), PLAIN_M, level[2], false), part])
+			if CROWNS.is_bush(key):
+				found.append([prop_field.add_layer(part.mesh, 0.0, level[2], false), part])
 			elif not whole and level[1] <= 0.0 and (level[2] <= 0.0 or level[2] > PLAIN_M * 1.3):
 				found.append([prop_field.add_layer(part.mesh, 0.0, PLAIN_M, shadows, is_tree), part])
 				found.append([prop_field.add_layer(PROP_FIELD.plain(part.mesh, PLAIN_ERROR_M), PLAIN_M, HORIZON_M if level[2] <= 0.0 else level[2], false, is_tree), part])
@@ -887,6 +889,8 @@ func _add_threshold(node: Node3D, building: Dictionary) -> void:
 
 
 func _far_distance(key: String) -> float:
+	if CROWNS.is_stand(key):
+		return 540.0
 	if key.begins_with("crop_"):
 		return CROPS_M                                 # farther the ground is painted with them
 	if manifest.get("tactical", {}).get("visualConcealment", {}).has(key):
@@ -904,29 +908,6 @@ func _far_distance(key: String) -> float:
 	return 0.0
 
 
-func _tune_tree_materials(parts: Array, is_mid: bool, key: String) -> void:
-	for part: Dictionary in parts:
-		if part.has("impostor"):
-			continue
-		var mesh: Mesh = part.mesh
-		if mesh == null:
-			continue
-		for s in mesh.get_surface_count():
-			var mat := mesh.surface_get_material(s)
-			if mat is StandardMaterial3D:
-				mat.backlight_enabled = true
-				mat.roughness = maxf(mat.roughness, 0.88)
-				mat.vertex_color_use_as_albedo = true
-				var broadleaf := key in BROADLEAVES
-				if is_mid and mat.albedo_texture != null:
-					mesh.surface_set_material(s, LOOK.crown_card(mat.albedo_texture, broadleaf))
-				elif is_mid:
-					mat.albedo_color = LOOK.card_tone(broadleaf)
-					mat.backlight = Color(0.16, 0.17, 0.06)
-				elif mat.albedo_texture == null:
-					mesh.surface_set_material(s, LOOK.crown(broadleaf))
-
-
 ## Paving at the brightness of the ground it lies in (terrain.gdshader darkens the asphalt and gravel alike).
 func _tone_streets(parts: Array) -> void:
 	for part: Dictionary in parts:
@@ -937,6 +918,9 @@ func _tone_streets(parts: Array) -> void:
 
 
 func _prepare_batch(key: String) -> bool:
+	if CROWNS.is_stand(key):
+		assets[key] = {"near": CROWNS.stand(key), "mid": [], "lod": []}
+		return true
 	if not manifest.assets.has(key):
 		push_error("Unknown Waldpass asset " + key)
 		return false
@@ -944,6 +928,8 @@ func _prepare_batch(key: String) -> bool:
 	var parts := {"near": [], "mid": [], "lod": []}
 	var file_keys := {"near": "filename", "mid": "mid", "lod": "lod"}
 	for type: String in parts:
+		if key.begins_with("tree") and type == "mid":         # built from the near model, so the change of level hardly shows
+			continue
 		var file: String = record.get(file_keys[type], "")
 		if file.is_empty():
 			continue
@@ -953,8 +939,9 @@ func _prepare_batch(key: String) -> bool:
 		var raw := []
 		_mesh_parts(model, Transform3D.IDENTITY, raw)
 		parts[type] = _combine_parts(raw)
-		if key.begins_with("tree") and type != "lod":
-			_tune_tree_materials(parts[type], type == "mid", key)
+		if key.begins_with("tree") and type == "near":
+			parts.mid = CROWNS.tree(parts.near, key in BROADLEAVES, true)
+			parts.near = CROWNS.tree(parts.near, key in BROADLEAVES, false)
 		if key == "streets":
 			_tone_streets(parts[type])
 		if ground_material != null and (key == "outcrop" or key.begins_with("scree")):
@@ -964,7 +951,9 @@ func _prepare_batch(key: String) -> bool:
 			LOOK.boulders(parts[type], ground_material.get_shader_parameter("rock"), ground_material.get_shader_parameter("rock_normal"), 0.12)
 		else:
 			LOOK.tone_plants(key, parts[type])
-		if FIELD_ROWS.kind(key) != "":
+		if CROWNS.is_bush(key):
+			parts[type] = CROWNS.bush(key)
+		elif FIELD_ROWS.kind(key) != "":
 			parts[type] = FIELD_ROWS.planted(key, parts[type], type == "lod")
 		model.free()
 		counters.models += 1

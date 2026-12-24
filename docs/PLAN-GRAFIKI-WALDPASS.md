@@ -186,6 +186,18 @@ Trójkąty w kadrze `meadow`, ustawienia wysokie: 9,8 mln na starym wypieku i 2,
 
 [Kadry](baselines/graphics/waldpass-uprawy.webp)
 
+## Etap 11 · drzewa, zarośla i młodniki
+
+- **Drzewa** mają gałązki narysowane na płatach (`crowns.gd`) zamiast brył liści. Pień, konary, obrys i barwy zostały z modeli Kuźni. Zastępuje to `crown.gdshader` i `crown_card.gdshader` z etapów 3 i 4.
+- **Krzewy** (jeżyny, młode drzewka, podszyt) są zrobione tak samo, w wymiarach dawnych modeli.
+- **Gęste zarośla** wyrastają tam, gdzie wypiek postawił obok siebie co najmniej trzy krzewy: 216 kęp.
+- **Młodniki** świerkowe i liściaste, sadzone w rzędach, wypełniają luki w lesie: 667 kwater. Siatka widoczności i tak liczy te luki jako las.
+- **Rozgrywka** się nie zmienia: `wilds.gd` nie dokłada przeszkód ani ukrycia. Wszystkie nowe kępy stoją w komórkach `forest` lub `foliage`.
+
+Kadr `forest`, ustawienia wysokie: 3,43 → 1,75 mln trójkątów obrazu, już z młodnikami. Czas klatki na GPU niezmierzony.
+
+[Kadry](baselines/graphics/waldpass-drzewa.webp)
+
 ## Co dalej, według wpływu na obraz
 
 1. Pomiar czasu klatki na docelowym GPU, ustawienia średnie i wysokie. Od wyniku zależy reszta, zwłaszcza koszt przezroczystego dymu i szumu liści.

@@ -19,14 +19,15 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 8. **Potoki zakryte terenem:** na nowym wypieku teren wystaje ponad lustro w 75 z 1041 odcinków, najwięcej o 0,39 m przy (1010, 552) i 0,25 m przy (388, 616). Nurt znika tam na kilka metrów.
 9. **Łąka:** atlas `landscape_look/meadow.png` z ośmioma roślinami i skrypt `make_meadow.py`. Nadaje się na wspólny zasób Kuźni. Kolejne pory roku i gatunki to nowe pola atlasu.
 10. **Uprawy:** `landscape_look/field_rows.gd` z atlasem `fields.png` zastępuje modele `crop_*`. Kępa ma do 84 trójkątów zamiast 1600–3500. Warto przenieść do Kuźni razem z łąką.
-11. **Krzewy z daleka:** `bramble` i `sapling` nie mają modeli dalekich. Gra przerzedza je sama (`PROP_FIELD.thinned`), a lepiej, żeby Kuźnia wypiekała `-far`.
+11. **Drzewa i krzewy:** gotowa metoda w `landscape_look/crowns.gd` z atlasem `twigs.png`, opis w README modułu. Bierze model drzewa z Kuźni i zamienia bryły liści na gałązki na płatach. Świerk z bliska ma około 2 tys. trójkątów zamiast 7,5 tys., ze średniej odległości około 450 zamiast 1300. Krzewy mają do 32 trójkątów zamiast 780–6300. Warto przenieść do generatora drzew, razem z obrazkami dalekich drzew (`-far`) wypiekanymi z nowych koron. Poziom `-mid` nie jest już w Waldpass wczytywany, więc wypiek może go pominąć.
 12. **Błąd na `main`:** po wypieku z Kuźni 576ab65a `--selftest` zawisa, bo `wp-west-staging` leży teraz w zasięgu wroga i oddział ginie. Na gałęzi `claude/magical-fermat-xym88s` drugi odcinek prowadzi do bazy i test przechodzi.
 13. **Dach z blachy:** faktura składu ma jasne kropki rozrzucone losowo. Z bliska wyglądają jak śnieg, nie jak wkręty.
+14. **Zarośla i młodniki:** `godot/waldpass/wilds.gd` sadzi je przy starcie gry, tylko w komórkach, które siatka widoczności liczy jako las albo zarośla. Gdy Kuźnia zagęści las, może wypiekać je sama; wtedy `wilds.gd` trzeba usunąć, żeby nie sadzić dwa razy.
 
 ## Uzgodnienia techniczne
 
 - **Karty drzew:** 96 px i `cells` 3 potwierdzone na nowych drzewach w 1440p. Różnica do 128 px to średnio 1 na 255, oszczędność 16 MB.
-- **Jasność kart:** gra koryguje ją w `crown_card.gdshader` i stałych `*_CARD_TONE`. Po poprawce w Kuźni trzeba to cofnąć, żeby nie poprawiać dwa razy.
+- **Jasność kart:** gra nie używa już kart `-mid`, więc zostaje tylko jasność obrazków dalekich drzew.
 - **Minimapa** liczy się przy starcie z danych mapy, więc nowy las pojawi się na niej sam.
 - **Koszt lasu:** liście na kartach obciążają kartę graficzną przy każdym pikselu korony, więc trzeba mierzyć czas klatki, nie same trójkąty.
 - **Scalanie:** gałąź zawiera `main`, `forge/krajobraz-gra` i `codex-graphic-enchantment`. Wypiek i symulacja bez zmian.
