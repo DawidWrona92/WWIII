@@ -1,0 +1,27 @@
+{
+ "name": "M151A2 MUTT",
+ "scale": "rozstaw osi 2159 mm, 1,94 mm na piksel powiększonego zdjęcia z boku",
+ "sources": [
+  {
+   "what": "z boku (M151, buda zamknięta)",
+   "url": "https://commons.wikimedia.org/wiki/File:JeepRightTopDownM151.jpg"
+  },
+  {
+   "what": "z przodu",
+   "url": "https://commons.wikimedia.org/wiki/File:JeepFrontM151.jpg"
+  },
+  {
+   "what": "M151A2, skos z przodu, buda bez drzwi",
+   "url": "https://commons.wikimedia.org/wiki/File:AMG_M151_A2_(1978)_GB_(owner_Gavin_Broad).JPG"
+  },
+  {
+   "what": "wymiary",
+   "url": "https://warwheels.net/images/M151A2DataSheet.pdf"
+  }
+ ],
+ "unverified": [
+  "tył",
+  "wnętrze z tyłu",
+  "zawieszenie od spodu"
+ ]
+}

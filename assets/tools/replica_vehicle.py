@@ -36,9 +36,9 @@ class Vehicle:
         from forge.gen.weapon_model import weapon_mesh
         return weapon_mesh([k])
 
-    def plate(self, polygon, thickness, material, x=0., bevel=.004):
+    def plate(self, polygon, thickness, material, x=0., bevel=.004, segments=1):
         """Płyta z obrysu (z, y), grubość wzdłuż x."""
-        return self.primitive(shape="profile", polygon=polygon, thickness=thickness, center=[x, 0, 0], material=material, bevel=bevel, bevel_segments=1)
+        return self.primitive(shape="profile", polygon=polygon, thickness=thickness, center=[x, 0, 0], material=material, bevel=bevel, bevel_segments=segments)
 
     def box(self, at, size, material, turn=(0, 0, 0), bevel=.006):
         """Kostka o ściętych krawędziach; `turn` w stopniach (x, y, z)."""
@@ -137,6 +137,40 @@ class Vehicle:
         v = m.vertices.copy()
         m.vertices = np.column_stack([v[:, 2], v[:, 0] + y, v[:, 1]])
         return m
+
+    def loft(self, rows, material):
+        """Bryła z przekrojów o tej samej liczbie punktów."""
+        from surface import solid
+        return solid([np.asarray(r, float) for r in rows], material)
+
+    def round_corners(self, corners, r, count=5):
+        """Obrys z zaokrąglonymi rogami; `r` jeden albo po kolei dla rogów."""
+        p, out = np.asarray(corners, float), []
+        rr = np.broadcast_to(r, len(p))
+        for i in range(len(p)):
+            a, b, c = p[i - 1], p[i], p[(i + 1) % len(p)]
+            u, v = (a - b)/np.linalg.norm(a - b), (c - b)/np.linalg.norm(c - b)
+            k = min(rr[i]/np.tan(np.arccos(np.clip(u @ v, -1, 1))/2 + 1e-9), .48*min(np.linalg.norm(a - b), np.linalg.norm(c - b)))
+            out += [(1 - t)**2*(b + u*k) + 2*t*(1 - t)*b + t*t*(b + v*k) for t in np.linspace(0, 1, count)]
+        return np.array(out)
+
+    def frame(self, outer, inner, place, thickness, material):
+        """Rama z otworem: dwa obrysy o tej samej liczbie rogów i punktów (np. z `round_corners`), `place(u, v, w)` = punkt w pojeździe, w = grubość do środka."""
+        from surface import closed_mesh
+        a, b = np.asarray(outer, float), np.asarray(inner, float)
+        n = len(a)
+        P = np.array([place(u, v, w) for ring, w in ((a, 0), (b, 0), (b, thickness), (a, thickness)) for u, v in ring])
+        T = [t for k in range(4) for i in range(n) for q in [(k*n + i, k*n + (i + 1) % n, (k + 1) % 4*n + (i + 1) % n, (k + 1) % 4*n + i)] for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3]))]
+        return closed_mesh(P, T, material)
+
+    def pane(self, outline, place, thickness, material):
+        """Wypukła szyba lub łata w obrysie."""
+        from surface import closed_mesh
+        a = np.asarray(outline, float)
+        n, c = len(a), a.mean(0)
+        P = np.array([place(u, v, w) for w in (0, thickness) for u, v in [c, *a]])
+        T = [t for i in range(n) for j in [(i + 1) % n] for t in ((0, 1 + i, 1 + j), (n + 1, n + 2 + j, n + 2 + i), (1 + i, n + 2 + i, n + 2 + j), (1 + i, n + 2 + j, 1 + j))]
+        return closed_mesh(P, T, material)
 
     def hoop(self, at, r, tube, material, axis="x", spokes=3, knob=True):
         """Pokrętło: obręcz, szprychy, piasta i uchwyt."""

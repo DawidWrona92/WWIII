@@ -1,0 +1,23 @@
+{
+ "name": "UAZ-469B z plandeką",
+ "scale": "rozstaw osi 2380 mm z rysunku, 4,79 mm na piksel",
+ "sources": [
+  {
+   "what": "rysunek wymiarowy: bok, przód, góra (późniejsza wersja z twardym dachem)",
+   "url": "https://drawingdatabase.com/uaz-469/"
+  },
+  {
+   "what": "wojskowy, z przodu, plandeka zamknięta",
+   "url": "https://commons.wikimedia.org/wiki/File:ParkPatriot2015part4-12.jpg"
+  },
+  {
+   "what": "z przodu, plandeka częściowo otwarta",
+   "url": "https://en.wikipedia.org/wiki/UAZ-469"
+  }
+ ],
+ "unverified": [
+  "tył z plandeką i zaczepy pasków",
+  "wnętrze z tyłu",
+  "wyposażenie odmian dowódczej i zwiadu (anteny, siatka, kanister, łopata)"
+ ]
+}

@@ -77,10 +77,10 @@ Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 
 
 ## 7. Pojazdy wojskowe
 
-- [ ] `su_uaz`, `su_uaz_c2`, `su_uaz_recon`
+- [~] `su_uaz`, `su_uaz_c2`, `su_uaz_recon` UAZ-469B z plandeką (z rysunku wymiarowego i zdjęć, 27–28 tys.)
 - [ ] `su_gaz`, `su_gaz_c2`, `su_gaz_service`
 - [ ] `su_bmd1`, `su_bmd1k`, `su_btrd`, `su_btrd_supply`
-- [ ] `us_m151`
+- [~] `us_m151` M151A2 z budą bez drzwi (ze zdjęcia z boku, 24 tys.)
 - [ ] `us_m35`, `us_m35_c2`, `us_m35_service`
 
 ## 8. Śmigłowce
@@ -103,5 +103,6 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 ## 10. Na koniec
 
 - [ ] ikony jednostek (`godot/tools/bake_unit_icons.gd`) i raporty
+- [ ] kamuflaż MERDC na pojazdach USA (wspólny materiał nakładany w grze, nie kolor wierzchołków)
 - [ ] wspólne błoto i kurz na mundurach i pojazdach
 - [ ] pomiar klatek na prawdziwej karcie graficznej i ewentualne lżejsze wersje
