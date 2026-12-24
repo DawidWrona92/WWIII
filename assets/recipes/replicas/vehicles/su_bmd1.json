@@ -1,0 +1,19 @@
+{
+ "name": "BMD-1, BMD-1K",
+ "scale": "2,6 mm na piksel z szerokości 2630 mm; długość kadłuba wychodzi wtedy 5,42 m (dane: 5,40 m). Podziałka graficzna na rysunku daje 2,97 m szerokości, więc jest błędna i nieużyta",
+ "sources": [
+  {
+   "what": "rysunek czterech rzutów",
+   "url": "https://drawingdatabase.com/bmd-1/"
+  },
+  {
+   "what": "zdjęcia: żaluzje, wahacze, kolor kół",
+   "url": "https://en.wikipedia.org/wiki/BMD-1"
+  }
+ ],
+ "unverified": [
+  "podziałka gąsienicy: 77 ogniw po ok. 0,14 m zostało z szkieletu gry, każde ogniwo ma dwie ostrogi",
+  "agregat, maszt i druga antena BMD-1K (układ przyjęty)",
+  "pakunek załogi"
+ ]
+}

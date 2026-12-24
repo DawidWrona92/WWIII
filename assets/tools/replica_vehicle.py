@@ -28,6 +28,13 @@ class Vehicle:
     """Narzędzia brył. `lod` skaluje liczbę podziałów."""
     detail, NODES, KEEP = 1., {}, ()
     PITCH = {}                                                                        # {węzeł: uniesienie lufy w stopniach w spoczynku}
+    SHARE = {}                                                                        # {węzeł: węzeł, którego siatkę dzieli} (ogniwa, koła jezdne)
+
+    def motion(self, clip, node, duration):
+        """Własny ruch węzła w klipie: (czasy, położenia, kwaterniony) albo None = klip bez zmian."""
+
+    def pose(self, node):
+        """Kwaternion spoczynkowy węzła albo None."""
 
     def n(self, count, least=3):
         return max(least, int(round(count*self.detail)))
@@ -253,6 +260,9 @@ def export(vehicle, base, path):
         n = nodes[names[name]]
         moved[names[name]] = np.asarray(at, float) - np.asarray(n.get("translation", [0, 0, 0]), float)
         n["translation"] = [float(v) for v in at]
+    for name, i in names.items():
+        if (q := vehicle.pose(name)) is not None:
+            nodes[i]["rotation"] = [float(v) for v in q]
     rest = {}
     for name, up in vehicle.PITCH.items():
         a = -np.radians(up)/2
@@ -296,11 +306,18 @@ def export(vehicle, base, path):
                 doc["meshes"].append({"primitives": prims})
                 kept[mesh] = len(doc["meshes"]) - 1
             n["mesh"] = kept[mesh]
+    for name, source in vehicle.SHARE.items():
+        nodes[names[name]]["mesh"] = nodes[names[source]]["mesh"]
+        counts[name] = counts[source]
     doc["nodes"], doc["scenes"] = nodes, old.doc["scenes"]
     for a in old.doc.get("animations", []):
         tracks = []
+        length = max(float(old.read(s["input"]).max()) for s in a["samplers"])
         for c in a["channels"]:
             s, t = a["samplers"][c["sampler"]], c["target"]
+            if t["path"] in ("translation", "rotation") and (own := vehicle.motion(a["name"], nodes[t["node"]]["name"], length)):
+                tracks.append(dict(node=t["node"], path=t["path"], times=own[0], values=own[1 if t["path"] == "translation" else 2], interpolation="LINEAR"))
+                continue
             values = old.read(s["output"]).astype(float)
             if t["path"] == "translation" and t["node"] in moved:
                 values = values + moved[t["node"]]
@@ -320,7 +337,9 @@ def sidecar(vehicle, path):
     for w in d.get("wheels", []):
         if w["hub"] in vehicle.NODES:
             scale = vehicle.RADIUS/w["radius"]
-            w.update(pos=[float(v) for v in vehicle.NODES[w["hub"]]], radius=vehicle.RADIUS, width=vehicle.WIDTH)
+            w.update(pos=[float(v) for v in np.add(vehicle.NODES[w["hub"]], vehicle.NODES.get(w.get("track"), (0, 0, 0)))], radius=vehicle.RADIUS, width=vehicle.WIDTH)
+    for t in d.get("tracks", []):
+        t["pitch_m"] = round(vehicle.pitch, 5)
     for c in d.get("clips", {}).values():
         if "distance_m" in c and vehicle.NODES:
             c["distance_m"] = round(c["distance_m"]*scale, 3)

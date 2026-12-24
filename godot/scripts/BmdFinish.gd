@@ -1,5 +1,5 @@
 extends RefCounted
-## Apply local-space WARNO PBR 4BO armor finish, cast-steel bump, edge chipping, baked grime/camo, and VDV markings to BMD-1 / BMD-1K.
+## Apply local-space WARNO PBR 4BO armor finish, cast-steel bump, edge chipping, baked grime/camo, and VDV markings to BMD-1 / BMD-1K. BTR-D gets the finish without markings.
 const SHADER := preload("res://godot/scripts/bmd_armor.gdshader")
 const GRIME := preload("res://godot/materials/bmd_grime.png")
 const DECAL_BMD1_PATH := "res://godot/materials/vdv_bmd1_decal.png"
@@ -9,12 +9,13 @@ const REAR_BMD1K_PATH := "res://godot/materials/vdv_bmd1k_rear.png"
 
 
 static func apply(model: Node3D, id: String) -> void:
-	if id != "su_bmd1" and id != "su_bmd1k":
+	var numbered := id == "su_bmd1" or id == "su_bmd1k"
+	if not numbered and not id.begins_with("su_btrd"):
 		return
 	var decal_path := DECAL_BMD1K_PATH if id == "su_bmd1k" else DECAL_BMD1_PATH
 	var rear_path := REAR_BMD1K_PATH if id == "su_bmd1k" else REAR_BMD1_PATH
-	var decal_tex: Texture2D = load(decal_path) as Texture2D if ResourceLoader.exists(decal_path) else null
-	var rear_tex: Texture2D = load(rear_path) as Texture2D if ResourceLoader.exists(rear_path) else null
+	var decal_tex: Texture2D = load(decal_path) as Texture2D if numbered and ResourceLoader.exists(decal_path) else null
+	var rear_tex: Texture2D = load(rear_path) as Texture2D if numbered and ResourceLoader.exists(rear_path) else null
 	var overrides := {}
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if part.mesh == null:

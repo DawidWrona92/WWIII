@@ -192,12 +192,12 @@
    "name": "road_l0",
    "hub": "road_l0",
    "pos": [
-    1.1,
-    0.29,
-    -1.56
+    1.19,
+    0.278,
+    -1.425
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -208,12 +208,12 @@
    "name": "road_l1",
    "hub": "road_l1",
    "pos": [
-    1.1,
-    0.29,
-    -0.78
+    1.19,
+    0.278,
+    -0.712
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -224,12 +224,12 @@
    "name": "road_l2",
    "hub": "road_l2",
    "pos": [
-    1.1,
-    0.29,
+    1.19,
+    0.278,
     0.0
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -240,12 +240,12 @@
    "name": "road_l3",
    "hub": "road_l3",
    "pos": [
-    1.1,
-    0.29,
-    0.7799999999999998
+    1.19,
+    0.278,
+    0.712
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -256,12 +256,12 @@
    "name": "road_l4",
    "hub": "road_l4",
    "pos": [
-    1.1,
-    0.29,
-    1.56
+    1.19,
+    0.278,
+    1.425
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -272,12 +272,12 @@
    "name": "road_r0",
    "hub": "road_r0",
    "pos": [
-    -1.1,
-    0.29,
-    -1.56
+    -1.19,
+    0.278,
+    -1.425
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -288,12 +288,12 @@
    "name": "road_r1",
    "hub": "road_r1",
    "pos": [
-    -1.1,
-    0.29,
-    -0.78
+    -1.19,
+    0.278,
+    -0.712
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -304,12 +304,12 @@
    "name": "road_r2",
    "hub": "road_r2",
    "pos": [
-    -1.1,
-    0.29,
+    -1.19,
+    0.278,
     0.0
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -320,12 +320,12 @@
    "name": "road_r3",
    "hub": "road_r3",
    "pos": [
-    -1.1,
-    0.29,
-    0.7799999999999998
+    -1.19,
+    0.278,
+    0.712
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -336,12 +336,12 @@
    "name": "road_r4",
    "hub": "road_r4",
    "pos": [
-    -1.1,
-    0.29,
-    1.56
+    -1.19,
+    0.278,
+    1.425
    ],
-   "radius": 0.29,
-   "width": 0.25,
+   "radius": 0.278,
+   "width": 0.247,
    "steer": 0.0,
    "drive": 1.0,
    "brake": 1.0,
@@ -353,12 +353,12 @@
   {
    "side": "l",
    "links": 77,
-   "pitch_m": 0.13970336497944089
+   "pitch_m": 0.12633
   },
   {
    "side": "r",
    "links": 77,
-   "pitch_m": 0.13970336497944089
+   "pitch_m": 0.12633
   }
  ],
  "clips": {
@@ -382,7 +382,7 @@
      "node": "hull"
     }
    ],
-   "distance_m": 7.62
+   "distance_m": 7.305
   },
   "turn": {
    "duration": 2.0,
@@ -548,13 +548,13 @@
    "duration": 0.5,
    "loop": true,
    "events": [],
-   "distance_m": 0.13970336497944089
+   "distance_m": 0.134
   },
   "track_cycle_r": {
    "duration": 0.5,
    "loop": true,
    "events": [],
-   "distance_m": 0.13970336497944089
+   "distance_m": 0.134
   }
  },
  "fx": {

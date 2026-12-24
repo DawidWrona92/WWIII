@@ -156,11 +156,11 @@ void fragment() {
 				met = mix(met, 0.02, a);
 			}
 		}
-		// Rear-left armor plate tactical number positioned cleanly below the taillight
-		float rear_face = smoothstep(0.60, 0.86, -n.z) * smoothstep(-2.38, -2.54, local_pos.z);
-		if (rear_face > 0.01 && local_pos.x > 0.46 && local_pos.x < 1.12 && local_pos.y > 0.68 && local_pos.y < 1.04) {
-			float ru = (1.12 - local_pos.x) / 0.66;
-			float rv = (1.04 - local_pos.y) / 0.36;
+		// Rear-left armor plate tactical number on the sloped upper plate
+		float rear_face = smoothstep(0.55, 0.72, -n.z) * smoothstep(0.30, 0.50, n.y);
+		if (rear_face > 0.01 && local_pos.x > 0.64 && local_pos.x < 1.20 && local_pos.y > 1.13 && local_pos.y < 1.40) {
+			float ru = (1.20 - local_pos.x) / 0.56;
+			float rv = (1.40 - local_pos.y) / 0.27;
 			vec4 rdec = texture(rear_decal_tex, vec2(ru, rv));
 			float chip = smoothstep(0.18, 0.48, n_fine * 0.60 + n_macro * 0.40);
 			float ra = rdec.a * rear_face * (0.68 + 0.32 * chip);
@@ -179,7 +179,7 @@ void fragment() {
 		dirt = clamp((0.05 + 0.14 * low_t) * (0.45 + 0.55 * mask_rgb.r), 0.0, 0.22);
 	} else {
 		float fender_boost = smoothstep(0.95, 1.18, abs(local_pos.x)) * (1.0 - smoothstep(0.84, 1.10, local_pos.y)) * 0.28;
-		float rear_mud = smoothstep(-2.10, -2.62, local_pos.z) * (1.0 - smoothstep(0.45, 1.05, local_pos.y)) * 0.36;
+		float rear_mud = smoothstep(-1.95, -2.45, local_pos.z) * (1.0 - smoothstep(0.45, 1.05, local_pos.y)) * 0.36;
 		dirt = clamp(mask_rgb.r * 0.78 + fender_boost + rear_mud, 0.0, 0.76);
 	}
 

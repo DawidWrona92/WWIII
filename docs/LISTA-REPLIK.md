@@ -79,7 +79,7 @@ Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 
 
 - [~] `su_uaz`, `su_uaz_c2`, `su_uaz_recon` UAZ-469B z plandeką (z rysunku wymiarowego i zdjęć, 27–28 tys.)
 - [~] `su_gaz` GAZ-66 z plandeką, `su_gaz_c2` i `su_gaz_service` z budą KUNG (z rysunku fabrycznego, 33 tys.)
-- [ ] `su_bmd1`, `su_bmd1k`, `su_btrd`, `su_btrd_supply`
+- [~] `su_bmd1`, `su_bmd1k` (z rysunku czterech rzutów, 50 tys.), `su_btrd`, `su_btrd_supply` (kadłub BMD wydłużony, nadbudówka ze zdjęć, 52 tys.)
 - [~] `us_m151` M151A2 z budą bez drzwi (ze zdjęcia z boku, 24 tys.)
 - [~] `us_m35` M35A2, `us_m35_c2` i `us_m35_service` z budą M109 (z rysunku czterech rzutów, 46 tys.)
 

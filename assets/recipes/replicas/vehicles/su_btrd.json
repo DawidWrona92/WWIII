@@ -1,0 +1,19 @@
+{
+ "name": "BTR-D",
+ "scale": "kadłub BMD-1 wydłużony o 0,44 m",
+ "sources": [
+  {
+   "what": "zdjęcia: sześć kół, osłony strzelnic, nadbudówka",
+   "url": "https://en.wikipedia.org/wiki/BTR-D"
+  },
+  {
+   "what": "wymiary ogólne 5,88 x 2,63 x 1,67 m",
+   "url": "ODIN BTR-D (wpis w vehicle.json)"
+  }
+ ],
+ "unverified": [
+  "rozstaw kół 0,64 m i kształt nadbudówki (odczyt ze zdjęć w perspektywie)",
+  "cztery rolki zostały ze szkieletu gry",
+  "ładunek wersji zaopatrzeniowej"
+ ]
+}
