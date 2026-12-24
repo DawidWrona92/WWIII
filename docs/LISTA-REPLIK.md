@@ -94,8 +94,9 @@ Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 
 
 ## 9. Cywile i budynki w Waldpass
 
-- [ ] samochód osobowy z końca lat 70. (dziś jeden model w kilku kolorach), drugi typ, kombi lub furgonetka
-- [ ] ciągnik rolniczy i przyczepa
+- [x] Golf I, Golf II, Mercedes W123, Volkswagen T3 osobowy i furgon, auto w naprawie: z rysunków, 14 odmian koloru rozdzielanych po miejscu (9,5–12 tys. trójkątów, z daleka 3,5–4,5 tys.)
+- [x] ciągnik Ferguson TE20 z rysunku w czterech rzutach (12 tys.)
+- [ ] przyczepa rolnicza
 - [ ] kościół
 - [ ] szkoła lub urząd gminy, gospoda
 - [ ] dwa, trzy domy wzorcowe i stodoła

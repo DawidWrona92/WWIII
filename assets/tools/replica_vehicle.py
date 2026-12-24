@@ -272,16 +272,61 @@ def shade(points, normals, color, dust, height):
     return np.clip(base*(1 - share[:, None]) + DUST*share[:, None], 0, 1)
 
 
-def export(vehicle, base, path):
-    from forge.gltf import GLBBuilder
+def painted(vehicle, given, pivot=0.):
+    """Scala siatki jednego węzła: normalne (gotowe albo z podziału na krawędziach) i kolory wierzchołków."""
     from forge.mesh import Mesh, merge
     from model import split
+    height, crease = getattr(vehicle, "DUST_TO", 1.1), getattr(vehicle, "CREASE", 38)
+    pieces, colors = [], []
+    given = [q for q in given if q is not None]
+    for q in given:                                                                   # poszycie z gotowymi normalnymi
+        if getattr(q, "fixed", False):
+            look = vehicle.MATERIALS[q.materials[0]]
+            colors.append(shade(q.vertices, q.normals, linear(look["color"]), look.get("dust", .6), height))
+            pieces.append(Mesh(q.vertices - pivot, q.triangles, q.tri_material, q.tri_part, q.materials, q.parts, normals=q.normals))
+    loose = [q for q in given if not getattr(q, "fixed", False)]
+    m = merge(*loose) if loose else Mesh(np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros(0, int), np.zeros(0, int), [], [])
+    local = Mesh(m.vertices - pivot, m.triangles, m.tri_material, m.tri_part, m.materials, m.parts)
+    for k in np.unique(local.tri_material):                                           # kolor zależy od materiału, więc każdy dostaje własne wierzchołki
+        t = local.triangles[local.tri_material == k]
+        used, t = np.unique(t, return_inverse=True)
+        z = np.zeros(len(t.reshape(-1, 3)), int)
+        piece, _ = split(Mesh(local.vertices[used], t.reshape(-1, 3), z, z.copy(), [local.materials[k]], ["body"]), crease, 1.)
+        look = vehicle.MATERIALS[local.materials[k]]
+        colors.append(shade(piece.vertices + pivot, piece.normals, linear(look["color"]), look.get("dust", .6), height))
+        pieces.append(piece)
+    whole = merge(*pieces)
+    whole.normals = np.vstack([p.normals for p in pieces])
+    return whole, np.vstack(colors)
+
+
+def palette(vehicle):
+    """Materiały glTF z MATERIALS."""
+    return [dict(name=k, doubleSided=k in getattr(vehicle, "TWO_SIDED", ()), pbrMetallicRoughness=dict(baseColorFactor=[1., 1., 1., m.get("alpha", 1.)], metallicFactor=m.get("metal", 0.), roughnessFactor=m.get("rough", .8)),
+                 **({"alphaMode": "BLEND"} if m.get("alpha", 1.) < 1 else {}), **({"emissiveFactor": m["glow"]} if "glow" in m else {})) for k, m in vehicle.MATERIALS.items()]
+
+
+def export_static(vehicle, path):
+    """Rekwizyt bez szkieletu: jeden węzeł, tylko użyte materiały."""
+    from forge.gltf import GLBBuilder
+    g = GLBBuilder()
+    whole, colors = painted(vehicle, vehicle.parts())
+    g.document["materials"] = [m for m in palette(vehicle) if m["name"] in whole.materials]
+    index = {m["name"]: i for i, m in enumerate(g.document["materials"])}
+    g.document["nodes"] = [{"name": path.stem, "mesh": g.mesh(whole, index, colors=colors)}]
+    g.document["scenes"] = [{"nodes": [0]}]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    g.save(path)
+    return dict(path=str(path), triangles=len(whole.triangles), kb=path.stat().st_size//1024, box=np.ptp(whole.vertices, axis=0).round(3).tolist())
+
+
+def export(vehicle, base, path):
+    from forge.gltf import GLBBuilder
     from replica_pack import Glb
     old = Glb(base)
     g = GLBBuilder()
     doc = g.document
-    doc["materials"] = [dict(name=k, doubleSided=k in getattr(vehicle, "TWO_SIDED", ()), pbrMetallicRoughness=dict(baseColorFactor=[1., 1., 1., m.get("alpha", 1.)], metallicFactor=m.get("metal", 0.), roughnessFactor=m.get("rough", .8)),
-                             **({"alphaMode": "BLEND"} if m.get("alpha", 1.) < 1 else {}), **({"emissiveFactor": m["glow"]} if "glow" in m else {})) for k, m in vehicle.MATERIALS.items()]
+    doc["materials"] = palette(vehicle)
     index = {m["name"]: i for i, m in enumerate(doc["materials"])}
     nodes = json.loads(json.dumps(old.doc["nodes"]))
     names = {n["name"]: i for i, n in enumerate(nodes)}
@@ -306,28 +351,8 @@ def export(vehicle, base, path):
     for i, n in enumerate(nodes):
         mesh = n.pop("mesh", None)
         if n["name"] in parts:
-            pivot = world(i)
-            pieces, colors = [], []
-            given = [q for q in parts[n["name"]] if q is not None]
-            for q in given:                                                           # poszycie z gotowymi normalnymi
-                if getattr(q, "fixed", False):
-                    look = vehicle.MATERIALS[q.materials[0]]
-                    colors.append(shade(q.vertices, q.normals, linear(look["color"]), look.get("dust", .6), getattr(vehicle, "DUST_TO", 1.1)))
-                    pieces.append(Mesh(q.vertices - pivot, q.triangles, q.tri_material, q.tri_part, q.materials, q.parts, normals=q.normals))
-            loose = [q for q in given if not getattr(q, "fixed", False)]
-            m = merge(*loose) if loose else Mesh(np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros(0, int), np.zeros(0, int), [], [])
-            local = Mesh(m.vertices - pivot, m.triangles, m.tri_material, m.tri_part, m.materials, m.parts)
-            for k in np.unique(local.tri_material):                                   # kolor zależy od materiału, więc każdy dostaje własne wierzchołki
-                t = local.triangles[local.tri_material == k]
-                used, t = np.unique(t, return_inverse=True)
-                z = np.zeros(len(t.reshape(-1, 3)), int)
-                piece, uv = split(Mesh(local.vertices[used], t.reshape(-1, 3), z, z.copy(), [local.materials[k]], ["body"]), 38, 1.)
-                look = vehicle.MATERIALS[local.materials[k]]
-                colors.append(shade(piece.vertices + pivot, piece.normals, linear(look["color"]), look.get("dust", .6), getattr(vehicle, "DUST_TO", 1.1)))
-                pieces.append(piece)
-            whole = merge(*pieces)
-            whole.normals = np.vstack([p.normals for p in pieces])
-            n["mesh"] = g.mesh(whole, index, colors=np.vstack(colors))
+            whole, colors = painted(vehicle, parts[n["name"]], world(i))
+            n["mesh"] = g.mesh(whole, index, colors=colors)
             counts[n["name"]] = len(whole.triangles)
         elif mesh is not None and n["name"] in vehicle.KEEP:
             if mesh not in kept:

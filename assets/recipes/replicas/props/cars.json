@@ -1,0 +1,36 @@
+{
+ "schema": "replica-prop-sources/v1",
+ "sources": [
+  {
+   "what": "Golf I 1975: bok, przód, tył, góra",
+   "file": "volkswagen-golf-mk-i-1975",
+   "url": "https://drawingdatabase.com/"
+  },
+  {
+   "what": "Golf II GTI 1987: bok, przód, tył, góra; 3985/2470/1665/1415 mm",
+   "file": "volkswagen-golf-gti-mk2-1987",
+   "url": "https://drawingdatabase.com/"
+  },
+  {
+   "what": "Mercedes W123: bok, przód, tył, góra; 4725/2795/1786/1438 mm",
+   "file": "mercedes-benz-w123-series-1976-1985",
+   "url": "https://drawingdatabase.com/"
+  },
+  {
+   "what": "Volkswagen T3 1979: bok furgonu i osobowego; 4570/1845/1965 mm",
+   "file": "volkswagen-transporter-t3-1979",
+   "url": "https://drawingdatabase.com/"
+  },
+  {
+   "what": "Ferguson TE20: cztery rzuty",
+   "file": "ferguson-te20-tractor",
+   "url": "https://drawingdatabase.com/"
+  }
+ ],
+ "unverified": [
+  "T3: przód i tył bez rysunku, proporcje z boku i wymiarów",
+  "Golf I i II: bez zdjęć wnętrza, fotele i deska umowne",
+  "kolory lakierów dobrane do mapy, bez kodów fabrycznych",
+  "tablice rejestracyjne zmyślone"
+ ]
+}

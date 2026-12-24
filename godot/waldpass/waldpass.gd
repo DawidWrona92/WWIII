@@ -35,6 +35,7 @@ const TREE_LOD_M := 48.0
 const TREE_MID_M := 320.0
 const CROPS_M := 300.0             # the plants of a field; farther the ground is painted with them
 const VEHICLE_LOD_M := 165.0
+const REPLICAS := "res://godot/waldpass/replicas/"      # models of Kuźnia Replik: they stand in for the bake's models of the same file name
 const PLAIN_M := 170.0              # props without a far model of their own: beyond this a plainer mesh without a shadow
 const HORIZON_M := 420.0            # and beyond this one plainer still
 const PLAIN_ERROR_M := 0.09         # what the plainer mesh may be off, under a pixel at that distance
@@ -86,6 +87,8 @@ var assets: Dictionary
 var prop_field: Node3D
 var _models: Dictionary                    # file -> its scene, kept while the buildings go up
 var _far_trees: Dictionary                 # tree -> {part, rows}
+var _variants: Dictionary = {}
+var _variant_files: Dictionary = {}
 var _prop_layers: Dictionary               # asset -> [[its layer in prop_field, the part it draws]]
 var chunks: Dictionary
 var focus := Vector3(1000, 780, 650)
@@ -558,7 +561,8 @@ func _build_water() -> void:
 func _import_asset(file: String) -> Node3D:
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
-	var error := document.append_from_file(ProjectSettings.globalize_path(bake_dir + "/models/" + file), state)
+	var source := REPLICAS + file if FileAccess.file_exists(REPLICAS + file) else bake_dir + "/models/" + file
+	var error := document.append_from_file(ProjectSettings.globalize_path(source), state)
 	if error != OK:
 		push_error("Cannot import " + file + ": " + error_string(error))
 		return null
@@ -848,7 +852,7 @@ func _build_farms_beyond(root: Node3D) -> bool:
 ## Rows [asset, x, y, z, yaw, scale] into the layers of their assets.
 func _plant(rows: Array) -> bool:
 	for row: Array in rows:
-		var key: String = row[0]
+		var key := _variant(row)
 		if not _prop_layers.has(key) and not _add_layers(key):
 			return false
 		var placement := _placement(row)
@@ -863,6 +867,22 @@ func _plant(rows: Array) -> bool:
 		if _far_trees.has(key):
 			_far_trees[key].rows.append([placement, tint])
 	return true
+
+
+## A vehicle comes in several colours, `<asset>__2.glb` and on; the place decides which, so a row of cars is not a row of clones.
+func _variant(row: Array) -> String:
+	var key: String = row[0]
+	if not key.begins_with("vehicle__"):
+		return key
+	if not _variants.has(key):
+		_variants[key] = [key]
+		while FileAccess.file_exists("%s%s__%d.glb" % [REPLICAS, key, _variants[key].size() + 1]):
+			_variants[key].append("%s__%d" % [key, _variants[key].size() + 1])
+	var place := roundi(row[1] / 3.0) * 3 + roundi(row[3] / 3.0) * 5
+	var chosen: String = _variants[key][posmod(place, _variants[key].size())]
+	if chosen != key:
+		_variant_files[chosen] = {"filename": chosen + ".glb", "lod": chosen + "-far.glb"}
+	return chosen
 
 
 ## The layers of an asset: a level of detail each.
@@ -1076,10 +1096,10 @@ func _prepare_batch(key: String) -> bool:
 	if CROWNS.is_thicket(key):
 		assets[key] = {"near": CROWNS.thicket(7.4, hash(key)), "mid": [], "lod": []}
 		return true
-	if not manifest.assets.has(key):
+	if not manifest.assets.has(key) and not _variant_files.has(key):
 		push_error("Unknown Waldpass asset " + key)
 		return false
-	var record: Dictionary = manifest.assets[key]
+	var record: Dictionary = _variant_files[key] if _variant_files.has(key) else manifest.assets[key]
 	var parts := {"near": [], "mid": [], "lod": []}
 	var file_keys := {"near": "filename", "mid": "mid", "lod": "lod"}
 	for type: String in parts:
