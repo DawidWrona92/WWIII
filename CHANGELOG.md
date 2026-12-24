@@ -21,6 +21,7 @@
 - Brama bazy jest dwuskrzydłowa i szeroka na 7 m: korytarz pojazdów (5 m) mieści się w niej cały.
 - Nowy wygląd krajobrazu: niebo z chmurami, błękitna głębia dali, wrześniowe barwy, gęsta darń, cienie lasu do 320 m i pola ciągnące się za granicą mapy. Drzewa z bliska nie zmieniają już koloru.
 - Efekty walki od nowa: smugacze, rakiety ze śladem dymu, wybuchy zależne od broni, zasłony dymne, płonące wraki i kurz za pojazdami. Dym lekko znosi wiatr; na zasady gry to nie wpływa.
+- OH-58A Kiowa ma przebudowany kadłub, oszklenie i zużycie z gałęzi `graphics/visual-quality-performance`.
 - Pociski haubic zostawiają leje: prawdziwe zagłębienia, w których i za których wałem kryje się piechota. Leje po ostrzale wsi działają tak samo. Moździerze zostawiają tylko osmalenie.
 - Wybuch haubicy rozrywa płoty i murki, wyrywa chodnik, przewraca słupy i drzewa, odrzuca auta i niszczy rośliny. Zniszczony płot nie jest już osłoną oddziału.
 - Żołnierze, których model nie ma animacji klękania lub kładzenia się, kładą się za osłoną zamiast stać.

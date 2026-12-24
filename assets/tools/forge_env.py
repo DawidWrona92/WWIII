@@ -147,6 +147,12 @@ def resolve_vehicle_spec(name_or_path: str | Path, params: dict | None = None) -
 
 def build_vehicle(name_or_path: str | Path, params: dict | None = None):
     spec = resolve_vehicle_spec(name_or_path, params)
+    if spec["id"] == "us_oh58a":
+        from kiowa_body import fit_kiowa, shape_kiowa
+        shape_kiowa(spec)
+        vehicle = vehicles.build_vehicle(spec)
+        fit_kiowa(vehicle)
+        return vehicle
     if spec["id"] == "us_ah1s":
         from cobra_body import fit_cobra, shape_cobra
         shape_cobra(spec)

@@ -30,6 +30,12 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 19. **Niszczenie:** `war_wear/ruin.gd` rozrywa dowolny model na jego własne części, bez osobnych modeli zniszczonych. Działa, gdy deski i kamienie są w siatce osobnymi bryłami; warto tego pilnować w generatorach płotów, murków i bram.
 20. **Braki w animacjach żołnierzy:** `crouch_to_prone` nie mają m.in. `us_assault`, `us_scout`, `vdv_engineer`, a `stand_to_crouch` nie mają `us_rifle_v3` i `us_mg_asst`. `us_assault_mg` ma tylko `idle`. Gra używa zastępczo `prone_shoot`.
 
+## Dla Kuźni Replik (commit cdbc006e)
+
+1. **`in_hands.py` nie przyjmuje wariantu z `base`:** zadanie z `vdv/soldier_helmet.json` kończy się `KeyError: 'seed'` w `prepare`. `outfit.py` ten sam plik buduje.
+2. **Postać do gry strategicznej:** żołnierz WDW w hełmie ma 168 tys. trójkątów, 39 powierzchni i 38 materiałów. W meczu jest wielu żołnierzy naraz, więc potrzebny jest eksport ok. 15 tys. trójkątów z jednym materiałem i jednym atlasem oraz dalsze LOD-y.
+3. **Szkielet pasuje:** 80 kości o tych samych nazwach i kolejności co w obecnych żołnierzach WWIII.
+
 ## Uzgodnienia techniczne
 
 - **Karty drzew:** 96 px i `cells` 3 potwierdzone na nowych drzewach w 1440p. Różnica do 128 px to średnio 1 na 255, oszczędność 16 MB.

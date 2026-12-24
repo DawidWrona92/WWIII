@@ -411,3 +411,63 @@ Pełny model ma 12 836 trójkątów i 32 powierzchnie. LOD1 i LOD2 mają odpowie
 ```sh
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/cobra_views.gd -- /tmp/cobra-aft --aft
 ```
+
+## 24 · OH-58A Kiowa
+
+Porównano sylwetkę US Army 68-16687 w locie, profil 72-21375, zbliżenie kabiny 69-16112 oraz rysunek trzech rzutów. Zdjęcia pokazują obły nos z dzieloną szybą czołową, dwa okna drzwi na każdej burcie, płozy na wygiętych wspornikach i statecznik sięgający nad i pod piastę wirnika. [Ujęcie w locie](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Profil](https://commons.wikimedia.org/wiki/File:0-21375_Bell_206_OH-58A_Kiowa_United_States_Army_(_72-21375_)_(7515757496).jpg) · [Kabina](https://commons.wikimedia.org/wiki/File:69-16112_Bell_OH-58A_Kiowa_United_States_Army_(8747617284).jpg) · [Trzy rzuty](https://commons.wikimedia.org/wiki/File:Bell_OH-58A_Kiowa_3-view_line_drawing.png).
+
+Przebudowana kabina ma panoramiczną szybę, dolne szyby policzkowe i cztery oszklone drzwi z zaznaczonym obrysem oraz klamkami. W środku są pilot, obserwator i tylna ławka. Zmieniono przekrój belki, obudowę silnika, podparcie płóz i osadzenie wirnika ogonowego. Oczyszczono model zwiadowczy z kół i części uzbrojenia odziedziczonych z ogólnego szablonu. Oliwkowa farba ma numer 16827 dobrany do gry, napis UNITED STATES ARMY, kurz przy spodzie, przetarcia na płozach i osad przy wylotach. [Porównanie w tych samych kadrach](baselines/graphics/oh58a-24-przed-po.webp).
+
+Pełny GLB ma 8074 trójkąty i 21 powierzchni. LOD1 i LOD2 mają odpowiednio 6558 i 4130 trójkątów. W Godocie sprawdzono oszklenie, materiały, kontakt płóz z podłożem i 14 klipów na wszystkich poziomach szczegółowości. Sprawdzono też prześwit łopat od statecznika w źródłowej siatce. Audyty Kuźni 50/50 i Poligonu przeszły. Ocena w ruchu na mapie i pomiar GPU pozostają otwarte.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa
+```
+
+### Korekta dziobu OH-58A
+
+Instrukcja US Army TM 55-1520-228-10, rys. 2-5, poz. 16, podaje 8 stóp i 10,1 cala od czubka nosa do osi wirnika głównego, czyli 2,695 m. W poprzednim modelu było to 3,079 m. Instrukcja mierzy też 9,804 m od nosa do końca płozy ogonowej. Pima Air & Space Museum podaje 9,500 m jako długość kadłuba. Do ustawienia czubka w modelu wykorzystano odległość od osi wirnika. [Instrukcja US Army, strony 2-11–2-12](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Dane Pima Air & Space Museum](https://pimaair.org/museum-aircraft/bell-oh-58a/).
+
+Zdjęcia 69-16168 i 68-16687 pokazują wypukły dziób wysunięty przed panoramiczną szybę oraz wąskie, ciemniejsze dolne szyby po bokach. Obniżono i cofnięto czubek, odtworzono pas poszycia przed dolną krawędzią szyby czołowej i zaokrąglono dolne szyby. Osłona tablicy przyrządów jest niższa i dopasowana do łuku szyby. [Ujęcie 69-16168](https://commons.wikimedia.org/wiki/File:69-16168_Bell_Kiowa_OH-58A.jpg) · [Ujęcie 68-16687](https://commons.wikimedia.org/wiki/File:Bell_OH-58A-BF_(c-n_40001,_s-n_68-16687)_1995-01-02_Andre_Gerwing_Collection_ID_032167.jpg) · [Profil i dwa ujęcia przed zmianą i po niej](baselines/graphics/oh58a-24-dziob.webp).
+
+Pełny GLB ma 8264 trójkąty i 22 powierzchnie. LOD1 i LOD2 mają odpowiednio 6734 i 4280 trójkątów. W Godocie potwierdzono odległość 2,695 m i widoczność obu połówek szyby czołowej na wszystkich trzech poziomach szczegółowości.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-nose --nose
+```
+
+### Osłona silnika i ogon OH-58A
+
+Sylwetkę sprawdzono na rys. 2-1 instrukcji US Army TM 55-1520-228-10 i zdjęciach egzemplarzy 68-16687 oraz 69-16112. Rozdzielono osłonę przekładni od tylnej osłony silnika, odtworzono grupę żaluzji i dwa wyloty z metalowymi kołnierzami. Dodano ciemne wnętrza wylotów, ślady osmalenia i podziały paneli. [Instrukcja, rys. 2-1 i 2-5](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Zdjęcie boczne w locie](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Zdjęcie osłony z bliska](https://commons.wikimedia.org/wiki/File:69-16112_Bell_OH-58A_Kiowa_United_States_Army_(8747617284).jpg).
+
+Dopasowano przejście tylnej osłony do belki, pokrywę na jej grzbiecie, dwuczęściowy statecznik pionowy, piastę, podporę ogonową i światła pozycyjne. Według rys. 2-5 statecznik poziomy ma 6 stóp i 5,2 cala rozpiętości, a szczyt statecznika pionowego jest 8 stóp i 1,5 cala nad podłożem przy standardowych płozach. W siatce zmierzono odpowiednio 1,961 i 2,477 m. [Te same kadry przed zmianą i po niej](baselines/graphics/oh58a-24-silnik-ogon.webp).
+
+Pełny GLB ma 10 244 trójkąty i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8238 i 5134 trójkąty. Sprawdzono w siatce prześwit łopat nad wydechami i przy ogonie. Import modeli na wszystkich poziomach szczegółowości, audyt Kuźni 50/50 i Poligon przeszły.
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-aft --aft
+```
+
+### Maszt wirnika głównego OH-58A
+
+Przy standardowych płozach instrukcja US Army podaje 9 stóp i 7 cali (2,921 m) od podłoża do szczytu zbiorniczków głowicy. W modelu podniesiono łopaty o 5,5 cm, spłaszczono głowicę i obniżono osłonę przy nasadzie masztu. Odstęp między osłoną a spodem głowicy na osi masztu wzrósł z 14 do 28 cm. [Instrukcja, rys. 2-5, poz. 4](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Te same kadry przed zmianą i po niej](baselines/graphics/oh58a-24-maszt.webp).
+
+Pełny GLB ma 10 644 trójkąty i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8424 i 5122 trójkąty. Sprawdzono prześwit łopat nad wydechami, import wszystkich poziomów szczegółowości, 14 animacji, audyt Kuźni 50/50 i Poligon.
+
+Po porównaniu ze zdjęciem egzemplarza 68-16687 w locie i rys. 2-1 obniżono kabinę i osłony o 32 cm w rejonie masztu. Odstęp od osłony do spodu głowicy wynosi teraz 60 cm, a prześwit pod kabiną 35 cm. Oznaczenia i linie paneli przesunięto razem z poszyciem. LOD1 i LOD2 po tej korekcie mają odpowiednio 8426 i 5132 trójkąty. [Fotografia US Army, domena publiczna](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Zdjęcie i rendery](baselines/graphics/oh58a-24-maszt-proporcje.webp).
+
+```sh
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --audio-driver Dummy --disable-vsync -s godot/tests/kiowa_views.gd -- /tmp/kiowa-mast --mast
+```
+
+### Profil osłony i belki OH-58A
+
+Po obniżeniu kabiny nasada belki tworzyła łuk widoczny z boku. Odtworzono prostą linię grzbietu od kadłuba do przekładni ogonowej i stopniowe zwężenie od spodu. Osłona silnika ma dłuższy, prawie poziomy grzbiet, łagodniejsze przejście w belkę i wspólną oprawę żaluzji. Sprawdzono prześwit przy obu wirnikach. [Rysunek boczny, rys. 2-1](https://www.liberatedmanuals.com/TM-55-1520-228-10.pdf) · [Porównanie przed zmianą i po niej](baselines/graphics/oh58a-24-profil-silnik-ogon.webp).
+
+Pełny GLB ma 10 776 trójkątów i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8466 i 5078 trójkątów.
+
+### Wlot przed masztem OH-58A
+
+Na zdjęciach egzemplarzy 68-16687 i 69-16112 wlot jest cofnięty pod zaokrąglonym daszkiem przed osią wirnika. W modelu odtworzono ciemne wnętrze wlotu i podniesiono łopaty wraz z głowicą o 21 cm. Wysokość szczytu głowicy w tej korekcie sylwetki wynosi około 3,13 m nad płozami. [Zdjęcie w locie](https://commons.wikimedia.org/wiki/File:OH-58A_Kiowa_US_Army_in_flight.jpg) · [Zbliżenie osłony](https://commons.wikimedia.org/wiki/File:69-16112_Bell_OH-58A_Kiowa_United_States_Army_(8747617284).jpg) · [Porównanie przed zmianą i po niej](baselines/graphics/oh58a-24-wlot-i-wirnik.webp).
+
+Pełny GLB ma 11 196 trójkątów i 24 powierzchnie. LOD1 i LOD2 mają odpowiednio 8880 i 5370 trójkątów.
