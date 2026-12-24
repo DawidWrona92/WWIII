@@ -1,6 +1,6 @@
 """BTR-D: kadłub BMD wydłużony o sześć kół, bez wieży, z niską nadbudówką (układ ze zdjęć, źródła w su_btrd.json)."""
 import numpy as np
-from bmd import Bmd, G, L, P, T
+from bmd import FLOOR, Bmd, G, L, P, T
 
 
 class Replica(Bmd):
@@ -22,7 +22,7 @@ class Replica(Bmd):
 
     def load(self):
         """Pakunek desantu: zwinięty brezent i skrzynki za nadbudówką."""
-        return self.net_roll(-2.02, 1.555, .50) + [self.box((-.30, 1.65, -.86), (.52, .16, .34), "canvas", (0, 6, 0), .05), self.box((.98, 1.57, -.55), (.42, .15, .30), T, bevel=.012)]
+        return self.net_roll(self.f(-.93), FLOOR + .10, .50) + [self.box((.93, 1.575, -1.02), (.50, .16, .34), "canvas", (0, 6, 0), .05), self.box((.98, 1.57, -.55), (.42, .15, .30), T, bevel=.012)]
 
     def aerial(self):
         x, y, z = self.NODES["whip_antenna"]

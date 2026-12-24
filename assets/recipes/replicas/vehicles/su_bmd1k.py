@@ -1,6 +1,6 @@
 """BMD-1K: wóz dowodzenia, druga antena, maszt na burcie i agregat na tylnym pancerzu."""
 import numpy as np
-from bmd import G, T
+from bmd import FLOOR, G, T
 from su_bmd1 import Replica as Bmd1
 
 
@@ -15,5 +15,5 @@ class Replica(Bmd1):
         kit += [self.box((1.02, 1.60, -.62), (.40, .21, .46), T, bevel=.02), self.box((1.02, 1.712, -.62), (.34, .02, .40), T, bevel=.006), self.box((1.225, 1.60, -.62), (.012, .13, .30), G, bevel=.003)]
         kit += [self.tube([(-1.355, 1.20 + .055*k, -1.75), (-1.355, 1.20 + .055*k, .35)], .024, T, 8) for k in range(2)]             # składany maszt
         kit += [self.box((-1.335, 1.23, q), (.06, .16, .03), G, bevel=.004) for q in (-1.55, -.70, .15)]
-        out["variant_kit"] = kit + self.net_roll(-1.80, 1.555, .50)
+        out["variant_kit"] = kit + self.net_roll(-.93, FLOOR + .10, .50)
         return out

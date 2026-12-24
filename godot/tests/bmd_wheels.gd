@@ -5,8 +5,8 @@ extends SceneTree
 
 func _initialize() -> void:
 	var expected := {
-		"su_bmd1": {"surfaces": 226, "triangles": 50834, "anims": 12},
-		"su_bmd1k": {"surfaces": 228, "triangles": 51260, "anims": 12},
+		"su_bmd1": {"surfaces": 224, "triangles": 51422, "anims": 12},
+		"su_bmd1k": {"surfaces": 228, "triangles": 52352, "anims": 12},
 	}
 	for id: String in expected:
 		var model := (load("res://assets/out/vehicles/" + id + ".glb") as PackedScene).instantiate() as Node3D

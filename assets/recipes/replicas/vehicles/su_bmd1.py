@@ -52,5 +52,5 @@ class Replica(Bmd):
         return out
 
     def load(self):
-        """Pakunek załogi na tylnym pancerzu: zwinięty brezent i skrzynka."""
-        return [self.box((1.05, 1.56, -.52), (.36, .12, .26), T, bevel=.012)] + self.net_roll(-1.80, 1.555, .50)
+        """Skrzynka załogi na lewej tylnej skrzyni."""
+        return [self.box((1.05, 1.56, -.52), (.36, .12, .26), T, bevel=.012)]
