@@ -68,7 +68,6 @@ func _place(entry: Dictionary, at: Vector2) -> Dictionary:
 		node = (load("res://" + entry.glb) as PackedScene).instantiate()
 		preload("res://godot/scripts/ReplicaFinish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/BmdFinish.gd").apply(node, entry.id)
-		preload("res://godot/scripts/BlackhawkFinish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/Mi24Finish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/CobraFinish.gd").apply(node, entry.id)
 		preload("res://godot/scripts/KiowaFinish.gd").apply(node, entry.id)

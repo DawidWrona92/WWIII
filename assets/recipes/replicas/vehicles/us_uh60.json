@@ -1,0 +1,20 @@
+{
+ "name": "UH-60A Black Hawk",
+ "scale": "rysunki 1:72, 9,99 mm na piksel boku z podziałki 3 m; średnica wirnika wychodzi 16,36 m (dane: 16,36 m), rozstaw osi wirników 10,0 m (dane: 9,93 m)",
+ "sources": [
+  {
+   "what": "bok UH-60A, widok z przodu S-70A (P. Kłosiński, Aero TL)",
+   "url": "https://drawingdatabase.com/sikorsky-uh-60-black-hawk/"
+  },
+  {
+   "what": "wymiary ogólne",
+   "url": "karta uh6010 w replica-forge"
+  }
+ ],
+ "unverified": [
+  "szerokość belki ogonowej i osłony przekładni w rzucie z góry (brak rzutu z góry, odczyt z przodu i proporcji)",
+  "wnętrze kabiny, tablica przyrządów i fotele",
+  "anteny i stół wersji dowodzenia, karuzela noszy i wyciągarka wersji medycznej",
+  "numery seryjne są zmyślone"
+ ]
+}

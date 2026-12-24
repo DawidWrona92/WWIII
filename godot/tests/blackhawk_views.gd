@@ -36,7 +36,7 @@ func run():
 	for id in variants:
 		var model = load("res://assets/out/air/" + id + ".glb").instantiate()
 		scene.add_child(model)
-		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, id)
+		preload("res://godot/scripts/ReplicaFinish.gd").apply(model, id)
 		var count := 0
 		var tris := 0
 		for m in model.find_children("*", "MeshInstance3D", true, false):

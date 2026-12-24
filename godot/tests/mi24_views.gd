@@ -39,7 +39,7 @@ func run():
 			model.hide()
 			var comparison := preload("res://assets/out/air/us_uh60.glb").instantiate()
 			scene.add_child(comparison)
-			preload("res://godot/scripts/BlackhawkFinish.gd").apply(comparison, "us_uh60")
+			preload("res://godot/scripts/ReplicaFinish.gd").apply(comparison, "us_uh60")
 		var shot = shots[key]
 		cam.position = shot[0] + 40 * shot[1].normalized()
 		cam.look_at(shot[0])

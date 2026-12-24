@@ -85,7 +85,6 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 		model = (load("res://" + entry.glb) as PackedScene).instantiate()
 		preload("res://godot/scripts/ReplicaFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/BmdFinish.gd").apply(model, entry.id)
-		preload("res://godot/scripts/BlackhawkFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/Mi24Finish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/CobraFinish.gd").apply(model, entry.id)
 		preload("res://godot/scripts/KiowaFinish.gd").apply(model, entry.id)
@@ -1276,8 +1275,8 @@ func _process(delta: float) -> void:
 			if rotor_rpm > 0.005:
 				if rotor_main != null:
 					rotor_main.rotate_y(rotor_rpm * 26.0 * dt)
-			if rotor_rear != null:
-				rotor_rear.rotate_y(-rotor_rpm * 26.0 * dt)
+				if rotor_rear != null:
+					rotor_rear.rotate_y(-rotor_rpm * 26.0 * dt)
 				if rotor_tail != null:
 					# Keep the axis fixed in the inclined hub.
 					rotor_tail.rotate_object_local(Vector3.RIGHT, rotor_rpm * 48.0 * dt)

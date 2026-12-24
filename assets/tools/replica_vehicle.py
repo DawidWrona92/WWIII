@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replika pojazdu lub działa w metrach: nowe bryły wstawione w szkielet, nazwy węzłów i klipy istniejącego GLB gry.
 
-    python assets/tools/replica_vehicle.py su_uaz_med --forge ../skills-replik          # -> assets/out/vehicles/<id>.glb
+    python assets/tools/replica_vehicle.py su_uaz_med --forge ../skills-replik          # -> assets/out/<HOME>/<id>.glb
 
 Moduł `assets/recipes/replicas/vehicles/<id>.py` daje klasę z polami BASE, NODES = {węzeł: nowe położenie}, MATERIALS i metodą `parts()` =
 {węzeł: siatki we współrzędnych pojazdu}. Układ: przód +Z, góra +Y, lewa strona +X, ziemia y = 0.
@@ -27,6 +27,7 @@ def linear(rgb):
 class Vehicle:
     """Narzędzia brył. `lod` skaluje liczbę podziałów."""
     detail, NODES, KEEP = 1., {}, ()
+    HOME = "vehicles"                                                                 # katalog w assets/out: vehicles albo air
     PITCH = {}                                                                        # {węzeł: uniesienie lufy w stopniach w spoczynku}
     SHARE = {}                                                                        # {węzeł: węzeł, którego siatkę dzieli} (ogniwa, koła jezdne)
 
@@ -120,7 +121,10 @@ class Vehicle:
 
     def mirrored(self, mesh):
         from forge.mesh import Mesh
-        return Mesh(mesh.vertices*[-1, 1, 1], mesh.triangles[:, ::-1], mesh.tri_material, mesh.tri_part, mesh.materials, mesh.parts)
+        m = Mesh(mesh.vertices*[-1, 1, 1], mesh.triangles[:, ::-1], mesh.tri_material, mesh.tri_part, mesh.materials, mesh.parts)
+        if getattr(mesh, "fixed", False):
+            m.normals, m.fixed = mesh.normals*[-1, 1, 1], True
+        return m
 
     def outer(self, mesh):
         """Blacha z `Skin.cut` bez wewnętrznej strony (materiał musi być dwustronny)."""
@@ -302,11 +306,17 @@ def export(vehicle, base, path):
     for i, n in enumerate(nodes):
         mesh = n.pop("mesh", None)
         if n["name"] in parts:
-            m = merge(*(q for q in parts[n["name"]] if q is not None))
             pivot = world(i)
+            pieces, colors = [], []
+            given = [q for q in parts[n["name"]] if q is not None]
+            for q in given:                                                           # poszycie z gotowymi normalnymi
+                if getattr(q, "fixed", False):
+                    look = vehicle.MATERIALS[q.materials[0]]
+                    colors.append(shade(q.vertices, q.normals, linear(look["color"]), look.get("dust", .6), getattr(vehicle, "DUST_TO", 1.1)))
+                    pieces.append(Mesh(q.vertices - pivot, q.triangles, q.tri_material, q.tri_part, q.materials, q.parts, normals=q.normals))
+            loose = [q for q in given if not getattr(q, "fixed", False)]
+            m = merge(*loose) if loose else Mesh(np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros(0, int), np.zeros(0, int), [], [])
             local = Mesh(m.vertices - pivot, m.triangles, m.tri_material, m.tri_part, m.materials, m.parts)
-            pieces = []
-            colors = []
             for k in np.unique(local.tri_material):                                   # kolor zależy od materiału, więc każdy dostaje własne wierzchołki
                 t = local.triangles[local.tri_material == k]
                 used, t = np.unique(t, return_inverse=True)
@@ -360,10 +370,12 @@ def export(vehicle, base, path):
 def sidecar(vehicle, path):
     """Położenia i promień kół w <id>.vehicle.json zgodne z nową bryłą."""
     d = json.loads(path.read_text())
+    scale = 1.
     for w in d.get("wheels", []):
         if w["hub"] in vehicle.NODES:
-            scale = vehicle.RADIUS/w["radius"]
-            w.update(pos=[float(v) for v in np.add(vehicle.NODES[w["hub"]], vehicle.NODES.get(w.get("track"), (0, 0, 0)))], radius=vehicle.RADIUS, width=vehicle.WIDTH)
+            radius = getattr(vehicle, "RADII", {}).get(w["hub"], vehicle.RADIUS)
+            scale = radius/w["radius"]
+            w.update(pos=[float(v) for v in np.add(vehicle.NODES[w["hub"]], vehicle.NODES.get(w.get("track"), (0, 0, 0)))], radius=radius, width=vehicle.WIDTH)
     for t in d.get("tracks", []):
         t["pitch_m"] = round(vehicle.pitch, 5)
     for c in d.get("clips", {}).values():
@@ -377,7 +389,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("id")
     ap.add_argument("--forge", type=Path, required=True)
-    ap.add_argument("--out", type=Path, default=ROOT/"assets/out/vehicles")
+    ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     forge = args.forge.resolve()
     here = ROOT/"assets/recipes/replicas/vehicles"
@@ -386,10 +398,11 @@ def main():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     v = module.Replica()
-    base = ROOT/"assets/out/vehicles"/f"{args.id}.glb"
-    print(json.dumps(export(v, base, args.out/f"{args.id}.glb"), ensure_ascii=False, indent=1))
-    if args.out.resolve() == (ROOT/"assets/out/vehicles").resolve() and v.NODES:
-        sidecar(v, ROOT/"assets/out/vehicles"/f"{args.id}.vehicle.json")
+    home = ROOT/"assets/out"/v.HOME
+    out = args.out or home
+    print(json.dumps(export(v, home/f"{args.id}.glb", out/f"{args.id}.glb"), ensure_ascii=False, indent=1))
+    if out.resolve() == home.resolve() and v.NODES:
+        sidecar(v, home/f"{args.id}.vehicle.json")
 
 
 if __name__ == "__main__":

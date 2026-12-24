@@ -29,9 +29,16 @@ func _clearance(hull: MeshInstance3D, rotor: MeshInstance3D) -> bool:
 		if bounds.position.x > .12 or bounds.end.x < -.16:
 			continue
 		var nearest := Vector3.ZERO.clamp(bounds.position, bounds.end)
-		if Vector2(nearest.y, nearest.z).length() <= radius:
-			return false
-	return radius > 1.65
+		if Vector2(nearest.y, nearest.z).length() > radius:
+			continue
+		# The bounds of a large sloping triangle are too coarse: sample its surface.
+		for a in 13:
+			for b in 13 - a:
+				var p: Vector3 = local * (faces[i] + (faces[i+1] - faces[i]) * a / 12.0 + (faces[i+2] - faces[i]) * b / 12.0)
+				if p.x > -.16 and p.x < .12 and Vector2(p.y, p.z).length() <= radius:
+					print("hit ", local.affine_inverse() * p)
+					return false
+	return radius > 1.6
 
 
 func _run() -> void:
@@ -52,9 +59,9 @@ func _run() -> void:
 	_check(_clearance(hull, rotor), "Obstructed blade sweep")
 	var contact := [INF, INF, INF]
 	for p in hull.mesh.get_faces():
-		if p.z < -7.2:
+		if p.z < -6.0 and p.z > -6.7:
 			contact[2] = minf(contact[2], p.y)
-		elif p.z > 2.4 and p.z < 3.2:
+		elif p.z > 2.3 and p.z < 2.7:
 			var side := 0 if p.x < 0 else 1
 			contact[side] = minf(contact[side], p.y)
 	for height in contact:

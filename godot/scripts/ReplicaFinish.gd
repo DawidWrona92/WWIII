@@ -4,7 +4,7 @@ const SHADER := preload("res://godot/scripts/replica_finish.gdshader")
 ## Nazwa materiału z przepisu -> [malowany, ilość kurzu]
 const ROLES := {
 	"paint": [1.0, 1.0], "olive": [1.0, 1.0], "under": [0.0, 1.0], "black": [0.0, 0.7], "tyre": [0.0, 1.2],
-	"steel": [0.0, 0.6], "canvas": [0.0, 0.8], "wood": [0.0, 0.7], "cloth": [0.0, 0.3], "net": [0.0, 0.4],
+	"steel": [0.0, 0.6], "canvas": [0.0, 0.8], "wood": [0.0, 0.7], "cloth": [0.0, 0.3], "blade": [1.0, 0.2], "liner": [0.0, 0.2], "net": [0.0, 0.4],
 }
 const MERDC := ["us_m35", "us_m35_c2", "us_m35_service", "us_m151", "us_art"]
 static var shared := {}

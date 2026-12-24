@@ -46,7 +46,7 @@ func _run() -> void:
 	var rest := right.position
 	for side in [-1, 1]:
 		for y in [1.43, 2.1]:
-			_check(_blocked(view.model, side, y, 0.4), "Gap in closed door")
+			_check(_blocked(view.model, side, y, 0.62), "Gap in closed door")
 	view.game_speed = 1.0
 	view.set_boarding_status("BOARDING")
 	view._process(Door.SECONDS / 2)
@@ -65,7 +65,7 @@ func _run() -> void:
 	Door.new(right).seek(1)
 	for side in [-1, 1]:
 		for y in [1.43, 2.1]:
-			for z in [0.18, 1.08]:
+			for z in [0.62, 1.34, 2.1]:
 				_check(not _blocked(view.model, side, y, z), "Obstructed opening")
 	view.set_boarding_status("")
 	view._process(Door.SECONDS / 2)

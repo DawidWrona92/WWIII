@@ -1,7 +1,7 @@
 extends RefCounted
 ## Visual travel in the local coordinates of the UH-60 passenger cabin.
 const SECONDS := 0.85
-const TRAVEL := 2.76
+const TRAVEL := 1.78
 var leaf: Node3D
 var closed: Vector3
 var progress := 0.0
