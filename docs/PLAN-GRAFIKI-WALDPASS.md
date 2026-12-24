@@ -223,3 +223,21 @@ Kadr `forest`, ustawienia wysokie: 3,43 → 2,00 mln trójkątów obrazu, już z
 2. Kuźnia: rzędy wysokich drzew na miedzach i gęstszy las (`trees_density` 0,5). Zmienia siatkę widoczności, więc wymaga nowego wypieku i meczów kontrolnych.
 3. Kuźnia: jasność roślin uprawnych wyrównana u źródła, wtedy `PLANT_TONES` maleje.
 4. Kuźnia: bryła `outcrop` przypomina grzyb, szersza u góry niż u dołu. W Waldpass zastępuje ją `crag.gd`.
+
+## Etap 14 · jednostki z Kuźni Replik
+
+Cała flota, broń, żołnierze i cywilne auta powstają od nowa w Kuźni Replik (Skills, commit `cdbc006e`). Pierwszy krok: strzelcy WDW z AK-74 (`vdv_rifle`, `vdv_rifle_v2`, `vdv_rifle_v3`), używani w wielu drużynach radzieckich. [Ujęcie z gry](baselines/graphics/zolnierz-wdw-replika.webp): w drużynie stoją jeszcze dwa stare modele (jaskrawy beret i kamuflaż w plamy).
+
+| | Stary strzelec | Nowy |
+|---|---|---|
+| Trójkąty | 17,1 tys. | ok. 36 tys. (replika źródłowa 168 tys.) |
+| Powierzchnie | 4 | 3 |
+| Tekstury | kolor | kolor 2048, normalna i szorstkość 1024, ok. 5 MB pamięci karty |
+
+- Przepisy: `assets/recipes/replicas/*.json`. Wariant podaje `like` i różnice (głowa, sylwetka, nakrycie głowy).
+- Wypiek, ok. 5 minut na żołnierza: `python assets/tools/bake_replica_soldier.py vdv_rifle --forge <Skills> --out assets/out/characters` (warianty do `assets/out/characters/variants`). Wcześniej zbuduj AK-74 z przykładu Kuźni Replik.
+- Komplet 13 klipów. Dwa odstępstwa od limitów ruchu są zapisane w przepisie (`accepted`) z powodem.
+- Śmierć: broń wypada z dłoni i kładzie się na ziemi.
+- `selftest`, `i4-check` i `squad_animation_audit` przeszły. Do zmierzenia na karcie graficznej: koszt pełnej kompanii.
+
+Kolejność dalej: działa (D-30, ZU-23, haubica USA), reszta WDW, żołnierze USA z bronią, pojazdy i śmigłowce, cywilne auta.
