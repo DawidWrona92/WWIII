@@ -1,0 +1,143 @@
+extends RefCounted
+## Biblioteka ruchów dla SoldierPose. Pozy w układzie ciała człowieka 1,80 m; opis pól w SoldierPose.P.
+
+const HELMET_L := Vector3(0.12, 0.20, 0.02)      # dłoń na hełmie z góry
+const NAPE_L := Vector3(0.08, 0.10, -0.13)       # dłonie splecione z tyłu głowy
+const NAPE_R := Vector3(-0.08, 0.08, -0.13)
+
+
+static func _p(values: Dictionary, base: SoldierPose.P = null) -> SoldierPose.P:
+	return SoldierPose.P.new(values, base)
+
+
+static func fill(acts: Dictionary) -> void:
+	# --- strach ---
+	var duck := _p({"hips": Vector3(0, 0.50, -0.12), "pelvis": Vector3(0.45, 0, 0), "chest": Vector3(0.95, 0.12, 0), "head": Vector3(1.05, 0, 0),
+		"fl": Vector3(0.16, 0.11, 0.24), "fr": Vector3(-0.14, 0.15, -0.26), "tr": Vector3(0.7, 0, 0),
+		"hl": HELMET_L, "sl": 1.0, "el": Vector3(1.0, -0.7, 0.5), "open": 1.0, "rl": 1.2,
+		"gun": Vector3(0.02, -0.14, -0.06), "aim": Vector3(0.75, -0.35, 0.55)})
+	acts["duck"] = {"keys": [[0.0, duck], [0.55, duck], [0.95, _p({"hips": Vector3(0, 0.56, -0.10), "chest": Vector3(0.70, -0.25, 0), "head": Vector3(0.25, -0.35, 0)}, duck)], [1.4, duck]], "loop": 0.55}
+
+	var flat := _p({"hips": Vector3(0, 0.15, -0.18), "pelvis": Vector3(1.50, 0, 0), "chest": Vector3(1.55, 0, 0), "head": Vector3(1.50, 0, 0),
+		"fl": Vector3(0.20, 0.10, -1.04), "fr": Vector3(-0.20, 0.10, -1.04), "tl": Vector3(1.75, 0.5, 0), "tr": Vector3(1.75, -0.5, 0),
+		"kl": Vector3(0.4, -1, 0), "kr": Vector3(-0.4, -1, 0),
+		"hl": NAPE_L, "hr": NAPE_R, "sl": 1.0, "sr": 1.0, "gr": 0.0, "el": Vector3(1, -0.1, 0.35), "er": Vector3(-1, -0.1, 0.35), "open": 1.0,
+		"on_chest": 0.0, "gun": Vector3(-0.42, 0.06, 0.55), "aim": Vector3(0.12, 0, 1), "top": Vector3(-1, 0.12, 0)})
+	var flat2 := _p({"chest": Vector3(1.50, 0.05, 0), "head": Vector3(1.42, 0.12, 0), "hl": NAPE_L + Vector3(0.02, 0.03, 0)}, flat)
+	acts["cower"] = {"keys": [[0.0, flat], [0.7, flat2], [1.5, flat], [2.1, _p({"head": Vector3(1.50, -0.12, 0)}, flat)], [3.0, flat]], "loop": 0.0}
+
+	var lying := _p({"hips": Vector3(0, 0.17, -0.18), "pelvis": Vector3(1.45, 0, 0), "chest": Vector3(1.32, 0, 0), "head": Vector3(0.95, 0, 0), "gl": 1.0,
+		"on_chest": 0.0, "gun": Vector3(-0.06, 0.20, 0.62), "aim": Vector3(0.05, 0, 1), "top": Vector3(0, 1, 0)}, flat)
+	var peek := _p({"chest": Vector3(1.05, 0, 0), "head": Vector3(0.10, 0.25, 0), "gun": Vector3(-0.06, 0.24, 0.60)}, lying)
+	acts["prone_nervous"] = {"keys": [[0.0, lying], [1.6, lying], [1.95, peek], [2.4, _p({"head": Vector3(0.08, -0.35, 0)}, peek)], [2.9, _p({"head": Vector3(0.10, 0.1, 0)}, peek)],
+		[3.15, lying], [4.6, _p({"head": Vector3(1.05, 0.1, 0)}, lying)]], "loop": 0.0}
+
+	var curl := _p({"hips": Vector3(0.18, 0.17, -0.10), "pelvis": Vector3(0, 0.25, 1.52), "chest": Vector3(0, 0.85, 1.50), "head": Vector3(0, 1.45, 1.42),
+		"fl": Vector3(0.38, 0.23, 0.24), "fr": Vector3(0.36, 0.09, 0.14), "tl": Vector3(0, 0.6, 1.5), "tr": Vector3(0, 0.6, 1.5),
+		"kl": Vector3(-1, 0.1, 0.8), "kr": Vector3(-1, -0.1, 0.8),
+		"hl": Vector3(0.09, 0.12, -0.02), "hr": Vector3(-0.09, 0.10, 0.02), "sl": 1.0, "sr": 1.0, "gr": 0.0, "el": Vector3(0.5, 0.35, 1), "er": Vector3(0.5, -0.2, 1), "open": 1.0,
+		"on_chest": 0.0, "gun": Vector3(-0.30, 0.06, 0.95), "aim": Vector3(0.8, 0, 0.5), "top": Vector3(0.5, 0.1, -0.8)})
+	var rock := _p({"pelvis": Vector3(0, 0.33, 1.38), "chest": Vector3(0, 0.98, 1.36), "head": Vector3(0, 1.58, 1.30), "hips": Vector3(0.18, 0.18, -0.07)}, curl)
+	acts["panic"] = {"keys": [[0.0, curl], [0.55, rock], [1.1, curl], [1.6, rock], [2.3, curl], [3.4, _p({"chest": Vector3(0, 0.80, 1.52)}, curl)], [3.9, curl]], "loop": 0.0}
+
+	# Rzut na ziemię: z biegu wyciągnięte ręce, uderzenie, szybkie skulenie głowy.
+	var stoop := _p({"hips": Vector3(0, 0.72, 0.10), "pelvis": Vector3(0.7, 0, 0), "chest": Vector3(1.1, 0, 0), "head": Vector3(0.5, 0, 0),
+		"fl": Vector3(0.14, 0.11, 0.30), "fr": Vector3(-0.14, 0.18, -0.50), "tr": Vector3(0.8, 0, 0), "hl": Vector3(0.25, 0.42, 0.75), "open": 1.0,
+		"on_chest": 0.0, "gun": Vector3(-0.20, 0.55, 0.62), "aim": Vector3(0.35, 0.15, 1), "top": Vector3(0, 1, 0)})
+	var fly := _p({"hips": Vector3(0, 0.38, 0.0), "pelvis": Vector3(1.35, 0, 0), "chest": Vector3(1.25, 0, 0), "head": Vector3(0.6, 0, 0),
+		"fl": Vector3(0.18, 0.26, -0.80), "fr": Vector3(-0.18, 0.34, -0.85), "tl": Vector3(1.7, 0, 0), "tr": Vector3(1.7, 0, 0),
+		"hl": Vector3(0.28, 0.12, 0.72), "gun": Vector3(-0.22, 0.24, 0.72)}, stoop)
+	acts["dive"] = {"keys": [[0.0, stoop], [0.28, fly], [0.46, _p({"head": Vector3(1.2, 0, 0)}, lying)], [0.9, lying]]}
+
+	acts["lying"] = {"keys": [[0.0, lying], [1.0, lying]], "loop": 0.0}
+	# Zmiana magazynka na leżąco: przechył na bok, lewa dłoń do ładownicy i z powrotem.
+	var side := _p({"pelvis": Vector3(1.42, 0, 0.30), "chest": Vector3(1.20, 0, 0.35), "head": Vector3(0.95, 0.2, 0.1), "gun": Vector3(-0.05, 0.24, 0.50), "aim": Vector3(0.3, 0.15, 1), "top": Vector3(-0.7, 0.7, 0)}, lying)
+	acts["prone_reload"] = {"keys": [[0.0, lying], [0.45, side], [0.9, _p({"gl": 0.0, "hl": Vector3(0.24, 0.12, 0.05), "el": Vector3(1, 0.4, 0)}, side)], [1.35, _p({"gl": 0.0, "hl": Vector3(0.24, 0.12, 0.05), "el": Vector3(1, 0.4, 0)}, side)],
+		[1.8, _p({"gl": 0.0, "hl": Vector3(0.06, 0.13, 0.52), "el": Vector3(1, 0.2, 0)}, side)], [2.05, _p({"gl": 0.0, "hl": Vector3(0.05, 0.17, 0.53), "el": Vector3(1, 0.2, 0)}, side)], [2.5, lying]]}
+
+	# Czołganie: noga podciągnięta bokiem, łokcie na zmianę, broń w dłoniach przed twarzą.
+	var c1 := _p({"hips": Vector3(0.02, 0.19, -0.18), "pelvis": Vector3(1.42, 0.18, 0), "chest": Vector3(1.18, -0.16, 0.10), "head": Vector3(0.45, -0.05, 0),
+		"fr": Vector3(-0.42, 0.10, -0.52), "fl": Vector3(0.16, 0.10, -1.02), "kr": Vector3(-1, -0.2, 0.5), "gl": 1.0,
+		"gun": Vector3(-0.13, 0.22, 0.60), "aim": Vector3(1, 0.05, 0.25), "top": Vector3(0, 0.75, -0.6),
+		"el": Vector3(1, -0.8, 0.1), "er": Vector3(-0.9, -0.9, -0.3)}, lying)
+	var c2 := _p({"hips": Vector3(-0.02, 0.19, -0.18), "pelvis": Vector3(1.42, -0.18, 0), "chest": Vector3(1.18, 0.16, -0.10), "head": Vector3(0.45, 0.05, 0),
+		"fl": Vector3(0.42, 0.10, -0.52), "fr": Vector3(-0.16, 0.10, -1.02), "kl": Vector3(1, -0.2, 0.5), "kr": Vector3(-0.4, -1, 0),
+		"aim": Vector3(1, 0.05, -0.05), "gun": Vector3(-0.13, 0.22, 0.66)}, c1)
+	acts["crawl"] = {"keys": [[0.0, c1], [0.75, c2], [1.5, c1]], "loop": 0.0}
+
+	# Trafiony na leżąco albo skulony: zwiotczenie, bez wstawania.
+	acts["dead_prone"] = {"keys": [[0.0, lying], [0.18, _p({"chest": Vector3(1.40, 0.25, 0.1), "head": Vector3(1.1, 0.5, 0)}, lying)],
+		[0.6, _p({"hips": Vector3(0.03, 0.13, -0.18), "pelvis": Vector3(1.50, 0.12, 0), "chest": Vector3(1.57, 0.10, 0), "head": Vector3(1.50, 0.75, 0), "hl": Vector3(0.52, 0.07, 0.62), "hr": Vector3(-0.44, 0.07, 0.10),
+			"sl": 0.0, "sr": 0.0, "gl": 0.0, "gr": 0.0, "el": Vector3(1, 0, -0.3), "er": Vector3(-1, 0, 0.3), "fl": Vector3(0.30, 0.09, -0.98), "gun": Vector3(-0.38, 0.05, 0.62), "aim": Vector3(0.5, 0, 1), "top": Vector3(-1, 0.1, 0.5)}, lying)]]}
+	acts["dead_curled"] = {"keys": [[0.0, curl], [0.2, rock], [0.8, _p({"chest": Vector3(0, 0.55, 1.62), "head": Vector3(0, 0.9, 1.75), "hips": Vector3(0.18, 0.15, -0.10), "sl": 0.0, "sr": 0.0,
+		"hl": Vector3(-0.30, 0.10, 0.52), "hr": Vector3(-0.52, 0.06, 0.48), "el": Vector3(0, 0.5, 1), "er": Vector3(0.5, 0, 1), "fl": Vector3(0.42, 0.16, 0.05), "fr": Vector3(0.48, 0.08, -0.05)}, curl)]]}
+
+	# Skulony bieg pod ogniem, broń nisko w obu dłoniach.
+	var scurry := _p({"legs": false, "drop": 0.17, "chest": Vector3(0.72, 0, 0), "head": Vector3(0.20, 0, 0), "gl": 1.0,
+		"gun": Vector3(0, -0.20, -0.12), "aim": Vector3(0.85, -0.15, 0.45), "top": Vector3(0, 0.9, 0.3)})
+	acts["scurry"] = {"keys": [[0.0, scurry], [1.0, scurry]], "loop": 0.0}
+
+	# --- osłona ---
+	var lean_back := _p({"hips": Vector3(0, 0.90, 0.02), "pelvis": Vector3(-0.10, 0, 0), "chest": Vector3(-0.04, 0, 0), "head": Vector3(0, 0, 0), "gl": 1.0,
+		"fl": Vector3(0.14, 0.11, 0.30), "fr": Vector3(-0.13, 0.11, 0.16), "gun": Vector3(0.02, -0.12, -0.12), "aim": Vector3(0.55, 0.8, 0.25), "top": Vector3(-0.4, 0.3, -0.9)})
+	acts["wall_back"] = {"keys": [[0.0, lean_back], [1.3, _p({"head": Vector3(0, 1.0, 0), "chest": Vector3(-0.04, 0.12, 0)}, lean_back)], [2.6, _p({"head": Vector3(0, 0.9, 0)}, lean_back)],
+		[3.3, _p({"head": Vector3(0.2, 0, 0)}, lean_back)], [4.6, _p({"head": Vector3(0, -0.9, 0), "chest": Vector3(-0.04, -0.12, 0)}, lean_back)], [6.0, lean_back]], "loop": 0.0}
+	# Skulony tyłem do muru, broń pionowo między kolanami; głowa odwraca się ku osłonie.
+	var sit := _p({"hips": Vector3(0, 0.15, -0.05), "pelvis": Vector3(-0.22, 0, 0), "chest": Vector3(-0.08, 0, 0), "head": Vector3(0.12, 0, 0),
+		"fl": Vector3(0.17, 0.11, 0.48), "fr": Vector3(-0.15, 0.11, 0.40), "kl": Vector3(0.25, 1, 0.3), "kr": Vector3(-0.25, 1, 0.3), "gl": 1.0,
+		"on_chest": 0.0, "gun": Vector3(-0.06, 0.52, 0.30), "aim": Vector3(0.18, 1, -0.05), "top": Vector3(0, 0.1, -1)})
+	acts["cover_sit"] = {"keys": [[0.0, sit], [1.4, _p({"head": Vector3(0.05, 0.7, 0), "chest": Vector3(-0.06, 0.12, 0)}, sit)], [2.3, _p({"head": Vector3(0.1, 0.6, 0)}, sit)],
+		[3.0, _p({"head": Vector3(0.35, 0, 0)}, sit)], [4.2, _p({"head": Vector3(0.05, -0.75, 0), "chest": Vector3(-0.06, -0.10, 0)}, sit)], [5.4, sit]], "loop": 0.0}
+	acts["cover_sit_low"] = {"keys": [[0.0, _p({"chest": Vector3(0.55, 0, 0), "head": Vector3(0.95, 0, 0), "hl": HELMET_L, "sl": 1.0, "gl": 0.0, "el": Vector3(1, -0.7, 0.5), "open": 1.0, "rl": 1.2, "gun": Vector3(-0.22, 0.46, 0.34), "aim": Vector3(-0.28, 1, 0.12)}, sit)],
+		[0.8, _p({"chest": Vector3(0.60, 0, 0), "head": Vector3(1.02, 0.1, 0), "hl": HELMET_L, "sl": 1.0, "gl": 0.0, "el": Vector3(1, -0.7, 0.5), "open": 1.0, "rl": 1.2, "gun": Vector3(-0.22, 0.46, 0.34), "aim": Vector3(-0.28, 1, 0.12)}, sit)],
+		[1.6, _p({"chest": Vector3(0.55, 0, 0), "head": Vector3(0.95, 0, 0), "hl": HELMET_L, "sl": 1.0, "gl": 0.0, "el": Vector3(1, -0.7, 0.5), "open": 1.0, "rl": 1.2, "gun": Vector3(-0.22, 0.46, 0.34), "aim": Vector3(-0.28, 1, 0.12)}, sit)]], "loop": 0.0}
+
+	# Na kolanach za niską osłoną: skulony, wychyla się, celuje i znów się chowa.
+	var tuck := _p({"hips": Vector3(0, 0.42, -0.14), "pelvis": Vector3(0.30, 0, 0), "chest": Vector3(0.75, -0.15, 0), "head": Vector3(0.55, 0, 0), "gl": 1.0,
+		"fl": Vector3(0.17, 0.11, 0.22), "fr": Vector3(-0.15, 0.13, -0.34), "tr": Vector3(0.9, 0, 0), "kr": Vector3(-0.25, -0.6, 1),
+		"gun": Vector3(-0.02, -0.16, -0.10), "aim": Vector3(0.55, 0.55, 0.60), "top": Vector3(-0.2, 0.6, -0.5)})
+	var rise := _p({"hips": Vector3(0, 0.66, -0.05), "pelvis": Vector3(0.12, 0, 0), "chest": Vector3(0.22, -0.25, 0), "head": Vector3(0.05, 0, 0),
+		"gun": Vector3(0, -0.02, 0), "aim": Vector3(0.10, -0.12, 1), "top": Vector3(0, 1, 0.1)}, tuck)
+	acts["cover_peek"] = {"keys": [[0.0, tuck], [1.5, _p({"head": Vector3(0.45, 0.25, 0)}, tuck)], [2.4, tuck], [2.75, rise], [3.4, _p({"head": Vector3(0.05, 0.3, 0)}, rise)],
+		[4.2, _p({"head": Vector3(0.05, -0.3, 0)}, rise)], [4.9, rise], [5.15, tuck], [6.0, tuck]], "loop": 0.0}
+
+	# --- postój: drobne czynności, po których człowiek wraca do klipu ---
+	var ease := _p({"legs": false, "chest": Vector3(0.05, 0, 0), "head": Vector3(0.05, 0, 0), "gl": 1.0, "gun": Vector3(0, -0.22, -0.10), "aim": Vector3(0.80, -0.50, 0.35), "top": Vector3(0, 0.8, 0.5)})
+	acts["scan"] = {"keys": [[0.0, ease], [0.9, _p({"head": Vector3(0, 0.85, 0), "chest": Vector3(0.04, 0.25, 0)}, ease)], [2.4, _p({"head": Vector3(-0.05, 0.6, 0), "chest": Vector3(0.04, 0.2, 0)}, ease)],
+		[3.4, _p({"head": Vector3(0, -0.8, 0), "chest": Vector3(0.04, -0.22, 0)}, ease)], [5.0, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.04, -0.15, 0)}, ease)], [6.0, ease]]}
+	var one := _p({"gl": 0.0, "gun": Vector3(0.02, -0.25, -0.05), "aim": Vector3(0.45, -0.85, 0.35), "open": 1.0}, ease)
+	acts["helmet"] = {"keys": [[0.0, ease], [0.7, _p({"hl": HELMET_L, "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.18, 0, 0)}, one)], [1.0, _p({"hl": HELMET_L + Vector3(0.02, -0.02, 0.02), "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.12, 0.05, 0.10)}, one)],
+		[1.35, _p({"hl": HELMET_L, "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.12, -0.05, -0.08)}, one)], [2.2, ease]]}
+	acts["wipe"] = {"keys": [[0.0, ease], [0.7, _p({"hl": Vector3(0.10, 0.02, 0.17), "sl": 1.0, "el": Vector3(1, -0.9, 0.6), "head": Vector3(0.22, 0.1, 0)}, one)], [1.2, _p({"hl": Vector3(-0.02, 0.05, 0.19), "sl": 1.0, "el": Vector3(1, -0.7, 0.6), "head": Vector3(0.18, -0.15, 0)}, one)],
+		[2.0, ease]]}
+	# Lornetka: przy dowódcach i zwiadzie, przedmiot pokazuje SquadLife.
+	var glass := _p({"legs": false, "chest": Vector3(-0.02, 0, 0), "head": Vector3(0, 0, 0), "gr": 0.0, "hl": Vector3(0.09, 0.02, 0.17), "hr": Vector3(-0.09, 0.02, 0.17), "sl": 1.0, "sr": 1.0,
+		"el": Vector3(0.7, -1, 0.3), "er": Vector3(-0.7, -1, 0.3), "gun": Vector3(0, -0.34, -0.16), "aim": Vector3(0.75, -0.75, 0.1), "top": Vector3(0, 0.6, 0.8), "open": 0.4})
+	acts["binoculars"] = {"keys": [[0.0, ease], [0.8, glass], [2.4, _p({"head": Vector3(0, 0.35, 0), "chest": Vector3(-0.02, 0.2, 0)}, glass)], [4.4, _p({"head": Vector3(0, -0.4, 0), "chest": Vector3(-0.02, -0.2, 0)}, glass)],
+		[6.0, glass], [6.8, ease]], "prop": [0.7, 6.1]}
+	var kneel := _p({"hips": Vector3(0, 0.50, -0.06), "pelvis": Vector3(0.08, 0, 0), "chest": Vector3(0.22, 0, 0), "head": Vector3(0.05, 0, 0), "fl": Vector3(0.15, 0.11, 0.30), "fr": Vector3(-0.14, 0.14, -0.36), "tr": Vector3(0.95, 0, 0),
+		"kr": Vector3(-0.2, -1, 0.7), "gl": 1.0, "gun": Vector3(0, -0.20, 0.02), "aim": Vector3(0.85, 0.05, 0.4), "top": Vector3(0, 1, 0.2)})
+	acts["rest_knee"] = {"keys": [[0.0, kneel], [2.0, _p({"head": Vector3(0.05, 0.7, 0)}, kneel)], [4.0, _p({"head": Vector3(0.12, -0.1, 0)}, kneel)], [5.5, _p({"head": Vector3(0.0, -0.75, 0), "chest": Vector3(0.2, -0.1, 0)}, kneel)], [8.0, kneel], [11.0, _p({"head": Vector3(0.45, 0, 0)}, kneel)], [13.0, kneel]]}
+	# Łyk z manierki na kolanie.
+	var sip := _p({"gl": 0.0, "hl": Vector3(0.05, -0.06, 0.20), "sl": 1.0, "el": Vector3(1, -0.4, 0.5), "head": Vector3(-0.32, 0, 0), "rl": 1.4}, kneel)
+	acts["drink"] = {"keys": [[0.0, kneel], [0.9, _p({"gl": 0.0, "hl": Vector3(0.27, 0.55, -0.04), "head": Vector3(0.35, 0.5, 0)}, kneel)], [2.0, _p({"head": Vector3(0.0, 0, 0)}, sip)], [2.4, sip], [4.0, sip], [4.4, _p({"head": Vector3(0.1, 0, 0)}, sip)],
+		[5.5, _p({"gl": 0.0, "hl": Vector3(0.27, 0.55, -0.04), "head": Vector3(0.35, 0.5, 0)}, kneel)], [6.4, kneel], [8.0, kneel]], "prop": [1.0, 5.4]}
+	# Dowódca wskazuje kierunek i daje znak „naprzód”.
+	var point_at := _p({"hl": Vector3(0.22, 1.50, 0.62), "el": Vector3(0.6, -0.8, 0), "head": Vector3(0, 0.05, 0), "chest": Vector3(0.05, -0.25, 0), "rl": 0.4}, one)
+	acts["signal"] = {"keys": [[0.0, ease], [0.55, _p({"hl": Vector3(0.34, 1.95, 0.05), "el": Vector3(1, -0.2, 0)}, point_at)], [1.0, _p({"hl": Vector3(0.36, 1.97, 0.02), "el": Vector3(1, -0.2, 0)}, point_at)], [1.4, point_at], [2.3, point_at],
+		[2.6, _p({"hl": Vector3(0.38, 1.92, 0.10), "el": Vector3(1, -0.2, 0)}, point_at)], [2.9, point_at], [3.6, ease]]}
+	# Rzut granatem lewą ręką spod broni: zamach, wyrzut, odprowadzenie.
+	acts["throw"] = {"keys": [[0.0, ease], [0.45, _p({"legs": true, "hips": Vector3(0, 0.90, -0.10), "fl": Vector3(0.16, 0.11, -0.28), "fr": Vector3(-0.14, 0.11, 0.30), "chest": Vector3(-0.18, 0.75, 0), "head": Vector3(0, -0.1, 0), "hl": Vector3(0.48, 1.42, -0.52), "el": Vector3(1, -0.2, -0.2)}, one)],
+		[0.72, _p({"legs": true, "hips": Vector3(0, 0.90, 0.08), "fl": Vector3(0.16, 0.13, -0.24), "fr": Vector3(-0.14, 0.11, 0.34), "chest": Vector3(0.25, -0.35, 0), "head": Vector3(0, 0, 0), "hl": Vector3(0.22, 1.85, 0.42), "el": Vector3(1, 0.2, 0)}, one)],
+		[1.0, _p({"legs": true, "hips": Vector3(0, 0.86, 0.12), "fl": Vector3(0.16, 0.15, -0.22), "fr": Vector3(-0.14, 0.11, 0.34), "chest": Vector3(0.45, -0.55, 0), "head": Vector3(0, 0, 0), "hl": Vector3(-0.05, 1.05, 0.52), "el": Vector3(1, -0.4, 0)}, one)], [1.7, ease]]}
+
+	# --- transport ---
+	var bent := _p({"legs": false, "drop": 0.10, "chest": Vector3(0.55, 0, 0), "head": Vector3(0.10, 0, 0), "hl": HELMET_L, "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "open": 1.0, "rl": 1.2,
+		"gun": Vector3(-0.02, -0.20, -0.08), "aim": Vector3(0.6, -0.6, 0.6)})
+	acts["rotor_run"] = {"keys": [[0.0, bent], [1.0, bent]], "loop": 0.0}
+
+	var bench := _p({"hips": Vector3(0, 0.45, 0), "pelvis": Vector3(-0.05, 0, 0), "chest": Vector3(0.12, 0, 0), "head": Vector3(0.10, 0, 0), "gl": 1.0,
+		"fl": Vector3(0.14, 0.11, 0.42), "fr": Vector3(-0.14, 0.11, 0.40), "kl": Vector3(0.15, 1, 0.5), "kr": Vector3(-0.15, 1, 0.5),
+		"on_chest": 0.0, "gun": Vector3(-0.05, 0.66, 0.34), "aim": Vector3(0.08, 1, -0.02), "top": Vector3(0, 0, -1)})
+	acts["bench"] = {"keys": [[0.0, bench], [1.7, _p({"head": Vector3(0.12, 0.45, 0), "chest": Vector3(0.14, 0.05, 0)}, bench)], [3.6, _p({"head": Vector3(0.35, 0.1, 0)}, bench)],
+		[5.6, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.10, -0.06, 0)}, bench)], [7.4, bench]], "loop": 0.0}

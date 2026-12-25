@@ -23,6 +23,7 @@ const RUN_SPEED_MPS := 0.5
 const SHORT_WALK_M := 2.5
 const REPOS_WALK_MPS := 2.4
 const REPOS_RUN_MPS := 5.5
+const CRAWL_MPS := 0.75
 const COLUMN_SPACING_M := 2.4
 
 var unit: Dictionary
@@ -70,6 +71,11 @@ const MAGAZINE_BURSTS := 3        # rifle: a magazine lasts about three bursts
 const BELT_BURSTS := 6            # machine gun: a belt lasts longer
 
 const LOOPING := ["drive", "fly_forward", "damaged_flight", "track_cycle_l", "track_cycle_r", "idle", "walk", "run"]
+# What each man does beyond the baked clips (fear, cover, small habits at a halt).
+var life: SquadLife
+var near_camera := true
+var boarding_acts: Dictionary = {}   # member -> true while he climbs in or out of a transport
+var settling: Array = []             # poses of the fallen until they lie still
 const CASUALTY_LIE_S := 14.0   # a wounded soldier lies this long (seconds of game time) before he is carried off
 
 
@@ -137,6 +143,8 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 				crew.setup(self, model, entry.id)
 				for m: Node in crew.find_children("*", "MeshInstance3D", true, false):
 					meshes.append(m as MeshInstance3D)
+	if squad != null:
+		life = SquadLife.new(self)
 	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 3.4
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -322,6 +330,7 @@ func update_symbol(camera_distance: float, hovered: bool) -> void:
 			if is_instance_valid(m):
 				m.cast_shadow = mode
 	if squad != null:
+		near_camera = camera_distance < SquadLife.RANGE_M
 		var want_paused := camera_distance > INFANTRY_ANIM_RANGE_M
 		if want_paused != anim_paused:
 			anim_paused = want_paused
@@ -627,11 +636,16 @@ func _set_garrisoned(on: bool) -> void:
 
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
 ## Soldiers, ground vehicles, and helicopters already on the map move and turn smoothly to their new slots instead of snapping.
+var cover_gaps: Array = []              # metres from each man's place to the wall he hides behind
+var cover_height := 0.0
 var low_from := 99                      # soldiers from this one on lie down in a fight: they are behind a crater's bank
 
 
 func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false, garrison := false) -> void:
 	in_cover = cover or garrison
+	if life != null:
+		life.gaps = cover_gaps
+		life.cover_height = cover_height
 	var was_moving := not halted
 	halted = true
 	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
@@ -683,6 +697,8 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 					continue
 				var move_clip := "run" if dist > SHORT_WALK_M else "walk"
 				var step_speed := REPOS_RUN_MPS if move_clip == "run" else REPOS_WALK_MPS
+				if life != null and life.act_of(i) == "crawl":
+					step_speed = CRAWL_MPS
 				var step := minf(dist, step_speed * dt)
 				var next_xz := Vector2(now_at.x, now_at.z) + diff.normalized() * step
 				member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
@@ -1049,7 +1065,11 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now:
 				free.append(i)
 		free.shuffle()
+		if life != null:
+			free.sort_custom(func(a, b): return life.readiness(a) < life.readiness(b))
 		var gunners := 1 if _is_mg() else clampi(salvo + 1, 2, 4)
+		while free.size() > 1 and gunners > 1 and life != null and life.readiness(free[mini(gunners, free.size()) - 1]) >= 3:
+			gunners -= 1                        # those with their hands over their heads do not shoot
 		for k in mini(free.size(), gunners):
 			var i: int = free[k]
 			var pose: String = member_pose.get(i, "stand")
@@ -1058,6 +1078,10 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 			var reload: bool = member_rounds[i] > (BELT_BURSTS if _is_mg() else MAGAZINE_BURSTS)
 			if reload:
 				member_rounds[i] = 0
+			if life != null and reload and pose == "prone":
+				life.reload_lying(i)
+			elif life != null:
+				life.fight(i, 4.0)
 			var clip_i := "reload" if reload else ("prone_shoot" if pose == "prone" else "crouch_shoot")
 			if pose == "prone" and (reload or not squad.has_animation("prone_shoot")):
 				# Lying down there is no reload move: the soldier holds his fire for a moment.
@@ -1301,6 +1325,13 @@ func _process(delta: float) -> void:
 	if squad == null:
 		_update_turret_aim(dt)
 		return
+	for own: SoldierPose in settling.duplicate():
+		if is_instance_valid(own) and own.active:
+			own.advance(maxf(dt, delta))
+		else:
+			settling.erase(own)
+	if life != null and initialized:
+		life.tick(dt, near_camera)
 	if member_busy.is_empty():
 		return
 	var now := _now()
@@ -1329,8 +1360,14 @@ func fell(member: int, how: String, instant := false) -> void:
 			_refresh_meshes()
 		return
 	if how == "death":
-		squad.kill_member(member)
+		if life != null and life.die(member):
+			squad.alive_mask[member] = false
+		else:
+			squad.kill_member(member)
 		body.set_meta("fallen", "death")
+	elif life != null and life.die(member):
+		squad.alive_mask[member] = false
+		body.set_meta("fallen", "wound")
 	else:
 		squad.alive_mask[member] = false
 		var p: AnimationPlayer = squad.players[member]

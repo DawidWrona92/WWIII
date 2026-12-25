@@ -561,6 +561,10 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 			var t_lift := 0.0 if units[shot.to].data.get("kind") == "air" else 1.2
 			if tv.global_position != Vector3.ZERO:
 				to_pos = tv.global_position + Vector3.UP * t_lift
+		if units.has(shot.to) and units[shot.to].view.life != null:
+			units[shot.to].view.life.incoming(1)
+		if shot.has("fall"):
+			_frighten(_ground(shot.fall.x, shot.fall.y, 0.0))
 		salvo[shot.from] = salvo.get(shot.from, 0) + 1
 		aimed[shot.from] = to_pos
 		if not shots_by_from.has(shot.from):
@@ -591,6 +595,13 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 		float(view.observe.second if session.kind == "single" else (view.frame.second if view.frame != null else 0)))
 	_sync_sectors()
 	hud.refresh(view, _bar_units(), selected)
+
+
+## A shell came down here: everyone near it ducks.
+func _frighten(at: Vector3) -> void:
+	for id: String in units:
+		if units[id].view.life != null:
+			units[id].view.life.explosion(units[id].view.global_position.distance_to(at))
 
 
 func _show_on_minimap() -> void:
@@ -891,6 +902,7 @@ func _assign_positions() -> void:
 					"members": slot.members,
 					"low_from": slot.get("low_from", 99),
 					"cover": cls_s not in ["none", ""] and slot.object.get("kind") != "open",
+					"wall": cover.wall(slot.object, slot.members),
 				}
 				continue
 			var object: Dictionary = {}
@@ -904,7 +916,7 @@ func _assign_positions() -> void:
 				object = {"point": at, "class": "none", "kind": "open", "radius": 0.0}
 			var formation: Dictionary = cover.formation(object, side, entry.view.squad.member_nodes.size(), facing)
 			entry.halt = {"point": formation.centre, "facing": formation.facing, "members": formation.points, "low_from": formation.get("low_from", 99),
-				"cover": object.get("class", "none") not in ["none", ""] and object.get("kind") != "open"}
+				"cover": object.get("class", "none") not in ["none", ""] and object.get("kind") != "open", "wall": cover.wall(object, formation.points)}
 			continue
 		var f: Vector2 = facing if facing.length() > 0.01 else cover.enemy_direction(side, at)
 		entry.halt = {"point": _ground(at.x, at.y, 0.0), "facing": Vector3(f.x, 0, f.y), "members": _ring(at, entry.view)}
@@ -1038,6 +1050,8 @@ func _place_units(blend: float) -> void:
 		if stopped and entry.has("halt") and (from.kind == to.kind or blend >= 0.999):
 			var is_garrisoned: bool = entry.data.get("garrison") != null
 			unit_view.low_from = entry.halt.get("low_from", 99)
+			unit_view.cover_gaps = entry.halt.get("wall", {}).get("gaps", [])
+			unit_view.cover_height = entry.halt.get("wall", {}).get("height", 0.0)
 			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false), is_garrisoned)
 			continue
 		var pose := _blend_pose(from, to, blend, entry.data.get("route", []))

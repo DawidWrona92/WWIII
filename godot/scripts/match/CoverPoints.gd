@@ -36,6 +36,7 @@ const DEFAULT_PROP_BOXES := {
 	"spill_crate": [1.8, 1.0, 1.4],
 	"hay_stack": [3.2, 1.8, 2.4],
 }
+const BUILDING_HEIGHT_M := 6.0
 
 var by_site: Dictionary   # site id -> Array of cover dicts
 var all_objects: Array = []
@@ -79,6 +80,7 @@ func _init(manifest: Dictionary, land: RefCounted) -> void:
 				obj["half_extents"] = Vector2(hx, hz)
 				obj["yaw"] = deg_to_rad(float(row[4]) if row.size() > 4 else 0.0)
 				obj["radius"] = maxf(hx, hz)
+				obj["height"] = float(dims[1]) * prop_scale
 			all_objects.append(obj)
 	for b_idx in manifest.buildings.size():
 		var building: Dictionary = manifest.buildings[b_idx]
@@ -92,6 +94,7 @@ func _init(manifest: Dictionary, land: RefCounted) -> void:
 			"class": classes.get(BUILDING_KITS, "physical"),
 			"kind": "building",
 			"building_idx": b_idx,
+			"height": BUILDING_HEIGHT_M,
 			"radius": Vector2(fp[0][0], fp[0][1]).distance_to(centre),
 		}
 		if fp.size() >= 4:
@@ -205,6 +208,14 @@ func formation(object: Dictionary, side: String, members: int, facing := Vector2
 			points.append(Vector3(p.x, terrain.height_at(p.x, p.y), p.y))
 	return {"points": points, "facing": Vector3(toward.x, 0.0, toward.y), "class": object.class, "kind": object.kind,
 		"centre": Vector3(centre.x, terrain.height_at(centre.x, centre.y), centre.y), "garrison": false}
+
+
+## How far each place is from the wall it hides behind and how high that wall is (what a man there can do: sit against
+## it, look over it). A crater has no wall.
+func wall(object: Dictionary, points: Array) -> Dictionary:
+	if not object.has("half_extents") or object.get("garrison", false):
+		return {"gaps": [], "height": 0.0}
+	return {"gaps": points.map(func(p): return _surface_distance(object, Vector2(p.x, p.z))), "height": float(object.get("height", 1.0))}
 
 
 func _in_crater(object: Dictionary, members: int, toward: Vector2) -> Dictionary:
