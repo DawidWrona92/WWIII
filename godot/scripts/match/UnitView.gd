@@ -29,6 +29,7 @@ var unit: Dictionary
 var kind := "infantry"
 var model: Node3D
 var squad: SquadController
+var crew: GunCrew                 # men serving a towed gun
 var footprint := Vector2(2.0, 4.0)
 var ring: MeshInstance3D
 var icon: Sprite3D
@@ -98,6 +99,7 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 				for name_: String in LOOPING:
 					if player.has_animation(name_):
 						player.get_animation(name_).loop_mode = Animation.LOOP_LINEAR
+				player.mixer_applied.connect(_keep_aim)
 			if kind == "air":
 				if entry.id in ["us_uh60", "us_uh60_c2", "us_uh60_med"]:
 					# door_world_pos() directs boarding to local +X.
@@ -129,6 +131,12 @@ func setup(data: Dictionary, entry: Dictionary, land: RefCounted, hostile := fal
 				turret_rest_y = turret_node.rotation.y
 			if cradle_node != null:
 				cradle_rest_x = cradle_node.rotation.x
+			if GunCrew.serves(entry.id) and cradle_node != null:
+				crew = GunCrew.new()
+				add_child(crew)
+				crew.setup(self, model, entry.id)
+				for m: Node in crew.find_children("*", "MeshInstance3D", true, false):
+					meshes.append(m as MeshInstance3D)
 	var radius := maxf(footprint.length() * 0.6, 3.0) if squad == null else 3.4
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -229,6 +237,8 @@ var cradle_node: Node3D
 var muzzle_node: Node3D
 var turret_rest_y := 0.0
 var cradle_rest_x := 0.0
+var turret_yaw := INF              # where the aim put them last
+var cradle_pitch := INF
 var combat_target := Vector3.INF
 var rotor_rpm := 0.0
 var engine_on := false
@@ -1066,6 +1076,8 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 	if kind == "air":
 		_once("fire_rocket" if heavy and player != null and player.has_animation("fire_rocket") else "fire_cannon")
 	else:
+		if crew != null:
+			crew.fired(sim_second, float(unit.get("cooldownTotal", 0.0)))
 		_once("fire_atgm" if heavy and player != null and player.has_animation("fire_atgm") else "fire")
 	muzzles.append(muzzle_world_pos())
 	return muzzles
@@ -1111,6 +1123,16 @@ func _posture() -> void:
 			member_busy[i] = now + player_i.get_animation(change).length / maxf(game_speed, 1.0) + randf() * 0.4
 
 
+## A clip in progress puts every node any clip animates back to rest, the aimed turret and barrel too: they stay aimed.
+func _keep_aim() -> void:
+	if wrecked:
+		return
+	if turret_node != null and is_instance_valid(turret_node) and turret_yaw != INF:
+		turret_node.rotation.y = turret_yaw
+	if cradle_node != null and is_instance_valid(cradle_node) and cradle_pitch != INF:
+		cradle_node.rotation.x = cradle_pitch
+
+
 ## Rotates vehicle `turret` / helicopter `chin_turret` around local Y and `gun_cradle` / `chin_gun` around local X
 ## to track the active combat target (or returns smoothly to rest pose when idle).
 func _update_turret_aim(dt: float) -> void:
@@ -1135,6 +1157,7 @@ func _update_turret_aim(dt: float) -> void:
 			turret_node.rotation.y = want_yaw
 		else:
 			turret_node.rotation.y += signf(delta_y) * max_step
+		turret_yaw = turret_node.rotation.y
 	if cradle_node != null and is_instance_valid(cradle_node):
 		var want_pitch := cradle_rest_x
 		if has_target and cradle_node.get_parent() is Node3D:
@@ -1152,11 +1175,15 @@ func _update_turret_aim(dt: float) -> void:
 				else:
 					want_pitch = clampf(raw_pitch, -0.58, 0.16)
 		var max_p := CRADLE_PITCH_RPS * dt
+		if crew != null and crew.kit.has("elevation"):          # a howitzer lobs: high to fire, low to load
+			want_pitch = -deg_to_rad(crew.elevation(global_position.distance_to(target_pos) if has_target else -1.0)) if has_target or crew.engaged() else cradle_rest_x
+			max_p = 0.32 * dt
 		var delta_p := want_pitch - cradle_node.rotation.x
 		if absf(delta_p) <= max_p:
 			cradle_node.rotation.x = want_pitch
 		else:
 			cradle_node.rotation.x += signf(delta_p) * max_p
+		cradle_pitch = cradle_node.rotation.x
 
 
 static func _bar_texture(mode: String, pct_step: int) -> ImageTexture:
@@ -1287,6 +1314,9 @@ func _process(delta: float) -> void:
 ## A soldier is hit. Killed: he falls (death clip) and stays where he fell. Wounded: he flinches, goes down and is
 ## carried off a while later. If he carried a specialist AT/AA/MG weapon, a surviving squadmate picks it up.
 func fell(member: int, how: String, instant := false) -> void:
+	if crew != null:
+		crew.fell(member, how, instant, bodies, CASUALTY_LIE_S / maxf(game_speed, 1.0))
+		return
 	if squad == null or member < 0 or member >= squad.member_nodes.size() or not squad.alive_mask[member]:
 		return
 	var body: Node3D = squad.member_nodes[member]
@@ -1362,6 +1392,9 @@ func wreck() -> void:
 	if cargo_badge != null:
 		cargo_badge.visible = false
 	set_process(false)
+	if crew != null:
+		for i in crew.men.size():
+			crew.fell(i, "death", false, bodies, CASUALTY_LIE_S)
 	if squad != null:
 		for i in squad.member_nodes.size():
 			if squad.alive_mask[i]:

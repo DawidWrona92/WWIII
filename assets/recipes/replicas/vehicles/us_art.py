@@ -7,19 +7,24 @@ Y, Z, UP = .82, -.78, 20.                                                       
 
 class Replica(Towed):
     RADIUS, WIDTH, RIM = .38, .19, .23
-    NODES = {"gun_cradle": (0, Y, Z), "barrel": (0, 0, 0), "muzzle_flash": (0, .02, 3.12), "hub_main_l": (.86, .38, .10), "hub_main_r": (-.86, .38, .10)}
+    NODES = {"gun_cradle": (0, Y, Z), "barrel": (0, 0, 0), "breech_block": (0, 0, 0), "muzzle_flash": (0, .02, 3.12), "hub_main_l": (.86, .38, .10), "hub_main_r": (-.86, .38, .10)}
     PITCH = {"gun_cradle": UP}
+    MORE = {"breech_block": "barrel"}
     MATERIALS = {**OLIVE, "paint": dict(color=(72, 80, 52), rough=.65, dust=.55), "dark": dict(color=(48, 52, 36), rough=.7, dust=.6)}
 
     def parts(self):
-        return dict(hull=self.carriage(), gun_cradle=self.cradle(), barrel=self.tube_(), **self.wheels(nuts=5, lugs=26))
+        return dict(hull=self.carriage(), gun_cradle=self.cradle(), barrel=self.tube_(), breech_block=self.block(), **self.wheels(nuts=5, lugs=26))
 
     def tube_(self):
         at = (0, Y + .02, Z)
         body = [(.0525, 2.7), (.0525, 3.10), (.068, 3.10), (.072, 3.08), (.070, 2.62), (.076, 2.60), (.076, 2.52), (.074, 2.50), (.080, 1.20), (.092, 1.18), (.092, 1.08), (.084, 1.06), (.092, -.05), (0, -.05)]
         out = [self.lathe([(0, 2.7)] + body, "paint", at, "z", 26), self.lathe([(0, 2.705), (.052, 2.705), (.052, 3.098)][::-1], "hole", at, "z", 20), self.box((0, Y + .02, Z - .16), (.27, .27, .34), "paint", bevel=.03),
-               self.box((0, Y + .02, Z - .20), (.15, .285, .16), "bare", bevel=.01), self.lathe([(0, -.345), (.058, -.345), (.066, -.335), (.066, -.32)], "hole", at, "z", 18), self.tube([(.14, Y + .08, Z - .15), (.21, Y + .10, Z - .17), (.22, Y - .06, Z - .28)], .012, "bare")]
+               self.lathe([(0, -.345), (.058, -.345), (.066, -.335), (.066, -.32)], "hole", at, "z", 18), self.tube([(.14, Y + .08, Z - .15), (.21, Y + .10, Z - .17), (.22, Y - .06, Z - .28)], .012, "bare")]
         return out + [self.box((0, Y + .11, Z + 2.56), (.10, .04, .06), "steel")]          # uchwyt lusterka wylotowego
+
+    def block(self):
+        """Klin zamka: przy otwieraniu zjeżdża w dół i odsłania komorę."""
+        return [self.box((0, Y + .02, Z - .29), (.15, .29, .13), "bare", bevel=.01)]
 
     def cradle(self):
         z = lambda *p: [(Z + a, Y + b) for a, b in p]

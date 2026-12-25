@@ -29,6 +29,7 @@ class Vehicle:
     detail, NODES, KEEP = 1., {}, ()
     HOME = "vehicles"                                                                 # katalog w assets/out: vehicles albo air
     PITCH = {}                                                                        # {węzeł: uniesienie lufy w stopniach w spoczynku}
+    MORE = {}                                                                         # {nowy węzeł: jego rodzic}, gdy szkielet pojazdu go nie ma
     SHARE = {}                                                                        # {węzeł: węzeł, którego siatkę dzieli} (ogniwa, koła jezdne)
 
     def motion(self, clip, node, duration):
@@ -330,6 +331,12 @@ def export(vehicle, base, path):
     index = {m["name"]: i for i, m in enumerate(doc["materials"])}
     nodes = json.loads(json.dumps(old.doc["nodes"]))
     names = {n["name"]: i for i, n in enumerate(nodes)}
+    above = dict(old.above)
+    for name, parent in vehicle.MORE.items():
+        if name not in names:
+            names[name], above[len(nodes)] = len(nodes), names[parent]
+            nodes[names[parent]].setdefault("children", []).append(len(nodes))
+            nodes.append({"name": name, "translation": [0., 0., 0.]})
     moved = {}
     for name, at in vehicle.NODES.items():
         n = nodes[names[name]]
@@ -343,7 +350,7 @@ def export(vehicle, base, path):
         a = -np.radians(up)/2
         rest[names[name]] = np.array([np.sin(a), 0, 0, np.cos(a)])
         nodes[names[name]]["rotation"] = [float(v) for v in rest[names[name]]]
-    world = lambda i: np.asarray(nodes[i].get("translation", [0, 0, 0]), float) + (world(old.above[i]) if i in old.above else 0)
+    world = lambda i: np.asarray(nodes[i].get("translation", [0, 0, 0]), float) + (world(above[i]) if i in above else 0)
     parts, counts = vehicle.parts(), {}
     if missing := set(parts) - set(names):
         raise SystemExit(f"brak węzłów w {base.name}: {sorted(missing)}")

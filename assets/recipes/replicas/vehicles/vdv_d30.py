@@ -7,11 +7,12 @@ Y = 1.02                                                                        
 
 class Replica(Towed):
     RADIUS, WIDTH = .465, .23
-    NODES = {"gun_cradle": (0, Y, 0), "barrel": (0, 0, 0), "muzzle_flash": (0, 0, 3.62), "hub_main_l": (.83, .625, .08), "hub_main_r": (-.83, .625, .08)}
+    NODES = {"gun_cradle": (0, Y, 0), "barrel": (0, 0, 0), "breech_block": (0, 0, 0), "muzzle_flash": (0, 0, 3.62), "hub_main_l": (.83, .625, .08), "hub_main_r": (-.83, .625, .08)}
     PITCH = {"gun_cradle": 14.}
+    MORE = {"breech_block": "barrel"}
 
     def parts(self):
-        return dict(hull=self.carriage() + self.trails(), gun_cradle=self.cradle(), barrel=self.tube_(), **self.wheels())
+        return dict(hull=self.carriage() + self.trails(), gun_cradle=self.cradle(), barrel=self.tube_(), breech_block=self.block(), **self.wheels())
 
     def tube_(self):
         brake = [(.062, 3.58), (.112, 3.58), (.118, 3.55), (.118, 3.50)]
@@ -21,12 +22,16 @@ class Replica(Towed):
         at = (0, Y, 0)
         out = [self.lathe([(0, 3.2), (.061, 3.2), (.061, 3.58)] + body[1:], "paint", at, "z", 30), self.lathe([(0, 3.205), (.0605, 3.205), (.0605, 3.578)][::-1], "hole", at, "z", 24)]
         # blok zamkowy z klinem i dźwignią
-        out += [self.box((0, Y, -1.06), (.36, .40, .52), "paint", bevel=.03), self.box((0, Y, -1.10), (.20, .425, .22), "bare", bevel=.012), self.lathe([(0, -1.335), (.075, -1.335), (.085, -1.32), (.085, -1.31)], "hole", at, "z", 22),
+        out += [self.box((0, Y, -1.06), (.36, .40, .52), "paint", bevel=.03), self.lathe([(0, -1.335), (.075, -1.335), (.085, -1.32), (.085, -1.31)], "hole", at, "z", 22),
                 self.tube([(-.19, Y + .08, -1.0), (-.26, Y + .08, -1.0), (-.27, Y - .16, -1.12)], .014, "bare"), self.box((-.195, Y - .02, -1.0), (.04, .14, .16), "dark")]
         # ucho holownicze pod hamulcem, opuszczone
         out += self.both(self.plate([(3.30, Y - .10), (3.42, Y - .10), (3.40, Y - .20), (3.32, Y - .20)], .022, "dark", x=.045)) + [self.tube([(0, Y - .17, 3.36), (0, Y - .34, 3.10), (0, Y - .47, 2.89)], .024, "dark", 10)]
         a = np.linspace(0, 2*np.pi, 15)
         return out + [self.tube(np.column_stack([.055*np.cos(a), Y - .50 + .04*np.sin(a), 2.84 + .045*np.sin(a)]), .016, "dark", 8)]
+
+    def block(self):
+        """Klin zamka: przy otwieraniu zjeżdża w dół i odsłania komorę."""
+        return [self.box((0, Y, -1.255), (.20, .425, .15), "bare", bevel=.012)]
 
     def cradle(self):
         out = [self.plate([(.80, Y + .085), (.80, Y + .285), (.76, Y + .30), (-.30, Y + .30), (-.34, Y + .275), (-.86, Y + .265), (-.88, Y + .10)], .30, "paint", bevel=.035),

@@ -7,11 +7,12 @@ Y, Z = 1.20, .09                                                                
 
 class Replica(Towed):
     RADIUS, WIDTH, RIM = .378, .17, .23
-    NODES = {"turret": (0, .46, 0), "gun_cradle": (0, Y - .46, Z), "muzzle_flash": (0, 0, 2.52), "hub_main_l": (.83, .378, 0), "hub_main_r": (-.83, .378, 0)}
+    NODES = {"turret": (0, .46, 0), "gun_cradle": (0, Y - .46, Z), "ammo_box_l": (0, 0, 0), "ammo_box_r": (0, 0, 0), "muzzle_flash": (0, 0, 2.52), "hub_main_l": (.83, .378, 0), "hub_main_r": (-.83, .378, 0)}
     PITCH = {"gun_cradle": 24.}
+    MORE = {"ammo_box_l": "gun_cradle", "ammo_box_r": "gun_cradle"}
 
     def parts(self):
-        return dict(hull=self.base(), turret=self.mount(), gun_cradle=self.guns(), **self.wheels(nuts=5, lugs=24))
+        return dict(hull=self.base(), turret=self.mount(), gun_cradle=self.guns(), ammo_box_l=self.magazine(1), ammo_box_r=self.magazine(-1), **self.wheels(nuts=5, lugs=24))
 
     def guns(self):
         out = []
@@ -21,12 +22,16 @@ class Replica(Towed):
                     self.box((s*.135, Y, Z + .72), (.105, .125, .80), "paint", bevel=.018), self.box((s*.135, Y + .01, Z + .05), (.125, .165, .62), "steel", bevel=.016), self.box((s*.135, Y + .10, Z + .04), (.085, .05, .30), "dark", bevel=.01),
                     self.lathe(z((0, -.40), (.030, -.40), (.036, -.36), (.040, -.24), (0, -.24)), "steel", at, "z", 14), self.tube([(s*.215, Y + .02, Z + .20), (s*.26, Y + .06, Z + .18), (s*.26, Y + .06, Z + .02)], .009, "bare", 6)]
             # chwyt do wymiany lufy, taśma z naczelnika do komory, skrzynka
-            out += [self.tube([(s*.17, Y + .02, Z + 1.62), (s*.245, Y - .01, Z + 1.58), (s*.265, Y - .02, Z + 1.20), (s*.18, Y, Z + 1.14)], .010, "dark", 8, 14), self.box((s*.57, Y + .015, Z - .02), (.27, .30, .46), "paint", bevel=.014),
-                    self.box((s*.57, Y + .175, Z - .02), (.285, .022, .475), "dark", bevel=.005), self.box((s*.713, Y + .06, Z - .02), (.012, .05, .16), "dark"), self.box((s*.29, Y + .085, Z + .02), (.34, .03, .13), "dark", (0, 0, s*4))]
+            out += [self.tube([(s*.17, Y + .02, Z + 1.62), (s*.245, Y - .01, Z + 1.58), (s*.265, Y - .02, Z + 1.20), (s*.18, Y, Z + 1.14)], .010, "dark", 8, 14),
+                    self.box((s*.29, Y + .085, Z + .02), (.34, .03, .13), "dark", (0, 0, s*4))]
             out += [self.lathe([(0, 0), (.0125, 0), (.0125, .11), (.007, .125), (.007, .15), (0, .15)], "brass", (s*(.33 + .035*k), Y + .115, Z - .06), "z", 8) for k in range(3)]
         out += [self.box((0, Y, Z + 1.60), (.36, .035, .05), "dark"), self.box((0, Y - .03, Z + .62), (.20, .10, .10), "dark"), self.box((0, Y - .02, Z + .16), (.17, .12, .42), "dark"), self.box((0, Y - .02, Z - .22), (.36, .06, .06), "dark")]
         out += self.both(self.lathe([(0, .19), (.075, .19), (.075, .31), (0, .31)], "dark", (0, Y, Z), "x", 16))
         return out + [self.tube([(.05, Y + .08, Z - .12), (.02, Y + .52, Z - .56)], .011, "dark", 8)]
+
+    def magazine(self, s):
+        """Skrzynka z taśmą na 50 naboi, zdejmowana przy ładowaniu."""
+        return [self.box((s*.57, Y + .015, Z - .02), (.27, .30, .46), "paint", bevel=.014), self.box((s*.57, Y + .175, Z - .02), (.285, .022, .475), "dark", bevel=.005), self.box((s*.713, Y + .06, Z - .02), (.012, .05, .16), "dark")]
 
     def mount(self):
         cheek = [(Z + .13, Y + .05), (Z - .13, Y + .05), (Z - .34, .66), (Z - .36, .52), (Z + .34, .52), (Z + .30, .66)]

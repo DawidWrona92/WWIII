@@ -113,7 +113,8 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 
 ## Obsługa dział (prośba użytkownika)
 
-- [ ] ludzie przy M102, D-30 i ZU-23-2: celowniczy, ładowniczy, dowódca działa, amunicyjny
-- [ ] ruchy ładowania i celowania zgrane z szybkostrzelnością działa i chwilą strzału
-- [ ] marsz: działo na holu bez ludzi przy lufie, obsługa w ciągniku
-- [ ] straty obsługi widoczne przy uszkodzeniu działa
+- [x] ludzie przy M102, D-30 i ZU-23-2: celowniczy, ładowniczy, dowódca działa, amunicyjny
+- [x] ruchy ładowania i celowania zgrane z szybkostrzelnością działa i chwilą strzału
+- [x] marsz: obsługa pcha działo za koła i ogony; w transporcie działo znika razem z ludźmi (symulacja nie ma holowania na widoku)
+- [x] straty: trafiony pada przy dziale, a jego robotę przejmuje amunicyjny albo dowódca
+- [ ] uchwyty rąk i pochylenie przy pchaniu działa
