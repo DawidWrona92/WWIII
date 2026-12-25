@@ -108,14 +108,14 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 - [x] ikony pojazdów i śmigłowców (`godot/tools/bake_unit_icons.gd`)
 - [x] ikony drużyn z nowymi żołnierzami
 - [x] kamuflaż MERDC na pojazdach USA i wspólny kurz, zacieki i spłowienie wszystkich pojazdów (`ReplicaFinish.gd`)
-- [ ] błoto i kurz na mundurach
+- [x] błoto, kurz i spłowienie mundurów, u każdego w innym stopniu (`SoldierWear.gd`)
 - [ ] pomiar klatek na prawdziwej karcie graficznej i ewentualne lżejsze wersje
 
 ## Obsługa dział (prośba użytkownika)
 
 - [x] ludzie przy M102, D-30 i ZU-23-2: celowniczy, ładowniczy, dowódca działa, amunicyjny
 - [x] ruchy ładowania i celowania zgrane z szybkostrzelnością działa i chwilą strzału
-- [x] marsz: obsługa pcha działo za koła i ogony; w transporcie działo znika razem z ludźmi (symulacja nie ma holowania na widoku)
+- [x] marsz: obsługa pcha działo za koła i ogony; w transporcie działo znika razem z ludźmi
 - [x] straty: trafiony pada przy dziale, a jego robotę przejmuje amunicyjny albo dowódca
 - [x] Stinger, Strzała-3 i Dragon leżą na barku, nie pod pachą; na leżąco wchodzą jeszcze w mundur do 5 cm, przy upadku poległego przez moment do 16 cm (odstępstwa w przepisach)
 - [x] celowniczowie TOW, Fagota i moździerzy klęczą lub leżą przy rozstawionej broni z dłońmi na uchwytach (`CrewWeapon.gd`, test `crew_weapon_test.gd`); po śmierci broń przejmuje następca

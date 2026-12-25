@@ -25,6 +25,8 @@ Jeśli oddział jest pod ogniem, najpierw odciąga go o 3,5 m do tyłu, trzymaj�
 **Granatnik i wyrzutnia.** RPG-16 z Kuźni Replik niesie jeden desantnik w drużynie i tylko on z niego strzela, reszta strzela z karabinów.
 Do ciężarówki rurę wkłada się w ręce, pod plandekę, a w drodze leży ona na podłodze.
 
+**Mundury.** Buty i nogawki są zakurzone i ubłocone, materiał spłowiały, u każdego inaczej. Kto leży, ma kurz na całym mundurze.
+
 ## Naprawione błędy
 
 Rozkaz „jedź i wysadź tam" wysadzał ludzi w bazie, a pojazd odjeżdżał pusty; tak samo przepadały kolejne punkty trasy (Shift).

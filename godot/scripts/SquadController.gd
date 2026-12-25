@@ -40,6 +40,7 @@ func _ready() -> void:
 			players.append(child.find_child("AnimationPlayer", true, false) as AnimationPlayer)
 			member_speed_mult.append(1.0)
 			preload("res://godot/scripts/match/CrewWeapon.gd").equip(child)
+			preload("res://godot/scripts/SoldierWear.gd").apply(child, member_nodes.size())
 	headcount = member_nodes.size()
 	for player in players:
 		if player == null:
@@ -185,6 +186,7 @@ func handover_specialist(fallen_index: int) -> bool:
 	var crewed := preload("res://godot/scripts/match/CrewWeapon.gd")
 	crewed.give_up(fallen)
 	crewed.equip(new_node)
+	preload("res://godot/scripts/SoldierWear.gd").apply(new_node, next_i + 1)
 	member_nodes[next_i] = new_node
 	players[next_i] = new_player
 	old_node.queue_free()

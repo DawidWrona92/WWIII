@@ -111,7 +111,9 @@ static func _man(crew: Dictionary, i: int) -> Node3D:
 			path = DIR + folder + crew.men[i] + ".glb"
 	if path == "":
 		path = DIR + "characters/%s_rifle.glb" % crew.men[i].get_slice("_", 0)
-	return (load(path) as PackedScene).instantiate() as Node3D
+	var man := (load(path) as PackedScene).instantiate() as Node3D
+	preload("res://godot/scripts/SoldierWear.gd").apply(man)
+	return man
 
 
 ## Sami ludzie obsługi (na ławkach ciągnika).
