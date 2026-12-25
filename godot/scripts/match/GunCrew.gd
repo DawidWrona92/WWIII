@@ -6,8 +6,8 @@ extends Node3D
 
 const DIR := "res://assets/out/"
 const HIDE_M := 700.0
-const WALK_MPS := 1.4               # tempo, dla którego klipy kroku i biegu nie ślizgają stóp
-const RUN_MPS := 3.4
+const WALK_MPS := SoldierClips.WALK_MPS
+const RUN_MPS := SoldierClips.RUN_MPS
 const EMPTIES := 10
 
 ## Obsada w kolejności listy załogi w symulacji (`roles` karty) i zadania; czasy w sekundach cyklu wzorcowego `cycle`.
@@ -159,6 +159,7 @@ func _enlist(i: int) -> void:
 	var pose := CrewPose.new()
 	skeleton.add_child(pose)
 	pose.prepare()
+	SoldierClips.enrich(player)
 	for clip: String in ["idle", "walk", "run"]:
 		if player.has_animation(clip):
 			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR

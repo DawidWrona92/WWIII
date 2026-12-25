@@ -6,7 +6,7 @@ const THROW_S := 0.72
 ## Karabin na plecach lufą w dół, w drodze na plecy i z powrotem omija bok, a nie tułów.
 const SLUNG := {"gl": 0.0, "gr": 0.0, "on_chest": 1.0, "gun": Vector3(0.13, -0.10, -0.50), "aim": Vector3(0.40, -1, 0), "top": Vector3(0, 0, -1)}
 const PAST_SIDE := {"gl": 0.0, "gr": 1.0, "on_chest": 1.0, "gun": Vector3(-0.40, -0.16, -0.24), "aim": Vector3(-0.10, -1, 0.10), "top": Vector3(-1, 0, 0)}
-const SLING_S := 0.75
+const SLING_S := 1.0
 const STRAP_R := Vector3(-0.15, 1.27, 0.15)     # prawa dłoń na pasie karabinu
 const NAPE_L := Vector3(0.08, 0.10, -0.13)       # dłonie splecione z tyłu głowy
 const NAPE_R := Vector3(-0.08, 0.08, -0.13)
@@ -147,7 +147,7 @@ static func fill(acts: Dictionary) -> void:
 	acts["slung_walk"] = _slinging(ease, [[0.0, march], [1.0, march]])
 	var jog := _p({"chest": Vector3(0.26, 0, 0), "head": Vector3(0.02, 0, 0), "swing": 0.60, "hl": Vector3(0.24, 1.08, 0.22), "hr": Vector3(-0.24, 1.08, 0.22), "el": Vector3(0.6, -0.5, -1), "er": Vector3(-0.6, -0.5, -1), "open": 0.3}, easy)
 	acts["slung_run"] = _slinging(ease, [[0.0, jog], [1.0, jog]])
-	acts["unsling"] = {"keys": [[0.0, easy], [0.35, _p(PAST_SIDE, ease)], [SLING_S, ease]]}
+	acts["unsling"] = {"keys": [[0.0, easy], [0.52, _p(PAST_SIDE, ease)], [SLING_S, ease]]}
 	var one := _p({"gl": 0.0, "gun": Vector3(0.02, -0.25, -0.05), "aim": Vector3(0.45, -0.85, 0.35), "open": 1.0}, ease)
 	acts["helmet"] = {"keys": [[0.0, ease], [0.7, _p({"hl": HELMET_L, "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.18, 0, 0)}, one)], [1.0, _p({"hl": HELMET_L + Vector3(0.02, -0.02, 0.02), "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.12, 0.05, 0.10)}, one)],
 		[1.35, _p({"hl": HELMET_L, "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.12, -0.05, -0.08)}, one)], [2.2, ease]]}
@@ -156,16 +156,14 @@ static func fill(acts: Dictionary) -> void:
 	# Lornetka: przy dowódcach i zwiadzie, przedmiot pokazuje SquadLife.
 	var glass := _p({"on_chest": 1.0, "legs": false, "chest": Vector3(-0.02, 0, 0), "head": Vector3(0, 0, 0), "gr": 0.0, "hl": Vector3(0.09, 0.02, 0.17), "hr": Vector3(-0.09, 0.02, 0.17), "sl": 1.0, "sr": 1.0,
 		"el": Vector3(0.7, -1, 0.3), "er": Vector3(-0.7, -1, 0.3), "open": 0.4}, _p(SLUNG))
-	acts["binoculars"] = {"slung": true, "keys": [[0.0, ease], [0.35, _p(PAST_SIDE, ease)], [0.7, easy], [1.1, glass], [2.4, _p({"head": Vector3(0, 0.35, 0), "chest": Vector3(-0.02, 0.2, 0)}, glass)], [4.4, _p({"head": Vector3(0, -0.4, 0), "chest": Vector3(-0.02, -0.2, 0)}, glass)],
-		[6.0, glass], [6.6, easy]], "prop": [1.0, 6.1]}
+	acts["binoculars"] = {"slung": true, "keys": [[0.0, ease], [0.48, _p(PAST_SIDE, ease)], [1.0, easy], [1.5, glass], [2.8, _p({"head": Vector3(0, 0.35, 0), "chest": Vector3(-0.02, 0.2, 0)}, glass)], [4.8, _p({"head": Vector3(0, -0.4, 0), "chest": Vector3(-0.02, -0.2, 0)}, glass)],
+		[6.4, glass], [7.0, easy]], "prop": [1.4, 6.5]}
 	var kneel := _p({"hips": Vector3(0, 0.50, -0.06), "pelvis": Vector3(0.08, 0, 0), "chest": Vector3(0.22, 0, 0), "head": Vector3(0.05, 0, 0), "fl": Vector3(0.15, 0.11, 0.30), "fr": Vector3(-0.14, 0.14, -0.36), "tr": Vector3(0.95, 0, 0),
 		"kr": Vector3(-0.2, -1, 0.7), "gl": 1.0, "gun": Vector3(0, -0.20, 0.02), "aim": Vector3(0.85, 0.05, 0.4), "top": Vector3(0, 1, 0.2)})
-	acts["rest_knee"] = {"keys": [[0.0, kneel], [2.0, _p({"head": Vector3(0.05, 0.7, 0)}, kneel)], [4.0, _p({"head": Vector3(0.12, -0.1, 0)}, kneel)], [5.5, _p({"head": Vector3(0.0, -0.75, 0), "chest": Vector3(0.2, -0.1, 0)}, kneel)], [8.0, kneel], [11.0, _p({"head": Vector3(0.45, 0, 0)}, kneel)], [13.0, kneel]]}
 	# Łyk z manierki na kolanie, karabin na plecach.
 	var kneel_slung := _p({"hr": Vector3(-0.16, 0.58, 0.20), "er": Vector3(-1, -0.3, -0.2), "open": 0.6}, _p(SLUNG, kneel))
 	var sip := _p({"gl": 0.0, "hl": Vector3(0.05, -0.06, 0.20), "sl": 1.0, "el": Vector3(1, -0.4, 0.5), "head": Vector3(-0.32, 0, 0), "rl": 1.4}, kneel_slung)
-	acts["drink"] = {"keys": [[0.0, kneel], [0.4, _p(PAST_SIDE, kneel)], [0.8, kneel_slung], [1.1, _p({"gl": 0.0, "hl": Vector3(0.27, 0.55, -0.04), "head": Vector3(0.35, 0.5, 0)}, kneel_slung)], [2.0, _p({"head": Vector3(0.0, 0, 0)}, sip)], [2.4, sip], [4.0, sip], [4.4, _p({"head": Vector3(0.1, 0, 0)}, sip)],
-		[5.5, _p({"gl": 0.0, "hl": Vector3(0.27, 0.55, -0.04), "head": Vector3(0.35, 0.5, 0)}, kneel_slung)], [6.4, kneel_slung], [6.8, _p(PAST_SIDE, kneel)], [7.2, kneel], [8.0, kneel]], "prop": [1.2, 5.4]}
+	preload("res://godot/scripts/match/IdleActs.gd").fill(acts, ease, easy, kneel, kneel_slung, sip)
 	# Dowódca wskazuje kierunek i daje znak „naprzód”.
 	var point_at := _p({"hl": Vector3(0.22, 1.50, 0.62), "el": Vector3(0.6, -0.8, 0), "head": Vector3(0, 0.05, 0), "chest": Vector3(0.05, -0.25, 0), "rl": 0.4}, one)
 	acts["signal"] = {"keys": [[0.0, ease], [0.55, _p({"hl": Vector3(0.34, 1.95, 0.05), "el": Vector3(1, -0.2, 0)}, point_at)], [1.0, _p({"hl": Vector3(0.36, 1.97, 0.02), "el": Vector3(1, -0.2, 0)}, point_at)], [1.4, point_at], [2.3, point_at],
@@ -231,7 +229,7 @@ static func fill(acts: Dictionary) -> void:
 
 ## Ruch z bronią na plecach: najpierw przełożenie karabinu bokiem, potem pętla `keys`. `ready` = sekunda, od której już wisi.
 static func _slinging(ease: SoldierPose.P, keys: Array) -> Dictionary:
-	var all: Array = [[0.0, ease], [0.35, _p(PAST_SIDE, ease)]]
+	var all: Array = [[0.0, ease], [0.48, _p(PAST_SIDE, ease)]]
 	for key: Array in keys:
 		all.append([SLING_S + key[0], key[1]])
 	return {"slung": true, "keys": all, "loop": SLING_S, "ready": SLING_S}

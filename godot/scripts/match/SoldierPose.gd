@@ -5,7 +5,10 @@ extends CrewPose
 ## tak, jak w klipie postoju, więc te same ruchy pasują do każdego modelu i każdej broni.
 
 const NONE := Vector3.INF
-const BLEND := 0.28
+const SPINE := [Vector3(0, 0.161, -0.023), Vector3(0, 0.201, -0.031), Vector3(0, 0.211, 0.062), Vector3(0, 0.098, 0.032)]   # biodra, lędźwie, pierś, szyja, głowa
+const LIPS := Vector3(0, -0.025, 0.105)   # usta względem głowy, metry
+const BLEND := 0.28                 # przejście pod ogniem; na spokojnie podaje je `ease_s`
+const HEAD_LEAD := 0.10             # o tyle sekund wzrok wyprzedza tułów
 const FINGERS := ["finger%d_%d_l", "finger%d_%d_r"]
 
 
@@ -69,7 +72,18 @@ var turn := 0.0                     # obrót całego ciała względem węzła ż
 var shift := Vector3.ZERO           # i przesunięcie w jego układzie, np. plecami do muru
 var unarmed := false                # broń zespołowa stoi obok: karabinu nie widać
 var held: Node3D                    # lornetka przy oczach albo manierka w lewej dłoni
+var held_r: Node3D                  # druga rzecz, w prawej dłoni (puszka) albo nic
 var frozen: Array[Transform3D] = []
+var ease_s := BLEND                 # długość przejść
+var effort := 0.0                   # 0 spokojny oddech, 1 zdyszany
+var loose := 0.0                    # 1: na luzie, ciało lekko się kołysze
+var breath := randf() * TAU
+var drift := randf() * 100.0        # każdy kołysze się po swojemu
+var mix_head: Array = []
+var skull_at := Transform3D.IDENTITY       # głowa i lewa dłoń tej klatki; szkielet po klatce oddaje już pozę z klipu
+var left_hand_at := Transform3D.IDENTITY
+var turned := 0.0                   # ile radianów obrócił się w miejscu, do kroków
+var turning := 0.0
 var freezing := false
 
 
@@ -129,7 +143,7 @@ func act(next: String, speed := 1.0, from := 0.0) -> void:
 	if next == act_name and running:
 		return
 	if influence > 0.02:
-		before = mix.duplicate()
+		before = _now_mix()
 		fade = 0.0
 	if running and slung():                                        # karabin już wisi, nie przekłada go drugi raz
 		from = maxf(from, library()[next].get("ready", 0.0))
@@ -177,9 +191,17 @@ func done() -> bool:
 
 func advance(dt: float) -> void:
 	var skeleton := get_skeleton()
+	var spin := 0.0
 	if skeleton.rotation.y != turn or skeleton.position != shift:
-		skeleton.rotation.y = move_toward(skeleton.rotation.y, turn, dt * 4.5)
+		var was := skeleton.rotation.y
+		var rate := 4.5 if ease_s <= BLEND else minf(2.6, 0.5 + absf(turn - was) * 3.0)
+		skeleton.rotation.y = move_toward(was, turn, dt * rate)
 		skeleton.position = skeleton.position.move_toward(shift, dt * 1.6)
+		spin = absf(skeleton.rotation.y - was)
+	turned += spin
+	turning = move_toward(turning, 1.0 if spin > 0.002 else 0.0, dt * 5.0)
+	breath += dt * TAU * lerpf(0.26, 0.62, effort)
+	drift += dt
 	if want <= 0.0 and influence <= 0.0:
 		if active:
 			active = false
@@ -188,14 +210,38 @@ func advance(dt: float) -> void:
 			act_name = ""
 		return
 	time += dt * pace
-	fade = minf(fade + dt / BLEND, 1.0)
-	influence = move_toward(influence, want, dt / BLEND)
+	fade = minf(fade + dt / ease_s, 1.0)
+	# Rusza i dochodzi miękko, w środku szybciej.
+	influence = move_toward(influence, want, dt / (ease_s * 0.65) * (0.35 + 2.6 * influence * (1.0 - influence)))
+
+
+## Mieszanka pokazana w ostatniej klatce, razem z niedokończonym przejściem: nowy ruch rusza dokładnie z niej.
+func _now_mix() -> Array:
+	if mix.is_empty() and act_name != "":
+		return _weights(time)
+	return mix.filter(func(part): return absf(part[1]) > 0.004)
 
 
 func _sample() -> void:
+	mix = _weights(time)
+	mix_head = _weights(time + HEAD_LEAD)
+	if fade < 1.0:
+		var k := smoothstep(0.0, 1.0, fade)
+		var lead := smoothstep(0.0, 1.0, minf(fade + HEAD_LEAD / ease_s, 1.0))
+		for part: Array in mix:
+			part[1] *= k
+		for part: Array in mix_head:
+			part[1] *= lead
+		for part: Array in before:
+			mix.append([part[0], part[1] * (1.0 - k)])
+			mix_head.append([part[0], part[1] * (1.0 - lead)])
+
+
+## Pozy i ich wagi w sekundzie `t`. Ruch przechodzi przez pozy łukiem i zwalnia tylko tam, gdzie człowiek naprawdę zostaje
+## (dwa razy ta sama poza), więc gest jest jednym ruchem, a nie szeregiem zatrzymań.
+func _weights(t: float) -> Array:
 	var clip: Dictionary = library()[act_name]
 	var keys: Array = clip.keys
-	var t := time
 	var last: float = keys[-1][0]
 	if t > last:
 		if clip.has("loop"):
@@ -206,16 +252,41 @@ func _sample() -> void:
 	var i := 0
 	while i < keys.size() - 2 and t >= keys[i + 1][0]:
 		i += 1
-	mix = [[keys[i][1], 1.0]]
-	if keys.size() > 1:
-		var k := smoothstep(0.0, 1.0, inverse_lerp(keys[i][0], keys[i + 1][0], t))
-		mix = [[keys[i][1], 1.0 - k], [keys[i + 1][1], k]]
-	if fade < 1.0:
-		var k := smoothstep(0.0, 1.0, fade)
-		for part: Array in mix:
-			part[1] *= k
-		for part: Array in before:
-			mix.append([part[0], part[1] * (1.0 - k)])
+	if keys.size() < 2:
+		return [[keys[i][1], 1.0]]
+	var n := keys.size()
+	var long: float = keys[i + 1][0] - keys[i][0]
+	var u := clampf(inverse_lerp(keys[i][0], keys[i + 1][0], t), 0.0, 1.0)
+	var u2 := u * u
+	var u3 := u2 * u
+	var one := 2.0 * u3 - 3.0 * u2 + 1.0
+	var two := 3.0 * u2 - 2.0 * u3
+	var out: Array = []
+	var here: P = keys[i][1]
+	var next: P = keys[i + 1][1]
+	if here != next:
+		# Sąsiednie pozy nadają kierunek; w pętli poprzednikiem pierwszej jest przedostatnia.
+		var first := i
+		if i > 0:
+			first = i - 1
+		elif clip.has("loop") and clip.loop <= keys[0][0] and time > last:
+			first = n - 2
+		var then := i + 2
+		if then >= n and clip.has("loop"):
+			then = 1 + keys.find_custom(func(key): return key[0] >= clip.loop - 0.001)
+		if first != i and keys[first][1] != here:
+			var gap: float = (keys[i][0] - keys[first][0]) if first < i else (keys[n - 1][0] - keys[n - 2][0])
+			var pull := 0.85 * (u3 - 2.0 * u2 + u) * long / (long + gap)
+			two += pull
+			out.append([keys[first][1], -pull])
+		if then < n and keys[then][1] != next:
+			var gap: float = (keys[then][0] - keys[i + 1][0]) if then > i else (keys[then][0] - keys[then - 1][0])
+			var pull := 0.85 * (u3 - u2) * long / (long + gap)
+			one -= pull
+			out.append([keys[then][1], pull])
+	out.append([here, one])
+	out.append([next, two])
+	return out
 
 
 func _process_modification() -> void:
@@ -238,13 +309,26 @@ func _process_modification() -> void:
 		hips_at += p.hips * w
 		turns[0] += p.pelvis * w
 		turns[1] += p.chest * w
-		turns[2] += p.head * w
 		foot[0] += p.fl * w
 		foot[1] += p.fr * w
 		tilt[0] += p.tl * w
 		tilt[1] += p.tr * w
 		knee[0] += p.kl * w
 		knee[1] += p.kr * w
+	for part: Array in mix_head:
+		turns[2] += (part[0] as P).head * part[1]
+	legs = clampf(legs, 0.0, 1.0)
+	# Oddech i drobne kołysanie: nikt żywy nie stoi jak posąg.
+	var air := sin(breath) * lerpf(0.016, 0.045, effort)
+	turns[1].x -= air
+	turns[2].x += air * 0.4
+	if loose > 0.0:
+		turns[1] += Vector3(sin(drift * 0.53), sin(drift * 0.37 + 1.0) * 1.6, 0) * 0.014 * loose
+		turns[2] += Vector3(sin(drift * 0.71) * 0.6, sin(drift * 0.43) + 0.6 * sin(drift * 0.91 + 2.0), sin(drift * 0.33) * 0.5) * 0.045 * loose
+		if hips_at.y > 0.6:
+			var lean := (sin(drift * 0.41) + 0.4 * sin(drift * 0.97)) * 0.014 * loose
+			hips_at.x += lean
+			turns[0].z += lean * 1.5
 	if tremble > 0.0:
 		var s := Time.get_ticks_msec() * 0.001
 		turns[1] += Vector3(sin(s * 43.0), sin(s * 37.0), 0) * 0.022 * tremble
@@ -259,7 +343,11 @@ func _process_modification() -> void:
 	skeleton.set_bone_global_pose(bones.Hips, pelvis)
 	for side in 2:
 		var place := Transform3D(Basis.from_euler(tilt[side]) * (rest[LEGS[side][2]] as Transform3D).basis, foot[side] * size)
+		if tilt[side].x > 0.2 and place.origin.y < 0.30 * size:          # palce nie wchodzą pod ziemię
+			place.origin.y = maxf(place.origin.y, (0.075 + 0.16 * sin(clampf(tilt[side].x, 0.0, PI))) * size)
 		place = planted[side].interpolate_with(place, legs)
+		if turning > 0.0:                                                # przestępuje, gdy obraca się w miejscu
+			place.origin.y += maxf(0.0, sin(turned * 4.5 + side * PI)) * 0.055 * turning
 		if not _limb(skeleton, LEGS[side], place.origin, knee[side], Vector3.BACK).is_empty():
 			skeleton.set_bone_global_pose(bones[LEGS[side][2]], Transform3D(place.basis, _pose(LEGS[side][2]).origin))
 	# Tułów i głowa
@@ -308,19 +396,17 @@ func _process_modification() -> void:
 			hold += grip * w
 			loose += p.open * w
 			cling += on_head * w
+		hold = clampf(hold, 0.0, 1.0)
+		cling = clampf(cling, 0.0, 1.0)
 		_reach(skeleton, side, target, pole, gun.basis * grips[side].basis, hold, roll, skull, cling)
 		if loose * (1.0 - hold) > 0.02:
 			_relax(skeleton, side, loose * (1.0 - hold) * 0.75)
 	skeleton.set_bone_global_pose(bones.item_held, gun)
 	if unarmed:
 		skeleton.set_bone_pose_scale(bones.item_held, Vector3.ONE * 0.001)
-	if held != null and is_instance_valid(held):
-		var window: Array = library()[act_name].get("prop", [INF, INF])
-		held.visible = time >= window[0] and time <= window[1]
-		if act_name == "binoculars":
-			held.transform = skull * Transform3D(Basis.IDENTITY, Vector3(0, 0.045, 0.13) * size)
-		else:
-			held.transform = _pose("LeftHand")
+	skull_at = skull
+	left_hand_at = _pose("LeftHand")
+	_carry(skeleton, skull)
 	var hand := _pose("RightHand").affine_inverse() * gun
 	for prop: Array in props:
 		(prop[0] as Node3D).transform = (prop[1] as Transform3D).interpolate_with(hand * (prop[2] as Transform3D), influence)
@@ -328,6 +414,53 @@ func _process_modification() -> void:
 		for i in skeleton.get_bone_count():
 			frozen.append(skeleton.get_bone_pose(i))
 		_settle.call_deferred()
+
+
+## Przedmioty: lornetka przy oczach, mapa między dłońmi, papieros w palcach albo w ustach, reszta w lewej dłoni.
+func _carry(skeleton: Skeleton3D, skull: Transform3D) -> void:
+	var clip: Dictionary = library()[act_name]
+	var window: Array = clip.get("prop", [INF, INF])
+	if not is_instance_valid(held):
+		held = null
+	if not is_instance_valid(held_r):
+		held_r = null
+	for thing: Node3D in [held, held_r]:
+		if thing != null:
+			thing.visible = time >= window[0] and time <= window[1]
+	if held_r != null:
+		# Puszka w dłoni zawsze stoi prosto, żeby się nie wylało.
+		held_r.transform = _pose("RightHand") * Transform3D((rest.RightHand as Transform3D).basis.inverse()) * Transform3D(Basis.IDENTITY, Vector3(-0.085, -0.045, 0.01) * size)
+		held_r.basis = Basis(Vector3.UP, -0.6)
+	if held == null:
+		return
+	if act_name == "binoculars":
+		held.transform = skull * Transform3D(Basis.IDENTITY, Vector3(0, 0.045, 0.13) * size)
+	elif act_name.begins_with("smoke"):
+		var lips := skull * Transform3D(Basis(Vector3.RIGHT, 0.12), LIPS * size)
+		var tips := skeleton.get_bone_global_pose(skeleton.find_bone("finger2_2_l")).origin.lerp(skeleton.get_bone_global_pose(skeleton.find_bone("finger3_2_l")).origin, 0.5)
+		var wrist := _pose("LeftHand")
+		var reach := (tips - wrist.origin).normalized()
+		var out := (skull.origin + skull.basis.z * 0.4 - tips).slide(reach).normalized() if reach.length() > 0.5 else skull.basis.z
+		var in_hand := Transform3D(Basis.looking_at(out, reach, true), tips - out * 0.022)
+		var near := 1.0 - smoothstep(0.045, 0.13, tips.distance_to(lips.origin + lips.basis.z * 0.03))
+		for part: Array in clip.get("lips", []):
+			if time >= part[0] and time <= part[1]:
+				near = 1.0
+		held.transform = in_hand.interpolate_with(lips, near)
+	elif act_name == "eat" and held_r != null:
+		# Łyżka celuje w puszkę, a przy twarzy w usta.
+		var grip := skeleton.get_bone_global_pose(skeleton.find_bone("finger2_2_l")).origin.lerp(_pose("LeftHand").origin, 0.25)
+		var lips := skull * (LIPS * size)
+		var bowl := (held_r.transform * Vector3(0, 0.05, 0)).lerp(lips, 1.0 - smoothstep(0.14, 0.26, grip.distance_to(lips)))
+		held.transform = Transform3D(Basis.looking_at((bowl - grip).normalized(), Vector3.UP, true), grip)
+	elif act_name == "map":
+		var a := _pose("LeftHand").origin
+		var b := _pose("RightHand").origin
+		var across := (a - b).normalized()
+		var face := (skull.origin - (a + b) * 0.5).slide(across).normalized()
+		held.transform = Transform3D(Basis(across, across.cross(face) * -1.0, face), (a + b) * 0.5 + across.cross(face) * -0.10)
+	else:
+		held.transform = _pose("LeftHand")
 
 
 ## Ręka do celu; `hold` = na ile dłoń trzyma broń (wtedy jej obrót dyktuje chwyt), skręt rozłożony na przedramię.
@@ -367,6 +500,15 @@ func _relax(skeleton: Skeleton3D, side: int, by: float) -> void:
 			var bone := skeleton.find_bone(FINGERS[side] % [finger, joint])
 			if bone >= 0:
 				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(), by))
+
+
+## Punkt podany względem głowy (jak LIPS) w układzie ciała, dla pozy stojącej albo siedzącej: tak dłoń trafia do ust.
+static func near_head(p: P, at: Vector3) -> Vector3:
+	var low := Basis(Quaternion.from_euler(p.pelvis).slerp(Quaternion.from_euler(p.chest), 0.5))
+	var top := Basis.from_euler(p.chest)
+	var neck := Basis(Quaternion.from_euler(p.chest).slerp(Quaternion.from_euler(p.head), 0.5))
+	var hips := p.hips if p.legs else Vector3(0, 0.98 - p.drop, 0)
+	return hips + Basis.from_euler(p.pelvis) * SPINE[0] + low * SPINE[1] + top * SPINE[2] + neck * SPINE[3] + Basis.from_euler(p.head) * at
 
 
 ## Wszystkie ruchy: {"keys": [[sekunda, poza], ...], "loop": sekunda początku pętli}.

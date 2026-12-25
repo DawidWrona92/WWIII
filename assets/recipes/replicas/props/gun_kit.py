@@ -7,7 +7,9 @@ ROUNDS = {"us": .0525, "su": .061}                                              
 
 class Kit(Car):
     MATERIALS = {**Car.MATERIALS, "olive": dict(color=(66, 74, 46), rough=.6, dust=.15), "brass": dict(color=(172, 134, 62), rough=.32, metal=.75, dust=.05), "fuze": dict(color=(150, 148, 140), rough=.35, metal=.6, dust=.05), "mark": dict(color=(196, 168, 60), rough=.7, dust=.1),
-                 "copper": dict(color=(150, 84, 50), rough=.4, metal=.6, dust=.05), "hole": dict(color=(12, 11, 9), rough=.95, dust=0.), "wood": dict(color=(104, 96, 62), rough=.9, dust=.3), "wood2": dict(color=(88, 84, 56), rough=.9, dust=.3), "iron": dict(color=(48, 50, 46), rough=.6, dust=.2), "paint": dict(color=(86, 92, 58), rough=.62, dust=.3), "dark": dict(color=(52, 56, 38), rough=.7, dust=.3)}
+                 "copper": dict(color=(150, 84, 50), rough=.4, metal=.6, dust=.05), "hole": dict(color=(12, 11, 9), rough=.95, dust=0.), "wood": dict(color=(104, 96, 62), rough=.9, dust=.3), "wood2": dict(color=(88, 84, 56), rough=.9, dust=.3), "iron": dict(color=(48, 50, 46), rough=.6, dust=.2), "paint": dict(color=(86, 92, 58), rough=.62, dust=.3), "dark": dict(color=(52, 56, 38), rough=.7, dust=.3),
+                 "paper": dict(color=(226, 222, 208), rough=.9, dust=0.), "cork": dict(color=(190, 134, 74), rough=.9, dust=0.), "ember": dict(color=(220, 74, 22), rough=.9, dust=0.), "tin": dict(color=(158, 156, 146), rough=.35, metal=.7, dust=.05), "stew": dict(color=(104, 58, 30), rough=.5, dust=0.),
+                 "sheet": dict(color=(206, 202, 172), rough=.95, dust=.05), "sheet2": dict(color=(196, 194, 162), rough=.95, dust=.05), "road": dict(color=(150, 58, 44), rough=.9, dust=0.), "forest": dict(color=(126, 156, 104), rough=.95, dust=0.), "house": dict(color=(60, 56, 52), rough=.9, dust=0.)}
     CREASE = 34
 
     def __init__(self, what, side="us"):
@@ -92,6 +94,22 @@ class Kit(Car):
             if self.side == "us":
                 return [self.lathe([(0, -.06), (.031, -.06), (.032, -.055), (.032, .05), (.028, .058), (.012, .06), (.012, .078), (0, .078)], "olive", (0, 0, 0), "y", 18), self.box((.014, .045, 0), (.006, .10, .014), "iron"), self.lathe([(.032, .03), (.0325, .031), (.0325, .046), (.032, .047)], "mark", (0, 0, 0), "y", 18)]
             return [self.lathe([(0, -.12), (.023, -.12), (.0235, -.115), (.0235, .115), (.023, .12), (0, .12)], "wood", (0, 0, 0), "y", 16), self.lathe([(0, .119), (.025, .119), (.025, .135), (0, .135)], "iron", (0, 0, 0), "y", 16)]
+        if w == "cigarette":                                                           # wzdłuż +z, filtr albo tutka w zerze; żar osobnym materiałem
+            tip, l = ("cork", .084) if self.side == "us" else ("paper", .082)
+            return [self.lathe([(0, 0), (.0044, 0), (.0044, .024), (0, .024)], tip, (0, 0, 0), "z", 10), self.lathe([(0, .024), (.0041, .024), (.0041, l - .007), (0, l - .007)], "paper", (0, 0, 0), "z", 10), self.lathe([(0, l - .007), (.0043, l - .007), (.0036, l), (0, l + .001)], "ember", (0, 0, 0), "z", 10)]
+        if w == "can":                                                                 # otwarta konserwa, dno w -y; w dłoni
+            r, h, m = (.037, .10, "olive") if self.side == "us" else (.049, .062, "tin")
+            return [self.lathe([(0, -h/2), (r, -h/2), (r*1.03, -h/2 + .003), (r, -h/2 + .007), (r, h/2 - .005), (r*1.03, h/2 - .002), (r*1.02, h/2), (r*.94, h/2), (r*.94, h*.28), (0, h*.28)], m, (0, 0, 0), "y", 22), self.lathe([(0, h*.29), (r*.93, h*.29)], "stew", (0, 0, 0), "y", 18), self.placed(self.lathe([(0, 0), (r*.95, 0), (r*.95, .0015), (0, .0015)], "tin", (0, 0, 0), "y", 18), (0, h/2 + r*.8, -r*1.25), (68, 0, 0))]
+        if w == "spoon":                                                               # trzonek w dłoni, czerpak w +z
+            return [self.box((0, 0, .02), (.011, .003, .13), "tin", bevel=.001), self.placed(self.lathe([(0, -.004), (.012, -.002), (.017, .004), (.015, .004), (.010, 0), (0, -.001)], "tin", (0, 0, 0), "y", 14), (0, 0, .10))]
+        if w == "map":                                                                 # rozłożona mapa, zgięcia co 14 cm, +y od czytającego do góry kartki
+            out, n = [], 3
+            for i in range(n):
+                for j in range(2):
+                    x, z = (i - 1)*.14, (j - .5)*.15
+                    out.append(self.placed(self.box((0, 0, 0), (.139, .0012, .149), "sheet" if (i + j) % 2 else "sheet2"), (x, .004*(1 if i % 2 else -1), z), (0, 0, 5*(1 if i % 2 else -1)*(1 if i else 1))))
+            lines = [((-.12, .0072, -.03), (.10, .0010, .004), "road"), ((.02, .0072, .05), (.16, .0010, .004), "road"), ((.05, .0074, -.06), (.11, .0010, .07), "forest"), ((-.13, .0074, .08), (.09, .0010, .05), "forest"), ((.13, .0074, .02), (.05, .0010, .09), "forest"), ((-.03, .0076, .015), (.03, .0010, .025), "house")]
+            return out + [self.box(at, size, m, (0, turn, 0)) for (at, size, m), turn in zip(lines, (24, -12, 10, -20, 6, 0))]
         raise KeyError(w)
 
 
@@ -102,4 +120,4 @@ def make(what, side="us"):
 PROPS = {"binocular": make("binocular"), "gun_round_105": make("round"), "gun_empty_105": make("empty"), "gun_crate_us": make("crate_us"), "gun_shell_122": make("shell", "su"), "gun_charge_122": make("charge", "su"),
          "gun_empty_122": make("empty", "su"), "gun_crate_su": make("crate_su", "su"), "gun_magazine_23": make("magazine", "su"), "gun_crate_zu": make("crate_zu", "su"),
          "bomb_us": make("bomb"), "bomb_su": make("bomb", "su"), "bomb_box_us": make("bomb_box"), "bomb_box_su": make("bomb_box", "su"), "missile_tube_us": make("missile_tube"), "missile_tube_su": make("missile_tube", "su"),
-         "canteen_us": make("canteen"), "canteen_su": make("canteen", "su"), "smoke_can_us": make("smoke_can"), "smoke_can_su": make("smoke_can", "su")}
+         "canteen_us": make("canteen"), "canteen_su": make("canteen", "su"), "cigarette_us": make("cigarette"), "cigarette_su": make("cigarette", "su"), "can_us": make("can"), "can_su": make("can", "su"), "spoon": make("spoon"), "field_map": make("map"), "smoke_can_us": make("smoke_can"), "smoke_can_su": make("smoke_can", "su")}

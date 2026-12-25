@@ -21,7 +21,7 @@ const VEHICLE_SHADOW_RANGE_M := 260.0
 const INFANTRY_ANIM_RANGE_M := 280.0
 const RUN_SPEED_MPS := 0.5
 const SHORT_WALK_M := 2.5
-const REPOS_WALK_MPS := 2.4
+const REPOS_WALK_MPS := 1.9
 const REPOS_RUN_MPS := 5.5
 const RIDERS_RANGE_M := 110.0
 const CRAWL_MPS := 0.75
@@ -712,12 +712,16 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				var step_speed := REPOS_RUN_MPS if move_clip == "run" else REPOS_WALK_MPS
 				if life != null and life.act_of(i) == "crawl":
 					step_speed = CRAWL_MPS
-				var step := minf(dist, step_speed * dt)
+				# He gathers speed and slows down before his place instead of starting and stopping dead.
+				var pace := move_toward(float(member_pace.get(i, 0.6)), step_speed, dt * STEP_ACCEL)
+				pace = minf(pace, 0.5 + sqrt(2.0 * STEP_ACCEL * dist))
+				member_pace[i] = pace
+				var step := minf(dist, pace * dt)
 				var next_xz := Vector2(now_at.x, now_at.z) + diff.normalized() * step
 				member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
 				var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
 				var want_b := Basis.looking_at(move_dir, Vector3.UP, true)
-				member.global_basis = member.global_basis.orthonormalized().slerp(want_b, clampf(dt * 10.0, 0.0, 1.0))
+				_swing_round(member, want_b, 10.0, RUN_TURN_RPS, dt)
 				if member_moving.get(i, "") != move_clip:
 					member_moving[i] = move_clip
 					member_pose[i] = "stand"
@@ -725,7 +729,8 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 					squad._play(i, move_clip, true)
 				continue
 			else:
-				member.global_position = at
+				member_pace.erase(i)
+				member.global_position = member.global_position.move_toward(at, dt * 0.6) if initialized and dt > 0.0 else at
 				var player_i: AnimationPlayer = squad.players[i] if i < squad.players.size() else null
 				var stuck_loco := player_i != null and player_i.current_animation in ["walk", "run"]
 				if member_moving.has(i) or stuck_loco:
@@ -741,7 +746,10 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 			if not post.is_empty():
 				look = post[1]
 			var look_b := Basis.looking_at(look, Vector3.UP, true)
-			member.global_basis = look_b if (not initialized or dt <= 0.0) else member.global_basis.orthonormalized().slerp(look_b, clampf(dt * 8.0, 0.0, 1.0))
+			if not initialized or dt <= 0.0:
+				member.global_basis = look_b
+			else:
+				_turn_on_the_spot(i, member, look_b, dt)
 		initialized = true
 		_posture()
 	else:
@@ -1014,7 +1022,7 @@ func pose_boarding(door_pos: Vector3, dt: float) -> bool:
 			member.global_position = Vector3(next_xz.x, terrain.height_at(next_xz.x, next_xz.y), next_xz.y)
 			var move_dir := Vector3(diff.x, 0.0, diff.y).normalized()
 			var want_b := Basis.looking_at(move_dir, Vector3.UP, true)
-			member.global_basis = member.global_basis.orthonormalized().slerp(want_b, clampf(step_dt * 10.0, 0.0, 1.0))
+			_swing_round(member, want_b, 10.0, RUN_TURN_RPS, step_dt)
 			if member_moving.get(i, "") != move_clip:
 				member_moving[i] = move_clip
 				member_pose[i] = "stand"
@@ -1115,7 +1123,48 @@ func _formation(mode: String, prev_members: Array[Vector3] = [], next_gait := "r
 		var move_vec := Vector3(at.x - now_at.x, 0.0, at.z - now_at.z)
 		var face_dir := move_vec.normalized() if move_vec.length() > 0.04 else heading
 		var want_b := Basis.looking_at(face_dir, Vector3.UP, true)
-		member.global_basis = want_b if (not initialized or dt <= 0.0) else member.global_basis.orthonormalized().slerp(want_b, clampf(dt * 9.0, 0.0, 1.0))
+		if not initialized or dt <= 0.0:
+			member.global_basis = want_b
+		else:
+			_swing_round(member, want_b, 9.0, RUN_TURN_RPS, dt)
+
+
+const STEP_ACCEL := 7.0                 # m/s2
+const RUN_TURN_RPS := 7.0
+const STAND_TURN_RPS := 4.5
+const TURN_STEPS := 0.55                # radians from which a standing man steps round instead of just twisting
+var member_pace: Dictionary = {}        # member -> his speed while closing into a slot
+var member_turning: Dictionary = {}     # member -> seconds left of a turn made with steps
+
+
+## Turns a man towards `to`: softly at the end and never faster than a body can.
+func _swing_round(member: Node3D, to: Basis, rate: float, limit: float, dt: float) -> void:
+	var from := member.global_basis.orthonormalized()
+	var angle := from.get_rotation_quaternion().angle_to(to.get_rotation_quaternion())
+	if angle > 0.0001:
+		member.global_basis = from.slerp(to, clampf(minf(angle * rate, limit) * dt / angle, 0.0, 1.0))
+
+
+## A standing man turns with steps (the turn clips), a kneeling or lying one just swings round.
+func _turn_on_the_spot(i: int, member: Node3D, look_b: Basis, dt: float) -> void:
+	var from := member.global_basis.orthonormalized()
+	var angle := from.z.signed_angle_to(look_b.z, Vector3.UP)
+	var own: AnimationPlayer = squad.players[i] if i < squad.players.size() else null
+	var rate := 8.0
+	if member_turning.has(i):
+		member_turning[i] -= dt
+		rate = 4.0
+		if member_turning[i] <= 0.0:
+			member_turning.erase(i)
+			if own != null and is_instance_valid(own) and own.current_animation in ["turn_left", "turn_right", ""] and member_pose.get(i, "stand") == "stand" and not member_busy.has(i):
+				squad._play(i, "idle", true)
+	elif absf(angle) > TURN_STEPS and near_camera and own != null and is_instance_valid(own) and own.current_animation == "idle" and not member_busy.has(i) and (life == null or life.act_of(i) in ["", "slung_stand"]):
+		var clip := "turn_left" if angle > 0.0 else "turn_right"
+		if own.has_animation(clip):
+			member_turning[i] = own.get_animation(clip).length
+			squad._play(i, clip, false)
+			rate = 4.0
+	_swing_round(member, look_b, rate, STAND_TURN_RPS, dt)
 
 
 ## Vehicles follow the slope: pitch from the ground ahead and behind, roll from the ground left and right.
@@ -1519,14 +1568,44 @@ func _process(delta: float) -> void:
 	if life != null and initialized:
 		_tick_leaving(dt)
 		life.tick(dt, near_camera)
+	_keep_step(dt)
 	if member_busy.is_empty():
 		return
 	var now := _now()
 	for i: int in member_busy.keys():
 		if member_busy[i] <= now:
 			member_busy.erase(i)
-			if squad.alive_mask[i] and not member_moving.has(i) and member_pose.get(i, "stand") == "stand" and halted:
-				squad._play(i, gait if gait != "" else "idle", true)
+			if squad.alive_mask[i] and not member_moving.has(i) and halted:
+				var hold: String = {"kneel": "crouch_hold", "prone": "prone_hold"}.get(member_pose.get(i, "stand"), "")
+				squad._play(i, hold if hold != "" else (gait if gait != "" else "idle"), true)
+
+
+## Each man's walk or run clip plays as fast as he really moves, so his feet do not slide.
+var stepped_from: Array[Vector3] = []
+
+
+func _keep_step(dt: float) -> void:
+	if not near_camera or anim_paused or dt <= 0.0:
+		stepped_from.clear()
+		return
+	var fresh := stepped_from.size() != squad.member_nodes.size()
+	if fresh:
+		stepped_from.resize(squad.member_nodes.size())
+	for i in squad.member_nodes.size():
+		var member: Node3D = squad.member_nodes[i]
+		if not is_instance_valid(member) or not squad.alive_mask[i]:
+			continue
+		var at := member.global_position
+		var speed := Vector2(at.x - stepped_from[i].x, at.z - stepped_from[i].z).length() / dt
+		stepped_from[i] = at
+		var own: AnimationPlayer = squad.players[i]
+		if fresh or speed > 12.0 or own == null or not is_instance_valid(own):
+			continue
+		var native: float = {"walk": SoldierClips.WALK_MPS, "run": SoldierClips.RUN_MPS}.get(own.current_animation, 0.0)
+		if native > 0.0 and speed > 0.2:
+			own.speed_scale = lerpf(own.speed_scale, maxf(game_speed, 0.0) * clampf(speed / native, 0.7, 1.7), clampf(dt * 8.0, 0.0, 1.0))
+		elif native == 0.0 and own.speed_scale != squad.base_anim_speed:
+			own.speed_scale = squad.base_anim_speed
 
 
 ## A soldier is hit. Killed: he falls (death clip) and stays where he fell. Wounded: he flinches, goes down and is

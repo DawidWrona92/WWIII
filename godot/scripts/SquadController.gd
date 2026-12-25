@@ -12,7 +12,7 @@ enum Formation { ARMORY_SHOWCASE, WEDGE, LINE, COLUMN }
 @export var active_formation: Formation = Formation.ARMORY_SHOWCASE
 
 ## Clips baked by assets/tools/bake_infantry_animations.py (Kuźnia Animacji). Looping states repeat; the rest play once.
-const LOOPING_CLIPS: PackedStringArray = ["idle", "walk", "run"]
+const LOOPING_CLIPS: PackedStringArray = ["idle", "walk", "run", "crouch_hold", "prone_hold"]
 const BLEND_S := 0.25
 
 @export var start_animation: String = "idle"
@@ -45,6 +45,7 @@ func _ready() -> void:
 	for player in players:
 		if player == null:
 			continue
+		SoldierClips.enrich(player)
 		for clip in LOOPING_CLIPS:
 			if player.has_animation(clip):
 				player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -107,10 +108,15 @@ func _play(i: int, clip: String, stagger: bool) -> bool:
 	if i < member_speed_mult.size():
 		member_speed_mult[i] = mult
 	player.speed_scale = base_anim_speed * mult
+	var stride := -1.0                       # walk <-> run goes on from the same point of the step
+	if actual in ["walk", "run"] and player.current_animation in ["walk", "run"]:
+		stride = player.current_animation_position / maxf(player.current_animation_length, 0.01)
 	player.play(actual, BLEND_S)
-	if stagger and actual in LOOPING_CLIPS:
+	if stride >= 0.0:
+		player.seek(stride * player.get_animation(actual).length, false)
+	elif stagger and actual in LOOPING_CLIPS:
 		var length := player.get_animation(actual).length
-		player.seek(fmod(float(i) * 0.37 * length, length), true)
+		player.seek(fmod(float(i) * 0.37 * length, length), false)
 	return true
 
 
@@ -180,6 +186,7 @@ func handover_specialist(fallen_index: int) -> bool:
 	new_node.visible = vis
 	var new_player := new_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if new_player != null:
+		SoldierClips.enrich(new_player)
 		for clip in LOOPING_CLIPS:
 			if new_player.has_animation(clip):
 				new_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
