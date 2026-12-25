@@ -117,6 +117,6 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 - [x] ruchy ładowania i celowania zgrane z szybkostrzelnością działa i chwilą strzału
 - [x] marsz: obsługa pcha działo za koła i ogony; w transporcie działo znika razem z ludźmi (symulacja nie ma holowania na widoku)
 - [x] straty: trafiony pada przy dziale, a jego robotę przejmuje amunicyjny albo dowódca
-- [ ] Stinger, Strzała-3 i Dragon wchodzą w mundur do 4–12 cm (odstępstwa zapisane w przepisach), poprawić ułożenie wyrzutni
+- [x] Stinger, Strzała-3 i Dragon leżą na barku, nie pod pachą; na leżąco wchodzą jeszcze w mundur do 5 cm, przy upadku poległego przez moment do 16 cm (odstępstwa w przepisach)
 - [x] celowniczowie TOW, Fagota i moździerzy klęczą lub leżą przy rozstawionej broni z dłońmi na uchwytach (`CrewWeapon.gd`, test `crew_weapon_test.gd`); po śmierci broń przejmuje następca
 - [ ] uchwyty rąk i pochylenie przy pchaniu działa

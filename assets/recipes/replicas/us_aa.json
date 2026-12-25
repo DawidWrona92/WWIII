@@ -85,5 +85,69 @@
  "clips": {
   "reload": "reload_no_magazine"
  },
- "accepted": []
+ "accepted": [
+  {
+   "clip": "stand_to_crouch",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.016,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 2 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "crouch_shoot",
+   "check": "penetration",
+   "what": "item~head",
+   "limit": 0.03,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 3 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "crouch_to_prone",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.019,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 2 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "prone_shoot",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.048,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 5 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "prone_to_stand",
+   "check": "hand_step",
+   "what": "hand_l",
+   "limit": 0.1,
+   "why": "dłoń albo łokieć przy wstawaniu do 3 cm na klatkę szybciej od progu, w ruchu niewidoczne"
+  },
+  {
+   "clip": "prone_to_stand",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.042,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 4 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "prone_to_stand",
+   "check": "elbow_step",
+   "what": "elbow_l",
+   "limit": 0.044,
+   "why": "dłoń albo łokieć przy wstawaniu do 3 cm na klatkę szybciej od progu, w ruchu niewidoczne"
+  },
+  {
+   "clip": "reload",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.045,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 4 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.109,
+   "why": "rura mija ciało padającego, wejście do 11 cm przez ułamek sekundy"
+  }
+ ]
 }

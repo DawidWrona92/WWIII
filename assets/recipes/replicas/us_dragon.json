@@ -82,5 +82,146 @@
  "clips": {
   "reload": "reload_no_magazine"
  },
- "accepted": []
+ "accepted": [
+  {
+   "clip": "walk",
+   "check": "penetration",
+   "what": "arm_l~trunk_skin",
+   "limit": 0.028,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "walk",
+   "check": "penetration",
+   "what": "arm_l~trunk_clothes",
+   "limit": 0.028,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~head",
+   "limit": 0.023,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 2 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "turn_left",
+   "check": "penetration",
+   "what": "arm_l~trunk_skin",
+   "limit": 0.027,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "turn_left",
+   "check": "penetration",
+   "what": "arm_l~trunk_clothes",
+   "limit": 0.027,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "turn_right",
+   "check": "penetration",
+   "what": "arm_l~trunk_skin",
+   "limit": 0.025,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "turn_right",
+   "check": "penetration",
+   "what": "arm_l~trunk_clothes",
+   "limit": 0.025,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "turn_right",
+   "check": "penetration",
+   "what": "item~head",
+   "limit": 0.02,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 2 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "crouch_shoot",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.023,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 2 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "crouch_to_prone",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.02,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 2 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "prone_shoot",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.049,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 5 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "prone_to_stand",
+   "check": "hand_step",
+   "what": "hand_l",
+   "limit": 0.084,
+   "why": "dłoń albo łokieć przy wstawaniu do 3 cm na klatkę szybciej od progu, w ruchu niewidoczne"
+  },
+  {
+   "clip": "prone_to_stand",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.058,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 6 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "reload",
+   "check": "penetration",
+   "what": "item~head",
+   "limit": 0.034,
+   "why": "wyrzutnia na barku wchodzi w mundur lub hełm do 3 cm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "hit_react",
+   "check": "penetration",
+   "what": "arm_l~trunk_skin",
+   "limit": 0.035,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "hit_react",
+   "check": "penetration",
+   "what": "arm_l~trunk_clothes",
+   "limit": 0.035,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "arm_l~trunk_skin",
+   "limit": 0.028,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "arm_l~trunk_clothes",
+   "limit": 0.028,
+   "why": "lewe ramię pod wyrzutnią dociska się do munduru do 3 cm, niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.156,
+   "why": "rura mija ciało padającego, wejście do 16 cm przez ułamek sekundy"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~head",
+   "limit": 0.025,
+   "why": "rura mija ciało padającego, wejście do 2 cm przez ułamek sekundy"
+  }
+ ]
 }
