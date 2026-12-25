@@ -231,7 +231,7 @@ static func _slinging(ease: SoldierPose.P, keys: Array) -> Dictionary:
 
 static func _seated(bench: SoldierPose.P, seat: float) -> Dictionary:
 	# Miednica nad ławką, plecy przy burcie, stopy na podłodze skrzyni.
-	var sit := _p({"hips": Vector3(0, seat + 0.11, 0.0), "fl": Vector3(0.12, 0.11, 0.50), "fr": Vector3(-0.12, 0.11, 0.46), "gun": Vector3(-0.05, seat + 0.24, 0.42), "aim": Vector3(0.10, 1, 0.12)}, bench)
+	var sit := _p({"hips": Vector3(0, seat + 0.11, 0.0), "fl": Vector3(0.12, 0.11, 0.50), "fr": Vector3(-0.12, 0.11, 0.46), "gun": Vector3(-0.05, seat + 0.15, 0.36), "aim": Vector3(0.10, 1, 0.45)}, bench)
 	return {"keys": [[0.0, sit], [1.7, _p({"head": Vector3(0.12, 0.45, 0), "chest": Vector3(0.14, 0.05, 0)}, sit)], [3.6, _p({"head": Vector3(0.45, 0.1, 0), "chest": Vector3(0.22, 0, 0)}, sit)],
 		[5.6, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.10, -0.06, 0)}, sit)], [7.4, sit]], "loop": 0.0}
 
