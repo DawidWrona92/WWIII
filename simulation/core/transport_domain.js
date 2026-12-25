@@ -149,4 +149,4 @@ class TransportDomain{
  }
  view(r){return [...this.units].map(([id,u])=>({id,side:u.side,type:u.type,...r[tk(id)],passengers:this.passengers(r,id),towing:this.towed(r,id)}));}
 }
-module.exports={TransportDomain,TOWERS};
+module.exports={TransportDomain,TOWERS,isGun};

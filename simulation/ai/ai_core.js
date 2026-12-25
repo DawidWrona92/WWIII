@@ -4,6 +4,7 @@
 const { PRNG } = require('../engine/prng');
 const { distanceM, shortestPathSites } = require('../engine/terrain_los');
 const { shortestDistances } = require('../design/map_contract');
+const { TOWERS, isGun } = require('../core/transport_domain');
 
 // Infantry flanking: a detour through a covered local position is accepted up to this factor
 // of the direct route and only while enemies are seen near the target or the squad has losses.
@@ -21,6 +22,12 @@ const RESUME_M = 550;
 const SMOKE_PRESSURE = 50;
 const LZ_HOT_M = 450;
 const HUNT_PAUSE_S = 30;
+// A gun is towed to a quiet place behind the squads. At home it waits this long for a tractor before
+// its crew starts pushing it.
+const TRACTOR_WAIT_S = 300;
+// A weapon team at home waits this long for an empty truck that is nearly back.
+const LIFT_WAIT_S = 45;
+const LIFT_NEAR_M = 450;
 
 class SharedAI {
   constructor({ side, profile, personality, competence, seed = 1985 }) {
@@ -33,7 +40,8 @@ class SharedAI {
     this.prng = new PRNG((seed ^ (side === 'US' ? 0x101 : 0x106)) >>> 0);
     this.lastDecisionAt = -999;
     this.haltedAt = new Map(); // unitId -> second it stopped on a hunt
-    this.stats = { ticks: 0, ordersEmitted: 0, buys: 0, moves: 0, flanks: 0, captures: 0, extractions: 0, supports: 0, supplyRuns: 0 };
+    this.waitSince = new Map(); // gun or weapon team -> second it was first seen waiting at home
+    this.stats = { ticks: 0, ordersEmitted: 0, buys: 0, moves: 0, flanks: 0, captures: 0, extractions: 0, supports: 0, supplyRuns: 0, tows: 0, teamLifts: 0 };
   }
 
   decide(obs) {
@@ -108,8 +116,13 @@ class SharedAI {
     if (orders.length - tactical < budget) {
       // Supply trucks lift a squad only for the opening move in Conquer (before anyone needs ammunition).
       const opening = obs.mode === 'conquer' && obs.second < 60;
+      // Later a supply truck leaves its round only to tow a gun; in Extraction the trucks stay with the objectives.
+      const gun = this.#gunSite(obs, sitesById, homeSite)
+        ? obs.ownUnits.find(u => isGun(u) && u.phase === 'stationary' && u.site === homeSite && u.assigned > 0)
+        : null;
+      const tows = u => gun && !busyUnits.has(gun.id) && TOWERS.has(u.type) && gun.assigned + (u.cargo ? u.cargo.A + u.cargo.X + u.cargo.F : 0) <= u.profile.passengerCap;
       const transports = obs.ownUnits.filter(
-        u => !busyUnits.has(u.id) && (u.kind === 'air' || (u.kind === 'vehicle' && (!u.profile.canExtract || opening || (u.passengers && u.passengers.length > 0)))) && u.phase === 'stationary' && u.profile.passengerCap > 0
+        u => !busyUnits.has(u.id) && (u.kind === 'air' || (u.kind === 'vehicle' && (!u.profile.canExtract || opening || tows(u) || (u.passengers && u.passengers.length > 0)))) && u.phase === 'stationary' && u.profile.passengerCap > 0
       );
       for (const tr of transports) {
         if (orders.length - tactical >= budget) break;
@@ -118,12 +131,21 @@ class SharedAI {
             busyUnits.add(tr.id);
           }
         } else if ((!tr.passengers || tr.passengers.length === 0) && tr.site === homeSite && tr.stock.F >= 2 && tr.readyActions?.includes('load')) {
+          if (tows(tr) && (!tr.condition || tr.condition.mobility)) {
+            if (push({ type: 'board', carrierId: tr.id, passengerId: gun.id })) {
+              busyUnits.add(tr.id);
+              busyUnits.add(gun.id);
+              this.stats.tows++;
+            }
+            continue;
+          }
+          if (tr.profile.canExtract && !opening) continue;
           // A squad that can take ground goes first (a carrier full of staff captures nothing), the biggest that fits.
           const fits = obs.ownUnits
             .filter(
               u =>
                 !busyUnits.has(u.id) &&
-                u.kind === 'infantry' &&
+                (u.kind === 'infantry' || (tr.kind === 'vehicle' && u.kind === 'team' && !isGun(u))) &&
                 u.phase === 'stationary' &&
                 u.site === homeSite &&
                 u.assigned > 0 &&
@@ -135,6 +157,7 @@ class SharedAI {
           if (sq && push({ type: 'board', carrierId: tr.id, passengerId: sq.id })) {
             busyUnits.add(tr.id);
             busyUnits.add(sq.id);
+            if (sq.kind === 'team') this.stats.teamLifts++;
           }
         }
       }
@@ -207,6 +230,16 @@ class SharedAI {
         }
         if (!held) {
           if (tr.site !== homeSite && tr.stock.F > 0) push({ type: 'move', unitId: tr.id, targetSite: homeSite });
+          // Nothing to supply: the idle truck drives a waiting weapon team to the front.
+          if (tr.site === homeSite && obs.mode === 'conquer' && tr.stock.F >= 2 && tr.readyActions?.includes('load')) {
+            const team = obs.ownUnits.find(
+              u => !busyUnits.has(u.id) && u.kind === 'team' && !isGun(u) && u.phase === 'stationary' && u.site === homeSite && u.assigned > 0 && u.assigned <= tr.profile.passengerCap
+            );
+            if (team && push({ type: 'board', carrierId: tr.id, passengerId: team.id })) {
+              busyUnits.add(team.id);
+              this.stats.teamLifts++;
+            }
+          }
           continue;
         }
         const bySite = new Map();
@@ -252,6 +285,8 @@ class SharedAI {
         const ownExtractors = obs.ownUnits.filter(u => u.profile.canExtract).length;
         const ownAirDefence = obs.ownUnits.filter(u => u.type.includes('_aa') || u.type.includes('_zu')).length;
 
+        const gunStranded = obs.mode === 'conquer' && obs.ownUnits.some(u => isGun(u) && u.site === homeSite) && !this.#hasTractor(obs);
+
         let best = null;
         for (const u of unlocked) {
           let w = (this.profile.buyWeights[u.type] ?? this.profile.kindWeights[u.kind] ?? 10);
@@ -263,6 +298,7 @@ class SharedAI {
           // A car with no gun, no squad to carry and no repair kit adds nothing to the fight for ground or objectives.
           const p = u.profile;
           if (u.kind === 'vehicle' && !p.weapons.length && !p.canRepair && !p.canExtract && p.passengerCap < 6) w -= 35;
+          if (gunStranded && TOWERS.has(u.type)) w += 60;
           if (u.cost <= spendable) w += 10; // slight preference for immediately deployable reinforcement
           w += this.prng.nextInt(0, 8);
           if (!best || w > best.w) best = { u, w };
@@ -359,6 +395,7 @@ class SharedAI {
     const idleUnits = obs.ownUnits.filter(u => !busyUnits.has(u.id) && u.phase === 'stationary' && (!u.condition || u.condition.mobility));
     for (const u of idleUnits) {
       if (orders.length - tactical >= budget) break;
+      if (u.kind === 'team' && (isGun(u) ? this.#gunStays(obs, u, sitesById, homeSite) : this.#liftComing(obs, u, homeSite, sitesById))) continue;
       const targetSite = this.#chooseDestination(obs, u, sitesById, homeSite, dropZone, assignedCounts);
       if (targetSite && targetSite !== u.site) {
         const viaSite = this.#chooseFlank(obs, u, targetSite, sitesById);
@@ -405,6 +442,45 @@ class SharedAI {
       if (!best || score > best.score) best = { id: site.id, score };
     }
     return best ? best.id : null;
+  }
+
+  // Where a towed gun goes: the nearest quiet place by a road on the side's own half of the map, not one the enemy holds
+  // or disputes.
+  #gunSite(obs, sitesById, homeSite) {
+    if (obs.mode !== 'conquer' || !obs.conquer) return null;
+    const home = sitesById.get(homeSite);
+    const enemyHome = sitesById.get(obs.map.spawns[obs.side === 'US' ? 'VDV' : 'US'].homeSite);
+    const lost = new Set(obs.conquer.sectors.filter(s => s.contested || (s.owner !== obs.side && s.owner !== 'neutral')).map(s => s.site));
+    const quiet = obs.map.sites
+      .filter(s => s.vehiclePassable && s.role !== 'home' && !lost.has(s.id) && distanceM(home, s) < distanceM(enemyHome, s))
+      .filter(s => !obs.visibleEnemies.some(e => distanceM(e, s) <= LZ_HOT_M))
+      .sort((a, b) => distanceM(home, a) - distanceM(home, b));
+    return quiet.length ? quiet[0].id : null;
+  }
+
+  // A gun reaches far: it stays where it was set down, and at home while there is no quiet place to go to.
+  #gunStays(obs, u, sitesById, homeSite) {
+    if (obs.mode !== 'conquer') return false;
+    if (u.site !== homeSite || !this.#gunSite(obs, sitesById, homeSite)) return true;
+    return this.#waited(obs, u) < TRACTOR_WAIT_S;
+  }
+
+  #hasTractor(obs) {
+    return obs.ownUnits.some(x => TOWERS.has(x.type) && (!x.condition || x.condition.mobility));
+  }
+
+  #liftComing(obs, u, homeSite, sitesById) {
+    if (obs.mode !== 'conquer' || u.site !== homeSite) return false;
+    const home = sitesById.get(homeSite);
+    const truck = obs.ownUnits.some(
+      x => x.profile.canExtract && x.movingTo === homeSite && !(x.passengers && x.passengers.length) && x.profile.passengerCap >= u.assigned && distanceM(x, home) <= LIFT_NEAR_M
+    );
+    return truck && this.#waited(obs, u) < LIFT_WAIT_S;
+  }
+
+  #waited(obs, u) {
+    if (!this.waitSince.has(u.id)) this.waitSince.set(u.id, obs.second);
+    return obs.second - this.waitSince.get(u.id);
   }
 
   // 0 for places on our half of the map, growing towards the enemy's home (in 100 m steps).
@@ -485,7 +561,13 @@ class SharedAI {
     }
 
     // A loaded ground carrier takes its squad to the nearest free sector it can drive to (as the helicopters do).
-    if (u.kind === 'vehicle' && u.passengers && u.passengers.length > 0 && obs.mode === 'conquer' && obs.conquer) {
+    // A gun goes to a quiet place behind them; a weapon team, like any support unit, where the squads are (below).
+    const riders = u.kind === 'vehicle' && u.passengers ? obs.ownUnits.filter(x => u.passengers.includes(x.id)) : [];
+    if (riders.some(isGun)) {
+      const quiet = this.#gunSite(obs, sitesById, homeSite);
+      if (quiet) return quiet;
+    }
+    if (u.kind === 'vehicle' && u.passengers && u.passengers.length > 0 && !riders.some(x => x.kind === 'team') && obs.mode === 'conquer' && obs.conquer) {
       const front = this.#frontCost(obs, sitesById, homeSite);
       const free = obs.conquer.sectors
         .filter(s => s.owner !== obs.side && sitesById.get(s.site)?.vehiclePassable)

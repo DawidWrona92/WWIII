@@ -48,6 +48,9 @@ na postoju i w marszu u części ludzi. Pod ostrzałem od razu wraca do rąk.
 ## Zmiana zasad gry
 
 Holowania wcześniej nie było w symulacji. Nowe zasady: jeden pojazd ciągnie jedno działo, obsługa zajmuje miejsca w środku, holowane działo
-nie strzela, pojazd jedzie 75% swojej prędkości, a przeciwnik widzi je za pojazdem. Zniszczenie ciągnika niszczy też działo. AI jeszcze z tego nie korzysta.
+nie strzela, pojazd jedzie 75% swojej prędkości, a przeciwnik widzi je za pojazdem. Zniszczenie ciągnika niszczy też działo.
+AI (Conquer) holuje działa na najbliższe spokojne miejsce przy drodze na własnej połowie mapy i tam je zostawia. Gdy takiego miejsca nie ma,
+działo strzela z bazy. Jeśli straci ciągnik, dokupuje nowy; po 5 minutach czekania obsługa pcha działo sama.
+Wolna ciężarówka dowozi moździerze, wyrzutnie i karabiny maszynowe do drużyn. Test `simulation/tests/ai_transport.test.js`.
 Balans bez zmian; test `simulation/tests/i6_towing.test.js`.
 Moździerze, wyrzutnie, karabiny maszynowe, snajperzy i przeciwlotnicy wsiadają do pojazdów jak piechota.
