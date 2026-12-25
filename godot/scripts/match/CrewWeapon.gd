@@ -1,6 +1,7 @@
 class_name CrewWeapon
-extends Node
+extends SkeletonModifier3D
 ## Broń obsługi (TOW, Fagot, moździerze): rozstawiona przed celowniczym, gdy stoi, złożona na jego plecach, gdy idzie.
+## Przy rozstawionej broni karabin znika z rąk: kość `item_held` jest zwijana po animacji, więc klipy zostają nietknięte.
 
 const DIR := "res://assets/out/weapons/"
 ## broń z metadanych członka oddziału -> {rozstawiona, niesiona, front = odległość przed celowniczym, side}
@@ -18,6 +19,8 @@ var placed: Node3D
 var pack: Node3D
 var last := Vector3.INF
 var still := SETTLE_S
+var rifle := -1
+var loose: Array[Node]                  # magazynek i zamek mają własne siatki
 
 
 ## Dokłada broń każdemu, kto ma ją w metadanych `weapon`.
@@ -43,7 +46,9 @@ static func equip(member: Node3D) -> void:
 		own.pack = (load(DIR + kit.pack + ".glb") as PackedScene).instantiate()
 		own.pack.transform = bones.get_bone_global_rest(chest).affine_inverse() * Transform3D(Basis.IDENTITY, BACK)
 		hook.add_child(own.pack)
-	member.add_child(own)
+	(bones if bones != null else member).add_child(own)
+	own.rifle = bones.find_bone("item_held") if bones != null else -1
+	own.loose = member.find_children("*item_prop_*", "", true, false)
 	own._show(true)
 
 
@@ -56,8 +61,16 @@ func _process(delta: float) -> void:
 	_show(still >= SETTLE_S)
 
 
+func _process_modification() -> void:
+	if rifle >= 0 and placed.visible:
+		get_skeleton().set_bone_pose_scale(rifle, Vector3.ONE * 0.001)
+
+
 func _show(down: bool) -> void:
 	if placed.visible != down:
 		placed.visible = down
+	for part: Node in loose:
+		if part is Node3D and part.visible == down:
+			part.visible = not down
 	if pack != null and pack.visible == down:
 		pack.visible = not down
