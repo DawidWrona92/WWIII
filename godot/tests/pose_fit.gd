@@ -60,6 +60,8 @@ func _run() -> void:
 	start = values.duplicate()
 	var camera: Array = spec.camera.duplicate()
 	clip.prop = [-INF, INF]
+	if spec.get("mouth", false):                                   # zdjęcie nie mówi, jak daleko od twarzy jest dłoń
+		clip.glow = [[-INF, INF]]
 	man.pose.breath = 0.0
 	for i in man.skeleton.get_bone_count():
 		bones.append(man.skeleton.get_bone_pose(i))
@@ -173,7 +175,7 @@ func _cost(base: SoldierPose.P, values: Dictionary, camera: Array) -> Dictionary
 	var cost: float = seen.square * 100.0
 	for rule: String in man.shown:
 		if RULES.has(rule) and man.shown[rule] is Array and RULES[rule][0] > 0.0:
-			var over: float = man.shown[rule][0] / RULES[rule][0] - 0.7
+			var over: float = man.shown[rule][0] / RULES[rule][0] - float(spec.get("margin", 0.7))
 			if over > 0.0:
 				cost += over * over * 2.0 + over * 0.2
 				if over > 0.3:

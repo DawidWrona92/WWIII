@@ -6,6 +6,7 @@ extends CrewPose
 
 const NONE := Vector3.INF
 const SPINE := [Vector3(0, 0.161, -0.023), Vector3(0, 0.201, -0.031), Vector3(0, 0.211, 0.062), Vector3(0, 0.098, 0.032)]   # biodra, lędźwie, pierś, szyja, głowa
+const FLASK := 0.118                         # od środka manierki do szyjki, metry
 const LIPS := Vector3(0, -0.025, 0.105)   # usta względem głowy, metry
 const SLIDE_M := 0.13
 const MAP_SCALE := Vector3(1.6, 1, 1.4)             # rozłożona mapa ma 0,67 x 0,42 m
@@ -516,7 +517,20 @@ func _carry(skeleton: Skeleton3D, skull: Transform3D) -> void:
 		var face := (_pose("Chest").basis.orthonormalized() * (rest.Chest as Transform3D).basis.orthonormalized().inverse() * MAP_FACE).slide(across).normalized()
 		held.transform = Transform3D(Basis(across, face, across.cross(face)), (a + b) * 0.5) * Transform3D(Basis.IDENTITY, -MAP_WRIST * Vector3(0, 1, 1) * size).scaled_local(MAP_SCALE)
 	else:
-		held.transform = _pose("LeftHand")
+		# Naczynie albo granat dymny w garści: środek przed wnętrzem dłoni. Manierka przy twarzy celuje szyjką w usta.
+		var fist := _pose("LeftHand") * Transform3D((rest.LeftHand as Transform3D).basis.orthonormalized().inverse())
+		var grip := fist * (Vector3(0.085, -0.045, 0.01) * size)
+		var side := -fist.basis.y.normalized()
+		var spout := fist.basis.z.normalized()
+		var near := 0.0
+		if act_name == "drink":
+			spout = (Vector3.UP.slide(fist.basis.x.normalized()) + spout * 0.3).normalized()       # pion, ale zawsze w poprzek dłoni
+			var lips := skull * (LIPS * size)
+			near = 1.0 - smoothstep(0.16, 0.30, grip.distance_to(lips))
+			spout = spout.slerp((lips - grip).normalized(), near).normalized()
+			grip = grip.lerp(lips - spout * FLASK, near)
+		var flat := side.slide(spout).normalized() if side.slide(spout).length() > 0.1 else fist.basis.x.slide(spout).normalized()
+		held.transform = Transform3D(Basis(spout.cross(flat), spout, flat), grip)
 
 
 ## Wolna dłoń: bez wskazówek leży naturalnie, ze wskazówkami patrzy wnętrzem tam, gdzie trzeba.

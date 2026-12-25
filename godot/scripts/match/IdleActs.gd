@@ -53,7 +53,7 @@ static func _smoke(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P) -
 	var lit := _p({"head": Vector3(0.24, 0, 0), "hl": Vector3(0.10, 1.44, 0.25), "hr": Vector3(-0.11, 1.42, 0.24)}, cup)
 	var low := _p({"hl": Vector3(0.25, 0.95, 0.20), "el": Vector3(0.8, -0.7, -0.6), "open": 0.7}, thumb)
 	var mid := _p({"hl": Vector3(0.20, 1.13, 0.28), "el": Vector3(0.8, -1, -0.2), "open": 0.75}, thumb)
-	var drag := _p({"chest": Vector3(-0.02, 0, 0), "head": Vector3(0.02, 0.02, 0)}, to_lips)
+	var drag := _p(PhotoPoses.POSES.get("papieros", {}), to_lips)              # godot/wzory/papieros.json
 	var out := _p({"head": Vector3(-0.16, 0.32, 0), "chest": Vector3(0.05, 0.03, 0)}, mid)
 	var gaze := _p({"head": Vector3(0.04, -0.40, 0), "chest": Vector3(0.04, -0.10, 0)}, low)
 	var ash := _p({"hl": Vector3(0.29, 0.93, 0.24), "head": Vector3(0.34, 0.30, 0)}, low)
@@ -74,7 +74,7 @@ static func _smoke(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P) -
 	var half := _p({"legs": true, "hips": Vector3(0, 0.72, -0.10), "pelvis": Vector3(0.25, 0, 0), "chest": Vector3(0.45, 0, 0), "head": Vector3(0.25, 0, 0), "fl": Vector3(0.18, 0.11, 0.06), "fr": Vector3(-0.18, 0.11, 0.04), "kl": Vector3(0.5, 0.35, 1), "kr": Vector3(-0.5, 0.35, 1),
 		"gun": Vector3(-0.06, -0.18, 0.05), "aim": Vector3(0.25, 0.7, 0.5), "top": Vector3(0, 0.4, -0.9)}, ease)
 	# Ułożenie ze zdjęcia (godot/wzory/kucki.json): karabin oparty o udo, przedramiona na kolanach.
-	var squat := _p(PhotoPoses.POSES.kucki, half)
+	var squat := _p(PhotoPoses.POSES.get("kucki", {}), half)
 	_watch_low(acts, ease, half)
 	var s_lips := _near_face(_p({"hl": Vector3(0.075, -0.125, 0.155), "el": Vector3(0.9, -0.8, 0.3), "head": Vector3(0.12, 0.05, 0), "pl": Vector3(-0.3, 0, -1), "dl": Vector3(-0.35, 0.9, -0.1), "open": 0.75}, squat))
 	var s_pocket := _p({"hl": Vector3(0.11, 0.68, 0.16), "el": Vector3(1, 0.4, -0.3), "pl": Vector3(-0.3, 0, -1), "dl": Vector3(-1, 0.2, 0), "head": Vector3(0.35, 0.15, 0), "open": 0.3}, squat)
@@ -91,7 +91,7 @@ static func _smoke(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P) -
 
 ## W kuckach z karabinem w dłoni, wzrok po okolicy (godot/wzory/kucki_z_bronia.json).
 static func _watch_low(acts: Dictionary, ease: SoldierPose.P, half: SoldierPose.P) -> void:
-	var low := SoldierPose.on_barrel(_p(PhotoPoses.POSES.get("kucki_z_bronia", PhotoPoses.POSES.kucki), half), 1, 0.17, Vector3(-1, 0, 0.15))
+	var low := SoldierPose.on_barrel(_p(PhotoPoses.POSES.get("kucki_z_bronia", {}), half), 1, 0.17, Vector3(-1, 0, 0.15))
 	var gaze: Vector3 = low.head
 	acts["squat_watch"] = {"keys": _run([[0.0, ease], [0.6, half], [0.7, low], [1.8, low], [0.9, _p({"head": gaze + Vector3(-0.10, 0.45, 0)}, low)], [2.0, _p({"head": gaze + Vector3(-0.05, 0.6, 0)}, low)], [0.9, low], [1.4, low],
 		[0.8, _p({"head": gaze + Vector3(-0.22, 0.1, 0)}, low)], [1.8, _p({"head": gaze + Vector3(-0.18, 0.05, 0)}, low)], [0.9, _p({"head": gaze + Vector3(-0.05, -0.35, 0)}, low)], [2.2, _p({"head": gaze + Vector3(-0.05, -0.25, 0)}, low)], [0.9, low], [0.8, half], [0.7, ease]])}
@@ -124,6 +124,11 @@ static func _talk(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P) ->
 		var laugh2 := _p({"head": Vector3(-0.06, 0.02, 0.03), "chest": Vector3(0.09, 0, 0)}, base)
 		var talk := [[0.0, base], [0.7, palm], [0.5, _p({"hl": Vector3(0.26, 1.06, 0.36)}, palm)], [0.45, palm], [0.7, wide], [0.9, _p({"head": Vector3(0.05, 0.08, 0)}, wide)], [0.9, base], [1.2, nod], [0.5, base], [1.6, _p({"head": Vector3(0.02, -0.12, 0.05)}, base)],
 			[0.7, away], [1.4, away], [0.8, palm], [0.8, base], [1.8, nod], [0.6, shrug], [0.8, shrug], [0.9, base], [1.2, base]]
+		if kind[2]:                                                # słucha z dłońmi złożonymi przed brzuchem (godot/wzory/rozmowa.json)
+			base = _p(PhotoPoses.POSES.get("rozmowa", {}), base)
+			nod = _p({"head": base.head + Vector3(0.18, 0.0, 0)}, base)
+			laugh = _p({"head": base.head + Vector3(-0.24, 0.05, 0.05), "chest": Vector3(-0.05, 0, 0)}, base)
+			laugh2 = _p({"head": base.head + Vector3(-0.10, 0.02, 0.03), "chest": Vector3(0.09, 0, 0)}, base)
 		var listen := [[0.0, base], [1.4, _p({"head": Vector3(0.05, 0.05, 0.12)}, base)], [1.3, nod], [0.35, base], [0.35, nod], [0.6, base], [2.0, _p({"head": Vector3(0.12, -0.15, -0.06), "chest": Vector3(0.05, -0.06, 0)}, base)], [1.8, base],
 			[0.7, _p({"head": Vector3(0.0, 0.7, 0), "chest": Vector3(0.05, 0.15, 0)}, base)], [1.5, _p({"head": Vector3(0.02, 0.6, 0), "chest": Vector3(0.05, 0.15, 0)}, base)], [0.9, base], [1.4, laugh], [0.28, laugh2], [0.26, laugh], [0.26, laugh2], [0.28, laugh], [0.9, nod], [0.8, base], [1.0, base]]
 		for one: Array in [["talk", talk], ["listen", listen]]:
@@ -176,9 +181,13 @@ static func _low(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P, kne
 	var down := _p(half, kneel)
 	var down_slung := _p(half, kneel_slung)
 	down_slung.hr = ACTS.STRAP_R - Vector3(0, 0.22, -0.10)
+	kneel = _p(PhotoPoses.POSES.get("kleka", {}), kneel)                      # godot/wzory/kleka.json
+	for field: String in ["gun", "aim", "top", "er"]:
+		down.set(field, kneel.get(field))
 	var still := _p({"head": Vector3(0.05, 0.7, 0), "chest": Vector3(0.20, 0.12, 0)}, kneel)
 	acts["rest_knee"] = {"keys": _run([[0.0, ease], [0.55, down], [0.55, kneel], [1.6, still], [1.8, _p({"head": Vector3(0.12, -0.1, 0)}, kneel)], [1.6, _p({"head": Vector3(0.0, -0.75, 0), "chest": Vector3(0.2, -0.12, 0)}, kneel)], [2.4, kneel],
-		[0.9, _p({"gl": 0.0, "hl": Vector3(0.17, 0.62, 0.26), "open": 0.9, "head": Vector3(0.45, 0.1, 0), "chest": Vector3(0.34, 0, 0)}, kneel)], [2.6, _p({"gl": 0.0, "hl": Vector3(0.17, 0.62, 0.26), "open": 0.9, "head": Vector3(0.50, -0.1, 0), "chest": Vector3(0.36, 0, 0)}, kneel)], [0.9, kneel], [1.5, still], [0.8, kneel], [0.6, down], [0.7, ease]])}
+		[0.9, _p({"gl": 0.0, "hl": Vector3(0.20, 0.73, 0.30), "open": 0.9, "head": Vector3(0.45, 0.1, 0), "chest": Vector3(0.34, 0, 0)}, kneel)], [2.6, _p({"gl": 0.0, "hl": Vector3(0.20, 0.73, 0.30), "open": 0.9, "head": Vector3(0.50, -0.1, 0), "chest": Vector3(0.36, 0, 0)}, kneel)], [0.9, kneel], [1.5, still], [0.8, kneel], [0.6, down], [0.7, ease]])}
+	sip = _p(PhotoPoses.POSES.get("picie", {}), sip)                          # godot/wzory/picie.json
 	var flask := _p({"hl": Vector3(0.27, 0.55, -0.04), "head": Vector3(0.35, 0.5, 0), "chest": Vector3(0.26, 0.08, 0)}, kneel_slung)
 	var steps := [[0.0, easy], [0.55, down_slung], [0.55, kneel_slung], [0.6, flask], [0.4, flask], [0.8, _p({"head": Vector3(0.0, 0, 0), "chest": Vector3(0.16, 0, 0)}, sip)], [0.4, sip], [1.6, _p({"head": Vector3(-0.38, 0, 0), "chest": Vector3(0.08, 0, 0)}, sip)], [0.5, _p({"head": Vector3(0.08, 0, 0)}, sip)], [0.7, _p({"head": Vector3(-0.05, 0.3, 0), "hl": Vector3(0.20, 0.72, 0.28), "sl": 0.0, "el": Vector3(1, -0.6, 0)}, sip)],
 		[1.2, _p({"head": Vector3(0.0, 0.5, 0), "hl": Vector3(0.20, 0.72, 0.28), "sl": 0.0, "el": Vector3(1, -0.6, 0)}, sip)], [0.8, flask], [0.5, flask], [0.6, kneel_slung], [0.8, down_slung], [0.7, easy]]
@@ -190,7 +199,7 @@ static func _low(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P, kne
 	var loop := _p({"hl": Vector3(0.17, 0.30, 0.36), "hr": Vector3(0.12, 0.31, 0.35)}, lace)
 	acts["boot"] = _slung(ease, [[0.0, easy], [0.55, down_slung], [0.7, lace], [0.5, pull], [0.4, lace], [0.4, loop], [0.4, lace], [0.35, loop], [0.45, pull], [0.3, pull], [0.6, _p({"head": Vector3(0.2, 0.5, 0), "chest": Vector3(0.75, 0, 0)}, lace)], [0.6, _p({"chest": Vector3(0.85, 0, 0)}, lace)], [0.4, pull], [0.8, down_slung], [0.7, easy]])
 	# Mapa: staje na jednej nodze, rozkłada kartkę przed brzuchem i porównuje ją z terenem.
-	var spread := _p(PhotoPoses.POSES.mapa, easy)                  # godot/wzory/mapa.json
+	var spread := _p(PhotoPoses.POSES.get("mapa", {}), easy)                  # godot/wzory/mapa.json
 	var folded := {"hl": Vector3(0.13, 1.06, 0.27), "hr": Vector3(-0.10, 1.03, 0.30), "pl": Vector3(-1, 0, 0), "pr": Vector3(1, 0, 0), "dl": Vector3(-0.3, 0.2, 1), "dr": Vector3(0.3, 0.2, 1)}
 	var gaze: Vector3 = spread.head
 	var terrain := _p({"head": Vector3(0.02, 0.30, 0), "chest": spread.chest + Vector3(-0.02, 0.05, 0)}, spread)
@@ -200,17 +209,20 @@ static func _low(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P, kne
 	acts["map"] = _slung(ease, steps, {"prop": [at[3] - 0.05, at[12] + 0.05]})
 
 	# Siad na ziemi: przysiad, lewa dłoń szuka oparcia za plecami, karabin na udach.
-	var crouch := _p({"legs": true, "hips": Vector3(0, 0.62, -0.14), "pelvis": Vector3(0.15, 0, 0), "chest": Vector3(0.55, 0, 0), "head": Vector3(0.30, 0, 0), "fl": Vector3(0.17, 0.11, 0.12), "fr": Vector3(-0.17, 0.11, 0.08), "gl": 0.0, "hl": Vector3(0.36, 0.42, -0.20), "el": Vector3(0.7, 0.1, -1), "pl": Vector3(0, -1, 0), "dl": Vector3(0.6, 0, -0.7), "open": 1.0,
+	var crouch := _p({"legs": true, "hips": Vector3(0, 0.62, -0.09), "pelvis": Vector3(0.18, 0, 0), "chest": Vector3(0.62, 0, 0), "head": Vector3(0.30, 0, 0), "fl": Vector3(0.17, 0.11, 0.12), "fr": Vector3(-0.17, 0.11, 0.08), "gl": 0.0, "hl": Vector3(0.36, 0.42, -0.20), "el": Vector3(0.7, 0.1, -1), "pl": Vector3(0, -1, 0), "dl": Vector3(0.6, 0, -0.7), "open": 1.0,
 		"on_chest": 0.0, "firm": 0.0, "gun": Vector3(-0.17, 0.70, 0.17), "aim": Vector3(0.80, 0.12, 0.6), "top": Vector3(0, 1, -0.2)}, ease)
-	var reach := _p({"hips": Vector3(0, 0.36, -0.26), "chest": Vector3(0.30, 0.08, 0), "fl": Vector3(0.17, 0.11, 0.24), "fr": Vector3(-0.17, 0.11, 0.20), "hl": Vector3(0.36, 0.12, -0.44), "gun": Vector3(-0.15, 0.58, 0.15)}, crouch)
+	var reach := _p({"hips": Vector3(0.02, 0.30, -0.21), "chest": Vector3(0.45, 0.15, -0.34), "fl": Vector3(0.17, 0.11, 0.24), "fr": Vector3(-0.17, 0.11, 0.20), "hl": Vector3(0.34, 0.07, -0.25), "gun": Vector3(-0.15, 0.62, 0.18)}, crouch)
 	var sit := _p({"hips": Vector3(0, 0.165, -0.26), "pelvis": Vector3(-0.15, 0, 0), "chest": Vector3(0.18, 0, 0), "head": Vector3(0.10, 0, 0), "fl": Vector3(0.18, 0.11, 0.38), "fr": Vector3(-0.17, 0.11, 0.28), "kl": Vector3(0.45, 1, 0.3), "kr": Vector3(-0.45, 1, 0.3), "hl": Vector3(0.22, 0.56, 0.16), "el": Vector3(1, -0.4, -0.3), "dl": Vector3(-0.2, -0.2, 1), "open": 0.8,
 		"pr": Vector3(0.1, -1, 0), "dr": Vector3(0.5, 0, 1), "gun": Vector3(-0.13, 0.475, 0.06), "aim": Vector3(0.88, 0.10, 0.45), "top": Vector3(0, 0.9, 0.5)}, reach)
-	var back := _p({"pelvis": Vector3(-0.28, 0, 0), "chest": Vector3(-0.08, 0.10, 0), "hl": Vector3(0.36, 0.09, -0.52), "dl": Vector3(0.6, 0, -0.7), "el": Vector3(0.5, 0.2, -1), "head": Vector3(-0.08, 0.2, 0), "fl": Vector3(0.20, 0.10, 0.62), "open": 1.0}, sit)
+	sit = _p(PhotoPoses.POSES.get("siedzi", {}), _p({"gun": Vector3(-0.13, 0.42, 0.13)}, sit))                         # po turecku, godot/wzory/siedzi.json
+	var back := _p({"pelvis": Vector3(-0.28, 0, 0), "chest": Vector3(-0.08, 0.10, 0), "hl": Vector3(0.36, 0.09, -0.52), "dl": Vector3(0.6, 0, -0.7), "el": Vector3(0.5, 0.2, -1), "head": Vector3(-0.08, 0.2, 0), "fl": Vector3(0.20, 0.10, 0.62), "tl": Vector3.ZERO, "kl": Vector3(0.45, 1, 0.3), "open": 1.0}, sit)
 	# Ciężar bierze lewa dłoń: jest na ziemi, zanim siądzie, i wraca tam, zanim się podniesie.
-	var prop := _p({"chest": Vector3(0.20, 0.10, 0), "hl": Vector3(0.36, 0.10, -0.46), "el": Vector3(0.7, 0.1, -1), "dl": Vector3(0.6, 0, -0.7), "open": 1.0}, sit)
-	var get_down := [[0.0, ease], [0.8, crouch], [0.7, reach], [0.5, prop], [0.6, sit]]
-	var get_up := [[0.6, prop], [0.5, reach], [0.7, crouch], [0.9, ease]]
-	acts["sit_rest"] = {"keys": _run(get_down + [[1.2, sit], [1.2, back], [2.6, _p({"head": Vector3(-0.12, 0.5, 0)}, back)], [2.8, _p({"head": Vector3(-0.02, -0.35, 0)}, back)], [2.4, _p({"head": Vector3(-0.28, 0.0, 0)}, back)], [2.2, back], [1.2, sit], [2.0, _p({"head": Vector3(0.42, 0.1, 0), "chest": Vector3(0.28, 0, 0)}, sit)], [2.4, _p({"head": Vector3(0.05, -0.5, 0)}, sit)], [1.0, sit]] + get_up)}
+	var prop := _p({"chest": Vector3(0.20, 0.10, 0), "hl": Vector3(0.36, 0.10, -0.40), "el": Vector3(0.7, 0.1, -1), "dl": Vector3(0.6, 0, -0.7), "open": 1.0}, sit)
+	var over := _p({"hl": Vector3(0.40, 0.44, 0.02), "open": 0.8}, sit)                  # dłoń omija udo górą
+	var tuck_in := _p({"hips": Vector3(0, 0.16, -0.22), "fl": Vector3(0.17, 0.11, 0.18), "fr": Vector3(-0.17, 0.11, 0.14), "tl": Vector3.ZERO, "tr": Vector3.ZERO, "chest": Vector3(0.42, 0.12, -0.25), "hl": Vector3(0.35, 0.09, -0.32)}, prop)
+	var get_down := [[0.0, ease], [0.8, crouch], [0.7, reach], [0.5, prop], [0.35, over], [0.35, sit]]
+	var get_up := [[0.3, over], [0.4, prop], [0.45, tuck_in], [0.45, reach], [0.7, crouch], [0.9, ease]]
+	acts["sit_rest"] = {"keys": _run(get_down + [[1.2, sit], [0.5, over], [0.7, back], [2.6, _p({"head": Vector3(-0.12, 0.5, 0)}, back)], [2.8, _p({"head": Vector3(-0.02, -0.35, 0)}, back)], [2.4, _p({"head": Vector3(-0.28, 0.0, 0)}, back)], [2.2, back], [0.7, over], [0.5, sit], [2.0, _p({"head": Vector3(0.42, 0.1, 0), "chest": Vector3(0.28, 0, 0)}, sit)], [2.4, _p({"head": Vector3(0.05, -0.5, 0)}, sit)], [1.0, sit]] + get_up)}
 	# Je z puszki łyżką; puszka w prawej dłoni, karabin oparty na udach.
 	var lap := _p({"gr": 0.0, "gun": Vector3(-0.02, 0.36, 0.10), "aim": Vector3(1, 0.04, 0.10), "top": Vector3(0, 0.6, 1), "firm": 1.0, "hr": Vector3(-0.15, 0.60, 0.16), "er": Vector3(-1, -0.6, -0.3), "pr": Vector3(1, 0, 0), "dr": Vector3(0.3, 0.2, 1), "chest": Vector3(0.34, 0, 0), "head": Vector3(0.38, -0.05, 0), "open": 0.25}, sit)
 	var dip := _p({"hl": Vector3(0.17, 0.70, 0.22), "el": Vector3(1, -0.2, -0.1), "pl": Vector3(-0.7, -0.6, -0.2), "dl": Vector3(-0.8, -0.1, 0.3)}, lap)
@@ -222,7 +234,7 @@ static func _low(acts: Dictionary, ease: SoldierPose.P, easy: SoldierPose.P, kne
 		meal += [[0.3, stir], [0.3, dip], [0.65, bite], [0.25, bite], [0.65, _p({"head": Vector3(0.10, 0.35 - 0.25 * k, 0)}, chew)], [1.5, _p({"head": Vector3(0.05, 0.45 - 0.3 * k, 0)}, chew)], [0.6, dip]]
 	steps = get_down + meal + [[0.6, lap], [0.8, sit]] + get_up
 	at = _times(steps)
-	acts["eat"] = {"keys": _run(steps), "prop": [at[5], at[steps.size() - 5]]}
+	acts["eat"] = {"keys": _run(steps), "prop": [at[6], at[steps.size() - 7]]}
 	# Drzemka na siedząco: głowa opada, człowiek budzi się szarpnięciem i rozgląda.
 	var nod := _p({"head": Vector3(0.62, 0.05, 0.10), "chest": Vector3(0.34, 0, 0)}, sit)
 	acts["doze"] = {"keys": _run(get_down + [[1.4, sit], [2.6, _p({"head": Vector3(0.32, 0, 0.03)}, sit)], [0.9, _p({"head": Vector3(0.20, 0, 0)}, sit)], [2.8, nod], [4.5, _p({"head": Vector3(0.66, 0.05, 0.13), "chest": Vector3(0.36, 0, 0.02)}, nod)], [3.5, nod], [0.22, _p({"head": Vector3(-0.05, 0.2, 0), "chest": Vector3(0.10, 0, 0)}, sit)], [0.7, _p({"head": Vector3(0.05, 0.65, 0)}, sit)], [1.0, _p({"head": Vector3(0.05, -0.55, 0)}, sit)], [1.2, sit]] + get_up)}

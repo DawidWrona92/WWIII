@@ -139,6 +139,7 @@ static func fill(acts: Dictionary) -> void:
 
 	# --- postój: drobne czynności, po których człowiek wraca do klipu ---
 	var ease := _p({"legs": false, "chest": Vector3(0.05, 0, 0), "head": Vector3(0.05, 0, 0), "gl": 1.0, "gun": Vector3(0.04, -0.26, -0.08), "aim": Vector3(0.18, -0.80, 0.44), "top": Vector3(-0.02, 0.8, 0.5), "er": Vector3(-0.5, -1, -0.5)})
+	ease = _p(PhotoPoses.POSES.get("stoi_z_bronia", {}), ease)              # godot/wzory/stoi_z_bronia.json
 	acts["scan"] = {"keys": [[0.0, ease], [0.9, _p({"head": Vector3(0, 0.85, 0), "chest": Vector3(0.04, 0.25, 0)}, ease)], [2.4, _p({"head": Vector3(-0.05, 0.6, 0), "chest": Vector3(0.04, 0.2, 0)}, ease)],
 		[3.4, _p({"head": Vector3(0, -0.8, 0), "chest": Vector3(0.04, -0.22, 0)}, ease)], [5.0, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.04, -0.15, 0)}, ease)], [6.0, ease]]}
 	# Broń na plecach: postój z dłonią na pasie, kolejka do pojazdu, marsz i bieg z wymachem rąk.

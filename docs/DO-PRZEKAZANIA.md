@@ -41,7 +41,7 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 7. **Warstwa póz nad klipami:** `SoldierPose.gd` i `SoldierActs.gd` dodają około 40 ruchów (strach, osłona, wsiadanie, opatrywanie) na wspólnym szkielecie, bez nowego wypieku. Nadaje się do każdej gry z tymi żołnierzami.
 8. **Działa do holowania:** D-30 ma osobne węzły `trail_c/l/r` i `tow_bar`, dzięki czemu gra składa łoża do marszu. Warto robić tak w każdej replice działa.
 9. **Magazynek i zamek jako osobne węzły `item_prop_*`:** przy chowaniu karabinu gra musi ukryć je osobno, inaczej wiszą w powietrzu.
-10. **Kuźnia Ruchu (gałąź WWIII `claude/magical-fermat-xym88s`, `docs/KUZNIA-RUCHU.md`):** odpowiednik Kuźni Replik dla ruchu. Punkty ze zdjęcia, automatyczne dopasowanie pozy, audyt anatomii i chwytu, pamięć miar. Działa na wspólnym szkielecie, więc nadaje się do Kuźni Animacji. Audyt klipów `crew_pose_audit.gd -- klipy=*` pokazuje nadgarstki do 16° poza zakresem w `us_sniper` i `us_dragon`.
+10. **Kuźnia Ruchu (gałąź WWIII `claude/magical-fermat-xym88s`, `docs/KUZNIA-RUCHU.md`):** odpowiednik Kuźni Replik dla ruchu. Punkty ze zdjęcia, automatyczne dopasowanie pozy, audyt anatomii i chwytu, pamięć miar. Działa na wspólnym szkielecie, więc nadaje się do Kuźni Animacji. Zdjęcia wzorcowe można brać z DVIDS (służbowe, domena publiczna); zasady i lista w dokumencie. Audyt klipów `crew_pose_audit.gd -- klipy=*` pokazuje nadgarstki do 16° poza zakresem w `us_sniper` i `us_dragon`.
 
 ## Uzgodnienia techniczne
 

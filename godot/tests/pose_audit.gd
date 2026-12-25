@@ -415,6 +415,39 @@ class SoldierBody:
 				worst.call("thing", near, "mapa, %s dłoń" % ["lewa" if side == 0 else "prawa"])
 			worst.call("reading", thing.basis.orthonormalized().y.angle_to((eyes - thing.origin).normalized()), "mapa: strona z rysunkiem")
 			worst.call("reading", (thing.basis.orthonormalized().z.angle_to(Vector3.UP)) - 1.0, "mapa do góry nogami")
+			return
+		# Każda inna rzecz: bryła styka się z wnętrzem dłoni albo z palcami i nie siedzi w nadgarstku; przy ustach nie musi być w ręce.
+		var kind: String = ActCards.of(act).get("rzecz", "")
+		var need: Dictionary = ActCards.THINGS.get(kind, {})
+		if need.get("hands", []) != [0]:
+			return
+		var s := pose.size
+		var mouth := skull * (SoldierPose.LIPS * s)
+		var box := _box(pose.held)
+		var at_mouth: bool = need.get("at", "") == "lips" and _to_box(thing, box, mouth) < 0.03
+		var hand := _bone("LeftHand") * Transform3D((pose.rest.LeftHand as Transform3D).basis.orthonormalized().inverse())
+		var gap := _to_box(thing, box, hand * (Vector3(0.085, -0.03, 0.01) * s))
+		if need.has("fingers"):
+			gap = minf(_to_box(thing, box, _pinch(0)), _to_box(thing, box, _bone("finger2_2_l").origin.lerp(_bone("finger3_2_l").origin, 0.5)))
+		if kind == "cigarette":
+			for part: Array in SoldierPose.library()[act].get("glow", []):
+				if pose.time >= part[0] and pose.time <= part[1]:
+					worst.call("thing", thing.origin.distance_to(mouth), "zaciąga się, a papieros jest poza ustami")
+		if not (at_mouth and need.has("fingers")):
+			worst.call("thing", gap, "%s poza dłonią" % kind)
+		worst.call("thing", 0.1 if not need.has("fingers") and _to_box(thing, box, hand.origin) < 0.012 else 0.0, "%s w nadgarstku" % kind)
+
+
+	func _box(thing: Node3D) -> AABB:
+		for part: Node in [thing] + thing.find_children("*", "MeshInstance3D", true, false):
+			if part is MeshInstance3D:
+				return (part as MeshInstance3D).get_aabb()
+		return AABB()
+
+
+	func _to_box(at: Transform3D, box: AABB, point: Vector3) -> float:
+		var p := at.affine_inverse() * point
+		return p.distance_to(p.clamp(box.position, box.end))
 
 
 	func _reach_of(arm: Array) -> float:
