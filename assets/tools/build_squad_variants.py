@@ -307,8 +307,13 @@ VARIANT_SPECS: list[dict] = [
 ]
 
 
+# Odmiany z Kuźni Replik (assets/recipes/replicas), których stary zestaw nie zna.
+REPLICA_VARIANTS = {"us_rifle_v4", "us_rifle_v5", "us_rifle_v6", "us_engineer_v2", "vdv_rifle_v4", "vdv_rifle_v5", "vdv_rifle_v6", "vdv_radio",
+                    "vdv_assault_v2", "vdv_engineer_v2", "vdv_medic_v2", "vdv_mortar_loader"}
+
+
 def _model_path(mid: str) -> str:
-    if any(v["id"] == mid for v in VARIANT_SPECS):
+    if any(v["id"] == mid for v in VARIANT_SPECS) or mid in REPLICA_VARIANTS:
         return f"assets/out/characters/variants/{mid}.glb"
     return f"assets/out/characters/{mid}.glb"
 
@@ -337,11 +342,11 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
             _m("Grenadier 1 (M203)", "Grenadier A", "m16a1_m203", "us_grenadier", ["granatnik_40mm_he", "granatnik_40mm_dym"]),
             _m("Grenadier 2 (M203)", "Grenadier B", "m16a1_m203", "us_assault", ["granatnik_40mm_he", "granatnik_40mm_dym"]),
             _m("Strzelec 1", "Rifleman 1", "m16a1", "us_rifle", ["ogien_karabinowy"]),
-            _m("Strzelec 2 (gogle)", "Rifleman 2", "m16a1", "us_rifle_v2", ["ogien_karabinowy"]),
-            _m("Strzelec 3 (boonie + okulary)", "Rifleman 3", "m16a1", "us_rifle_v3", ["ogien_karabinowy"]),
-            _m("Strzelec 4", "Rifleman 4", "m16a1", "us_rifle", ["ogien_karabinowy"]),
-            _m("Strzelec 5 (gogle)", "Rifleman 5", "m16a1", "us_rifle_v2", ["ogien_karabinowy"]),
-            _m("Strzelec 6 (boonie)", "Rifleman 6", "m16a1", "us_rifle_v3", ["ogien_karabinowy"]),
+            _m("Strzelec 2", "Rifleman 2", "m16a1", "us_rifle_v2", ["ogien_karabinowy"]),
+            _m("Strzelec 3", "Rifleman 3", "m16a1", "us_rifle_v3", ["ogien_karabinowy"]),
+            _m("Strzelec 4", "Rifleman 4", "m16a1", "us_rifle_v4", ["ogien_karabinowy"]),
+            _m("Strzelec 5", "Rifleman 5", "m16a1", "us_rifle_v5", ["ogien_karabinowy"]),
+            _m("Strzelec 6", "Rifleman 6", "m16a1", "us_rifle_v6", ["ogien_karabinowy"]),
         ],
     },
     "us_scout": {
@@ -349,9 +354,9 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["zwiad_optyczny_daleki", "oznaczanie_celow_artylerii", "skryty_marsz", "zaslona_dymna"],
         "members": [
             _m("Dowódca zwiadu", "Recon Leader", "m16a1", "us_sl", ["dowodzenie_druzyna", "lornetka_rozpoznanie"]),
-            _m("Zwiadowca-obserwator (adidasy)", "Spotter", "m16a1", "us_spotter", ["oznaczanie_celow", "skryty_marsz"]),
+            _m("Zwiadowca-obserwator", "Spotter", "m16a1", "us_spotter", ["oznaczanie_celow", "skryty_marsz"]),
             _m("Zwiadowca 1", "Scout 1", "m16a1", "us_scout", ["skryty_marsz"]),
-            _m("Zwiadowca 2 (boonie + okulary)", "Scout 2", "m16a1", "us_rifle_v3", ["skryty_marsz"]),
+            _m("Zwiadowca 2", "Scout 2", "m16a1", "us_rifle_v4", ["skryty_marsz"]),
         ],
     },
     "us_assault": {
@@ -363,8 +368,8 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
             _m("Amunicyjny M60 (pasy 7.62 mm)", "M60 Assistant", "m16a1", "us_mg_asst", ["podawanie_tasm_762"]),
             _m("Grenadier 1 (M203)", "Grenadier 1", "m16a1_m203", "us_grenadier", ["granatnik_40mm_he"]),
             _m("Grenadier 2 (M203)", "Grenadier 2", "m16a1_m203", "us_assault", ["granatnik_40mm_he"]),
-            _m("Szturmowiec 1 (gogle)", "Assaultman 1", "m16a1", "us_rifle_v2", ["szturm_bliski"]),
-            _m("Szturmowiec 2 (boonie + okulary)", "Assaultman 2", "m16a1", "us_rifle_v3", ["szturm_bliski"]),
+            _m("Szturmowiec 1", "Assaultman 1", "m16a1", "us_rifle_v2", ["szturm_bliski"]),
+            _m("Szturmowiec 2", "Assaultman 2", "m16a1", "us_rifle_v5", ["szturm_bliski"]),
             _m("Szturmowiec 3", "Assaultman 3", "m16a1", "us_rifle", ["szturm_bliski"]),
         ],
     },
@@ -382,7 +387,7 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["strzal_precyzyjny", "zwiad_optyczny_daleki", "maskowanie_terenowe"],
         "members": [
             _m("Strzelec wyborowy M21", "Sniper", "m21", "us_sniper", ["strzal_precyzyjny", "maskowanie_terenowe"]),
-            _m("Obserwator (boonie + adidasy)", "Spotter", "m16a1", "us_spotter", ["lornetka_rozpoznanie", "oznaczanie_celow"]),
+            _m("Obserwator", "Spotter", "m16a1", "us_spotter", ["lornetka_rozpoznanie", "oznaczanie_celow"]),
         ],
     },
     "us_dragon": {
@@ -390,8 +395,8 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["ogien_ppanc_dragon", "zasadzka_ppanc"],
         "members": [
             _m("Operator M47 Dragon", "Dragon Gunner", "m47_dragon", "us_dragon", ["ogien_ppanc_dragon"]),
-            _m("Amunicyjny PPK", "Missile Bearer", "m16a1", "us_mortar_loader", ["przeladowanie_ppk"]),
-            _m("Osłona / obserwator", "Security / Spotter", "m16a1", "us_rifle_v2", ["ochrona_zespolu"]),
+            _m("Amunicyjny PPK", "Missile Bearer", "m16a1", "us_at_loader", ["przeladowanie_ppk"]),
+            _m("Osłona / obserwator", "Security / Spotter", "m16a1", "us_rifle_v5", ["ochrona_zespolu"]),
         ],
     },
     "us_tow": {
@@ -399,7 +404,7 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["ogien_ppanc_tow", "rozstawienie_trojnogu", "dalekie_zwalczanie_pancerza"],
         "members": [
             _m("Celowniczy BGM-71 TOW", "TOW Gunner", "bgm71_tow", "us_tow", ["ogien_ppanc_tow", "rozstawienie_trojnogu"]),
-            _m("Ładowaczy TOW", "TOW Loader", "m16a1", "us_mortar_loader", ["przeladowanie_ppk"]),
+            _m("Ładowaczy TOW", "TOW Loader", "m16a1", "us_at_loader", ["przeladowanie_ppk"]),
             _m("Dowódca / obserwator", "Team Leader", "m16a1", "us_sl", ["korygowanie_ognia"]),
         ],
     },
@@ -417,7 +422,7 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "members": [
             _m("Celowniczy moździerza M224", "Mortar Gunner", "m224_mortar", "us_mortar", ["ogien_posredni_60mm", "rozstawienie_mozdzierza"]),
             _m("Ładowaczy 1 (zasobnik)", "Ammo Bearer 1", "m16a1", "us_mortar_loader", ["podawanie_granatow_60mm"]),
-            _m("Ładowaczy 2 (gogle)", "Ammo Bearer 2", "m16a1", "us_rifle_v2", ["podawanie_granatow_60mm"]),
+            _m("Ładowaczy 2", "Ammo Bearer 2", "m16a1", "us_rifle_v4", ["podawanie_granatow_60mm"]),
             _m("Dowódca działonu", "Squad Leader", "m16a1", "us_sl", ["korygowanie_ognia"]),
         ],
     },
@@ -427,9 +432,9 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "members": [
             _m("Dowódca saperów", "Engineer Leader", "m16a1", "us_sl", ["dowodzenie_druzyna"]),
             _m("Saper 1", "Sapper 1", "m16a1", "us_engineer", ["naprawa_polowa", "ladunki_wyburzeniowe"]),
-            _m("Saper 2 (gogle)", "Sapper 2", "m16a1", "us_rifle_v2", ["naprawa_polowa", "rozminowanie_i_torowanie"]),
-            _m("Saper 3", "Sapper 3", "m16a1", "us_engineer", ["budowa_umocnien"]),
-            _m("Saper 4 (boonie)", "Sapper 4", "m16a1", "us_rifle_v3", ["rozminowanie_i_torowanie"]),
+            _m("Saper 2", "Sapper 2", "m16a1", "us_rifle_v6", ["naprawa_polowa", "rozminowanie_i_torowanie"]),
+            _m("Saper 3", "Sapper 3", "m16a1", "us_engineer_v2", ["budowa_umocnien"]),
+            _m("Saper 4", "Sapper 4", "m16a1", "us_rifle_v3", ["rozminowanie_i_torowanie"]),
         ],
     },
     "us_medic": {
@@ -437,18 +442,18 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["opatrywanie_polowe", "ewakuacja_rannych", "zaslona_dymna"],
         "members": [
             _m("Starszy ratownik", "Senior Medic", "m16a1", "us_medic", ["opatrywanie_polowe"]),
-            _m("Ratownik 2 (boonie + okulary)", "Medic 2", "m16a1", "us_rifle_v3", ["opatrywanie_polowe", "ewakuacja_rannych"]),
-            _m("Osłona sanitarna", "Aid Security", "m16a1", "us_rifle_v2", ["ewakuacja_rannych"]),
+            _m("Ratownik 2", "Medic 2", "m16a1", "us_medic_v2", ["opatrywanie_polowe", "ewakuacja_rannych"]),
+            _m("Osłona sanitarna", "Aid Security", "m16a1", "us_rifle", ["ewakuacja_rannych"]),
         ],
     },
     "us_cmd": {
         "faction": "USA", "label": "US Airborne Command Group", "headcount": 4,
         "squad_abilities": ["aura_dowodzenia_c2", "wezwanie_wsparcia_artylerii", "wezwanie_zrzutu_zaopatrzenia"],
         "members": [
-            _m("Dowódca kompanii / plutonu", "Officer", "m16a1", "us_cmd", ["aura_dowodzenia_c2", "wezwanie_wsparcia_artylerii"]),
-            _m("Radiotelegrafista (RTO)", "Radio Operator", "m16a1", "us_sl", ["wezwanie_zrzutu_zaopatrzenia"]),
+            _m("Dowódca kompanii / plutonu", "Officer", "m16a1", "us_sl", ["aura_dowodzenia_c2", "wezwanie_wsparcia_artylerii"]),
+            _m("Radiotelegrafista (RTO)", "Radio Operator", "m16a1", "us_cmd", ["wezwanie_zrzutu_zaopatrzenia"]),
             _m("Ochrona sztabu 1", "HQ Security 1", "m16a1", "us_rifle_v2", ["ochrona_zespolu"]),
-            _m("Ochrona sztabu 2", "HQ Security 2", "m16a1", "us_rifle_v3", ["ochrona_zespolu"]),
+            _m("Ochrona sztabu 2", "HQ Security 2", "m16a1", "us_rifle_v5", ["ochrona_zespolu"]),
         ],
     },
 
@@ -457,12 +462,12 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "faction": "USSR", "label": "VDV Desantniki Rifle Squad (1985)", "headcount": 6,
         "squad_abilities": ["ogien_zaporowy_rpk74", "zaslona_dymna", "desant_szturmowy", "przejmowanie_sektorow"],
         "members": [
-            _m("Dowódca drużyny (beret + radio)", "Squad Leader", "aks74", "vdv_sl", ["dowodzenie_druzyna", "lornetka_rozpoznanie"]),
+            _m("Dowódca drużyny (beret)", "Squad Leader", "aks74", "vdv_sl", ["dowodzenie_druzyna", "lornetka_rozpoznanie"]),
             _m("Celowniczy RPKS-74", "RPK-74 Gunner", "rpk74", "vdv_assault", ["ogien_zaporowy_rpk74"]),
             _m("Desantnik 1 (SSh-68)", "Rifleman 1", "aks74", "vdv_rifle", ["ogien_karabinowy"]),
             _m("Desantnik 2 (panamka + adidasy)", "Rifleman 2", "aks74", "vdv_rifle_v2", ["ogien_karabinowy"]),
             _m("Desantnik 3 (KZS + adidasy)", "Rifleman 3", "aks74", "vdv_rifle_v3", ["ogien_karabinowy"]),
-            _m("Desantnik 4 (SSh-68)", "Rifleman 4", "aks74", "vdv_rifle", ["ogien_karabinowy"]),
+            _m("Desantnik 4 (starszy mundur)", "Rifleman 4", "aks74", "vdv_rifle_v4", ["ogien_karabinowy"]),
         ],
     },
     "vdv_scout": {
@@ -471,8 +476,8 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "members": [
             _m("Dowódca zwiadu WDW", "Razvedka Leader", "aks74", "vdv_sl", ["dowodzenie_druzyna", "lornetka_rozpoznanie"]),
             _m("Zwiadowca-obserwator (adidasy)", "Spotter", "aks74", "vdv_spotter", ["oznaczanie_celow", "skryty_marsz"]),
-            _m("Zwiadowca 1 (KZS)", "Scout 1", "aks74", "vdv_scout", ["skryty_marsz"]),
-            _m("Zwiadowca 2 (panamka + okulary)", "Scout 2", "aks74", "vdv_rifle_v2", ["skryty_marsz"]),
+            _m("Zwiadowca 1 (KLMK, beret)", "Scout 1", "aks74", "vdv_scout", ["skryty_marsz"]),
+            _m("Zwiadowca 2 (panamka + adidasy)", "Scout 2", "aks74", "vdv_rifle_v2", ["skryty_marsz"]),
         ],
     },
     "vdv_assault": {
@@ -481,11 +486,11 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "members": [
             _m("Dowódca grupy szturmowej", "Assault Leader", "aks74", "vdv_sl", ["dowodzenie_druzyna", "szturm_bliski"]),
             _m("Celowniczy RPKS-74 1", "RPK-74 Gunner 1", "rpk74", "vdv_assault", ["ogien_zaporowy_rpk74"]),
-            _m("Celowniczy RPKS-74 2", "RPK-74 Gunner 2", "rpk74", "vdv_assault", ["ogien_zaporowy_rpk74"]),
-            _m("Szturmowiec 1 (panamka + okulary + adidasy)", "Assaultman 1", "aks74", "vdv_rifle_v2", ["szturm_bliski"]),
+            _m("Celowniczy RPKS-74 2", "RPK-74 Gunner 2", "rpk74", "vdv_assault_v2", ["ogien_zaporowy_rpk74"]),
+            _m("Szturmowiec 1 (bluza, beret, adidasy)", "Assaultman 1", "aks74", "vdv_rifle_v6", ["szturm_bliski"]),
             _m("Szturmowiec 2 (KZS + adidasy)", "Assaultman 2", "aks74", "vdv_rifle_v3", ["szturm_bliski"]),
             _m("Szturmowiec 3 (taśmy amunicyjne)", "Assaultman 3", "aks74", "vdv_mg_asst", ["szturm_bliski"]),
-            _m("Szturmowiec 4", "Assaultman 4", "aks74", "vdv_rifle", ["szturm_bliski"]),
+            _m("Szturmowiec 4", "Assaultman 4", "aks74", "vdv_rifle_v5", ["szturm_bliski"]),
         ],
     },
     "vdv_mg": {
@@ -502,7 +507,7 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["strzal_precyzyjny", "zwiad_optyczny_daleki", "maskowanie_terenowe"],
         "members": [
             _m("Strzelec wyborowy SWD", "Sniper", "svd", "vdv_sniper", ["strzal_precyzyjny", "maskowanie_terenowe"]),
-            _m("Obserwator (KZS + adidasy)", "Spotter", "aks74", "vdv_spotter", ["lornetka_rozpoznanie", "oznaczanie_celow"]),
+            _m("Obserwator (podkoszulek, panamka)", "Spotter", "aks74", "vdv_spotter", ["lornetka_rozpoznanie", "oznaczanie_celow"]),
         ],
     },
     "vdv_fagot": {
@@ -527,8 +532,8 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["ogien_posredni_82mm", "salwa_dymna_mozdzierza", "rozstawienie_mozdzierza"],
         "members": [
             _m("Celowniczy 2B14 Podnos", "Mortar Gunner", "podnos_2b14", "vdv_mortar", ["ogien_posredni_82mm", "rozstawienie_mozdzierza"]),
-            _m("Ładowaczy 1 (kepi + tuba)", "Ammo Bearer 1", "aks74", "vdv_at_loader", ["podawanie_granatow_82mm"]),
-            _m("Ładowaczy 2 (panamka + adidasy)", "Ammo Bearer 2", "aks74", "vdv_rifle_v2", ["podawanie_granatow_82mm"]),
+            _m("Ładowaczy 1 (skrzynka z nabojami)", "Ammo Bearer 1", "aks74", "vdv_mortar_loader", ["podawanie_granatow_82mm"]),
+            _m("Ładowaczy 2 (afganka, KLMK)", "Ammo Bearer 2", "aks74", "vdv_rifle_v5", ["podawanie_granatow_82mm"]),
             _m("Dowódca działonu", "Squad Leader", "aks74", "vdv_sl", ["korygowanie_ognia"]),
         ],
     },
@@ -539,7 +544,7 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
             _m("Dowódca saperów WDW", "Sapper Leader", "aks74", "vdv_sl", ["dowodzenie_druzyna"]),
             _m("Saper 1", "Sapper 1", "aks74", "vdv_engineer", ["naprawa_polowa", "ladunki_wyburzeniowe"]),
             _m("Saper 2 (panamka + adidasy)", "Sapper 2", "aks74", "vdv_rifle_v2", ["naprawa_polowa", "rozminowanie_i_torowanie"]),
-            _m("Saper 3", "Sapper 3", "aks74", "vdv_engineer", ["budowa_umocnien"]),
+            _m("Saper 3 (pilotka)", "Sapper 3", "aks74", "vdv_engineer_v2", ["budowa_umocnien"]),
             _m("Saper 4 (KZS + adidasy)", "Sapper 4", "aks74", "vdv_rifle_v3", ["rozminowanie_i_torowanie"]),
         ],
     },
@@ -548,8 +553,8 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["opatrywanie_polowe", "ewakuacja_rannych", "zaslona_dymna"],
         "members": [
             _m("Starszy sanitariusz", "Senior Medic", "aks74", "vdv_medic", ["opatrywanie_polowe"]),
-            _m("Sanitariusz 2 (panamka + adidasy)", "Medic 2", "aks74", "vdv_rifle_v2", ["opatrywanie_polowe", "ewakuacja_rannych"]),
-            _m("Osłona sanitarna (KZS)", "Aid Security", "aks74", "vdv_rifle_v3", ["ewakuacja_rannych"]),
+            _m("Sanitariusz 2 (panamka + adidasy)", "Medic 2", "aks74", "vdv_medic_v2", ["opatrywanie_polowe", "ewakuacja_rannych"]),
+            _m("Osłona sanitarna", "Aid Security", "aks74", "vdv_rifle_v4", ["ewakuacja_rannych"]),
         ],
     },
     "vdv_cmd": {
@@ -557,9 +562,9 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
         "squad_abilities": ["aura_dowodzenia_c2", "wezwanie_wsparcia_artylerii", "wezwanie_zrzutu_zaopatrzenia"],
         "members": [
             _m("Dowódca kompanii WDW", "Officer", "aks74", "vdv_cmd", ["aura_dowodzenia_c2", "wezwanie_wsparcia_artylerii"]),
-            _m("Radiotelegrafista WDW", "Radio Operator", "aks74", "vdv_sl", ["wezwanie_zrzutu_zaopatrzenia"]),
+            _m("Radiotelegrafista WDW", "Radio Operator", "aks74", "vdv_radio", ["wezwanie_zrzutu_zaopatrzenia"]),
             _m("Ochrona sztabu 1 (KZS)", "HQ Security 1", "aks74", "vdv_rifle_v3", ["ochrona_zespolu"]),
-            _m("Ochrona sztabu 2 (panamka)", "HQ Security 2", "aks74", "vdv_rifle_v2", ["ochrona_zespolu"]),
+            _m("Ochrona sztabu 2 (afganka, KLMK)", "HQ Security 2", "aks74", "vdv_rifle_v5", ["ochrona_zespolu"]),
         ],
     },
 }

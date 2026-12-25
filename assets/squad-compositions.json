@@ -59,7 +59,7 @@
           ]
         },
         {
-          "role_pl": "Strzelec 2 (gogle)",
+          "role_pl": "Strzelec 2",
           "role_en": "Rifleman 2",
           "weapon": "m16a1",
           "model_id": "us_rifle_v2",
@@ -69,7 +69,7 @@
           ]
         },
         {
-          "role_pl": "Strzelec 3 (boonie + okulary)",
+          "role_pl": "Strzelec 3",
           "role_en": "Rifleman 3",
           "weapon": "m16a1",
           "model_id": "us_rifle_v3",
@@ -82,28 +82,28 @@
           "role_pl": "Strzelec 4",
           "role_en": "Rifleman 4",
           "weapon": "m16a1",
-          "model_id": "us_rifle",
-          "model_glb": "assets/out/characters/us_rifle.glb",
+          "model_id": "us_rifle_v4",
+          "model_glb": "assets/out/characters/variants/us_rifle_v4.glb",
           "abilities": [
             "ogien_karabinowy"
           ]
         },
         {
-          "role_pl": "Strzelec 5 (gogle)",
+          "role_pl": "Strzelec 5",
           "role_en": "Rifleman 5",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v2",
-          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "model_id": "us_rifle_v5",
+          "model_glb": "assets/out/characters/variants/us_rifle_v5.glb",
           "abilities": [
             "ogien_karabinowy"
           ]
         },
         {
-          "role_pl": "Strzelec 6 (boonie)",
+          "role_pl": "Strzelec 6",
           "role_en": "Rifleman 6",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v3",
-          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "model_id": "us_rifle_v6",
+          "model_glb": "assets/out/characters/variants/us_rifle_v6.glb",
           "abilities": [
             "ogien_karabinowy"
           ]
@@ -133,7 +133,7 @@
           ]
         },
         {
-          "role_pl": "Zwiadowca-obserwator (adidasy)",
+          "role_pl": "Zwiadowca-obserwator",
           "role_en": "Spotter",
           "weapon": "m16a1",
           "model_id": "us_spotter",
@@ -154,11 +154,11 @@
           ]
         },
         {
-          "role_pl": "Zwiadowca 2 (boonie + okulary)",
+          "role_pl": "Zwiadowca 2",
           "role_en": "Scout 2",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v3",
-          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "model_id": "us_rifle_v4",
+          "model_glb": "assets/out/characters/variants/us_rifle_v4.glb",
           "abilities": [
             "skryty_marsz"
           ]
@@ -228,7 +228,7 @@
           ]
         },
         {
-          "role_pl": "Szturmowiec 1 (gogle)",
+          "role_pl": "Szturmowiec 1",
           "role_en": "Assaultman 1",
           "weapon": "m16a1",
           "model_id": "us_rifle_v2",
@@ -238,11 +238,11 @@
           ]
         },
         {
-          "role_pl": "Szturmowiec 2 (boonie + okulary)",
+          "role_pl": "Szturmowiec 2",
           "role_en": "Assaultman 2",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v3",
-          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "model_id": "us_rifle_v5",
+          "model_glb": "assets/out/characters/variants/us_rifle_v5.glb",
           "abilities": [
             "szturm_bliski"
           ]
@@ -325,7 +325,7 @@
           ]
         },
         {
-          "role_pl": "Obserwator (boonie + adidasy)",
+          "role_pl": "Obserwator",
           "role_en": "Spotter",
           "weapon": "m16a1",
           "model_id": "us_spotter",
@@ -360,8 +360,8 @@
           "role_pl": "Amunicyjny PPK",
           "role_en": "Missile Bearer",
           "weapon": "m16a1",
-          "model_id": "us_mortar_loader",
-          "model_glb": "assets/out/characters/variants/us_mortar_loader.glb",
+          "model_id": "us_at_loader",
+          "model_glb": "assets/out/characters/variants/us_at_loader.glb",
           "abilities": [
             "przeladowanie_ppk"
           ]
@@ -370,8 +370,8 @@
           "role_pl": "Osłona / obserwator",
           "role_en": "Security / Spotter",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v2",
-          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "model_id": "us_rifle_v5",
+          "model_glb": "assets/out/characters/variants/us_rifle_v5.glb",
           "abilities": [
             "ochrona_zespolu"
           ]
@@ -403,8 +403,8 @@
           "role_pl": "Ładowaczy TOW",
           "role_en": "TOW Loader",
           "weapon": "m16a1",
-          "model_id": "us_mortar_loader",
-          "model_glb": "assets/out/characters/variants/us_mortar_loader.glb",
+          "model_id": "us_at_loader",
+          "model_glb": "assets/out/characters/variants/us_at_loader.glb",
           "abilities": [
             "przeladowanie_ppk"
           ]
@@ -485,11 +485,11 @@
           ]
         },
         {
-          "role_pl": "Ładowaczy 2 (gogle)",
+          "role_pl": "Ładowaczy 2",
           "role_en": "Ammo Bearer 2",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v2",
-          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "model_id": "us_rifle_v4",
+          "model_glb": "assets/out/characters/variants/us_rifle_v4.glb",
           "abilities": [
             "podawanie_granatow_60mm"
           ]
@@ -539,11 +539,11 @@
           ]
         },
         {
-          "role_pl": "Saper 2 (gogle)",
+          "role_pl": "Saper 2",
           "role_en": "Sapper 2",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v2",
-          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "model_id": "us_rifle_v6",
+          "model_glb": "assets/out/characters/variants/us_rifle_v6.glb",
           "abilities": [
             "naprawa_polowa",
             "rozminowanie_i_torowanie"
@@ -553,14 +553,14 @@
           "role_pl": "Saper 3",
           "role_en": "Sapper 3",
           "weapon": "m16a1",
-          "model_id": "us_engineer",
-          "model_glb": "assets/out/characters/us_engineer.glb",
+          "model_id": "us_engineer_v2",
+          "model_glb": "assets/out/characters/variants/us_engineer_v2.glb",
           "abilities": [
             "budowa_umocnien"
           ]
         },
         {
-          "role_pl": "Saper 4 (boonie)",
+          "role_pl": "Saper 4",
           "role_en": "Sapper 4",
           "weapon": "m16a1",
           "model_id": "us_rifle_v3",
@@ -592,11 +592,11 @@
           ]
         },
         {
-          "role_pl": "Ratownik 2 (boonie + okulary)",
+          "role_pl": "Ratownik 2",
           "role_en": "Medic 2",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v3",
-          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "model_id": "us_medic_v2",
+          "model_glb": "assets/out/characters/variants/us_medic_v2.glb",
           "abilities": [
             "opatrywanie_polowe",
             "ewakuacja_rannych"
@@ -606,8 +606,8 @@
           "role_pl": "Osłona sanitarna",
           "role_en": "Aid Security",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v2",
-          "model_glb": "assets/out/characters/variants/us_rifle_v2.glb",
+          "model_id": "us_rifle",
+          "model_glb": "assets/out/characters/us_rifle.glb",
           "abilities": [
             "ewakuacja_rannych"
           ]
@@ -628,8 +628,8 @@
           "role_pl": "Dowódca kompanii / plutonu",
           "role_en": "Officer",
           "weapon": "m16a1",
-          "model_id": "us_cmd",
-          "model_glb": "assets/out/characters/us_cmd.glb",
+          "model_id": "us_sl",
+          "model_glb": "assets/out/characters/variants/us_sl.glb",
           "abilities": [
             "aura_dowodzenia_c2",
             "wezwanie_wsparcia_artylerii"
@@ -639,8 +639,8 @@
           "role_pl": "Radiotelegrafista (RTO)",
           "role_en": "Radio Operator",
           "weapon": "m16a1",
-          "model_id": "us_sl",
-          "model_glb": "assets/out/characters/variants/us_sl.glb",
+          "model_id": "us_cmd",
+          "model_glb": "assets/out/characters/us_cmd.glb",
           "abilities": [
             "wezwanie_zrzutu_zaopatrzenia"
           ]
@@ -659,8 +659,8 @@
           "role_pl": "Ochrona sztabu 2",
           "role_en": "HQ Security 2",
           "weapon": "m16a1",
-          "model_id": "us_rifle_v3",
-          "model_glb": "assets/out/characters/variants/us_rifle_v3.glb",
+          "model_id": "us_rifle_v5",
+          "model_glb": "assets/out/characters/variants/us_rifle_v5.glb",
           "abilities": [
             "ochrona_zespolu"
           ]

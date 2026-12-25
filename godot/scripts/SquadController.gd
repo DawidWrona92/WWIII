@@ -39,6 +39,7 @@ func _ready() -> void:
 			alive_mask.append(true)
 			players.append(child.find_child("AnimationPlayer", true, false) as AnimationPlayer)
 			member_speed_mult.append(1.0)
+			preload("res://godot/scripts/match/CrewWeapon.gd").equip(child)
 	headcount = member_nodes.size()
 	for player in players:
 		if player == null:
