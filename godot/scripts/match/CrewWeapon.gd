@@ -116,8 +116,8 @@ func _serve() -> void:
 		pose.knees[side] = stance.knees[side]
 	pose.hands[0] = gun * (kit.l as Vector3)
 	pose.hands[1] = gun * (kit.r as Vector3)
-	pose.rolls[0] = kit.get("roll_l", 0.0)
-	pose.rolls[1] = kit.get("roll_r", 0.0)
+	pose.palms[0] = kit.get("palm_l", 0.0)
+	pose.palms[1] = kit.get("palm_r", 0.0)
 	pose.look = gun * (kit.look as Vector3)
 
 

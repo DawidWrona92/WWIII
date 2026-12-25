@@ -18,10 +18,10 @@ const HELD := {"binoculars": "binocular", "drink": "canteen_%s", "throw": "smoke
 const HELD_R := {"eat": "can_%s"}
 const RESTING := ["", "slung_stand", "slung_walk", "slung_run", "unsling"]
 const GUARD_S := 150.0               # co tyle sekund spokoju zmienia się, kto pilnuje, a kto odpoczywa
-const CHORES := ["scan", "check_gun", "watch", "scratch", "helmet", "wipe", "belt", "rest_knee", "sky", "talk", "listen", "talk_armed", "listen_armed", "sit_rest", "eat", "drink", "stretch", "warm_hands", "boot", "map", "smoke", "smoke_low", "doze"]
+const CHORES := ["scan", "check_gun", "watch", "scratch", "helmet", "wipe", "belt", "rest_knee", "sky", "talk", "listen", "talk_armed", "listen_armed", "sit_rest", "eat", "drink", "stretch", "warm_hands", "boot", "map", "smoke", "smoke_low", "doze", "squat_watch"]
 const SMOKERS := 6                   # tylu naraz na mapie
 ## Co robi się na postoju: [czynność, waga]. Z bronią w ręku robi to każdy, resztę ci, którzy mają teraz odpoczynek.
-const ON_GUARD := [["scan", 5.0], ["check_gun", 2.0], ["watch", 1.5], ["scratch", 1.5], ["helmet", 1.5], ["wipe", 1.5], ["belt", 1.5], ["rest_knee", 2.5], ["sky", 0.7], ["talk", 1.2]]
+const ON_GUARD := [["scan", 5.0], ["check_gun", 2.0], ["watch", 1.5], ["scratch", 1.5], ["helmet", 1.5], ["wipe", 1.5], ["belt", 1.5], ["rest_knee", 2.0], ["squat_watch", 2.0], ["sky", 0.7], ["talk", 1.2]]
 const AT_REST := [["smoke", 3.0], ["smoke_low", 3.0], ["talk", 4.0], ["sit_rest", 3.0], ["eat", 1.6], ["drink", 1.6], ["stretch", 1.5], ["warm_hands", 1.0], ["boot", 1.0]]
 const WEAPONS := "res://assets/out/weapons/"
 

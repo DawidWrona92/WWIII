@@ -790,8 +790,8 @@ func _hold(want: Dictionary, man: Dictionary, at: Vector3, axis: Vector3, apart:
 	var along := axis * (1.0 if axis.dot(left) >= 0.0 else -1.0) * apart
 	want.l = at + along + Vector3.DOWN * 0.05
 	want.r = at - along + Vector3.DOWN * 0.05
-	want.rl = 1.1
-	want.rr = -1.1
+	want.rl = 1.35
+	want.rr = 1.35
 
 
 func _ears(want: Dictionary, _man: Dictionary) -> void:
@@ -879,4 +879,4 @@ func _carry_out(man: Dictionary, want: Dictionary, t: float, dt: float) -> void:
 		else:
 			man.erase("b%d" % side)
 			pose.hands[side] = Vector3.INF
-		pose.rolls[side] = lerpf(pose.rolls[side], want["r" + key], k)
+		pose.palms[side] = lerpf(pose.palms[side], want["r" + key], k)

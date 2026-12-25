@@ -63,7 +63,11 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 - [x] nowy ruch zaczyna się od pozy, w której człowiek właśnie jest
 - [x] stopy idą w tempie prawdziwej prędkości; rozpędzanie, hamowanie, obrót w miejscu krokami
 
+Wszystkie ruchy ludzi sprawdza Kuźnia Ruchu (`KUZNIA-RUCHU.md`). Doszły kucki z karabinem (`squat_watch`), a mapa i kucki z papierosem są odwzorowane ze zdjęć.
+
 ## 8. Pojazdy
+
+Kolejność i sposób: `PLAN-ANIMACJI-POJAZDOW.md`.
 
 Stan z przeglądu kodu i modeli. „Jest w modelu" oznacza gotowy klip albo ruchomą część, której gra nie używa.
 

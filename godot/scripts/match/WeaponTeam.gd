@@ -218,8 +218,8 @@ func _stance(member: Node3D, pose: CrewPose, kneel: bool, drop: float) -> void:
 		pose.feet[1] = Vector3.INF
 		pose.drop = drop
 	pose.look = Vector3.INF
-	pose.rolls[0] = 0.0
-	pose.rolls[1] = 0.0
+	pose.palms[0] = 0.0
+	pose.palms[1] = 0.0
 
 
 func _ears(member: Node3D, pose: CrewPose, tall: float) -> void:
