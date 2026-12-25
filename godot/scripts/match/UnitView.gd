@@ -948,6 +948,12 @@ func show_riders(crews: Array, settled := true) -> void:
 			man.owner = null
 			model.add_child(man)
 			(man as Node3D).transform = Boarding.seat(spec, seat)
+			CrewWeapon.equip(man)
+			var heavy := CrewWeapon.of(man)
+			if heavy != null:
+				var load_: Node3D = heavy.lay_down()
+				man.add_child(load_)
+				load_.transform = man.transform.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(0, spec.floor, man.position.z))
 			seat += 1
 			for mesh: MeshInstance3D in man.find_children("*", "MeshInstance3D", true, false):
 				mesh.visibility_range_end = RIDERS_RANGE_M

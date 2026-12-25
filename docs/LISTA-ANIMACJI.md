@@ -46,8 +46,15 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 - [x] ładowanie na leżąco
 - [x] wyciąganie rannego spod ognia
 
-## Do decyzji
+## 6. Broń na plecach
 
-- wsiadanie moździerza, wyrzutni i plot. do pojazdów (dziś symulacja na to nie pozwala)
-- działo pod śmigłowcem na linie
-- wolniejsza ciężarówka z działem na haku (dziś jedzie tak samo)
+- [x] wsiadanie, wysiadanie, bieg i kolejka do pojazdu; na ławce karabin stoi między kolanami, bo plecy opierają się o plandekę
+- [x] postój i marsz po 25 s spokoju: śmielsza połowa oddziału, reszta ubezpiecza
+- [x] lornetka, manierka, ranny
+- [x] moździerze, wyrzutnie i przeciwlotnicy w pojazdach; ciężka broń leży na podłodze skrzyni
+
+## Decyzje
+
+- drużyny z bronią ciężką wsiadają do pojazdów: tak
+- pojazd z działem na haku jedzie wolniej (75%): tak
+- działo na linie pod śmigłowcem: nie

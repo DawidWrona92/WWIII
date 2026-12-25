@@ -6,8 +6,8 @@ extends RefCounted
 ## `bed`: skrzynia ładunkowa z ławkami (tył skrzyni, podłoga, górna krawędź burty, ławki). `door`: próg w boku.
 ## `ramp`: rampa. `hatch`: z tyłu na pancerz i do włazu. Bez wpisu: drzwi zwykłego samochodu.
 const SPECS := {
-	"us_m35": {"way": "bed", "rear": -3.56, "floor": 1.28, "gate": 1.72, "bench_x": 0.86, "seat": 0.28, "first": 0.0, "step": 0.62, "side": 6},
-	"su_gaz": {"way": "bed", "rear": -2.86, "floor": 1.14, "gate": 1.66, "bench_x": 0.86, "seat": 0.40, "first": 0.15, "step": 0.50, "side": 6},
+	"us_m35": {"way": "bed", "wide": 0.34, "rear": -3.56, "floor": 1.28, "gate": 1.72, "bench_x": 0.76, "seat": 0.28, "first": 0.0, "step": 0.62, "side": 6},
+	"su_gaz": {"way": "bed", "wide": 0.34, "rear": -2.86, "floor": 1.14, "gate": 1.66, "bench_x": 0.72, "seat": 0.40, "first": 0.15, "step": 0.50, "side": 6},
 	"us_uh60": {"way": "door", "x": 1.18, "z": 1.05, "floor": 0.72, "wide": 0.42, "low": true},
 	"us_uh60_c2": {"way": "door", "x": 1.18, "z": 1.05, "floor": 0.72, "wide": 0.42, "low": true},
 	"su_mi8": {"way": "door", "x": 1.30, "z": 4.80, "floor": 0.96, "wide": 0.0, "low": true, "hole": [1.05, 1.42]},
@@ -17,6 +17,7 @@ const SPECS := {
 }
 const CAR := {"way": "car", "x": -1.15, "z": -0.15, "wide": 0.0}
 const RUN_MPS := 4.2
+const RISE_S := 0.65
 const LANE_WAIT_S := 1.0            # odstęp między ludźmi na tym samym pasie
 
 var view: Node3D                    # oddział
@@ -44,6 +45,7 @@ func _init(squad_view: Node3D, carrier_view: Node3D, leaving: bool) -> void:
 		if view.squad.alive_mask[i]:
 			men[i] = {"step": "wait" if out else "run", "t": 0.0, "seat": seat, "lane": seat % 2}
 			seat += 1
+	_stow(true)
 	if out:
 		for i: int in men:
 			var member: Node3D = view.squad.member_nodes[i]
@@ -66,13 +68,23 @@ func _init(squad_view: Node3D, carrier_view: Node3D, leaving: bool) -> void:
 
 ## Koniec, także przerwany: ludzie wracają pod zwykłe sterowanie oddziału.
 func finish() -> void:
+	_stow(false)
 	for i: int in men:
 		view.boarding_acts.erase(i)
 		var own: SoldierPose = view.life.poses.get(i)
-		if own != null and is_instance_valid(own):
+		if own != null and is_instance_valid(own) and not own.slung():
 			own.stop()
 	if hole != null and is_instance_valid(hole):
 		hole.queue_free()
+
+
+## Broń zespołowa jedzie złożona: nie rozstawia się, gdy człowiek stoi w kolejce albo siedzi.
+func _stow(on: bool) -> void:
+	for i: int in men:
+		var weapon := CrewWeapon.of(view.squad.member_nodes[i]) if is_instance_valid(view.squad.member_nodes[i]) else null
+		if weapon != null:
+			weapon.stowed = on
+			weapon.laid = on and out and spec.way == "bed"
 
 
 func controls(i: int) -> bool:
@@ -174,6 +186,7 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 				gap = Vector2(target.x - member.global_position.x, target.z - member.global_position.z)
 				if ahead == 0 and gap.length() <= 0.12:
 					m.step = "queue"
+					m.t = 0.0
 				elif gap.length() > 0.10 and dt > 0.0:
 					var pace := RUN_MPS if gap.length() > 1.6 else 2.0
 					var go := gap.normalized() * minf(gap.length(), pace * dt)
@@ -182,11 +195,11 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 					var face := Basis.looking_at(Vector3(gap.x, 0, gap.y).normalized(), Vector3.UP, true)
 					_put(i, Transform3D(member.global_basis.orthonormalized().slerp(face, clampf(dt * 10.0, 0, 1)), p))
 					_walk(i, "run" if pace > 3.0 else "walk")
-					if gap.length() > 3.0 and view.life.act_of(i) == "wait":
-						view.boarding_acts.erase(i)
-					if spec.get("low", false) and carrier.rotor_rpm > 0.2 and Vector2(gap.x, gap.y).length() < 14.0:
-						_act(i, "rotor_run")
-						view.boarding_acts[i] = true
+					view.boarding_acts[i] = true
+					if pace < 3.0:
+						_act(i, "slung_walk")
+					else:
+						_act(i, "rotor_run" if spec.get("low", false) and carrier.rotor_rpm > 0.2 and gap.length() < 14.0 else "slung_run")
 				else:
 					_put(i, Transform3D(member.global_basis.orthonormalized().slerp(stand.basis, clampf(dt * 8.0, 0, 1)), member.global_position))
 					_walk(i, "idle")
@@ -194,21 +207,24 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 					view.boarding_acts[i] = true
 			else:
 				m.step = "queue"
+				m.t = 0.0
 		"queue":
 			_walk(i, "idle")
 			_act(i, "wait")
 			view.boarding_acts[i] = true
 			_put(i, Transform3D(member.global_basis.orthonormalized().slerp(_stand(start).basis, clampf(dt * 10.0, 0, 1)), member.global_position))
-			if clock >= lane_free[m.lane]:
+			var ready: SoldierPose = view.life.poses.get(i)
+			if clock >= lane_free[m.lane] and (ready == null or ready.slung() or m.t > 2.0):
 				lane_free[m.lane] = clock + LANE_WAIT_S
 				m.step = "climb"
 				m.t = 0.0
 				_put(i, _stand(start))
-				_act(i, {"bed": "climb:%s" % carrier.unit.type, "hatch": "climb:%s" % carrier.unit.type, "door": "step_in:%s" % carrier.unit.type, "ramp": "scurry", "car": "get_in"}[spec.way])
+				_act(i, {"bed": "climb:%s" % carrier.unit.type, "hatch": "climb:%s" % carrier.unit.type, "door": "step_in:%s" % carrier.unit.type, "ramp": "ramp_run", "car": "get_in"}[spec.way])
 				if spec.way == "ramp":
 					_walk(i, "walk")
 		"climb":
 			var own: SoldierPose = view.life.poses.get(i)
+			_hand_over(member, m.t > 0.6)
 			if spec.way == "ramp":
 				var way := clampf(m.t / 1.9, 0.0, 1.0)
 				var foot := _ground(Vector3(_lane_x(m), 0, spec.foot))
@@ -239,9 +255,9 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 				m.step = "down"
 				m.t = 0.0
 				m.from = member.global_transform
-				_act(i, "bench:%s" % carrier.unit.type)
+				_act(i, "sit:%s" % carrier.unit.type)
 		"down":
-			var k := clampf(m.t / 0.6, 0.0, 1.0)
+			var k := clampf(m.t / 0.65, 0.0, 1.0)
 			_put(i, (m.from as Transform3D).interpolate_with(_truck(seat(spec, m.seat)), smoothstep(0, 1, k)))
 			if k >= 1.0:
 				m.step = "sit"
@@ -249,9 +265,16 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 			_seat(i, m)
 
 
+## Ciężką broń podają sobie przez burtę: w skrzyni nie ma jej na plecach, bo sięgałaby ponad plandekę.
+func _hand_over(member: Node3D, inside: bool) -> void:
+	var weapon := CrewWeapon.of(member)
+	if weapon != null:
+		weapon.laid = inside and spec.way == "bed"
+
+
 func _seat(i: int, m: Dictionary) -> void:
 	_put(i, _truck(seat(spec, m.seat)))
-	_act(i, "bench:%s" % carrier.unit.type, out)
+	_act(i, "bench:%s" % carrier.unit.type, true)
 
 
 func _vanish(i: int, m: Dictionary) -> void:
@@ -280,31 +303,33 @@ func _leave(i: int, m: Dictionary, dt: float) -> void:
 				_seat(i, m)
 			# Najpierw ci przy wyjściu.
 			var before: int = men.values().filter(func(o): return o.lane == m.lane and o.seat > m.seat and o.step == "wait").size()
-			if before == 0 and clock >= lane_free[m.lane] + 0.35 * m.lane:
+			if before == 0 and clock >= lane_free[m.lane] + 0.5 * m.lane:
 				lane_free[m.lane] = clock + LANE_WAIT_S
 				m.t = 0.0
 				m.step = "rise" if spec.way == "bed" else "jump"
 				member.visible = true
 				if spec.way == "bed":
 					m.from = member.global_transform
-					_act(i, "stoop")
-					_walk(i, "walk")
+					_act(i, "rise:%s" % carrier.unit.type, true)
+					_walk(i, "idle")
 		"rise":
 			var goal := seat(spec, m.seat)
 			var edge := Transform3D(Basis(Vector3.UP, PI), Vector3(_lane_x(m) * 0.8, spec.floor, spec.rear + 0.55))
 			var stop := Transform3D(Basis(Vector3.UP, PI), Vector3(signf(goal.origin.x) * 0.22, spec.floor, goal.origin.z))
 			var way := stop.origin.distance_to(edge.origin) / 1.9
-			if m.t < 0.5:
-				_put(i, (m.from as Transform3D).interpolate_with(_truck(stop), smoothstep(0, 1, m.t / 0.5)))
-			elif m.t < 0.5 + way:
-				_put(i, _truck(Transform3D(stop.basis, stop.origin.lerp(edge.origin, (m.t - 0.5) / maxf(way, 0.01)))))
+			if m.t < RISE_S:
+				_put(i, (m.from as Transform3D).interpolate_with(_truck(stop), smoothstep(0, 1, m.t / RISE_S)))
+			elif m.t < RISE_S + way:
+				_act(i, "stoop", true)
+				_walk(i, "walk")
+				_put(i, _truck(Transform3D(stop.basis, stop.origin.lerp(edge.origin, (m.t - RISE_S) / maxf(way, 0.01)))))
 			else:
 				m.step = "jump"
 				m.t = 0.0
 		"jump":
 			var start := _start(m)
 			var face := Transform3D(start.basis * Basis(Vector3.UP, PI), start.origin - start.basis.z * 0.35)
-			var name: String = {"bed": "jump:%s" % carrier.unit.type, "hatch": "jump:%s" % carrier.unit.type, "door": "step_out:%s" % carrier.unit.type, "ramp": "scurry", "car": "get_out"}[spec.way]
+			var name: String = {"bed": "jump:%s" % carrier.unit.type, "hatch": "jump:%s" % carrier.unit.type, "door": "step_out:%s" % carrier.unit.type, "ramp": "ramp_run", "car": "get_out"}[spec.way]
 			if spec.way == "ramp":
 				var way := clampf(m.t / 1.6, 0.0, 1.0)
 				var foot := _ground(Vector3(_lane_x(m), 0, spec.foot - 0.6))
@@ -320,13 +345,12 @@ func _leave(i: int, m: Dictionary, dt: float) -> void:
 				own = _act(i, name, true)
 				_walk(i, "idle")
 			_put(i, _stand(face))
+			_hand_over(member, m.t < 0.9)
 			if own == null or own.done() or m.t > own.length() + 0.3:
 				_free(i, m)
 
 
+## Na ziemi człowiek wraca do oddziału; karabin z pleców zdejmie już SquadLife.
 func _free(i: int, m: Dictionary) -> void:
 	m.step = "gone"
 	view.boarding_acts.erase(i)
-	var own: SoldierPose = view.life.poses.get(i)
-	if own != null and is_instance_valid(own):
-		own.stop()

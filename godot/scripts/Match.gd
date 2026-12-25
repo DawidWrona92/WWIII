@@ -1592,12 +1592,10 @@ func _command_board(carrier: Dictionary) -> bool:
 	var c_pos := Vector2(float(carrier.get("x", 0.0)), float(carrier.get("y", 0.0)))
 	var towing: bool = carrier.get("towing") is String
 	for id: String in riders.duplicate():
-		if units[id].data.kind != "team":
-			continue
 		var gun: String = units[id].data.type
 		if not GunCrew.serves(gun):
-			hud.say("%s: ten oddział nie wsiada do pojazdów" % labels.get(gun, gun))
-		elif not TowedGun.can(carrier.type, gun):
+			continue
+		if not TowedGun.can(carrier.type, gun):
 			hud.say("Działo ciągną tylko ciężarówki i BTR-D")
 		elif towing:
 			hud.say("Ten pojazd ciągnie już działo")

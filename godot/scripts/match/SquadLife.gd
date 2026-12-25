@@ -12,6 +12,7 @@ const LOW := ["cower", "panic", "prone_nervous", "lying", "dive", "prone_reload"
 const HUDDLED := ["cover_sit", "cover_sit_low", "duck"]
 const DRAG_M := 3.5                  # tyle ranny jest odciągany od ognia
 const DRAG_SPEED := 0.75
+const QUIET_S := 25.0                # po tylu sekundach spokoju część ludzi zarzuca broń na plecy
 const HELD := {"binoculars": "binocular", "drink": "canteen_%s", "throw": "smoke_can_%s"}
 const WEAPONS := "res://assets/out/weapons/"
 
@@ -34,6 +35,7 @@ var gaps: Array = []                # odległość każdego miejsca od ściany o
 var ends: Array = []                # droga wzdłuż ściany do jej bliskiego końca, zero = daleko
 var cover_height := 0.0
 var signal_in := 0.0
+var quiet := 0.0                    # sekundy bez strzału i ostrzału
 var errands: Dictionary = {}        # numer -> {"act", "face"} albo {"act", "body", "left"}: zadanie ważniejsze od reszty
 var team: WeaponTeam                # ładowniczy przy moździerzu albo wyrzutni
 var rng := RandomNumberGenerator.new()
@@ -195,7 +197,7 @@ func tend(body: Node3D, seconds: float) -> void:
 	var best := -1
 	var least := 18.0
 	for i in squad.member_nodes.size():
-		if not squad.alive_mask[i] or errands.has(i) or view.boarding_acts.has(i) or (team != null and team.serving(i)):
+		if not squad.alive_mask[i] or errands.has(i) or view.boarding_acts.has(i) or (team != null and (team.serving(i) or i == team.gunner)):
 			continue
 		var far: float = squad.member_nodes[i].global_position.distance_to(body.global_position)
 		if String(squad.member_nodes[i].get_meta("role_en", "")).contains("Medic"):
@@ -325,6 +327,7 @@ func tick(dt: float, near: bool) -> void:
 		busy_now = 0
 	signal_in = maxf(signal_in - dt, 0.0)
 	var pressure: float = maxf(float(view.unit.get("suppression", 0)), stress)
+	quiet = 0.0 if pressure > 5.0 or view.sim_second < view.engaged_until or bool(view.unit.get("aiming", false)) else quiet + dt
 	if team != null:
 		team.tick(dt, near, pressure)
 	for i in squad.member_nodes.size():
@@ -354,7 +357,12 @@ func tick(dt: float, near: bool) -> void:
 			continue
 		if not view.boarding_acts.has(i):
 			if wish == "":
-				if own.acting():
+				if own.act_name == "unsling" and own.acting() and not own.done():
+					pass
+				elif own.acting() and own.slung() and not fighting.has(i):
+					_drop(i)
+					own.act("unsling")
+				elif own.acting():
 					own.stop()
 					_drop(i)
 			elif wish != own.act_name or not own.acting():
@@ -377,8 +385,12 @@ func _wish(i: int, pressure: float, dt: float) -> String:
 	var sim: String = view.unit.get("posture", "stand")
 	var doing := act_of(i)
 	if not view.halted:
+		if _at_ease(i):
+			return "slung_run" if squad.current_animation == "run" else "slung_walk"
 		return "scurry" if pressure >= SHAKEN or jump.has(i) or view.unit.get("pinned", false) else ""
 	if view.member_moving.has(i):
+		if _at_ease(i) and not errands.has(i):
+			return "slung_" + String(view.member_moving[i])
 		return "crawl" if pressure >= PINNED and not errands.has(i) else ("scurry" if pressure >= SHAKEN or jump.has(i) else "")
 	if errands.has(i):
 		return errands[i].act
@@ -406,7 +418,7 @@ func _wish(i: int, pressure: float, dt: float) -> String:
 		return "cower" if pose == "prone" else "duck"
 	if view.member_busy.has(i):
 		return ""
-	var engaged: bool = view.sim_second < view.engaged_until or sim != "stand"
+	var engaged: bool = view.sim_second < view.engaged_until or sim != "stand" or pressure >= SHAKEN
 	if pose == "prone":
 		return "prone_nervous" if pressure >= SHAKEN and fear < 0.55 else ""
 	if engaged and by_wall:
@@ -428,7 +440,13 @@ func _wish(i: int, pressure: float, dt: float) -> String:
 		return now[0]
 	if engaged:
 		return "duck" if pressure >= SHAKEN and fear < 0.3 else ""
-	return _calm(i, by_wall, doing, dt)
+	var idle := _calm(i, by_wall, "" if doing in ["slung_stand", "slung_walk", "slung_run", "unsling"] else doing, dt)
+	return "slung_stand" if idle == "" and _at_ease(i) else idle
+
+
+## Długo spokojnie: śmielsza połowa oddziału nosi broń na plecach, reszta ubezpiecza.
+func _at_ease(i: int) -> bool:
+	return quiet > QUIET_S and nerve[i] > 0.5 and not jump.has(i) and CrewWeapon.of(squad.member_nodes[i]) == null
 
 
 func _way_out(i: int) -> Vector3:

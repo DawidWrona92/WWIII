@@ -37,6 +37,7 @@ class P:
 	var gun := Vector3.ZERO
 	var aim := Vector3(0.35, -0.55, 0.75)           # lufa
 	var top := Vector3(0, 1, 0.3)                   # grzbiet broni
+	var swing := 0.0                                # wymach wolnych rąk za przeciwną stopą z klipu
 	var open := 0.0                                 # rozluźnione palce
 
 	func _init(values: Dictionary = {}, base: P = null) -> void:
@@ -48,7 +49,7 @@ class P:
 
 
 const FIELDS := ["legs", "drop", "hips", "pelvis", "chest", "head", "fl", "fr", "tl", "tr", "kl", "kr", "hl", "hr", "el", "er",
-	"rl", "rr", "gl", "gr", "sl", "sr", "on_chest", "gun", "aim", "top", "open"]
+	"rl", "rr", "gl", "gr", "sl", "sr", "on_chest", "gun", "aim", "top", "open", "swing"]
 
 static var acts: Dictionary = {}
 
@@ -130,9 +131,16 @@ func act(next: String, speed := 1.0, from := 0.0) -> void:
 	if influence > 0.02:
 		before = mix.duplicate()
 		fade = 0.0
+	if running and slung():                                        # karabin już wisi, nie przekłada go drugi raz
+		from = maxf(from, library()[next].get("ready", 0.0))
 	act_name = next
 	time = from
 	active = true
+
+
+## Karabin wisi na plecach.
+func slung() -> bool:
+	return act_name != "" and library()[act_name].get("slung", false) and time >= library()[act_name].get("ready", 0.0) * 0.5
 
 
 func stop() -> void:
@@ -263,6 +271,7 @@ func _process_modification() -> void:
 			skeleton.reset_bone_pose(bones[part[0]])
 		else:
 			skeleton.set_bone_global_pose(bones[part[0]], Transform3D(Basis(part[1] as Quaternion) * (rest[part[0]] as Transform3D).basis, _pose(part[0]).origin))
+	var stride := [planted[1].origin.z - pelvis.origin.z, planted[0].origin.z - pelvis.origin.z]
 	# Broń
 	var trunk := Transform3D(Basis(top_q), _pose("Chest").origin)
 	var skull := Transform3D(Basis(head_q), _pose("Head").origin)
@@ -292,7 +301,7 @@ func _process_modification() -> void:
 			var grip := p.gl if side == 0 else p.gr
 			var on_head := p.sl if side == 0 else p.sr
 			var at := p.hl if side == 0 else p.hr
-			var free := skull * at if on_head > 0.5 else at * size
+			var free := skull * at if on_head > 0.5 else at * size + Vector3(0, absf(stride[side]) * 0.25, stride[side]) * p.swing
 			target += free.lerp((gun * grips[side]).origin, grip) * w
 			pole += (p.el if side == 0 else p.er) * w
 			roll += (p.rl if side == 0 else p.rr) * w

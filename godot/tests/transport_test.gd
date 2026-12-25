@@ -35,7 +35,7 @@ func _run() -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.position = Vector3(0, 4, 12)
-	for pair: Array in [["us_m35", "vehicle", "us_rifle"], ["su_gaz", "vehicle", "vdv_rifle"], ["us_uh60", "air", "us_rifle"], ["su_mi8", "air", "vdv_rifle"], ["us_ch47c", "air", "us_rifle"], ["su_btrd", "vehicle", "vdv_rifle"], ["us_m151", "vehicle", "us_scout"]]:
+	for pair: Array in [["us_m35", "vehicle", "us_rifle"], ["su_gaz", "vehicle", "vdv_rifle"], ["us_uh60", "air", "us_rifle"], ["su_mi8", "air", "vdv_rifle"], ["us_ch47c", "air", "us_rifle"], ["su_btrd", "vehicle", "vdv_rifle"], ["us_m151", "vehicle", "us_scout"], ["us_m35", "vehicle", "us_mortar"], ["su_gaz", "vehicle", "vdv_fagot"], ["us_uh60", "air", "us_tow"]]:
 		await _squad(pair[0], pair[1], pair[2])
 	for pair: Array in [["us_m35", "us_art"], ["su_gaz", "vdv_d30"], ["su_btrd", "vdv_zu"]]:
 		await _gun(pair[0], pair[1])

@@ -59,6 +59,8 @@ const MAX_CRATERS = 80;
 const MOVING_REACH_PCT = Object.freeze({ infantry: 40, vehicle: 100 });    // soldiers on the move shoot only close
 const SUPPRESSION_DECAY_PER_S = 1;   // pressure fades when nobody shoots at the unit
 const TOW_LENGTH_M = 7;               // from the middle of the vehicle to the axle of the gun it pulls
+// A vehicle with a gun on the hook drives this part of its speed.
+const TOWING_SPEED_PCT = 75;
 const SUPPRESSION_PIN = 65;          // from here soldiers keep their heads down: no fire, crawl when moving
 const PINNED_SPEED_PCT = 40;
 const ENGAGED_S = 20;                // fired or under fire this recently: the squad takes its fighting posture
@@ -1518,6 +1520,7 @@ class MatchEngine {
         const rVal = this.#roadAt(ph.x, ph.y);
         const surf = rVal === 2 ? 'road' : rVal === 1 ? 'dirt' : 'offroad';
         let speed = terrainSpeedMps(prof.speedMps, surf, u.kind);
+        if (tr.towing) speed = (speed * TOWING_SPEED_PCT) / 100;
         if (ph.reversing) speed = Math.max(1, Math.floor(speed * 0.55));
         if ((u.kind === 'infantry' || u.kind === 'team') && (ph.suppression || 0) >= SUPPRESSION_PIN) speed = (speed * PINNED_SPEED_PCT) / 100;
         let moveLeft = speed * dt;
@@ -1659,6 +1662,7 @@ class MatchEngine {
         // I5: a hunting unit that met the enemy stays; one that stopped to fire waits for its next shot.
         if (ph.huntHalted || ph.firePauseUntil > this.ledger.view().second) continue;
         let speed = terrainSpeedMps(prof.speedMps, ph.edgeSurface, u.kind);
+        if (tr.towing) speed = (speed * TOWING_SPEED_PCT) / 100;
         if (ph.reversing) speed = Math.max(1, Math.floor(speed * 0.55));
         // Pinned soldiers crawl.
         if ((u.kind === 'infantry' || u.kind === 'team') && (ph.suppression || 0) >= SUPPRESSION_PIN) speed = (speed * PINNED_SPEED_PCT) / 100;

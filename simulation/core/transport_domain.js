@@ -8,7 +8,8 @@ const int=x=>Number.isSafeInteger(x)&&x>=0;
 // A towed gun hangs behind a truck or an armoured carrier with a hook; its crew rides inside, one gun per vehicle.
 const TOWERS=new Set(['us_m35','su_gaz','su_btrd']);
 const isGun=u=>byType.get(u.type)?.kind==='towed';
-const canRide=(p,c)=>p.kind==='infantry'||isGun(p)&&TOWERS.has(c.type);
+// Every squad and weapon team rides with its kit; only a gun needs a hook.
+const canRide=(p,c)=>isGun(p)?TOWERS.has(c.type):p.kind==='infantry'||p.kind==='team';
 class TransportDomain{
  constructor(m,logistics){
   if(!logistics||!m.command||m.transport?.schema!==1||!int(m.transport.flightSeconds)||m.transport.flightSeconds<1||m.transport.flightSeconds>=m.duration)throw Error('Invalid transport manifest');

@@ -37,6 +37,8 @@ var kit: Dictionary
 var pose: CrewPose
 var player: AnimationPlayer
 var fallen := false
+var stowed := false                     # w pojeździe albo przy wsiadaniu: broń się nie rozstawia
+var laid := false                       # pakunek leży na podłodze wozu, nie na plecach
 var taken := false                      # broń przejął następca
 var loose: Array[Node]                  # magazynek i zamek mają własne siatki
 
@@ -89,7 +91,7 @@ func _process(delta: float) -> void:
 			pose.active = false
 			pose.influence = 0.0
 		return
-	_show(still >= SETTLE_S)
+	_show(still >= SETTLE_S and not stowed)
 	if pose != null:
 		pose.influence = move_toward(pose.influence, 1.0 if placed.visible else 0.0, delta / TAKE_S)
 		pose.active = pose.influence > 0.0
@@ -117,6 +119,36 @@ func _serve() -> void:
 	pose.look = gun * (kit.look as Vector3)
 
 
+static func of(member: Node3D) -> CrewWeapon:
+	return member.find_child("CrewWeapon", true, false) as CrewWeapon
+
+
+## Siedzący w pojeździe zdejmuje pakunek z pleców. Zwraca jego model położony na płask, środek w zerze, spód na y = 0.
+func lay_down() -> Node3D:
+	stowed = true
+	laid = true
+	_show(false)
+	var thing := (load(DIR + kit.pack + ".glb") as PackedScene).instantiate() as Node3D
+	var box := AABB()
+	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+		var at := part.transform
+		var up := part.get_parent()
+		while up is Node3D and up != thing:
+			at = up.transform * at
+			up = up.get_parent()
+		box = at * part.get_aabb() if box.size == Vector3.ZERO else box.merge(at * part.get_aabb())
+	var turn := Basis.IDENTITY
+	if box.size.y >= box.size.x and box.size.y >= box.size.z:
+		turn = Basis(Vector3.RIGHT, PI * 0.5)
+	elif box.size.x > box.size.z:
+		turn = Basis(Vector3.UP, PI * 0.5)
+	var flat := Transform3D(turn, Vector3.ZERO) * box
+	var root := Node3D.new()
+	thing.transform = Transform3D(turn, -Vector3(flat.get_center().x, flat.position.y, flat.get_center().z))
+	root.add_child(thing)
+	return root
+
+
 ## Broń poległego przejmuje następca, więc przy ciele już jej nie ma.
 static func give_up(member: Node3D) -> void:
 	for own: Node in member.find_children("CrewWeapon", "", true, false):
@@ -137,5 +169,5 @@ func _show(down: bool) -> void:
 	for part: Node in loose:
 		if part is Node3D and part.visible == down:
 			part.visible = not down
-	if pack != null and pack.visible == down:
-		pack.visible = not down
+	if pack != null:
+		pack.visible = not down and not laid

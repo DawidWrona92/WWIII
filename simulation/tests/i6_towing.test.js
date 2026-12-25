@@ -2,6 +2,7 @@
 // I6: a truck takes a gun in tow: one gun per vehicle, crew inside, the gun in sight, and set down behind the vehicle.
 const assert = require('node:assert/strict');
 const { MatchEngine } = require('../engine/match_engine');
+const { getCombatProfile } = require('../engine/combat_profiles');
 const { MAPS } = require('../engine/cli');
 
 let passed = 0;
@@ -13,7 +14,7 @@ function test(name, fn) {
 
 function fresh() {
   const engine = new MatchEngine({ map: MAPS.waldpass, mode: 'conquer', scale: 'battalion', seed: 3 });
-  const need = { US: ['us_m35', 'us_art'], VDV: ['su_gaz', 'su_btrd', 'vdv_d30', 'vdv_zu'] };
+  const need = { US: ['us_m35', 'us_art'], VDV: ['su_gaz', 'su_btrd', 'vdv_d30', 'vdv_zu', 'vdv_mortar'] };
   // Called one after another as points allow; looked at every few seconds only (a full observation is slow).
   for (let i = 0; i < 1800; i++) {
     if (i % 15 === 0) {
@@ -67,6 +68,17 @@ test('the gun travels with the truck and is set down behind it, on the same site
   assert.ok(gap > 6 && gap < 8, 'gap ' + gap);
 });
 
+test('a mortar team rides in a truck, with its weapon ready again after it gets out', () => {
+  const truck = own(engine, 'VDV', 'su_gaz'), mortar = own(engine, 'VDV', 'vdv_mortar');
+  assert.ok(truck && mortar);
+  const res = order(engine, 'VDV', { type: 'board', carrierId: truck.id, passengerId: mortar.id });
+  assert.ok(res.ok, res.reason);
+  assert.equal(own(engine, 'VDV', 'su_gaz').towing, undefined);
+  assert.equal(own(engine, 'VDV', 'su_gaz').occupancy.passengers, mortar.assigned);
+  assert.ok(order(engine, 'VDV', { type: 'leave', carrierId: truck.id, passengerId: mortar.id }).ok);
+  assert.equal(own(engine, 'VDV', 'vdv_mortar').phase, 'stationary');
+});
+
 test('one gun per vehicle, and only behind a vehicle with a hook', () => {
   const gaz = own(engine, 'VDV', 'su_gaz'), btr = own(engine, 'VDV', 'su_btrd');
   const d30 = own(engine, 'VDV', 'vdv_d30'), zu = own(engine, 'VDV', 'vdv_zu');
@@ -79,6 +91,27 @@ test('one gun per vehicle, and only behind a vehicle with a hook', () => {
   assert.ok(order(engine, 'VDV', { type: 'leave', carrierId: gaz.id, passengerId: d30.id }).ok);
   const other = engine.observe('VDV').ownUnits.find(u => u.kind === 'vehicle' && u.phase === 'stationary' && u.site === d30.site && !['su_gaz', 'su_btrd'].includes(u.type));
   if (other) assert.equal(order(engine, 'VDV', { type: 'board', carrierId: other.id, passengerId: d30.id }).reason, 'INVALID_PASSENGER');
+});
+
+test('a gun on the hook slows the vehicle down', () => {
+  const pair = ['su_btrd', 'su_gaz'], start = pair.map(type => own(engine, 'VDV', type));
+  assert.deepEqual(start.map(u => u.towing), ['vdv_zu', undefined]);
+  assert.equal(start[0].site, start[1].site);
+  const near = s => Math.hypot(s.x - start[0].x, s.y - start[0].y);
+  const goal = MAPS.waldpass.sites.filter(s => s.id !== start[0].site && s.vehiclePassable).sort((a, b) => near(a) - near(b))[0];
+  for (const u of start) assert.ok(order(engine, 'VDV', { type: 'move', unitId: u.id, targetSite: goal.id }).ok);
+  const last = start.slice(), far = [0, 0];
+  for (let i = 0; i < 10; i++) {
+    engine.tick(null, null);
+    pair.forEach((type, k) => {
+      const now = own(engine, 'VDV', type);
+      far[k] += Math.hypot(now.x - last[k].x, now.y - last[k].y);
+      last[k] = now;
+    });
+  }
+  const share = far[0] / getCombatProfile('su_btrd').speedMps / (far[1] / getCombatProfile('su_gaz').speedMps);
+  assert.ok(share > 0.65 && share < 0.85, 'share ' + share);
+  for (let i = 0; i < 90 && !own(engine, 'VDV', 'su_btrd').site; i++) for (let k = 0; k < 10; k++) engine.tick(null, null);
 });
 
 test('a destroyed tractor takes the gun with it and the match goes on', () => {

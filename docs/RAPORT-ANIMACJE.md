@@ -32,12 +32,12 @@ Ludzie przysunięci do ściany na pochyłym terenie mogli wisieć nad ziemią. T
 
 FPS na prawdziwej karcie. Ruchy liczone są tylko do 120 m od kamery i dla najwyżej 44 ludzi naraz.
 
-## Do decyzji
-
-Trzy pozycje na końcu `LISTA-ANIMACJI.md`.
+**Broń na plecach.** Karabin wędruje na plecy przy wsiadaniu i wysiadaniu, przy rannym, lornetce i manierce, a po 25 s spokoju także
+na postoju i w marszu u części ludzi. Pod ostrzałem od razu wraca do rąk.
 
 ## Zmiana zasad gry
 
 Holowania wcześniej nie było w symulacji. Nowe zasady: jeden pojazd ciągnie jedno działo, obsługa zajmuje miejsca w środku, holowane działo
-nie strzela, a przeciwnik widzi je za pojazdem. Zniszczenie ciągnika niszczy też działo. AI jeszcze z tego nie korzysta.
+nie strzela, pojazd jedzie 75% swojej prędkości, a przeciwnik widzi je za pojazdem. Zniszczenie ciągnika niszczy też działo. AI jeszcze z tego nie korzysta.
 Balans bez zmian; test `simulation/tests/i6_towing.test.js`.
+Moździerze, wyrzutnie, karabiny maszynowe, snajperzy i przeciwlotnicy wsiadają do pojazdów jak piechota.

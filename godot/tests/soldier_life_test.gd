@@ -36,6 +36,8 @@ func _squad(type: String) -> Node3D:
 
 func _wait(view: Node3D, seconds: float) -> void:
 	for step in int(seconds * 30.0):
+		if step % 30 == 0:
+			view.member_busy.clear()             # liczone zegarem ściennym, a test biegnie szybciej
 		clock += 1.0 / 30.0
 		view.near_camera = true
 		view.sim_second = floor(clock)
@@ -59,7 +61,7 @@ func _run() -> void:
 	for pair: Array in [["us_mortar", 20.0], ["vdv_mortar", 20.0], ["us_tow", 15.0], ["vdv_fagot", 15.0]]:
 		if only.is_empty() or only.has(pair[0]):
 			await _team(pair[0], pair[1])
-	var expected := (11 if only.is_empty() or only.has("rifle") else 0) + 6 * (4 if only.is_empty() else only.size() - int(only.has("rifle")))
+	var expected := (13 if only.is_empty() or only.has("rifle") else 0) + 6 * (4 if only.is_empty() else only.size() - int(only.has("rifle")))
 	var ok := failed == 0 and checked == expected
 	print("soldier_life_test: ", "OK" if ok else "%d błędów, %d z %d sprawdzeń" % [failed, checked, expected])
 	quit(0 if ok else 1)
@@ -77,9 +79,17 @@ func _rifle() -> void:
 	rifle.unit.suppression = 0
 	rifle.unit.posture = "stand"
 	rifle.life.stress = 0.0
-	rifle.member_busy.clear()             # liczone zegarem ściennym, a test biegnie szybciej
 	await _wait(rifle, 6.0)
 	_check("po ostrzale nikt nie leży skulony %s" % [_acts(rifle)], not _acts(rifle).any(func(a): return a in ["panic", "cower", "prone_nervous"]))
+	rifle.life.quiet = SquadLife.QUIET_S + 1.0
+	await _wait(rifle, 3.0)
+	var bold: Array = range(rifle.squad.member_nodes.size()).filter(func(i): return rifle.life.nerve[i] > 0.5)
+	_check("spokój: broń na plecach tylko u części ludzi", bold.size() < rifle.squad.member_nodes.size() and range(rifle.squad.member_nodes.size()).all(func(i): return not rifle.life.poses.has(i) or not rifle.life.poses[i].slung() or bold.has(i) or rifle.life.act_of(i) in ["drink", "binoculars"]) and _acts(rifle).has("slung_stand"))
+	rifle.unit.suppression = 50
+	await _wait(rifle, 1.5)
+	_check("ostrzał: broń wraca do rąk", not range(rifle.squad.member_nodes.size()).any(func(i): return rifle.life.poses.has(i) and rifle.life.act_of(i) != "" and rifle.life.poses[i].slung()))
+	rifle.unit.suppression = 0
+	await _wait(rifle, 3.0)
 	rifle.life.throw_smoke(Vector3(0, 0, 18))
 	_check("dym: rzuca jeden człowiek", rifle.life.errands.size() == 1)
 	await _wait(rifle, 1.2)
