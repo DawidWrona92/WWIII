@@ -240,6 +240,8 @@ Cała flota, broń, żołnierze i cywilne auta powstają od nowa w Kuźni Replik
 - Śmierć: broń wypada z dłoni i kładzie się na ziemi.
 - `selftest`, `i4-check` i `squad_animation_audit` przeszły. Do zmierzenia na karcie graficznej: koszt pełnej kompanii.
 
+Wszystkie 50 postaci używanych w 23 drużynach USA i WDW (93 żołnierzy) pochodzi już z Kuźni Replik. [Drużyny na mapie](baselines/graphics/druzyny-repliki.webp).
+
 Pełna lista z odhaczaniem: [LISTA-REPLIK.md](LISTA-REPLIK.md). Kolejność dalej:
 
 1. Buchanka (UAZ-452) z rysunku fabrycznego.

@@ -679,7 +679,7 @@
       ],
       "members": [
         {
-          "role_pl": "Dowódca drużyny (beret + radio)",
+          "role_pl": "Dowódca drużyny (beret)",
           "role_en": "Squad Leader",
           "weapon": "aks74",
           "model_id": "vdv_sl",
@@ -730,11 +730,11 @@
           ]
         },
         {
-          "role_pl": "Desantnik 4 (SSh-68)",
+          "role_pl": "Desantnik 4 (starszy mundur)",
           "role_en": "Rifleman 4",
           "weapon": "aks74",
-          "model_id": "vdv_rifle",
-          "model_glb": "assets/out/characters/vdv_rifle.glb",
+          "model_id": "vdv_rifle_v4",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v4.glb",
           "abilities": [
             "ogien_karabinowy"
           ]
@@ -775,7 +775,7 @@
           ]
         },
         {
-          "role_pl": "Zwiadowca 1 (KZS)",
+          "role_pl": "Zwiadowca 1 (KLMK, beret)",
           "role_en": "Scout 1",
           "weapon": "aks74",
           "model_id": "vdv_scout",
@@ -785,7 +785,7 @@
           ]
         },
         {
-          "role_pl": "Zwiadowca 2 (panamka + okulary)",
+          "role_pl": "Zwiadowca 2 (panamka + adidasy)",
           "role_en": "Scout 2",
           "weapon": "aks74",
           "model_id": "vdv_rifle_v2",
@@ -832,18 +832,18 @@
           "role_pl": "Celowniczy RPKS-74 2",
           "role_en": "RPK-74 Gunner 2",
           "weapon": "rpk74",
-          "model_id": "vdv_assault",
-          "model_glb": "assets/out/characters/vdv_assault.glb",
+          "model_id": "vdv_assault_v2",
+          "model_glb": "assets/out/characters/variants/vdv_assault_v2.glb",
           "abilities": [
             "ogien_zaporowy_rpk74"
           ]
         },
         {
-          "role_pl": "Szturmowiec 1 (panamka + okulary + adidasy)",
+          "role_pl": "Szturmowiec 1 (bluza, beret, adidasy)",
           "role_en": "Assaultman 1",
           "weapon": "aks74",
-          "model_id": "vdv_rifle_v2",
-          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "model_id": "vdv_rifle_v6",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v6.glb",
           "abilities": [
             "szturm_bliski"
           ]
@@ -872,8 +872,8 @@
           "role_pl": "Szturmowiec 4",
           "role_en": "Assaultman 4",
           "weapon": "aks74",
-          "model_id": "vdv_rifle",
-          "model_glb": "assets/out/characters/vdv_rifle.glb",
+          "model_id": "vdv_rifle_v5",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v5.glb",
           "abilities": [
             "szturm_bliski"
           ]
@@ -945,7 +945,7 @@
           ]
         },
         {
-          "role_pl": "Obserwator (KZS + adidasy)",
+          "role_pl": "Obserwator (podkoszulek, panamka)",
           "role_en": "Spotter",
           "weapon": "aks74",
           "model_id": "vdv_spotter",
@@ -1054,21 +1054,21 @@
           ]
         },
         {
-          "role_pl": "Ładowaczy 1 (kepi + tuba)",
+          "role_pl": "Ładowaczy 1 (skrzynka z nabojami)",
           "role_en": "Ammo Bearer 1",
           "weapon": "aks74",
-          "model_id": "vdv_at_loader",
-          "model_glb": "assets/out/characters/variants/vdv_at_loader.glb",
+          "model_id": "vdv_mortar_loader",
+          "model_glb": "assets/out/characters/variants/vdv_mortar_loader.glb",
           "abilities": [
             "podawanie_granatow_82mm"
           ]
         },
         {
-          "role_pl": "Ładowaczy 2 (panamka + adidasy)",
+          "role_pl": "Ładowaczy 2 (afganka, KLMK)",
           "role_en": "Ammo Bearer 2",
           "weapon": "aks74",
-          "model_id": "vdv_rifle_v2",
-          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "model_id": "vdv_rifle_v5",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v5.glb",
           "abilities": [
             "podawanie_granatow_82mm"
           ]
@@ -1129,11 +1129,11 @@
           ]
         },
         {
-          "role_pl": "Saper 3",
+          "role_pl": "Saper 3 (pilotka)",
           "role_en": "Sapper 3",
           "weapon": "aks74",
-          "model_id": "vdv_engineer",
-          "model_glb": "assets/out/characters/vdv_engineer.glb",
+          "model_id": "vdv_engineer_v2",
+          "model_glb": "assets/out/characters/variants/vdv_engineer_v2.glb",
           "abilities": [
             "budowa_umocnien"
           ]
@@ -1174,19 +1174,19 @@
           "role_pl": "Sanitariusz 2 (panamka + adidasy)",
           "role_en": "Medic 2",
           "weapon": "aks74",
-          "model_id": "vdv_rifle_v2",
-          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "model_id": "vdv_medic_v2",
+          "model_glb": "assets/out/characters/variants/vdv_medic_v2.glb",
           "abilities": [
             "opatrywanie_polowe",
             "ewakuacja_rannych"
           ]
         },
         {
-          "role_pl": "Osłona sanitarna (KZS)",
+          "role_pl": "Osłona sanitarna",
           "role_en": "Aid Security",
           "weapon": "aks74",
-          "model_id": "vdv_rifle_v3",
-          "model_glb": "assets/out/characters/variants/vdv_rifle_v3.glb",
+          "model_id": "vdv_rifle_v4",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v4.glb",
           "abilities": [
             "ewakuacja_rannych"
           ]
@@ -1218,8 +1218,8 @@
           "role_pl": "Radiotelegrafista WDW",
           "role_en": "Radio Operator",
           "weapon": "aks74",
-          "model_id": "vdv_sl",
-          "model_glb": "assets/out/characters/variants/vdv_sl.glb",
+          "model_id": "vdv_radio",
+          "model_glb": "assets/out/characters/variants/vdv_radio.glb",
           "abilities": [
             "wezwanie_zrzutu_zaopatrzenia"
           ]
@@ -1235,11 +1235,11 @@
           ]
         },
         {
-          "role_pl": "Ochrona sztabu 2 (panamka)",
+          "role_pl": "Ochrona sztabu 2 (afganka, KLMK)",
           "role_en": "HQ Security 2",
           "weapon": "aks74",
-          "model_id": "vdv_rifle_v2",
-          "model_glb": "assets/out/characters/variants/vdv_rifle_v2.glb",
+          "model_id": "vdv_rifle_v5",
+          "model_glb": "assets/out/characters/variants/vdv_rifle_v5.glb",
           "abilities": [
             "ochrona_zespolu"
           ]

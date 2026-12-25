@@ -57,17 +57,17 @@ W każdej drużynie: ktoś w starszym mundurze albo bluzie, ktoś w butach sport
 
 ## 4. Żołnierze USA
 
-- [~] w hełmach: `us_rifle`, `us_rifle_v2`, `us_rifle_v5`, `us_rifle_v6`, `us_cmd`, `us_medic`, `us_engineer`, `us_mg`, `us_assault_mg`, `us_mg_asst`, `us_grenadier`, `us_assault`, `us_mortar`, `us_mortar_loader`, `us_tow`, `us_dragon`, `us_aa`
-- [~] z własnymi nakryciami i butami: `us_rifle_v3`, `us_rifle_v4`, `us_sl`, `us_spotter`, `us_scout`, `us_sniper`, `us_medic_v2`, `us_engineer_v2`, `us_at_loader`
+- [x] w hełmach: `us_rifle`, `us_rifle_v2`, `us_rifle_v5`, `us_rifle_v6`, `us_cmd`, `us_medic`, `us_engineer`, `us_mg`, `us_assault_mg`, `us_mg_asst`, `us_grenadier`, `us_assault`, `us_mortar`, `us_mortar_loader`, `us_tow`, `us_dragon`, `us_aa`
+- [x] z własnymi nakryciami i butami: `us_rifle_v3`, `us_rifle_v4`, `us_sl`, `us_spotter`, `us_scout`, `us_sniper`, `us_medic_v2`, `us_engineer_v2`, `us_at_loader`
 
-Broń: [~] M16A1, M203, M60, M21, Dragon, Stinger, TOW, M224 (z obsługą w `CrewWeapon.gd`) · [ ] pistolet M1911A1, granaty
+Broń: [x] M16A1, M203, M60, M21, Dragon, Stinger, TOW, M224 (z obsługą w `CrewWeapon.gd`) · [ ] pistolet M1911A1, granaty
 
 ## 5. Żołnierze WDW
 
-- [x] `vdv_rifle`, `vdv_rifle_v2` (panama do wymiany), `vdv_rifle_v3`
-- [~] `vdv_sl`, `vdv_cmd`, `vdv_assault`, `vdv_mg`, `vdv_mg_asst`, `vdv_sniper`, `vdv_spotter`, `vdv_scout`, `vdv_medic`, `vdv_engineer`, `vdv_fagot`, `vdv_at_loader`, `vdv_aa`, `vdv_mortar`, dodatkowe odmiany do drużyn
+- [x] `vdv_rifle`, `vdv_rifle_v2`, `vdv_rifle_v3`
+- [x] `vdv_sl`, `vdv_cmd`, `vdv_assault`, `vdv_mg`, `vdv_mg_asst`, `vdv_sniper`, `vdv_spotter`, `vdv_scout`, `vdv_medic`, `vdv_engineer`, `vdv_fagot`, `vdv_at_loader`, `vdv_aa`, `vdv_mortar`, dodatkowe odmiany do drużyn
 
-Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 · [ ] AKS-74, GP-25, RPG-7 lub RPG-18, PM
+Broń: [x] AK-74 · [x] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 · [ ] AKS-74, GP-25, RPG-7 lub RPG-18, PM
 
 ## 6. Działa
 
@@ -106,7 +106,7 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 ## 10. Na koniec
 
 - [x] ikony pojazdów i śmigłowców (`godot/tools/bake_unit_icons.gd`)
-- [ ] ikony drużyn i raporty, po wstawieniu nowych żołnierzy
+- [x] ikony drużyn z nowymi żołnierzami
 - [x] kamuflaż MERDC na pojazdach USA i wspólny kurz, zacieki i spłowienie wszystkich pojazdów (`ReplicaFinish.gd`)
 - [ ] błoto i kurz na mundurach
 - [ ] pomiar klatek na prawdziwej karcie graficznej i ewentualne lżejsze wersje
@@ -117,4 +117,6 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 - [x] ruchy ładowania i celowania zgrane z szybkostrzelnością działa i chwilą strzału
 - [x] marsz: obsługa pcha działo za koła i ogony; w transporcie działo znika razem z ludźmi (symulacja nie ma holowania na widoku)
 - [x] straty: trafiony pada przy dziale, a jego robotę przejmuje amunicyjny albo dowódca
+- [ ] Stinger, Strzała-3 i Dragon wchodzą w mundur do 4–12 cm (odstępstwa zapisane w przepisach), poprawić ułożenie wyrzutni
+- [ ] celowniczy moździerza (pewnie też TOW i Fagota) na postoju trzyma ręce jak do karabinu, powinien klęczeć przy broni
 - [ ] uchwyty rąk i pochylenie przy pchaniu działa

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_sl.glb" id="2_vdv_sl"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/out/characters/vdv_rifle.glb" id="4_vdv_rifle"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_rifle_v2.glb" id="5_vdv_rifle_v2"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_rifle_v3.glb" id="6_vdv_rifle_v3"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_rifle_v4.glb" id="7_vdv_rifle_v4"]
 
 [node name="vdv_rifle" type="Node3D"]
 script = ExtResource("1_ctrl")
@@ -18,7 +19,7 @@ squad_abilities = PackedStringArray("ogien_zaporowy_rpk74", "zaslona_dymna", "de
 [node name="Member_0_Squad_Leader" parent="." instance=ExtResource("2_vdv_sl")]
 transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, -0.350, 0.000, 0.780)
 metadata/slot_index = 0
-metadata/role_pl = "Dowódca drużyny (beret + radio)"
+metadata/role_pl = "Dowódca drużyny (beret)"
 metadata/role_en = "Squad Leader"
 metadata/weapon = "aks74"
 metadata/abilities = PackedStringArray("dowodzenie_druzyna", "lornetka_rozpoznanie")
@@ -55,10 +56,10 @@ metadata/role_en = "Rifleman 3"
 metadata/weapon = "aks74"
 metadata/abilities = PackedStringArray("ogien_karabinowy")
 
-[node name="Member_5_Rifleman_4" parent="." instance=ExtResource("4_vdv_rifle")]
+[node name="Member_5_Rifleman_4" parent="." instance=ExtResource("7_vdv_rifle_v4")]
 transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 0.880, 0.000, -0.850)
 metadata/slot_index = 5
-metadata/role_pl = "Desantnik 4 (SSh-68)"
+metadata/role_pl = "Desantnik 4 (starszy mundur)"
 metadata/role_en = "Rifleman 4"
 metadata/weapon = "aks74"
 metadata/abilities = PackedStringArray("ogien_karabinowy")

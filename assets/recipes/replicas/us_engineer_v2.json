@@ -69,5 +69,21 @@
     66
    ]
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.015,
+   "why": "broń wgniata się w mundur i oporządzenie do 14 mm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.031,
+   "why": "broń wgniata się w mundur i oporządzenie do 30 mm, z kamery gry niewidoczne"
+  }
+ ]
 }

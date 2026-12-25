@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/vdv_mortar.glb" id="2_vdv_mortar"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_at_loader.glb" id="3_vdv_at_loader"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_rifle_v2.glb" id="4_vdv_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_mortar_loader.glb" id="3_vdv_mortar_loader"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_rifle_v5.glb" id="4_vdv_rifle_v5"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/variants/vdv_sl.glb" id="5_vdv_sl"]
 
 [node name="vdv_mortar" type="Node3D"]
@@ -22,18 +22,18 @@ metadata/role_en = "Mortar Gunner"
 metadata/weapon = "podnos_2b14"
 metadata/abilities = PackedStringArray("ogien_posredni_82mm", "rozstawienie_mozdzierza")
 
-[node name="Member_1_Ammo_Bearer_1" parent="." instance=ExtResource("3_vdv_at_loader")]
+[node name="Member_1_Ammo_Bearer_1" parent="." instance=ExtResource("3_vdv_mortar_loader")]
 transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 0.820, 0.000, 0.300)
 metadata/slot_index = 1
-metadata/role_pl = "Ładowaczy 1 (kepi + tuba)"
+metadata/role_pl = "Ładowaczy 1 (skrzynka z nabojami)"
 metadata/role_en = "Ammo Bearer 1"
 metadata/weapon = "aks74"
 metadata/abilities = PackedStringArray("podawanie_granatow_82mm")
 
-[node name="Member_2_Ammo_Bearer_2" parent="." instance=ExtResource("4_vdv_rifle_v2")]
+[node name="Member_2_Ammo_Bearer_2" parent="." instance=ExtResource("4_vdv_rifle_v5")]
 transform = Transform3D(0.96126, 0, 0.27564, 0, 1, 0, -0.27564, 0, 0.96126, -1.550, 0.000, -0.350)
 metadata/slot_index = 2
-metadata/role_pl = "Ładowaczy 2 (panamka + adidasy)"
+metadata/role_pl = "Ładowaczy 2 (afganka, KLMK)"
 metadata/role_en = "Ammo Bearer 2"
 metadata/weapon = "aks74"
 metadata/abilities = PackedStringArray("podawanie_granatow_82mm")

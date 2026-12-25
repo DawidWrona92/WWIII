@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/us_dragon.glb" id="2_us_dragon"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_mortar_loader.glb" id="3_us_mortar_loader"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v2.glb" id="4_us_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_at_loader.glb" id="3_us_at_loader"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v5.glb" id="4_us_rifle_v5"]
 
 [node name="us_dragon" type="Node3D"]
 script = ExtResource("1_ctrl")
@@ -21,7 +21,7 @@ metadata/role_en = "Dragon Gunner"
 metadata/weapon = "m47_dragon"
 metadata/abilities = PackedStringArray("ogien_ppanc_dragon")
 
-[node name="Member_1_Missile_Bearer" parent="." instance=ExtResource("3_us_mortar_loader")]
+[node name="Member_1_Missile_Bearer" parent="." instance=ExtResource("3_us_at_loader")]
 transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -1.150, 0.000, -0.100)
 metadata/slot_index = 1
 metadata/role_pl = "Amunicyjny PPK"
@@ -29,7 +29,7 @@ metadata/role_en = "Missile Bearer"
 metadata/weapon = "m16a1"
 metadata/abilities = PackedStringArray("przeladowanie_ppk")
 
-[node name="Member_2_Security_Spotter" parent="." instance=ExtResource("4_us_rifle_v2")]
+[node name="Member_2_Security_Spotter" parent="." instance=ExtResource("4_us_rifle_v5")]
 transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 1.180, 0.000, -0.350)
 metadata/slot_index = 2
 metadata/role_pl = "Osłona / obserwator"

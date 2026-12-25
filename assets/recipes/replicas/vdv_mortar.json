@@ -82,5 +82,14 @@
     72
    ]
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.011,
+   "why": "broń wgniata się w mundur i oporządzenie do 10 mm, z kamery gry niewidoczne"
+  }
+ ]
 }

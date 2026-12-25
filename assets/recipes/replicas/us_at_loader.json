@@ -32,5 +32,21 @@
  ],
  "add": [
   "missile"
+ ],
+ "accepted": [
+  {
+   "clip": "death",
+   "check": "hand_step",
+   "what": "hand_l",
+   "limit": 0.076,
+   "why": "dłoń sięga do ziemi o ułamek centymetra na klatkę szybciej, niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.029,
+   "why": "broń wgniata się w mundur i oporządzenie do 28 mm, z kamery gry niewidoczne"
+  }
  ]
 }

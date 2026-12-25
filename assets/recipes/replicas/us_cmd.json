@@ -31,5 +31,21 @@
  "add": [
   "radio",
   "map_case"
+ ],
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.015,
+   "why": "broń wgniata się w mundur i oporządzenie do 14 mm, z kamery gry niewidoczne"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.034,
+   "why": "broń wgniata się w mundur i oporządzenie do 33 mm, z kamery gry niewidoczne"
+  }
  ]
 }

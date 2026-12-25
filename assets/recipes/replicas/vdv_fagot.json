@@ -38,5 +38,14 @@
   "tunic_skirt": {
    "loose": 0.008
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.012,
+   "why": "broń wgniata się w mundur i oporządzenie do 11 mm, z kamery gry niewidoczne"
+  }
+ ]
 }

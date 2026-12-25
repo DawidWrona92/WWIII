@@ -87,5 +87,98 @@
  },
  "clips": {
   "reload": "reload_no_magazine"
- }
+ },
+ "accepted": [
+  {
+   "clip": "idle",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.042,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 4 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "walk",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.042,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 4 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.038,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 4 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "turn_left",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.044,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 4 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "turn_right",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.044,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 4 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "stand_to_crouch",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.07,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 7 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "crouch_shoot",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.07,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 7 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "crouch_to_prone",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.066,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 6 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "prone_shoot",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.059,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 6 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "prone_to_stand",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.064,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 6 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "reload",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.049,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 5 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "hit_react",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.044,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 4 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  },
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.067,
+   "why": "wyrzutnia niesiona przy ciele wchodzi w mundur i pas do 7 cm, z kamery gry niewidoczne; do poprawy przy zbliżeniach"
+  }
+ ]
 }

@@ -23,7 +23,7 @@ metadata/abilities = PackedStringArray("strzal_precyzyjny", "maskowanie_terenowe
 [node name="Member_1_Spotter" parent="." instance=ExtResource("3_vdv_spotter")]
 transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, 0.680, 0.000, -0.250)
 metadata/slot_index = 1
-metadata/role_pl = "Obserwator (KZS + adidasy)"
+metadata/role_pl = "Obserwator (podkoszulek, panamka)"
 metadata/role_en = "Spotter"
 metadata/weapon = "aks74"
 metadata/abilities = PackedStringArray("lornetka_rozpoznanie", "oznaczanie_celow")

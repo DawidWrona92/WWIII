@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/us_tow.glb" id="2_us_tow"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_mortar_loader.glb" id="3_us_mortar_loader"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_at_loader.glb" id="3_us_at_loader"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_sl.glb" id="4_us_sl"]
 
 [node name="us_tow" type="Node3D"]
@@ -21,7 +21,7 @@ metadata/role_en = "TOW Gunner"
 metadata/weapon = "bgm71_tow"
 metadata/abilities = PackedStringArray("ogien_ppanc_tow", "rozstawienie_trojnogu")
 
-[node name="Member_1_TOW_Loader" parent="." instance=ExtResource("3_us_mortar_loader")]
+[node name="Member_1_TOW_Loader" parent="." instance=ExtResource("3_us_at_loader")]
 transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -1.150, 0.000, -0.100)
 metadata/slot_index = 1
 metadata/role_pl = "Ładowaczy TOW"

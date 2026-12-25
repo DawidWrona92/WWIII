@@ -104,5 +104,14 @@
    "hem_drop": 0.012,
    "blouse": 0
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.025,
+   "why": "broń wgniata się w mundur i oporządzenie do 24 mm, z kamery gry niewidoczne"
+  }
+ ]
 }

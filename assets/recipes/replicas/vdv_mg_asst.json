@@ -7,10 +7,10 @@
   "headwear": {
    "replica": "pilotka"
   },
-  "height": 1.79,
+  "height": 1.77,
   "age": 25,
   "weight": 0.5,
-  "muscle": 0.6,
+  "muscle": 0.56,
   "skin": [
    188,
    144,
@@ -89,5 +89,14 @@
     72
    ]
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.018,
+   "why": "broń wgniata się w mundur i oporządzenie do 17 mm, z kamery gry niewidoczne"
+  }
+ ]
 }

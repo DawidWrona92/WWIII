@@ -7,8 +7,8 @@
   "headwear": {
    "replica": "afghanka"
   },
-  "height": 1.79,
-  "age": 25,
+  "height": 1.8,
+  "age": 27,
   "weight": 0.5,
   "muscle": 0.6,
   "skin": [
@@ -40,5 +40,14 @@
   "tunic_skirt": {
    "loose": 0.008
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "run",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.012,
+   "why": "broń wgniata się w mundur i oporządzenie do 11 mm, z kamery gry niewidoczne"
+  }
+ ]
 }

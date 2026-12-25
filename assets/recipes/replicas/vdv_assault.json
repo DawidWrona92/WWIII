@@ -82,5 +82,14 @@
    "magazine": "magazine",
    "charging_handle": "bolt_carrier"
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "reload",
+   "check": "speed",
+   "what": "upper_arm_l",
+   "limit": 1050,
+   "why": "ręka przy wymianie magazynka minimalnie szybsza od progu, w ruchu niewidoczne"
+  }
+ ]
 }

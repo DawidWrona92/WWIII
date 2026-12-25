@@ -1,6 +1,7 @@
 extends SceneTree
 ## Obsługa działa zdąży z ładowaniem przed strzałem przy każdym tempie gry: nabój jest przy zamku, gdy ma być dosłany,
 ## a w chwili strzału zamek jest zamknięty, skrzynki założone i nikt nie trzyma amunicji.
+## Uruchamiać ze stałym tempem klatek: --headless --fixed-fps 30 -s res://godot/tests/gun_crew_timing.gd
 const Unit := preload("res://godot/scripts/match/UnitView.gd")
 
 

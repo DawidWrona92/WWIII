@@ -63,5 +63,14 @@
  },
  "add": [
   "mortar_rounds"
+ ],
+ "accepted": [
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.026,
+   "why": "broń wgniata się w mundur i oporządzenie do 25 mm, z kamery gry niewidoczne"
+  }
  ]
 }

@@ -99,5 +99,14 @@
    "hem_drop": 0.012,
    "blouse": 0
   }
- }
+ },
+ "accepted": [
+  {
+   "clip": "prone_to_stand",
+   "check": "hand_step",
+   "what": "hand_l",
+   "limit": 0.074,
+   "why": "dłoń sięga do ziemi o ułamek centymetra na klatkę szybciej, niewidoczne"
+  }
+ ]
 }

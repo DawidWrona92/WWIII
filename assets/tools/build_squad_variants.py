@@ -308,7 +308,7 @@ VARIANT_SPECS: list[dict] = [
 
 
 # Odmiany z Kuźni Replik (assets/recipes/replicas), których stary zestaw nie zna.
-REPLICA_VARIANTS = {"us_rifle_v4", "us_rifle_v5", "us_rifle_v6", "us_engineer_v2", "vdv_rifle_v4", "vdv_rifle_v5", "vdv_rifle_v6", "vdv_radio",
+REPLICA_VARIANTS = {"us_at_loader", "us_medic_v2", "us_rifle_v4", "us_rifle_v5", "us_rifle_v6", "us_engineer_v2", "vdv_rifle_v4", "vdv_rifle_v5", "vdv_rifle_v6", "vdv_radio",
                     "vdv_assault_v2", "vdv_engineer_v2", "vdv_medic_v2", "vdv_mortar_loader"}
 
 

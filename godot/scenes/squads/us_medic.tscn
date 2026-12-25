@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://godot/scripts/SquadController.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/us_medic.glb" id="2_us_medic"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v3.glb" id="3_us_rifle_v3"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v2.glb" id="4_us_rifle_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_medic_v2.glb" id="3_us_medic_v2"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/us_rifle.glb" id="4_us_rifle"]
 
 [node name="us_medic" type="Node3D"]
 script = ExtResource("1_ctrl")
@@ -21,15 +21,15 @@ metadata/role_en = "Senior Medic"
 metadata/weapon = "m16a1"
 metadata/abilities = PackedStringArray("opatrywanie_polowe")
 
-[node name="Member_1_Medic_2" parent="." instance=ExtResource("3_us_rifle_v3")]
+[node name="Member_1_Medic_2" parent="." instance=ExtResource("3_us_medic_v2")]
 transform = Transform3D(0.97030, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.97030, -1.150, 0.000, -0.100)
 metadata/slot_index = 1
-metadata/role_pl = "Ratownik 2 (boonie + okulary)"
+metadata/role_pl = "Ratownik 2"
 metadata/role_en = "Medic 2"
 metadata/weapon = "m16a1"
 metadata/abilities = PackedStringArray("opatrywanie_polowe", "ewakuacja_rannych")
 
-[node name="Member_2_Aid_Security" parent="." instance=ExtResource("4_us_rifle_v2")]
+[node name="Member_2_Aid_Security" parent="." instance=ExtResource("4_us_rifle")]
 transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 1.180, 0.000, -0.350)
 metadata/slot_index = 2
 metadata/role_pl = "Osłona sanitarna"

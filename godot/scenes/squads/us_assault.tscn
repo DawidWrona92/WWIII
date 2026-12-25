@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_grenadier.glb" id="5_us_grenadier"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/us_assault.glb" id="6_us_assault"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v2.glb" id="7_us_rifle_v2"]
-[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v3.glb" id="8_us_rifle_v3"]
+[ext_resource type="PackedScene" path="res://assets/out/characters/variants/us_rifle_v5.glb" id="8_us_rifle_v5"]
 [ext_resource type="PackedScene" path="res://assets/out/characters/us_rifle.glb" id="9_us_rifle"]
 
 [node name="us_assault" type="Node3D"]
@@ -61,15 +61,15 @@ metadata/abilities = PackedStringArray("granatnik_40mm_he")
 [node name="Member_5_Assaultman_1" parent="." instance=ExtResource("7_us_rifle_v2")]
 transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, -0.850, 0.000, -0.650)
 metadata/slot_index = 5
-metadata/role_pl = "Szturmowiec 1 (gogle)"
+metadata/role_pl = "Szturmowiec 1"
 metadata/role_en = "Assaultman 1"
 metadata/weapon = "m16a1"
 metadata/abilities = PackedStringArray("szturm_bliski")
 
-[node name="Member_6_Assaultman_2" parent="." instance=ExtResource("8_us_rifle_v3")]
+[node name="Member_6_Assaultman_2" parent="." instance=ExtResource("8_us_rifle_v5")]
 transform = Transform3D(0.99255, 0, -0.12187, 0, 1, 0, 0.12187, 0, 0.99255, 0.620, 0.000, -0.780)
 metadata/slot_index = 6
-metadata/role_pl = "Szturmowiec 2 (boonie + okulary)"
+metadata/role_pl = "Szturmowiec 2"
 metadata/role_en = "Assaultman 2"
 metadata/weapon = "m16a1"
 metadata/abilities = PackedStringArray("szturm_bliski")
