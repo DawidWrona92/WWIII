@@ -52,5 +52,6 @@ nie strzela, pojazd jedzie 75% swojej prędkości, a przeciwnik widzi je za poja
 AI (Conquer) holuje działa na najbliższe spokojne miejsce przy drodze na własnej połowie mapy i tam je zostawia. Gdy takiego miejsca nie ma,
 działo strzela z bazy. Jeśli straci ciągnik, dokupuje nowy; po 5 minutach czekania obsługa pcha działo sama.
 Wolna ciężarówka dowozi moździerze, wyrzutnie i karabiny maszynowe do drużyn. Test `simulation/tests/ai_transport.test.js`.
-Balans bez zmian; test `simulation/tests/i6_towing.test.js`.
+Balans: 8 meczów AI kontra AI w skali wzmocnionej, w każdym wygrywa ta sama strona co przed zmianą AI (mała próba, wyniki punktowe się różnią).
+W batalionie AI samo holuje M102. Test holowania `simulation/tests/i6_towing.test.js`.
 Moździerze, wyrzutnie, karabiny maszynowe, snajperzy i przeciwlotnicy wsiadają do pojazdów jak piechota.
