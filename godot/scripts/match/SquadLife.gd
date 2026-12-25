@@ -10,7 +10,7 @@ const PINNED := 65.0
 const SHAKEN := 35.0
 const LOW := ["cower", "panic", "prone_nervous", "lying", "dive", "prone_reload", "crawl"]
 const HUDDLED := ["cover_sit", "cover_sit_low", "duck"]
-const HELD := {"binoculars": "binocular", "drink": "canteen"}
+const HELD := {"binoculars": "binocular", "drink": "canteen_%s", "throw": "smoke_can_%s"}
 const WEAPONS := "res://assets/out/weapons/"
 
 static var busy_total := 0
@@ -29,18 +29,39 @@ var fighting: Dictionary = {}       # numer -> ile sekund strzela, więc bez ruc
 var was_pose: Dictionary = {}
 var things: Dictionary = {}         # numer -> przedmiot w dłoni
 var gaps: Array = []                # odległość każdego miejsca od ściany osłony
+var ends: Array = []                # droga wzdłuż ściany do jej bliskiego końca, zero = daleko
 var cover_height := 0.0
 var signal_in := 0.0
+var errands: Dictionary = {}        # numer -> {"act", "face"} albo {"act", "body", "left"}: zadanie ważniejsze od reszty
+var team: WeaponTeam                # ładowniczy przy moździerzu albo wyrzutni
 var rng := RandomNumberGenerator.new()
 
 
 func _init(owner_view: Node3D) -> void:
 	view = owner_view
 	squad = view.squad
+	team = WeaponTeam.of(view)
 	rng.seed = hash(String(view.unit.id))
 	for i in squad.member_nodes.size():
 		nerve.append(rng.randf())
 		calm_in[i] = rng.randf_range(3.0, 16.0)
+
+
+## Ktoś przejął broń po poległym i ma nowy model: zespół przy broni zbiera się od nowa.
+func regroup() -> void:
+	for i: int in poses.keys():
+		if not is_instance_valid(poses[i]) or poses[i].is_queued_for_deletion() or not squad.member_nodes[i].is_ancestor_of(poses[i]):
+			poses.erase(i)
+			_drop(i)
+			errands.erase(i)
+	if team != null:
+		var before := team
+		team = WeaponTeam.of(view)
+		if team != null:
+			team.shot_at = before.shot_at
+			team.shots = before.shots
+			team.cycle_s = before.cycle_s
+		before.leave()
 
 
 func pose_of(i: int) -> SoldierPose:
@@ -101,6 +122,9 @@ func readiness(i: int) -> int:
 func die(i: int) -> bool:
 	var own: SoldierPose = poses.get(i)
 	_drop(i)
+	errands.erase(i)
+	if team != null:
+		team.fell(i)
 	if own == null or not is_instance_valid(own):
 		if view.member_pose.get(i, "stand") != "prone" or not view.near_camera:
 			return false
@@ -119,6 +143,113 @@ func die(i: int) -> bool:
 		return false
 	own.tremble = 0.0
 	own.freeze()
+	if squad.players[i] != null and is_instance_valid(squad.players[i]):
+		squad.players[i].pause()          # klip w tle postawiłby zastygłe ciało na nogi
+	poses.erase(i)
+	view.settling.append(own)
+	return true
+
+
+## Gdzie ten człowiek ma teraz stać poza swoim miejscem w szyku: [punkt, kierunek] albo pusta tablica.
+func post(i: int) -> Array:
+	if errands.has(i) and errands[i].has("body") and is_instance_valid(errands[i].body):
+		var body: Node3D = errands[i].body
+		var across: Vector3 = body.global_basis.x.slide(Vector3.UP).normalized()
+		var along: Vector3 = body.global_basis.z.slide(Vector3.UP).normalized()
+		var side := 1.0 if (squad.member_nodes[i].global_position - body.global_position).dot(across) >= 0.0 else -1.0
+		if errands[i].has("side"):
+			side = errands[i].side
+		errands[i]["side"] = side
+		var at := body.global_position + along * 0.15 + across * side * 0.62
+		at.y = view.terrain.height_at(at.x, at.z)
+		return [at, -across * side]
+	return team.place(i) if team != null else []
+
+
+## Rzut granatem dymnym w stronę punktu: jeden człowiek, granat leci łukiem i zostaje na ziemi.
+func throw_smoke(at: Vector3) -> void:
+	if not view.near_camera or not view.halted or view.garrisoned:
+		return
+	var able: Array = range(squad.member_nodes.size()).filter(func(i): return squad.alive_mask[i] and not errands.has(i) and not view.boarding_acts.has(i) and not (team != null and team.serving(i)) and view.member_pose.get(i, "stand") != "prone")
+	if able.is_empty():
+		return
+	able.sort_custom(func(a, b): return squad.member_nodes[a].global_position.distance_squared_to(at) < squad.member_nodes[b].global_position.distance_squared_to(at))
+	var i: int = able[0]
+	var member: Node3D = squad.member_nodes[i]
+	var face := (at - member.global_position).slide(Vector3.UP).normalized()
+	fighting.erase(i)
+	errands[i] = {"act": "throw", "face": face, "left": 1.6, "to": at}
+
+
+## Ranny upadł: najbliższy nieprzyduszony kolega, a w sekcji sanitarnej sanitariusz, klęka przy nim.
+func tend(body: Node3D, seconds: float) -> void:
+	if not view.near_camera or maxf(float(view.unit.get("suppression", 0)), stress) >= PINNED:
+		return
+	var best := -1
+	var least := 18.0
+	for i in squad.member_nodes.size():
+		if not squad.alive_mask[i] or errands.has(i) or view.boarding_acts.has(i) or (team != null and team.serving(i)):
+			continue
+		var far: float = squad.member_nodes[i].global_position.distance_to(body.global_position)
+		if String(squad.member_nodes[i].get_meta("role_en", "")).contains("Medic"):
+			far *= 0.3
+		if far < least and nerve[i] > 0.25:
+			least = far
+			best = i
+	if best >= 0:
+		errands[best] = {"act": "tend", "body": body, "left": seconds}
+
+
+func _run_errand(i: int, dt: float) -> void:
+	var job: Dictionary = errands[i]
+	job.left -= dt
+	if job.left <= 0.0 or not view.halted or (job.has("body") and not is_instance_valid(job.body)) or view.boarding_acts.has(i):
+		errands.erase(i)
+		return
+	if job.act == "throw" and not job.has("gone") and act_of(i) == "throw" and poses[i].time >= SoldierPose.library()["throw"].prop[1]:
+		job.gone = true
+		_fly(i, poses[i], job.to)
+
+
+func _fly(i: int, own: SoldierPose, to: Vector3) -> void:
+	var id: String = "smoke_can_us" if String(view.unit.type).begins_with("us_") else "smoke_can_su"
+	if not ResourceLoader.exists(WEAPONS + id + ".glb"):
+		return
+	var can := (load(WEAPONS + id + ".glb") as PackedScene).instantiate() as Node3D
+	can.top_level = true
+	view.add_child(can)
+	WeaponTeam._paint(can)
+	var skeleton := own.get_skeleton()
+	var from := skeleton.global_transform * skeleton.get_bone_global_pose(own.bones.LeftHand).origin
+	var down := to
+	down.y = view.terrain.height_at(to.x, to.z) + 0.04
+	var seconds := clampf(from.distance_to(down) / 16.0, 0.8, 2.6)
+	var peak := 1.2 + from.distance_to(down) * 0.16
+	var tween := can.create_tween()
+	tween.set_speed_scale(maxf(view.game_speed, 0.01))
+	tween.tween_method(func(k: float) -> void:
+		can.global_transform = Transform3D(Basis(Vector3(1, 0.3, 0).normalized(), k * 14.0), from.lerp(down, k) + Vector3.UP * 4.0 * peak * k * (1.0 - k)), 0.0, 1.0, seconds)
+	tween.tween_interval(20.0)
+	tween.tween_callback(can.queue_free)
+
+
+## Ranny blisko kamery zwija się na ziemi z rękami na brzuchu.
+func hurt(i: int) -> bool:
+	if not view.near_camera or view.garrisoned:
+		return false
+	var own := pose_of(i)
+	if own == null:
+		return false
+	_drop(i)
+	errands.erase(i)
+	if team != null:
+		team.fell(i)
+	own.stop()
+	own.want = 1.0
+	own.act("hurt")
+	own.freeze()
+	if squad.players[i] != null and is_instance_valid(squad.players[i]):
+		squad.players[i].pause()          # klip w tle postawiłby zastygłe ciało na nogi
 	poses.erase(i)
 	view.settling.append(own)
 	return true
@@ -138,6 +269,8 @@ func tick(dt: float, near: bool) -> void:
 		busy_now = 0
 	signal_in = maxf(signal_in - dt, 0.0)
 	var pressure: float = maxf(float(view.unit.get("suppression", 0)), stress)
+	if team != null:
+		team.tick(dt, near, pressure)
 	for i in squad.member_nodes.size():
 		if not squad.alive_mask[i] or not is_instance_valid(squad.member_nodes[i]):
 			continue
@@ -146,6 +279,8 @@ func tick(dt: float, near: bool) -> void:
 				timer[i] -= dt
 				if timer[i] <= 0.0:
 					timer.erase(i)
+		if errands.has(i):
+			_run_errand(i, dt)
 		var own: SoldierPose = poses.get(i)
 		if own != null and not is_instance_valid(own):
 			own = null
@@ -180,7 +315,7 @@ func tick(dt: float, near: bool) -> void:
 
 ## Co ten człowiek robi w tej chwili ponad klip; pusty napis = nic.
 func _wish(i: int, pressure: float, dt: float) -> String:
-	if view.garrisoned:
+	if view.garrisoned or (team != null and team.serving(i)):
 		return ""
 	var pose: String = view.member_pose.get(i, "stand")
 	var sim: String = view.unit.get("posture", "stand")
@@ -188,7 +323,9 @@ func _wish(i: int, pressure: float, dt: float) -> String:
 	if not view.halted:
 		return "scurry" if pressure >= SHAKEN or jump.has(i) or view.unit.get("pinned", false) else ""
 	if view.member_moving.has(i):
-		return "crawl" if pressure >= PINNED else ("scurry" if pressure >= SHAKEN or jump.has(i) else "")
+		return "crawl" if pressure >= PINNED and not errands.has(i) else ("scurry" if pressure >= SHAKEN or jump.has(i) else "")
+	if errands.has(i):
+		return errands[i].act
 	if fighting.has(i):
 		return ""
 	if doing == "prone_reload" and pressure < PINNED and not (poses[i] as SoldierPose).done():
@@ -221,7 +358,11 @@ func _wish(i: int, pressure: float, dt: float) -> String:
 		now[1] -= dt
 		if now[1] <= 0.0:
 			var dice := rng.randf()
-			if cover_height > 2.0:
+			var out := _way_out(i)
+			if out != Vector3.ZERO and dice < 0.6:
+				var left: bool = view.heading.cross(out).y > 0.0
+				now = [("lean_%s" if cover_height > 1.5 else "lean_low_%s") % ("l" if left else "r"), rng.randf_range(8.0, 16.0)]
+			elif cover_height > 2.0:
 				now = ["wall_back" if dice < 0.5 else ("cover_sit" if dice < 0.8 else ""), rng.randf_range(6.0, 14.0)]
 			else:
 				now = ["cover_peek" if dice < 0.45 else (("cover_sit_low" if pressure >= SHAKEN else "cover_sit") if dice < 0.75 else ""), rng.randf_range(6.0, 14.0)]
@@ -232,6 +373,13 @@ func _wish(i: int, pressure: float, dt: float) -> String:
 	if engaged:
 		return "duck" if pressure >= SHAKEN and fear < 0.3 else ""
 	return _calm(i, by_wall, doing, dt)
+
+
+func _way_out(i: int) -> Vector3:
+	if ends.size() <= i:
+		return Vector3.ZERO
+	var out := Vector3(ends[i].x, 0, ends[i].y)
+	return out if absf(out.normalized().dot(view.heading)) < 0.5 else Vector3.ZERO
 
 
 ## Postój bez wroga: co jakiś czas ktoś się rozgląda, siada, poprawia hełm, pije.
@@ -270,9 +418,17 @@ func _lean_on_cover(i: int, own: SoldierPose, wish: String, member: Node3D) -> v
 		own.turn = wrapf(facing - atan2(here.x, here.z), -PI, PI)
 		var push: float = maxf(gaps[i] - (0.30 if wish != "wall_back" else 0.24), 0.0)
 		own.shift = member.global_basis.orthonormalized().inverse() * (wall * push)
+	elif wish.begins_with("lean_"):
+		var out := _way_out(i)
+		var here := member.global_basis.z
+		own.turn = wrapf(atan2(view.heading.x, view.heading.z) - atan2(here.x, here.z), -PI, PI)
+		own.shift = member.global_basis.orthonormalized().inverse() * (out.normalized() * maxf(out.length() - 0.10, 0.0) + view.heading * maxf(gaps[i] - 0.45, 0.0))
 	else:
 		own.turn = 0.0
 		own.shift = Vector3.ZERO
+		if errands.has(i) and errands[i].has("face"):
+			var ahead := member.global_basis.z
+			own.turn = wrapf(atan2(errands[i].face.x, errands[i].face.z) - atan2(ahead.x, ahead.z), -PI, PI)
 
 
 ## Przy rozstawionej broni zespołowej człowiek nie ma karabinu w rękach.
@@ -282,11 +438,15 @@ func _serves(member: Node3D) -> bool:
 
 
 func _take(i: int, own: SoldierPose, wish: String) -> void:
-	if not HELD.has(wish) or not ResourceLoader.exists(WEAPONS + HELD[wish] + ".glb"):
+	var id: String = HELD.get(wish, "")
+	if id.contains("%s"):
+		id = id % ("us" if String(view.unit.type).begins_with("us_") else "su")
+	if id == "" or not ResourceLoader.exists(WEAPONS + id + ".glb"):
 		own.held = null
 		return
-	var thing := (load(WEAPONS + HELD[wish] + ".glb") as PackedScene).instantiate() as Node3D
+	var thing := (load(WEAPONS + id + ".glb") as PackedScene).instantiate() as Node3D
 	thing.visible = false
 	own.get_skeleton().add_child(thing)
+	WeaponTeam._paint(thing)
 	things[i] = thing
 	own.held = thing

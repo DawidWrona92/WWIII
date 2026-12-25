@@ -14,6 +14,25 @@ i rozbiegnięcie. Do śmigłowca biegiem w pochyleniu, w Chinooku po rampie. Mi-
 **Holowanie.** Działo można zaczepić do M35, GAZ-66 albo BTR-D (PPM działem na pojeździe, U odczepia). Obsługa podpycha je do haka, wsiada,
 działo jedzie jak przyczepa. D-30 składa łoża pod lufę, więc jej model ma teraz osobne ogony i zaczep.
 
+**Obsługa broni.** Przy moździerzu jeden wrzuca granat w chwili strzału, zatyka uszy i bierze następny od kolegi, który wyjmuje je ze skrzynki.
+Przy TOW i Fagocie ładowniczy podnosi rurę ze stosu i zakłada na wyrzutnię. Tempo bierze się z czasu ładowania w symulacji.
+Gdy celowniczy padnie, broń i ładowanie przejmuje kolega.
+
+**Osłona, dym, ranni.** Ludzie przy końcu ściany wychylają się zza rogu. Dym z oddziału rzuca konkretny człowiek, granat leci łukiem.
+Ranny zwija się na ziemi, a najbliższy kolega (w sekcji sanitarnej sanitariusz) klęka i go opatruje.
+
+## Naprawiony błąd
+
+Po zniesieniu rannego z pola ustawianie jego oddziału na postoju kończyło się błędem, bo widok sięgał do usuniętego modelu.
+
+## Do sprawdzenia w grze
+
+FPS na prawdziwej karcie. Ruchy liczone są tylko do 120 m od kamery i dla najwyżej 44 ludzi naraz.
+
+## Do decyzji
+
+Trzy pozycje na końcu `LISTA-ANIMACJI.md`.
+
 ## Zmiana zasad gry
 
 Holowania wcześniej nie było w symulacji. Nowe zasady: jeden pojazd ciągnie jedno działo, obsługa zajmuje miejsca w środku, holowane działo

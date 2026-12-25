@@ -607,10 +607,26 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 				_ground(item.shot.fall.x, item.shot.fall.y, 0.0) if item.shot.has("fall") else Vector3.INF)
 	_sync_craters(view.observe.craters if session.kind == "single" else view.get("craters", []), fire)
 	_assign_positions()
+	_sync_throws(view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", []))
 	battle_fx.sync_screens(view.observe.smokeClouds if session.kind == "single" else view.get("smokeClouds", []),
 		float(view.observe.second if session.kind == "single" else (view.frame.second if view.frame != null else 0)))
 	_sync_sectors()
 	hud.refresh(view, _bar_units(), selected)
+
+
+var thrown := {}                     # smoke clouds whose thrower has already been shown
+
+
+## A cloud made by a squad's grenade: one of its men throws it.
+func _sync_throws(clouds: Array) -> void:
+	for cloud: Dictionary in clouds:
+		var from: Variant = cloud.get("unitId")
+		var key := "%s|%d" % [from, int(cloud.get("expiresAt", 0))]
+		if from == null or thrown.has(key):
+			continue
+		thrown[key] = true
+		if units.has(from) and units[from].view.life != null and units[from].data.get("profile", {}).get("smoke", {}).get("kind", "grenade") == "grenade":
+			units[from].view.life.throw_smoke(_ground(float(cloud.x), float(cloud.y), 0.0))
 
 
 ## A shell came down here: everyone near it ducks.
@@ -1067,6 +1083,7 @@ func _place_units(blend: float) -> void:
 			var is_garrisoned: bool = entry.data.get("garrison") != null
 			unit_view.low_from = entry.halt.get("low_from", 99)
 			unit_view.cover_gaps = entry.halt.get("wall", {}).get("gaps", [])
+			unit_view.cover_ends = entry.halt.get("wall", {}).get("ends", [])
 			unit_view.cover_height = entry.halt.get("wall", {}).get("height", 0.0)
 			unit_view.pose_halted(entry.halt.point, entry.halt.facing, entry.halt.members, entry.halt.get("cover", false), is_garrisoned)
 			continue

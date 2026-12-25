@@ -248,3 +248,8 @@ Pełna lista z odhaczaniem: [LISTA-REPLIK.md](LISTA-REPLIK.md). Kolejność dale
 2. Warianty żołnierzy USA i ZSRR. Nakrycia głowy i ubiór powstają w Kuźni Replik ze zdjęć i wykrojów, bez gotowych kształtów. Dzisiejsza panama i boonie mają sztywne, płaskie rondo i wyglądają jak kapelusz kowbojski, więc idą do wymiany także w przyjętych strzelcach WDW. Do zbudowania: panama polowa (ZSRR), beret WDW, czapka polowa, boonie i czapka BDU (USA), starsze mundury, bluza, spodnie na but, adidasy. W jednej drużynie żaden żołnierz się nie powtarza.
 3. Działa: D-30, ZU-23, M102.
 4. Reszta WDW z bronią, pojazdy wojskowe, śmigłowce, cywilne auta.
+
+## Etap 15 · animacje
+
+Zachowania żołnierzy, transport, holowanie i obsługa broni: [LISTA-ANIMACJI.md](LISTA-ANIMACJI.md), opis w [RAPORT-ANIMACJE.md](RAPORT-ANIMACJE.md).
+Testy: `godot/tests/transport_test.gd`, `godot/tests/soldier_life_test.gd`.

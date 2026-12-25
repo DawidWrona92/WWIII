@@ -8,6 +8,7 @@ const SITE_RADIUS_M := 70.0
 const STANDOFF_M := 1.4
 const BOX_STANDOFF_M := 1.05
 const SPACING_M := 1.7
+const END_M := 1.0                  # a man this close to the end of a wall can lean out round it
 const BUILDING_KITS := "building"
 
 const EXTRA_COVER_CLASSES := {
@@ -214,8 +215,22 @@ func formation(object: Dictionary, side: String, members: int, facing := Vector2
 ## it, look over it). A crater has no wall.
 func wall(object: Dictionary, points: Array) -> Dictionary:
 	if not object.has("half_extents") or object.get("garrison", false):
-		return {"gaps": [], "height": 0.0}
-	return {"gaps": points.map(func(p): return _surface_distance(object, Vector2(p.x, p.z))), "height": float(object.get("height", 1.0))}
+		return {"gaps": [], "ends": [], "height": 0.0}
+	return {"gaps": points.map(func(p): return _surface_distance(object, Vector2(p.x, p.z))),
+		"ends": points.map(func(p): return _end_of_wall(object, Vector2(p.x, p.z))), "height": float(object.get("height", 1.0))}
+
+
+## The way along the wall to its near end (its length = metres to go), or zero when no end is close.
+static func _end_of_wall(object: Dictionary, point: Vector2) -> Vector2:
+	var rel := point - (object.point as Vector2)
+	var he: Vector2 = object.half_extents
+	var yaw: float = float(object.get("yaw", 0.0))
+	for face: Array in [[Vector2(cos(yaw), -sin(yaw)), he.x, Vector2(sin(yaw), cos(yaw)), he.y], [Vector2(sin(yaw), cos(yaw)), he.y, Vector2(cos(yaw), -sin(yaw)), he.x]]:
+		var along := rel.dot(face[0])
+		var left: float = face[1] - absf(along)
+		if left > 0.0 and left < END_M and absf(rel.dot(face[2])) > face[3]:
+			return (face[0] as Vector2) * signf(along) * left
+	return Vector2.ZERO
 
 
 func _in_crater(object: Dictionary, members: int, toward: Vector2) -> Dictionary:

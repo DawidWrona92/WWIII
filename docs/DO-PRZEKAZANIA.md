@@ -38,6 +38,9 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 4. **Śmierć:** `rifle_death` kończył się karabinem sterczącym w dłoni poległego. Gra ma poprawiony klip `rifle_death_drop.json` i upadek broni na ziemię (`replica_pack.dropped`).
 5. **Broń na bark (Stinger, Strzała-3, Dragon):** gniazdo `butt` na rurze wciska ją pod pachę, bo solver dociska je do dołka barkowego jak kolbę. Pomaga przesunięcie gniazda 12–15 cm pod oś rury: rura kładzie się na barku we wszystkich klipach. Przydałby się osobny rodzaj oparcia „na barku”.
 6. **Obsługa broni zespołowej:** gra ustawia ciało celowniczego przy uchwytach w czasie gry (`CrewPose.gd`, dwie kości na kończynę), bez osobnych klipów. Działa dla dział, TOW, Fagota i moździerzy.
+7. **Warstwa póz nad klipami:** `SoldierPose.gd` i `SoldierActs.gd` dodają około 40 ruchów (strach, osłona, wsiadanie, opatrywanie) na wspólnym szkielecie, bez nowego wypieku. Nadaje się do każdej gry z tymi żołnierzami.
+8. **Działa do holowania:** D-30 ma osobne węzły `trail_c/l/r` i `tow_bar`, dzięki czemu gra składa łoża do marszu. Warto robić tak w każdej replice działa.
+9. **Magazynek i zamek jako osobne węzły `item_prop_*`:** przy chowaniu karabinu gra musi ukryć je osobno, inaczej wiszą w powietrzu.
 
 ## Uzgodnienia techniczne
 

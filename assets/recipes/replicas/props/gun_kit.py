@@ -69,6 +69,29 @@ class Kit(Car):
             return [self.placed(m, (x, y + .15, z)) for x, y, z in ((0, 0, 0), (.31, 0, .03), (.16, .325, .01)) for m in self.magazine()]
         if w == "binocular":                                                           # lornetka 7x50, okulary przy z = 0
             return [m for s in (1, -1) for m in [self.lathe([(0, 0), (.017, 0), (.017, .022), (.012, .03), (.021, .045), (.025, .085), (.031, .11), (.033, .165), (0, .165)], "black", (s*.034 , 0, 0), "z", 16), self.lathe([(0, .166), (.029, .166)], "glass", (s*.034, 0, 0), "z", 16)]] + [self.box((0, .004, .07), (.03, .012, .05), "black", bevel=.003)]
+        if w == "bomb":                                                                # granat moździerzowy, nos w +z; M49A4 60 mm albo O-832 82 mm
+            r, l = (.0295, .245) if self.side == "us" else (.0405, .330)
+            body = [(.30, .010), (.36, .012), (.44, r*.62), (.54, r*.97), (.60, r), (.68, r), (.80, r*.86), (.90, r*.55), (.92, r*.50)]
+            out = [self.lathe([(0, l*.30 - l/2)] + [(q, l*z - l/2) for z, q in body] + [(0, l*.92 - l/2)], "olive", (0, 0, 0), "z", 22), self.lathe([(0, l*.915 - l/2), (r*.5, l*.915 - l/2), (r*.42, l*.97 - l/2), (0, l*1.0 - l/2)], "fuze", (0, 0, 0), "z", 14),
+                   self.lathe([(0, -l/2), (.009, -l/2), (.010, l*.31 - l/2), (0, l*.31 - l/2)], "dark", (0, 0, 0), "z", 10), self.lathe([(r*1.0, l*.605 - l/2), (r*1.015, l*.61 - l/2), (r*1.015, l*.655 - l/2), (r*1.0, l*.66 - l/2)], "mark" if self.side == "us" else "dark", (0, 0, 0), "z", 22)]
+            fins = 8 if self.side == "us" else 10
+            return out + [self.placed(self.box((0, r*.62, l*.09 - l/2), (.0022, r*.72, l*.17), "iron"), turn=(0, 0, 360/fins*k)) for k in range(fins)]
+        if w == "bomb_box":                                                            # otwarta skrzynka z granatami na sztorc
+            low = self.crate(.34, .26, .46)
+            return low + [self.lathe([(0, .10), (.030, .10), (.034, .19), (.022, .27), (.010, .30), (0, .30)], "olive" if k % 2 else "paint", (x, 0, z), "y", 14) for k, (x, z) in enumerate((x, z) for x in (-.09, 0, .09) for z in (-.15, -.05, .05, .15))]
+        if w == "missile_tube":                                                        # kontener pocisku, środek w zerze: TOW 1,28 m albo Fagot 1,10 m
+            l, r, m = (1.28, .083, "olive") if self.side == "us" else (1.098, .066, "paint")
+            out = [self.lathe([(0, -l/2), (r*.94, -l/2), (r, -l/2 + .01), (r, l/2 - .01), (r*.94, l/2), (0, l/2)], m, (0, 0, 0), "z", 26)]
+            for z in (-l*.40, -l*.12, l*.18, l*.42):
+                out += [self.lathe([(r, z - .018), (r*1.07, z - .015), (r*1.07, z + .015), (r, z + .018)], "dark", (0, 0, 0), "z", 26)]
+            return out + [self.lathe([(r*1.0, l*.30), (r*1.012, l*.301), (r*1.012, l*.33), (r*1.0, l*.331)], "mark", (0, 0, 0), "z", 26), self.box((0, -r*1.05, -l*.05), (.03, .03, .14), "dark", bevel=.004), self.lathe([(0, -l/2 - .001), (r*.8, -l/2 - .001), (r*.8, -l/2 + .002), (0, -l/2 + .002)], "hole", (0, 0, 0), "z", 22)]
+        if w == "canteen":                                                             # manierka w lewej dłoni, szyjka w +y
+            m = "olive" if self.side == "us" else "iron"
+            return [self.box((0, 0, 0), (.115, .15, .055), m, bevel=.022), self.lathe([(0, .07), (.016, .07), (.016, .095), (.019, .096), (.019, .118), (0, .118)], "black", (0, 0, 0), "y", 14)]
+        if w == "smoke_can":                                                           # granat dymny M18 albo RDG-2, oś +y
+            if self.side == "us":
+                return [self.lathe([(0, -.06), (.031, -.06), (.032, -.055), (.032, .05), (.028, .058), (.012, .06), (.012, .078), (0, .078)], "olive", (0, 0, 0), "y", 18), self.box((.014, .045, 0), (.006, .10, .014), "iron"), self.lathe([(.032, .03), (.0325, .031), (.0325, .046), (.032, .047)], "mark", (0, 0, 0), "y", 18)]
+            return [self.lathe([(0, -.12), (.023, -.12), (.0235, -.115), (.0235, .115), (.023, .12), (0, .12)], "wood", (0, 0, 0), "y", 16), self.lathe([(0, .119), (.025, .119), (.025, .135), (0, .135)], "iron", (0, 0, 0), "y", 16)]
         raise KeyError(w)
 
 
@@ -77,4 +100,6 @@ def make(what, side="us"):
 
 
 PROPS = {"binocular": make("binocular"), "gun_round_105": make("round"), "gun_empty_105": make("empty"), "gun_crate_us": make("crate_us"), "gun_shell_122": make("shell", "su"), "gun_charge_122": make("charge", "su"),
-         "gun_empty_122": make("empty", "su"), "gun_crate_su": make("crate_su", "su"), "gun_magazine_23": make("magazine", "su"), "gun_crate_zu": make("crate_zu", "su")}
+         "gun_empty_122": make("empty", "su"), "gun_crate_su": make("crate_su", "su"), "gun_magazine_23": make("magazine", "su"), "gun_crate_zu": make("crate_zu", "su"),
+         "bomb_us": make("bomb"), "bomb_su": make("bomb", "su"), "bomb_box_us": make("bomb_box"), "bomb_box_su": make("bomb_box", "su"), "missile_tube_us": make("missile_tube"), "missile_tube_su": make("missile_tube", "su"),
+         "canteen_us": make("canteen"), "canteen_su": make("canteen", "su"), "smoke_can_us": make("smoke_can"), "smoke_can_su": make("smoke_can", "su")}

@@ -559,7 +559,8 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 	if squad != null:
 		prev_members.resize(squad.member_nodes.size())
 		for i in squad.member_nodes.size():
-			prev_members[i] = squad.member_nodes[i].global_position
+			if is_instance_valid(squad.member_nodes[i]):          # a wounded man already carried off is gone
+				prev_members[i] = squad.member_nodes[i].global_position
 	if flying:
 		if engaged:
 			var to_aim := Vector3(aim.x - point.x, 0.0, aim.z - point.z)
@@ -640,6 +641,7 @@ func _set_garrisoned(on: bool) -> void:
 ## Halted: a squad stands at the given points (behind cover), a vehicle at `point` facing `facing`.
 ## Soldiers, ground vehicles, and helicopters already on the map move and turn smoothly to their new slots instead of snapping.
 var cover_gaps: Array = []              # metres from each man's place to the wall he hides behind
+var cover_ends: Array = []              # way along the wall to its near end, zero when it is far
 var cover_height := 0.0
 var low_from := 99                      # soldiers from this one on lie down in a fight: they are behind a crater's bank
 
@@ -650,6 +652,7 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 		return
 	if life != null:
 		life.gaps = cover_gaps
+		life.ends = cover_ends
 		life.cover_height = cover_height
 	var was_moving := not halted
 	halted = true
@@ -669,7 +672,8 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 		var prev_members: Array[Vector3] = []
 		prev_members.resize(squad.member_nodes.size())
 		for i in squad.member_nodes.size():
-			prev_members[i] = squad.member_nodes[i].global_position
+			if is_instance_valid(squad.member_nodes[i]):          # a wounded man already carried off is gone
+				prev_members[i] = squad.member_nodes[i].global_position
 		if facing.length() > 0.01:
 			heading = Vector3(facing.x, 0.0, facing.z).normalized()
 		if initialized and dt > 0.0 and position.distance_to(point) < 80.0:
@@ -690,6 +694,9 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				continue
 			var member: Node3D = squad.member_nodes[i]
 			var at: Vector3 = members[i] if i < members.size() else point
+			var post: Array = life.post(i) if life != null else []
+			if not post.is_empty():                                # a loader's place is by the tube, a helper's by the wounded
+				at = post[0]
 			var now_at: Vector3 = prev_members[i]
 			var diff := Vector2(at.x - now_at.x, at.z - now_at.z)
 			var dist := diff.length()
@@ -730,6 +737,8 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 				var to_aim := Vector3(aim_pt.x - at.x, 0.0, aim_pt.z - at.z)
 				if to_aim.length() > 0.5:
 					look = to_aim.normalized()
+			if not post.is_empty():
+				look = post[1]
 			var look_b := Basis.looking_at(look, Vector3.UP, true)
 			member.global_basis = look_b if (not initialized or dt <= 0.0) else member.global_basis.orthonormalized().slerp(look_b, clampf(dt * 8.0, 0.0, 1.0))
 		initialized = true
@@ -1188,10 +1197,13 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 				var walker: Node3D = squad.member_nodes[walkers[k]]
 				muzzles.append(walker.global_position + Vector3.UP * 1.3 + walker.global_basis.z * 0.9)
 			return muzzles
+		if heavy and life != null and life.team != null and life.team.weapon() != null:
+			life.team.fired(sim_second, float(unit.get("cooldownTotal", 0.0)))
+			return [life.team.muzzle()]
 		var now := _now()
 		var free: Array = []
 		for i in squad.member_nodes.size():
-			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now and not boarding_acts.has(i):
+			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now and not boarding_acts.has(i) and (life == null or not life.errands.has(i) and (life.team == null or not life.team.serving(i))):
 				free.append(i)
 		free.shuffle()
 		if life != null:
@@ -1257,6 +1269,8 @@ func _posture() -> void:
 		var own: AnimationPlayer = squad.players[i]
 		var knows := func(name: String) -> bool: return own != null and own.has_animation(name)
 		var wanted := "prone" if i >= low_from and sim != "stand" else want
+		if life != null and (life.errands.has(i) or life.team != null and life.team.serving(i) and i != life.team.gunner):
+			wanted = "stand"                    # the pose of the loader or helper does the kneeling
 		if wanted == "kneel" and not knows.call("stand_to_crouch") and knows.call("prone_shoot"):
 			wanted = "prone"                    # some models never learnt to kneel: better lying than standing up behind cover
 		if wanted == pose:
@@ -1495,7 +1509,7 @@ func fell(member: int, how: String, instant := false) -> void:
 		else:
 			squad.kill_member(member)
 		body.set_meta("fallen", "death")
-	elif life != null and life.die(member):
+	elif life != null and (life.hurt(member) or life.die(member)):
 		squad.alive_mask[member] = false
 		body.set_meta("fallen", "wound")
 	else:
@@ -1516,9 +1530,13 @@ func fell(member: int, how: String, instant := false) -> void:
 		body.set_meta("fallen", "wound")
 	if squad.handover_specialist(member):
 		_refresh_meshes()
+		if life != null:
+			life.regroup()
 	if bodies != null:
 		body.reparent(bodies, true)
 	if how != "death":
+		if life != null:
+			life.tend(body, CASUALTY_LIE_S / maxf(game_speed, 1.0) - 1.0)
 		var tween := body.create_tween()
 		tween.tween_interval(CASUALTY_LIE_S / maxf(game_speed, 1.0))
 		tween.tween_property(body, "position:y", body.position.y - 1.2, 1.5)

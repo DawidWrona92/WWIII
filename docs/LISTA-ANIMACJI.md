@@ -16,7 +16,7 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 
 - [x] siad plecami do osłony między strzałami
 - [x] wychylenie nad osłonę i schowanie
-- [ ] wychylenie zza boku osłony (skrajni żołnierze)
+- [x] wychylenie zza boku osłony (skrajni żołnierze)
 - [x] przytulenie do osłony pod ostrzałem
 
 ## 3. Transport
@@ -31,15 +31,23 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 ## 4. Działa i broń zespołowa
 
 - [x] zaczepienie działa do ciężarówki, holowanie, odczepienie
-- [ ] ładowniczy moździerza wrzuca granat w rytmie strzałów, drugi podaje
-- [ ] ładowniczy TOW i Fagota zakłada nową rurę
+- [x] ładowniczy moździerza wrzuca granat w rytmie strzałów, drugi podaje
+- [x] ładowniczy TOW i Fagota zakłada nową rurę
 - [x] D-30: składanie łóż pod lufę do marszu, rozstawianie na stanowisku
 - [x] uchwyty rąk i pochylenie przy pchaniu działa
 
 ## 5. Życie oddziału
 
 - [x] dowódca: lornetka, sygnały ręką
-- [ ] rzut granatem dymnym
-- [ ] sanitariusz przy rannym
+- [x] rzut granatem dymnym
+- [x] ranny zwija się z bólu na ziemi
+- [x] sanitariusz przy rannym
 - [x] postój: rozglądanie, odpoczynek na kolanie, poprawienie hełmu, łyk z manierki
 - [x] ładowanie na leżąco
+- [ ] wyciąganie rannego spod ognia
+
+## Do decyzji
+
+- wsiadanie moździerza, wyrzutni i plot. do pojazdów (dziś symulacja na to nie pozwala)
+- działo pod śmigłowcem na linie
+- wolniejsza ciężarówka z działem na haku (dziś jedzie tak samo)
