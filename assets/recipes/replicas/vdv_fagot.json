@@ -33,5 +33,10 @@
   "rd54_pack",
   "straps",
   "chest_strap"
- ]
+ ],
+ "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  }
+ }
 }

@@ -279,6 +279,37 @@
      ]
     }
    ]
+  },
+  {
+   "kind": "strap",
+   "part": "binoculars_strap",
+   "slot": "binoculars_strap",
+   "color": [
+    84,
+    56,
+    34
+   ],
+   "material": "leather",
+   "items": [
+    {
+     "part": "binoculars_strap",
+     "x": 0.062,
+     "front": 1.175,
+     "back": 1.4,
+     "widths": [
+      [
+       0,
+       0.013
+      ],
+      [
+       1,
+       0.013
+      ]
+     ],
+     "pin": 0.8,
+     "thick": 0.0025
+    }
+   ]
   }
  ],
  "map_case": [
@@ -643,7 +674,7 @@
     116,
     58
    ],
-   "material": "steel",
+   "material": "cloth",
    "width": 0.052,
    "diagonal": {
     "from": [
@@ -667,7 +698,7 @@
     116,
     58
    ],
-   "material": "steel",
+   "material": "cloth",
    "width": 0.052,
    "diagonal": {
     "from": [

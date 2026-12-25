@@ -40,14 +40,15 @@
   "pistol"
  ],
  "change": {
-  "tunic": {
+  "tunic_skirt": {
+   "loose": 0.008,
    "color": [
     92,
     100,
     80
    ]
   },
-  "tunic_skirt": {
+  "tunic": {
    "color": [
     92,
     100,
@@ -76,6 +77,13 @@
    ]
   },
   "leg_pockets": {
+   "color": [
+    92,
+    100,
+    80
+   ]
+  },
+  "knee_patch": {
    "color": [
     92,
     100,

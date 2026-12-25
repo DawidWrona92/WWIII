@@ -72,13 +72,20 @@
   "binoculars"
  ],
  "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  },
   "telnyashka": {
-   "hem": 0.045
+   "hem": 0.12,
+   "sleeve": 0.9
   },
   "trousers": {
    "boots": "over",
    "hem_drop": 0.012,
    "blouse": 0
   }
+ },
+ "cut": {
+  "layer_underwear": 9
  }
 }

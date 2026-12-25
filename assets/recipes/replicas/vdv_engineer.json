@@ -33,5 +33,10 @@
  "add": [
   "shovel",
   "satchel"
- ]
+ ],
+ "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  }
+ }
 }

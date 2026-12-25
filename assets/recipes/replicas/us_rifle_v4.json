@@ -91,7 +91,8 @@
     128
    ],
    "hem": -0.012,
-   "overlap": 0.02
+   "overlap": 0.02,
+   "loose": 0.009
   },
   "trousers": {
    "boots": "over",

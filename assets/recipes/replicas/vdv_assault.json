@@ -34,6 +34,11 @@
  "add": [
   "chest_rig"
  ],
+ "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  }
+ },
  "weapon": {
   "glb": "out/rpks74/rpks74-lod2.glb",
   "hands": "replica-forge/examples/ak74/hands/hands.json",

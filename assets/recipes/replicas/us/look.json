@@ -2,6 +2,18 @@
  "_doc": "Powierzchnie żołnierza USA. `print` kładzie obraz wzoru w skali tkaniny: size_m = szerokość obrazu w metrach.",
  "look": [
   {
+   "match": "steel:3c422c",
+   "kind": "leather",
+   "color": [
+    56,
+    62,
+    42
+   ],
+   "rough": 0.75,
+   "metallic": 0,
+   "crease": 0
+  },
+  {
    "match": "cloth:585643",
    "kind": "cotton",
    "color": [

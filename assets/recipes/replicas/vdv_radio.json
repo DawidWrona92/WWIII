@@ -35,5 +35,10 @@
  ],
  "add": [
   "radio"
- ]
+ ],
+ "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  }
+ }
 }

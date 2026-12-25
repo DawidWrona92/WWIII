@@ -67,6 +67,9 @@
   "medic_bag"
  ],
  "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  },
   "trousers": {
    "boots": "over",
    "hem_drop": 0.012,

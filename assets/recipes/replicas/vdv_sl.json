@@ -40,5 +40,10 @@
  "add": [
   "binoculars",
   "map_case"
- ]
+ ],
+ "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  }
+ }
 }

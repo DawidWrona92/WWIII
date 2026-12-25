@@ -70,6 +70,16 @@
   "chest_rig"
  ],
  "change": {
+  "tunic_skirt": {
+   "loose": 0.009,
+   "color": [
+    52,
+    60,
+    84
+   ],
+   "hem": -0.012,
+   "overlap": 0.02
+  },
   "tunic": {
    "color": [
     52,
@@ -88,15 +98,6 @@
     "depth": 0.03,
     "width": 0.07
    }
-  },
-  "tunic_skirt": {
-   "color": [
-    52,
-    60,
-    84
-   ],
-   "hem": -0.012,
-   "overlap": 0.02
   },
   "trousers": {
    "boots": "over",

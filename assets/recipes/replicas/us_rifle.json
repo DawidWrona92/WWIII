@@ -78,16 +78,16 @@
    "max_error_m": 0.02
   },
   "layer_bottom": {
-   "ratio": 0.42,
-   "max_error_m": 0.03
+   "ratio": 0.5,
+   "max_error_m": 0.006
   },
   "layer_tunic_5": {
-   "ratio": 0.36,
-   "max_error_m": 0.03
+   "ratio": 0.45,
+   "max_error_m": 0.006
   },
   "layer_tunic_skirt": {
-   "ratio": 0.35,
-   "max_error_m": 0.03
+   "ratio": 0.55,
+   "max_error_m": 0.007
   },
   "layer_feet": {
    "ratio": 0.4,
@@ -122,8 +122,8 @@
    "max_error_m": 0.004
   },
   "layer_vest": {
-   "ratio": 0.3,
-   "max_error_m": 0.02
+   "ratio": 0.4,
+   "max_error_m": 0.004
   }
  },
  "cut": {

@@ -34,6 +34,11 @@
  "add": [
   "pistol"
  ],
+ "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  }
+ },
  "weapon": {
   "glb": "out/pkm/pkm-lod2.glb",
   "hands": "replica-forge/examples/ak74/hands/hands.json",

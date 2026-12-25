@@ -68,14 +68,15 @@
   "chest_rig"
  ],
  "change": {
-  "tunic": {
+  "tunic_skirt": {
+   "loose": 0.008,
    "color": [
     120,
     138,
     104
    ]
   },
-  "tunic_skirt": {
+  "tunic": {
    "color": [
     120,
     138,
@@ -107,6 +108,13 @@
    "blouse": 0
   },
   "leg_pockets": {
+   "color": [
+    120,
+    138,
+    104
+   ]
+  },
+  "knee_patch": {
    "color": [
     120,
     138,

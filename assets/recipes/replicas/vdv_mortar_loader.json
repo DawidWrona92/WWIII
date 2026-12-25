@@ -42,8 +42,15 @@
   "rounds"
  ],
  "change": {
+  "tunic_skirt": {
+   "loose": 0.008
+  },
   "telnyashka": {
-   "hem": 0.045
+   "hem": 0.12,
+   "sleeve": 0.9
   }
+ },
+ "cut": {
+  "layer_underwear": 9
  }
 }

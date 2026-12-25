@@ -86,12 +86,53 @@
    "dust": 0.08
   },
   {
+   "match": "cloth:96743a",
+   "kind": "canvas",
+   "color": [
+    138,
+    102,
+    48
+   ],
+   "rough": 0.5,
+   "crease": 0,
+   "stripes": {
+    "step": 0.013,
+    "width": 0.0045,
+    "color": [
+     44,
+     42,
+     34
+    ]
+   }
+  },
+  {
+   "match": "steel:4a5236",
+   "kind": "leather",
+   "color": [
+    66,
+    74,
+    48
+   ],
+   "rough": 0.75,
+   "metallic": 0,
+   "crease": 0
+  },
+  {
+   "match": "leather:343822",
+   "kind": "canvas",
+   "color": [
+    70,
+    72,
+    46
+   ]
+  },
+  {
    "match": "cloth:867046",
    "kind": "cotton",
    "color": [
-    128,
-    108,
-    70
+    112,
+    99,
+    66
    ],
    "crease": 0.0008
   },

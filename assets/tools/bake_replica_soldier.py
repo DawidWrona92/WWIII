@@ -48,6 +48,7 @@ def dressed(garments, recipe, forge):
     left = [{**g, **({"items": [i for i in g["items"] if i.get("part") not in drop]} if "items" in g else {})} for g in garments if not drop & {g.get("slot"), g.get("part")}]
     change = recipe.get("change", {})
     left = [{**g, **{k: v for name in (g.get("part"), g.get("slot")) if name in change for k, v in change[name].items()}} for g in left]
+    left = [{**g, "items": [{**i, **change.get(i.get("part"), {})} for i in g["items"]]} if "items" in g else g for g in left]
     if not recipe.get("add"):
         return left
     kit = json.loads(file_of(recipe["extras"], forge).read_text(encoding="utf-8"))

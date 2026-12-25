@@ -39,14 +39,15 @@
   "probe"
  ],
  "change": {
-  "tunic": {
+  "tunic_skirt": {
+   "loose": 0.008,
    "color": [
     104,
     106,
     72
    ]
   },
-  "tunic_skirt": {
+  "tunic": {
    "color": [
     104,
     106,
@@ -75,6 +76,13 @@
    ]
   },
   "leg_pockets": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "knee_patch": {
    "color": [
     104,
     106,

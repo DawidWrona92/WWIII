@@ -63,14 +63,15 @@
   "chest_strap"
  ],
  "change": {
-  "tunic": {
+  "tunic_skirt": {
+   "loose": 0.008,
    "color": [
     150,
     148,
     100
    ]
   },
-  "tunic_skirt": {
+  "tunic": {
    "color": [
     150,
     148,
@@ -102,6 +103,13 @@
    "blouse": 0
   },
   "leg_pockets": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "knee_patch": {
    "color": [
     150,
     148,

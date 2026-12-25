@@ -45,14 +45,15 @@
   "leg_pockets"
  ],
  "change": {
-  "tunic": {
+  "tunic_skirt": {
+   "loose": 0.008,
    "color": [
     150,
     148,
     100
    ]
   },
-  "tunic_skirt": {
+  "tunic": {
    "color": [
     150,
     148,
@@ -81,6 +82,13 @@
    ]
   },
   "leg_pockets": {
+   "color": [
+    150,
+    148,
+    100
+   ]
+  },
+  "knee_patch": {
    "color": [
     150,
     148,

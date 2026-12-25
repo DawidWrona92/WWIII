@@ -217,8 +217,8 @@ ROWS = np.r_[0, .04, np.linspace(.12, .88, 9), .94, .98, 1.]
 def panama_su(g, color=KHAKI, star=True, seed=2):
     """Panama polowa ZSRR: stożkowa główka z czterech klinów, opadające przeszyte rondo, pasek na dwóch guzikach."""
     cloth, strap, metal = ("cloth", color), ("leather", (52, 56, 34)), ("steel", (66, 70, 44))
-    y, r = g.base(.030, .002, .005)
-    p = g.crown(y, r, .150, [(0, 1.), (.12, 1.), (.35, .92), (.55, .78), (.72, .59), (.86, .38), (.95, .20), (1, 0)], ROWS, seams=(0, np.pi/2, np.pi, -np.pi/2), puff=.0045, fold=.0050, seed=seed, lean=(.010, -.020))
+    y, r = g.base(.050, .010, .005)
+    p = g.crown(y, r, .122, [(0, 1.), (.15, 1.), (.40, .95), (.60, .85), (.76, .69), (.89, .47), (.97, .25), (1, 0)], ROWS, seams=(0, np.pi/2, np.pi, -np.pi/2), puff=.0045, fold=.0050, seed=seed, lean=(.010, -.020))
     top, under = g.brim(p[0], .058, lambda a: 46 - 8*np.cos(a), wave=.0045, seed=seed, height=.0007, curl=.12)
     g.grid(np.concatenate([p[::-1], top]), cloth)
     g.grid(under, cloth)
