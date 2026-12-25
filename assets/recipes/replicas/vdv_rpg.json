@@ -1,0 +1,156 @@
+{
+ "_doc": "Strzelec RPG-16 w hełmie i starszym, spłowiałym mundurze.",
+ "like": "vdv_rifle",
+ "look": "assets/recipes/replicas/vdv/look.json",
+ "extras": "assets/recipes/replicas/vdv/extras.json",
+ "edits": {
+  "footwear": {
+   "replica": "vdv_boot"
+  },
+  "height": 1.8,
+  "age": 26,
+  "weight": 0.46,
+  "muscle": 0.62,
+  "skin": [
+   190,
+   150,
+   120
+  ],
+  "face": {
+   "jaw": 1.06,
+   "nose": 1.05,
+   "cheek": 0.97,
+   "eye_size": 1.0
+  },
+  "hair": [
+   120,
+   92,
+   58
+  ]
+ },
+ "change": {
+  "tunic_skirt": {
+   "loose": 0.008,
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "tunic": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "collar": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "pockets": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "trousers": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "leg_pockets": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  },
+  "knee_patch": {
+   "color": [
+    104,
+    106,
+    72
+   ]
+  }
+ },
+ "add": [
+  "pistol"
+ ],
+ "weapon": {
+  "glb": "out/rpg16/rpg16-lod2.glb",
+  "hands": "replica-forge/examples/ak74/hands/hands.json",
+  "sockets": {
+   "fore": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "handguard": {
+    "node": "handguard_socket",
+    "offset": [
+     0,
+     0.0005,
+     -0.03
+    ],
+    "rotation_deg": [
+     0,
+     0,
+     180
+    ]
+   },
+   "butt": {
+    "node": "stock_butt",
+    "offset": [
+     0,
+     -0.14,
+     0.03
+    ]
+   }
+  },
+  "moving": {},
+  "edits": {
+   "check_connected": false
+  }
+ },
+ "clips": {
+  "reload": "reload_no_magazine"
+ },
+ "accepted": [
+  {
+   "clip": "death",
+   "check": "penetration",
+   "what": "item~trunk",
+   "limit": 0.091,
+   "why": "rura mija ciało padającego, wejście do 9 cm przez ułamek sekundy"
+  },
+  {
+   "clip": "death",
+   "check": "hand_step",
+   "what": "hand_l",
+   "limit": 0.104,
+   "why": "lewa dłoń puszcza granatnik i leci w dół do 10 cm na klatkę, obejrzane klatka po klatce"
+  },
+  {
+   "clip": "death",
+   "check": "elbow_step",
+   "what": "elbow_l",
+   "limit": 0.044,
+   "why": "łokieć za puszczającą dłonią, 3 mm ponad próg"
+  }
+ ]
+}

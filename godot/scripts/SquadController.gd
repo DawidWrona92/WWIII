@@ -51,7 +51,7 @@ func _ready() -> void:
 
 
 const SPECIALIST_WEAPONS: PackedStringArray = [
-	"m47_dragon", "fagot_9k111", "bgm71_tow", "rpg7", "m72_law",
+	"m47_dragon", "fagot_9k111", "bgm71_tow", "rpg16", "rpg7", "m72_law",
 	"fim92_stinger", "strela3_9k34", "m224_mortar", "podnos_2b14", "strela2", "igla", "m60", "pkm", "rpk74", "svd", "m21"
 ]
 

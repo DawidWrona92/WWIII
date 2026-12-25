@@ -1,0 +1,12 @@
+{
+ "name": "RPG-16",
+ "scale": "długość 1104 mm, kaliber 58,3 mm",
+ "sources": [
+  {"what": "lewy bok z granatem PG-16", "url": "https://photo.weaponsystems.net/image/s-carousel/n-iw_rl_rpg16_m05.jpg/--/img/ws/iw_rl_rpg16_m05.jpg"},
+  {"what": "lewy bok z celownikiem", "url": "https://modernfirearms.net/userfiles/images/grenade/gl03/rpg-16.jpg"},
+  {"what": "rysunek: złożony i rozłożony na dwie części", "url": "https://photo.weaponsystems.net/image/s-carousel/n-iw_rl_rpg16_v1.jpg/--/img/ws/iw_rl_rpg16_v1.jpg"},
+  {"what": "spadochroniarz z bronią na barku", "url": "https://photo.weaponsystems.net/image/s-carousel/n-iw_rl_rpg16_m02.jpg/--/img/ws/iw_rl_rpg16_m02.jpg"},
+  {"what": "długość i kaliber", "url": "https://en.wikipedia.org/wiki/RPG-16"}
+ ],
+ "unverified": ["szerokości", "grubość ścianek", "położenie celownika w poprzek"]
+}

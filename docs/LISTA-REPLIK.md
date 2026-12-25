@@ -67,7 +67,7 @@ Broń: [x] M16A1, M203, M60, M21, Dragon, Stinger, TOW, M224 (z obsługą w `Cre
 - [x] `vdv_rifle`, `vdv_rifle_v2`, `vdv_rifle_v3`
 - [x] `vdv_sl`, `vdv_cmd`, `vdv_assault`, `vdv_mg`, `vdv_mg_asst`, `vdv_sniper`, `vdv_spotter`, `vdv_scout`, `vdv_medic`, `vdv_engineer`, `vdv_fagot`, `vdv_at_loader`, `vdv_aa`, `vdv_mortar`, dodatkowe odmiany do drużyn
 
-Broń: [x] AK-74 · [x] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 · [ ] AKS-74, GP-25, RPG-7 lub RPG-18, PM
+Broń: [x] AK-74 · [x] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 · [x] RPG-16 (strzelec `vdv_rpg` w drużynie desantników; ciężki strzał oddaje on, a nie przypadkowy strzelec) · [ ] AKS-74, GP-25, RPG-18, PM
 
 ## 6. Działa
 

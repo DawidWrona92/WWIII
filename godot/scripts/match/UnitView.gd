@@ -69,6 +69,8 @@ var travelled := 0.0              # metres moved (subtle natural sway)
 var last_point := Vector3.INF
 const ENGAGED_S := 15.0
 const MAGAZINE_BURSTS := 3        # rifle: a magazine lasts about three bursts
+const SHOULDER_WEAPONS := ["m47_dragon", "rpg16", "fim92_stinger", "strela3_9k34"]
+const GRENADE_WEAPONS := ["m16a1_m203"]
 const BELT_BURSTS := 6            # machine gun: a belt lasts longer
 
 const LOOPING := ["drive", "fly_forward", "damaged_flight", "track_cycle_l", "track_cycle_r", "idle", "walk", "run"]
@@ -1211,6 +1213,13 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 		for i in squad.member_nodes.size():
 			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now and not boarding_acts.has(i) and (life == null or not life.errands.has(i) and (life.team == null or not life.team.serving(i))):
 				free.append(i)
+		# The launcher fires the heavy shot and only that; the riflemen fire the rest.
+		var launcher := _launcher() if heavy else -1
+		if launcher >= 0:
+			return [_fire_launcher(launcher, free.has(launcher), now)]
+		var riflemen := free.filter(func(i): return not String(squad.member_nodes[i].get_meta("weapon", "")) in SHOULDER_WEAPONS)
+		if not heavy and not riflemen.is_empty():
+			free = riflemen
 		free.shuffle()
 		if life != null:
 			free.sort_custom(func(a, b): return life.readiness(a) < life.readiness(b))
@@ -1252,6 +1261,35 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 		_once("fire_atgm" if heavy and player != null and player.has_animation("fire_atgm") else "fire")
 	muzzles.append(muzzle_world_pos())
 	return muzzles
+
+
+## The living man with the squad's launcher, or -1.
+func _launcher() -> int:
+	for weapons: Array in [SHOULDER_WEAPONS, GRENADE_WEAPONS]:
+		for i in squad.member_nodes.size():
+			if squad.alive_mask[i] and not boarding_acts.has(i) and String(squad.member_nodes[i].get_meta("weapon", "")) in weapons:
+				return i
+	return -1
+
+
+## He kneels, fires and loads the next round. Returns the muzzle.
+func _fire_launcher(i: int, free: bool, now: float) -> Vector3:
+	var body: Node3D = squad.member_nodes[i]
+	var prone: bool = member_pose.get(i, "stand") == "prone"
+	if free:
+		if life != null:
+			life.fight(i, 6.0)
+		if squad._play(i, "prone_shoot" if prone else "crouch_shoot", false):
+			var player_i: AnimationPlayer = squad.players[i]
+			var busy: float = player_i.get_animation(player_i.assigned_animation).length
+			if not prone:
+				member_pose[i] = "kneel"
+				if player_i.has_animation("reload"):
+					player_i.get_animation("reload").loop_mode = Animation.LOOP_NONE
+					player_i.queue("reload")
+					busy += player_i.get_animation("reload").length
+			member_busy[i] = now + busy / maxf(game_speed, 1.0)
+	return body.global_position + Vector3.UP * (0.35 if prone else 1.1) + body.global_basis.z * 0.9
 
 
 func _is_mg() -> bool:

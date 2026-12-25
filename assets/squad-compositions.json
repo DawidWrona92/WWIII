@@ -730,13 +730,13 @@
           ]
         },
         {
-          "role_pl": "Desantnik 4 (starszy mundur)",
-          "role_en": "Rifleman 4",
-          "weapon": "aks74",
-          "model_id": "vdv_rifle_v4",
-          "model_glb": "assets/out/characters/variants/vdv_rifle_v4.glb",
+          "role_pl": "Strzelec RPG-16",
+          "role_en": "RPG-16 Gunner",
+          "weapon": "rpg16",
+          "model_id": "vdv_rpg",
+          "model_glb": "assets/out/characters/variants/vdv_rpg.glb",
           "abilities": [
-            "ogien_karabinowy"
+            "granatnik_rpg16"
           ]
         }
       ]

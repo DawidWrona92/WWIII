@@ -309,7 +309,7 @@ VARIANT_SPECS: list[dict] = [
 
 # Odmiany z Kuźni Replik (assets/recipes/replicas), których stary zestaw nie zna.
 REPLICA_VARIANTS = {"us_at_loader", "us_medic_v2", "us_rifle_v4", "us_rifle_v5", "us_rifle_v6", "us_engineer_v2", "vdv_rifle_v4", "vdv_rifle_v5", "vdv_rifle_v6", "vdv_radio",
-                    "vdv_assault_v2", "vdv_engineer_v2", "vdv_medic_v2", "vdv_mortar_loader"}
+                    "vdv_assault_v2", "vdv_engineer_v2", "vdv_medic_v2", "vdv_mortar_loader", "vdv_rpg"}
 
 
 def _model_path(mid: str) -> str:
@@ -467,7 +467,7 @@ SQUAD_COMPOSITIONS: dict[str, dict] = {
             _m("Desantnik 1 (SSh-68)", "Rifleman 1", "aks74", "vdv_rifle", ["ogien_karabinowy"]),
             _m("Desantnik 2 (panamka + adidasy)", "Rifleman 2", "aks74", "vdv_rifle_v2", ["ogien_karabinowy"]),
             _m("Desantnik 3 (KZS + adidasy)", "Rifleman 3", "aks74", "vdv_rifle_v3", ["ogien_karabinowy"]),
-            _m("Desantnik 4 (starszy mundur)", "Rifleman 4", "aks74", "vdv_rifle_v4", ["ogien_karabinowy"]),
+            _m("Strzelec RPG-16", "RPG-16 Gunner", "rpg16", "vdv_rpg", ["granatnik_rpg16"]),
         ],
     },
     "vdv_scout": {
