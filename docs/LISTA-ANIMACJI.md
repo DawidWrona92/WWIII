@@ -63,6 +63,33 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 - [x] nowy ruch zaczyna się od pozy, w której człowiek właśnie jest
 - [x] stopy idą w tempie prawdziwej prędkości; rozpędzanie, hamowanie, obrót w miejscu krokami
 
+## 8. Pojazdy
+
+Stan z przeglądu kodu i modeli. „Jest w modelu" oznacza gotowy klip albo ruchomą część, której gra nie używa.
+
+- [x] jazda: koła i gąsienice się kręcą, kadłub lekko buja, antena się kołysze; kurz spod kół
+- [x] kadłub układa się do terenu, przechył przy hamowaniu
+- [x] wieża i lufa celują, odrzut przy strzale
+- [x] reakcja na trafienie i usterkę, zniszczenie, wrak z ogniem
+- [x] holowane działo skręca za ciągnikiem, a jego koła toczą się zgodnie z drogą
+- [ ] koła i gąsienice w tempie prawdziwej prędkości; dziś zawsze jeden obrót na 1,6 s, czyli około 2 m/s
+- [ ] cofanie: koła kręcą się do tyłu
+- [ ] skręcanie przednich kół (jest w modelu) i gąsienice o różnej prędkości w zakręcie (jest w modelu)
+- [ ] zawieszenie: każde koło osobno na dołku, przysiad przy ruszaniu, przechył w zakręcie
+- [ ] silnik na postoju: drżenie i spaliny
+- [ ] drzwi UAZ-a (są w modelu), burta ciężarówki, tylne włazy BTR-D i BMD
+- [ ] kierowca za kierownicą, dowódca w otwartym włazie, chowa się pod ostrzałem
+- [ ] granaty dymne z pojazdu (klip jest w modelu)
+- [ ] rodzaje zniszczenia: przebita opona, zerwana gąsienica, wybuch amunicji
+
+## 9. Śmigłowce
+
+- [x] rozkręcanie i zwalnianie wirnika, pochylenie przy ruszaniu i hamowaniu, przechył w zakręcie, kołysanie w zawisie
+- [x] drzwi UH-60, rampy, kurz pod wirnikiem, wieżyczka celuje, strzały, upadek po zestrzeleniu
+- [ ] upadek z obrotem i odłamaną belką zamiast prostego opadania
+- [ ] strzelec pokładowy w drzwiach
+- [ ] ugięcie podwozia przy lądowaniu
+
 ## Decyzje
 
 - drużyny z bronią ciężką wsiadają do pojazdów: tak
