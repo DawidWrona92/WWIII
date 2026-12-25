@@ -99,7 +99,7 @@ Broń: [x] AK-74 · [~] RPKS-74, PKM, SWD, Strzała-3, Fagot 9K111, Podnos 2B14 
 - [x] przyczepa rolnicza jednoosiowa, z drewnem albo ze słomą (`props/trailer.py`)
 - [x] wystrój wszystkich 28 typów budynków (`props/village.py`): rynny z rurami, płatwie i rama szczytu, gąsiory, śniegołapy, szprosy i opaski okien, kwiaty, anteny; kościół z zegarami, łukami i kulą pod krzyżem, szkoła i świetlica z gzymsami, zegarem i okiennicami strychu, gospoda z narożnikami, stodoły z wrotami
 - [x] drobiazgi przy ścianach: rowery, ławki, drewno pod okapem, skrzynka i budka Bundespost
-- [ ] tynk z bliska wygląda na powtarzający się wzór, do poprawy w materiale
+- [x] tynk bez powtarzających się plam (`house_finish.gdshader`)
 
 Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostają bez zmian.
 
@@ -110,3 +110,10 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 - [x] kamuflaż MERDC na pojazdach USA i wspólny kurz, zacieki i spłowienie wszystkich pojazdów (`ReplicaFinish.gd`)
 - [ ] błoto i kurz na mundurach
 - [ ] pomiar klatek na prawdziwej karcie graficznej i ewentualne lżejsze wersje
+
+## Obsługa dział (prośba użytkownika)
+
+- [ ] ludzie przy M102, D-30 i ZU-23-2: celowniczy, ładowniczy, dowódca działa, amunicyjny
+- [ ] ruchy ładowania i celowania zgrane z szybkostrzelnością działa i chwilą strzału
+- [ ] marsz: działo na holu bez ludzi przy lufie, obsługa w ciągniku
+- [ ] straty obsługi widoczne przy uszkodzeniu działa

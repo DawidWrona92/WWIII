@@ -51,6 +51,12 @@ void fragment() {
 		}
 		ROUGHNESS = 0.85 + moss * 0.1;
 	} else {
+		// The photo's own blotches repeat every 1.9 m: divide them out and keep the grain, then lay broad patches that do not repeat on one wall.
+		vec3 whole = textureLod(finish, UV, 10.0).rgb;
+		base *= whole / max(textureLod(finish, UV, 6.6).rgb, vec3(0.02));
+		base = mix(dot(base, vec3(0.333)) / dot(whole, vec3(0.333)) * whole, base, 0.35);
+		float patches = textureLod(rough_map, UV * vec2(0.113, 0.149) + 0.37, 5.0).r - textureLod(rough_map, UV, 10.0).r;
+		base *= 1.0 + clamp(patches * 0.9, -0.12, 0.10);
 		// Stretch the existing plaster roughness along the direction of rain.
 		float streak = texture(rough_map, UV * vec2(0.63, 0.095)).r;
 		float damp = 1.0 - smoothstep(0.15, 1.25 + 1.35 * smoothstep(0.63, 0.96, streak), local_pos.y);

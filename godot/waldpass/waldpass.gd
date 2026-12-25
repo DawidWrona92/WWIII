@@ -735,7 +735,7 @@ func _build_props(neutral: bool) -> bool:
 		if not neutral and DisplayServer.get_name() != "headless":
 			var merged := _merge_building_meshes(node)
 			var state: Dictionary = node.get_meta("war", {"harm": 0.0})
-			if merged and (building.has("finishWear") or state.harm > 0.0):
+			if merged:
 				finishes.weather_merged(merged, building.get("finishWear", {"age": 0.35, "moisture": 0.25}), state)
 				if war != null and state.harm > 0.0:
 					var door: Variant = building.get("access", {}).get("door")
