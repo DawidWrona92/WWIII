@@ -119,4 +119,4 @@ Budynki zmieniają tylko wygląd. Obrys, wysokość i siatka widoczności zostaj
 - [x] straty: trafiony pada przy dziale, a jego robotę przejmuje amunicyjny albo dowódca
 - [x] Stinger, Strzała-3 i Dragon leżą na barku, nie pod pachą; na leżąco wchodzą jeszcze w mundur do 5 cm, przy upadku poległego przez moment do 16 cm (odstępstwa w przepisach)
 - [x] celowniczowie TOW, Fagota i moździerzy klęczą lub leżą przy rozstawionej broni z dłońmi na uchwytach (`CrewWeapon.gd`, test `crew_weapon_test.gd`); po śmierci broń przejmuje następca
-- [ ] uchwyty rąk i pochylenie przy pchaniu działa
+- [x] uchwyty rąk i pochylenie przy pchaniu działa

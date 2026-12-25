@@ -24,7 +24,13 @@ const GUNS := {
 		"sight": Vector3(0.36, 0.30, 0.36), "wheel": Vector3(0.52, 0.62, -0.78), "wheel_r": 0.14,
 		"lever": Vector3(0.24, 0.0, -0.28), "bore": Vector3(0, 0.02, -0.34), "length": 0.80, "falls": Vector3(0.0, 0.06, -2.1),
 		"elevation": [22.0, 40.0], "load_at": 10.0,
-		"push": [Vector3(0.75, 0, -2.75), Vector3(1.25, 0, 0.0), Vector3(-1.25, 0, 0.0), Vector3(-0.75, 0, -2.75), Vector3(0.85, 0, -1.75), Vector3(-0.85, 0, -1.75)], "push_y": 0.85,
+		"push": [
+			[Vector3(0.55, 0, -3.7), Vector3(0.24, 0.5, -3.18), Vector3(0.04, 0.68, -3.5), 1.35, 0.17],
+			[Vector3(0.95, 0, -0.8), Vector3(1, 0.7, -0.18), Vector3(0.8, 0.7, -0.18), 0.75, 0.06],
+			[Vector3(-0.95, 0, -0.8), Vector3(-0.8, 0.7, -0.18), Vector3(-1, 0.7, -0.18), 0.75, 0.06],
+			[Vector3(-0.55, 0, -3.7), Vector3(-0.04, 0.68, -3.5), Vector3(-0.24, 0.5, -3.18), 1.35, 0.17],
+			[Vector3(0.88, 0, -2.05), Vector3(0.6, 0.55, -1.5), Vector3(0.55, 0.54, -1.72), 1.35, 0.17],
+			[Vector3(-0.88, 0, -2.05), Vector3(-0.55, 0.54, -1.72), Vector3(-0.6, 0.55, -1.5), 1.35, 0.17]],
 	},
 	"vdv_d30": {
 		"cycle": 20.0, "men": ["vdv_sl", "vdv_rifle_v6", "vdv_rifle_v2", "vdv_rifle_v3", "vdv_rifle_v5", "vdv_rifle_v4"],
@@ -37,13 +43,23 @@ const GUNS := {
 		"sight": Vector3(0.40, 0.33, -0.36), "wheel": Vector3(0.48, 0.84, -0.34), "wheel_r": 0.14,
 		"lever": Vector3(-0.27, -0.10, -1.10), "bore": Vector3(0, 0.0, -1.34), "length": 0.56, "falls": Vector3(0.45, 0.07, -2.6),
 		"elevation": [20.0, 32.0], "load_at": 8.0,
-		"push": [Vector3(1.35, 0, -0.25), Vector3(-1.35, 0, -0.25), Vector3(0.28, 0, -1.95), Vector3(-0.28, 0, -1.95), Vector3(0.95, 0, -1.10), Vector3(-0.95, 0, -1.10)], "push_y": 0.95,
+		"push": [
+			[Vector3(0.95, 0, -0.85), Vector3(0.94, 0.76, -0.24), Vector3(0.76, 0.76, -0.24), 0.7, 0.04],
+			[Vector3(-0.95, 0, -0.85), Vector3(-0.76, 0.76, -0.24), Vector3(-0.94, 0.76, -0.24), 0.7, 0.04],
+			[Vector3(0.34, 0, -2.02), Vector3(0.17, 0.9, -1.36), Vector3(0.04, 0.8, -1.42), 0.55, 0],
+			[Vector3(-0.34, 0, -2.02), Vector3(-0.04, 0.8, -1.42), Vector3(-0.17, 0.9, -1.36), 0.55, 0],
+			[Vector3(0.66, 0, -1.52), Vector3(0.22, 0.88, -1), Vector3(0.2, 0.82, -1.2), 0.55, 0],
+			[Vector3(-0.66, 0, -1.52), Vector3(-0.2, 0.82, -1.2), Vector3(-0.22, 0.88, -1), 0.55, 0]],
 	},
 	"vdv_zu": {
 		"cycle": 10.0, "men": ["vdv_rifle_v4", "vdv_rifle_v2", "vdv_rifle_v3", "vdv_rifle_v5"],
 		"tasks": ["seat_l", "seat_r", "box_l", "box_r"],
 		"round": "gun_magazine_23", "charge": "gun_magazine_23", "empty": "", "crate": "gun_crate_zu",
-		"push": [Vector3(1.25, 0, 0.0), Vector3(-1.25, 0, 0.0), Vector3(0.45, 0, -2.0), Vector3(-0.45, 0, -2.0)], "push_y": 0.8,
+		"push": [
+			[Vector3(0.92, 0, -0.85), Vector3(0.92, 0.68, -0.24), Vector3(0.76, 0.68, -0.24), 0.78, 0.06],
+			[Vector3(-0.92, 0, -0.85), Vector3(-0.76, 0.68, -0.24), Vector3(-0.92, 0.68, -0.24), 0.78, 0.06],
+			[Vector3(0.42, 0, -2.35), Vector3(0.04, 0.54, -1.85), Vector3(0.02, 0.54, -2.08), 1.35, 0.17],
+			[Vector3(-0.42, 0, -2.8), Vector3(-0.02, 0.54, -2.53), Vector3(-0.04, 0.54, -2.3), 1.35, 0.17]],
 	},
 }
 ## Kto przejmuje zadanie poległego: najpierw bez czego działo nie strzeli.
@@ -501,14 +517,14 @@ func _direct(man: Dictionary, index: int, t: float, marching: bool, dt: float) -
 
 
 func _push(want: Dictionary, index: int) -> void:
-	var at: Vector3 = kit.push[index]
-	want.at = _ground(at)
+	var spot: Array = kit.push[index]                            # gdzie stoi, lewa dłoń, prawa dłoń, skłon, przysiad
+	want.at = _ground(spot[0])
 	want.face = want.at + model.global_basis.z * 4.0
-	want.lean = 0.42
-	var grip := _ground(Vector3(at.x * 0.8, kit.push_y, at.z + 0.62))
-	var side := model.global_basis.x * 0.16
-	want.l = grip + side
-	want.r = grip - side
+	want.look = want.face + Vector3.UP * 1.2
+	want.l = _ground(spot[1])
+	want.r = _ground(spot[2])
+	want.lean = spot[3]
+	want.drop = spot[4]
 
 
 func _lead(want: Dictionary, t: float, ready: bool, man: Dictionary) -> void:
