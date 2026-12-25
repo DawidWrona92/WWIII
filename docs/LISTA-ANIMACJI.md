@@ -43,6 +43,9 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 - [x] ranny zwija się z bólu na ziemi
 - [x] sanitariusz przy rannym
 - [x] postój: rozglądanie, odpoczynek na kolanie, poprawienie hełmu, łyk z manierki
+- [x] papieros na stojąco i w kucki, z zapalaniem w osłonie dłoni, wydechem, strząsaniem popiołu i gaszeniem butem
+- [x] rozmowa w parach, twarzą do siebie; konserwa łyżką, drzemka, siad, wiązanie buta
+- [x] zegarek, przeciąganie się, grzanie dłoni, drapanie, pas, przegląd karabinu, patrzenie w niebo; dowódca z mapą
 - [x] ładowanie na leżąco
 - [x] wyciąganie rannego spod ognia
 
@@ -52,6 +55,13 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 - [x] postój i marsz po 25 s spokoju: śmielsza połowa oddziału, reszta ubezpiecza
 - [x] lornetka, manierka, ranny
 - [x] moździerze, wyrzutnie i przeciwlotnicy w pojazdach; ciężka broń leży na podłodze skrzyni
+
+## 7. Płynność
+
+- [x] gest idzie łukiem przez pozy, bez zatrzymań; głowa wyprzedza tułów
+- [x] oddech, przenoszenie ciężaru, kołysanie; klęczący i leżący też oddychają
+- [x] nowy ruch zaczyna się od pozy, w której człowiek właśnie jest
+- [x] stopy idą w tempie prawdziwej prędkości; rozpędzanie, hamowanie, obrót w miejscu krokami
 
 ## Decyzje
 

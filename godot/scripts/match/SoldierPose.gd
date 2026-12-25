@@ -9,6 +9,8 @@ const SPINE := [Vector3(0, 0.161, -0.023), Vector3(0, 0.201, -0.031), Vector3(0,
 const LIPS := Vector3(0, -0.025, 0.105)   # usta względem głowy, metry
 const BLEND := 0.28                 # przejście pod ogniem; na spokojnie podaje je `ease_s`
 const HEAD_LEAD := 0.10             # o tyle sekund wzrok wyprzedza tułów
+const FOREARM := [["forearm_tw1_l", "forearm_tw2_l", "forearm_tw3_l", "forearm_tw4_l"], ["forearm_tw1_r", "forearm_tw2_r", "forearm_tw3_r", "forearm_tw4_r"]]
+const UPPER_ARM := [["upper_arm_tw0_l", "upper_arm_tw1_l", "upper_arm_tw2_l"], ["upper_arm_tw0_r", "upper_arm_tw1_r", "upper_arm_tw2_r"]]
 const FINGERS := ["finger%d_%d_l", "finger%d_%d_r"]
 
 
@@ -85,6 +87,9 @@ var left_hand_at := Transform3D.IDENTITY
 var turned := 0.0                   # ile radianów obrócił się w miejscu, do kroków
 var turning := 0.0
 var freezing := false
+var fine := true                    # z bliska: palce i skręt skóry na przedramieniu; z daleka tego nie widać
+var fingers: Array[Array] = [[], []]
+var twists: Dictionary = {}
 
 
 static func of(member: Node3D) -> SoldierPose:
@@ -399,7 +404,7 @@ func _process_modification() -> void:
 		hold = clampf(hold, 0.0, 1.0)
 		cling = clampf(cling, 0.0, 1.0)
 		_reach(skeleton, side, target, pole, gun.basis * grips[side].basis, hold, roll, skull, cling)
-		if loose * (1.0 - hold) > 0.02:
+		if fine and loose * (1.0 - hold) > 0.02:
 			_relax(skeleton, side, loose * (1.0 - hold) * 0.75)
 	skeleton.set_bone_global_pose(bones.item_held, gun)
 	if unarmed:
@@ -486,20 +491,37 @@ func _reach(skeleton: Skeleton3D, side: int, target: Vector3, pole: Vector3, gri
 	var angle := 2.0 * atan2(Vector3(twist.x, twist.y, twist.z).dot(along), twist.w)
 	angle = clampf(wrapf(angle, -PI, PI), -2.4, 2.4)
 	_turn(skeleton, chain[2], hand)
-	_turn(skeleton, "elbow_mid_" + letter, upper.slerp(lower, 0.5))
-	_turn(skeleton, "hand_mid_" + letter, (Quaternion(along, angle) * lower).slerp(hand, 0.5))
-	for k in range(1, 5):
-		_turn(skeleton, "forearm_tw%d_%s" % [k, letter], Quaternion(along, angle * k / 5.0) * lower)
+	if not fine:
+		return
+	# Kości skrętu wiszą na ramieniu, przedramieniu albo dłoni, więc wystarczy im obrót względem rodzica.
+	var from_lower := lower.inverse()
+	_twist(skeleton, "elbow_mid_" + letter, from_lower * upper.slerp(lower, 0.5))
+	_twist(skeleton, "hand_mid_" + letter, hand.inverse() * (Quaternion(along, angle) * lower).slerp(hand, 0.5))
+	for k in 4:
+		_twist(skeleton, FOREARM[side][k], from_lower * Quaternion(along, angle * (k + 1) / 5.0) * lower)
 	for k in 3:
-		_turn(skeleton, "upper_arm_tw%d_%s" % [k, letter], upper)
+		_twist(skeleton, UPPER_ARM[side][k], Quaternion.IDENTITY)
+
+
+func _twist(skeleton: Skeleton3D, bone: String, by: Quaternion) -> void:
+	if not twists.has(bone):
+		if not bones.has(bone):
+			return
+		var parent := skeleton.get_bone_name(skeleton.get_bone_parent(bones[bone]))
+		twists[bone] = [bones[bone], (rest[parent] as Transform3D).basis.get_rotation_quaternion().inverse(), (rest[bone] as Transform3D).basis.get_rotation_quaternion()]
+	var part: Array = twists[bone]
+	skeleton.set_bone_pose_rotation(part[0], (part[1] as Quaternion) * by * (part[2] as Quaternion))
 
 
 func _relax(skeleton: Skeleton3D, side: int, by: float) -> void:
-	for finger in range(1, 6):
-		for joint in range(1, 4):
-			var bone := skeleton.find_bone(FINGERS[side] % [finger, joint])
-			if bone >= 0:
-				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(), by))
+	if fingers[side].is_empty():
+		for finger in range(1, 6):
+			for joint in range(1, 4):
+				var bone := skeleton.find_bone(FINGERS[side] % [finger, joint])
+				if bone >= 0:
+					fingers[side].append([bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()])
+	for part: Array in fingers[side]:
+		skeleton.set_bone_pose_rotation(part[0], skeleton.get_bone_pose_rotation(part[0]).slerp(part[1], by))
 
 
 ## Punkt podany względem głowy (jak LIPS) w układzie ciała, dla pozy stojącej albo siedzącej: tak dłoń trafia do ust.

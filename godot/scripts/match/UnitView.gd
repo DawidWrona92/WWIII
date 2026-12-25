@@ -76,6 +76,7 @@ const LOOPING := ["drive", "fly_forward", "damaged_flight", "track_cycle_l", "tr
 # What each man does beyond the baked clips (fear, cover, small habits at a halt).
 var life: SquadLife
 var near_camera := true
+var close_camera := true             # fingers and skin twist are worth computing
 var boarding_acts: Dictionary = {}   # member -> true while he climbs in or out of a transport
 var settling: Array = []             # poses of the fallen until they lie still
 const CASUALTY_LIE_S := 14.0   # a wounded soldier lies this long (seconds of game time) before he is carried off
@@ -333,6 +334,7 @@ func update_symbol(camera_distance: float, hovered: bool) -> void:
 				m.cast_shadow = mode
 	if squad != null:
 		near_camera = camera_distance < SquadLife.RANGE_M
+		close_camera = camera_distance < SquadLife.FINE_M
 		var want_paused := camera_distance > INFANTRY_ANIM_RANGE_M
 		if want_paused != anim_paused:
 			anim_paused = want_paused

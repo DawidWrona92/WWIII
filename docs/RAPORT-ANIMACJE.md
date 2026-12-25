@@ -25,6 +25,12 @@ Jeśli oddział jest pod ogniem, najpierw odciąga go o 3,5 m do tyłu, trzymaj�
 **Granatnik i wyrzutnia.** RPG-16 z Kuźni Replik niesie jeden desantnik w drużynie i tylko on z niego strzela, reszta strzela z karabinów.
 Do ciężarówki rurę wkłada się w ręce, pod plandekę, a w drodze leży ona na podłodze.
 
+**Postój.** Po 25 s spokoju część oddziału pilnuje, reszta odpoczywa: pali, rozmawia w parach, je, siada, wiąże buty, drzemie.
+Co 150 s warta się zmienia. Pod ostrzałem papieros leci na ziemię, a karabin wraca do rąk. Test `godot/tests/idle_life_test.gd`.
+
+**Płynność.** Poślizg stopy na ziemi (mediana): bieg 1,93 → 0,49 m/s, chód 1,01 → 0,02 m/s, marsz 2,15 → 0,91 m/s.
+Człowiek nie przekręca się już w jednej klatce, tylko najwyżej 7 rad/s w biegu i 4,5 rad/s stojąc.
+
 **Mundury.** Buty i nogawki są zakurzone i ubłocone, materiał spłowiały, u każdego inaczej. Kto leży, ma kurz na całym mundurze.
 
 ## Naprawione błędy
@@ -38,9 +44,12 @@ Po zniesieniu rannego z pola ustawianie jego oddziału na postoju kończyło si�
 
 Ludzie przysunięci do ściany na pochyłym terenie mogli wisieć nad ziemią. Teraz przesunięcie idzie po terenie.
 
+Leżący i czołgający się trzymali prawą dłoń na hełmie zamiast na karabinie.
+
 ## Do sprawdzenia w grze
 
 FPS na prawdziwej karcie. Ruchy liczone są tylko do 120 m od kamery i dla najwyżej 44 ludzi naraz.
+Jeden człowiek to 0,07 ms procesora na klatkę z daleka i 0,09 ms bliżej niż 40 m (wcześniej 0,13 ms; pomiar na maszynie testowej).
 
 **Broń na plecach.** Karabin wędruje na plecy przy wsiadaniu i wysiadaniu, przy rannym, lornetce i manierce, a po 25 s spokoju także
 na postoju i w marszu u części ludzi. Pod ostrzałem od razu wraca do rąk.

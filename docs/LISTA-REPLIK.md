@@ -43,7 +43,7 @@ Ubranie
 - [ ] kurtka zimowa lub waciak ZSRR
 
 Dodatki ról
-- [~] radio PRC-77, plecak, torby medyka, bandoliery, skrzynki amunicji, kamizelka granatów, pocisk Dragon, granaty moździerzowe, torba z ładunkiem, lornetka, mapnik, kabura
+- [~] radio PRC-77, plecak, torby medyka, bandoliery, skrzynki amunicji, kamizelka granatów, pocisk Dragon, granaty moździerzowe, torba z ładunkiem, lornetka, mapnik, kabura; gotowe drobiazgi postoju: papierosy, konserwy, łyżka, mapa
 - [~] radio R-159 lub R-148, torba medyka ZSRR, RD-54, zasobniki RPG i Fagota, torba sapera, wykrywacz min
 - [ ] okulary, zegarek, rękawice
 

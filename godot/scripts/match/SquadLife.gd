@@ -4,6 +4,7 @@ extends RefCounted
 ## i przyduszenie podaje symulacja, tu widać, co robi z nimi każdy człowiek z osobna.
 
 const RANGE_M := 120.0              # dalej od kamery zostają same klipy
+const FINE_M := 40.0                # bliżej liczą się też palce i skręt przedramion
 const MOST := 44                    # tylu ludzi naraz na mapie robi coś ponad klip
 const CALM_MOST := 24
 const PINNED := 65.0
@@ -413,6 +414,7 @@ func tick(dt: float, near: bool) -> void:
 		own.effort = move_toward(own.effort, 1.0 if spent else 0.0, dt / (3.0 if spent else 14.0))
 		own.loose = move_toward(own.loose, 1.0 if quiet > 6.0 and view.halted else 0.0, dt)
 		own.unarmed = _serves(member)
+		own.fine = view.close_camera
 		own.advance(dt)
 
 
@@ -507,7 +509,7 @@ func _calm(i: int, by_wall: bool, doing: String, dt: float) -> String:
 		return next
 	if not doing in RESTING:
 		var own: SoldierPose = poses[i]
-		if doing in ["wall_back", "cover_sit"]:
+		if doing in ["wall_back", "cover_sit"] and role.has(i):
 			role[i][1] -= dt
 			if role[i][1] > 0.0:
 				return doing

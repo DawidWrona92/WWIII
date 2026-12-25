@@ -36,7 +36,7 @@ static func fill(acts: Dictionary) -> void:
 	var flat2 := _p({"chest": Vector3(1.50, 0.05, 0), "head": Vector3(1.42, 0.12, 0), "hl": NAPE_L + Vector3(0.02, 0.03, 0)}, flat)
 	acts["cower"] = {"keys": [[0.0, flat], [0.7, flat2], [1.5, flat], [2.1, _p({"head": Vector3(1.50, -0.12, 0)}, flat)], [3.0, flat]], "loop": 0.0}
 
-	var lying := _p({"hips": Vector3(0, 0.17, -0.18), "pelvis": Vector3(1.45, 0, 0), "chest": Vector3(1.32, 0, 0), "head": Vector3(0.95, 0, 0), "gl": 1.0,
+	var lying := _p({"hips": Vector3(0, 0.17, -0.18), "pelvis": Vector3(1.45, 0, 0), "chest": Vector3(1.32, 0, 0), "head": Vector3(0.95, 0, 0), "gl": 1.0, "gr": 1.0, "sl": 0.0, "sr": 0.0, "el": Vector3(1, -0.5, 0.1), "er": Vector3(-1, -0.5, 0.1),
 		"on_chest": 0.0, "gun": Vector3(-0.06, 0.20, 0.62), "aim": Vector3(0.05, 0, 1), "top": Vector3(0, 1, 0)}, flat)
 	var peek := _p({"chest": Vector3(1.05, 0, 0), "head": Vector3(0.10, 0.25, 0), "gun": Vector3(-0.06, 0.24, 0.60)}, lying)
 	acts["prone_nervous"] = {"keys": [[0.0, lying], [1.6, lying], [1.95, peek], [2.4, _p({"head": Vector3(0.08, -0.35, 0)}, peek)], [2.9, _p({"head": Vector3(0.10, 0.1, 0)}, peek)],
