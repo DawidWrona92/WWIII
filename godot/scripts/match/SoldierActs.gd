@@ -105,6 +105,7 @@ static func fill(acts: Dictionary) -> void:
 	var ease := _p({"legs": false, "chest": Vector3(0.05, 0, 0), "head": Vector3(0.05, 0, 0), "gl": 1.0, "gun": Vector3(0, -0.22, -0.10), "aim": Vector3(0.80, -0.50, 0.35), "top": Vector3(0, 0.8, 0.5)})
 	acts["scan"] = {"keys": [[0.0, ease], [0.9, _p({"head": Vector3(0, 0.85, 0), "chest": Vector3(0.04, 0.25, 0)}, ease)], [2.4, _p({"head": Vector3(-0.05, 0.6, 0), "chest": Vector3(0.04, 0.2, 0)}, ease)],
 		[3.4, _p({"head": Vector3(0, -0.8, 0), "chest": Vector3(0.04, -0.22, 0)}, ease)], [5.0, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.04, -0.15, 0)}, ease)], [6.0, ease]]}
+	acts["wait"] = {"keys": [[0.0, ease], [1.5, _p({"head": Vector3(0.1, 0.25, 0)}, ease)], [3.0, ease]], "loop": 0.0}
 	var one := _p({"gl": 0.0, "gun": Vector3(0.02, -0.25, -0.05), "aim": Vector3(0.45, -0.85, 0.35), "open": 1.0}, ease)
 	acts["helmet"] = {"keys": [[0.0, ease], [0.7, _p({"hl": HELMET_L, "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.18, 0, 0)}, one)], [1.0, _p({"hl": HELMET_L + Vector3(0.02, -0.02, 0.02), "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.12, 0.05, 0.10)}, one)],
 		[1.35, _p({"hl": HELMET_L, "sl": 1.0, "el": Vector3(1, -0.7, 0.5), "head": Vector3(0.12, -0.05, -0.08)}, one)], [2.2, ease]]}
@@ -141,3 +142,69 @@ static func fill(acts: Dictionary) -> void:
 		"on_chest": 0.0, "gun": Vector3(-0.05, 0.66, 0.34), "aim": Vector3(0.08, 1, -0.02), "top": Vector3(0, 0, -1)})
 	acts["bench"] = {"keys": [[0.0, bench], [1.7, _p({"head": Vector3(0.12, 0.45, 0), "chest": Vector3(0.14, 0.05, 0)}, bench)], [3.6, _p({"head": Vector3(0.35, 0.1, 0)}, bench)],
 		[5.6, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.10, -0.06, 0)}, bench)], [7.4, bench]], "loop": 0.0}
+	acts["bench:us_m35"] = _seated(bench, 0.28)
+	acts["bench:su_gaz"] = _seated(bench, 0.40)
+	# Przejście pod plandeką: zgięty wpół nad nogami z klipu marszu.
+	var stoop_walk := _p({"legs": false, "drop": 0.26, "chest": Vector3(0.95, 0, 0), "head": Vector3(0.35, 0, 0), "gl": 1.0, "gun": Vector3(0, -0.18, -0.14), "aim": Vector3(0.7, 0.3, 0.5), "top": Vector3(-0.2, 0.8, -0.3)})
+	acts["stoop"] = {"keys": [[0.0, stoop_walk], [1.0, stoop_walk]], "loop": 0.0}
+	for id: String in Boarding.SPECS:
+		var spec: Dictionary = Boarding.SPECS[id]
+		match String(spec.way):
+			"bed": _over_the_gate(acts, id, spec.floor, spec.gate, stoop_walk)
+			"hatch": _over_the_gate(acts, id, spec.floor, spec.floor, stoop_walk)
+			"door": _through_the_door(acts, id, spec.floor, 0.72 if spec.has("hole") else 0.0)
+	var enter := _p({"gun": Vector3(0, -0.25, -0.15), "aim": Vector3(0.3, 0.9, 0.2), "top": Vector3(0, 0.1, -1), "open": 1.0})
+	acts["get_in"] = {"keys": [[0.0, _p({"hl": Vector3(0.20, 1.35, 0.50)}, enter)], [0.5, _p({"hips": Vector3(0, 0.92, 0.15), "fl": Vector3(0.12, 0.45, 0.45), "chest": Vector3(0.6, 0, 0), "head": Vector3(0.4, 0, 0), "hl": Vector3(0.22, 1.40, 0.62)}, enter)],
+		[1.0, _p({"hips": Vector3(0, 0.80, 0.62), "fl": Vector3(0.12, 0.45, 0.95), "fr": Vector3(-0.12, 0.30, 0.25), "chest": Vector3(0.7, 0, 0), "head": Vector3(0.4, 0, 0), "hl": Vector3(0.22, 1.30, 0.95)}, enter)]]}
+	acts["get_out"] = _backwards(acts["get_in"])
+
+
+static func _seated(bench: SoldierPose.P, seat: float) -> Dictionary:
+	# Miednica nad ławką, plecy przy burcie, stopy na podłodze skrzyni.
+	var sit := _p({"hips": Vector3(0, seat + 0.11, 0.0), "fl": Vector3(0.12, 0.11, 0.50), "fr": Vector3(-0.12, 0.11, 0.46), "gun": Vector3(-0.05, seat + 0.24, 0.42), "aim": Vector3(0.10, 1, 0.12)}, bench)
+	return {"keys": [[0.0, sit], [1.7, _p({"head": Vector3(0.12, 0.45, 0), "chest": Vector3(0.14, 0.05, 0)}, sit)], [3.6, _p({"head": Vector3(0.45, 0.1, 0), "chest": Vector3(0.22, 0, 0)}, sit)],
+		[5.6, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.10, -0.06, 0)}, sit)], [7.4, sit]], "loop": 0.0}
+
+
+static func _backwards(clip: Dictionary) -> Dictionary:
+	var keys: Array = []
+	var last: float = clip.keys[-1][0]
+	for k in range(clip.keys.size() - 1, -1, -1):
+		keys.append([last - clip.keys[k][0], clip.keys[k][1]])
+	return {"keys": keys}
+
+
+## Przez burtę: dłonie na krawędzi, noga na zaczepie, podciągnięcie, przerzut nogi, przysiad na podłodze. Burta 0,62 m przed
+## człowiekiem, `floor` podłoga, `gate` górna krawędź. Karabin na plecach.
+static func _over_the_gate(acts: Dictionary, id: String, floor: float, gate: float, inside: SoldierPose.P) -> void:
+	var up := _p({"gr": 0.0, "gun": Vector3(0.14, 0.02, -0.66), "aim": Vector3(0.40, -1, 0), "top": Vector3(0, 0, -1), "open": 0.5, "el": Vector3(0.9, -0.8, -0.2), "er": Vector3(-0.9, -0.8, -0.2), "rl": 0.6, "rr": -0.6})
+	var edge := gate + 0.03
+	var reach := _p({"hl": Vector3(0.24, edge, 0.56), "hr": Vector3(-0.24, edge, 0.56), "head": Vector3(-0.35, 0, 0), "chest": Vector3(0.05, 0, 0)}, up)
+	var foot_up := _p({"hips": Vector3(0, 0.98, 0.12), "fr": Vector3(-0.14, 0.72, 0.40), "kr": Vector3(-0.5, 0.6, 1)}, reach)
+	var hang := _p({"hips": Vector3(0.0, maxf(gate - 0.22, 1.35), 0.30), "chest": Vector3(0.45, 0, 0), "head": Vector3(0.1, 0, 0), "fl": Vector3(0.14, 0.98, 0.28), "fr": Vector3(-0.14, 0.76, 0.42), "pelvis": Vector3(0.2, 0, 0)}, reach)
+	var over := _p({"hips": Vector3(0.0, gate + 0.42, 0.60), "chest": Vector3(0.95, 0, 0), "head": Vector3(0.5, 0, 0), "pelvis": Vector3(0.6, 0, 0), "fl": Vector3(0.24, gate + 0.14, 0.72), "fr": Vector3(-0.14, gate - 0.45, 0.30), "kl": Vector3(1, 0.6, 0.6),
+		"hr": Vector3(-0.24, edge, 0.64), "hl": Vector3(0.26, edge, 0.86)}, reach)
+	var landed := _p({"hips": Vector3(0, floor + 0.70, 1.12), "chest": Vector3(0.95, 0, 0), "head": Vector3(0.35, 0, 0), "pelvis": Vector3(0.4, 0, 0), "fl": Vector3(0.14, floor + 0.11, 1.28), "fr": Vector3(-0.14, floor + 0.11, 0.95), "hl": Vector3(0.28, floor + 0.62, 1.45), "hr": Vector3(-0.28, floor + 0.62, 1.40)}, up)
+	acts["climb:" + id] = {"keys": [[0.0, reach], [0.40, foot_up], [0.85, hang], [1.30, over], [1.75, landed], [2.0, landed]]}
+	# Zeskok: człowiek stoi tyłem do wozu, burta 0,97 m za plecami.
+	var ready := _p({"hips": Vector3(0, floor + 0.70, -1.50), "chest": Vector3(0.85, 0, 0), "head": Vector3(0.4, 0, 0), "pelvis": Vector3(0.4, 0, 0), "fl": Vector3(0.14, floor + 0.11, -1.36), "fr": Vector3(-0.14, floor + 0.11, -1.64), "gun": Vector3(0, -0.18, -0.14), "aim": Vector3(0.7, 0.3, 0.5),
+		"hl": Vector3(0.26, edge, -1.05), "open": 0.6})
+	var perch := _p({"hips": Vector3(0, gate + 0.45, -1.02), "fl": Vector3(0.14, gate + 0.12, -0.96), "fr": Vector3(-0.14, gate + 0.12, -1.06), "chest": Vector3(0.75, 0, 0), "hl": Vector3(0.38, edge, -1.00)}, ready)
+	var air := _p({"hips": Vector3(0, lerpf(1.0, gate, 0.55), -0.35), "fl": Vector3(0.15, lerpf(0.2, gate, 0.35), -0.22), "fr": Vector3(-0.15, lerpf(0.2, gate, 0.25), -0.30), "chest": Vector3(0.35, 0, 0), "head": Vector3(0.45, 0, 0), "pelvis": Vector3(0.1, 0, 0), "hl": Vector3(0.62, gate - 0.1, -0.2), "el": Vector3(0.6, -0.4, -1)}, ready)
+	var ground := _p({"hips": Vector3(0, 0.56, -0.02), "fl": Vector3(0.18, 0.11, 0.16), "fr": Vector3(-0.17, 0.11, -0.04), "chest": Vector3(0.80, 0, 0), "head": Vector3(0.3, 0, 0), "pelvis": Vector3(0.4, 0, 0), "hl": Vector3(0.42, 0.45, 0.35)}, ready)
+	acts["jump:" + id] = {"keys": [[0.0, ready], [0.42, perch], [0.60, perch], [0.86, air], [1.06, ground], [1.22, ground], [1.65, _p({"legs": false, "gl": 1.0, "gun": Vector3(0, -0.22, -0.10), "aim": Vector3(0.80, -0.50, 0.35)})]]}
+
+
+## Próg w boku śmigłowca: dłoń na framudze, noga na podłogę, wejście w pochyleniu i z powrotem zeskok.
+## `short` = o ile bliżej progu kończy się ruch, gdy za drzwiami nie ma wnętrza.
+static func _through_the_door(acts: Dictionary, id: String, floor: float, short := 0.0) -> void:
+	var hold := _p({"gun": Vector3(0.02, -0.20, -0.08), "aim": Vector3(0.6, -0.6, 0.6), "open": 0.5, "chest": Vector3(0.45, 0, 0), "head": Vector3(0.1, 0, 0)})
+	var reach := _p({"hl": Vector3(0.34, floor + 0.75, 0.58)}, hold)
+	var step := _p({"hips": Vector3(0, 1.02, 0.20), "fr": Vector3(-0.12, floor + 0.11, 0.80), "kr": Vector3(-0.3, 0.8, 1), "hl": Vector3(0.36, floor + 0.80, 0.64), "chest": Vector3(0.75, 0, 0)}, hold)
+	var rise := _p({"hips": Vector3(0, floor + 0.70, 0.72), "fr": Vector3(-0.12, floor + 0.11, 0.86), "fl": Vector3(0.14, floor + 0.05, 0.45), "hl": Vector3(0.38, floor + 0.85, 0.72), "chest": Vector3(0.95, 0, 0), "head": Vector3(0.4, 0, 0)}, hold)
+	var inside := _p({"hips": Vector3(0, floor + 0.72, 1.35 - short), "fr": Vector3(-0.12, floor + 0.11, 1.15 - short * 0.6), "fl": Vector3(0.14, floor + 0.11, 1.55 - short * 1.2), "gl": 1.0, "chest": Vector3(0.95, 0, 0), "head": Vector3(0.4, 0, 0)}, hold)
+	acts["step_in:" + id] = {"keys": [[0.0, reach], [0.38, step], [0.80, rise], [1.20, inside]]}
+	var ready := _p({"hips": Vector3(0, floor + 0.72, -1.50 + short), "fl": Vector3(0.14, floor + 0.11, -1.35 + short * 0.6), "fr": Vector3(-0.12, floor + 0.11, -1.70 + short * 1.2), "gl": 1.0, "chest": Vector3(0.85, 0, 0), "head": Vector3(0.4, 0, 0)}, hold)
+	var sill := _p({"hips": Vector3(0, floor + 0.66, -0.92 + short * 0.4), "fl": Vector3(0.14, floor + 0.11, -0.98 + short * 0.3), "fr": Vector3(-0.12, floor * 0.55 + 0.11, -0.62)}, ready)
+	var ground := _p({"hips": Vector3(0, 0.64, -0.02), "fl": Vector3(0.16, 0.11, -0.14), "fr": Vector3(-0.15, 0.11, 0.20), "chest": Vector3(0.75, 0, 0), "head": Vector3(0.2, 0, 0)}, ready)
+	acts["step_out:" + id] = {"keys": [[0.0, ready], [0.35, sill], [0.70, ground], [0.85, ground], [1.25, _p({"legs": false, "drop": 0.10, "gl": 1.0, "chest": Vector3(0.5, 0, 0), "head": Vector3(0.1, 0, 0), "gun": Vector3(0, -0.20, -0.12), "aim": Vector3(0.85, -0.15, 0.45)})]]}

@@ -23,6 +23,7 @@ const RUN_SPEED_MPS := 0.5
 const SHORT_WALK_M := 2.5
 const REPOS_WALK_MPS := 2.4
 const REPOS_RUN_MPS := 5.5
+const RIDERS_RANGE_M := 110.0
 const CRAWL_MPS := 0.75
 const COLUMN_SPACING_M := 2.4
 
@@ -549,6 +550,8 @@ func _turn_towards(want: Vector3, max_angle: float) -> void:
 ## "wedge" (normal march / hunt), or "scatter" (in combat / enemy nearby). `strafe` keeps a helicopter's nose on
 ## its current heading/target while translating sideways; `lift_factor` blends takeoff/landing altitude.
 func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: bool, formation_mode := "wedge", strafe := false, lift_factor := 1.0) -> void:
+	if crew != null and crew.travelling():
+		crew.end_trip()
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	var engaged := sim_second < engaged_until and aim != Vector3.INF
 	var dt := get_process_delta_time() * maxf(game_speed, 0.0)
@@ -594,7 +597,7 @@ func pose_moving(point: Vector3, direction: Vector3, speed_mps: float, flying: b
 		if garrisoned:
 			_set_garrisoned(false)
 		for i in squad.member_nodes.size():
-			if squad.alive_mask[i] and not squad.member_nodes[i].visible:
+			if squad.alive_mask[i] and not squad.member_nodes[i].visible and not boarding_acts.has(i):
 				squad.member_nodes[i].visible = true
 		if was_halted:
 			march_elapsed = 0.0
@@ -643,6 +646,8 @@ var low_from := 99                      # soldiers from this one on lie down in 
 
 func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false, garrison := false) -> void:
 	in_cover = cover or garrison
+	if crew != null and crew.travelling():
+		return
 	if life != null:
 		life.gaps = cover_gaps
 		life.cover_height = cover_height
@@ -681,7 +686,7 @@ func pose_halted(point: Vector3, facing: Vector3, members: Array, cover := false
 			_gait("idle")
 		var engaged := sim_second < engaged_until
 		for i in squad.member_nodes.size():
-			if not squad.alive_mask[i]:
+			if not squad.alive_mask[i] or boarding_acts.has(i):
 				continue
 			var member: Node3D = squad.member_nodes[i]
 			var at: Vector3 = members[i] if i < members.size() else point
@@ -817,6 +822,8 @@ func boarding_progress() -> Vector2i:
 		return Vector2i(0, 0)
 	var total := 0
 	var boarded := 0
+	if passage != null:
+		return Vector2i(passage.boarded(), passage.men.size())
 	for i in squad.member_nodes.size():
 		if squad.alive_mask[i]:
 			total += 1
@@ -827,11 +834,133 @@ func boarding_progress() -> Vector2i:
 
 func cancel_boarding() -> void:
 	board_cooldown = 0.0
+	if crew != null and crew.travelling():
+		crew.end_trip()
+	if passage != null and not passage.out:
+		passage.finish()
+		passage = null
 	if squad == null:
 		return
 	for i in squad.member_nodes.size():
 		if squad.alive_mask[i]:
 			squad.member_nodes[i].visible = true
+
+
+var passage: Boarding                    # men on their way into or out of a transport
+
+
+## Boards man by man (near the camera); from afar the soldiers just run to the door as before.
+func board_carrier(carrier: Node3D, dt: float) -> bool:
+	if squad == null:
+		return crew == null or not near_camera or crew.hitch(carrier, dt * maxf(game_speed, 0.0))
+	halted = false
+	if passage == null and near_camera and life != null and carrier.model != null:
+		passage = Boarding.new(self, carrier, false)
+	if passage == null or passage.out:
+		return pose_boarding(carrier.door_world_pos(), dt)
+	return passage.tick(dt * maxf(game_speed, 0.0))
+
+
+## The squad has just been let out of `carrier`: its men come out one by one.
+func leave_carrier(carrier: Node3D) -> void:
+	if crew != null and carrier.model != null and TowedGun.can(carrier.unit.type, unit.type):
+		var place := TowedGun.parked(carrier.model, carrier.unit.type, unit.type, terrain)
+		if is_instance_valid(carrier.trailer):
+			place = [carrier.trailer.axle, carrier.trailer.global_basis.z * Vector3(1, 0, 1)]
+		position = place[0]
+		heading = (place[1] as Vector3).normalized()
+		_orient(true)
+		initialized = true
+		crew.unhitch(carrier)
+		return
+	if squad == null or life == null or carrier.model == null:
+		return
+	position = carrier.global_position
+	for member: Node3D in squad.member_nodes:
+		member.global_position = carrier.door_world_pos()
+	initialized = true
+	passage = Boarding.new(self, carrier, true)
+
+
+var trailer: TowedGun                    # the gun hitched behind this vehicle
+
+
+func show_towed(gun_type: String) -> void:
+	if is_instance_valid(trailer) and trailer.type == gun_type:
+		return
+	if is_instance_valid(trailer):
+		trailer.queue_free()
+		trailer = null
+	if gun_type != "" and model != null and TowedGun.can(unit.type, gun_type):
+		trailer = TowedGun.new()
+		add_child(trailer)
+		trailer.setup(self, gun_type)
+
+
+## A gunner has just climbed in: he takes his seat before the simulation knows of it.
+func count_rider(squad_type: String, how_many: int) -> void:
+	show_riders(settled_crews + [[squad_type, how_many]], false)
+
+
+var settled_crews: Array = []
+var riders: Array[Node3D] = []
+var riders_key := ""
+
+
+## Men sitting in the open bed of a truck: `crews` = [[squad type, how many are left], ...]. They hold one pose each and
+## cost no animation.
+func show_riders(crews: Array, settled := true) -> void:
+	if settled:
+		settled_crews = crews
+	var spec := Boarding.spec_of(String(unit.type))
+	if spec.way != "bed" or model == null:
+		return
+	var key := str(crews)
+	if key == riders_key:
+		return
+	riders_key = key
+	for man: Node3D in riders:
+		if is_instance_valid(man):
+			man.queue_free()
+	riders.clear()
+	var seat := 0
+	for crew_: Array in crews:
+		var path := SQUADS + String(crew_[0]) + ".tscn"
+		var gunners := GunCrew.serves(crew_[0])
+		if not gunners and not ResourceLoader.exists(path):
+			continue
+		var group: Node = GunCrew.men_of(crew_[0]) if gunners else (load(path) as PackedScene).instantiate()
+		var left := int(crew_[1])
+		for man: Node in group.get_children():
+			if left <= 0 or seat >= int(spec.side) * 2 or not String(man.name).begins_with("Member_"):
+				continue
+			left -= 1
+			group.remove_child(man)
+			man.owner = null
+			model.add_child(man)
+			(man as Node3D).transform = Boarding.seat(spec, seat)
+			seat += 1
+			for mesh: MeshInstance3D in man.find_children("*", "MeshInstance3D", true, false):
+				mesh.visibility_range_end = RIDERS_RANGE_M
+			var pose := SoldierPose.of(man)
+			if pose != null:
+				pose.unarmed = gunners
+				pose.act("bench:" + String(unit.type), 1.0, randf() * 7.0)
+				pose.influence = 1.0
+				pose.freeze()
+			riders.append(man)
+		group.free()
+
+
+func _tick_leaving(dt: float) -> void:
+	if passage == null or not passage.out:
+		return
+	if not is_instance_valid(passage.carrier) or passage.carrier.wrecked or passage.tick(dt):
+		passage.finish()
+		passage = null
+		for i in squad.member_nodes.size():
+			if squad.alive_mask[i]:
+				squad.member_nodes[i].visible = true
 
 
 ## Moves each living soldier toward `door_pos` and boards them sequentially; returns true once all are aboard.
@@ -918,7 +1047,7 @@ func _formation(mode: String, prev_members: Array[Vector3] = [], next_gait := "r
 	var max_step := clampf(maxf(speed_mps * 1.38, REPOS_RUN_MPS), 4.5, 9.2) * dt
 	var rank_i := 0
 	for i in squad.member_nodes.size():
-		if not squad.alive_mask[i]:
+		if not squad.alive_mask[i] or boarding_acts.has(i):
 			continue
 		var member: Node3D = squad.member_nodes[i]
 		var sway := sin(travelled * 0.045 + i * 1.7) * 0.5
@@ -1062,7 +1191,7 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 		var now := _now()
 		var free: Array = []
 		for i in squad.member_nodes.size():
-			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now:
+			if squad.alive_mask[i] and member_busy.get(i, 0.0) < now and not boarding_acts.has(i):
 				free.append(i)
 		free.shuffle()
 		if life != null:
@@ -1118,7 +1247,7 @@ func _posture() -> void:
 	var sim: String = unit.get("posture", "stand")
 	var want: String = {"prone": "prone", "crouch": "kneel"}.get(sim, "stand")
 	for i in squad.member_nodes.size():
-		if not squad.alive_mask[i]:
+		if not squad.alive_mask[i] or boarding_acts.has(i):
 			continue
 		if member_moving.has(i):
 			continue
@@ -1331,6 +1460,7 @@ func _process(delta: float) -> void:
 		else:
 			settling.erase(own)
 	if life != null and initialized:
+		_tick_leaving(dt)
 		life.tick(dt, near_camera)
 	if member_busy.is_empty():
 		return

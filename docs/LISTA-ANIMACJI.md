@@ -5,39 +5,41 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 
 ## 1. Strach i ostrzał
 
-- [ ] odruch: skulenie i dłoń na hełmie, gdy pocisk pada blisko
-- [ ] rzut na ziemię z biegu
-- [ ] przyduszeni ogniem: twarz w ziemi, dłonie na głowie
-- [ ] atak paniki: skulenie na boku, kołysanie, broń obok
-- [ ] nerwowe wyglądanie z leżenia i powrót głową w dół
-- [ ] czołganie zamiast marszu, gdy oddział jest przyduszony
+- [x] odruch: skulenie i dłoń na hełmie, gdy pocisk pada blisko
+- [x] rzut na ziemię z biegu
+- [x] przyduszeni ogniem: twarz w ziemi, dłonie na głowie
+- [x] atak paniki: skulenie na boku, kołysanie, broń obok
+- [x] nerwowe wyglądanie z leżenia i powrót głową w dół
+- [x] czołganie zamiast marszu, gdy oddział jest przyduszony
 
 ## 2. Osłona
 
-- [ ] siad plecami do osłony między strzałami
-- [ ] wychylenie nad osłonę i schowanie
+- [x] siad plecami do osłony między strzałami
+- [x] wychylenie nad osłonę i schowanie
 - [ ] wychylenie zza boku osłony (skrajni żołnierze)
-- [ ] przytulenie do osłony pod ostrzałem
+- [x] przytulenie do osłony pod ostrzałem
 
 ## 3. Transport
 
-- [ ] wsiadanie do ciężarówki przez burtę
-- [ ] siedzący żołnierze na pace
-- [ ] zeskok z ciężarówki i rozbiegnięcie na miejsca
-- [ ] wsiadanie do śmigłowca: bieg w pochyleniu z dłonią na hełmie, wejście do kabiny
-- [ ] wysiadanie ze śmigłowca
+- [x] wsiadanie do ciężarówki przez burtę
+- [x] siedzący żołnierze na pace
+- [x] zeskok z ciężarówki i rozbiegnięcie na miejsca
+- [x] wsiadanie do śmigłowca: bieg w pochyleniu z dłonią na hełmie, wejście do kabiny
+- [x] wysiadanie ze śmigłowca
+- [x] BTR-D i BMD przez tył na pancerz, jeep i UAZ przez drzwi
 
 ## 4. Działa i broń zespołowa
 
-- [ ] zaczepienie działa do ciężarówki, holowanie, odczepienie
+- [x] zaczepienie działa do ciężarówki, holowanie, odczepienie
 - [ ] ładowniczy moździerza wrzuca granat w rytmie strzałów, drugi podaje
 - [ ] ładowniczy TOW i Fagota zakłada nową rurę
-- [ ] uchwyty rąk i pochylenie przy pchaniu działa
+- [x] D-30: składanie łóż pod lufę do marszu, rozstawianie na stanowisku
+- [x] uchwyty rąk i pochylenie przy pchaniu działa
 
 ## 5. Życie oddziału
 
-- [ ] dowódca: lornetka, sygnały ręką
+- [x] dowódca: lornetka, sygnały ręką
 - [ ] rzut granatem dymnym
 - [ ] sanitariusz przy rannym
-- [ ] postój: rozglądanie, odpoczynek na kolanie, poprawienie hełmu, łyk z manierki
-- [ ] ładowanie na leżąco
+- [x] postój: rozglądanie, odpoczynek na kolanie, poprawienie hełmu, łyk z manierki
+- [x] ładowanie na leżąco

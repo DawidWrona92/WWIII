@@ -7,12 +7,12 @@ Y = 1.02                                                                        
 
 class Replica(Towed):
     RADIUS, WIDTH = .465, .23
-    NODES = {"gun_cradle": (0, Y, 0), "barrel": (0, 0, 0), "breech_block": (0, 0, 0), "muzzle_flash": (0, 0, 3.62), "hub_main_l": (.83, .625, .08), "hub_main_r": (-.83, .625, .08)}
+    NODES = {"gun_cradle": (0, Y, 0), "barrel": (0, 0, 0), "breech_block": (0, 0, 0), "muzzle_flash": (0, 0, 3.62), "hub_main_l": (.83, .625, .08), "hub_main_r": (-.83, .625, .08), "tow_bar": (0, -.17, 3.36), "trail_c": (0, 0, 0), "trail_l": (0, 0, 0), "trail_r": (0, 0, 0)}
     PITCH = {"gun_cradle": 14.}
-    MORE = {"breech_block": "barrel"}
+    MORE = {"breech_block": "barrel", "tow_bar": "barrel", "trail_c": "hull", "trail_l": "hull", "trail_r": "hull"}   # ogony osobno: w marszu gra składa je pod lufę
 
     def parts(self):
-        return dict(hull=self.carriage() + self.trails(), gun_cradle=self.cradle(), barrel=self.tube_(), breech_block=self.block(), **self.wheels())
+        return dict(hull=self.carriage(), trail_c=self.trail(180), trail_l=self.trail(62), trail_r=self.trail(-62), gun_cradle=self.cradle(), barrel=self.tube_(), breech_block=self.block(), tow_bar=self.tow_bar(), **self.wheels())
 
     def tube_(self):
         brake = [(.062, 3.58), (.112, 3.58), (.118, 3.55), (.118, 3.50)]
@@ -24,10 +24,12 @@ class Replica(Towed):
         # blok zamkowy z klinem i dźwignią
         out += [self.box((0, Y, -1.06), (.36, .40, .52), "paint", bevel=.03), self.lathe([(0, -1.335), (.075, -1.335), (.085, -1.32), (.085, -1.31)], "hole", at, "z", 22),
                 self.tube([(-.19, Y + .08, -1.0), (-.26, Y + .08, -1.0), (-.27, Y - .16, -1.12)], .014, "bare"), self.box((-.195, Y - .02, -1.0), (.04, .14, .16), "dark")]
-        # ucho holownicze pod hamulcem, opuszczone
-        out += self.both(self.plate([(3.30, Y - .10), (3.42, Y - .10), (3.40, Y - .20), (3.32, Y - .20)], .022, "dark", x=.045)) + [self.tube([(0, Y - .17, 3.36), (0, Y - .34, 3.10), (0, Y - .47, 2.89)], .024, "dark", 10)]
+        return out + self.both(self.plate([(3.30, Y - .10), (3.42, Y - .10), (3.40, Y - .20), (3.32, Y - .20)], .022, "dark", x=.045))
+
+    def tow_bar(self):
+        """Ucho holownicze pod hamulcem, na stanowisku opuszczone do tyłu; w holu gra wychyla je w przód."""
         a = np.linspace(0, 2*np.pi, 15)
-        return out + [self.tube(np.column_stack([.055*np.cos(a), Y - .50 + .04*np.sin(a), 2.84 + .045*np.sin(a)]), .016, "dark", 8)]
+        return [self.tube([(0, Y - .17, 3.36), (0, Y - .34, 3.10), (0, Y - .47, 2.89)], .024, "dark", 10), self.tube(np.column_stack([.055*np.cos(a), Y - .50 + .04*np.sin(a), 2.84 + .045*np.sin(a)]), .016, "dark", 8)]
 
     def block(self):
         """Klin zamka: przy otwieraniu zjeżdża w dół i odsłania komorę."""
@@ -62,13 +64,10 @@ class Replica(Towed):
         out += [self.box((.33, .78, -.26), (.13, .20, .18), "dark", bevel=.02), self.box((.33, .56, -.36), (.12, .16, .16), "dark", bevel=.02), self.tube([(-.30, .34, -.30), (-.30, .74, -.42)], .034, "dark", 10), self.lathe([(0, -.10), (.05, -.10), (.05, .10), (0, .10)], "paint", (-.33, .60, -.30), "z", 14)]
         return out + self.hoop((.45, .84, -.34), .15, .012, "steel") + self.hoop((.44, .58, -.47), .13, .012, "steel") + [self.tube([(.33, .84, -.34), (.46, .84, -.34)], .016, "steel"), self.tube([(.33, .58, -.47), (.45, .58, -.47)], .016, "steel")]
 
-    def trails(self):
-        out = []
-        for angle in (180, 62, -62):
-            one = [self.plate([(.30, .05), (.30, .23), (.60, .245), (2.55, .215), (2.80, .17), (2.80, .045)], .19, "paint", bevel=.014), self.plate([(.28, .30), (.52, .27), (.52, .06), (.28, .06)], .27, "dark", bevel=.016),
-                   self.box((0, .035, 2.78), (.34, .03, .36), "steel", bevel=.008), self.plate([(2.60, .20), (2.86, .16), (2.93, .05), (2.60, .05)], .26, "paint", bevel=.012)]
-            one += self.both(self.tube([(.115, .15, .70), (.115, .135, 2.40)], .017, "steel", 8), self.box((.11, .16, .78), (.05, .09, .03), "dark"), self.box((.11, .15, 1.55), (.05, .09, .03), "dark"), self.box((.11, .145, 2.30), (.05, .09, .03), "dark"),
-                             self.tube([(.085, .05, 2.84), (.085, .43, 2.80)], .021, "steel", 8), self.box((.085, .23, 2.82), (.06, .07, .07), "dark"))
-            one += [self.box((0, .255, z), (.10, .025, .14), "dark") for z in (1.15, 2.05)] + [self.tube([(-.05, .235, 1.5), (-.05, .275, 1.52), (-.05, .275, 1.72), (-.05, .235, 1.74)], .009, "steel", 6), self.box((0, .24, 2.42), (.13, .05, .26), "paint", bevel=.01)]
-            out += [self.placed(m, turn=(0, angle, 0)) for m in one]
-        return out
+    def trail(self, angle):
+        one = [self.plate([(.30, .05), (.30, .23), (.60, .245), (2.55, .215), (2.80, .17), (2.80, .045)], .19, "paint", bevel=.014), self.plate([(.28, .30), (.52, .27), (.52, .06), (.28, .06)], .27, "dark", bevel=.016),
+               self.box((0, .035, 2.78), (.34, .03, .36), "steel", bevel=.008), self.plate([(2.60, .20), (2.86, .16), (2.93, .05), (2.60, .05)], .26, "paint", bevel=.012)]
+        one += self.both(self.tube([(.115, .15, .70), (.115, .135, 2.40)], .017, "steel", 8), self.box((.11, .16, .78), (.05, .09, .03), "dark"), self.box((.11, .15, 1.55), (.05, .09, .03), "dark"), self.box((.11, .145, 2.30), (.05, .09, .03), "dark"),
+                         self.tube([(.085, .05, 2.84), (.085, .43, 2.80)], .021, "steel", 8), self.box((.085, .23, 2.82), (.06, .07, .07), "dark"))
+        one += [self.box((0, .255, z), (.10, .025, .14), "dark") for z in (1.15, 2.05)] + [self.tube([(-.05, .235, 1.5), (-.05, .275, 1.52), (-.05, .275, 1.72), (-.05, .235, 1.74)], .009, "steel", 6), self.box((0, .24, 2.42), (.13, .05, .26), "paint", bevel=.01)]
+        return [self.placed(m, turn=(0, angle, 0)) for m in one]

@@ -5,6 +5,10 @@ const byType=new Map(cards.map(c=>[c.id,c]));
 const tk=id=>'transport:'+id,lk=id=>'log:unit:'+id,kk=id=>'kit:'+id;
 const fail=reason=>({ok:false,reason}),good=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(x);
 const int=x=>Number.isSafeInteger(x)&&x>=0;
+// A towed gun hangs behind a truck or an armoured carrier with a hook; its crew rides inside, one gun per vehicle.
+const TOWERS=new Set(['us_m35','su_gaz','su_btrd']);
+const isGun=u=>byType.get(u.type)?.kind==='towed';
+const canRide=(p,c)=>p.kind==='infantry'||isGun(p)&&TOWERS.has(c.type);
 class TransportDomain{
  constructor(m,logistics){
   if(!logistics||!m.command||m.transport?.schema!==1||!int(m.transport.flightSeconds)||m.transport.flightSeconds<1||m.transport.flightSeconds>=m.duration)throw Error('Invalid transport manifest');
@@ -13,6 +17,7 @@ class TransportDomain{
  initial(){return Object.fromEntries([...this.units.keys()].map(id=>[tk(id),{site:null,phase:'unplaced',carrier:null,target:null,since:0,revision:0}]));}
  count(){return this.units.size;}
  passengers(r,id){return [...this.units.keys()].filter(p=>r[tk(p)].carrier===id);}
+ towed(r,id){return this.passengers(r,id).find(p=>isGun(this.units.get(p)))||null;}
  number(r,id){return this.passengers(r,id).reduce((n,p)=>n+this.log.occupants(r,p).length,0);}
  valid(r){
   const medicalCounts=this.medical?.counts(r);
@@ -33,7 +38,7 @@ class TransportDomain{
    if(status!=='active'&&x.phase!=='unplaced')return false;
    if((x.phase==='stationary')!==good(x.site)||(x.phase==='flying')!==good(x.target)||(x.phase==='aboard')!==(x.carrier!==null))return false;
    if(x.phase==='moving'&&u.kind==='air'||x.phase==='flying'&&u.kind!=='air')return false;
-   if(x.carrier!==null){const c=this.units.get(x.carrier),z=r[tk(x.carrier)];if(!c||c.side!==u.side||u.kind!=='infantry'||!['vehicle','air'].includes(c.kind)||r[kk(c.id)].status!=='active'||!['stationary','moving','flying'].includes(z.phase)||!(passengerCounts.get(c.id)||0))return false;}
+   if(x.carrier!==null){const c=this.units.get(x.carrier),z=r[tk(x.carrier)];if(!c||c.side!==u.side||!canRide(u,c)||isGun(u)&&this.towed(r,c.id)!==id||!['vehicle','air'].includes(c.kind)||r[kk(c.id)].status!=='active'||!['stationary','moving','flying'].includes(z.phase)||!(passengerCounts.get(c.id)||0))return false;}
    const l=r[lk(id)];if(l.occupancy.passengers!==(passengerCounts.get(id)||0)||l.occupancy.wounded!==(medicalCounts?.get(id)||0)||l.occupancy.objectives!==(objectiveCounts?.get(id)||0))return false;
    if((x.phase==='aboard'||x.phase==='flying'||x.phase==='moving')&&l.job)return false;
    const node=r['c2:'+id];if(node?.site!==null&&node?.site!==undefined&&(x.phase!=='stationary'||node.site!==x.site))return false;
@@ -65,8 +70,9 @@ class TransportDomain{
    this.change(r,id,changes,{phase:'stationary',site:args.site,target:null});
   }else if(type==='board'||type==='leave'){
    const p=this.units.get(args.passenger),y=r[tk(args.passenger)],board=type==='board';
-   if(!p||p.side!==side||p.kind!=='infantry'||!['air','vehicle'].includes(u.kind)||r[kk(p.id)].status!=='active'||x.phase!=='stationary'||y.revision!==args.passengerRevision||l.job||r[lk(p.id)].job)return fail('INVALID_PASSENGER');
+   if(!p||p.side!==side||!canRide(p,u)||!['air','vehicle'].includes(u.kind)||r[kk(p.id)].status!=='active'||x.phase!=='stationary'||y.revision!==args.passengerRevision||l.job||r[lk(p.id)].job)return fail('INVALID_PASSENGER');
    if(board?(y.phase!=='stationary'||(!args.proximity&&y.site!==x.site)||!this.log.occupants(r,p.id).length):y.phase!=='aboard'||y.carrier!==id)return fail('INVALID_PASSENGER');
+   if(board&&isGun(p)&&this.towed(r,id))return fail('ALREADY_TOWING');
    const a=this.log.action(r,id,board?'load':'unload');if(!a.ok)return a;
    this.change(r,p.id,changes,{phase:board?'aboard':'stationary',site:board?null:x.site,carrier:board?id:null});
    if(board)this.closeCommand(r,p.id,changes);
@@ -140,6 +146,6 @@ class TransportDomain{
   }
   for(const id of affected)if(!['lost','withdrawn'].includes(changes[kk(id)]?.status)){this.change(r,id,changes,{});changes[tk(id)].since=r[tk(id)].since;this.occupancy(r,id,changes);}
  }
- view(r){return [...this.units].map(([id,u])=>({id,side:u.side,type:u.type,...r[tk(id)],passengers:this.passengers(r,id)}));}
+ view(r){return [...this.units].map(([id,u])=>({id,side:u.side,type:u.type,...r[tk(id)],passengers:this.passengers(r,id),towing:this.towed(r,id)}));}
 }
-module.exports={TransportDomain};
+module.exports={TransportDomain,TOWERS};

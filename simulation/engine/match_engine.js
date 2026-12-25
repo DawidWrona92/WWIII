@@ -58,6 +58,7 @@ const CRATER_APART_M = 5;            // a shell that lands closer to an old crat
 const MAX_CRATERS = 80;
 const MOVING_REACH_PCT = Object.freeze({ infantry: 40, vehicle: 100 });    // soldiers on the move shoot only close
 const SUPPRESSION_DECAY_PER_S = 1;   // pressure fades when nobody shoots at the unit
+const TOW_LENGTH_M = 7;               // from the middle of the vehicle to the axle of the gun it pulls
 const SUPPRESSION_PIN = 65;          // from here soldiers keep their heads down: no fire, crawl when moving
 const PINNED_SPEED_PCT = 40;
 const ENGAGED_S = 20;                // fired or under fire this recently: the squad takes its fighting posture
@@ -617,6 +618,8 @@ class MatchEngine {
         posture: ph.posture || 'stand',
         halted: tr.phase === 'moving' && (Boolean(ph.huntHalted) || ph.firePauseUntil > v.second)
       };
+      // A gun behind the vehicle is in plain sight; who rides inside is not.
+      if (tr.towing) base.towing = v.units.find(g => g.id === tr.towing)?.type;
       if (!full) return base;
       const lg = lMap.get(u.id);
       const eq = eqMap.get(u.id);
@@ -1000,8 +1003,10 @@ class MatchEngine {
         const site = this.sitesById.get(cTr.site);
         const pPh = this.phys.get(o.passengerId);
         if (site && pPh) {
-          pPh.x = this.phys.get(o.carrierId).x;
-          pPh.y = this.phys.get(o.carrierId).y;
+          // A gun is unhitched where it stands: behind the vehicle that pulled it.
+          const back = pTr.id === cTr.towing && cPh.heading ? TOW_LENGTH_M : 0;
+          pPh.x = cPh.x - (back ? cPh.heading.x * back : 0);
+          pPh.y = cPh.y - (back ? cPh.heading.y * back : 0);
           pPh.elevationM = this.phys.get(o.carrierId).elevationM;
           pPh.path = [];
           pPh.pathIdx = 0;

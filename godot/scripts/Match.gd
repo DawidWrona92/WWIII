@@ -323,6 +323,7 @@ var _abilities_timer := 0.0
 var _hover_rev := 0
 var pending_air_orders: Dictionary = {}
 var pending_boarding: Dictionary = {}
+var aboard_of: Dictionary = {}      # passenger -> carrier, as of the last view
 var landing_markers: Dictionary = {}
 
 
@@ -396,11 +397,11 @@ func _tick_boarding(delta: float) -> void:
 			pending_boarding.erase(id)
 			hud.say("Przerwano załadunek — transport ruszył")
 			continue
-		var door: Vector3 = carrier_view.door_world_pos()
-		if units[id].view.pose_boarding(door, delta):
+		if units[id].view.board_carrier(carrier_view, delta):
 			pending_boarding.erase(id)
 			carrier_view.set_boarding_status("")
-			_order({"type": "board", "carrierId": carrier_id, "passengerId": id})
+			if not _order({"type": "board", "carrierId": carrier_id, "passengerId": id}).get("ok", false):
+				units[id].view.cancel_boarding()
 		else:
 			var prog: Vector2i = units[id].view.boarding_progress()
 			carrier_view.set_boarding_status("ZAŁADUNEK %d/%d..." % [prog.x, prog.y])
@@ -506,6 +507,14 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 	var fallen: Dictionary = view.get("fallen", {})
 	_apply_hits(hits)
 	var seen := {}
+	var came_from := aboard_of
+	aboard_of = {}
+	var riding := {}
+	for unit: Dictionary in _visible_units():
+		for passenger: String in unit.get("passengers", []):
+			aboard_of[passenger] = unit.id
+		if unit.get("phase") == "aboard":
+			riding[unit.id] = [unit.type, int(unit.get("assigned", 99))]
 	for unit: Dictionary in _visible_units():
 		if unit.get("phase") == "aboard":
 			continue
@@ -522,6 +531,9 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 				unit_view.fell(int(casualty[0]), casualty[1], true)
 			entry = {"view": unit_view, "prev": sample, "next": sample, "speed": 0.0, "fastest": false}
 			units[unit.id] = entry
+			if came_from.has(unit.id) and units.has(came_from[unit.id]):
+				entry.view.unit = unit
+				entry.view.leave_carrier(units[came_from[unit.id]].view)
 		elif stepped:
 			var a := _sample_point(entry.next)
 			var b := _sample_point(sample)
@@ -532,6 +544,10 @@ func _apply_view(next: Dictionary, fire: Array, hits: Array = [], stepped := tru
 			entry.fastest = false
 		entry.data = unit
 		entry.view.unit = unit
+		if unit.has("passengers") and entry.view.squad == null:
+			entry.view.show_riders(unit.passengers.filter(func(p): return riding.has(p)).map(func(p): return riding[p]))
+		if entry.view.squad == null:
+			entry.view.show_towed(unit.towing if unit.get("towing") is String else "")
 		entry.view.sim_second = float(view.observe.second if session.kind == "single" else (view.frame.second if view.frame != null else 0))
 	for id: String in units.keys():
 		if not seen.has(id):
@@ -1322,7 +1338,7 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 		if not units.has(leg.carrier):
 			hud.say("Transport już niedostępny")
 			return false
-		if units[id].view.squad != null:
+		if units[id].view.squad != null or units[id].view.crew != null:
 			pending_boarding[id] = leg.carrier
 			return true
 		return _order({"type": "board", "carrierId": leg.carrier, "passengerId": id}).get("ok", false)
@@ -1557,6 +1573,23 @@ func _command_board(carrier: Dictionary) -> bool:
 		hud.say("Transport jest w drodze: wskaż go, gdy stanie")
 		return true
 	var c_pos := Vector2(float(carrier.get("x", 0.0)), float(carrier.get("y", 0.0)))
+	var towing: bool = carrier.get("towing") is String
+	for id: String in riders.duplicate():
+		if units[id].data.kind != "team":
+			continue
+		var gun: String = units[id].data.type
+		if not GunCrew.serves(gun):
+			hud.say("%s: ten oddział nie wsiada do pojazdów" % labels.get(gun, gun))
+		elif not TowedGun.can(carrier.type, gun):
+			hud.say("Działo ciągną tylko ciężarówki i BTR-D")
+		elif towing:
+			hud.say("Ten pojazd ciągnie już działo")
+		else:
+			towing = true
+			continue
+		riders.erase(id)
+	if riders.is_empty():
+		return true
 	for id: String in riders:
 		var unit: Dictionary = units[id].data
 		queues.erase(id)

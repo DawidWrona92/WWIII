@@ -37,7 +37,7 @@ const GUNS := {
 		"sight": Vector3(0.40, 0.33, -0.36), "wheel": Vector3(0.48, 0.84, -0.34), "wheel_r": 0.14,
 		"lever": Vector3(-0.27, -0.10, -1.10), "bore": Vector3(0, 0.0, -1.34), "length": 0.56, "falls": Vector3(0.45, 0.07, -2.6),
 		"elevation": [20.0, 32.0], "load_at": 8.0,
-		"push": [Vector3(1.35, 0, 0.1), Vector3(-1.35, 0, 0.1), Vector3(0.45, 0, -2.6), Vector3(-0.45, 0, -2.6), Vector3(0.45, 0, -1.7), Vector3(-0.45, 0, -1.7)], "push_y": 0.95,
+		"push": [Vector3(1.35, 0, -0.25), Vector3(-1.35, 0, -0.25), Vector3(0.28, 0, -1.95), Vector3(-0.28, 0, -1.95), Vector3(0.95, 0, -1.10), Vector3(-0.95, 0, -1.10)], "push_y": 0.95,
 	},
 	"vdv_zu": {
 		"cycle": 10.0, "men": ["vdv_rifle_v4", "vdv_rifle_v2", "vdv_rifle_v3", "vdv_rifle_v5"],
@@ -72,6 +72,13 @@ var crank := 0.0
 var placed := false
 
 
+var folded := 0.0                   # 1: działo w położeniu marszowym
+var trip: Dictionary = {}           # {"carrier", "spec", "out", "t", "step"}: doczepianie działa i wsiadanie albo na odwrót
+const PUSH_MPS := 1.3
+const TURN_RPS := 0.55
+const NEXT_S := 0.8                 # odstęp między ludźmi wchodzącymi na pojazd
+
+
 static func serves(id: String) -> bool:
 	return GUNS.has(id)
 
@@ -97,14 +104,31 @@ func setup(owner_view: Node3D, gun: Node3D, id: String) -> void:
 		things["glasses"] = _thing("binocular")
 
 
-func _enlist(i: int) -> void:
+static func _man(crew: Dictionary, i: int) -> Node3D:
 	var path := ""
 	for folder: String in ["characters/variants/", "characters/"]:
-		if path == "" and ResourceLoader.exists(DIR + folder + kit.men[i] + ".glb"):
-			path = DIR + folder + kit.men[i] + ".glb"
+		if path == "" and ResourceLoader.exists(DIR + folder + crew.men[i] + ".glb"):
+			path = DIR + folder + crew.men[i] + ".glb"
 	if path == "":
-		path = DIR + "characters/%s_rifle.glb" % kit.men[i].get_slice("_", 0)
-	var node := (load(path) as PackedScene).instantiate() as Node3D
+		path = DIR + "characters/%s_rifle.glb" % crew.men[i].get_slice("_", 0)
+	return (load(path) as PackedScene).instantiate() as Node3D
+
+
+## Sami ludzie obsługi (na ławkach ciągnika).
+static func men_of(id: String) -> Node3D:
+	var group := Node3D.new()
+	for i in GUNS[id].men.size():
+		var node := _man(GUNS[id], i)
+		node.name = "Member_%d" % i
+		for loose: Node in node.find_children("*item_prop_*", "", true, false):
+			if loose is Node3D:
+				loose.visible = false
+		group.add_child(node)
+	return group
+
+
+func _enlist(i: int) -> void:
+	var node := _man(kit, i)
 	node.top_level = true
 	add_child(node)
 	var player := node.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -239,7 +263,11 @@ func _process(delta: float) -> void:
 	if not visible:
 		placed = false
 		return
-	var marching: bool = not view.halted or view.clip == "drive"
+	var marching: bool = not view.halted or view.clip == "drive" or not trip.is_empty()
+	var fold_to := 1.0 if marching else 0.0
+	if folded != fold_to or not placed:
+		folded = move_toward(folded, fold_to, dt / 1.8) if placed else fold_to
+		TowedGun.fold(model, type, folded)
 	var yaw := model.global_rotation.y
 	if view.turret_node != null:
 		yaw = (view.turret_node as Node3D).global_rotation.y
@@ -257,14 +285,156 @@ func _process(delta: float) -> void:
 	for thing: String in ["round", "charge", "glasses"]:
 		if things.has(thing):
 			things[thing].visible = false
+	if trip.get("out", false):
+		trip.t += dt
 	for i in men.size():
-		if men[i].alive:
+		if men[i].alive and not _travelling(men[i], i, dt):
 			_direct(men[i], i, t, marching, dt)
 	if type == "vdv_zu":
 		for side: String in ["l", "r"]:
 			if boxes[side] != null:
 				boxes[side].visible = marching or not _swapping(side, t)
 	placed = true
+
+
+## Obsługa podprowadza działo do haka i wsiada. Zwraca prawdę, gdy wszyscy są w środku; wołane co klatkę.
+func hitch(carrier: Node3D, dt: float) -> bool:
+	if carrier.model == null or not TowedGun.can(carrier.unit.type, type):
+		return true
+	if trip.is_empty():
+		trip = {"carrier": carrier, "spec": Boarding.spec_of(carrier.unit.type), "out": false, "t": 0.0, "step": "push"}
+	var goal := TowedGun.parked(carrier.model, carrier.unit.type, type, view.terrain)
+	if trip.step == "push" and dt > 0.0:
+		var to: Vector3 = goal[0]
+		var away: Vector3 = ((carrier.model as Node3D).global_basis.z * Vector3(-1, 0, -1)).normalized()
+		var from: Vector3 = view.position
+		var side := (from - to).slide(Vector3.UP)
+		var off_line := (side - away * side.dot(away)).length()
+		var stage := to + away * clampf(off_line * 1.2, 0.0, 3.5)  # najpierw na wprost haka, potem do niego
+		var gap := Vector2(stage.x - from.x, stage.z - from.z)
+		var turned: bool = (view.heading as Vector3).angle_to(goal[1]) < 0.02
+		if off_line < 0.06 and side.length() < 0.06 and turned:
+			trip.step = "climb"
+			trip.t = 0.0
+		else:
+			var pace := maxf(PUSH_MPS, gap.length() / 8.0)
+			var step := gap.normalized() * minf(gap.length(), pace * dt)
+			var p := from + Vector3(step.x, 0, step.y)
+			p.y = view.terrain.height_at(p.x, p.z)
+			view.position = p
+			view._turn_towards(goal[1], TURN_RPS * maxf(1.0, pace / 2.0) * dt)
+			view._orient(true)
+			view.initialized = true
+	elif trip.step == "climb":
+		trip.t += dt
+		return men.all(func(m): return not m.alive or m.get("aboard", false))
+	return false
+
+
+## Działo właśnie odczepiono: stoi tam gdzie jechało, a ludzie schodzą z pojazdu jeden po drugim.
+func unhitch(carrier: Node3D) -> void:
+	if carrier.model == null or not TowedGun.can(carrier.unit.type, type):
+		return
+	trip = {"carrier": carrier, "spec": Boarding.spec_of(carrier.unit.type), "out": true, "t": 0.0, "step": "climb"}
+	for man in men:
+		man.aboard = true
+		(man.node as Node3D).visible = false
+
+
+func travelling() -> bool:
+	return not trip.is_empty()
+
+
+func end_trip() -> void:
+	trip = {}
+	for man in men:
+		if not man.alive:
+			continue
+		man.erase("aboard")
+		(man.node as Node3D).visible = true
+		_let_go(man)
+
+
+func _let_go(man: Dictionary) -> void:
+	if man.has("act") and is_instance_valid(man.act):
+		(man.act as SoldierPose).influence = 0.0
+		(man.act as SoldierPose).stop()
+		(man.act as SoldierPose).active = false
+	man.erase("climbing")
+	(man.pose as CrewPose).active = true
+
+
+## Człowiek w drodze na pojazd albo z niego; fałsz: robi to co zwykle.
+func _travelling(man: Dictionary, index: int, dt: float) -> bool:
+	if trip.is_empty() or trip.step != "climb":
+		return false
+	if not is_instance_valid(trip.carrier) or trip.carrier.wrecked:
+		end_trip()
+		return false
+	var order := men.slice(0, index).filter(func(m): return m.alive).size()
+	var side := 1.0 if order % 2 == 0 else -1.0
+	var frame := (trip.carrier.model as Node3D).global_transform.orthonormalized()
+	var ahead := Vector3(frame.basis.z.x, 0, frame.basis.z.z).normalized()
+	var foot := frame * Vector3(side * 0.74, 0, float(trip.spec.rear) - 0.62)
+	foot.y = view.terrain.height_at(foot.x, foot.z)
+	var node: Node3D = man.node
+	if man.has("climbing") and man.act != null:
+		man.climbing += dt
+		(man.act as SoldierPose).advance(dt)
+	if trip.out:
+		if not man.get("aboard", false) and not man.has("climbing"):
+			return false
+		if not man.has("climbing"):
+			if trip.t < order * NEXT_S * 0.6:
+				return true
+			man.climbing = 0.0
+			node.visible = true
+			_perform(man, "jump:" + String(trip.carrier.unit.type), true)
+		var landing := foot - ahead * 0.35
+		landing.y = view.terrain.height_at(landing.x, landing.z)
+		node.global_transform = Transform3D(Basis.looking_at(-ahead, Vector3.UP, true), landing)
+		if man.act == null or (man.act as SoldierPose).done():
+			man.at = landing
+			man.yaw = atan2(-ahead.x, -ahead.z)
+			man.erase("aboard")
+			_let_go(man)
+			if men.all(func(m): return not m.alive or not m.get("aboard", false)):
+				trip = {}
+		return true
+	if man.get("aboard", false):
+		return true
+	if man.has("climbing"):
+		node.global_transform = Transform3D(Basis.looking_at(ahead, Vector3.UP, true), foot)
+		if man.act == null or (man.act as SoldierPose).done():
+			man.aboard = true
+			node.visible = false
+			trip.carrier.count_rider(type, men.filter(func(m): return m.get("aboard", false)).size())
+		return true
+	# W kolejce do burty, po dwóch.
+	var ahead_of_him := men.slice(0, index).filter(func(m): return m.alive and not m.get("aboard", false) and float(m.get("climbing", 0.0)) < 1.1).size()
+	var queue := foot - ahead * (0.9 * int(ahead_of_him / 2)) + frame.basis.x * side * 0.25 * minf(ahead_of_him, 1.0)
+	var want := {"at": queue, "face": queue + ahead * 3.0, "l": Vector3.INF, "r": Vector3.INF, "rl": 0.0, "rr": 0.0, "lean": 0.03, "drop": 0.0, "look": Vector3.INF, "by": 0.0, "seat": Vector3.INF}
+	_carry_out(man, want, 0.0, dt)
+	if ahead_of_him < 2 and Vector2(man.at.x - foot.x, man.at.z - foot.z).length() < 0.3 and trip.t >= float(trip.get("next%d" % int(side), 0.0)):
+		trip["next%d" % int(side)] = trip.t + NEXT_S * 2.0
+		man.climbing = 0.0
+		_perform(man, "climb:" + String(trip.carrier.unit.type), false)
+	return true
+
+
+func _perform(man: Dictionary, name_: String, at_once: bool) -> void:
+	if not man.has("act"):
+		man.act = SoldierPose.of(man.node)
+	var act: SoldierPose = man.act
+	if act == null:
+		return
+	(man.pose as CrewPose).active = false
+	(man.player as AnimationPlayer).play("idle", 0.1)
+	man.clip = "idle"
+	act.unarmed = true
+	act.act(name_)
+	if at_once:
+		act.influence = 1.0
 
 
 func _stow(marching: bool) -> void:

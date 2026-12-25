@@ -315,7 +315,7 @@ func _process_modification() -> void:
 	var hand := _pose("RightHand").affine_inverse() * gun
 	for prop: Array in props:
 		(prop[0] as Node3D).transform = (prop[1] as Transform3D).interpolate_with(hand * (prop[2] as Transform3D), influence)
-	if freezing and frozen.is_empty() and influence >= 1.0 and done():
+	if freezing and frozen.is_empty() and influence >= 1.0 and (done() or library()[act_name].has("loop")):
 		for i in skeleton.get_bone_count():
 			frozen.append(skeleton.get_bone_pose(i))
 		_settle.call_deferred()
