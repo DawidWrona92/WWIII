@@ -10,6 +10,11 @@ const PALM_M := 0.08                # od nadgarstka do środka dłoni
 var hands: Array[Vector3] = [Vector3.INF, Vector3.INF]    # świat; INF = ręka opuszczona
 var rolls: Array[float] = [0.0, 0.0]                      # obrót dłoni wokół przedramienia
 var feet: Array[Vector3] = [Vector3.INF, Vector3.INF]     # świat; INF = stopy z animacji
+var foot_tilt: Array[float] = [0.0, 0.0]                  # stopa palcami w dół, radiany
+var knees: Array[Vector3] = [Vector3.INF, Vector3.INF]    # układ ciała: dokąd zgina się kolano; INF = do przodu
+var hips := Vector3.INF             # świat; INF = biodra z animacji
+var hips_tilt := 0.0                # położenie miednicy na brzuch, radiany
+var spine_part := 0.55              # udział odcinka lędźwiowego w pochyleniu
 var lean := 0.0                     # pochylenie do przodu, radiany
 var drop := 0.0                     # obniżenie bioder, metry
 var look := Vector3.INF             # świat
@@ -48,22 +53,25 @@ func _legs(skeleton: Skeleton3D, to_body: Transform3D) -> void:
 	for side in 2:
 		var foot := skeleton.get_bone_global_pose(bones[LEGS[side][2]])
 		if feet[side] != Vector3.INF:
-			foot = Transform3D(rest[LEGS[side][2]].basis, to_body * feet[side])
+			foot = Transform3D(Basis(Vector3.RIGHT, foot_tilt[side]) * rest[LEGS[side][2]].basis, to_body * feet[side])
 		planted.append(foot)
-	var hips := skeleton.get_bone_global_pose(bones.Hips)
-	hips.origin.y -= drop
-	hips.origin.z -= drop * (0.0 if feet[0] != Vector3.INF else 0.22)      # przysiad cofa biodra
-	skeleton.set_bone_global_pose(bones.Hips, hips)
+	var pelvis := skeleton.get_bone_global_pose(bones.Hips)
+	if hips != Vector3.INF:
+		pelvis = Transform3D(Basis(Vector3.RIGHT, hips_tilt) * rest.Hips.basis, to_body * hips)
+	pelvis.origin.y -= drop
+	pelvis.origin.z -= drop * (0.0 if feet[0] != Vector3.INF else 0.22)    # przysiad cofa biodra
+	skeleton.set_bone_global_pose(bones.Hips, pelvis)
 	for side in 2:
 		var out := 0.28 if side == 0 else -0.28
-		var turns := _limb(skeleton, LEGS[side], planted[side].origin, Vector3(out, 0.35, 1.0), Vector3.BACK)
+		var bend := knees[side] if knees[side] != Vector3.INF else Vector3(out, 0.35, 1.0)
+		var turns := _limb(skeleton, LEGS[side], planted[side].origin, bend, Vector3.BACK)
 		if turns.is_empty():
 			continue
 		skeleton.set_bone_global_pose(bones[LEGS[side][2]], Transform3D(planted[side].basis, skeleton.get_bone_global_pose(bones[LEGS[side][2]]).origin))
 
 
 func _torso(skeleton: Skeleton3D, to_body: Transform3D) -> void:
-	for part: Array in [["Spine", 0.55], ["Chest", 1.0]]:
+	for part: Array in [["Spine", spine_part], ["Chest", 1.0]]:
 		var at := skeleton.get_bone_global_pose(bones[part[0]]).origin
 		skeleton.set_bone_global_pose(bones[part[0]], Transform3D(Basis(Vector3.RIGHT, lean * part[1]) * rest[part[0]].basis, at))
 	for name: String in ["LeftShoulder", "RightShoulder"]:

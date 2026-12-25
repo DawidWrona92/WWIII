@@ -52,7 +52,7 @@ func _ready() -> void:
 
 const SPECIALIST_WEAPONS: PackedStringArray = [
 	"m47_dragon", "fagot_9k111", "bgm71_tow", "rpg7", "m72_law",
-	"fim92_stinger", "strela2", "igla", "m60", "pkm", "rpk74", "svd", "m21"
+	"fim92_stinger", "strela3_9k34", "m224_mortar", "podnos_2b14", "strela2", "igla", "m60", "pkm", "rpk74", "svd", "m21"
 ]
 
 
@@ -182,6 +182,9 @@ func handover_specialist(fallen_index: int) -> bool:
 		for clip in LOOPING_CLIPS:
 			if new_player.has_animation(clip):
 				new_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	var crewed := preload("res://godot/scripts/match/CrewWeapon.gd")
+	crewed.give_up(fallen)
+	crewed.equip(new_node)
 	member_nodes[next_i] = new_node
 	players[next_i] = new_player
 	old_node.queue_free()

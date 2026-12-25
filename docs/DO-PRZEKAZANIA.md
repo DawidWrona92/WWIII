@@ -28,7 +28,7 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 17. **Cienie chmur:** `godot/air_life/cloud_shade.gdshaderinc`, bez tekstur. Nadaje się do każdej gry z otwartym terenem.
 18. **Leje jako zagłębienia:** zrobione w grze, bez zmian w wypieku. Teren jest sumą wypieku i lejów (`terrain_mesh.gd`, `dig`), a gęstsza siatka powstaje tylko pod lejem (`war_wear/pits.gd`). Duży lej daje osłonę także w symulacji (`match_engine.js`, `craters`).
 19. **Niszczenie:** `war_wear/ruin.gd` rozrywa dowolny model na jego własne części, bez osobnych modeli zniszczonych. Działa, gdy deski i kamienie są w siatce osobnymi bryłami; warto tego pilnować w generatorach płotów, murków i bram.
-20. **Braki w animacjach żołnierzy:** `crouch_to_prone` nie mają m.in. `us_assault`, `us_scout`, `vdv_engineer`, a `stand_to_crouch` nie mają `us_rifle_v3` i `us_mg_asst`. `us_assault_mg` ma tylko `idle`. Gra używa zastępczo `prone_shoot`.
+20. **Braki w animacjach żołnierzy:** `crouch_to_prone` nie mają m.in. `us_assault`, `us_scout`, `vdv_engineer`, a `stand_to_crouch` nie mają `us_rifle_v3` i `us_mg_asst`. `us_assault_mg` ma tylko `idle`. Gra używa zastępczo `prone_shoot`. **Nieaktualne:** żołnierze z Kuźni Replik mają komplet 13 klipów.
 
 ## Dla Kuźni Replik (commit cdbc006e)
 
@@ -36,6 +36,8 @@ Zebrane wiadomości, które czekają na przekazanie. Usuwać dopiero po potwierd
 2. **Postać do gry strategicznej:** żołnierz WDW w hełmie ma 168 tys. trójkątów i 39 powierzchni. Gra ma już własne przejście: `assets/tools/bake_replica_soldier.py` i `replica_pack.py` (odchudzenie każdej warstwy osobno, jeden atlas koloru, normalnej i szorstkości, zacienienie w wierzchołkach, broń na własnej kości; 36 tys. trójkątów, 3 powierzchnie, ok. 5 MB pamięci karty). Warto przenieść je do Kuźni Replik jako zwykły eksport do gry.
 3. **Szkielet i klipy:** 13 klipów piechoty z Kuźni Animacji działa na replice bez przeróbek. `postures/prone_shoot.json` istnieje tylko w commicie `3cb40285` i nie trafił do obecnej Kuźni; kopia jest w `assets/recipes/motion`.
 4. **Śmierć:** `rifle_death` kończył się karabinem sterczącym w dłoni poległego. Gra ma poprawiony klip `rifle_death_drop.json` i upadek broni na ziemię (`replica_pack.dropped`).
+5. **Broń na bark (Stinger, Strzała-3, Dragon):** gniazdo `butt` na rurze wciska ją pod pachę, bo solver dociska je do dołka barkowego jak kolbę. Pomaga przesunięcie gniazda 12–15 cm pod oś rury: rura kładzie się na barku we wszystkich klipach. Przydałby się osobny rodzaj oparcia „na barku”.
+6. **Obsługa broni zespołowej:** gra ustawia ciało celowniczego przy uchwytach w czasie gry (`CrewPose.gd`, dwie kości na kończynę), bez osobnych klipów. Działa dla dział, TOW, Fagota i moździerzy.
 
 ## Uzgodnienia techniczne
 
