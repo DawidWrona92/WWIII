@@ -44,7 +44,7 @@ więc działają na wszystkich modelach bez ponownego wypieku. Symulacja decyduj
 - [x] sanitariusz przy rannym
 - [x] postój: rozglądanie, odpoczynek na kolanie, poprawienie hełmu, łyk z manierki
 - [x] ładowanie na leżąco
-- [ ] wyciąganie rannego spod ognia
+- [x] wyciąganie rannego spod ognia
 
 ## Do decyzji
 

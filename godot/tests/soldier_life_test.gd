@@ -59,7 +59,7 @@ func _run() -> void:
 	for pair: Array in [["us_mortar", 20.0], ["vdv_mortar", 20.0], ["us_tow", 15.0], ["vdv_fagot", 15.0]]:
 		if only.is_empty() or only.has(pair[0]):
 			await _team(pair[0], pair[1])
-	var expected := (10 if only.is_empty() or only.has("rifle") else 0) + 6 * (4 if only.is_empty() else only.size() - int(only.has("rifle")))
+	var expected := (11 if only.is_empty() or only.has("rifle") else 0) + 6 * (4 if only.is_empty() else only.size() - int(only.has("rifle")))
 	var ok := failed == 0 and checked == expected
 	print("soldier_life_test: ", "OK" if ok else "%d błędów, %d z %d sprawdzeń" % [failed, checked, expected])
 	quit(0 if ok else 1)
@@ -95,6 +95,12 @@ func _rifle() -> void:
 	_check("ranny: nie wstaje po zakończeniu ruchu", _hips(body) < 0.45)
 	await _wait(rifle, 10.0)
 	_check("ranny: opieka się kończy", not _acts(rifle).has("tend"))
+	rifle.engaged_until = INF
+	rifle.fell(4, "wound")
+	var dragged: Node3D = rifle.squad.member_nodes[4]
+	var from := dragged.global_position
+	await _wait(rifle, 11.0)
+	_check("ranny pod ogniem: odciągnięty o %.1f m" % from.distance_to(dragged.global_position), absf(from.distance_to(dragged.global_position) - SquadLife.DRAG_M) < 0.2)
 	rifle.queue_free()
 
 

@@ -20,10 +20,13 @@ Gdy celowniczy padnie, broń i ładowanie przejmuje kolega.
 
 **Osłona, dym, ranni.** Ludzie przy końcu ściany wychylają się zza rogu. Dym z oddziału rzuca konkretny człowiek, granat leci łukiem.
 Ranny zwija się na ziemi, a najbliższy kolega (w sekcji sanitarnej sanitariusz) klęka i go opatruje.
+Jeśli oddział jest pod ogniem, najpierw odciąga go o 3,5 m do tyłu, trzymając za szelki.
 
 ## Naprawiony błąd
 
 Po zniesieniu rannego z pola ustawianie jego oddziału na postoju kończyło się błędem, bo widok sięgał do usuniętego modelu.
+
+Ludzie przysunięci do ściany na pochyłym terenie mogli wisieć nad ziemią. Teraz przesunięcie idzie po terenie.
 
 ## Do sprawdzenia w grze
 

@@ -10,6 +10,8 @@ const PINNED := 65.0
 const SHAKEN := 35.0
 const LOW := ["cower", "panic", "prone_nervous", "lying", "dive", "prone_reload", "crawl"]
 const HUDDLED := ["cover_sit", "cover_sit_low", "duck"]
+const DRAG_M := 3.5                  # tyle ranny jest odciągany od ognia
+const DRAG_SPEED := 0.75
 const HELD := {"binoculars": "binocular", "drink": "canteen_%s", "throw": "smoke_can_%s"}
 const WEAPONS := "res://assets/out/weapons/"
 
@@ -53,7 +55,7 @@ func regroup() -> void:
 		if not is_instance_valid(poses[i]) or poses[i].is_queued_for_deletion() or not squad.member_nodes[i].is_ancestor_of(poses[i]):
 			poses.erase(i)
 			_drop(i)
-			errands.erase(i)
+			_quit(i)
 	if team != null:
 		var before := team
 		team = WeaponTeam.of(view)
@@ -122,7 +124,7 @@ func readiness(i: int) -> int:
 func die(i: int) -> bool:
 	var own: SoldierPose = poses.get(i)
 	_drop(i)
-	errands.erase(i)
+	_quit(i)
 	if team != null:
 		team.fell(i)
 	if own == null or not is_instance_valid(own):
@@ -154,6 +156,11 @@ func die(i: int) -> bool:
 func post(i: int) -> Array:
 	if errands.has(i) and errands[i].has("body") and is_instance_valid(errands[i].body):
 		var body: Node3D = errands[i].body
+		if errands[i].get("drag", 0.0) > 0.0:
+			var ahead: Vector3 = body.global_basis.z.slide(Vector3.UP).normalized()
+			var behind := body.global_position - ahead * 0.92
+			behind.y = view.terrain.height_at(behind.x, behind.z)
+			return [behind, ahead]
 		var across: Vector3 = body.global_basis.x.slide(Vector3.UP).normalized()
 		var along: Vector3 = body.global_basis.z.slide(Vector3.UP).normalized()
 		var side := 1.0 if (squad.member_nodes[i].global_position - body.global_position).dot(across) >= 0.0 else -1.0
@@ -198,17 +205,66 @@ func tend(body: Node3D, seconds: float) -> void:
 			best = i
 	if best >= 0:
 		errands[best] = {"act": "tend", "body": body, "left": seconds}
+		if view.sim_second < view.engaged_until or float(view.unit.get("suppression", 0)) >= 15.0:
+			var own: Array = view.settling.filter(func(p): return is_instance_valid(p) and p.act_name == "hurt" and body.is_ancestor_of(p))
+			if not own.is_empty():
+				errands[best].merge({"drag": DRAG_M, "pose": own[0]})
 
 
 func _run_errand(i: int, dt: float) -> void:
 	var job: Dictionary = errands[i]
 	job.left -= dt
 	if job.left <= 0.0 or not view.halted or (job.has("body") and not is_instance_valid(job.body)) or view.boarding_acts.has(i):
+		_let_go(job)
 		errands.erase(i)
 		return
+	if job.get("drag", 0.0) > 0.0:
+		_haul(i, job, dt)
 	if job.act == "throw" and not job.has("gone") and act_of(i) == "throw" and poses[i].time >= SoldierPose.library()["throw"].prop[1]:
 		job.gone = true
 		_fly(i, poses[i], job.to)
+
+
+func _quit(i: int) -> void:
+	if errands.has(i):
+		_let_go(errands[i])
+		errands.erase(i)
+
+
+func _haul(i: int, job: Dictionary, dt: float) -> void:
+	var hurt_man: SoldierPose = job.pose if is_instance_valid(job.pose) else null
+	if hurt_man == null or not hurt_man.active:                  # leży już nieruchomo
+		job.drag = 0.0
+		return
+	var member: Node3D = squad.member_nodes[i]
+	var spot := post(i)
+	if job.act != "drag":
+		if view.member_moving.has(i) or Vector2(member.global_position.x - spot[0].x, member.global_position.z - spot[0].z).length() > 0.35:
+			return
+		job.act = "drag"
+		hurt_man.freezing = false
+		hurt_man.act("dragged")
+		return
+	if poses[i].influence < 1.0 or hurt_man.fade < 1.0:
+		return
+	var step: float = minf(DRAG_SPEED * dt, job.drag)
+	job.drag -= step
+	var body: Node3D = job.body
+	for man: Node3D in [body, member]:
+		var at: Vector3 = man.global_position - (spot[1] as Vector3) * step
+		at.y = view.terrain.height_at(at.x, at.z)
+		man.global_position = at
+	if job.drag <= 0.0:
+		_let_go(job)
+
+
+## Ranny zostaje tam, dokąd go dociągnięto.
+func _let_go(job: Dictionary) -> void:
+	if job.act == "drag":
+		job.act = "tend"
+		if is_instance_valid(job.pose):
+			job.pose.act("hurt", 1.0, 2.6)
+			job.pose.freeze()
 
 
 func _fly(i: int, own: SoldierPose, to: Vector3) -> void:
@@ -241,7 +297,7 @@ func hurt(i: int) -> bool:
 	if own == null:
 		return false
 	_drop(i)
-	errands.erase(i)
+	_quit(i)
 	if team != null:
 		team.fell(i)
 	own.stop()
@@ -418,17 +474,25 @@ func _lean_on_cover(i: int, own: SoldierPose, wish: String, member: Node3D) -> v
 		own.turn = wrapf(facing - atan2(here.x, here.z), -PI, PI)
 		var push: float = maxf(gaps[i] - (0.30 if wish != "wall_back" else 0.24), 0.0)
 		own.shift = member.global_basis.orthonormalized().inverse() * (wall * push)
+		_ground(own, member)
 	elif wish.begins_with("lean_"):
 		var out := _way_out(i)
 		var here := member.global_basis.z
 		own.turn = wrapf(atan2(view.heading.x, view.heading.z) - atan2(here.x, here.z), -PI, PI)
 		own.shift = member.global_basis.orthonormalized().inverse() * (out.normalized() * maxf(out.length() - 0.10, 0.0) + view.heading * maxf(gaps[i] - 0.45, 0.0))
+		_ground(own, member)
 	else:
 		own.turn = 0.0
 		own.shift = Vector3.ZERO
 		if errands.has(i) and errands[i].has("face"):
 			var ahead := member.global_basis.z
 			own.turn = wrapf(atan2(errands[i].face.x, errands[i].face.z) - atan2(ahead.x, ahead.z), -PI, PI)
+
+
+## Przesunięcie do ściany idzie po terenie, nie w poziomie.
+func _ground(own: SoldierPose, member: Node3D) -> void:
+	var at: Vector3 = member.global_transform.orthonormalized() * own.shift
+	own.shift.y = clampf(view.terrain.height_at(at.x, at.z) - member.global_position.y, -0.8, 0.8)
 
 
 ## Przy rozstawionej broni zespołowej człowiek nie ma karabinu w rękach.

@@ -52,6 +52,11 @@ static func fill(acts: Dictionary) -> void:
 		"kl": Vector3(0.1, -1.0, 0.7), "kr": Vector3(-0.1, -1.0, 0.7), "gr": 0.0, "hl": Vector3(0.06, 0.72, 0.22), "hr": Vector3(-0.06, 0.76, 0.22), "on_chest": 0.0, "gun": Vector3(-0.30, 0.30, 0.60), "aim": Vector3(0.8, -0.3, 0.5), "top": Vector3(0.5, 0.1, -0.8)})
 	acts["hurt"] = {"keys": [[0.0, knees], [0.45, knees], [0.95, hurt], [1.8, writhe], [2.6, hurt], [3.7, writhe], [4.6, hurt], [6.2, _p({"head": Vector3(0, 1.1, 1.45)}, hurt)], [7.5, hurt]]}
 
+	# Ciągnięty na plecach: barki w górze, nogi bezwładnie za nim.
+	var limp := _p({"hips": Vector3(0, 0.15, 0.10), "pelvis": Vector3(-1.45, 0, 0), "chest": Vector3(-1.05, 0, 0), "head": Vector3(-0.75, 0.25, 0), "fl": Vector3(0.16, 0.08, 0.95), "fr": Vector3(-0.12, 0.08, 0.92), "kl": Vector3(0.2, 1, 0), "kr": Vector3(-0.2, 1, 0), "tl": Vector3(-0.9, 0, 0), "tr": Vector3(-0.9, 0, 0),
+		"sl": 0.0, "sr": 0.0, "hl": Vector3(0.06, 0.34, 0.06), "hr": Vector3(-0.42, 0.10, 0.10), "on_chest": 0.0, "gun": Vector3(0.05, 0.34, 0.20), "aim": Vector3(0.15, -0.10, 1), "top": Vector3(1, 0.2, 0)}, knees)
+	acts["dragged"] = {"keys": [[0.0, limp], [0.7, _p({"head": Vector3(-0.70, -0.25, 0), "fr": Vector3(-0.14, 0.12, 0.88)}, limp)], [1.4, limp]], "loop": 0.0}
+
 	# Rzut na ziemię: z biegu wyciągnięte ręce, uderzenie, szybkie skulenie głowy.
 	var stoop := _p({"hips": Vector3(0, 0.72, 0.10), "pelvis": Vector3(0.7, 0, 0), "chest": Vector3(1.1, 0, 0), "head": Vector3(0.5, 0, 0),
 		"fl": Vector3(0.14, 0.11, 0.30), "fr": Vector3(-0.14, 0.18, -0.50), "tr": Vector3(0.8, 0, 0), "hl": Vector3(0.25, 0.42, 0.75), "open": 1.0,
@@ -158,6 +163,12 @@ static func fill(acts: Dictionary) -> void:
 	var tend := _p({"hips": Vector3(0, 0.46, -0.08), "pelvis": Vector3(0.25, 0, 0), "chest": Vector3(0.85, 0, 0), "head": Vector3(1.0, 0, 0), "fl": Vector3(0.15, 0.13, -0.46), "fr": Vector3(-0.15, 0.13, -0.46), "tl": Vector3(0.95, 0, 0), "tr": Vector3(0.95, 0, 0),
 		"kl": Vector3(0.1, -1.0, 0.7), "kr": Vector3(-0.1, -1.0, 0.7), "gl": 0.0, "gr": 0.0, "hl": Vector3(0.12, 0.30, 0.52), "hr": Vector3(-0.10, 0.30, 0.50), "open": 0.8, "el": Vector3(1, 0, -0.3), "er": Vector3(-1, 0, -0.3),
 		"gun": Vector3(0.13, -0.10, -0.50), "aim": Vector3(0.40, -1, 0), "top": Vector3(0, 0, -1)})
+	# Wyciąganie rannego: tyłem, zgięty wpół, dłonie na jego szelkach; krok co pół sekundy.
+	var haul := _p({"hips": Vector3(0, 0.74, -0.16), "pelvis": Vector3(0.25, 0, 0), "chest": Vector3(0.85, 0, 0), "head": Vector3(0.35, 0, 0), "fl": Vector3(0.15, 0.11, 0.14), "fr": Vector3(-0.15, 0.11, -0.40), "kl": Vector3(0.2, 0.5, 1), "kr": Vector3(-0.2, 0.5, 1), "tl": Vector3.ZERO, "tr": Vector3.ZERO,
+		"hl": Vector3(0.17, 0.42, 0.42), "hr": Vector3(-0.17, 0.42, 0.42), "open": 0.0}, tend)
+	var haul_mid := _p({"hips": Vector3(0, 0.76, -0.16), "fl": Vector3(0.15, 0.22, -0.13), "fr": Vector3(-0.15, 0.11, -0.13)}, haul)
+	var haul_other := _p({"fl": Vector3(0.15, 0.11, -0.40), "fr": Vector3(-0.15, 0.11, 0.14), "head": Vector3(0.30, 0.45, 0)}, haul)
+	acts["drag"] = {"keys": [[0.0, haul], [0.35, haul_mid], [0.7, haul_other], [1.05, _p({"fl": Vector3(0.15, 0.11, -0.13), "fr": Vector3(-0.15, 0.22, -0.13)}, haul_mid)], [1.4, haul]], "loop": 0.0}
 	var press := _p({"hips": Vector3(0, 0.50, -0.02), "chest": Vector3(0.98, 0, 0), "hl": Vector3(0.03, 0.25, 0.54), "hr": Vector3(-0.03, 0.27, 0.54)}, tend)
 	var reach_bag := _p({"hr": Vector3(-0.30, 0.42, 0.02), "chest": Vector3(0.70, -0.30, 0), "head": Vector3(0.75, -0.45, 0)}, tend)
 	acts["tend"] = {"keys": [[0.0, tend], [0.6, press], [1.0, tend], [1.5, press], [2.0, tend], [2.8, reach_bag], [3.4, reach_bag], [4.1, _p({"hr": Vector3(-0.02, 0.33, 0.42), "hl": Vector3(0.10, 0.30, 0.56)}, tend)], [4.7, _p({"hr": Vector3(-0.16, 0.36, 0.60)}, tend)],
