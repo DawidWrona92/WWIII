@@ -163,12 +163,13 @@ func _clear_elbow(side: int, target: Vector3, pole: Vector3) -> Vector3:
 		var joint := line * along + way * off
 		var deep := maxf(0.125 * size - (shoulder + joint).distance_to(Geometry3D.get_closest_point_to_segment(shoulder + joint, belly, sternum)), 0.0)
 		var upper := (_frame(joint.normalized(), way) * _frame(Vector3.RIGHT if side == 0 else Vector3.LEFT, Vector3.FORWARD).transposed()).get_rotation_quaternion()
-		var bad := deep * 10.0 + Anatomy.arm_excess(Anatomy.arm_turn(trunk, upper)) + absf(by) * 0.15
+		var wrong := deep * 10.0 + Anatomy.arm_excess(Anatomy.arm_turn(trunk, upper))
+		var bad := wrong + absf(by) * 0.15
 		if bad < least:
 			least = bad
 			best = way
-		if k == 0 and bad <= 0.0:
-			return pole
+		if wrong <= 0.0:                                         # kąty idą od najmniejszego, dalszy nie będzie lepszy
+			return best if k > 0 else pole
 	return best
 
 
