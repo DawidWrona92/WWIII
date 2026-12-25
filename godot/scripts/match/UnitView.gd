@@ -69,7 +69,6 @@ var travelled := 0.0              # metres moved (subtle natural sway)
 var last_point := Vector3.INF
 const ENGAGED_S := 15.0
 const MAGAZINE_BURSTS := 3        # rifle: a magazine lasts about three bursts
-const SHOULDER_WEAPONS := ["m47_dragon", "rpg16", "fim92_stinger", "strela3_9k34"]
 const GRENADE_WEAPONS := ["m16a1_m203"]
 const BELT_BURSTS := 6            # machine gun: a belt lasts longer
 
@@ -962,7 +961,7 @@ func show_riders(crews: Array, settled := true) -> void:
 			var pose := SoldierPose.of(man)
 			if pose != null:
 				pose.unarmed = gunners
-				pose.act("bench:" + String(unit.type), 1.0, randf() * 7.0)
+				pose.act("bench:" + String(unit.type) + Boarding.tube(man), 1.0, randf() * 7.0)
 				pose.influence = 1.0
 				pose.freeze()
 			riders.append(man)
@@ -1217,7 +1216,7 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 		var launcher := _launcher() if heavy else -1
 		if launcher >= 0:
 			return [_fire_launcher(launcher, free.has(launcher), now)]
-		var riflemen := free.filter(func(i): return not String(squad.member_nodes[i].get_meta("weapon", "")) in SHOULDER_WEAPONS)
+		var riflemen := free.filter(func(i): return not String(squad.member_nodes[i].get_meta("weapon", "")) in CrewWeapon.SHOULDER)
 		if not heavy and not riflemen.is_empty():
 			free = riflemen
 		free.shuffle()
@@ -1265,7 +1264,7 @@ func shoot(salvo: int, target := Vector3.INF, heavy := false) -> Array:
 
 ## The living man with the squad's launcher, or -1.
 func _launcher() -> int:
-	for weapons: Array in [SHOULDER_WEAPONS, GRENADE_WEAPONS]:
+	for weapons: Array in [CrewWeapon.SHOULDER, GRENADE_WEAPONS]:
 		for i in squad.member_nodes.size():
 			if squad.alive_mask[i] and not boarding_acts.has(i) and String(squad.member_nodes[i].get_meta("weapon", "")) in weapons:
 				return i

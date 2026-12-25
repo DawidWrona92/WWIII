@@ -16,6 +16,8 @@ const SPECS := {
 	"su_bmd1": {"way": "hatch", "rear": -2.75, "floor": 1.30, "x": 0.0, "z": -1.2, "wide": 0.3},
 }
 const CAR := {"way": "car", "x": -1.15, "z": -0.15, "wide": 0.0}
+const LONG := "|rura"                # siedzący z granatnikiem lub wyrzutnią: `bench:`, `sit:`, `rise:`
+const MISSILE := "|pocisk"           # amunicyjny z pociskiem Dragona na plecach
 const RUN_MPS := 4.2
 const RISE_S := 0.65
 const LANE_WAIT_S := 1.0            # odstęp między ludźmi na tym samym pasie
@@ -219,7 +221,7 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 				m.step = "climb"
 				m.t = 0.0
 				_put(i, _stand(start))
-				_act(i, {"bed": "climb:%s" % carrier.unit.type, "hatch": "climb:%s" % carrier.unit.type, "door": "step_in:%s" % carrier.unit.type, "ramp": "ramp_run", "car": "get_in"}[spec.way])
+				_act(i, {"bed": "climb:%s" % carrier.unit.type + tube(view.squad.member_nodes[i]).replace(MISSILE, ""), "hatch": "climb:%s" % carrier.unit.type, "door": "step_in:%s" % carrier.unit.type, "ramp": "ramp_run", "car": "get_in"}[spec.way])
 				if spec.way == "ramp":
 					_walk(i, "walk")
 		"climb":
@@ -237,7 +239,7 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 					m.step = "aisle"
 					m.t = 0.0
 					_put(i, _truck(Transform3D(Basis.IDENTITY, Vector3(_lane_x(m) * 0.8, spec.floor, spec.rear + 0.55))))
-					_act(i, "stoop", true)
+					_act(i, "stoop" + tube(view.squad.member_nodes[i]), true)
 					_walk(i, "walk")
 				else:
 					_vanish(i, m)
@@ -255,7 +257,7 @@ func _enter(i: int, m: Dictionary, dt: float) -> void:
 				m.step = "down"
 				m.t = 0.0
 				m.from = member.global_transform
-				_act(i, "sit:%s" % carrier.unit.type)
+				_act(i, "sit:%s" % carrier.unit.type + tube(view.squad.member_nodes[i]))
 		"down":
 			var k := clampf(m.t / 0.65, 0.0, 1.0)
 			_put(i, (m.from as Transform3D).interpolate_with(_truck(seat(spec, m.seat)), smoothstep(0, 1, k)))
@@ -272,9 +274,15 @@ func _hand_over(member: Node3D, inside: bool) -> void:
 		weapon.laid = inside and spec.way == "bed"
 
 
+static func tube(member: Node3D) -> String:
+	if member.scene_file_path.ends_with("us_at_loader.glb"):
+		return MISSILE
+	return LONG if String(member.get_meta("weapon", "")) in CrewWeapon.SHOULDER else ""
+
+
 func _seat(i: int, m: Dictionary) -> void:
 	_put(i, _truck(seat(spec, m.seat)))
-	_act(i, "bench:%s" % carrier.unit.type, true)
+	_act(i, "bench:%s" % carrier.unit.type + tube(view.squad.member_nodes[i]), true)
 
 
 func _vanish(i: int, m: Dictionary) -> void:
@@ -310,7 +318,7 @@ func _leave(i: int, m: Dictionary, dt: float) -> void:
 				member.visible = true
 				if spec.way == "bed":
 					m.from = member.global_transform
-					_act(i, "rise:%s" % carrier.unit.type, true)
+					_act(i, "rise:%s" % carrier.unit.type + tube(view.squad.member_nodes[i]), true)
 					_walk(i, "idle")
 		"rise":
 			var goal := seat(spec, m.seat)
@@ -320,7 +328,7 @@ func _leave(i: int, m: Dictionary, dt: float) -> void:
 			if m.t < RISE_S:
 				_put(i, (m.from as Transform3D).interpolate_with(_truck(stop), smoothstep(0, 1, m.t / RISE_S)))
 			elif m.t < RISE_S + way:
-				_act(i, "stoop", true)
+				_act(i, "stoop" + tube(view.squad.member_nodes[i]), true)
 				_walk(i, "walk")
 				_put(i, _truck(Transform3D(stop.basis, stop.origin.lerp(edge.origin, (m.t - RISE_S) / maxf(way, 0.01)))))
 			else:

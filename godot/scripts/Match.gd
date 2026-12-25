@@ -1291,7 +1291,7 @@ func _command_move(ground: Vector3, facing: Vector2, queued: bool, force_fastest
 			garrisoning += 1
 		elif planned.has(id):
 			leg.slot = planned[id]
-		if queued and (unit.phase == "moving" or not queues.get(id, []).is_empty()):
+		if queued and (_rolling(unit) or not queues.get(id, []).is_empty()):
 			queues[id] = queues.get(id, []) + [leg]
 			moved += 1
 			continue
@@ -1389,6 +1389,11 @@ func _issue_leg(id: String, leg: Dictionary) -> bool:
 	return false
 
 
+## On its way. In free movement (live play) the phase says "stationary" all the way and only the path tells.
+func _rolling(unit: Dictionary) -> bool:
+	return unit.phase == "moving" or not unit.get("freePath", []).is_empty()
+
+
 ## After each simulation step: a unit that has come to a halt takes the next leg of its queue.
 func _run_queues() -> void:
 	for id: String in queues.keys():
@@ -1396,7 +1401,7 @@ func _run_queues() -> void:
 			queues.erase(id)
 			continue
 		var unit: Dictionary = units[id].data
-		if unit.phase != "stationary":
+		if unit.phase != "stationary" or _rolling(unit):
 			continue
 		var queue: Array = queues[id]
 		var leg: Dictionary = queue.pop_front()
@@ -1586,7 +1591,7 @@ func _command_board(carrier: Dictionary) -> bool:
 	var riders := _own_selected().filter(func(id): return units[id].data.kind in ["infantry", "team"])
 	if riders.is_empty() or int(carrier.get("profile", {}).get("passengerCap", 0)) <= 0:
 		return false
-	if carrier.phase != "stationary" or carrier.get("site") == null:
+	if carrier.phase != "stationary" or _rolling(carrier) or carrier.get("site") == null:
 		hud.say("Transport jest w drodze: wskaż go, gdy stanie")
 		return true
 	var c_pos := Vector2(float(carrier.get("x", 0.0)), float(carrier.get("y", 0.0)))
@@ -1609,7 +1614,7 @@ func _command_board(carrier: Dictionary) -> bool:
 		var unit: Dictionary = units[id].data
 		queues.erase(id)
 		var u_pos := Vector2(float(unit.get("x", 0.0)), float(unit.get("y", 0.0)))
-		var close_enough: bool = unit.phase == "stationary" and (unit.get("site") == carrier.site or u_pos.distance_to(c_pos) <= 25.0)
+		var close_enough: bool = unit.phase == "stationary" and not _rolling(unit) and (unit.get("site") == carrier.site or u_pos.distance_to(c_pos) <= 25.0)
 		if close_enough:
 			_issue_leg(id, {"kind": "board", "carrier": carrier.id})
 		elif _issue_leg(id, {"kind": "move", "site": carrier.site, "fastest": false, "slot": {"site": carrier.site, "object": {}, "facing": Vector2.ZERO, "point": c_pos}}):
@@ -1820,7 +1825,7 @@ func _key(event: InputEventKey) -> void:
 		KEY_J:
 			_cycle_setting("fire_move")
 		KEY_U:
-			var has_moving_carrier := _own_selected().any(func(id): return not units[id].data.get("passengers", []).is_empty() and units[id].data.phase != "stationary")
+			var has_moving_carrier := _own_selected().any(func(id): return not units[id].data.get("passengers", []).is_empty() and (units[id].data.phase != "stationary" or _rolling(units[id].data)))
 			if event.shift_pressed or has_moving_carrier:
 				tool = "unload_at"
 				hud.say("Wysadź desant w punkcie (LPM wskaż miejsce · Esc anuluje)")

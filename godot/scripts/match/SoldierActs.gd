@@ -202,13 +202,21 @@ static func fill(acts: Dictionary) -> void:
 	# Przejście pod plandeką: zgięty wpół nad nogami z klipu marszu.
 	var stoop_walk := _p({"legs": false, "drop": 0.26, "chest": Vector3(1.15, 0, 0), "head": Vector3(0.50, 0, 0), "hl": Vector3(0.25, 0.62, 0.42), "hr": Vector3(-0.25, 0.62, 0.42), "open": 0.8}, _p(SLUNG))
 	acts["stoop"] = {"slung": true, "keys": [[0.0, stoop_walk], [1.0, stoop_walk]], "loop": 0.0}
+	# Rura granatnika na plecach zgiętego przebiłaby plandekę: pod nią człowiek niesie ją nisko w prawej ręce.
+	var low := {"gl": 0.0, "gr": 1.0, "on_chest": 0.0, "gun": Vector3(-0.22, 0.62, 0.30), "aim": Vector3(0, 0, 1), "top": Vector3(0, 1, 0)}
+	var stoop_low := _p(low, stoop_walk)
+	# Pocisk na plecach amunicyjnego musi leżeć poziomo, żeby zmieścić się pod plandeką.
+	var stoop_deep := _p({"drop": 0.34, "chest": Vector3(1.50, 0, 0), "head": Vector3(0.20, 0, 0), "hl": Vector3(0.25, 0.45, 0.48), "hr": Vector3(-0.25, 0.45, 0.48)}, stoop_walk)
+	acts["stoop" + Boarding.MISSILE] = {"slung": true, "keys": [[0.0, stoop_deep], [1.0, stoop_deep]], "loop": 0.0}
+	acts["stoop" + Boarding.LONG] = {"slung": true, "keys": [[0.0, stoop_low], [1.0, stoop_low]], "loop": 0.0}
 	for truck: Array in [["us_m35", 0.28], ["su_gaz", 0.40]]:
-		var seated: Dictionary = _seated(bench, truck[1])
-		acts["bench:" + truck[0]] = seated
-		# Siadając, człowiek zdejmuje karabin z pleców i stawia go między kolanami.
-		var turning := _p({"hips": Vector3(0, truck[1] + 0.22, 0.14), "chest": Vector3(0.55, 0, 0)}, _p(PAST_SIDE, seated.keys[0][1]))
-		acts["sit:" + truck[0]] = {"keys": [[0.0, _p({"legs": true, "hips": Vector3(0, 0.62, 0.24), "chest": Vector3(0.90, 0, 0)}, _p(SLUNG, seated.keys[0][1]))], [0.30, turning], [0.62, seated.keys[0][1]]]}
-		acts["rise:" + truck[0]] = _backwards(acts["sit:" + truck[0]])
+		for tube: String in ["", Boarding.LONG, Boarding.MISSILE]:
+			var seated: Dictionary = _seated(bench, truck[1], tube == Boarding.LONG)
+			acts["bench:" + truck[0] + tube] = seated
+			# Siadając, człowiek zdejmuje karabin z pleców i stawia go między kolanami.
+			var turning := _p({"hips": Vector3(0, truck[1] + 0.22, 0.14), "chest": Vector3(0.55, 0, 0)}, _p(low if tube == Boarding.LONG else PAST_SIDE, seated.keys[0][1]))
+			acts["sit:" + truck[0] + tube] = {"keys": [[0.0, _p({"legs": true, "hips": Vector3(0, 0.62, 0.24), "chest": Vector3(1.30 if tube == Boarding.MISSILE else 0.90, 0, 0)}, _p(low if tube == Boarding.LONG else SLUNG, seated.keys[0][1]))], [0.30, turning], [0.62, seated.keys[0][1]]]}
+			acts["rise:" + truck[0] + tube] = _backwards(acts["sit:" + truck[0] + tube])
 	for id: String in Boarding.SPECS:
 		var spec: Dictionary = Boarding.SPECS[id]
 		match String(spec.way):
@@ -229,9 +237,13 @@ static func _slinging(ease: SoldierPose.P, keys: Array) -> Dictionary:
 	return {"slung": true, "keys": all, "loop": SLING_S, "ready": SLING_S}
 
 
-static func _seated(bench: SoldierPose.P, seat: float) -> Dictionary:
+static func _seated(bench: SoldierPose.P, seat: float, tube: bool) -> Dictionary:
 	# Miednica nad ławką, plecy przy burcie, stopy na podłodze skrzyni.
 	var sit := _p({"hips": Vector3(0, seat + 0.11, 0.0), "fl": Vector3(0.12, 0.11, 0.50), "fr": Vector3(-0.12, 0.11, 0.46), "gun": Vector3(-0.05, seat + 0.15, 0.36), "aim": Vector3(0.10, 1, 0.45)}, bench)
+	if tube:
+		# Rura granatnika sięgałaby ponad plandekę: leży na podłodze wzdłuż skrzyni, dłonie na kolanach.
+		sit = _p({"gun": Vector3(0, 0.17, 0.74), "aim": Vector3(1, 0, 0), "top": Vector3(0, 1, 0), "gl": 0.0, "gr": 0.0, "open": 0.8,
+			"hl": Vector3(0.15, seat + 0.24, 0.36), "hr": Vector3(-0.15, seat + 0.24, 0.36)}, sit)
 	return {"keys": [[0.0, sit], [1.7, _p({"head": Vector3(0.12, 0.45, 0), "chest": Vector3(0.14, 0.05, 0)}, sit)], [3.6, _p({"head": Vector3(0.45, 0.1, 0), "chest": Vector3(0.22, 0, 0)}, sit)],
 		[5.6, _p({"head": Vector3(0.05, -0.5, 0), "chest": Vector3(0.10, -0.06, 0)}, sit)], [7.4, sit]], "loop": 0.0}
 
@@ -256,6 +268,13 @@ static func _over_the_gate(acts: Dictionary, id: String, floor: float, gate: flo
 		"hr": Vector3(-0.24, edge, 0.64), "hl": Vector3(0.26, edge, 0.86)}, reach)
 	var landed := _p({"hips": Vector3(0, floor + 0.68, 1.12), "chest": Vector3(1.20, 0, 0), "head": Vector3(0.55, 0, 0), "pelvis": Vector3(0.4, 0, 0), "fl": Vector3(0.14, floor + 0.11, 1.28), "fr": Vector3(-0.14, floor + 0.11, 0.95), "hl": Vector3(0.28, floor + 0.62, 1.45), "hr": Vector3(-0.28, floor + 0.62, 1.40)}, up)
 	acts["climb:" + id] = {"keys": [[0.0, reach], [0.40, foot_up], [0.85, hang], [1.30, over], [1.75, landed], [2.0, landed]]}
+	# Z rurą: przekłada ją przez burtę w prawej ręce i wsuwa przed siebie, pod plandekę.
+	var carry := {"gl": 0.0, "gr": 1.0, "on_chest": 0.0, "aim": Vector3(0, 0, 1), "top": Vector3(0, 1, 0)}
+	var tube_over := _p(carry, over)
+	tube_over.gun = Vector3(-0.30, gate + 0.10, 0.95)
+	var tube_in := _p(carry, landed)
+	tube_in.gun = Vector3(-0.28, floor + 0.62, 1.40)
+	acts["climb:" + id + Boarding.LONG] = {"keys": [[0.0, reach], [0.40, foot_up], [0.85, hang], [1.30, tube_over], [1.75, tube_in], [2.0, tube_in]], "slung": true}
 	# Zeskok: człowiek stoi tyłem do wozu, burta 0,97 m za plecami.
 	var ready := _p({"hips": Vector3(0, floor + 0.68, -1.50), "chest": Vector3(1.15, 0, 0), "head": Vector3(0.4, 0, 0), "pelvis": Vector3(0.4, 0, 0), "fl": Vector3(0.14, floor + 0.11, -1.36), "fr": Vector3(-0.14, floor + 0.11, -1.64), "hl": Vector3(0.26, edge, -1.05), "hr": Vector3(-0.26, edge, -1.05), "open": 0.6}, _p(SLUNG))
 	var perch := _p({"hips": Vector3(0, gate + 0.45, -1.02), "fl": Vector3(0.14, gate + 0.12, -0.96), "fr": Vector3(-0.14, gate + 0.12, -1.06), "chest": Vector3(0.75, 0, 0), "hl": Vector3(0.38, edge, -1.00), "hr": Vector3(-0.38, edge, -1.00)}, ready)

@@ -3,6 +3,8 @@ extends SkeletonModifier3D
 ## Broń obsługi (TOW, Fagot, moździerze): rozstawiona przed celowniczym, gdy stoi, złożona na jego plecach, gdy idzie.
 ## Przy rozstawionej broni karabin znika z rąk: kość `item_held` jest zwijana po animacji, więc klipy zostają nietknięte.
 
+## Broń odpalana z ramienia: nosi ją jeden człowiek i nie rozstawia się na ziemi.
+const SHOULDER := ["m47_dragon", "rpg16", "fim92_stinger", "strela3_9k34"]
 const DIR := "res://assets/out/weapons/"
 ## Broń z metadanych członka oddziału -> modele i postawa celowniczego. `man` = gdzie jest celowniczy, `l`, `r` = dłonie na
 ## pokrętłach i uchwytach, `look` = okular; wszystko w układzie broni (+z lufa, +x lewa strona, y nad ziemią).

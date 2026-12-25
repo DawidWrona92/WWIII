@@ -22,7 +22,15 @@ Gdy celowniczy padnie, broń i ładowanie przejmuje kolega.
 Ranny zwija się na ziemi, a najbliższy kolega (w sekcji sanitarnej sanitariusz) klęka i go opatruje.
 Jeśli oddział jest pod ogniem, najpierw odciąga go o 3,5 m do tyłu, trzymając za szelki.
 
-## Naprawiony błąd
+**Granatnik i wyrzutnia.** RPG-16 z Kuźni Replik niesie jeden desantnik w drużynie i tylko on z niego strzela, reszta strzela z karabinów.
+Do ciężarówki rurę wkłada się w ręce, pod plandekę, a w drodze leży ona na podłodze.
+
+## Naprawione błędy
+
+Rozkaz „jedź i wysadź tam" wysadzał ludzi w bazie, a pojazd odjeżdżał pusty; tak samo przepadały kolejne punkty trasy (Shift).
+Gra uznawała jadący pojazd za stojący. Test: `godot/tests/live_transport_test.gd`.
+
+Po wysiadce drużyna stała w środku pojazdu. Teraz staje 9 m za nim, a przy śmigłowcu z boku.
 
 Po zniesieniu rannego z pola ustawianie jego oddziału na postoju kończyło się błędem, bo widok sięgał do usuniętego modelu.
 

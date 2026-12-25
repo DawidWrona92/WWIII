@@ -58,6 +58,7 @@ const CRATER_APART_M = 5;            // a shell that lands closer to an old crat
 const MAX_CRATERS = 80;
 const MOVING_REACH_PCT = Object.freeze({ infantry: 40, vehicle: 100 });    // soldiers on the move shoot only close
 const SUPPRESSION_DECAY_PER_S = 1;   // pressure fades when nobody shoots at the unit
+const DISMOUNT_M = 9;                // from the middle of a vehicle to the middle of the squad that got out
 const TOW_LENGTH_M = 7;               // from the middle of the vehicle to the axle of the gun it pulls
 // A vehicle with a gun on the hook drives this part of its speed.
 const TOWING_SPEED_PCT = 75;
@@ -991,6 +992,8 @@ class MatchEngine {
       if (!cTr || !pTr) return this.#recordOrder(side, { ok: false, reason: 'UNKNOWN_TRANSPORT_UNIT' });
       const cPh = this.phys.get(o.carrierId);
       const pPh0 = this.phys.get(o.passengerId);
+      // Free movement keeps the phase "stationary": the path tells that the vehicle is still driving.
+      if (cPh?.freePath?.length) return this.#recordOrder(side, { ok: false, reason: 'BUSY_MOVING' });
       const nearDoor = Boolean(cPh && pPh0 && distanceM(cPh, pPh0) <= 25);
       const res = this.ledger.transportEvent(side, o.carrierId, cTr.revision, o.type, {
         confirmed: true,
@@ -1005,13 +1008,19 @@ class MatchEngine {
         const site = this.sitesById.get(cTr.site);
         const pPh = this.phys.get(o.passengerId);
         if (site && pPh) {
-          // A gun is unhitched where it stands: behind the vehicle that pulled it.
-          const back = pTr.id === cTr.towing && cPh.heading ? TOW_LENGTH_M : 0;
-          pPh.x = cPh.x - (back ? cPh.heading.x * back : 0);
-          pPh.y = cPh.y - (back ? cPh.heading.y * back : 0);
-          pPh.elevationM = this.phys.get(o.carrierId).elevationM;
+          // A gun is unhitched where it stands: behind the vehicle that pulled it. Men form up behind a vehicle, or
+          // beside a helicopter, clear of its hull; the next squad out of the same vehicle stands next to the first.
+          const h = cPh.heading || { x: 1, y: 0 };
+          const flies = v.units.find(x => x.id === cTr.id)?.kind === 'air';
+          const back = pTr.id === cTr.towing ? TOW_LENGTH_M : flies ? 0 : DISMOUNT_M;
+          const across = pTr.id === cTr.towing ? 0 : flies ? DISMOUNT_M : [0, 1, -1][(cTr.passengers.length + 2) % 3] * DISMOUNT_M;
+          pPh.x = Math.round(cPh.x - h.x * back - h.y * across);
+          pPh.y = Math.round(cPh.y - h.y * back + h.x * across);
+          pPh.elevationM = this.vis ? Math.round(this.vis.groundM(pPh.x, pPh.y)) : cPh.elevationM;
           pPh.path = [];
           pPh.pathIdx = 0;
+          pPh.freePath = [];
+          pPh.freeIdx = 0;
         }
         if (cTr.site && cTr.site !== this.map.spawns[side].homeSite) {
           this.telemetry.airliftsDone[side]++;
