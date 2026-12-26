@@ -6,14 +6,14 @@
  "altitude_m": 300,
  "sites": [
   {"id": "US:HOME", "at": [334, 608], "radiusM": 115, "terrain": "base", "role": "home", "landingEligible": true},
-  {"id": "VDV:HOME", "at": [2149, 480], "radiusM": 115, "terrain": "base", "role": "home", "landingEligible": true},
-  {"id": "eb-west-helipad", "at": [440, 402], "radiusM": 90, "terrain": "open", "role": "sector", "landingEligible": true, "fobEligible": true, "sector": {"id": "sec:eb_helipad", "sectorFunction": "air_infra", "vpRate": 2}, "extractionObjectiveId": "obj:eb01"},
+  {"id": "VDV:HOME", "at": [1869, 590], "radiusM": 115, "terrain": "base", "role": "home", "landingEligible": true},
+  {"id": "eb-west-helipad", "at": [740, 358], "radiusM": 90, "terrain": "open", "role": "sector", "landingEligible": true, "fobEligible": true, "sector": {"id": "sec:eb_helipad", "sectorFunction": "air_infra", "vpRate": 2}, "extractionObjectiveId": "obj:eb01"},
   {"id": "eb-north-bridge", "at": [1030, 327], "radiusM": 80, "terrain": "bridge", "role": "sector", "sector": {"id": "sec:eb_north_bridge", "sectorFunction": "recon", "vpRate": 2}, "extractionObjectiveId": "obj:eb02"},
-  {"id": "eb-steelworks", "at": [1300, 887], "radiusM": 130, "terrain": "industrial", "role": "sector", "fobEligible": true, "blocksLos": true, "sector": {"id": "sec:eb_steelworks", "sectorFunction": "vp", "vpRate": 4}, "extractionObjectiveId": "obj:eb03"},
+  {"id": "eb-steelworks", "at": [1193, 800], "radiusM": 130, "terrain": "industrial", "role": "sector", "fobEligible": true, "blocksLos": true, "sector": {"id": "sec:eb_steelworks", "sectorFunction": "vp", "vpRate": 4}, "extractionObjectiveId": "obj:eb03"},
   {"id": "eb-south-bridge", "at": [1182, 1304], "radiusM": 80, "terrain": "bridge", "role": "sector", "sector": {"id": "sec:eb_south_bridge", "sectorFunction": "supply", "vpRate": 2}, "extractionObjectiveId": "obj:eb04"},
-  {"id": "eb-east-railyard", "at": [1553, 1131], "radiusM": 100, "terrain": "industrial", "role": "sector", "landingEligible": true, "fobEligible": true, "blocksLos": true, "sector": {"id": "sec:eb_railyard", "sectorFunction": "service", "vpRate": 2}, "extractionObjectiveId": "obj:eb05"},
+  {"id": "eb-east-railyard", "at": [1528, 900], "radiusM": 100, "terrain": "industrial", "role": "sector", "landingEligible": true, "fobEligible": true, "blocksLos": true, "sector": {"id": "sec:eb_railyard", "sectorFunction": "service", "vpRate": 2}, "extractionObjectiveId": "obj:eb05"},
   {"id": "eb-west-town", "at": [715, 1020], "radiusM": 115, "terrain": "urban", "role": "staging", "fobEligible": true, "blocksLos": true},
-  {"id": "eb-east-woods", "at": [1880, 394], "radiusM": 95, "terrain": "forest", "role": "staging", "landingEligible": true, "fobEligible": true, "blocksLos": true}
+  {"id": "eb-east-woods", "at": [1750, 380], "radiusM": 95, "terrain": "forest", "role": "staging", "landingEligible": true, "fobEligible": true, "blocksLos": true}
  ],
  "routes": [
   {"from": "US:HOME", "to": "eb-west-helipad", "surface": "road"},

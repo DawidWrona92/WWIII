@@ -56,80 +56,6 @@
     ],
     "height": 16
    }
-  ],
-  "elevation_edits": [
-   {
-    "at": [
-     262.1,
-     748.2
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 9
-   },
-   {
-    "at": [
-     2170.1,
-     756.8
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 9
-   },
-   {
-    "at": [
-     440,
-     402.4
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 9
-   },
-   {
-    "at": [
-     1030,
-     326.7
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 0
-   },
-   {
-    "at": [
-     1182,
-     1304.5
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 0
-   },
-   {
-    "at": [
-     1524,
-     1200
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 1
-   },
-   {
-    "at": [
-     1880,
-     394.4
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 9
-   },
-   {
-    "at": [
-     1217,
-     697.7
-    ],
-    "radius": 34,
-    "inner_radius": 12,
-    "level": 0
-   }
   ]
  },
  "water": [
@@ -400,6 +326,26 @@
    "fixed": true
   },
   {
+   "id": "laczka_baza",
+   "class": "pass_road",
+   "points": [
+    [
+     1870,
+     393.33
+    ],
+    [
+     1868,
+     560
+    ],
+    [
+     1870,
+     724.17
+    ]
+   ],
+   "width": 6.0,
+   "fixed": true
+  },
+  {
    "id": "laczka_wschod",
    "class": "pass_road",
    "points": [
@@ -644,11 +590,11 @@
      428
     ],
     [
-     1890,
-     432
+     1845,
+     430
     ],
     [
-     1885,
+     1842,
      560
     ],
     [

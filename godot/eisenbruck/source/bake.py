@@ -33,24 +33,27 @@ def write_json(path, value, **kw):
 
 
 def baked_world(recipe, altitude, skills, cache):
-    """The world of the recipe `altitude` metres above the sea; kept beside the bake while neither the recipe nor the forge changes."""
+    """The world of the recipe `altitude` metres above the sea. Its plan is kept beside the bake while neither the recipe nor the
+    forge changes; the scene is composed each time, since materials made for a scene live in the process that made it."""
     from forge.gen.compose import compose_scene
     from forge.gen.plan_scene import scene_recipe
     from forge.gen.plan_world import game_world, raised
     from forge.gen.settlement import build_world
-    source = hashlib.sha256(json.dumps([recipe, altitude], sort_keys=True).encode())
+    source = hashlib.sha256(json.dumps(recipe, sort_keys=True).encode())
     for f in sorted([*(skills / "asset-forge/forge").rglob("*.py"), *(skills / "asset-forge/recipes").rglob("*.json")]):
         source.update(f.read_bytes())
     key = source.hexdigest()
+    kept = None
     if cache.exists():
         with open(cache, "rb") as f:
             if pickle.load(f) == key:
-                return pickle.load(f)
-    W = raised(game_world(compose_scene(scene_recipe(*build_world(recipe)), progress=False, tree_cache_mb=256)), altitude)
-    with open(cache, "wb") as f:
-        pickle.dump(key, f)
-        pickle.dump(W, f)
-    return W
+                kept = pickle.load(f)
+    if kept is None:
+        kept = scene_recipe(*build_world(recipe))
+        with open(cache, "wb") as f:
+            pickle.dump(key, f)
+            pickle.dump(kept, f)
+    return raised(game_world(compose_scene(kept, progress=False, tree_cache_mb=256)), altitude)
 
 
 # ---- contract -----------------------------------------------------------------------------------------------------
@@ -183,7 +186,7 @@ def main():
 
     start, out, spec = time.monotonic(), args.out, read("map.json")
     (out / "maps").mkdir(parents=True, exist_ok=True)
-    W = baked_world(read("world.json"), spec["altitude_m"], skills, out / "world.pkl")
+    W = baked_world(read("world.json"), spec["altitude_m"], skills, out / "plan.pkl")
     w, kinds = W.world, W.world["kinds"]
     map_, routes = contract(W, spec)
     props, needed = dressed(W, spec)

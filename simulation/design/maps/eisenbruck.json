@@ -30,8 +30,8 @@
       "elevationM": 309,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 26,
-      "concealment": 21,
+      "cover": 29,
+      "concealment": 26,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": false,
@@ -40,13 +40,13 @@
     },
     {
       "id": "VDV:HOME",
-      "x": 2149,
-      "y": 480,
+      "x": 1869,
+      "y": 590,
       "elevationM": 309,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 39,
-      "concealment": 33,
+      "cover": 40,
+      "concealment": 35,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": false,
@@ -55,13 +55,13 @@
     },
     {
       "id": "eb-west-helipad",
-      "x": 440,
-      "y": 402,
-      "elevationM": 309,
+      "x": 740,
+      "y": 358,
+      "elevationM": 302,
       "radiusM": 90,
       "terrain": "open",
-      "cover": 10,
-      "concealment": 14,
+      "cover": 14,
+      "concealment": 29,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -81,8 +81,8 @@
       "elevationM": 300,
       "radiusM": 80,
       "terrain": "bridge",
-      "cover": 16,
-      "concealment": 14,
+      "cover": 22,
+      "concealment": 23,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": false,
@@ -97,13 +97,13 @@
     },
     {
       "id": "eb-steelworks",
-      "x": 1300,
-      "y": 887,
+      "x": 1193,
+      "y": 800,
       "elevationM": 300,
       "radiusM": 130,
       "terrain": "industrial",
-      "cover": 70,
-      "concealment": 57,
+      "cover": 29,
+      "concealment": 31,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": true,
@@ -124,7 +124,7 @@
       "radiusM": 80,
       "terrain": "bridge",
       "cover": 21,
-      "concealment": 15,
+      "concealment": 21,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": false,
@@ -144,8 +144,8 @@
       "elevationM": 302,
       "radiusM": 100,
       "terrain": "industrial",
-      "cover": 22,
-      "concealment": 14,
+      "cover": 25,
+      "concealment": 26,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -175,13 +175,13 @@
     },
     {
       "id": "eb-east-woods",
-      "x": 1880,
-      "y": 394,
+      "x": 1750,
+      "y": 380,
       "elevationM": 309,
       "radiusM": 95,
       "terrain": "forest",
-      "cover": 46,
-      "concealment": 58,
+      "cover": 50,
+      "concealment": 57,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -193,7 +193,7 @@
     {
       "from": "US:HOME",
       "to": "eb-west-helipad",
-      "distanceM": 312,
+      "distanceM": 616,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -201,7 +201,7 @@
     {
       "from": "US:HOME",
       "to": "eb-steelworks",
-      "distanceM": 1295,
+      "distanceM": 1100,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -217,7 +217,7 @@
     {
       "from": "eb-west-helipad",
       "to": "eb-north-bridge",
-      "distanceM": 596,
+      "distanceM": 292,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -225,7 +225,7 @@
     {
       "from": "eb-north-bridge",
       "to": "eb-east-woods",
-      "distanceM": 856,
+      "distanceM": 725,
       "surface": "bridge",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -233,7 +233,7 @@
     {
       "from": "eb-north-bridge",
       "to": "eb-steelworks",
-      "distanceM": 976,
+      "distanceM": 781,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -241,7 +241,7 @@
     {
       "from": "eb-west-town",
       "to": "eb-steelworks",
-      "distanceM": 1815,
+      "distanceM": 1620,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -257,7 +257,7 @@
     {
       "from": "eb-steelworks",
       "to": "eb-south-bridge",
-      "distanceM": 998,
+      "distanceM": 1407,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -273,7 +273,7 @@
     {
       "from": "eb-steelworks",
       "to": "eb-east-woods",
-      "distanceM": 1367,
+      "distanceM": 1042,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -281,7 +281,7 @@
     {
       "from": "eb-steelworks",
       "to": "VDV:HOME",
-      "distanceM": 1295,
+      "distanceM": 917,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -289,7 +289,7 @@
     {
       "from": "eb-east-woods",
       "to": "VDV:HOME",
-      "distanceM": 546,
+      "distanceM": 318,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -297,7 +297,7 @@
     {
       "from": "eb-east-railyard",
       "to": "VDV:HOME",
-      "distanceM": 1340,
+      "distanceM": 945,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
