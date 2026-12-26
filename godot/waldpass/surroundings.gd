@@ -6,12 +6,15 @@ const FRINGE_STEPS := [0.0, 4.0, 12.0, 24.0, 43.0, 68.0, 100.0, 144.0, 195.0,
 	252.0, 315.0, 392.0, 480.0, 578.0, 687.0, 808.0, INNER_REACH]
 const TREELINE_M := 1550.0
 var terrain: RefCounted
-## Ways that go on beyond the map: polylines [x, z] from its edge outwards, and farms [x, z, yaw, asset of the map].
-var west_road: Array
-var east_road: Array
-var west_stream: Array
-var east_stream: Array
+const WAYS := 16                                   # terrain.gdshader draws that many, SEGMENTS each
+const SEGMENTS := 12
+## What goes on beyond the map (scenery() of the forge): ways {kind, width, points [x, z] from the edge outwards}, farms [x, z, yaw, asset],
+## relief {floorM, mountains, hills}: the height the land settles at, and how much of the peaks and of the rolling ground it has.
+var ways: Array
 var farm_groups: Array
+var relief: Dictionary
+var _edge_y := PackedFloat32Array()                # the ground (or the water) where each way leaves the map
+var _bounds: Array[Rect2] = []
 var half: Vector2
 var reach_m: float
 var maximum_seam_error := 0.0
@@ -24,24 +27,26 @@ var tree_count := 0
 
 func build(field: RefCounted, base_material: Material, camera_far: float, camera_offset: float, layout: Dictionary) -> void:
 	terrain = field
-	west_road = layout.west_road
-	east_road = layout.east_road
-	west_stream = layout.west_stream
-	east_stream = layout.east_stream
-	farm_groups = layout.farm_groups
+	ways = layout.ways
+	farm_groups = layout.farms
+	relief = layout.relief
+	assert(ways.size() <= WAYS)
+	for way: Dictionary in ways:
+		var first: Array = way.points[0]
+		var box := Rect2(first[0], first[1], 0, 0)
+		var y: float = terrain.height_at(first[0], first[1])
+		for point: Array in way.points:
+			assert(way.points.size() <= SEGMENTS + 1)
+			box = box.expand(Vector2(point[0], point[1]))
+		_edge_y.append(way.get("surfaceY", y))
+		_bounds.append(box.grow(360.0))
 	half = Vector2(field.width, field.length) * 0.5
 	reach_m = camera_far + camera_offset
 	_read_rim()
 	var material: ShaderMaterial
 	if base_material is ShaderMaterial:
 		material = base_material as ShaderMaterial
-		var ways := _segments()
-		material.set_shader_parameter("outer_segments", ways)
-		var limits := Vector2(INF, -INF)
-		for way in ways:
-			if way != Vector4.ZERO:
-				limits = Vector2(minf(limits.x, minf(way.y, way.w)), maxf(limits.y, maxf(way.y, way.w)))
-		material.set_shader_parameter("outer_ways", limits + Vector2(-10.0, 10.0))
+		_draw_ways(material)
 		material.set_shader_parameter("surroundings_enabled", true)
 	var near_steps := PackedFloat32Array(FRINGE_STEPS)
 	var far_steps := PackedFloat32Array([INNER_REACH])
@@ -75,24 +80,31 @@ func elevation(p: Vector2) -> float:
 	var tangency := clampf((y - inside) / 12.0, -0.62, 0.62)
 	var foreland := _rim_height(edge, radial) + tangency * radial * exp(-radial / 20.0)
 	foreland += smoothstep(25.0, 355.0, radial) * (57.0 * sin(p.x / 550.0 + p.y / 460.0)
-		+ 28.0 * sin(p.x / 145.0 - p.y / 211.0) + 32.0 * sin(p.x / 760.0 - p.y / 580.0))
+		+ 28.0 * sin(p.x / 145.0 - p.y / 211.0) + 32.0 * sin(p.x / 760.0 - p.y / 580.0)) * float(relief.hills)
 	var alpine := _alpine(p)
 	var blend := smoothstep(95.0, 1330.0, radial)
 	var height := lerpf(foreland, alpine, blend)
-	# Split the saddle into two valleys with a graded road and adjacent stream floodplain.
-	if radial < 1620.0:
-		var west := p.x < half.x
-		var river_path: Array = west_stream if west else east_stream
-		var road_path: Array = west_road if west else east_road
-		var river := _distance(p, river_path)
-		var highway := _distance(p, road_path)
-		var road_edge := 0.0 if west else float(terrain.width)
-		var valley_y: float = terrain.height_at(road_edge, _edge_crossing(road_path)) - radial * 0.020 + 9.5 * sin(radial / 525.0)
+	# Every way keeps a level strip of its own; where two run side by side the ground lies between them.
+	if radial < 1740.0:
 		var even := smoothstep(0.0, 95.0, radial)
-		var channel := minf(river, highway)
-		var floodplain := (1.0 - smoothstep(34.0, 360.0, channel)) * (1.0 - smoothstep(1170.0, 1740.0, radial))
-		height = lerpf(height, valley_y, even * floodplain)
-		height -= (1.0 - smoothstep(2.4, 17.0, river)) * even * 1.15
+		var total := 0.0
+		var level := 0.0
+		var most := 0.0
+		var bed := 0.0
+		for i in ways.size():
+			if not _bounds[i].has_point(p):
+				continue
+			var half_width: float = ways[i].width * 0.5
+			var gap := _distance(p, ways[i].points) - half_width
+			var near := 1.0 - smoothstep(32.0, 358.0, gap)
+			total += near
+			level += near * (_edge_y[i] - radial * 0.020 * float(relief.mountains) + 9.5 * float(relief.hills) * sin(radial / 525.0))
+			most = maxf(most, near)
+			if ways[i].kind == "stream":
+				bed = maxf(bed, 1.0 - smoothstep(1.0, 15.0, gap))
+		if total > 0.0:
+			height = lerpf(height, level / total, even * most * (1.0 - smoothstep(1170.0, 1740.0, radial)))
+		height -= bed * even * 1.15
 	return height
 
 
@@ -145,21 +157,13 @@ func _rim_height(edge: Vector2, radial: float) -> float:
 	return lerpf(low, high, fposmod(level, 1.0))
 
 
-## Where a way leaves the map: its last point on the map's edge or inside it.
-func _edge_crossing(path: Array) -> float:
-	var z: float = path[0][1]
-	for point: Array in path:
-		if point[0] < 0.0 or point[0] > terrain.width:
-			break
-		z = point[1]
-	return z
-
-
 func _alpine(p: Vector2) -> float:
 	var a := p - half
 	var ripple := 40.0 * sin(a.x / 582.0 + 0.57 * sin(a.y / 635.0)) * cos(a.y / 306.0)
 	ripple += 30.0 * sin(-a.x / 282.0 + a.y / 443.0) + 18.0 * sin(a.x / 92.0 + a.y / 131.0)
-	var floor_y := 615.0 + ripple + 85.0 * sin(a.x / 1880.0 - a.y / 2010.0)
+	var hills: float = relief.hills
+	var mountains: float = relief.mountains
+	var floor_y: float = relief.floorM + hills * (ripple + 85.0 * sin(a.x / 1880.0 - a.y / 2010.0))
 	# Sharp ridged limestone crests (1 - |sin|) instead of smooth rounded dunes.
 	var r1 := 1.0 - absf(sin(a.x / 680.0 + 0.42 * sin(a.y / 490.0)))
 	var r2 := 1.0 - absf(sin(a.x / 290.0 - a.y / 370.0))
@@ -170,7 +174,7 @@ func _alpine(p: Vector2) -> float:
 	var rear := 390.0 * exp(-pow((a.y + 4950.0 + 640.0 * cos(a.x / 1960.0)) / 1520.0, 2))
 	var south_axis := a.y - 2550.0 - 620.0 * sin(a.x / 1330.0 + 0.50)
 	var south := exp(-pow(south_axis / (1160.0 + 195.0 * sin(a.x / 2150.0)), 2))
-	return floor_y + north * (380.0 + sharp) + rear + south * (320.0 + sharp * 0.65)
+	return floor_y + mountains * (north * (380.0 + sharp) + rear + south * (320.0 + sharp * 0.65))
 
 
 func _distance(p: Vector2, path: Array) -> float:
@@ -260,17 +264,24 @@ func _tile(side: int, start: int, stop: int, cells: int, step: int, rings: Packe
 	render_tiles += 1
 
 
-func _segments() -> PackedVector4Array:
-	var result := PackedVector4Array()
-	for path: Array in [west_road, east_road, west_stream, east_stream]:
-		for i in range(1, path.size()):
-			var a: Array = path[i-1]
-			var b: Array = path[i]
-			result.append(Vector4(a[0],a[1],b[0],b[1]))
-		# Each path occupies a fixed range in the shader. Skip padding segments.
-		while result.size() % 16 != 0:
-			result.append(Vector4.ZERO)
-	return result
+func _draw_ways(material: ShaderMaterial) -> void:
+	var segments := PackedVector4Array()
+	var boxes := PackedVector4Array()
+	var kinds := PackedVector2Array()              # half the width; 0 road, 1 stream, 2 rail
+	segments.resize(WAYS * SEGMENTS)
+	boxes.resize(WAYS)
+	kinds.resize(WAYS)
+	for i in ways.size():
+		var points: Array = ways[i].points
+		for k in range(1, points.size()):
+			segments[i * SEGMENTS + k - 1] = Vector4(points[k-1][0], points[k-1][1], points[k][0], points[k][1])
+		var box := _bounds[i].grow(-345.0)
+		boxes[i] = Vector4(box.position.x, box.position.y, box.end.x, box.end.y)
+		kinds[i] = Vector2(ways[i].width * 0.5, ["road", "stream", "rail"].find(ways[i].kind))
+	material.set_shader_parameter("outer_segments", segments)
+	material.set_shader_parameter("outer_boxes", boxes)
+	material.set_shader_parameter("outer_kinds", kinds)
+	material.set_shader_parameter("outer_count", ways.size())
 
 
 ## The wood beyond the edge (forge.gen.terrain_vegetation, `beyond_m`) on this ground: rows as in the bake's props
@@ -279,9 +290,7 @@ func wood(rows: Array) -> Array:
 	var out: Array = []
 	for row: Array in rows:
 		var p := Vector2(row[1], row[3])
-		if _distance(p, west_road) < 9 or _distance(p, east_road) < 9:
-			continue
-		if _distance(p, west_stream) < 6 or _distance(p, east_stream) < 6:
+		if ways.any(func(way: Dictionary) -> bool: return _distance(p, way.points) < way.width * 0.5 + 4.5):
 			continue
 		if farm_groups.any(func(farm: Array) -> bool: return p.distance_to(Vector2(farm[0], farm[1])) < 40):
 			continue

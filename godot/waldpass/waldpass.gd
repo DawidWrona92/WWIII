@@ -567,7 +567,24 @@ func _import_asset(file: String) -> Node3D:
 	if error != OK:
 		push_error("Cannot import " + file + ": " + error_string(error))
 		return null
+	_compress(state)
 	return document.generate_scene(state)
+
+
+## A town of two hundred different houses is gigabytes of plain pixels: opaque pictures go to the graphics card compressed (an eighth of that).
+## A build without the encoder (an exported game) keeps them as they are.
+func _compress(state: GLTFState) -> void:
+	var made := {}
+	for material: Material in state.get_materials():
+		if not material is BaseMaterial3D or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or material.albedo_texture == null:
+			continue
+		var plain: Texture2D = material.albedo_texture
+		if not made.has(plain):
+			var image := plain.get_image()
+			image.convert(Image.FORMAT_RGB8)
+			image.generate_mipmaps()
+			made[plain] = ImageTexture.create_from_image(image) if image.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB) == OK else plain
+		material.albedo_texture = made[plain]
 
 
 ## A model that stands in several places is read from its file once: 99 buildings are 28 models. Meshes and textures are shared.

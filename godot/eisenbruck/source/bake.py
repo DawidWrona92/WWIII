@@ -113,11 +113,29 @@ def dressed(W, spec):
     return rows, needed
 
 
+def beyond(W, spec, props):
+    """The country round the map, only to be seen (godot/waldpass/surroundings.gd)."""
+    from forge.gen.plan_world import mirrored, scenery
+    far = scenery(W)
+    for way in far["ways"]:
+        if way["kind"] == "stream":                    # the water goes on at its level, not at the height of its bed
+            x, z = way["points"][0]
+            way["surfaceY"] = min(((math.hypot(p[0] - x, p[2] - z), p[1]) for w in W.world["water"] for p in w["mesh"]))[1]
+    size = tuple((n - 1) * W.world["cell"] for n in W.world["grid"])
+    q = spec["scene"]["beyond"]
+    trees = mirrored([r for r in props if r[0].startswith("tree")], (0, 0, *size), q["wood_m"])
+    return {"ways": far["ways"], "farms": [[*f[:3], f"eb_{f[3]}"] for f in far["farms"]], "relief": q["relief"], "wood": trees}
+
+
+# How near the camera of the game comes (waldpass.gd: 24 m, 49 degrees) on a 1440p screen: the models are no finer than that shows.
+VIEW = {"closest_m": 24, "fov_deg": 49, "viewport_px": 1440}
+
+
 def model_digest(scene):
     """What the file of a model depends on: its shapes, their paint and the code that writes them (not the world it stands in)."""
     import forge
     from forge.materials import get_material
-    h, names = hashlib.sha256(), set()
+    h, names = hashlib.sha256(repr(sorted(VIEW.items())).encode()), set()
     for f in sorted(Path(forge.__file__).parent.glob("*.py")):
         h.update(f.read_bytes().replace(b"\r\n", b"\n"))
     for o in scene.objects():
@@ -149,7 +167,7 @@ def export_models(models, W, needed, used, crops):
 
     def write(job):
         name, _, key = job
-        export_scene_glb(W.models[key], models / f"{name}.glb", patterns=True, impostors=False, navigation=None, audit="off", pack=True,
+        export_scene_glb(W.models[key], models / f"{name}.glb", patterns=True, impostors=False, navigation=None, audit="off", pack=True, **VIEW,
                          merge=W.world["kinds"][key]["role"] != "building")
     for n, ((name, digest, _), _) in enumerate(zip(stale, fork_map(write, stale), strict=True)):
         shelf.keep({name: digest})
@@ -186,6 +204,7 @@ def main():
 
     start, out, spec = time.monotonic(), args.out, read("map.json")
     (out / "maps").mkdir(parents=True, exist_ok=True)
+    (out / ".gdignore").touch()                     # the game reads these files itself; the editor would import thousands of them
     W = baked_world(read("world.json"), spec["altitude_m"], skills, out / "plan.pkl")
     w, kinds = W.world, W.world["kinds"]
     map_, routes = contract(W, spec)
@@ -217,7 +236,7 @@ def main():
              "cell": w["cell"], "diagonal": w["diagonal"], "chunkCells": 50, "heightEncodingM": limits, "water": w["water"],
              "surfaceCatalog": [{"id": name, "color": color} for name, color in lw.SURFACES],
              "scene": {"title": spec["scene"]["title"], "sign": spec["scene"]["sign"], "shelled": spec["scene"]["shelled"], "entry": [*where[spec["scene"]["entry"]]], "views": views,
-                       "surroundings": {"west_road": [], "east_road": [], "west_stream": [], "east_stream": [], "farm_groups": [], "wood": []}},
+                       "surroundings": beyond(W, spec, props)},
              "tactical": {"props": [], "visualConcealment": hiding, "coverClasses": {"building": "physical", **cover}, "collisionBoxes": boxes}}
     sites, lengths = contract_sync.measure(world)
     world["map"], _ = contract_sync.apply(map_, sites, lengths)

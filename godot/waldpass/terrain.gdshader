@@ -28,8 +28,11 @@ uniform vec2 extent = vec2(2000.0, 1300.0);
 uniform bool neutral = false;
 uniform bool carriageway = false;                 // the sheet of the ways, not the ground: UV (metres from the centre, half the width), UV2.x kind
 uniform bool surroundings_enabled = false;
-uniform vec4 outer_segments[64];
-uniform vec2 outer_ways = vec2(0.0);              // north and south limit of the ways that leave the map
+const int OUTER_SEGMENTS = 12;
+uniform vec4 outer_segments[192];                 // the ways that leave the map (surroundings.gd): 16 of 12 segments
+uniform vec4 outer_boxes[16];                     // least x, z, greatest x, z
+uniform vec2 outer_kinds[16];                     // half the width; 0 road, 1 stream, 2 rail
+uniform int outer_count = 0;
 uniform bool survey = false;
 uniform sampler2D war_map : hint_default_black, filter_linear, repeat_disable;   // bare soil, wall dust, burnt
 uniform vec4 war_rect = vec4(0.0, 0.0, 1.0, 1.0);
@@ -71,7 +74,7 @@ float crumble(vec2 p) {
 
 float outer_path(vec2 p, int start) {
 	float best = 1.0e12;
-	for (int i = 0; i < 16; i++) {
+	for (int i = 0; i < OUTER_SEGMENTS; i++) {
 		vec4 segment = outer_segments[start + i];
 		vec2 delta = segment.zw - segment.xy;
 		float ll = dot(delta, delta);
@@ -113,16 +116,23 @@ void fragment() {
 	float road_out = 0.0;
 	float road_shoulder = 0.0;
 	float river_out = 0.0;
-	if (surroundings_enabled && (xz.x < 140.0 || xz.x > extent.x - 140.0) && xz.y > outer_ways.x && xz.y < outer_ways.y && exterior < 1600.0) {
-		bool east = xz.x > extent.x * 0.5;
-		float road_gap = outer_path(xz, east ? 16 : 0);
-		float connect = 1.0;
+	float ballast_out = 0.0;
+	if (surroundings_enabled && exterior > 0.0 && exterior < 1600.0) {
 		float taper = 1.0 - smoothstep(1390.0, 1530.0, exterior);
-		road_out = (1.0 - smoothstep(2.85, 3.35, road_gap)) * connect * taper;
-		road_shoulder = (1.0 - smoothstep(3.35, 4.8, road_gap)) * taper;
-		if (exterior > 0.0) {
-			float bed = outer_path(xz, east ? 48 : 32);
-			river_out = (1.0 - smoothstep(1.7, 2.45, bed)) * (1.0 - smoothstep(1440.0, 1595.0, exterior));
+		for (int i = 0; i < outer_count; i++) {
+			vec4 box = outer_boxes[i];
+			if (xz.x < box.x || xz.y < box.y || xz.x > box.z || xz.y > box.w) {
+				continue;
+			}
+			float gap = outer_path(xz, i * OUTER_SEGMENTS) - outer_kinds[i].x;
+			if (outer_kinds[i].y < 0.5) {
+				road_out = max(road_out, (1.0 - smoothstep(-0.15, 0.35, gap)) * taper);
+				road_shoulder = max(road_shoulder, (1.0 - smoothstep(0.35, 1.8, gap)) * taper);
+			} else if (outer_kinds[i].y < 1.5) {
+				river_out = max(river_out, (1.0 - smoothstep(-0.2, 0.75, gap)) * taper);
+			} else {
+				ballast_out = max(ballast_out, (1.0 - smoothstep(-0.2, 0.5, gap)) * taper);
+			}
 		}
 	}
 	if (exterior > 0.0) {
@@ -221,10 +231,13 @@ void fragment() {
 			vec3 cut_grass = ground * tint * (0.92 + 0.13 * tone + mowing);
 			ground = mix(ground, cut_grass + vec3(0.0, 0.0, 0.014), meadow_mask);
 		}
-		vec4 field = texture(crops, ground_uv(xz));
-		float turn = 0.5 * atan(field.b - 0.5, field.g - 0.5);
+		// The mirrored fields go on over the edge and give way to the drawn parcels of the country round the map.
+		float ours = 1.0 - smoothstep(60.0, 260.0, exterior);
+		vec4 field = texture(crops, ground_uv(inland));
+		field.r *= ours;
+		float turn = 0.5 * atan(field.b - 0.5, field.g - 0.5) * ((limit.x > 0.0) == (limit.y > 0.0) ? 1.0 : -1.0);
 		float across = dot(xz, vec2(sin(turn), cos(turn)));
-		float mown = (1.0 - field.a) * (1.0 - mask.a) * (1.0 - smoothstep(0.0, 6.0, exterior));
+		float mown = (1.0 - field.a) * (1.0 - mask.a) * ours;
 		if (mown > 0.02) {
 			// Each parcel by how long ago it was cut: fresh green stubble pale, aftergrowth deep; the mower's passes up and down.
 			vec3 cut = mix(vec3(0.105, 0.165, 0.045), vec3(0.330, 0.345, 0.130), mown);
@@ -237,8 +250,9 @@ void fragment() {
 			tilth *= 1.0 + 0.06 * cos(across * 2.0944) * distinct;                                       // and every pass of the tractor
 			ground = mix(ground, tilth, smoothstep(0.02, 0.45, field.r + (soil_noise - 0.5) * 0.25) * mix(0.55, 1.0, field.r));
 		}
-		vec4 plants = texture(canopy, ground_uv(xz));
-		float afar = smoothstep(0.72 * canopy_m, 0.95 * canopy_m, length(VERTEX)) * plants.a * (1.0 - smoothstep(0.0, 6.0, exterior));
+		vec4 plants = texture(canopy, ground_uv(inland));
+		float afar = smoothstep(0.72 * canopy_m, 0.95 * canopy_m, length(VERTEX));
+		afar = max(afar, step(0.001, exterior)) * plants.a * ours;      // nothing stands beyond the edge: there the crop is always painted
 		if (afar > 0.0) {
 			ground = mix(ground, plants.rgb * (0.90 + 0.20 * soil_noise), afar);
 		}
@@ -323,10 +337,10 @@ void fragment() {
 			float snow = smoothstep(1830.0, 2010.0, ground_position.y + 110.0 * detail)
 				* (1.0 - smoothstep(0.15, 0.52, slope)) * smoothstep(1250.0, 3300.0, exterior);
 			ground = mix(ground, vec3(0.56, 0.64, 0.68), snow);
-			ground = mix(ground, mix(vec3(0.060, 0.101, 0.098), vec3(0.091, 0.142, 0.140),
-				variation(xz / 4.0)), river_out * 0.94);
 		}
 		ground = look_grade(ground);
+		ground = mix(ground, mix(vec3(0.038, 0.082, 0.084), vec3(0.052, 0.104, 0.106), variation(xz / 9.0)), river_out);
+		ground = mix(ground, vec3(0.235, 0.215, 0.195) * (0.75 + 0.5 * variation(xz / 0.4)), ballast_out);
 		ground = mix(ground, ground * vec3(1.95, 1.98, 2.00), asphalt_cover * (1.0 - tarnish));
 		// Rain puddles & wet surfaces: localized 2-5 m puddles on flat ground (slope < 0.06),
 		// concentrated in dirt track ruts, road shoulders, and hydrological depressions.

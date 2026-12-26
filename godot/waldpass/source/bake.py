@@ -235,6 +235,7 @@ def main():
     start = time.monotonic()
     out = args.out
     (out / "maps").mkdir(parents=True, exist_ok=True)
+    (out / ".gdignore").touch()                     # the game reads these files itself; the editor would import thousands of them
     spec, rules = read("map.json"), read("dressing.json")
     building_kits = read("building_kits.json")
     L = landscape(read("landscape.json"), skills, out / "landscape.pkl")
@@ -291,7 +292,7 @@ def main():
              "lookouts": towers, "assets": {}, "rows": grid.shape[0], "columns": grid.shape[1], "cell": int(cell), "chunkCells": 50,
              "heightEncodingM": limits, "water": features, "surfaceCatalog": [{"id": name, "color": color} for name, color in lw.SURFACES],
              "scene": {"title": spec["scene"]["title"], "sign": spec["scene"]["sign"], "entry": [round(v, 1) for v in at["wp-pass-village"]],
-                       "views": scene_views(spec, at), "surroundings": {**lw.scenery(L, world_rules), "wood": [r for r in outside if r[0].startswith("tree")]}},
+                       "views": scene_views(spec, at), "surroundings": {**lw.scenery(L, world_rules), "relief": spec["scene"]["relief"], "wood": [r for r in outside if r[0].startswith("tree")]}},
              "tactical": {"props": built, "visualConcealment": {**FOLIAGE, **FOLIAGE_CROPS}, "coverClasses": PHYSICAL,
                           "collisionBoxes": {**BOXES, **KIT_BOXES, **{r[0]: VEHICLE_BOXES[r[0].split("__")[1]] for r in built if r[0].startswith("vehicle__")}}}}
     sites, lengths = contract_sync.measure(world)

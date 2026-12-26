@@ -64,7 +64,7 @@
   {"id": "forstwarte", "title": "Forstwarte Waldpass", "near": "wp-south-forest", "height": 12.0, "width": 3.4, "view": "wp-pass-village"},
   {"id": "lagerwache", "title": "Lagerwache", "near": "wp-east-depot", "height": 7.5, "width": 3.1, "view": "wp-east-staging"}
  ],
- "scene": {"title": "WALDPASS   /   1985", "sign": "WALDPASS",
+ "scene": {"title": "WALDPASS   /   1985", "sign": "WALDPASS", "relief": {"floorM": 615, "mountains": 1, "hills": 1},
   "views": {
    "overview": {"at": [1000, 650], "distance": 1900, "heading": 0.0, "pitch": 1.25},
    "rts": {"site": "wp-pass-village", "distance": 300, "heading": -0.41, "pitch": 0.75},
