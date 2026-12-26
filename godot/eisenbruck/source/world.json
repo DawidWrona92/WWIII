@@ -1,0 +1,1075 @@
+{
+ "schema": "forge.mapplan.v1",
+ "about": "Eisenbruck",
+ "seed": 1,
+ "extent": [
+  0,
+  0,
+  2200,
+  1500
+ ],
+ "network": "modern",
+ "terrain": {
+  "cell": 2.0,
+  "hills": [
+   {
+    "at": [
+     430,
+     150
+    ],
+    "radius": [
+     380,
+     150
+    ],
+    "height": 26
+   },
+   {
+    "at": [
+     1800,
+     120
+    ],
+    "radius": [
+     340,
+     150
+    ],
+    "height": 30
+   },
+   {
+    "at": [
+     300,
+     1420
+    ],
+    "radius": [
+     260,
+     110
+    ],
+    "height": 18
+   },
+   {
+    "at": [
+     2000,
+     1420
+    ],
+    "radius": [
+     230,
+     100
+    ],
+    "height": 16
+   }
+  ],
+  "elevation_edits": [
+   {
+    "at": [
+     262.1,
+     748.2
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 9
+   },
+   {
+    "at": [
+     2170.1,
+     756.8
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 9
+   },
+   {
+    "at": [
+     440,
+     402.4
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 9
+   },
+   {
+    "at": [
+     1030,
+     326.7
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 0
+   },
+   {
+    "at": [
+     1182,
+     1304.5
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 0
+   },
+   {
+    "at": [
+     1524,
+     1200
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 1
+   },
+   {
+    "at": [
+     1880,
+     394.4
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 9
+   },
+   {
+    "at": [
+     1217,
+     697.7
+    ],
+    "radius": 34,
+    "inner_radius": 12,
+    "level": 0
+   }
+  ]
+ },
+ "water": [
+  {
+   "id": "eisen",
+   "kind": "river",
+   "from": [
+    1090,
+    0
+   ],
+   "to": [
+    1120,
+    1500
+   ],
+   "width": 26.0,
+   "depth": 2.4,
+   "valley": {
+    "floor_m": 160,
+    "side_m": 420,
+    "rise_m": 9
+   }
+  }
+ ],
+ "rails": [
+  {
+   "id": "kolej",
+   "class": "main",
+   "via": [
+    [
+     1620,
+     0
+    ],
+    [
+     1560,
+     700
+    ],
+    [
+     1600,
+     1500
+    ]
+   ]
+  }
+ ],
+ "stations": [
+  {
+   "id": "stacja",
+   "rail": "kolej",
+   "at": [
+    1580,
+    1130
+   ],
+   "kind": "station",
+   "side": 1
+  }
+ ],
+ "sidings": [
+  {
+   "id": "bocznica",
+   "rail": "kolej",
+   "into": "huta",
+   "wagons": {
+    "count": [
+     3,
+     4
+    ],
+    "at": "end",
+    "kinds": [
+     "boxcar",
+     "gondola",
+     "flat"
+    ],
+    "paints": [
+     "paint_brown",
+     "rust_metal"
+    ],
+    "length_m": 14.0,
+    "gap_m": 1.0
+   }
+  }
+ ],
+ "roads": [
+  {
+   "id": "szosa_polnoc",
+   "class": "highway",
+   "points": [
+    [
+     0,
+     420
+    ],
+    [
+     500,
+     400
+    ],
+    [
+     900,
+     330
+    ],
+    [
+     1300,
+     320
+    ],
+    [
+     1750,
+     380
+    ],
+    [
+     2200,
+     430
+    ]
+   ],
+   "width": 8.0,
+   "fixed": true
+  },
+  {
+   "id": "szosa_srodek",
+   "class": "highway",
+   "points": [
+    [
+     0,
+     770
+    ],
+    [
+     300,
+     745
+    ],
+    [
+     700,
+     715
+    ],
+    [
+     1100,
+     700
+    ],
+    [
+     1500,
+     692
+    ],
+    [
+     1850,
+     722
+    ],
+    [
+     2200,
+     760
+    ]
+   ],
+   "width": 8.0,
+   "fixed": true
+  },
+  {
+   "id": "szosa_poludnie",
+   "class": "highway",
+   "points": [
+    [
+     0,
+     1040
+    ],
+    [
+     420,
+     1330
+    ],
+    [
+     1000,
+     1310
+    ],
+    [
+     1330,
+     1300
+    ],
+    [
+     1800,
+     1330
+    ],
+    [
+     2200,
+     1060
+    ]
+   ],
+   "width": 8.0,
+   "fixed": true
+  },
+  {
+   "id": "laczka_zachod",
+   "class": "pass_road",
+   "points": [
+    [
+     330,
+     406.8
+    ],
+    [
+     335,
+     560
+    ],
+    [
+     330.07,
+     742.75
+    ]
+   ],
+   "width": 6.0,
+   "fixed": true
+  },
+  {
+   "id": "laczka_miasto",
+   "class": "pass_road",
+   "points": [
+    [
+     330.07,
+     742.75
+    ],
+    [
+     372,
+     900
+    ],
+    [
+     352,
+     1100
+    ],
+    [
+     350.02,
+     1281.68
+    ]
+   ],
+   "width": 6.0,
+   "fixed": true
+  },
+  {
+   "id": "laczka_srodek",
+   "class": "pass_road",
+   "points": [
+    [
+     1262.01,
+     320.95
+    ],
+    [
+     1275,
+     500
+    ],
+    [
+     1261.98,
+     696.76
+    ]
+   ],
+   "width": 6.0,
+   "fixed": true
+  },
+  {
+   "id": "droga_dworcowa",
+   "class": "pass_road",
+   "points": [
+    [
+     1529.86,
+     694.56
+    ],
+    [
+     1528,
+     900
+    ],
+    [
+     1524,
+     1130
+    ],
+    [
+     1524,
+     1308.3
+    ]
+   ],
+   "width": 6.0,
+   "fixed": true
+  },
+  {
+   "id": "laczka_wschod",
+   "class": "pass_road",
+   "points": [
+    [
+     2080.09,
+     746.98
+    ],
+    [
+     2072,
+     900
+    ],
+    [
+     2080,
+     1141
+    ]
+   ],
+   "width": 6.0,
+   "fixed": true
+  },
+  {
+   "id": "droga_lesna",
+   "class": "track",
+   "points": [
+    [
+     1700,
+     373.33
+    ],
+    [
+     1690,
+     540
+    ],
+    [
+     1700,
+     709.14
+    ]
+   ],
+   "width": 4.2,
+   "fixed": true
+  }
+ ],
+ "land": [
+  {
+   "id": "las_wschodni",
+   "use": "forest",
+   "polygon": [
+    [
+     1660,
+     20
+    ],
+    [
+     1990,
+     15
+    ],
+    [
+     2130,
+     90
+    ],
+    [
+     2120,
+     230
+    ],
+    [
+     2010,
+     290
+    ],
+    [
+     1990,
+     366
+    ],
+    [
+     1730,
+     362
+    ],
+    [
+     1715,
+     290
+    ],
+    [
+     1665,
+     210
+    ]
+   ]
+  },
+  {
+   "id": "las_zachodni",
+   "use": "forest",
+   "polygon": [
+    [
+     180,
+     20
+    ],
+    [
+     560,
+     15
+    ],
+    [
+     650,
+     90
+    ],
+    [
+     600,
+     230
+    ],
+    [
+     420,
+     275
+    ],
+    [
+     230,
+     240
+    ],
+    [
+     150,
+     130
+    ]
+   ]
+  },
+  {
+   "id": "las_poludnie",
+   "use": "forest",
+   "polygon": [
+    [
+     90,
+     1340
+    ],
+    [
+     300,
+     1325
+    ],
+    [
+     470,
+     1375
+    ],
+    [
+     480,
+     1490
+    ],
+    [
+     80,
+     1490
+    ]
+   ]
+  },
+  {
+   "id": "las_kolejowy",
+   "use": "forest",
+   "polygon": [
+    [
+     1850,
+     1365
+    ],
+    [
+     2100,
+     1310
+    ],
+    [
+     2190,
+     1370
+    ],
+    [
+     2190,
+     1490
+    ],
+    [
+     1850,
+     1490
+    ]
+   ]
+  },
+  {
+   "id": "gaj_nad_rzeka",
+   "use": "grove",
+   "polygon": [
+    [
+     1150,
+     60
+    ],
+    [
+     1260,
+     80
+    ],
+    [
+     1270,
+     200
+    ],
+    [
+     1160,
+     220
+    ]
+   ]
+  },
+  {
+   "id": "laka_zachod",
+   "use": "meadow",
+   "polygon": [
+    [
+     985,
+     20
+    ],
+    [
+     1060,
+     20
+    ],
+    [
+     1070,
+     300
+    ],
+    [
+     990,
+     310
+    ]
+   ]
+  },
+  {
+   "id": "laka_poludnie",
+   "use": "meadow",
+   "polygon": [
+    [
+     1150,
+     1060
+    ],
+    [
+     1230,
+     1070
+    ],
+    [
+     1230,
+     1280
+    ],
+    [
+     1150,
+     1285
+    ]
+   ]
+  },
+  {
+   "id": "las_przy_szosie",
+   "use": "forest",
+   "polygon": [
+    [
+     1735,
+     428
+    ],
+    [
+     1890,
+     432
+    ],
+    [
+     1885,
+     560
+    ],
+    [
+     1735,
+     560
+    ]
+   ]
+  }
+ ],
+ "goals": [],
+ "accepted": [
+  {
+   "rule": "not_placed",
+   "ids": [
+    "wies_pond"
+   ],
+   "why": "wieś leży wysoko nad rzeką, bez stawu"
+  }
+ ],
+ "districts": [
+  {
+   "id": "miasto",
+   "kind": "town",
+   "seed": 1,
+   "region": [
+    [
+     470,
+     780
+    ],
+    [
+     960,
+     780
+    ],
+    [
+     960,
+     1260
+    ],
+    [
+     470,
+     1260
+    ]
+   ]
+  },
+  {
+   "id": "huta",
+   "kind": {
+    "about": "Huta: kwartały zakładów",
+    "network": "town",
+    "size_m": [
+     [
+      500,
+      580
+     ],
+     [
+      390,
+      450
+     ]
+    ],
+    "hills": {
+     "count": [
+      0,
+      0
+     ]
+    },
+    "water": {
+     "river": 0.0,
+     "pond": 0.0
+    },
+    "exits": [
+     2,
+     4
+    ],
+    "layout": {
+     "kind": "blocks",
+     "block_m": [
+      [
+       96,
+       116
+      ],
+      [
+       88,
+       102
+      ]
+     ],
+     "street": "street",
+     "main_width_m": 8.0,
+     "margin_m": 12.0,
+     "staggered": false,
+     "junction_gap_m": 24.0,
+     "bend_m": [
+      0.0,
+      3.0
+     ],
+     "bend_wave": [
+      0.9,
+      1.5
+     ],
+     "lean": [
+      0.0,
+      0.0
+     ],
+     "fit_share": 0.7,
+     "fit_turn_deg": 20.0,
+     "ragged": 0.0,
+     "blocks": [
+      {
+       "fill": "halls",
+       "ring": [
+        0,
+        99
+       ],
+       "building": {
+        "type": "hall",
+        "size_m": [
+         [
+          24.0,
+          40.0
+         ],
+         [
+          16.0,
+          24.0
+         ]
+        ],
+        "lot_use": "industry"
+       },
+       "setback_m": [
+        6.0,
+        10.0
+       ],
+       "gap_m": 8.0
+      }
+     ]
+    }
+   },
+   "seed": 2,
+   "region": [
+    [
+     1190,
+     745
+    ],
+    [
+     1500,
+     745
+    ],
+    [
+     1500,
+     1020
+    ],
+    [
+     1190,
+     1020
+    ]
+   ]
+  },
+  {
+   "id": "baza_zachod",
+   "kind": {
+    "about": "Baza: hale i place za ogrodzeniem",
+    "network": "town",
+    "size_m": [
+     [
+      500,
+      580
+     ],
+     [
+      390,
+      450
+     ]
+    ],
+    "hills": {
+     "count": [
+      0,
+      0
+     ]
+    },
+    "water": {
+     "river": 0.0,
+     "pond": 0.0
+    },
+    "exits": [
+     2,
+     4
+    ],
+    "layout": {
+     "kind": "blocks",
+     "block_m": [
+      [
+       90,
+       104
+      ],
+      [
+       80,
+       90
+      ]
+     ],
+     "street": "street",
+     "main_width_m": 6.0,
+     "margin_m": 12.0,
+     "staggered": false,
+     "junction_gap_m": 24.0,
+     "bend_m": [
+      0.0,
+      3.0
+     ],
+     "bend_wave": [
+      0.9,
+      1.5
+     ],
+     "lean": [
+      0.0,
+      0.0
+     ],
+     "fit_share": 0.7,
+     "fit_turn_deg": 20.0,
+     "ragged": 0.0,
+     "blocks": [
+      {
+       "fill": "halls",
+       "ring": [
+        0,
+        99
+       ],
+       "building": {
+        "type": "hall",
+        "size_m": [
+         [
+          24.0,
+          40.0
+         ],
+         [
+          16.0,
+          24.0
+         ]
+        ],
+        "lot_use": "industry"
+       },
+       "setback_m": [
+        6.0,
+        10.0
+       ],
+       "gap_m": 8.0
+      }
+     ]
+    }
+   },
+   "seed": 5,
+   "region": [
+    [
+     30,
+     480
+    ],
+    [
+     290,
+     480
+    ],
+    [
+     290,
+     720
+    ],
+    [
+     30,
+     720
+    ]
+   ]
+  },
+  {
+   "id": "baza_wschod",
+   "kind": {
+    "about": "Baza: hale i place za ogrodzeniem",
+    "network": "town",
+    "size_m": [
+     [
+      500,
+      580
+     ],
+     [
+      390,
+      450
+     ]
+    ],
+    "hills": {
+     "count": [
+      0,
+      0
+     ]
+    },
+    "water": {
+     "river": 0.0,
+     "pond": 0.0
+    },
+    "exits": [
+     2,
+     4
+    ],
+    "layout": {
+     "kind": "blocks",
+     "block_m": [
+      [
+       90,
+       104
+      ],
+      [
+       80,
+       90
+      ]
+     ],
+     "street": "street",
+     "main_width_m": 6.0,
+     "margin_m": 12.0,
+     "staggered": false,
+     "junction_gap_m": 24.0,
+     "bend_m": [
+      0.0,
+      3.0
+     ],
+     "bend_wave": [
+      0.9,
+      1.5
+     ],
+     "lean": [
+      0.0,
+      0.0
+     ],
+     "fit_share": 0.7,
+     "fit_turn_deg": 20.0,
+     "ragged": 0.0,
+     "blocks": [
+      {
+       "fill": "halls",
+       "ring": [
+        0,
+        99
+       ],
+       "building": {
+        "type": "hall",
+        "size_m": [
+         [
+          24.0,
+          40.0
+         ],
+         [
+          16.0,
+          24.0
+         ]
+        ],
+        "lot_use": "industry"
+       },
+       "setback_m": [
+        6.0,
+        10.0
+       ],
+       "gap_m": 8.0
+      }
+     ]
+    }
+   },
+   "seed": 6,
+   "region": [
+    [
+     1910,
+     462
+    ],
+    [
+     2170,
+     462
+    ],
+    [
+     2170,
+     702
+    ],
+    [
+     1910,
+     702
+    ]
+   ]
+  },
+  {
+   "id": "osiedle",
+   "kind": "estate",
+   "seed": 3,
+   "region": [
+    [
+     620,
+     440
+    ],
+    [
+     900,
+     440
+    ],
+    [
+     900,
+     640
+    ],
+    [
+     620,
+     640
+    ]
+   ]
+  },
+  {
+   "id": "wies",
+   "kind": "village_street",
+   "seed": 4,
+   "region": [
+    [
+     1760,
+     960
+    ],
+    [
+     1960,
+     960
+    ],
+    [
+     1960,
+     1100
+    ],
+    [
+     1760,
+     1100
+    ]
+   ]
+  }
+ ]
+}

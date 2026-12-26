@@ -332,7 +332,7 @@ def export(scene, filename, patterns):
 def export_cards(scene, filename):
     # Mid-distance 3D canopy cards (LOD1): keeps real 3D silhouette and lighting at ~300-600 tris.
     budget = {"screen_px": 96, "chain": [
-        {"use": "mesh", "from_px": 0, "foliage_cards": {"cells": 3, "tile_px": 96}}
+        {"use": "mesh", "from_px": 0, "foliage_cards": {"tile_px": 128}}
     ]}
     return export_scene_glb(scene, filename, budget=budget, style="painted-rts", patterns=False,
                             impostors=True, navigation=None, audit="off")

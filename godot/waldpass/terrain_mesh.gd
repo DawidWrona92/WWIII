@@ -7,6 +7,8 @@ var rows: int
 var cell: float
 var width: float
 var length: float
+## The diagonal of a cell: 1 from its +x corner to its +z corner, -1 from its first corner to the far one.
+var diagonal := 1
 ## Bridge decks above the ground: {"a": [x, y, z], "b": [x, y, z], "widthM"}.
 var decks: Array[Dictionary] = []
 var deck_areas: Array[Rect2] = []
@@ -25,6 +27,7 @@ func _init(config: Dictionary, heights: PackedFloat32Array) -> void:
 	width = (columns - 1) * cell
 	length = (rows - 1) * cell
 	values = heights
+	diagonal = int(config.get("diagonal", 1))
 	for deck: Dictionary in config.get("decks", []):
 		decks.append(deck)
 		var a := Vector2(deck.a[0], deck.a[2])
@@ -145,6 +148,8 @@ func plain_at(x: float, z: float) -> float:
 	var b := vertex_height(ix + 1, iz)
 	var c := vertex_height(ix, iz + 1)
 	var d := vertex_height(ix + 1, iz + 1)
+	if diagonal < 0:
+		return a + u * (b - a) + v * (d - b) if u >= v else a + v * (c - a) + u * (d - c)
 	if u + v <= 1.0:
 		return a + u * (b - a) + v * (c - a)
 	return d + (1.0 - u) * (c - d) + (1.0 - v) * (b - d)
@@ -166,7 +171,8 @@ func chunk(x0: int, z0: int, x1: int, z1: int) -> ArrayMesh:
 			tangents.append_array(PackedFloat32Array([tangent.x, tangent.y, tangent.z, -1.0]))
 			if x < x1 and z < z1:
 				var a := (z - z0) * stride + x - x0
-				indices.append_array(PackedInt32Array([a, a + 1, a + stride, a + 1, a + stride + 1, a + stride]))
+				indices.append_array(PackedInt32Array([a, a + 1, a + stride, a + 1, a + stride + 1, a + stride] if diagonal > 0
+					else [a, a + 1, a + stride + 1, a, a + stride + 1, a + stride]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices

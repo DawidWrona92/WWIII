@@ -9,6 +9,7 @@ const MAP_MODES := ["conquer", "extraction"]
 ## Playable maps: contract id -> title and scene.
 const MAPS := {
 	"waldpass": {"title": "Waldpass", "scene": "res://godot/waldpass/waldpass.tscn"},
+	"eisenbruck": {"title": "Eisenbruck", "scene": "res://godot/eisenbruck/eisenbruck.tscn"},
 }
 
 ## kind: "single" (player commands `side`, AI the other side) or "ai_vs_ai" (both sides AI, player watches).

@@ -25,6 +25,9 @@ static func planted(key: String, parts: Array, far: bool, pits: Texture2D = null
 	var plan: Array = CROPS[crop]
 	var edge := key.ends_with("_edge")
 	var size := Vector2(1.5 if edge else 3.0, (0.75 if crop in ["crop_maize", "crop_potatoes"] else 1.0) if edge else 2.0)
+	var named := key.trim_prefix(crop + "_").split("x")              # crop_grain_6x4: a patch of 6 by 4 metres
+	if named.size() == 2:
+		size = Vector2(float(named[0]), float(named[1]))
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash(crop)
 	var surface := SurfaceTool.new()

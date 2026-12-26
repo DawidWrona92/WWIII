@@ -126,11 +126,12 @@ def apply(contract, sites, routes):
 
 
 def check_elevations(world, heights):
-    cell = world["cell"]
-    errors = []
+    """The sites the ground does not reach: a contract gives whole metres, so the ground at a site rounds to its elevation (the
+    visibility grid holds the ground itself, to a decimetre)."""
+    cell, errors = world["cell"], []
     for site in world["map"]["sites"]:
         col, row = int(site["x"] // cell), int(site["y"] // cell)
-        if np.abs(heights[row:row + 2, col:col + 2] - site["elevationM"]).max() > 0.009:
+        if np.abs(heights[row:row + 2, col:col + 2] - site["elevationM"]).max() > 0.5:
             errors.append(site["id"])
     return errors
 

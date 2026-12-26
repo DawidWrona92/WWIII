@@ -112,13 +112,13 @@ func _ready() -> void:
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(bake_dir + "/world.json"))
 	if not parsed is Dictionary or parsed.get("schema") != 1:
-		push_error("Invalid Waldpass bake")
+		push_error("Invalid bake in " + bake_dir)
 		get_tree().quit(2)
 		return
 	manifest = parsed
 	var heights := FileAccess.get_file_as_bytes(bake_dir + "/heights.f32").to_float32_array()
 	if heights.size() != int(manifest.rows) * int(manifest.columns):
-		push_error("Waldpass heightfield size differs from manifest")
+		push_error("Heightfield size differs from manifest in " + bake_dir)
 		get_tree().quit(2)
 		return
 
@@ -130,7 +130,7 @@ func _ready() -> void:
 	environment_query = ENVIRONMENT_QUERY.new(manifest, terrain, bake_dir + "/")
 	survey_enabled = args.has("--survey")
 	route_network = ROUTES.new(manifest)
-	if not args.has("--neutral") and not args.has("--no-war") and DisplayServer.get_name() != "headless":
+	if not args.has("--neutral") and not args.has("--no-war") and manifest.scene.get("shelled", true) and DisplayServer.get_name() != "headless":
 		_plan_war()
 	_build_lighting(args.has("--neutral"))
 	_build_ground(args.has("--neutral"))
@@ -159,7 +159,7 @@ func _ready() -> void:
 		set_mode("conquer")
 	overlay.visible = not args.has("--capture") and not args.has("--tour")
 	counters.loadMs = Time.get_ticks_msec() - started
-	print("Waldpass loaded ", JSON.stringify(counters))
+	print(manifest.scene.title, " loaded ", JSON.stringify(counters))
 	if args.has("--audit"):
 		await preload("res://godot/waldpass/tests/scene_audit.gd").run(self, _argument(args, "--audit"))
 	elif args.has("--tour"):

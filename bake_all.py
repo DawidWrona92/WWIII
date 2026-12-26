@@ -10,7 +10,7 @@ Steps:
   2. the asset forge (Skills repository) at the commit the map bake is pinned to, cloned into .cache/skills;
   3. a private Python environment in .cache/venv with the pinned numpy and pillow, on a Python 3.11-3.14 found
      next to the one running this script (py -3.13 etc. on Windows) when that one is newer;
-  4. the Waldpass map bake (terrain, roads, buildings, vegetation, props) into godot/waldpass/baked;
+  4. the bake of each map (terrain, roads, buildings, vegetation, props) into godot/<map>/baked;
   5. checks that the bake matches the simulation's map contract and visibility grid (committed in simulation/);
   6. Godot's import of the project (.godot/), so the first start does not stall;
   7. with --verify: a headless match through the Node bridge, its replay hash compared with Simulation Lab.
@@ -32,7 +32,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache"
-WALDPASS = ROOT / "godot" / "waldpass"
+WALDPASS = ROOT / "godot" / "waldpass"      # its source/ also holds the models and measurements the maps share
+MAPS = [WALDPASS, ROOT / "godot" / "eisenbruck"]
 
 SKILLS_URL = "https://github.com/DawidWrona92/Skills.git"
 SKILLS_PIN = "576ab65ae9eb906c355e5f0ed34f930af0a1debc"  # the forge the map bake is pinned to (godot/waldpass/README.md)
@@ -180,42 +181,43 @@ def prepare_venv(args):
 
 
 # ---------------------------------------------------------------------------------------------------------- map
-def source_digest():
-    """What the map's bake depends on: its sources here and the pinned forge."""
-    h, source = hashlib.sha256(SKILLS_PIN.encode()), WALDPASS / "source"
-    for p in sorted(source.rglob("*")):
-        if p.is_file() and "__pycache__" not in p.parts:
-            h.update(str(p.relative_to(source)).encode())
-            h.update(p.read_bytes().replace(b"\r\n", b"\n"))
+def source_digest(directory):
+    """What the bake of a map depends on: its sources here, the ones the maps share and the pinned forge."""
+    h = hashlib.sha256(SKILLS_PIN.encode())
+    for source in dict.fromkeys((WALDPASS / "source", directory / "source")):
+        for p in sorted(source.rglob("*")):
+            if p.is_file() and "__pycache__" not in p.parts:
+                h.update(str(p.relative_to(source)).encode())
+                h.update(p.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
 
-def bake_map(py, skills, args):
-    digest, baked = source_digest(), WALDPASS / "baked"
+def bake_map(directory, py, skills, args):
+    digest, baked = source_digest(directory), directory / "baked"
     stamp = baked / ".bake-stamp.json"
     if not args.force and (baked / "world.json").exists() and stamp.exists():
         if json.loads(stamp.read_text()).get("source") == digest:
-            say(f"mapa jest aktualna (pomijam wypiek; --force wymusza)")
+            say(f"mapa {directory.name} jest aktualna (pomijam wypiek; --force wymusza)")
             return
     jobs = args.jobs or max(1, min(8, (os.cpu_count() or 2) - 1))
-    say(f"wypiek mapy ({jobs} procesów, kilka do kilkunastu minut)...")
+    say(f"wypiek mapy {directory.name} ({jobs} procesów, kilka do kilkunastu minut)...")
     started = time.time()
     env = {**os.environ, **PY_ENV, "OPENBLAS_NUM_THREADS": "1"}
-    run([py, WALDPASS / "source" / "bake.py", "--skills", skills, "--jobs", jobs], env=env, cwd=ROOT)
+    run([py, directory / "source" / "bake.py", "--skills", skills, "--jobs", jobs], env=env, cwd=ROOT)
     stamp.write_text(json.dumps({"source": digest, "skills": SKILLS_PIN, "seconds": round(time.time() - started)}, indent=2))
     say(f"wypiek gotowy w {round(time.time() - started)} s")
 
 
-def check_contract(py):
+def check_contract(directory, py):
     # The simulation's map contract and visibility grid are committed; the fresh bake must agree with them.
     for script in ("contract_sync.py", "visibility.py"):
-        r = subprocess.run([str(py), str(WALDPASS / "source" / script), "--check", "--bake", str(WALDPASS / "baked")], cwd=ROOT,
+        r = subprocess.run([str(py), str(WALDPASS / "source" / script), "--check", "--bake", str(directory / "baked")], cwd=ROOT,
                            capture_output=True, text=True, env={**os.environ, **PY_ENV}, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             print(r.stdout + r.stderr, file=sys.stderr)
             fail(f"{script}: wypiek różni się od kontraktu symulacji (simulation/design/maps). "
                  "Jeśli zmieniono mapę celowo: uruchom go z --write i zatwierdź zmianę.")
-    say("wypiek zgodny z kontraktem mapy i siatką widoczności symulacji")
+    say(f"wypiek {directory.name} zgodny z kontraktem mapy i siatką widoczności symulacji")
 
 
 # -------------------------------------------------------------------------------------------------------- godot
@@ -255,8 +257,9 @@ def main():
     godot = check_tools(args)
     skills = prepare_skills(args)
     py = prepare_venv(args)
-    bake_map(py, skills, args)
-    check_contract(py)
+    for directory in MAPS:
+        bake_map(directory, py, skills, args)
+        check_contract(directory, py)
     if not args.skip_import:
         godot_import(godot)
     if args.verify:

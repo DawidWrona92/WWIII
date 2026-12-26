@@ -93,9 +93,9 @@ def export_props(directory, kinds):
 
 
 def export_crops(directory, crops):
-    """The patch of each crop and its far model, a tenth of the plants."""
+    """The patch of each crop and its far model, an eighth of the leaves."""
     from assets import export
-    from forge.gen.crops import build_crop
+    from forge.gen.crops import CROPS, build_crop
     from forge.scene import Scene, SceneObject
     shelf, library = Shelf(directory), {}
     for key, crop in crops.items():
@@ -103,9 +103,11 @@ def export_crops(directory, crops):
         library[key] = {"filename": f"{key}.glb", "lod": f"{key}-far.glb"}
         if shelf.fresh(key, digest, library[key].values()):
             continue
-        for file, detail in ((library[key]["filename"], 1.0), (library[key]["lod"], 0.12)):
+        own = {**CROPS[crop["crop"]], **crop}
+        thin = {"plant_m": 4 * own["plant_m"], "leaves": own["leaves"] // 2} if own["leaves"] else {}
+        for file, change in ((library[key]["filename"], {}), (library[key]["lod"], thin)):
             merged = Scene()
-            merged.add(SceneObject(key, build_crop({**crop, "detail": detail}, 1).merged_mesh()))
+            merged.add(SceneObject(key, build_crop({**crop, **change}, 1).merged_mesh()))
             export(merged, directory / file, patterns=False)
         shelf.keep({key: digest})
     return library
