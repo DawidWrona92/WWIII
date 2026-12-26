@@ -36,7 +36,7 @@ WALDPASS = ROOT / "godot" / "waldpass"      # its source/ also holds the models 
 MAPS = [WALDPASS, ROOT / "godot" / "eisenbruck"]
 
 SKILLS_URL = "https://github.com/DawidWrona92/Skills.git"
-SKILLS_PIN = "576ab65ae9eb906c355e5f0ed34f930af0a1debc"  # the forge the map bake is pinned to (godot/waldpass/README.md)
+SKILLS_PIN = "9a3c8c1612866cf3a7b30b24da4da1de96f2e605"  # the forge the map bake is pinned to (godot/waldpass/README.md)
 PY_REQUIREMENTS = ["numpy==2.3.5", "pillow==11.3.0"]  # Skills: asset-forge/tests/requirements.txt at the pin
 GODOT_SERIES = "4.6"
 NODE_MAJOR = 22
