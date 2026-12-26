@@ -13,6 +13,7 @@ Deterministyczny rdzeń domenowy, symulator taktyczny z terenem i Fog-of-War, AI
 5. **[Protokół playtestów ludzi (`docs/playtests/AW-38_Human_Playtest_Protocol.md`)](docs/playtests/AW-38_Human_Playtest_Protocol.md)** — instrukcja sesji i eksportu telemetrii `alpenfront-playtest-v0.9`.
 6. **[Plan grafiki, ruchu i wydajności](docs/PLAN-GRAFIKI.md)** — bieżące zadanie, porównania Waldpass i praca w krótkich sesjach.
 7. **[Dokumentacja zmian graficznych w Waldpass](docs/GRAFIKA-WALDPASS.md)** — porównania, pomiary, receptury materiałów i testy.
+8. **[Zmiany i innowacje, 22–25 grudnia 2026](docs/ZMIANY-I-INNOWACJE.md)** — przegląd commit po commicie, z podziałem na gałęzie.
 
 ---
 
