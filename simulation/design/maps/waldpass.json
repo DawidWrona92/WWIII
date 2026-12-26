@@ -30,7 +30,7 @@
       "elevationM": 683,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 56,
+      "cover": 55,
       "concealment": 28,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -45,8 +45,8 @@
       "elevationM": 698,
       "radiusM": 115,
       "terrain": "base",
-      "cover": 57,
-      "concealment": 25,
+      "cover": 56,
+      "concealment": 34,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": false,
@@ -56,12 +56,12 @@
     {
       "id": "wp-west-lz",
       "x": 353,
-      "y": 634,
+      "y": 635,
       "elevationM": 699,
       "radiusM": 86,
       "terrain": "open",
-      "cover": 54,
-      "concealment": 33,
+      "cover": 50,
+      "concealment": 18,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -81,8 +81,8 @@
       "elevationM": 985,
       "radiusM": 94,
       "terrain": "alpine_ridge",
-      "cover": 73,
-      "concealment": 59,
+      "cover": 77,
+      "concealment": 64,
       "vehiclePassable": false,
       "landingEligible": true,
       "fobEligible": false,
@@ -96,13 +96,13 @@
     },
     {
       "id": "wp-pass-village",
-      "x": 938,
-      "y": 736,
-      "elevationM": 758,
+      "x": 912,
+      "y": 730,
+      "elevationM": 755,
       "radiusM": 108,
       "terrain": "urban",
-      "cover": 79,
-      "concealment": 74,
+      "cover": 76,
+      "concealment": 70,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": true,
@@ -122,8 +122,8 @@
       "elevationM": 784,
       "radiusM": 101,
       "terrain": "forest",
-      "cover": 80,
-      "concealment": 68,
+      "cover": 81,
+      "concealment": 76,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": true,
@@ -142,7 +142,7 @@
       "elevationM": 740,
       "radiusM": 94,
       "terrain": "industrial",
-      "cover": 68,
+      "cover": 69,
       "concealment": 50,
       "vehiclePassable": true,
       "landingEligible": true,
@@ -158,13 +158,13 @@
     },
     {
       "id": "wp-west-staging",
-      "x": 614,
+      "x": 594,
       "y": 834,
-      "elevationM": 725,
+      "elevationM": 723,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 57,
-      "concealment": 36,
+      "cover": 63,
+      "concealment": 48,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -175,12 +175,12 @@
     {
       "id": "wp-east-staging",
       "x": 1283,
-      "y": 533,
+      "y": 528,
       "elevationM": 740,
       "radiusM": 79,
       "terrain": "road",
-      "cover": 35,
-      "concealment": 29,
+      "cover": 57,
+      "concealment": 22,
       "vehiclePassable": true,
       "landingEligible": true,
       "fobEligible": true,
@@ -195,7 +195,7 @@
       "elevationM": 712,
       "radiusM": 28,
       "terrain": "open",
-      "cover": 63,
+      "cover": 38,
       "concealment": 23,
       "vehiclePassable": false,
       "landingEligible": false,
@@ -206,13 +206,13 @@
     },
     {
       "id": "wp-sattelweg",
-      "x": 1163,
-      "y": 610,
-      "elevationM": 752,
+      "x": 1191,
+      "y": 595,
+      "elevationM": 749,
       "radiusM": 28,
       "terrain": "open",
-      "cover": 8,
-      "concealment": 26,
+      "cover": 62,
+      "concealment": 18,
       "vehiclePassable": false,
       "landingEligible": false,
       "fobEligible": false,
@@ -222,13 +222,13 @@
     },
     {
       "id": "wp-holzweg",
-      "x": 1367,
+      "x": 1351,
       "y": 970,
-      "elevationM": 761,
+      "elevationM": 762,
       "radiusM": 28,
       "terrain": "forest",
       "cover": 90,
-      "concealment": 84,
+      "concealment": 86,
       "vehiclePassable": true,
       "landingEligible": false,
       "fobEligible": false,
@@ -241,7 +241,7 @@
     {
       "from": "US:HOME",
       "to": "wp-west-lz",
-      "distanceM": 658,
+      "distanceM": 657,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -249,7 +249,7 @@
     {
       "from": "US:HOME",
       "to": "wp-pass-village",
-      "distanceM": 1171,
+      "distanceM": 1139,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -257,7 +257,7 @@
     {
       "from": "US:HOME",
       "to": "wp-west-staging",
-      "distanceM": 830,
+      "distanceM": 808,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -265,7 +265,7 @@
     {
       "from": "wp-west-lz",
       "to": "wp-pass-village",
-      "distanceM": 1071,
+      "distanceM": 640,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -273,7 +273,7 @@
     {
       "from": "wp-west-lz",
       "to": "wp-north-ridge",
-      "distanceM": 1570,
+      "distanceM": 1544,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -281,7 +281,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-pass-village",
-      "distanceM": 1294,
+      "distanceM": 1626,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -289,7 +289,7 @@
     {
       "from": "wp-north-ridge",
       "to": "wp-east-staging",
-      "distanceM": 1265,
+      "distanceM": 1977,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true
@@ -297,7 +297,7 @@
     {
       "from": "wp-west-lz",
       "to": "wp-east-staging",
-      "distanceM": 1040,
+      "distanceM": 991,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -305,7 +305,7 @@
     {
       "from": "wp-pass-village",
       "to": "wp-east-staging",
-      "distanceM": 517,
+      "distanceM": 492,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -313,7 +313,7 @@
     {
       "from": "wp-pass-village",
       "to": "wp-south-forest",
-      "distanceM": 297,
+      "distanceM": 390,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -321,7 +321,7 @@
     {
       "from": "wp-west-staging",
       "to": "wp-pass-village",
-      "distanceM": 378,
+      "distanceM": 377,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -329,7 +329,7 @@
     {
       "from": "wp-west-staging",
       "to": "wp-south-forest",
-      "distanceM": 676,
+      "distanceM": 767,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -337,7 +337,7 @@
     {
       "from": "wp-pass-village",
       "to": "wp-east-depot",
-      "distanceM": 360,
+      "distanceM": 376,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -345,174 +345,179 @@
     {
       "from": "wp-holzweg",
       "to": "VDV:HOME",
-      "distanceM": 684,
+      "distanceM": 700,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true,
       "via": [
         [
-          1383,
-          972,
+          1367,
+          970,
           762
         ],
         [
-          1402,
-          978,
+          1387,
+          973,
+          762
+        ],
+        [
+          1405,
+          980,
           761
         ],
         [
-          1419,
-          989,
-          759
+          1422,
+          991,
+          758
         ],
         [
-          1434,
-          1002,
+          1437,
+          1004,
           755
         ],
         [
-          1450,
-          1013,
-          753
-        ],
-        [
-          1469,
-          1021,
+          1454,
+          1015,
           752
         ],
         [
-          1488,
-          1026,
+          1473,
+          1022,
+          752
+        ],
+        [
+          1492,
+          1027,
           751
         ],
         [
-          1507,
-          1032,
-          750
-        ],
-        [
-          1526,
-          1028,
-          748
-        ],
-        [
-          1544,
-          1019,
-          748
-        ],
-        [
-          1562,
-          1010,
+          1511,
+          1033,
           749
         ],
         [
-          1580,
-          1002,
+          1529,
+          1026,
           748
         ],
         [
-          1600,
+          1547,
+          1017,
+          748
+        ],
+        [
+          1565,
+          1008,
+          748
+        ],
+        [
+          1584,
+          1001,
+          747
+        ],
+        [
+          1604,
           998,
           745
         ],
         [
-          1620,
+          1624,
           998,
-          743
+          742
         ],
         [
-          1639,
-          995,
+          1643,
+          994,
           741
         ],
         [
-          1658,
-          988,
+          1662,
+          986,
           740
         ],
         [
-          1676,
-          979,
+          1679,
+          977,
           738
         ],
         [
-          1694,
-          970,
+          1697,
+          968,
           736
         ],
         [
-          1712,
-          961,
-          734
+          1715,
+          959,
+          733
         ],
         [
-          1729,
-          952,
+          1733,
+          950,
           731
         ],
         [
-          1747,
-          943,
-          728
+          1751,
+          942,
+          727
         ],
         [
-          1765,
-          934,
+          1769,
+          933,
           725
         ],
         [
-          1783,
-          925,
+          1786,
+          923,
           722
         ],
         [
-          1800,
-          915,
-          719
+          1803,
+          912,
+          718
         ],
         [
-          1814,
-          901,
+          1817,
+          898,
           716
         ],
         [
-          1831,
-          903,
+          1834,
+          904,
           716
         ],
         [
-          1848,
-          911,
+          1852,
+          913,
           717
         ],
         [
-          1863,
-          908,
-          717
+          1866,
+          905,
+          716
         ],
         [
-          1872,
-          890,
+          1873,
+          886,
           712
         ],
         [
-          1877,
-          871,
-          709
+          1878,
+          867,
+          708
         ],
         [
-          1885,
-          853,
-          705
+          1886,
+          849,
+          704
         ],
         [
-          1894,
-          835,
-          702
+          1895,
+          831,
+          701
         ],
         [
-          1902,
-          817,
+          1904,
+          814,
           700
         ]
       ]
@@ -520,7 +525,7 @@
     {
       "from": "wp-pass-village",
       "to": "VDV:HOME",
-      "distanceM": 1131,
+      "distanceM": 1146,
       "surface": "road",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -528,7 +533,7 @@
     {
       "from": "wp-east-staging",
       "to": "VDV:HOME",
-      "distanceM": 844,
+      "distanceM": 847,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true
@@ -550,13 +555,13 @@
       "infantryPassable": true,
       "via": [
         [
-          368,
+          367,
           628,
           699
         ],
         [
           386,
-          622,
+          623,
           696
         ],
         [
@@ -614,7 +619,7 @@
     {
       "from": "wp-seeweg",
       "to": "wp-pass-village",
-      "distanceM": 1330,
+      "distanceM": 752,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true,
@@ -637,7 +642,7 @@
         [
           491,
           692,
-          703
+          704
         ],
         [
           481,
@@ -665,436 +670,291 @@
           699
         ],
         [
-          412,
-          613,
-          698
-        ],
-        [
-          394,
-          620,
-          695
-        ],
-        [
-          375,
-          626,
-          698
-        ],
-        [
-          356,
-          633,
-          699
-        ],
-        [
-          342,
-          646,
-          699
-        ],
-        [
-          332,
-          663,
-          697
-        ],
-        [
-          324,
-          681,
-          694
-        ],
-        [
-          315,
-          699,
-          691
-        ],
-        [
-          306,
-          717,
-          690
-        ],
-        [
-          297,
-          735,
-          689
-        ],
-        [
-          288,
-          752,
-          689
-        ],
-        [
-          274,
-          767,
-          689
-        ],
-        [
-          259,
-          780,
-          689
-        ],
-        [
-          249,
-          797,
-          691
-        ],
-        [
-          246,
-          817,
-          691
-        ],
-        [
-          247,
-          837,
-          691
-        ],
-        [
-          253,
-          856,
-          692
-        ],
-        [
-          262,
-          874,
-          694
-        ],
-        [
-          279,
-          868,
-          694
-        ],
-        [
-          297,
-          859,
-          695
-        ],
-        [
-          314,
-          849,
-          695
-        ],
-        [
-          330,
-          837,
-          695
-        ],
-        [
-          345,
-          824,
-          697
-        ],
-        [
-          362,
-          813,
-          698
-        ],
-        [
-          379,
-          803,
-          698
-        ],
-        [
-          397,
-          794,
-          698
-        ],
-        [
-          415,
-          786,
-          699
-        ],
-        [
-          433,
-          777,
+          432,
+          612,
           700
         ],
         [
           451,
-          768,
-          702
+          616,
+          701
         ],
         [
-          469,
-          760,
-          704
+          471,
+          618,
+          703
         ],
         [
-          488,
-          762,
-          706
+          491,
+          618,
+          705
         ],
         [
-          505,
-          772,
-          708
-        ],
-        [
-          519,
-          786,
-          711
+          511,
+          618,
+          707
         ],
         [
           530,
-          803,
-          713
+          618,
+          709
         ],
         [
-          540,
-          820,
-          715
+          550,
+          618,
+          711
         ],
         [
-          552,
-          836,
-          717
+          570,
+          618,
+          714
         ],
         [
-          567,
-          849,
+          590,
+          618,
+          716
+        ],
+        [
+          610,
+          618,
+          719
+        ],
+        [
+          629,
+          621,
           720
         ],
         [
-          585,
-          856,
+          648,
+          629,
           722
         ],
         [
-          605,
-          856,
-          724
-        ],
-        [
-          624,
-          850,
+          666,
+          636,
           725
         ],
         [
-          642,
-          842,
+          686,
+          638,
           727
         ],
         [
-          660,
-          833,
-          729
+          706,
+          640,
+          730
         ],
         [
-          678,
-          824,
-          731
-        ],
-        [
-          696,
-          815,
+          725,
+          646,
           733
         ],
         [
-          714,
-          806,
+          743,
+          654,
           735
         ],
         [
-          731,
-          797,
-          737
-        ],
-        [
-          749,
-          788,
+          761,
+          663,
           738
         ],
         [
-          767,
           780,
-          739
-        ],
-        [
-          785,
-          771,
-          740
-        ],
-        [
-          802,
-          762,
+          668,
           741
         ],
         [
-          820,
-          753,
-          743
+          799,
+          667,
+          744
         ],
         [
-          838,
-          744,
-          746
+          818,
+          661,
+          747
         ],
         [
-          855,
-          736,
-          748
+          837,
+          662,
+          749
         ],
         [
-          874,
-          729,
-          750
+          856,
+          668,
+          751
         ],
         [
-          893,
-          727,
+          876,
+          670,
           753
         ],
         [
-          913,
-          726,
+          896,
+          670,
           755
         ],
         [
-          933,
-          726,
-          757
+          902,
+          684,
+          755
+        ],
+        [
+          902,
+          703,
+          754
+        ],
+        [
+          902,
+          722,
+          754
         ]
       ]
     },
     {
       "from": "wp-pass-village",
       "to": "wp-sattelweg",
-      "distanceM": 340,
+      "distanceM": 383,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true,
       "via": [
         [
-          942,
-          726,
-          758
+          902,
+          724,
+          754
         ],
         [
-          962,
-          726,
-          760
+          902,
+          705,
+          754
         ],
         [
-          981,
-          726,
-          761
-        ],
-        [
-          1001,
-          729,
-          761
-        ],
-        [
-          1019,
-          735,
-          761
-        ],
-        [
-          1029,
-          720,
-          761
-        ],
-        [
-          1038,
-          703,
-          761
-        ],
-        [
-          1045,
+          902,
           685,
-          761
+          755
         ],
         [
-          1049,
-          666,
-          760
+          906,
+          670,
+          756
         ],
         [
-          1050,
-          646,
-          760
-        ],
-        [
-          1050,
-          627,
-          759
-        ],
-        [
-          1052,
-          610,
-          759
-        ],
-        [
-          1072,
-          610,
-          759
-        ],
-        [
-          1092,
-          610,
-          758
-        ],
-        [
-          1111,
-          610,
+          926,
+          668,
           757
         ],
         [
-          1131,
-          610,
-          755
+          945,
+          664,
+          758
+        ],
+        [
+          965,
+          661,
+          759
+        ],
+        [
+          984,
+          656,
+          760
+        ],
+        [
+          1002,
+          648,
+          760
+        ],
+        [
+          1020,
+          639,
+          760
+        ],
+        [
+          1037,
+          630,
+          759
+        ],
+        [
+          1055,
+          622,
+          759
+        ],
+        [
+          1071,
+          611,
+          759
+        ],
+        [
+          1087,
+          600,
+          758
+        ],
+        [
+          1104,
+          591,
+          757
+        ],
+        [
+          1122,
+          586,
+          756
+        ],
+        [
+          1142,
+          589,
+          754
+        ],
+        [
+          1160,
+          597,
+          753
         ]
       ]
     },
     {
       "from": "wp-sattelweg",
       "to": "wp-east-staging",
-      "distanceM": 172,
+      "distanceM": 145,
       "surface": "mountain_trail",
       "vehiclePassable": false,
       "infantryPassable": true,
       "via": [
         [
-          1179,
-          608,
-          750
+          1205,
+          588,
+          748
         ],
         [
-          1197,
-          601,
-          749
+          1220,
+          575,
+          746
         ],
         [
-          1213,
-          590,
-          747
-        ],
-        [
-          1224,
-          573,
+          1229,
+          558,
           746
         ],
         [
           1230,
-          554,
+          538,
           746
         ],
         [
-          1231,
-          536,
-          746
+          1238,
+          524,
+          745
         ],
         [
-          1248,
-          527,
-          744
-        ],
-        [
-          1267,
-          525,
-          742
+          1256,
+          516,
+          743
         ]
       ]
     },
     {
       "from": "wp-south-forest",
       "to": "wp-holzweg",
-      "distanceM": 400,
+      "distanceM": 384,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true,
@@ -1188,190 +1048,180 @@
           1323,
           970,
           762
-        ],
-        [
-          1343,
-          970,
-          761
         ]
       ]
     },
     {
       "from": "wp-holzweg",
       "to": "wp-east-depot",
-      "distanceM": 691,
+      "distanceM": 675,
       "surface": "dirt",
       "vehiclePassable": true,
       "infantryPassable": true,
       "via": [
         [
-          1351,
+          1335,
           970,
           761
         ],
         [
-          1331,
+          1315,
           970,
-          761
+          762
         ],
         [
-          1311,
+          1295,
           970,
-          763
+          765
         ],
         [
-          1291,
+          1275,
           970,
           766
         ],
         [
-          1271,
+          1255,
           970,
-          765
-        ],
-        [
-          1251,
-          971,
           763
         ],
         [
-          1232,
-          974,
-          764
+          1236,
+          973,
+          763
         ],
         [
-          1213,
-          980,
-          765
-        ],
-        [
-          1193,
+          1216,
           979,
           765
         ],
         [
-          1176,
-          969,
+          1197,
+          980,
           765
         ],
         [
-          1164,
-          953,
+          1179,
+          971,
+          765
+        ],
+        [
+          1166,
+          956,
           768
         ],
         [
-          1153,
-          936,
+          1155,
+          939,
           771
         ],
         [
-          1138,
-          923,
+          1141,
+          925,
           774
         ],
         [
-          1121,
-          914,
+          1124,
+          915,
           775
         ],
         [
-          1102,
+          1105,
           908,
-          777
+          776
         ],
         [
-          1082,
+          1086,
           906,
           778
         ],
         [
-          1062,
-          902,
+          1066,
+          903,
           778
         ],
         [
-          1044,
-          895,
+          1047,
+          897,
           776
         ],
         [
-          1026,
-          886,
+          1030,
+          888,
           773
         ],
         [
-          1010,
-          876,
+          1013,
+          878,
           770
         ],
         [
           998,
-          863,
+          865,
           768
         ],
         [
-          1015,
-          854,
+          1012,
+          855,
           767
         ],
         [
-          1034,
+          1031,
           848,
           766
         ],
         [
-          1054,
+          1050,
           846,
           764
         ],
         [
-          1074,
+          1070,
           846,
           762
         ],
         [
-          1094,
+          1090,
           846,
-          760
+          761
         ],
         [
-          1113,
+          1110,
           846,
-          758
+          759
         ],
         [
-          1133,
+          1130,
           846,
           756
         ],
         [
-          1153,
+          1150,
           846,
-          753
+          754
         ],
         [
-          1173,
+          1170,
           844,
           750
         ],
         [
-          1191,
-          837,
+          1189,
+          838,
           747
         ],
         [
-          1209,
-          829,
+          1207,
+          828,
           745
         ],
         [
-          1226,
-          838,
+          1224,
+          837,
           743
         ],
         [
-          1244,
-          847,
+          1242,
+          846,
           741
         ]
       ]

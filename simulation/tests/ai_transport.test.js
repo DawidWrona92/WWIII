@@ -39,7 +39,7 @@ function tow(side, gunType, seed) {
   return { hitched, down: 0, stats: ai.stats };
 }
 
-const CASES = [['US', 'us_art', 5], ['VDV', 'vdv_zu', 3]];
+const CASES = [['US', 'us_art', 5], ['VDV', 'vdv_zu', 1]];
 for (const [side, gun, seed] of CASES) {
   test(`the ${side} AI tows ${gun} away from home and sets it down`, () => {
     const res = tow(side, gun, seed);

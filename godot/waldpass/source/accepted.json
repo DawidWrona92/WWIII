@@ -1,9 +1,1 @@
-[
- {
-  "rule": "water_above_ground",
-  "ids": [
-   "stream_1"
-  ],
-  "why": "Próg potoku przy nasypie drogi slope_road: na kilku metrach siatka terenu 4 m nie zmieści brzegu, lustro jest 0,46 m nad nim. Plan Kuźni 11.10.9."
- }
-]
+[]

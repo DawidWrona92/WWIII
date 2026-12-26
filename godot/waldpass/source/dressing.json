@@ -22,6 +22,7 @@
    "gates": {"rail": "farm_gate", "mesh": "mesh_fence"},
    "parked": 0.6,
    "cars": {"any": ["vehicle__golf1", "vehicle__golf2", "vehicle__w123", "vehicle__golf2__beige", "vehicle__t3"], "west_base": ["vehicle__t3"], "east_base": ["vehicle__t3"]},
+   "stands": {"helicopter": null, "lorry": null, "light_vehicle": null, "fuel": null, "stores": null},
    "inside": {"paddock": [["trough", 1], ["feed_rack", 1], ["hay_stack", 2]]}
   },
   "boundaries": {
